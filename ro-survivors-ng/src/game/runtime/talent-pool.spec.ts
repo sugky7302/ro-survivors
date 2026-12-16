@@ -202,3 +202,19 @@ it('技能都選完後，三選一改出天賦卡，不受每次 1 張的限制'
   const talents = sim.pendingPicker!.choices.filter(c => c.kind === 'talent');
   expect(talents.length).toBeGreaterThanOrEqual(2);
 });
+
+it('沒綁定單一技能的天賦與通用天賦列在普攻的技能資訊裡，元素天賦列在同元素技能上', () => {
+  const { setup, first } = legacyExpedition();
+  const character = { ...first, job: 'mage' as const, jobLevel: 3, talents: { 'swordsman.0.sword_mastery': 1, 'mage.1.freeze': 1 } };
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...setup, character, stageId: 'prontera', testInitialSkills: ['firebolt', 'frost_diver'] });
+  const plan = sim.config.expeditionPlan!;
+  sim.config = { ...sim.config, expeditionPlan: { ...plan, mastery: 2,
+    pickedTalents: { 'swordsman.0.sword_mastery': 1, 'mage.1.freeze': 1 } } };
+  const basic = sim.getSkillTalents(sim.loadout.basicSkillId).map(t => t.id);
+  expect(basic).toContain('swordsman.0.sword_mastery');
+  expect(basic).toContain('mastery');
+  expect(sim.getSkillTalents(sim.loadout.basicSkillId).find(t => t.id === 'mastery')?.count).toBe(2);
+  expect(sim.getSkillTalents('firebolt').map(t => t.id)).not.toContain('swordsman.0.sword_mastery');
+  expect(sim.getSkillTalents('frost_diver').map(t => t.id)).toContain('mage.1.freeze');
+});

@@ -18,7 +18,7 @@ export function buildSkillTooltipDetails(context: BattleViewContext,
       ...(context.state ? timingRows(slot.id, slot.isBasic, context.state.player.stats) : []),
     ],
     talents: (context.simulator?.getSkillTalents(slot.id) ?? [])
-      .map(({ nameKey, descriptionKey }) => ({ name: nameKey, description: descriptionKey })),
+      .map(({ nameKey, descriptionKey, count }) => ({ name: nameKey, description: descriptionKey, ...(count && count > 1 && { count }) })),
     upgrades: formatSkillTooltipUpgrades(
       slot.history, slot.mods.dmg, type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
       getSkillCountUnit(slot.id), (key, args) => context.label(key, args),

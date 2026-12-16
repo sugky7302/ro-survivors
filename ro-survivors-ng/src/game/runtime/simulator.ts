@@ -48,7 +48,7 @@ export interface BattleSimulator {
   /** 已習得的主動技能可查詢目前戰鬥數值。 */
   getSkillTooltipStats(skillId: string): BattleSkillTooltipStats | undefined;
   /** 本局已選、作用在該技能上的天賦（技能強化卡）。 */
-  getSkillTalents(skillId: string): readonly { readonly id: string; readonly nameKey: string; readonly descriptionKey: string }[];
+  getSkillTalents(skillId: string): readonly { readonly id: string; readonly nameKey: string; readonly descriptionKey: string; readonly count?: number }[];
   /** 取出並清空自上次呼叫以來累積的所有渲染／音效／HUD 事件。 */
   drainEvents(): readonly BattleEvent[];
   /** 在 picker 階段選擇指定索引的選項。 */
