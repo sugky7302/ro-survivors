@@ -142,7 +142,10 @@
     (resume)="resume()"
     (openOptions)="openOptions()"
     (abort)="abortRun()"
+    [canRerun]="canRerun()"
     (confirm)="confirmSummary()"
+    (again)="runAgain()"
+    (adjust)="adjustSetup()"
     (continueFloor)="continueTowerFloor($event)"
   />
   @if (showOptions()) { <app-options (closed)="closeOptions()" /> }

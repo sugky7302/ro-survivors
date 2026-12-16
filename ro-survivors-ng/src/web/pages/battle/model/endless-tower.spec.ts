@@ -211,6 +211,7 @@ describe('E17 無盡之塔戰鬥模擬與結算整合', () => {
 
     const summary = {
       victory: true,
+      outcome: 'victory' as const,
       aborted: false,
       stageId: 'endless',
       elapsedMs: 65000,
