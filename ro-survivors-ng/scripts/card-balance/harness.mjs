@@ -57,7 +57,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], forceSkill, sample, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], forceSkill, sample, v2, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   const { character, core, stash } = outfit({ job, spec, tier, level, armor });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
@@ -112,6 +112,8 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
         }
       }
       offerLog?.push(cards.map(c => c.kind + ':' + c.targetId));
+      // v2 規則（Arvin 12/16）：升級只抽技能卡，寶箱只掉藥水與靈藥類，不出祝福
+      const banned = c => v2 && c.kind === 'run_item' && c.descriptionKey === 'blessing';
       let pick = 0, best = Infinity;
       if (mech) {
         const m = cards.findIndex(c => c.effect && mech.some(e => c.effect === 'battle.card.' + e));
@@ -119,9 +121,11 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
       }
       for (const [i, c] of cards.entries()) {
         if (best === -1) break;
+        if (banned(c)) continue;
         const idx = priority.indexOf(c.targetId === basic ? 'basic' : c.targetId);
         if (idx >= 0 && idx < best) { pick = i; best = idx; }
       }
+      if (banned(cards[pick])) pick = Math.max(0, cards.findIndex(c => !banned(c)));
       if (forcedIdx >= 0) { pick = forcedIdx; forcedIdx = -1; }
       if (forceOffered) { pick = cards.findIndex(c => c.targetId === forceItem.id); forced++; forceOffered = false; }
       const card = cards[pick];
