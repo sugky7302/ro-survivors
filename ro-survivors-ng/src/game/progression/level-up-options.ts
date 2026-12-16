@@ -47,8 +47,6 @@ export interface LevelPickerRollContext {
   readonly easyMode: boolean;
   readonly banishedIds: ReadonlySet<string>;
   readonly focusedIds: ReadonlySet<string>;
-  /** 天賦成長規則下，這次升級有尚未使用的天賦名額，會保底放進一張天賦卡。 */
-  readonly talentDue?: boolean;
   readonly rng: () => number;
 }
 
@@ -356,16 +354,9 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
       const dup = upgrades.findIndex(c => c.targetId === guaranteed.targetId);
       if (dup >= 0) upgrades.splice(dup, 1);
     }
-    // 天賦成長規則：有名額時，三選一保底放一張天賦卡，不再另開第二個畫面。
-    // 優先序在進化卡與門檻卡之後，放不下時名額留到下次升級。
     const integrated = ctx.expedition.talentDraws !== undefined;
-    if (integrated && ctx.talentDue && learned && picked.length < RUN_LEVEL_CARD_CHOICES) {
-      const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
-        .filter(c => !ctx.banishedIds.has(c.targetId));
-      picked.push(cards.length ? takeWeightedChoice(cards, ctx.focusedIds, ctx.rng)
-        : commonTalentChoice(commonTalents[Math.floor(ctx.rng() * commonTalents.length)]!));
-    }
-    // 技能都選完（沒有新技能可學）後，三選一改出天賦卡（技能強化卡），不受每次 1 張的限制。
+    // 天賦成長規則：技能都選完（沒有新技能可學）後才出天賦卡（技能強化卡）。
+    // 先補滿天賦卡，不足的格子再由一般強化補上。進化卡與門檻卡的保底優先。
     if (integrated && learned && !fresh.length && picked.length < RUN_LEVEL_CARD_CHOICES) {
       const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
         .filter(c => !ctx.banishedIds.has(c.targetId) && !picked.some(p => p.id === c.id));
