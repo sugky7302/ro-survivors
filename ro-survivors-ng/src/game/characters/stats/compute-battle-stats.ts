@@ -40,7 +40,8 @@ import type { GearAffix } from '../../equipment/equipment.types';
 import { getJob } from '../../jobs';
 import { petBonuses, type PetCollection } from '../../pets';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '../../skills';
-import { withRuneBoardTalents } from '../../rune-board/rune-board-character';
+import { characterRuneBoard, withRuneBoardTalents } from '../../rune-board/rune-board-character';
+import { activeRunes } from '../../rune-board/rune-board.rules';
 import { RUNE_TALENTS, TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '../../talents';
 
 import {
@@ -350,6 +351,9 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       if (node.skill && instance.runes.includes(node.rune)) runeSkillIds.add(node.skill);
     }
   }
+  // 符文盤上指名技能的符文：讓該招進入學習池時權重提高（沿用符文加權）。
+  const board = characterRuneBoard(input.character);
+  for (const rune of board ? activeRunes(board) : []) if (rune.skill) runeSkillIds.add(rune.skill);
   if (useForgeSkillRules) {
     const equippedItems = equipped.map(({ instance }) => instance);
     const choice = character.runeWordChoice;
