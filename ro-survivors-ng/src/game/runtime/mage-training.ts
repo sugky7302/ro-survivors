@@ -14,14 +14,14 @@ const catalog: ExpeditionCatalog = {
   skills: new Set(cards), basics: new Set(['atk_rod']), stages: new Set(['training']),
   cardSkills: new Set(['coldbolt']), slots: new Map([[1601, new Set(['weapon'])]]),
   talents: new Map(), upgrades: new Set(), materials: new Set(), cards: new Set(),
-  runes: new Set(), affixes: new Set(), items: new Set(),
+  affixes: new Set(), items: new Set(),
 };
 
 /** 建立唯讀訓練樣本。固定四張測試卡，不讀取玩家的天賦、裝備及戰利品。 */
 function newMage(): ExpeditionRecord {
   return {
     v: 2, settlements: [],
-    inventory: { gear: [{ uid: 'rod', itemId: 1601, tier: 1, quality: 1, fp: 0, refine: 0, cards: [], runes: [], affixes: [] }],
+    inventory: { gear: [{ uid: 'rod', itemId: 1601, tier: 1, quality: 1, fp: 0, refine: 0, cards: [], affixes: [] }],
       materials: {} },
     character: {
       id: 'training', job: 'mage', level: 1, jobLevel: 1, stats: { ...initialStats(), dex: 100 },

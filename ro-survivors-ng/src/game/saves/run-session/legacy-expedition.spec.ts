@@ -10,7 +10,7 @@ it('固定舊檔可重建，保留五格、兩種粉塵、散裝與已鑲嵌寶�
   expect([a.first.job, a.second.job, a.advanced.advancedJob]).toEqual(['swordsman', 'knight', 'lord_knight']);
   expect(a.setup.stash).toMatchObject({
     dust: 250, forgeDust: 17, jewels: { 'g.str.2': 3 },
-    inventory: [{ uid: 'armor15', refine: 15, jewels: ['g.str.4'], runes: ['poringGel', 'thiefBugShell'] }],
+    inventory: [{ uid: 'armor15', refine: 15, jewels: ['g.str.4'] }],
   });
   const raw = encodeRunSnapshot(a.snapshot);
   expect(raw).toBe(encodeRunSnapshot(b.snapshot));

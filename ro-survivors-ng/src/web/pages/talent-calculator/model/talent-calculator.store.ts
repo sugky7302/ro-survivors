@@ -6,7 +6,7 @@
 import { computed, signal } from '@angular/core';
 import { isJobId, JobId } from '@game/jobs';
 import {
-  RUNE_TALENTS, TALENT_JOB_META, allocateTalent, deallocateTalent, getBranchSpentPoints, getJobBranches,
+  TALENT_JOB_META, allocateTalent, deallocateTalent, getBranchSpentPoints, getJobBranches,
   getTotalSpentPoints, type TalentAllocationMap,
 } from '@game/skills';
 import type { TalentBoardMode } from '@web/ui/talent-tree';
@@ -15,7 +15,6 @@ export const CALCULATOR_MAX_JOB_LEVEL = 50;
 
 /** 建立天賦計算器的記憶體配點狀態。 */
 export function createTalentCalculatorStore(initialJobId: JobId = JobId.Swordsman) {
-  const runeKeys = new Set<string>(RUNE_TALENTS.map(node => node.rune));
   const selectedJobId = signal<JobId>(initialJobId);
   const mode = signal<TalentBoardMode>('add');
   const allocationsByJob = signal<Readonly<Record<string, Readonly<Record<string, number>>>>>({});
@@ -46,7 +45,7 @@ export function createTalentCalculatorStore(initialJobId: JobId = JobId.Swordsma
     mode.set(nextMode);
   }
 
-  /** 試算時模擬已佩戴對應符文，仍檢查職業、預算及技能前置。 */
+  /** 試算時仍檢查職業、預算及技能前置。 */
   function allocate(talentId: string): boolean {
     const jobId = selectedJobId();
     const res = allocateTalent(
@@ -54,7 +53,7 @@ export function createTalentCalculatorStore(initialJobId: JobId = JobId.Swordsma
       jobId,
       CALCULATOR_MAX_JOB_LEVEL,
       currentAllocations(),
-      lockedSpec(), undefined, runeKeys,
+      lockedSpec(),
     );
     if (!res.changed) return false;
     allocationsByJob.update((prev) => ({ ...prev, [jobId]: res.talents }));
@@ -81,7 +80,6 @@ export function createTalentCalculatorStore(initialJobId: JobId = JobId.Swordsma
 
   return {
     selectedJobId,
-    runeKeys,
     mode,
     allocationsByJob,
     currentAllocations,

@@ -72,11 +72,6 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
 .tiered-forge-choices input { accent-color: var(--ro-blue-3); }
 .forge-choices .card { display: flex; align-items: center; gap: 6px; padding: 6px; cursor: pointer; }
 .forge-choices .card:has(> :checked) { background: light-dark(#eaf0fb, var(--ro-panel-2)); }
-.rune-list { max-block-size: min(412px, 55dvh); overflow-y: auto; padding: 2px; }
-.rune-card-copy { display: grid; gap: 3px; grid-column: span 2; min-width: 0; overflow-wrap: anywhere; }
-.rune-card-copy small { color: var(--ro-muted); }
-.rune-preview { max-width: 440px; }
-.rune-preview h3 { color: var(--ro-blue-3); }
 
 @media (max-width: 950px) {
   .work-pair.forge-pair { grid-template-columns: 1fr; }
@@ -85,6 +80,5 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
 @media (max-width: 720px) {
   .work-pair { grid-template-columns: 1fr; gap: 12px; }
   .smith-panel { padding-top: 12px; }
-  .rune-list { max-block-size: none; overflow-y: hidden; }
   .forge-workshop-row { grid-template-columns: minmax(0, 1fr) repeat(2, 88px); }
 }

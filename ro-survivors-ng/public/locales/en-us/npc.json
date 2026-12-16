@@ -1,7 +1,7 @@
 {
   "mvp": {
     "extract": "Extract MVP imprint",
-    "loss": "Extraction consumes the item and grants one imprint per exalted affix. Cards and runes return to storage.",
+    "loss": "Extraction consumes the item and grants one imprint per exalted affix. Cards return to storage.",
     "take": "Confirm extraction ({count})",
     "blocked": "Check protection, equipment, affixes and FP.",
     "graft": "Graft MVP imprint",
@@ -79,7 +79,7 @@
       "chooseEffect": "Choose a gear effect",
       "missingDust": "You need {count} more Forge Dust.",
       "dismantleReward": "Receive {count} Forge Dust.",
-      "dismantleBlocked": "Unequip and unlock the item. Remove runes and finish pending choices or legacy gear conversion.",
+      "dismantleBlocked": "Unequip and unlock the item. Finish pending choices or legacy gear conversion.",
       "dismantleConfirm": "Dismantle {name} for {count} Forge Dust? Slotted cards return to the album."
     },
     "layout": {
@@ -98,7 +98,7 @@
       "socketAction": "Status and action",
       "socketFull": "Fully opened",
       "socketLocked": "Unavailable",
-      "socketNote": "Open a socket here to insert a card or rune.",
+      "socketNote": "Open a socket here to insert a card.",
       "forgePreview": "Forge preview",
       "lock": "Lock",
       "unlock": "Unlock",
@@ -123,13 +123,8 @@
         "empty": "No equipment has affixes you can choose, lock, or reroll."
       },
       "sockets": {
-        "description": "Open a socket here to insert a card or rune.",
+        "description": "Open a socket here to insert a card.",
         "empty": "No equipment can have another socket opened."
-      },
-      "runes": {
-        "description": "Use rune fragments and Zeny to craft runes.",
-        "empty": "Rune crafting requires no equipment.",
-        "label": "Runes"
       }
     },
     "atMaximum": "Already at the maximum (+{n}).",

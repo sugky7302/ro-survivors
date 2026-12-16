@@ -1,5 +1,3 @@
-import { chainTrigger } from '../talents/rune-talents';
-import type { TalentAllocationMap } from '../talents/talent.types';
 import { createMulberry32 } from '@engine';
 import { rollOverflow } from '../combat/combat-overflow';
 import type { ExpeditionRecord } from '../saves/run-session';
@@ -33,7 +31,7 @@ export class ExpeditionEvents {
   private readonly random;
 
   /** 重建亂數流與同時到期順序。接收可變的單局副本，不能與其他戰鬥共用。 */
-  constructor(private readonly battle: Battle, private readonly talents: TalentAllocationMap = {}) {
+  constructor(private readonly battle: Battle) {
     this.random = createMulberry32(battle.rng);
     battle.events.sort((a, b) => a.atMs - b.atMs || a.sequence - b.sequence);
     battle.nextSequence ??= battle.events.reduce((n, e) => Math.max(n, e.sequence + 1), 0);
@@ -73,29 +71,9 @@ export class ExpeditionEvents {
     return true;
   }
 
-  /** 使用入場時已驗證的天賦重建動態標籤，拔除鑰匙後的新局回復原屬性。 */
+  /** 重建技能的動態標籤。 */
   tags(skill: string) {
-    return runtimeSkillTags(skill, { shadowApocalypse: this.talents['wizard.shadow'] === 5 });
-  }
-
-  /** 只在成功追加隕石術時消耗十層破甲，觸發內冷與深度共用同一入口。 */
-  shadowHit(parent: ExpeditionEvent, stacks: number): number {
-    if (parent.kind !== 'hit' || parent.skill !== 'meteor_storm' || stacks < 10 ||
-        this.talents['wizard.shadow'] !== 5) return stacks;
-    return this.trigger(parent, { id: 'wizard.shadow', skill: 'meteor_storm', source: 'talent' })
-      ? stacks - 10 : stacks;
-  }
-
-  /** 二刀連擊命中後依技能等級擲骰。未達門檻、深度或內冷不符時不推進亂數。 */
-  chainHit(parent: ExpeditionEvent, learned: number, bonus: number): boolean {
-    if (parent.kind !== 'hit' || parent.skill !== 'double_attack' || parent.depth !== 0 ||
-        parent.atMs < (this.battle.triggerReadyAt!['talent:assassin.chain'] ?? 0)) return false;
-    const { chance, critical } = chainTrigger(this.talents, learned, bonus);
-    if (!chance) return false;
-    const roll = this.roll();
-    return roll < chance && this.trigger(parent, {
-      id: 'assassin.chain', skill: 'sonic_blow', source: 'talent', critical: critical ? true : undefined,
-    });
+    return runtimeSkillTags(skill);
   }
 
   /** 消耗到期佇列。複製與聯動不經原始施放入口，不重抽複製或重置技能冷卻。 */

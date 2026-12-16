@@ -75,7 +75,7 @@
     "noMigration": "Nenhum dado para converter.",
     "migrationBlocked": "Confira a forja, as joias e o estoque. Os dados não foram alterados.",
     "migrationPreview": "Converter {gear} equipamentos, {loose} joias soltas, {socketed} encaixadas e {dust} de pó. Dar {stones} pedras T3. Devolver {cards} cartas, {runes} runas e {talents} pontos. Redefinir talentos em {presets} conjuntos. Manter {snapshots} partidas.",
-    "migrationLoss": "O formato compatível omite conjuntos, expedição, progresso de base, marcas, runas, pedras e fragmentos. Guarde uma cópia completa.",
+    "migrationLoss": "O formato compatível omite conjuntos, expedição, progresso de base, marcas, pedras e fragmentos. Guarde uma cópia completa.",
     "history": "Histórico de saves",
     "historyHint": "Este navegador mantém os 3 backups diferentes mais recentes. Limpar os dados do site apaga o histórico.",
     "noHistory": "Sem backups. Um backup será criado antes de importar ou restaurar.",
@@ -253,7 +253,6 @@
     "changed": "Confira as habilidades centrais ou banidas que perderam a validade.",
     "weight": "Peso",
     "gear": "Equipe",
-    "rune": "Runa válida",
     "apply": "Aplicar",
     "missing": "Falta equipamento"
   },
@@ -265,8 +264,7 @@
     "inventory": "Inventário",
     "job": "Job",
     "pets": "Mascotes",
-    "status": "Status",
-    "runes": "Runas"
+    "status": "Status"
   },
   "profile": {
     "title": "Perfil",
@@ -281,44 +279,15 @@
     "close": "Fechar"
   },
   "runeBoard": {
-    "capacity": "Capacidade {used}/{total}",
-    "points": "Pontos de runa restantes {free}/{total}",
-    "layout": "Painel {n}",
-    "generic": "Runas genéricas e raras",
-    "resonance": "Ressonância de escola",
-    "cost": "Custo {n}",
-    "upgrade": "Melhorar (gasta pontos)",
-    "downgrade": "Reduzir (devolve pontos)",
-    "place": "Colocar",
-    "remove": "Remover",
-    "intro": "O painel de runas substitui os pontos de talento. Ao ativar, seus talentos viram runas; bônus puros de atributos base não são mantidos.",
-    "enable": "Ativar painel de runas",
-    "error": {
-      "unknownRune": "Runa inexistente.",
-      "notOwned": "Você não possui esta runa.",
-      "duplicate": "Já está no painel.",
-      "jobMismatch": "Esta runa não serve para sua classe.",
-      "overCapacity": "Capacidade insuficiente.",
-      "convertLimit": "Só uma runa de conversão por painel.",
-      "notPlaced": "Esta runa não está no painel.",
-      "resonanceBreak": "Remover quebra a ressonância e excede a capacidade.",
-      "layoutIndex": "Não é possível usar este painel.",
-      "maxLevel": "Já está no nível máximo.",
-      "minLevel": "Já está no nível 1.",
-      "notEnoughPoints": "Pontos de runa insuficientes."
-    },
     "rune": {
       "gAmpProjectile": "Reforço de Projétil",
       "gAmpFire": "Reforço de Fogo",
       "gAmpPoison": "Reforço de Veneno",
       "gAmpMelee": "Reforço Corpo a Corpo",
-      "gThrProjectile5": "Limiar de Projétil",
-      "gThrArea5": "Limiar de Área",
       "gRareProjectile": "Reforço Raro de Projétil",
       "gRareFire": "Reforço Raro de Fogo",
       "gRarePoison": "Reforço Raro de Veneno",
       "gRareMelee": "Reforço Raro Corpo a Corpo"
-    },
-    "level": "Nv.{n}/{max}"
+    }
   }
 }

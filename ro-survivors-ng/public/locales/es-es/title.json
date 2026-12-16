@@ -81,8 +81,8 @@
         "description": "Desarrolla tus talentos y desbloquea habilidades y especializaciones al cambiar de profesión."
       },
       "equipment": {
-        "title": "Refino de equipo y runas",
-        "description": "Refina equipo y crea runas en la herrería para combinarlas en palabras rúnicas."
+        "title": "Refino de equipo y cartas",
+        "description": "Refina equipo, abre ranuras e inserta cartas en la herrería."
       },
       "boss": {
         "title": "Desafía a los jefes MVP",

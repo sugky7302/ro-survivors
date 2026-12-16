@@ -41,12 +41,11 @@ export function previewMigration(source: StandaloneSave) {
   if (!isCharacterRosterV1(characters) || !isAccountStashV1(account)) throw new Error('角色或倉庫無效。');
   if (account.expeditionVersion === 2) return;
   const cards = { ...account.cards };
-  const runes = { ...account.runes };
   const affixShards = { ...account.affixShards };
   const baseStones = { ...account.baseStones };
   const gains: Record<string, number> = {};
   const owned = new Map<string, GearInstance>();
-  const stats = { gear: 0, loose: 0, socketed: 0, dust: 0, stones: 0, cards: 0, runes: 0, talents: 0, presets: 0,
+  const stats = { gear: 0, loose: 0, socketed: 0, dust: 0, stones: 0, cards: 0, talents: 0, presets: 0,
     snapshots: Object.keys(data).filter(key => key.startsWith('ro-survivors.run.v1.')).length };
 
   for (const [key, quantity] of Object.entries(account.jewels ?? {})) {
@@ -100,33 +99,27 @@ export function previewMigration(source: StandaloneSave) {
     stats.gear++;
     const kind = getRefineKind(getEquipmentById(gear.itemId));
     const keptCards = gear.cards.filter((id): id is number => id !== null);
-    const keptRunes = (gear.runes ?? []).filter((id): id is string => id !== null);
     for (const card of keptCards.slice(limits.cards)) {
       credit(cards, String(card), 1);
       stats.cards++;
-    }
-    for (const rune of keptRunes.slice(limits.runes)) {
-      credit(runes, rune, 1);
-      stats.runes++;
     }
     return {
       ...gear, tier, refine: Math.min(10, refine),
       baseProgress: { tier, fp: limits.fp, ...(tier > 1 && { branch: kind === 'weapon' ? 'power' : 'defense' }) },
       cards: Array.from({ length: limits.cards }, (_, index) => keptCards[index] ?? null),
-      runes: Array.from({ length: limits.runes }, (_, index) => keptRunes[index] ?? null),
     };
   });
   for (const [key, count] of Object.entries(gains)) credit(affixShards, key, count);
   credit(baseStones, '3', stats.stones);
   const next: AccountStashV1 = {
-    ...account, expeditionVersion: 2, inventory, affixShards, baseStones, cards, runes,
+    ...account, expeditionVersion: 2, inventory, affixShards, baseStones, cards,
     dust: (account.dust ?? 0) - stats.dust, jewels: {},
   };
   if (!isAccountStashV1(next)) throw new Error('轉換結果無效。');
   data[ACCOUNT_STASH_STORAGE_KEY] = next;
   data[SAVE_CHARACTERS_KEY] = characters.map(({ inventory: _inventory, cards: _cards, ...hero }) => {
     stats.talents += Object.values(hero.talents ?? {}).reduce((sum, n) => sum + n, 0);
-    return { ...hero, talents: {}, runeWordChoice: { uid: null } };
+    return { ...hero, talents: {} };
   });
   const presets = data[PRESETS_STORAGE_KEY];
   if (presets !== undefined && !isSaveRecord(presets)) throw new Error('配裝預設格式錯誤。');

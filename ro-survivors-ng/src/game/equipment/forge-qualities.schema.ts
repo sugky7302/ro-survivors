@@ -8,7 +8,6 @@ const rule = z.strictObject({
   random: count,
   tiers: z.tuple([tier, tier]).refine(([low, high]) => low <= high, '詞條最低階不得高於最高階。'),
   cardSockets: z.tuple([count, count]),
-  runeSockets: count,
   kinds: z.array(z.enum(ForgeAffixKind)).min(1)
     .refine(kinds => new Set(kinds).size === kinds.length, '詞條類別不得重複。'),
   specialLimit: count,

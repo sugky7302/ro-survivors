@@ -2,12 +2,9 @@ import { canCardFitGearSlot, getCardById, getExpandedCardById } from '../../card
 import type { Character } from '../../characters/character.types';
 import { getEquipmentById } from '../equipment.rules';
 import {
-  FORGE_SOCKET_REMOVAL_COST, ForgeSocketKind, quoteForgeSocket, forgeSocketContents,
-  forgeSocketQuality,
+  FORGE_SOCKET_REMOVAL_COST, ForgeSocketKind, forgeSocketContents, forgeSocketQuality,
 } from '../forge-sockets.rules';
 import { readForgeState } from '../forge.rules';
-import { RUNE_TALENTS } from '../../talents/rune-talents';
-import { isRuneId } from '../runes.rules';
 import {
   type AccountStash, type EquipmentReference, type GearInstance,
 } from '../../inventory/account-stash';
@@ -35,7 +32,7 @@ export function canManageGearSockets(
   gear: GearInstance, characterId: string, others: readonly EquipmentReference[] = [],
 ): boolean {
   return (!!gear.baseProgress || gear.forge !== undefined) && canManageForgeSockets(gear, characterId, others) &&
-    [ForgeSocketKind.Card, ForgeSocketKind.Rune].some((kind) => forgeSocketContents(gear, kind).length > 0);
+    forgeSocketContents(gear, ForgeSocketKind.Card).length > 0;
 }
 
 /** 鑲嵌與拆卸都使用同一個孔位識別。序號從零開始。 */
@@ -57,7 +54,7 @@ export function canManageForgeSockets(
     !others.some(({ id, equipped }) => id !== characterId && Object.values(equipped).includes(gear.uid));
 }
 
-/** 檢查孔位與卡片部位或符文種類。此階段可保存既有符文孔序。 */
+/** 檢查孔位與卡片部位。 */
 export function canInsertForgeSocket(
   gear: GearInstance, address: ForgeSocketAddress, value: number | string, _job: JobId,
 ): boolean {
@@ -67,11 +64,6 @@ export function canInsertForgeSocket(
   if (address.kind === ForgeSocketKind.Card && typeof value === 'number') {
     const card = getCardById(value) ?? getExpandedCardById(value);
     return !!card && canCardFitGearSlot(card, slot);
-  }
-  if (address.kind === ForgeSocketKind.Rune) {
-    const limit = quoteForgeSocket(gear, ForgeSocketKind.Rune)?.limit ?? 0;
-    return address.index < limit && (gear.baseProgress
-      ? RUNE_TALENTS.some(node => node.rune === value) : isRuneId(value));
   }
   return false;
 }
@@ -84,16 +76,6 @@ export function insertForgeSocket(
 ): AccountStash | undefined {
   if (!stash.inventory.includes(gear) || !canManageForgeSockets(gear, character.id, others) ||
       !canInsertForgeSocket(gear, address, value, character.promotion ?? character.job)) return undefined;
-  if (address.kind === ForgeSocketKind.Rune && typeof value === 'string') {
-    const runes = { ...stash.runes };
-    const count = runes[value] ?? 0;
-    if (count <= 0) return undefined;
-    if (count === 1) delete runes[value];
-    else runes[value] = count - 1;
-    const slots = [...(gear.runes ?? [])];
-    slots[address.index] = value;
-    return { ...stash, runes, inventory: stash.inventory.map((entry) => entry === gear ? { ...gear, runes: slots } : entry) };
-  }
   const cards = { ...stash.cards };
   const nextCards = [...gear.cards];
   if (address.kind === ForgeSocketKind.Card && typeof value === 'number') {
@@ -123,22 +105,16 @@ export function removeForgeSockets(
       selection.some(({ kind, index, value }) => forgeSocketContents(gear, kind)[index] !== value)) return undefined;
 
   const cards = { ...stash.cards };
-  const runes = { ...stash.runes };
   const nextCards = [...gear.cards];
-  const nextRunes = [...(gear.runes ?? [])];
   for (const { kind, index, value } of selection) {
     if (kind === ForgeSocketKind.Card && typeof value === 'number') {
       nextCards[index] = null;
       cards[value] = (cards[value] ?? 0) + 1;
-    } else if (kind === ForgeSocketKind.Rune && typeof value === 'string') {
-      nextRunes[index] = null;
-      const count = Object.hasOwn(runes, value) ? runes[value]! : 0;
-      Object.defineProperty(runes, value, { value: count + 1, writable: true, enumerable: true, configurable: true });
     }
   }
-  const next = { ...gear, cards: nextCards, ...(gear.runes && { runes: nextRunes }) };
+  const next = { ...gear, cards: nextCards };
   return {
-    ...stash, cards, ...(selection.some(({ kind }) => kind === ForgeSocketKind.Rune) && { runes }),
+    ...stash, cards,
     kafra: stash.kafra - cost, inventory: stash.inventory.map((entry) => entry === gear ? next : entry),
   };
 }

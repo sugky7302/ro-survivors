@@ -19,7 +19,7 @@ import { getEquipmentById } from '@game/equipment';
 import { GearSlotKind, type WeaponType } from '@game/items';
 import { getJob, JobId } from '@game/jobs';
 import {
-  equippedRuneKeys, SPEC_RESET_KAFRA_COST, TALENT_JOB_META, getJobLineage, getRemainingTalentPoints, getTalentPointsBudget,
+  SPEC_RESET_KAFRA_COST, TALENT_JOB_META, getJobLineage, getRemainingTalentPoints, getTalentPointsBudget,
   getTotalSpentPoints,
 } from '@game/skills';
 import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
@@ -56,7 +56,7 @@ import { RoButtonDirective } from '@web/ui/controls';
       <ro-talent-tree-board
         [treeJobId]="activeJobId()"
         [currentJobId]="currentJob()"
-        [jobLevel]="character().jobLevel" [runeKeys]="keys()"
+        [jobLevel]="character().jobLevel"
         [allocations]="character().talents"
         [profile]="character()" [lockedSpec]="effectiveLockedSpec()"
         [requireSpecialization]="isSpecializationTree()"
@@ -159,7 +159,6 @@ export class TalentsTabComponent {
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
 
-  readonly keys = computed(() => equippedRuneKeys(this.character(), this.stash().inventory));
   readonly allocateTalent = output<string>();
   readonly deallocateTalent = output<string>();
   readonly resetTalents = output<JobId>();

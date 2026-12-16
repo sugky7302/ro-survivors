@@ -1,7 +1,7 @@
 {
   "mvp": {
     "extract": "Extrair selo MVP",
-    "loss": "A extração consome o equipamento e concede um selo por afixo exaltado. Cartas e runas voltam ao depósito.",
+    "loss": "A extração consome o equipamento e concede um selo por afixo exaltado. As cartas voltam ao depósito.",
     "take": "Confirmar extração ({count})",
     "blocked": "Verifique proteção, equipamento, afixos e FP.",
     "graft": "Aplicar selo MVP",
@@ -79,7 +79,7 @@
       "chooseEffect": "Escolha um efeito de equipamento",
       "missingDust": "Faltam {count} de pó de forja.",
       "dismantleReward": "Receba {count} de pó de forja.",
-      "dismantleBlocked": "Desequipe e desproteja o item. Remova as runas e conclua as escolhas e a conversão pendentes.",
+      "dismantleBlocked": "Desequipe e desproteja o item. Conclua as escolhas e a conversão pendentes.",
       "dismantleConfirm": "Desmontar {name} para receber {count} de pó de forja? As cartas encaixadas voltarão ao álbum."
     },
     "layout": {
@@ -98,7 +98,7 @@
       "socketAction": "Estado e ação",
       "socketFull": "Todos abertos",
       "socketLocked": "Indisponível",
-      "socketNote": "Abra um espaço aqui para encaixar uma carta ou runa.",
+      "socketNote": "Abra um espaço aqui para encaixar uma carta.",
       "forgePreview": "Prévia da forja",
       "lock": "Bloquear",
       "unlock": "Desbloquear",
@@ -123,13 +123,8 @@
         "empty": "Não há equipamento com afixos que você possa escolher, bloquear ou rerrolar."
       },
       "sockets": {
-        "description": "Abra um espaço aqui para encaixar uma carta ou runa.",
+        "description": "Abra um espaço aqui para encaixar uma carta.",
         "empty": "Não há equipamento que possa receber mais encaixes."
-      },
-      "runes": {
-        "description": "Use fragmentos de runa e Zeny para criar runas.",
-        "empty": "Criar runas dispensa a seleção de equipamento.",
-        "label": "Runas"
       }
     },
     "atMaximum": "Já está no máximo (+{n}).",

@@ -20,7 +20,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import type { AccountStash, GearInstance, WornCosmetics } from '@game/inventory';
 import type { Character } from '@game/characters';
 import {
-  activeRuneWord, matchRuneWord, canEquipInSlot, computeRefinedBaseStats, getCardSlotCount,
+  canEquipInSlot, computeRefinedBaseStats, getCardSlotCount,
   getEquipmentById, getGearStatEffects, canJobEquipItem, findOtherHolderName, canManageGearSockets,
 } from '@game/equipment';
 import {
@@ -346,18 +346,7 @@ export class EquipTabComponent {
     return gearBaseStatsSummary(gear);
   }
 
-  /** 找到目前裝備按孔序組成的配方。 */
-  runeWordFor(gear: GearInstance) {
-    return matchRuneWord(gear);
-  }
-
-  /** 依目前配裝顯示出戰時採用的唯一配方。 */
-  readonly activeWordUid = computed(() => {
-    const character = this.character();
-    return activeRuneWord(character.equipped, this.stash().inventory, character.runeWordChoice)?.uid;
-  });
-
-  /** 整理固定屬性、隨機屬性與實例已鑲嵌的符文效果。 */
+  /** 整理固定屬性、隨機屬性。 */
   affixLines(gear: GearInstance) {
     return buildKeyedGearAffixLines(gear, (key, args) => this.i18n.t(key, args),
       (id) => getSkill(id) ? `skill.${localeKeySegment(id)}.name` : id);

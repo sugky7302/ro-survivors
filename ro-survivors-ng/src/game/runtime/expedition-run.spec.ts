@@ -88,7 +88,6 @@ it('固定裝備完整跑到首領結算，續玩保留選卡歷史與獎勵', {
   const resumed = runField(true);
   expect(original.summary?.victory).toBe(true);
   expect(resumed).toEqual(original);
-  expect(original.summary?.fieldRewards?.runes).toEqual({});
   expect(original.summary?.lootGear.every(item => item.baseProgress?.tier === 1)).toBe(true);
   expect({ threshold: original.threshold, boss: original.boss, damage: original.damage, cards: original.choices.length }).toEqual({
     threshold: 103050, boss: 813750, cards: 44,

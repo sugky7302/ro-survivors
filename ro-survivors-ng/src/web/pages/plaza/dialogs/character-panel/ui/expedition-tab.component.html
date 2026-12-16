@@ -32,7 +32,6 @@
       <b>{{ skill.name | translate }}</b>
       @if (main || banned) { <strong>{{ (main ? 'character.expedition.core' : 'character.expedition.banned') | translate }}</strong> }
       <small>{{ 'character.expedition.weight' | translate }} {{ banned ? 0 : skill.weight }} · {{ 'character.expedition.gear' | translate }} +{{ skill.level }}</small>
-      <small>{{ 'character.expedition.rune' | translate }} {{ skill.rune ? '✓' : '—' }}</small>
     </button>
   }
 </div>

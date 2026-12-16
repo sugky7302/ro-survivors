@@ -26,8 +26,8 @@ import {
   type Imprint, previewImprints, extractImprints, graftChoices, graftImprint,
   craftWithFp, fpOffers, type FpOffer, BASE_LIMITS, promotionBranches, promoteBase, type BaseProgress,
   formatItemDisplayName, getEquipmentById, getRefineKind,
-  type GearAffix, type ForgeSocketQuote, quoteForgeSocket, quoteTieredForgeCraft, RUNES, type RuneId,
-  canManageGearSockets, ForgeSocketKind, craftRune, getBlacksmithRefinePreview, getBlacksmithSocketOffer, openBlacksmithSocket,
+  type GearAffix, type ForgeSocketQuote, quoteForgeSocket, quoteTieredForgeCraft,
+  canManageGearSockets, ForgeSocketKind, getBlacksmithRefinePreview, getBlacksmithSocketOffer, openBlacksmithSocket,
   settleForgeAffix, payForgeLock, payForgeReroll, settleForgeReroll, isRefinableGear, performLocalRefine,
   type BlacksmithRefineOutcome, FORGE_LOCK_KAFRA_COST, forgeRerollKafraCost, blacksmithDismantleDust,
   blacksmithUpgradeDraft, canDismantleGear, dismantleBlacksmithGear, performBlacksmithUpgrade,
@@ -62,14 +62,14 @@ type SmithFilter = (typeof SmithFilter)[keyof typeof SmithFilter];
 const DEFAULT_FILTER: SmithFilter = 'all';
 
 /** 鐵匠工作頁籤及其顯示順序。 */
-const WORK_TABS = ['refine', 'sockets', 'forge', 'runes', 'upgrade', 'dismantle'] as const;
+const WORK_TABS = ['refine', 'sockets', 'forge', 'upgrade', 'dismantle'] as const;
 /** 每項服務下的實際操作，沿用現有儲存值。 */
 type WorkTab = typeof WORK_TABS[number];
 
 const SERVICES = [
   { id: 'refine', operations: ['refine', 'upgrade', 'dismantle'] },
   { id: 'forge', operations: ['forge'] },
-  { id: 'sockets', operations: ['sockets', 'runes'] },
+  { id: 'sockets', operations: ['sockets'] },
 ] satisfies { id: WorkTab; operations: WorkTab[] }[];
 
 const SOCKET_TAB: WorkTab = 'sockets';
@@ -79,7 +79,6 @@ const TAB_LABELS: Readonly<Record<WorkTab, string>> = {
   refine: 'npc.blacksmith.refine',
   forge: 'equipment.forge.workshop',
   sockets: 'equipment.sockets.openTitle',
-  runes: 'equipment.rune.craft',
   upgrade: 'npc.blacksmith.upgrade.title',
   dismantle: 'npc.blacksmith.upgrade.dismantle',
 };
@@ -130,7 +129,6 @@ export class BlacksmithDialogComponent {
   private readonly manifestService = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
-  private readonly runeCards = viewChildren<ElementRef<HTMLButtonElement>>('runeCard');
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
@@ -159,7 +157,6 @@ export class BlacksmithDialogComponent {
   protected readonly dismantleDust = blacksmithDismantleDust;
   protected readonly forgeRuleAt = forgeRuleAt;
   readonly lockCost = FORGE_LOCK_KAFRA_COST;
-  readonly runeCost = zenyToKafra;
   readonly rerollCost = forgeRerollKafraCost;
   readonly selectedChoice = signal<number | null>(null);
   readonly upgradeChoices = signal<Readonly<Record<string, number>>>({});
@@ -209,8 +206,6 @@ export class BlacksmithDialogComponent {
   /** 列出可進行這項作業的裝備。材料與卡普拉點數只限制提交。 */
   readonly candidates = computed<readonly GearInstance[]>(() => {
     const tab = this.activeTab();
-    if (tab === 'runes') return [];
-
     const char = this.character();
     const stash = this.stash();
     const equippedSet = new Set(Object.values(char.equipped));
@@ -231,11 +226,9 @@ export class BlacksmithDialogComponent {
         }
         if (!isRefinableGear(gear, char.id) || otherEquipped.has(gear.uid)) return false;
         if (tab === 'sockets') {
+          const quote = quoteForgeSocket(gear, ForgeSocketKind.Card);
           return canManageGearSockets(gear, char.id, this.otherCharacters()) ||
-            [ForgeSocketKind.Card, ForgeSocketKind.Rune].some((kind) => {
-            const quote = quoteForgeSocket(gear, kind);
-            return quote !== undefined && quote.opened < quote.limit;
-          });
+            (quote !== undefined && quote.opened < quote.limit);
         }
 
         if (tab === 'forge') {
@@ -397,62 +390,17 @@ export class BlacksmithDialogComponent {
     if (stash) this.emitStash(stash);
   }
 
-  /** 合成選單列出全套配方。 */
-  readonly runeIds = Object.keys(RUNES) as readonly RuneId[];
-  /** 合成按鈕使用目前配方的固定價格。 */
-  readonly runeRecipes = RUNES;
-  /** 選擇配方時先預覽，再由表單確認。 */
-  readonly selectedRune = signal<RuneId>('poringGel');
-  readonly focusedRune = signal<RuneId>('poringGel');
-
-  /** 點選或啟動卡片時更新配方，供底部按鈕確認。 */
-  selectRune(id: RuneId): void {
-    this.focusedRune.set(id);
-    this.selectedRune.set(id);
-  }
-
-  /** 以方向鍵巡覽符文卡片。按下 Enter 採用目前聚焦的配方。 */
-  onRuneKeydown(event: KeyboardEvent, id: RuneId): void {
-    const index = this.runeIds.indexOf(id);
-    const count = this.runeIds.length;
-    let offset: number;
-    switch (event.key) {
-      case 'Enter':
-        event.preventDefault();
-        this.selectRune(id);
-        return;
-      case 'ArrowUp':
-      case 'ArrowLeft': offset = -1; break;
-      case 'ArrowDown':
-      case 'ArrowRight': offset = 1; break;
-      default: return;
-    }
-    event.preventDefault();
-    const next = (index + offset + count) % count;
-    this.focusedRune.set(this.runeIds[next]!);
-    this.runeCards()[next]?.nativeElement.focus();
-  }
-
-  /** 將合成及圖鑑變更交給廣場保存。 */
-  onCraftRune(): void {
-    if (this.saving()) return;
-    const stash = craftRune(this.stash(), this.selectedRune());
-    if (stash) this.emitStash(stash);
-  }
-
-  /** 顯示三類孔位庫存、價格及開孔資格。 */
+  /** 顯示卡片孔位庫存、價格及開孔資格。 */
   readonly socketOffers = computed(() => {
     const gear = this.selectedGear();
     if (!gear) return [];
-    return [ForgeSocketKind.Card, ForgeSocketKind.Rune].flatMap((kind) => {
-      const offer = getBlacksmithSocketOffer(gear, this.stash(), kind);
-      return offer ? [offer] : [];
-    });
+    const offer = getBlacksmithSocketOffer(gear, this.stash(), ForgeSocketKind.Card);
+    return offer ? [offer] : [];
   });
 
   /** 依資源種類翻譯開孔材料。 */
   socketMaterial(offer: Pick<ForgeSocketQuote, 'material'>): string {
-    return offer.material === undefined ? this.i18n.t('equipment.sockets.fragments') : this.oreName(offer.material);
+    return offer.material === undefined ? '' : this.oreName(offer.material);
   }
 
   /** 依開孔報價指出材料、卡普拉點數或兩者不足。 */
@@ -468,10 +416,6 @@ export class BlacksmithDialogComponent {
   /** 只在底部提示描述精煉或合成所缺的資源時標紅。 */
   protected footerHasShortage(): boolean {
     const stash = this.stash();
-    if (this.activeTab() === 'runes') {
-      const recipe = this.runeRecipes[this.selectedRune()];
-      return (stash.runeFragments ?? 0) < recipe.fragments || stash.kafra < this.runeCost(recipe.zeny);
-    }
     const upgrade = this.upgrade();
     if (upgrade) return stash.kafra < upgrade.kafra || (stash.forgeDust ?? 0) < upgrade.dust;
     const quote = this.activeTab() === 'refine' ? this.preview() : null;
@@ -505,7 +449,6 @@ export class BlacksmithDialogComponent {
 
     this.imprintId.set('');
     this.activeTab.set(tab);
-    this.focusedRune.set(this.selectedRune());
     try {
       this.storage.write(TAB_SETTING, tab);
     } catch {
@@ -514,7 +457,7 @@ export class BlacksmithDialogComponent {
 
     const uid = this.selectedUid();
     const keepSelection = this.candidates().some((gear) => gear.uid === uid);
-    if (!keepSelection && tab !== 'runes') this.selectedUid.set(null);
+    if (!keepSelection) this.selectedUid.set(null);
     if (!this.candidateItems().length || (keepSelection && !this.selectedGear())) {
       this.filter.set(DEFAULT_FILTER);
     }

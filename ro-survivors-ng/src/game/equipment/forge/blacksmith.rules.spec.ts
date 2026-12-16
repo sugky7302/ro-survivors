@@ -118,7 +118,7 @@ describe('鐵匠升階和分解', () => {
   it('史詩升傳說時選齊詞綴和效果才扣費，並使用當前倉庫驗證重送', () => {
     const character = makeChar();
     const item = { uid: 'epic', itemId: 1104, quality: ForgeQuality.Epic, tier: 1 as const, refine: 7,
-      cards: [4001], jewels: ['red'], runes: ['poringGel'], affixes: [{ stat: 'str', value: 3, tier: 1 }] };
+      cards: [4001], jewels: ['red'], affixes: [{ stat: 'str', value: 3, tier: 1 }] };
     const stash = normalizeAccountStash({ inventory: [item], forgeDust: 5, kafra: 200 });
     const plan = blacksmithUpgradeDraft(item, character.id, [])!;
     expect(plan).toMatchObject({ quality: ForgeQuality.Legendary, dust: 5, kafra: 200 });
@@ -131,7 +131,7 @@ describe('鐵匠升階和分解', () => {
     expect(result).toMatchObject({ forgeDust: 0, kafra: 0 });
     const gear = result.inventory[0]!;
     expect(gear).toMatchObject({ quality: ForgeQuality.Legendary, refine: 7, cards: item.cards, jewels: item.jewels,
-      runes: item.runes, gearEffects: [plan.effects[0]?.options[0]], qualityUpgrade: { version: 1, fixedCount: 3, randomCount: 3 } });
+      gearEffects: [plan.effects[0]?.options[0]], qualityUpgrade: { version: 1, fixedCount: 3, randomCount: 3 } });
     expect(getCardSlotCount(gear.itemId, gear.quality, gear)).toBe(getCardSlotCount(item.itemId, item.quality));
     const str = gear.affixes?.find((affix) => (affix as { stat: string }).stat === 'str');
     expect(str).toMatchObject({ tier: 2 });

@@ -20,8 +20,6 @@ export interface GearInstance {
   readonly cards: readonly (number | null)[];
   readonly affixes?: readonly unknown[];
   readonly jewels?: readonly unknown[];
-  /** 依順序保存已開符文孔。空孔保存為 null。 */
-  readonly runes?: readonly (string | null)[];
   readonly owner?: string;
   readonly safe?: boolean;
   readonly refine?: number;
@@ -73,15 +71,9 @@ export interface AccountStashV1 {
   /** 最近一次領取每週 T3 首通粉塵的週索引。 */
   readonly forgeDustWeek?: number;
   readonly unlocks?: readonly string[];
+  /** 已發放獎勵的局識別碼，供重送同一局時防止重複發獎。 */
+  readonly settledRunIds?: readonly string[];
   readonly prizeEnd?: number;
-  /** 單機擴充貨幣。v1 投影時省略。 */
-  readonly runeFragments?: number;
-  /** 單機存檔保存從裝備卸下的符文。 */
-  readonly runes?: Readonly<Record<string, number>>;
-  /** 首次取得的符文。符文用完時仍保留圖鑑。 */
-  readonly runeCatalog?: readonly string[];
-  /** 隨庫存結算保存的全帳號局識別碼。 */
-  readonly runeRewardedRuns?: readonly string[];
 }
 
 /** 表示已補齊預設值的帳號庫存，供遊戲規則讀取與產生變更。 */
@@ -122,28 +114,23 @@ export function isGearInstance(value: unknown): value is GearInstance {
     (value['affixes'] === undefined || Array.isArray(value['affixes'])) &&
     (value['jewels'] === undefined || Array.isArray(value['jewels'])) &&
     (value['gearEffects'] === undefined || (Array.isArray(value['gearEffects']) &&
-      value['gearEffects'].every((id) => typeof id === 'string'))) &&
-    (value['runes'] === undefined || (Array.isArray(value['runes']) &&
-      value['runes'].every((rune) => rune === null || typeof rune === 'string')));
+      value['gearEffects'].every((id) => typeof id === 'string')));
 }
 
 /** 驗證共用倉庫與選用貨幣欄位的存檔形狀。 */
 export function isAccountStashV1(value: unknown): value is AccountStashV1 {
   return isRecord(value) && (value['expeditionVersion'] === undefined || value['expeditionVersion'] === 2) &&
-    ['cards', 'materials', 'jewels', 'runes', 'baseStones', 'affixShards'].every((key) => {
+    ['cards', 'materials', 'jewels', 'baseStones', 'affixShards'].every((key) => {
     const map = value[key];
     return map === undefined || (isRecord(map) && Object.values(map).every(isCount));
-  }) && ['kafra', 'dust', 'forgeDust', 'forgeDustWeek', 'zeny', 'runeFragments'].every((key) => value[key] === undefined || isCount(value[key])) &&
+  }) && ['kafra', 'dust', 'forgeDust', 'forgeDustWeek', 'zeny'].every((key) => value[key] === undefined || isCount(value[key])) &&
     (value['imprints'] === undefined || (Array.isArray(value['imprints']) && value['imprints'].every(isImprint) &&
       new Set(value['imprints'].map(mark => mark.id)).size === value['imprints'].length)) &&
     (value['inventory'] === undefined || (Array.isArray(value['inventory']) && value['inventory'].every(isGearInstance))) &&
     (value['unlocks'] === undefined || Array.isArray(value['unlocks'])) &&
+    (value['settledRunIds'] === undefined || (Array.isArray(value['settledRunIds']) && value['settledRunIds'].every((id) => typeof id === 'string'))) &&
     (value['legacyZenyNotice'] === undefined || (isRecord(value['legacyZenyNotice']) &&
-      isCount(value['legacyZenyNotice']['zeny']) && isCount(value['legacyZenyNotice']['kafra']))) &&
-    ['runeCatalog', 'runeRewardedRuns'].every((key) => {
-      const entries = value[key];
-      return entries === undefined || (Array.isArray(entries) && entries.every((entry) => typeof entry === 'string'));
-    });
+      isCount(value['legacyZenyNotice']['zeny']) && isCount(value['legacyZenyNotice']['kafra'])));
 }
 
 /** 移除舊 Zeny 並累加卡普拉點數。呼叫端必須把結果寫為同一筆倉庫資料。 */
@@ -175,11 +162,31 @@ export function migrateForgeRefinements<T extends AccountStashV1>(saved: T): T {
   };
 }
 
-/** 補齊庫存預設值，將舊最高品質轉為遺物並修復零值詞條。 */
+/** 舊版裝備符文孔與符文庫存的欄位。符文已改為局內卡片，讀檔時一律丟棄。 */
+const LEGACY_RUNE_STASH_KEYS = ['runes', 'runeFragments', 'runeCatalog', 'runeRewardedRuns'] as const;
+
+/** 登記已結算的局識別碼，重送同一局時不會重複發獎。 */
+export function recordSettledRun<T extends AccountStashV1>(stash: T, id: string): T {
+  return stash.settledRunIds?.includes(id) ? stash : { ...stash, settledRunIds: [...(stash.settledRunIds ?? []), id] };
+}
+
+/** 丟棄舊版裝備上的符文孔位，其餘欄位維持原樣。 */
+function stripGearRunes(gear: GearInstance): GearInstance {
+  if (!Object.hasOwn(gear, 'runes')) return gear;
+  const { runes: _runes, ...rest } = gear as GearInstance & { readonly runes?: unknown };
+  return rest;
+}
+
+/** 補齊庫存預設值，將舊最高品質轉為遺物並修復零值詞條，並丟棄舊版符文欄位。 */
 export function normalizeAccountStash(saved: AccountStashV1 = {}): AccountStash {
+  const rest: Record<string, unknown> = { ...saved };
+  for (const key of LEGACY_RUNE_STASH_KEYS) delete rest[key];
+  // 舊版以符文結算記錄防止重複發獎，改名後沿用同一份識別碼。
+  const legacySettled = (saved as { readonly runeRewardedRuns?: readonly string[] }).runeRewardedRuns;
+  if (legacySettled?.length) rest['settledRunIds'] = [...new Set([...(saved.settledRunIds ?? []), ...legacySettled])];
   return {
-    ...saved,
-    inventory: (saved.inventory ?? []).map((gear) => repairZeroGearAffixes(normalizeLegacyRelic(gear))),
+    ...(rest as AccountStashV1),
+    inventory: (saved.inventory ?? []).map((gear) => repairZeroGearAffixes(normalizeLegacyRelic(stripGearRunes(gear)))),
     cards: { ...saved.cards },
     materials: { ...saved.materials },
     kafra: saved.kafra ?? 0,

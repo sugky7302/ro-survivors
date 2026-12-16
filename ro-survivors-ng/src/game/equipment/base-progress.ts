@@ -1,8 +1,8 @@
 /** 基底容量獨立於品質、舊地圖階級及精煉。 */
 export const BASE_LIMITS = {
-  1: { refine: 7, fp: 6, cards: 1, runes: 0, affixes: 2, grafts: 0 },
-  2: { refine: 9, fp: 10, cards: 1, runes: 1, affixes: 4, grafts: 0 },
-  3: { refine: 10, fp: 14, cards: 2, runes: 1, affixes: 4, grafts: 1 },
+  1: { refine: 7, fp: 6, cards: 1, affixes: 2, grafts: 0 },
+  2: { refine: 9, fp: 10, cards: 1, affixes: 4, grafts: 0 },
+  3: { refine: 10, fp: 14, cards: 2, affixes: 4, grafts: 1 },
 } as const;
 
 /** 初階沒有分支。升到二階後固定沿用當時的分支。 */

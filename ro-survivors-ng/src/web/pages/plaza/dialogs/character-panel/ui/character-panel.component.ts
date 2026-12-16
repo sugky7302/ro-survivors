@@ -42,9 +42,9 @@ import {
 } from '@game/equipment';
 import { getJob, jobTranslationKey, type JobId } from '@game/jobs';
 import {
-  equippedRuneKeys, SPEC_RESET_KAFRA_COST, TALENT_JOB_META, allocateTalent, deallocateTalent, getJobBranches,
+  SPEC_RESET_KAFRA_COST, TALENT_JOB_META, allocateTalent, deallocateTalent, getJobBranches,
   talentBranchKey, getJobLineage, getRemainingTalentPoints, getTalentById, resetJobTalents,
-  resetSpecialization, type RuneBoardState,
+  resetSpecialization,
 } from '@game/skills';
 import { LoadoutPresetsDialogComponent } from '@web/ui/loadout-presets';
 import { isStylistLookAllowed } from '@web/adapters/manage-cosmetics';
@@ -65,7 +65,6 @@ import { EquipTabComponent } from './equip-tab.component';
 import { InvTabComponent } from './inv-tab.component';
 import { StatsTabComponent } from './stats-tab.component';
 import { TalentsTabComponent } from './talents-tab.component';
-import { RuneBoardTabComponent } from './rune-board-tab.component';
 
 /** 管理廣場角色視窗的分頁、配裝操作與進度更新。 */
 @Component({
@@ -85,7 +84,6 @@ import { RuneBoardTabComponent } from './rune-board-tab.component';
     CardSocketPanelComponent,
     StatsTabComponent,
     TalentsTabComponent,
-    RuneBoardTabComponent,
     ExpeditionTabComponent,
     LoadoutPresetsDialogComponent,
     CosmeticWardrobeComponent,
@@ -211,9 +209,6 @@ import { RuneBoardTabComponent } from './rune-board-tab.component';
               (adjustStat)="onAdjustStat($event.stat, $event.delta)"
               (resetStats)="onResetStats()"
             />
-          }
-          @case ('runes') {
-            <ro-rune-board-tab [character]="character()" (boardChange)="onRuneBoardChange($event)" />
           }
           @case ('talents') {
             <ro-talents-tab
@@ -381,9 +376,8 @@ export class CharacterPanelComponent {
       { id: 'pets', label: this.i18n.translate('character.tabs.pets') },
       { id: 'cos', label: this.i18n.translate('character.tabs.cosmetics') },
       { id: 'stats', label: this.i18n.translate('character.tabs.status') },
-      ...(this.character().runeBoard ? [] : [{ id: 'talents', label: this.i18n.translate('character.tabs.job') }]),
+      { id: 'talents', label: this.i18n.translate('character.tabs.job') },
       { id: 'expedition', label: this.i18n.translate('character.tabs.expedition') },
-      { id: 'runes', label: this.i18n.translate('character.tabs.runes') },
     ];
   });
 
@@ -645,8 +639,7 @@ export class CharacterPanelComponent {
     const job = this.talentJob();
     const node = getTalentById(talentId);
     if (node?.job === job && (TALENT_JOB_META[job]?.rank ?? 1) >= 2 && char.spec === undefined) return;
-    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char,
-      node ? undefined : equippedRuneKeys(char, this.stash().inventory));
+    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char);
     if (!res.changed) return;
     this.stateChanged.emit({
       character: { ...char, talents: res.talents, spec: res.spec },
@@ -749,11 +742,6 @@ export class CharacterPanelComponent {
   }
 
   /** 只有明確套用時才將草稿交由角色儲存流程持久化。 */
-  /** 符文盤異動：存回角色。 */
-  onRuneBoardChange(runeBoard: RuneBoardState): void {
-    this.stateChanged.emit({ character: { ...this.character(), runeBoard }, stash: this.stash() });
-  }
-
   applyExpedition(expedition: ExpeditionSelection): void {
     this.expeditionDraft.set(undefined);
     this.stateChanged.emit({ character: { ...this.character(), expedition }, stash: this.stash() });

@@ -173,7 +173,6 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: true as const }),
     ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: true as const }),
     ...(this.config.meatPickupRules !== false && { meatPickupRules: true as const }),
-    ...(!this.config.legacyStarTide && { relicRuneRules: true as const }),
     ...(this.soulCharge > 0 && {
       soulCharge: this.soulCharge,
       soulChargeAgeMs: Math.max(0, this.elapsedMs - this.soulChargeAppliedAtMs),

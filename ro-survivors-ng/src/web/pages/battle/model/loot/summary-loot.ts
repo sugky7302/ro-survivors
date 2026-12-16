@@ -37,7 +37,7 @@ export function buildSummaryLootItems(
 
   const field = summary.fieldRewards;
   if (field) {
-    for (const key of ['materials', 'baseStones', 'affixShards', 'runes'] as const) {
+    for (const key of ['materials', 'baseStones', 'affixShards'] as const) {
       for (const [id, amount] of Object.entries(field[key])) {
         items.push({ title: translate('stage.hunt.' + key) + ' · ' + id + ' ×' + amount, quality: 1 });
       }

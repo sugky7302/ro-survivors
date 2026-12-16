@@ -5,11 +5,10 @@ import { type ForgeQuality } from './forge.constants';
 import { forgeQualityForState, readForgeState } from './forge.rules';
 import { GearSlotKind, type GearQualityUpgrade, type RefineOreId } from './equipment.types';
 
-/** 保留舊寶石識別碼供讀檔，僅卡片與符文可操作。 */
+/** 保留舊寶石識別碼供讀檔，僅卡片可操作。 */
 export const ForgeSocketKind = {
   Card: 'card',
   Jewel: 'jewel',
-  Rune: 'rune',
 } as const;
 
 /** 由孔位種類常數取得可用值。 */
@@ -26,10 +25,9 @@ export interface ForgeSocketGear {
   readonly unid?: boolean;
   readonly cards: readonly (number | null)[];
   readonly jewels?: readonly unknown[];
-  readonly runes?: readonly (string | null)[];
 }
 
-/** 下一孔的位置、資格與費用。沒有材料 ID 表示使用符文碎片。 */
+/** 下一孔的位置、資格與費用。 */
 export interface ForgeSocketQuote {
   readonly kind: ForgeSocketKind;
   readonly quality: ForgeQuality;
@@ -40,17 +38,11 @@ export interface ForgeSocketQuote {
   readonly material?: RefineOreId;
 }
 
-/** 允許開符文孔的裝備部位。 */
-const RUNE_SLOTS: ReadonlySet<GearSlotKind> = new Set([
-  GearSlotKind.Weapon, GearSlotKind.Shield, GearSlotKind.Armor, GearSlotKind.Garment, GearSlotKind.Shoes,
-]);
-
-/** 符文的空孔使用 null，卡片另兼容舊制的 0。 */
+/** 卡片的空孔使用 null，另兼容舊制的 0。 */
 export function forgeSocketContents(gear: ForgeSocketGear, kind: ForgeSocketKind): readonly (number | string | null)[] {
   switch (kind) {
     case ForgeSocketKind.Card: return gear.cards.map((card) => card || null);
     case ForgeSocketKind.Jewel: return [];
-    case ForgeSocketKind.Rune: return gear.runes ?? [];
   }
 }
 
@@ -60,7 +52,6 @@ export function forgeSocketLimit(quality: ForgeQuality, slot: GearSlotKind, kind
   switch (kind) {
     case ForgeSocketKind.Card: return rule.cardSockets[slot === GearSlotKind.Weapon ? 0 : 1];
     case ForgeSocketKind.Jewel: return 0;
-    case ForgeSocketKind.Rune: return RUNE_SLOTS.has(slot) ? rule.runeSockets : 0;
   }
 }
 
@@ -78,14 +69,11 @@ export function quoteForgeSocket(gear: ForgeSocketGear, kind: ForgeSocketKind): 
   const slot = getEquipmentById(gear.itemId)?.slot;
   if (quality === undefined || !slot) return undefined;
   const opened = forgeSocketContents(gear, kind).length;
-  const limit = gear.baseProgress
-    ? kind === ForgeSocketKind.Card ? BASE_LIMITS[gear.baseProgress.tier].cards : BASE_LIMITS[gear.baseProgress.tier].runes
-    : forgeSocketLimit(quality, slot, kind);
+  const limit = gear.baseProgress ? BASE_LIMITS[gear.baseProgress.tier].cards : forgeSocketLimit(quality, slot, kind);
   const next = opened + 1;
   switch (kind) {
     case ForgeSocketKind.Card: return { kind, quality, opened, limit, count: 1, zeny: 120 * next, material: 1011 };
     case ForgeSocketKind.Jewel: return undefined;
-    case ForgeSocketKind.Rune: return { kind, quality, opened, limit, count: 2 * next, zeny: 400 * next };
   }
 }
 
@@ -93,5 +81,4 @@ export function quoteForgeSocket(gear: ForgeSocketGear, kind: ForgeSocketKind): 
 export const FORGE_SOCKET_REMOVAL_COST: Readonly<Record<ForgeSocketKind, number>> = {
   [ForgeSocketKind.Card]: 100,
   [ForgeSocketKind.Jewel]: 0,
-  [ForgeSocketKind.Rune]: 300,
 };

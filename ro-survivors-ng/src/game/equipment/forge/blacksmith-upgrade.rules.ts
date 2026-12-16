@@ -40,12 +40,12 @@ export function blacksmithDismantleDust(gear: GearInstance): number {
     ? quality - ForgeQuality.Rare : 0;
 }
 
-/** 待選詞綴或有寶石、符文時需先處理；卡片沿用原有退回卡冊規則。 */
+/** 待選詞綴或有寶石時需先處理；卡片沿用原有退回卡冊規則。 */
 export function canDismantleGear(
   stash: AccountStash, gear: GearInstance, character: Character, others: readonly EquipmentReference[],
 ): boolean {
   const forge = readForgeState(gear);
-  return blacksmithDismantleDust(gear) > 0 && !gear.jewels?.some(Boolean) && !gear.runes?.some(Boolean) &&
+  return blacksmithDismantleDust(gear) > 0 && !gear.jewels?.some(Boolean) &&
     !forge?.pending && !forge?.reroll && !gear.qualityUpgrade?.craft?.pending && (gear.forge === undefined || !!forge) &&
     checkGearDiscard(stash, gear.uid, character, others).canDiscard;
 }
