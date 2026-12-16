@@ -192,9 +192,11 @@ const LEGACY_RUNE_TALENT_IDS: ReadonlySet<string> = new Set([
   'wizard.shadow', 'assassin.chain', 'assassin.venom', 'mage.1.energy_coat',
 ]);
 
-/** 丟棄舊版符文天賦與符文之語選擇，其餘欄位維持原樣。 */
+/** 丟棄舊版符文天賦、符文之語選擇與符文盤欄位，其餘欄位維持原樣。舊配點已是已解鎖的卡，不需退點。 */
 function stripLegacyRuneFields(input: CharacterV1): CharacterV1 {
-  const { runeWordChoice: _choice, ...rest } = input as CharacterV1 & { readonly runeWordChoice?: unknown };
+  const { runeWordChoice: _choice, runeBoard: _board, runeBonusPoints: _bonus, ...rest } = input as CharacterV1 & {
+    readonly runeWordChoice?: unknown; readonly runeBoard?: unknown; readonly runeBonusPoints?: unknown;
+  };
   if (!input.talents || !Object.keys(input.talents).some((id) => LEGACY_RUNE_TALENT_IDS.has(id))) return rest;
   return { ...rest, talents: Object.fromEntries(Object.entries(input.talents).filter(([id]) => !LEGACY_RUNE_TALENT_IDS.has(id))) };
 }

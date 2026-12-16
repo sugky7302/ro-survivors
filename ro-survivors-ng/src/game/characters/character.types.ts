@@ -82,10 +82,6 @@ export interface CharacterV1 {
   readonly levelRules?: number;
   readonly stats?: Partial<CharacterStats>;
   readonly talents?: Readonly<Record<string, number>>;
-  /** 符文盤。存在時，戰鬥改以符文盤還原的配點計算，取代舊天賦配點。 */
-  readonly runeBoard?: import('../rune-board/rune-board.types').RuneBoardState;
-  /** 成就解鎖的額外符文點數。 */
-  readonly runeBonusPoints?: number;
   readonly equipped?: Readonly<Record<string, string>>;
   readonly starterGiven?: boolean;
   readonly promotion?: JobId;
