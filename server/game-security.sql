@@ -181,6 +181,15 @@ exception when data_exception then
 end;
 $$;
 
+-- A replacement ticket exists only inside one RPC transaction. Other sessions
+-- cannot see an uncommitted ticket and no ticket survives a commit or rollback.
+create table if not exists ro_guard.replacements (
+  owner_id uuid not null,
+  revision uuid not null,
+  primary key (owner_id, revision)
+);
+revoke all on ro_guard.replacements from public, anon, authenticated;
+
 create or replace function ro_guard.validate_save() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -197,6 +206,7 @@ declare
   dust bigint;
   levels bigint;
   run_key text;
+  replacing boolean := false;
 begin
   if jsonb_typeof(chars) is distinct from 'array' or jsonb_array_length(chars)>15 then
     raise sqlstate 'PT422' using message='Invalid character count';
@@ -213,18 +223,28 @@ begin
       left join jsonb_array_elements(prior) o on c->>'id'=o->>'id';
     if invalid then raise sqlstate 'PT422' using message='Invalid character'; end if;
   end if;
-  if doc->'ro-survivors.account.v1' is not distinct from previous->'ro-survivors.account.v1'
+  if tg_op='UPDATE' then
+    replacing := exists(select from ro_guard.replacements
+      where owner_id=new.owner_id and revision=old.revision);
+    if replacing and not exists(select from public.ro_cloud_history
+       where owner_id=new.owner_id and revision=old.revision) then
+      raise exception 'Original cloud version was not archived';
+    end if;
+  end if;
+  if not replacing and doc->'ro-survivors.account.v1' is not distinct from previous->'ro-survivors.account.v1'
      and not exists(select from jsonb_array_elements(chars || coalesce(prior,'[]')) c
         where c ?| array['inventory','kafra','dust','cards','materials','jewels']) then
     if tg_op='UPDATE' and levels>0 then perform ro_guard.charge(new.owner_id,'levels',levels,3000,5,120); end if;
     return new;
   end if;
   after_assets := ro_guard.inventory(doc);
-  if tg_op='INSERT' then
+  -- A complete replacement has the same absolute limits as a first upload.
+  -- It neither spends nor resets the budgets for subsequent gameplay.
+  if tg_op='INSERT' or replacing then
     if (after_assets->'stock'->>'kafra')::bigint > 10000000 or (after_assets->'stock'->>'dust')::bigint > 1000000
        or (after_assets->>'rare')::integer>2000
        or (select sum(value::bigint) from jsonb_each_text(after_assets->'stock') where key not in ('kafra','dust'))>200000
-    then raise sqlstate 'PT422' using message='Invalid initial assets'; end if;
+    then raise sqlstate 'PT422' using message='Invalid full save assets'; end if;
     return new;
   end if;
   before_assets := ro_guard.inventory(previous);
@@ -258,4 +278,26 @@ $$;
 revoke all on all functions in schema ro_guard from public, anon, authenticated;
 create or replace trigger ro_asset_check before insert or update of save on public.ro_cloud_saves
   for each row execute function ro_guard.validate_save();
+
+-- Keep ordinary commits (including p_manual history requests) strict. The
+-- replacement path reuses the lease, revision, archival and retention logic.
+create or replace function public.ro_cloud_replace(p_lease uuid, p_revision uuid, p_save jsonb)
+returns jsonb language plpgsql security definer
+set search_path = '' as $$
+declare
+  actor uuid := public.ro_cloud_actor();
+  result jsonb;
+begin
+  if p_revision is null or p_save is null then
+    raise sqlstate 'PT422' using message='An existing revision and full save are required';
+  end if;
+  insert into ro_guard.replacements(owner_id,revision) values(actor,p_revision);
+  result := public.ro_cloud_commit(p_lease,p_revision,p_save,null,true);
+  delete from ro_guard.replacements where owner_id=actor and revision=p_revision;
+  return result;
+end;
+$$;
+revoke all on function public.ro_cloud_replace(uuid,uuid,jsonb) from public, anon, authenticated;
+grant execute on function public.ro_cloud_replace(uuid,uuid,jsonb) to authenticated;
+notify pgrst, 'reload schema';
 commit;

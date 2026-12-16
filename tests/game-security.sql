@@ -17,6 +17,8 @@ declare
   path text[] := '{data,ro-survivors.account.v1}';
   change jsonb;
   invite uuid;
+  replacement jsonb;
+  replaced uuid;
 begin
   insert into auth.users(id) values(player),(peer);
   insert into public.ro_player_profiles(owner_id,handle) values(player,'fixture1'),(peer,'fixture2');
@@ -76,6 +78,44 @@ begin
   candidate := jsonb_set(candidate,'{data,ro-survivors.run.v1.alpha}',
       '{"runLoot":[{"id":1101,"quality":4}],"runCards":[4001]}');
   assert public.ro_cloud_commit(lease,head,candidate)->>'revision' is not null;
+  -- An imported file can represent years of progress. Only the explicit
+  -- full-save RPC accepts it without spending game reward budgets.
+  assert not has_function_privilege('anon','public.ro_cloud_replace(uuid,uuid,jsonb)','execute');
+  select revision into head from public.ro_cloud_saves;
+  replacement := jsonb_set(doc,'{data,ro-survivors.characters.v1}',(
+    select jsonb_agg(jsonb_build_object('id','hero'||i,'slot',i,'level',22,'jobLevel',30))
+    from generate_series(0,7) i));
+  replacement := jsonb_set(replacement,path||'{kafra}'::text[],'900000');
+  for change in select * from jsonb_array_elements('[
+    {"kafra":10000001},{"cards":{"9999999":1}},
+    {"inventory":[{"uid":"a","itemId":1101,"cards":[]},{"uid":"a","itemId":1101,"cards":[]}]}
+  ]') loop
+    begin
+      perform public.ro_cloud_replace(lease,head,jsonb_set(replacement,path,change));
+      raise exception 'Invalid full save was accepted';
+    exception when sqlstate 'PT422' then null;
+    end;
+  end loop;
+  begin
+    perform public.ro_cloud_commit(lease,head,replacement);
+    raise exception 'Auto sync accepted an excessive gain';
+  exception when sqlstate 'PT422' then null;
+  end;
+  assert public.ro_cloud_replace(gen_random_uuid(),head,replacement)='{"locked":true}'::jsonb;
+  assert public.ro_cloud_replace(lease,original,replacement)='{"conflict":true}'::jsonb;
+  assert (select revision=head and save=candidate from public.ro_cloud_saves);
+  assert not exists(select from public.ro_cloud_history where revision=head);
+  replaced := (public.ro_cloud_replace(lease,head,replacement)->>'revision')::uuid;
+  assert replaced<>head;
+  assert (select revision=replaced and save=replacement from public.ro_cloud_saves);
+  assert exists(select from public.ro_cloud_history where revision=head and save=candidate);
+  begin
+    perform public.ro_cloud_commit(lease,replaced,jsonb_set(replacement,path||'{kafra}'::text[],'1000000'));
+    raise exception 'Confirmation leaked to another save or reset the currency budget';
+  exception when sqlstate 'PT422' then null;
+  end;
+  assert public.ro_cloud_commit(lease,replaced,null,head)->>'revision' is not null;
+  assert (select save=candidate from public.ro_cloud_saves);
   for i in 1..10 loop
     assert public.ro_request_friend('fixture2')='outgoing';
     invite := (public.ro_friend_snapshot()->'contacts'->0->>'request_id')::uuid;
@@ -86,6 +126,8 @@ begin
     raise exception 'Invitation budget exceeded';
   exception when sqlstate 'PT429' then null;
   end;
+  reset role;
+  assert not exists(select from ro_guard.replacements where owner_id=player);
 end;
 $$;
 rollback;

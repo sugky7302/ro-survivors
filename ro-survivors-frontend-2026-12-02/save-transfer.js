@@ -355,6 +355,8 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
     } finally {
       writing = false;
     }
+    // File, save code and local history imports require a separate cloud decision.
+    window.dispatchEvent(new Event("ro-local-save-replaced"));
     refresh();
     showMessage(title, restoring
       ? translate("Partida restaurada.", "Save restored.", "已還原存檔。", "Save restaurado.", "復元しました。")

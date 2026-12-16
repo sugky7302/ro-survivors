@@ -70,6 +70,7 @@ async function startDevice(base, viewport, seed, enabled = true) {
     resetEmailRedirectTo: resetEmailRedirect,
     resetEmailSubject,
     saveProtection: Boolean(protection),
+    confirmedImports: Boolean(protection),
     liveHandoff: Boolean(protection?.socket),
   } : {supabaseUrl: "", publishableKey: ""}}));
   if (enabled) {
@@ -152,7 +153,229 @@ async function startDevice(base, viewport, seed, enabled = true) {
   return page;
 }
 
-async function login(page, {tryWrongCode = false} = {}) {
+async function verifyManualImport(base) {
+  const lease = randomUUID();
+  const writes = [];
+  const protection = {
+    history: [],
+    rpc(name, args) {
+      if (name === "ro_cloud_claim") {
+        return {lease_id: lease, head: row && {revision: row.revision, updated_at: row.updated_at}};
+      }
+      if (name === "ro_cloud_release") return true;
+      assert.equal(args.p_lease, lease);
+      assert.equal(args.p_revision, row?.revision ?? null);
+      writes.push(name);
+      if (row) this.history.unshift(row);
+      const head = {revision: randomUUID(), updated_at: new Date().toISOString()};
+      row = {...head, save: args.p_save};
+      return head;
+    },
+  };
+  row = null;
+  const page = await startDevice(base, {width: 1280, height: 900}, oldCharacter, true, protection);
+  const dialog = await passwordLogin(page, resetPassword);
+  await dialog.locator("#cloud-save-close").click();
+  await page.locator("#sp-play").click();
+  const imported = structuredClone(row.save);
+  imported.data[charactersKey] = Array.from({length: 8}, (_, slot) => ({
+    ...character("hero-" + slot, "Hero" + slot), slot, level: 22, jobLevel: 30,
+  }));
+  await page.locator("#save-import-file").setInputFiles({
+    name: "heroes.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(imported)),
+  });
+  await page.locator("#npc-options .primary").click();
+  await page.locator("#npc-text").filter({hasText: "存檔已匯入"}).waitFor();
+  await page.locator("#npc-options button:first-of-type").click();
+  await page.locator("#save-cloud").click();
+  const preview = () => dialog.getByRole("button", {name: "備份這台裝置"}).click();
+  const confirm = () => dialog.getByRole("button", {name: "覆蓋雲端備份"}).click();
+  await dialog.getByText(/要上傳匯入的存檔/).waitFor();
+  await preview();
+  await dialog.getByText(/確認後會先將原本的雲端存檔/).waitFor();
+  await dialog.getByRole("button", {name: "取消"}).click();
+  await page.reload({waitUntil: "domcontentloaded"});
+  await openCloudAccount(page);
+  await dialog.getByText(/要上傳匯入的存檔/).waitFor();
+  await preview();
+  await setName(page, "RevisedHero");
+  await confirm();
+  await dialog.getByText(/本機進度已變更/).waitFor();
+  assert.deepEqual(writes, ["ro_cloud_commit"]);
+  assert.equal(row.save.data[charactersKey].length, 1);
+  await preview();
+  await confirm();
+  await dialog.getByText("已儲存雲端備份。").waitFor();
+  assert.deepEqual(writes, ["ro_cloud_commit", "ro_cloud_replace"]);
+  assert.equal(protection.history[0].save.data[charactersKey].length, 1);
+  assert.equal(row.save.data[charactersKey].length, 8);
+  assert.equal(row.save.data[charactersKey][0].name, "RevisedHero");
+  await dialog.locator("#cloud-save-close").click();
+  const saved = page.waitForResponse(response => response.url().endsWith("/rpc/ro_cloud_commit"));
+  await setName(page, "AutoHero");
+  await page.evaluate(() => window.dispatchEvent(new Event("ro-save-important")));
+  await saved;
+  assert.equal(row.save.data[charactersKey][0].name, "AutoHero");
+  await page.context().close();
+}
+
+async function verifyProtectedSaves(base) {
+  let device, lease, transfer;
+  const listeners = new Map();
+  const notify = (event, request) => {
+    for (const send of listeners.values()) send("broadcast", {type: "broadcast", event, payload: {request}});
+  };
+  const protection = {
+    history: [],
+    socket(ws) {
+      ws.onClose(() => listeners.delete(ws));
+      ws.onMessage(raw => {
+        const packet = JSON.parse(String(raw));
+        const [join, ref, topic, event, payload] = Array.isArray(packet) ? packet
+          : [packet.join_ref, packet.ref, packet.topic, packet.event, packet.payload];
+        const send = (kind, body, seq = null) => ws.send(JSON.stringify(Array.isArray(packet)
+          ? [join, seq, topic, kind, body] : {join_ref: join, ref: seq, topic, event: kind, payload: body}));
+        if (event === "phx_join") {
+          assert.equal(topic, "realtime:ro-play:" + owner);
+          assert.equal(payload.config.private, true);
+          listeners.set(ws, send);
+        }
+        if (event === "phx_leave") listeners.delete(ws);
+        send("phx_reply", {status: "ok", response: {}}, ref);
+      });
+    },
+    rpc(name, data) {
+      if (name === "ro_cloud_handoff") {
+        const {p_action, p_request, p_device} = data;
+        if (p_action === "request") {
+          transfer = {id: p_request, target: p_device};
+          notify("prepare", p_request);
+          return "waiting";
+        }
+        assert.equal(p_request, transfer.id);
+        if (p_action === "status") return "waiting";
+        if (p_action === "check" || p_action === "finish") {
+          assert.equal(data.p_lease, lease);
+          if (p_action === "check") return "ready";
+        } else {
+          assert.equal(p_action, "force");
+          assert.equal(p_device, transfer.target);
+        }
+        device = transfer.target;
+        lease = randomUUID();
+        notify("moved", p_request);
+        return "moved";
+      }
+      if (name === "ro_cloud_claim") {
+        if (device && device !== data.p_device) return {locked: true};
+        device = data.p_device;
+        lease ??= randomUUID();
+        return {lease_id: lease, head: row && {revision: row.revision, updated_at: row.updated_at}};
+      }
+      assert.equal(data.p_lease, lease);
+      if (name === "ro_cloud_release") {
+        device = lease = undefined;
+        return true;
+      }
+      assert.equal(name, "ro_cloud_commit");
+      assert.equal(data.p_revision, row.revision);
+      const save = data.p_restore ? this.history.find(entry => entry.revision === data.p_restore).save : data.p_save;
+      this.history.unshift(row);
+      const head = {revision: randomUUID(), updated_at: new Date().toISOString()};
+      row = {...head, save};
+      return head;
+    },
+  };
+  const first = await startDevice(base, {width: 1280, height: 900}, null, true, protection);
+  const second = await startDevice(base, {width: 390, height: 740}, null, true, protection);
+  const original = row.save.data[charactersKey][0].name;
+  const cloud = await passwordLogin(first, resetPassword);
+  await cloud.locator("#cloud-save-close").click();
+  const saved = first.waitForResponse(response => response.url().endsWith("/rpc/ro_cloud_commit"), {timeout: 3000});
+  await setName(first, "CheckpointHero");
+  await first.evaluate(() => {
+    for (let i = 0; i < 8; i++) window.dispatchEvent(new Event("ro-save-important"));
+  });
+  await saved;
+  assert.equal(row.save.data[charactersKey][0].name, "CheckpointHero");
+  assert.equal(protection.history.length, 1);
+  await second.locator("#sp-login-tab").click();
+  const login = second.locator("#sp-login-panel");
+  await login.locator('input[name="email"]').fill(email);
+  await login.locator('input[name="password"]').fill(resetPassword);
+  await login.locator('input[name="password"]').press("Enter");
+  const blocker = second.locator("#cloud-device[open]");
+  await blocker.getByText(/其他裝置或分頁/).waitFor();
+  await second.keyboard.press("Escape");
+  assert.ok(await blocker.isVisible());
+  assert.equal(await storedName(second), undefined);
+  await first.locator("#sp-cloud").click();
+  await cloud.getByRole("button", {name: "登出"}).click();
+  await checkPasswordLogin(cloud);
+  await blocker.getByRole("button", {name: "重試"}).click();
+  await blocker.waitFor({state: "hidden"});
+  assert.equal(await storedName(second), "CheckpointHero");
+  const history = await openCloudAccount(second);
+  await history.getByRole("button", {name: "雲端歷史備份"}).click();
+  await history.getByRole("button", {name: "預覽"}).click();
+  await history.getByText(new RegExp(original)).waitFor();
+  assert.equal(await storedName(second), "CheckpointHero");
+  await history.getByRole("button", {name: "還原此版本"}).click();
+  await history.getByText("已還原本機與雲端存檔。").waitFor();
+  assert.equal(await storedName(second), original);
+  assert.equal(row.save.data[charactersKey][0].name, original);
+  assert.equal(protection.history[0].save.data[charactersKey][0].name, "CheckpointHero");
+  await history.locator("#cloud-save-close").click();
+
+  console.log("Transferring pending local progress over a private socket");
+  await first.reload({waitUntil: "domcontentloaded"});
+  await first.locator("#sp-login-tab").click();
+  await first.locator('#sp-login-panel input[name="email"]').fill(email);
+  await first.locator('#sp-login-panel input[name="password"]').fill(resetPassword);
+  await first.locator('#sp-login-panel input[name="password"]').press("Enter");
+  await first.locator("#cloud-device-takeover").waitFor();
+  await setName(second, "FinalCheckpoint");
+  await first.locator("#cloud-device-takeover").click();
+  await second.locator("#cloud-device").getByText(/已由另一台裝置接管/).waitFor({timeout: 8000});
+  await first.locator("#cloud-device").waitFor({state: "hidden"});
+  assert.equal(await storedName(first), "FinalCheckpoint");
+  assert.equal(row.save.data[charactersKey][0].name, "FinalCheckpoint");
+  await first.context().close();
+  await second.locator("#cloud-device-takeover").click();
+  await second.getByRole("button", {name: "從雲端接管"}).waitFor({timeout: 9000});
+  assert.ok(await blocker.isVisible());
+  await second.locator("#cloud-device-takeover").click();
+  await blocker.waitFor({state: "hidden"});
+  assert.equal(await storedName(second), "FinalCheckpoint");
+}
+
+async function checkPasswordLogin(panel) {
+  await panel.locator('input[autocomplete="current-password"]').waitFor();
+  assert.doesNotMatch(await panel.innerText(), /驗證碼|每台裝置|xAI Dating|Sign in with a code|same email on each device/i);
+}
+
+async function passwordLogin(page, credential, wrongFirst = false) {
+  const requestsBeforeLogin = otpRequests;
+  await page.locator("#sp-login-tab").click();
+  const panel = page.locator("#sp-login-panel");
+  await checkPasswordLogin(panel);
+  const input = panel.locator('input[autocomplete="current-password"]');
+  await panel.locator('input[name="email"]').fill(email);
+  if (wrongFirst) {
+    await input.fill("wrong-fixture-password");
+    await input.press("Enter");
+    await panel.locator("#cloud-save-status[data-error]").waitFor();
+    await checkPasswordLogin(panel);
+  }
+  await input.fill(credential);
+  await input.press("Enter");
+  const dialog = await openCloudAccount(page);
+  assert.equal(otpRequests, requestsBeforeLogin);
+  return dialog;
+}
+
+async function openCloudAccount(page) {
+  await page.locator("#sp-cloud-identity").filter({hasText: email}).waitFor();
   await page.locator("#sp-cloud").click();
   const dialog = page.locator("#cloud-save");
   await dialog.getByText(/xAI Dating/).waitFor();
@@ -240,7 +463,49 @@ try {
   assert.equal(row.revision, newRevision);
   await restore.getByRole("button", {name: /登出|Sign out|Cerrar sesión/}).click();
   await restore.locator('input[type="email"]').waitFor();
-  assert.equal(await destination.evaluate(key => JSON.parse(localStorage.getItem(key))[0].name, charactersKey), oldCharacter.name);
+  assert.equal(await profileName.textContent(), "訪客");
+  assert.equal(await storedName(destination), "LatestHero");
+
+  console.log("Checking recovery without signing into the game or accessing cloud saves");
+  const recoveryRequests = [];
+  const trackRequests = request => {
+    if (request.url().includes("/rest/v1/")) recoveryRequests.push(request.method());
+  };
+  destination.on("request", trackRequests);
+  await verifyPasswordChange(restore, {forgot: true, wrongFirst: true});
+  await restore.getByRole("button", {name: "取消", exact: true}).click();
+  await checkPasswordLogin(restore);
+  assert.equal(password, updatedPassword);
+  await verifyPasswordChange(restore, {forgot: true});
+  await saveNewPassword(restore, resetPassword);
+  await checkPasswordLogin(restore);
+  assert.equal(await profileName.textContent(), "訪客");
+  destination.off("request", trackRequests);
+  assert.deepEqual(recoveryRequests, []);
+  assert.equal(password, resetPassword);
+  assert.equal(await storedName(destination), "LatestHero");
+  assert.equal(await restore.locator('input[name="email"]').inputValue(), email);
+  await restore.locator('input[autocomplete="current-password"]').fill(updatedPassword);
+  await restore.locator('input[autocomplete="current-password"]').press("Enter");
+  await restore.locator("#cloud-save-status[data-error]").waitFor();
+  await restore.locator('input[autocomplete="current-password"]').fill(resetPassword);
+  await restore.locator('input[autocomplete="current-password"]').press("Enter");
+  await restore.getByText(email, {exact: true}).waitFor();
+  await restore.getByText(/玩家 ID · fixture_player|Player ID · fixture_player/).waitFor();
+  assert.equal(await profileName.textContent(), claimedId);
+
+  console.log("Rejecting a cloud update that loses a revision race");
+  raceOnWrite = true;
+  await setName(origin, "ConcurrentHero");
+  await origin.locator("#sp-guest-panel .cloud-sync-status").getByText(conflict).waitFor();
+  assert.equal(row.save.data[charactersKey][0].name, "RemoteRaceHero");
+  assert.equal(await storedName(origin), "ConcurrentHero");
+  await origin.context().close();
+  await destination.context().close();
+  console.log("Testing important checkpoints, exclusive play and cloud history");
+  await verifyProtectedSaves(base);
+  console.log("Testing whole-save import, cancel, reload, preview changes and explicit cloud replacement");
+  await verifyManualImport(base);
   assert.deepEqual(errors, []);
   console.log("Cloud save verified in independent desktop and mobile browser contexts");
 } finally {
