@@ -286,6 +286,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
       stageTier: this.waveState.script.stageTier,
       gemExpMult: this.waveState.script.gemExpMult,
       elite: false,
+      dynamicLevel: this.waveState.script.dynamicLevel,
       // 首張遠征的首領生成時帶著關卡倍率，還原也要一致。
       ...(route && { script: this.waveState.script }),
     });

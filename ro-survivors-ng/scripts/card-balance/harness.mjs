@@ -28,12 +28,29 @@ export const WEAPONS = {
 };
 const ARMOR = { head_top: 2207, armor: 2302, garment: 2502, shoes: 2402 };
 
+/** 低等級合成角色的配點：把預算依「主屬性、體力、敏捷」分配，與 simulate-expedition 的 growthLevel 相同。 */
+function allocate(job, level) {
+  const stats = { str: 1, dex: 1, agi: 1, vit: 1, int: 1, luk: 1 };
+  const primary = ['wizard', 'sage', 'priest', 'soul_linker'].includes(job) ? 'int' : ['hunter', 'bard'].includes(job) ? 'dex' : 'str';
+  const order = [primary, 'vit', primary, 'agi', 'vit'];
+  for (let pass = 0; pass < 99; pass++) {
+    let changed = false;
+    for (const key of order) {
+      if (stats[key] >= 99) continue;
+      stats[key]++;
+      if (remainingStatPoints(level, stats) < 0) stats[key]--; else changed = true;
+    }
+    if (!changed) break;
+  }
+  return stats;
+}
+
 /** 建立合成角色。armor 為 true 時加上同階四件防具（職業不合法的防具會被略過）。 */
 export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true, weapon = true, jobLevel = 10, stats: given }) {
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
     { id: 'simulation', characters: [], createdAt: 1 });
-  const stats = given ?? { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 };
+  const stats = given ?? (level < 40 ? allocate(job, level) : { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 });
   if (level >= 99) Object.assign(stats, { vit: 95, dex: 90, agi: 34 });
   if (remainingStatPoints(level, stats) < 0) throw Error('配點超出預算');
   const core = jobSkillIds(job, { job, spec }).find(id => {
@@ -59,7 +76,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true, weap
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, weapon = true, jobLevel, stats, hpMult, atkMult, ease, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', monsterLevel, calibration, hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   if (ease) Object.assign(FIELD_EASE, ease);
   const { character, core, stash } = outfit({ job, spec, tier, level, armor, weapon, jobLevel, stats });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
@@ -69,7 +86,9 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
     standaloneBalanceRules: true, gearEffectRules: 2, skillLevelAffixRules: true, overflowRules: true,
   }, { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
   const sim = new DefaultBattleSimulator();
-  sim.init(initial);
+  // monsterLevel：用怪物等級規則（不含第一關減壓）；calibration 覆寫該關的血量與傷害倍率。
+  sim.init(monsterLevel ? { ...initial, monsterLevelRules: true, dynamicLevelRules: false,
+    ...(calibration && { levelCalibrationOverride: calibration }) } : initial);
   const basic = sim.skills[0].id;
   if (density !== 1) {
     // 探針專用：縮放每秒生成數與同場上限（只改工作副本的運行時資料）
@@ -186,6 +205,6 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   if (!r || r.aborted) throw new Error('未正常結算');
   const items = {}; for (const c of picked) if (c.kind === 'run_item') items[c.targetId] = (items[c.targetId] ?? 0) + 1;
   const boss = sim.monsters.find(m => m.defId === 'mastering' && !m.dead);
-  return { bossLeft: boss ? Math.round(boss.hp / (boss.maxHp ?? boss.hp) * 100) : null, maxShield: Math.round(maxShield), mantleCasts: sim.skills.find(x => x.id === 'psi_mantle')?.casts ?? 0, items, mechs, outcome: r.victory ? 'victory' : 'death', seed, elapsedMs: r.elapsedMs, level: r.levelReached, kills: r.kills, picks,
+  return { bossLeft: boss ? Math.round(boss.hp / (boss.maxHp ?? boss.hp) * 100) : null, maxShield: Math.round(maxShield), mantleCasts: sim.skills.find(x => x.id === 'psi_mantle')?.casts ?? 0, items, mechs, outcome: r.victory ? 'victory' : 'death', summary: r, seed, elapsedMs: r.elapsedMs, level: r.levelReached, kills: r.kills, picks,
     bossMs: sim.mvpsDefeated.length ? 1 : null, timeline };
 }
