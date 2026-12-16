@@ -6,6 +6,7 @@ import { GearSlotKind, isHeadGearSlot, PrimaryAffixStat, RarityIndex, SKILL_LEVE
 import { AFFIX_SLOTS_BY_RARITY, BASIC_ATTACK_SKILL_ID } from '../items/rarity.catalog';
 import { MAGIC_WEAPON_TYPES } from './refine.catalog';
 import { gearSkillLevelTargets, type SkillLevelTarget } from './skill-level-affix.rules';
+import { gearSkillDamageCandidates, rollSkillDamageAffixValue } from './skill-damage-affix.rules';
 import type { AffixStatKey, EquipmentDefinition, GearAffix, ItemTier } from './equipment.types';
 
 /** 遠程武器沿底材類型偏重 DEX 與 AGI。 */
@@ -58,7 +59,7 @@ function withSkillLevelFamily(pool: readonly WeightedAffix[], targets: readonly 
 /** 一個詞綴欄位的選取結果；數值由呼叫端依舊制或詞綴階級規則填入。 */
 export interface SlotAffixPick {
   readonly stat: AffixStatKey;
-  readonly skill?: SkillLevelTarget;
+  readonly skill?: string;
 }
 
 /**
@@ -122,6 +123,15 @@ export function pickSlotAffixes(
       const entry = weightedPick(pool, rng, itemId, 5);
       picks.push({ stat: entry.stat });
     }
+    // 傳說以上另抽一項指定技能或普攻的傷害加成，普攻與每招技能機率相同。
+    if (skillLevelAffixRules === 1) {
+      const hasBasic = picks.some((pick) => pick.stat === BASIC_ATTACK_SKILL_ID);
+      const candidates = gearSkillDamageCandidates(itemId, tier, hasBasic);
+      if (candidates.length > 0) {
+        const target = candidates[Math.floor(rng() * candidates.length)]!;
+        picks.push(target === BASIC_ATTACK_SKILL_ID ? { stat: BASIC_ATTACK_SKILL_ID } : { stat: 'skill', skill: target });
+      }
+    }
   }
   return picks;
 }
@@ -141,6 +151,9 @@ export function rollSlotDropAffixes(
   return pickSlotAffixes(itemId, quality, tier, rng, skillLevelAffixRules, version).map((pick) => {
     if (pick.stat === SKILL_LEVEL_AFFIX && pick.skill) {
       return { stat: pick.stat, value: 1, skill: pick.skill };
+    }
+    if (pick.stat === 'skill' && pick.skill) {
+      return { stat: pick.stat, value: rollSkillDamageAffixValue(rng), skill: pick.skill };
     }
     // 傳說的普攻額外詞綴沿用原作數值，不屬於部位詞綴表。
     if (pick.stat === BASIC_ATTACK_SKILL_ID) {
@@ -170,6 +183,9 @@ export function rollTieredSlotAffixes(
   return picks.map((pick) => {
     if (pick.stat === SKILL_LEVEL_AFFIX && pick.skill) {
       return { stat: pick.stat, value: 1, skill: pick.skill };
+    }
+    if (pick.stat === 'skill' && pick.skill) {
+      return { stat: pick.stat, value: rollSkillDamageAffixValue(rng), skill: pick.skill };
     }
     // 普攻額外詞綴沿用原作數值，不參與 T1～T7 擲骰（不多耗亂數）。
     if (pick.stat === BASIC_ATTACK_SKILL_ID) {

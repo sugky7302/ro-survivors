@@ -124,10 +124,12 @@ describe('新版一般掉落與戰鬥版本', () => {
     expect(resumedDrop?.affixes).toEqual(oldDrop?.affixes);
     expect(currentDrop).toMatchObject({ affixPoolRules: 2 });
     const stats = currentDrop?.affixes?.map((affix) => (affix as { stat: string }).stat);
-    expect(stats).toHaveLength(5);
-    expect(new Set(stats).size).toBe(5);
-    expect(stats).not.toContain('flee');
-    expect(stats).not.toContain('basic');
+    // 前五欄為部位詞綴，傳說另有第六欄指定技能或普攻傷害。
+    expect(stats).toHaveLength(6);
+    expect(stats!.slice(0, 5)).not.toContain('flee');
+    expect(stats!.slice(0, 5)).not.toContain('basic');
+    expect(new Set(stats!.slice(0, 5)).size).toBe(5);
+    expect(['skill', 'basic']).toContain(stats![5]);
     expect(isRunSnapshotV1(current!.toSnapshot(2))).toBe(true);
   });
 
