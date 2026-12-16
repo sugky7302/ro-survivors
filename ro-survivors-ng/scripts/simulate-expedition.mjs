@@ -39,7 +39,7 @@ export function sampleTalents(job, spec) {
 
 /** 只用合成角色與合法職業武器。相同種子每次重建倉庫和亂數，避免跨場污染。 */
 export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir,
-  traceBoss, steer, focusBoss, bossMovement, growthLevel, armor, legacyMvp, fixedSkills, legacyStar, dynamic, monsterLevel, coreSkill }, campaign) {
+  traceBoss, steer, focusBoss, bossMovement, growthLevel, armor, legacyMvp, fixedSkills, legacyStar, dynamic, monsterLevel, fullSet, calibration, coreSkill }, campaign) {
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
     { id: 'simulation', characters: [], createdAt: 1 });
@@ -51,7 +51,8 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
       tier, fp: BASE_LIMITS[tier].fp, ...(tier > 1 && { branch: 'power' }),
     },
   }] : [];
-  const stats = { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 };
+  const stats = growthLevel && monsterLevel ? { str: 1, dex: 1, agi: 1, vit: 1, int: 1, luk: 1 }
+    : { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 };
   if (stat) stats[stat] += 10;
   const level = growthLevel ?? 40;
   const equipped = tier ? { weapon: 'weapon' } : {};
@@ -79,6 +80,16 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
       equipped[uid] = uid;
     }
   }
+  if (fullSet && tier) {
+    // 完整一階裝備：十個欄位都穿該階的裝備，強化與 FP 取該階上限，不插卡也不加詞綴。
+    const slots = { head_top: 2256, head_mid: 2296, head_low: 2265, armor: 2311, shield: 2115, garment: 2507, shoes: 2418, acc1: 22847, acc2: 22847 };
+    for (const [uid, id] of Object.entries(slots)) {
+      if (equipped[uid] || !canJobEquipItem(job, id)) continue;
+      inventory.push({ ...inventory[0], uid, itemId: id, cards: Array(BASE_LIMITS[tier].cards).fill(null),
+        baseProgress: { tier, fp: BASE_LIMITS[tier].fp, branch: 'defense' } });
+      equipped[uid] = uid;
+    }
+  }
   if (remainingStatPoints(level, stats) < 0) throw Error('樣本超出配點預算');
   const pool = jobSkillIds(job, { job });
   if (coreSkill && !pool.includes(coreSkill)) throw Error('核心不在職業技能池 ' + coreSkill);
@@ -99,7 +110,7 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
   }, { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
   const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core] : [];
   if (elixir) priority.unshift(elixir);
-  const rules = { ...initial, ...(monsterLevel && { monsterLevelRules: true, dynamicLevelRules: false }), ...(dynamic && { dynamicLevelRules: true,
+  const rules = { ...initial, ...(calibration && { levelCalibrationOverride: calibration }), ...(monsterLevel && { monsterLevelRules: true, dynamicLevelRules: false }), ...(dynamic && { dynamicLevelRules: true,
     character: { ...initial.character, stagesCleared: [stageId] } }), ...(legacyMvp && { mvpSkillRules: false }), ...(legacyStar && { starSkillRules: false }) };
   return simulateExpedition(rules, {
     fixedSkills,
