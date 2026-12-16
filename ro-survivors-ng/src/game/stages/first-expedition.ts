@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 export const FIELD_DEADLINE_MS = 900_000;
 export const FIELD_MVP_SEC = 810;
+/** 固定登場的小頭目。時間不隨種子改變，事件另外照排。 */
+export const FIELD_MINIS = [{ id: 'eclipse', t: 180 }, { id: 'toad', t: 420 }] as const;
 export const FIELD_ELITES = [150, 270, 360, 450, 540, 600, 660, 720] as const;
 const moments = [...FIELD_ELITES, 300, 690].sort((a, b) => a - b);
 
@@ -13,7 +15,8 @@ export const fieldRouteSchema = z.strictObject({
   firstElite: z.int().nonnegative().optional(),
   shardEarned: z.literal(true).optional(),
   cursor: z.int().min(0).max(moments.length),
-  first: z.enum(['altar', 'guard', 'invasion']),
+  // altar、guard 只留給舊存檔。新局的小頭目改為固定時間登場。
+  first: z.enum(['altar', 'guard', 'invasion', 'pack']),
   second: z.enum(['mimic', 'pack']),
 });
 
@@ -25,9 +28,8 @@ export function createFieldRoute(seed: number): FieldRoute {
   const random = createMulberry32((seed ^ 0x327afa87) >>> 0);
   return {
     cursor: 0,
-    // 5:00 一定有小頭目（藍瘋兔或蛙王）。舊版第三個分支「入侵」沒有頭目，選關畫面卻只列出兩隻，
-    // 玩家連續遇到會誤以為藍瘋兔不會出現。仍消耗同一次亂數，既有種子的其他事件不變。
-    first: (['altar', 'guard', 'guard'] as const)[Math.floor(random() * 3)],
+    // 5:00 的額外事件：獸群入侵或三隻精英。小頭目不再走事件。
+    first: random() < 0.5 ? 'invasion' : 'pack',
     second: random() < 0.5 ? 'mimic' : 'pack',
   };
 }

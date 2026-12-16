@@ -89,7 +89,6 @@
     "hint": "Arrastra o usa las flechas para moverte. Pulsa + o − para ajustar el zoom."
   },
   "selector": {
-    "possibleMini": "Posible minijefe",
     "closed": "Cerrado",
     "expeditions": "Expediciones",
     "close": "Cerrar",

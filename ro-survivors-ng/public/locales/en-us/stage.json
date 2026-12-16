@@ -89,7 +89,6 @@
     "hint": "Drag or use arrow keys to pan. Press + or − to zoom."
   },
   "selector": {
-    "possibleMini": "Possible mini-boss",
     "closed": "Closed",
     "expeditions": "Expeditions",
     "close": "Close",

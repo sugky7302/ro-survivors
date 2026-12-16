@@ -682,7 +682,7 @@ function spawnFieldEncounters(state: WaveSpawnerState, host: SpawnTickHost, boun
     }
     const count = kind === 'invasion' ? 12 : kind === 'pack' ? 3 : 1;
     for (let i = 0; i < count; i++) {
-      const pool = state.script.defaultPool;
+      const pool = findCurrentWave(state.script, at).wave.pool;
       const defId = kind === 'altar' ? 'toad' : kind === 'guard' ? 'eclipse' : kind === 'mimic' ? 'mimic'
         : pool[Math.floor(host.rng() * pool.length)] ?? 'poring';
       const point = pickSpawnPoint(host.playerX, host.playerY, bounds, 300, 460, host.rng);
@@ -774,7 +774,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
         fieldEnhancement(boss, state.fieldRoute.variation);
       }
       host.addMonster(boss);
-      if (state.fieldRoute) {
+      if (state.fieldRoute && boss.tier === MonsterTier.Mvp) {
         // 首領登場時清除仍存活的前段怪物，不走死亡及掉落流程。
         for (const previous of host.monsters) {
           if (previous.id !== boss.id) previous.dead = true;
