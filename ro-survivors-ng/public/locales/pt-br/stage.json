@@ -255,5 +255,9 @@
     "name": "Biolabs B1",
     "place": "Um velho conhecido",
     "description": "Seis soldados sombrios de primeira classe e seis chefes de segunda classe chegam em pares. Corte a cura entre Sacerdote e Cavaleiro e vença um a um."
+  },
+  "biolabStory": {
+    "name": "Laboratório biológico (história)",
+    "lab": "Laboratório"
   }
 }

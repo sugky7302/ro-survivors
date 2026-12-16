@@ -1,3 +1,4 @@
+import { biolabStoryStage } from './biolab';
 import { glastHeimStage } from './glast_heim';
 import { prtCastleStage } from './prt_castle';
 import type { StoryStage } from './rules';
@@ -25,7 +26,7 @@ export function createStageRegistry<Module extends StageIdentity>(modules: reado
 }
 
 /** 完整關卡註冊表沿用此清單檢查跨關卡的別名衝突。 */
-export const storyStages: readonly StoryStage[] = [prtCastleStage, sunkenStage, glastHeimStage];
+export const storyStages: readonly StoryStage[] = [prtCastleStage, sunkenStage, glastHeimStage, biolabStoryStage];
 
 /** 僅註冊遊戲規則。控制器由各場次獨立建立。 */
 export const storyStageRegistry = createStageRegistry(storyStages);

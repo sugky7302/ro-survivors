@@ -76,6 +76,10 @@
     },
     {
       "id": "biolab_b1"
+    },
+    {
+      "id": "biolab_story",
+      "story": true
     }
   ]
 }

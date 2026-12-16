@@ -97,7 +97,7 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
     ? migrateStandalonePromotion({ ...previousCharacter, promotion: payout.promotion })
     : previousCharacter;
   const character = settleCharacterRun(promoted, {
-    ...rewards, stageFinalBoss, countMvps: stage !== 'glast_rescue' && stage !== 'sunken_story' && stage !== 'mvp_arena',
+    ...rewards, stageFinalBoss, countMvps: stage !== 'glast_rescue' && stage !== 'sunken_story' && stage !== 'biolab_story' && stage !== 'mvp_arena',
     // 原作 Pc 在城堡首次轉職的結算把本場職業經驗設為 0。
     jobExp: promoted.job === previousCharacter.job ? rewards.jobExp : 0,
   });

@@ -2009,6 +2009,7 @@
       "tier": 4,
       "gsMin": 550,
       "prerequisiteStageId": "clock_tower",
+      "story": "biolab_story",
       "spawnCell": [
         64,
         68
@@ -2054,6 +2055,79 @@
     }
   ],
   "specials": {
+    "biolab_story": {
+      "id": "biolab_story",
+      "tier": 4,
+      "name": "stage.biolabStory.name",
+      "monsters": [
+        "ygnizem",
+        "whikebain",
+        "kavac",
+        "armaia",
+        "erend",
+        "rawrel"
+      ],
+      "minis": [],
+      "mvp": {
+        "id": "lab_blacksmith",
+        "stats": {
+          "level": 66,
+          "hp": 237500,
+          "damage": 119,
+          "exp": 1400
+        }
+      },
+      "map": "lhz_dun01",
+      "bgm": "biolab_b1",
+      "runLength": 720,
+      "jobCap": 100,
+      "waves": [
+        {
+          "from": 0,
+          "to": 35,
+          "pool": [
+            "ygnizem",
+            "whikebain",
+            "kavac",
+            "armaia",
+            "erend",
+            "rawrel"
+          ],
+          "perSecond": 2.4,
+          "maxAlive": 55
+        },
+        {
+          "from": 35,
+          "to": 720,
+          "pool": [
+            "ygnizem",
+            "whikebain",
+            "kavac",
+            "armaia",
+            "erend",
+            "rawrel"
+          ],
+          "perSecond": 3.2,
+          "maxAlive": 85
+        }
+      ],
+      "ramp": {
+        "hp": 0.104,
+        "damage": 0.3,
+        "gems": 0.25,
+        "full": 450,
+        "early": {
+          "hp": 0.24,
+          "until": 60
+        }
+      },
+      "mobHp": 0.791,
+      "mobDmg": 0.75,
+      "spawnCell": [
+        92,
+        147
+      ]
+    },
     "sunken_story": {
       "id": "sunken_story",
       "monsters": [

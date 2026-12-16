@@ -255,5 +255,9 @@
     "name": "Biolabs B1",
     "place": "An Old Acquaintance",
     "description": "Six dark first-job soldiers and six second-job bosses arrive in pairs. Break up the Priest and Knight healing, then pick them off."
+  },
+  "biolabStory": {
+    "name": "Biolab Research Institute (Story)",
+    "lab": "Laboratory"
   }
 }

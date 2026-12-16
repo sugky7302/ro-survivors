@@ -255,5 +255,9 @@
     "name": "Biolabs B1",
     "place": "Un viejo conocido",
     "description": "Seis soldados oscuros de primer oficio y seis jefes de segundo oficio llegan en parejas. Corta la curación entre el Sacerdote y el Caballero y derrótalos uno a uno."
+  },
+  "biolabStory": {
+    "name": "Laboratorio biológico (historia)",
+    "lab": "Laboratorio"
   }
 }

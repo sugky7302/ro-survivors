@@ -1670,5 +1670,36 @@
     "strafe": "Double Strafe",
     "arrowShower": "Arrow Shower",
     "volley": "Hunter's Volley"
+  },
+  "biolabStory": {
+    "speaker": {
+      "princess": "Princesa",
+      "director": "Diretor do laboratório"
+    },
+    "questMvps": "Derrote os MVPs das classes sombrias  {n}/3",
+    "questGate": "Entre no círculo azul junto ao portão do laboratório",
+    "questFinal": "Derrote o último MVP sombrio",
+    "line01": "Lembra do selo real que sumiu? Descobri quem o roubou.",
+    "line02": "Quem?",
+    "line03": "…Meu professor. O antigo alquimista da corte.",
+    "line04": "Ele… Já faz dez anos que Sua Majestade o baniu do reino?",
+    "line05": "Você também o conhecia?",
+    "line06": "Sim. Ouvi dizer que a Rekenber o contratou depois que ele saiu do palácio. Hoje ele dirige o laboratório deles.",
+    "line07": "Selene, onde podemos encontrá-lo?",
+    "line08": "Lighthalzen. A Rekenber tem um laboratório biológico lá. Se ele ainda segue a pesquisa de antes… é lá que eu procuraria.",
+    "line09": "Aventureiro, tenho mais um favor a pedir. Encontre-o para mim.",
+    "line10": "Preciso saber… por que ele fez isso.",
+    "line11": "Ei… Este lugar é sempre vazio assim?",
+    "line12": "Espere. Tem algo lá dentro…",
+    "line13": "Aquilo é… uma pessoa?",
+    "line14": "……",
+    "line15": "Para trás! Cuidado com eles!",
+    "line16": "Dez anos, Selene. Você ainda bate na porta do mesmo jeito.",
+    "line17": "A princesa nos enviou. Ela quer saber por que foi você.",
+    "line18": "Ela me perguntava isso todos os dias. O experimento precisa ser concluído. Não deixarei ninguém estragá-lo!",
+    "line19": "Você deve uma resposta a ela.",
+    "line20": "Primeiro, tente continuar vivo.",
+    "line21": "Droga, ele escapou.",
+    "line22": "Vamos voltar por enquanto."
   }
 }

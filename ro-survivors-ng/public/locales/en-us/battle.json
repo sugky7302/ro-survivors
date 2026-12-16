@@ -1670,5 +1670,36 @@
     "strafe": "Double Strafe",
     "arrowShower": "Arrow Shower",
     "volley": "Hunter's Volley"
+  },
+  "biolabStory": {
+    "speaker": {
+      "princess": "Princess",
+      "director": "Lab Director"
+    },
+    "questMvps": "Defeat the dark-job MVPs  {n}/3",
+    "questGate": "Step into the blue ring by the lab gate",
+    "questFinal": "Defeat the last dark-job MVP",
+    "line01": "Remember the missing royal seal? I've found out who stole it.",
+    "line02": "Who?",
+    "line03": "…My teacher. The former royal alchemist.",
+    "line04": "Him… Has it really been ten years since His Majesty banished him?",
+    "line05": "You knew him too?",
+    "line06": "I did. I heard Rekenber hired him after he left the palace. He runs their laboratory now.",
+    "line07": "Selene, where can we find him?",
+    "line08": "Lighthalzen. Rekenber has a biological laboratory there. If he's still pursuing his old research… that's where I'd look.",
+    "line09": "Adventurer, I have one more favor to ask. Find him for me.",
+    "line10": "I need to know… why he did it.",
+    "line11": "Hey… Is this place always empty?",
+    "line12": "Wait. There's something in there…",
+    "line13": "Is that… a person?",
+    "line14": "……",
+    "line15": "Get back! Watch out!",
+    "line16": "Ten years, Selene. You still knock the same way.",
+    "line17": "The princess sent us. She wants to know why.",
+    "line18": "She used to ask me that every day. I must finish the experiment. I won't let anyone ruin it!",
+    "line19": "You owe her an answer.",
+    "line20": "Try to stay alive first.",
+    "line21": "Damn it, he got away.",
+    "line22": "Let's head back for now."
   }
 }

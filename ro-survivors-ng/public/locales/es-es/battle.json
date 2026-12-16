@@ -1670,5 +1670,36 @@
     "strafe": "Double Strafe",
     "arrowShower": "Arrow Shower",
     "volley": "Hunter's Volley"
+  },
+  "biolabStory": {
+    "speaker": {
+      "princess": "Princesa",
+      "director": "Director del laboratorio"
+    },
+    "questMvps": "Derrota a los MVP de las clases oscuras  {n}/3",
+    "questGate": "Entra en el círculo azul junto a la puerta del laboratorio",
+    "questFinal": "Derrota al último MVP oscuro",
+    "line01": "¿Recuerdas el sello real que desapareció? Ya sé quién lo robó.",
+    "line02": "¿Quién?",
+    "line03": "…Mi maestro. El antiguo alquimista de la corte.",
+    "line04": "Él… ¿De verdad han pasado diez años desde que Su Majestad lo desterró?",
+    "line05": "¿Tú también lo conocías?",
+    "line06": "Sí. Oí que Rekenber lo contrató al salir del palacio. Ahora dirige su laboratorio.",
+    "line07": "Selene, ¿dónde podemos encontrarlo?",
+    "line08": "Lighthalzen. Rekenber tiene allí un laboratorio biológico. Si sigue con su antigua investigación… allí lo buscaría.",
+    "line09": "Aventurero, te pido un favor más. Encuéntralo por mí.",
+    "line10": "Necesito saber… por qué lo hizo.",
+    "line11": "Oye… ¿Este lugar siempre está vacío?",
+    "line12": "Espera. Hay algo ahí dentro…",
+    "line13": "Eso es… ¿una persona?",
+    "line14": "……",
+    "line15": "¡Atrás! ¡Cuidado con ellos!",
+    "line16": "Diez años, Selene. Sigues llamando a la puerta igual.",
+    "line17": "La princesa nos envió. Quiere saber por qué fuiste tú.",
+    "line18": "Ella me lo preguntaba todos los días. El experimento debe terminar. ¡No dejaré que nadie lo arruine!",
+    "line19": "Le debes una respuesta.",
+    "line20": "Primero intenta seguir con vida.",
+    "line21": "Maldición, se escapó.",
+    "line22": "Volvamos por ahora."
   }
 }
