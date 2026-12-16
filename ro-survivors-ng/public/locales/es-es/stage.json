@@ -210,10 +210,10 @@
   "antNest": {
     "place": "Nido de hormigas",
     "name": "Práctica del nido",
-    "subtitle": "Nido de hormigas · Maya aparece a los 2 minutos.",
-    "rule1": "Al 66% de vida, rompe los huevos en 8 segundos para evitar que nazcan soldados.",
-    "rule2": "Al 33% de vida, su daño y velocidad aumentan un 30%.",
-    "rule3": "Solo EXP base y de oficio. Sin equipo ni cartas."
+    "subtitle": "Nido de hormigas · La reina aparece desde el principio. 15 minutos.",
+    "rule1": "Por debajo del 66 % de PV pone huevos. Rómpelos en 8 segundos para evitar que nazcan soldados.",
+    "rule2": "Por debajo del 33 % de PV se enfurece: daño y velocidad +30 %.",
+    "rule3": "Derrotarla otorga EXP y puede soltar Corona, Tiara, Anillo de seguridad de máximo nivel o la carta Maya."
   },
   "journey": {
     "nest": "Algo roe la arena bajo las dunas de Morroc. El explorador dejó un mapa roto con una nota «Antes de que eclosionen».",

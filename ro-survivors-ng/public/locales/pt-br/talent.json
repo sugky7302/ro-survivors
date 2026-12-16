@@ -5459,16 +5459,6 @@
       "5": "+40% de daño en Lanças de Gelo."
     }
   },
-  "mage1EnergyCoat": {
-    "name": "Proteção Arcana",
-    "description": {
-      "1": "-1,5% de dano recebido.",
-      "2": "-3% de dano recebido.",
-      "3": "-4,5% de dano recebido.",
-      "4": "-6% de dano recebido.",
-      "5": "-7,5% de dano recebido."
-    }
-  },
   "mage1EternalWinter": {
     "name": "Explosão Gelada",
     "description": {
@@ -12197,6 +12187,18 @@
     "name": "Encantar com Terremoto",
     "description": {
       "1": "Transforma temporariamente os ataques básicos da arma em ataques de Terra e aumenta o dano. Os acertos causam dano a inimigos próximos. Ao alocar este talento, a habilidade entra na seleção de cartas nas expedições normais com a nova seleção de habilidades."
+    }
+  },
+  "wizardPsiMantle": {
+    "name": "Manto Psíquico",
+    "description": {
+      "1": "Envolve você em um escudo baseado em INT e HP máximo (INT x4 + 10% do HP máximo, ampliado pelo crescimento de duração). Absorve dano até quebrar e não acumula. Ao alocar este talento, a habilidade entra na seleção de cartas nas expedições normais com a nova seleção de habilidades."
+    }
+  },
+  "sagePsiMantle": {
+    "name": "Manto Psíquico",
+    "description": {
+      "1": "Envolve você em um escudo baseado em INT e HP máximo (INT x4 + 10% do HP máximo, ampliado pelo crescimento de duração). Absorve dano até quebrar e não acumula. Ao alocar este talento, a habilidade entra na seleção de cartas nas expedições normais com a nova seleção de habilidades."
     }
   },
   "wizardBlazingFront": {
