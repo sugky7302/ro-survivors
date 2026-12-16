@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BattlePickupBeam } from './battle-pickup-beam';
 
 describe('地面掉落物的品質光柱', () => {
-  it('以品質色繪製外柱和內柱，完成後高 260，並蓋在寶箱上方', () => {
+  it('以品質色繪製外柱、內柱與亮芯，完成後最高 480，並蓋在寶箱上方', () => {
     const scene = new Group();
     const beam = new BattlePickupBeam(scene, 0x1697ff, 10);
     const group = scene.children[0]!;
@@ -15,7 +15,7 @@ describe('地面掉落物的品質光柱', () => {
     beam.render(22, 13, 31, 360, false);
     expect(group.position.toArray()).toEqual([22, 13, 31]);
     expect(group.scale.toArray()).toEqual([1, 1, 1]);
-    expect(layers.map(({ geometry }) => geometry.parameters.height)).toEqual([200, 260]);
+    expect(layers.map(({ geometry }) => geometry.parameters.height)).toEqual([320, 420, 480]);
     for (const layer of layers) {
       expect(layer.renderOrder).toBeGreaterThan(2);
       expect(layer.material).toMatchObject({ blending: AdditiveBlending, depthWrite: false, depthTest: true });
