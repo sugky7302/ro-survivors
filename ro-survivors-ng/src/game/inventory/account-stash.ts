@@ -2,7 +2,7 @@ import { isImprint } from '../equipment/imprint';
 import { isBaseProgress } from '../equipment/base-progress';
 import { isTieredForgeCraft } from '../equipment/tiered-forge-craft.rules';
 import { lockForgeRefineQuality, normalizeLegacyRelic } from '../equipment/forge.rules';
-import { repairZeroGearAffixes } from '../equipment/gear-affix-repair.rules';
+import { repairDuplicateAffixes, repairZeroGearAffixes } from '../equipment/gear-affix-repair.rules';
 import type { GearQualityUpgrade, RefinementState } from '../equipment/equipment.types';
 import { LEGACY_STARTER_ITEM_IDS } from './inventory-options.catalog';
 import { zenyToKafra } from './zeny-to-kafra';
@@ -193,7 +193,7 @@ export function normalizeAccountStash(saved: AccountStashV1 = {}): AccountStash 
   if (legacySettled?.length) rest['settledRunIds'] = [...new Set([...(saved.settledRunIds ?? []), ...legacySettled])];
   return {
     ...(rest as AccountStashV1),
-    inventory: (saved.inventory ?? []).map((gear) => repairZeroGearAffixes(normalizeLegacyRelic(stripSkillLevelAffix(stripGearRunes(gear))))),
+    inventory: (saved.inventory ?? []).map((gear) => repairDuplicateAffixes(repairZeroGearAffixes(normalizeLegacyRelic(stripSkillLevelAffix(stripGearRunes(gear)))))),
     cards: { ...saved.cards },
     materials: { ...saved.materials },
     kafra: saved.kafra ?? 0,
