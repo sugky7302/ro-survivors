@@ -18,6 +18,7 @@ const { getBaseJob } = load('src/game/jobs/jobs.rules.ts');
 const { jobSkillIds } = load('src/game/skills/expedition-catalog.ts');
 const { ACTIVE_SKILL_SPECS } = load('src/game/skills/skill-specs.catalog.ts');
 const { RUN_ITEM_SPECS } = load('src/game/run-items/run-item-specs.catalog.ts');
+const { SKILL_LEVEL_TABLE } = load('src/game/skills/skill-levels.catalog.ts');
 const { addSkillMod } = load('src/game/characters/stats/stat-accumulator.ts');
 
 export const WEAPONS = {
@@ -57,7 +58,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], forceSkill, sample, v2, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   const { character, core, stash } = outfit({ job, spec, tier, level, armor });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
@@ -73,7 +74,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const priority0 = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core]
     : strategy === 'defense' ? [core, ...DEFENSE_ITEMS]
     : strategy === 'defense2' ? [core, ...DEFENSE_ITEMS, 'd_vit'] : [];  // defense2＝再加上 VIT 料理
-  const priority = [...priority0, ...prio];
+  const priority = prioFirst ? [...prio, ...priority0] : [...priority0, ...prio];
   const step = 1000 / 60;
   const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
   let picks = 0;
@@ -136,6 +137,17 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
       picks++;
       if (budget.dmg || budget.cd) for (const s of sim.skills) s.mods = addSkillMod(s.mods, { dmg: budget.dmg ?? 0, cd: budget.cd ?? 0 });
       if (budget.dr) dr = Math.max(1 - maxDr, dr * (1 - budget.dr));
+      if (boltPerLevel && ['firebolt', 'coldbolt', 'lightning'].includes(card.targetId)) {
+        // 探針專用：boltPerLevel＝每 N 級自動 +1 發（N 為數字；true 視為 1）。
+        // 實作的投射物數只來自卡片，不隨等級增加；這裡把「解鎖發數」直接寫進 mods.count，再扣掉卡片自己加的。
+        const slot = sim.skills.find(x => x.id === card.targetId);
+        if (slot) {
+          const n = boltPerLevel === true ? 1 : boltPerLevel;
+          const cardCount = slot.history.reduce((a, e) => a + (e.aspect === 'count' ? e.amount : 0), 0);
+          const auto = Math.min(9, Math.floor((slot.level - 1) / n));
+          slot.mods = addSkillMod(slot.mods, { count: cardCount + auto - slot.mods.count });
+        }
+      }
       onPick?.(sim, card, picks);
     }
     if (sample && tick % 1800 === 0) sample(sim);
