@@ -132,12 +132,14 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const field = config.firstExpedition && config.stageId === 'prontera' && !config.training && !config.isStory;
   const route = field ? { runLengthSec: 900, mvpTimeSec: 90,
     bosses: [...FIELD_MINIS, { id: 'mastering', t: FIELD_MVP_SEC }] } : {};
+  const huntKey = config.hunt?.selection.level;
+  const levelDifficulty = config.monsterLevelRules && huntKey && huntKey !== 'custom' ? huntKey : undefined;
   const levelScaled = !config.isStory && !config.training && !script.isArena && config.stageId !== 'endless';
   const dynamicLevel = levelScaled
-    ? config.monsterLevelRules ? resolveMonsterLevelScale(config.stageId, config.character.level)
+    ? config.monsterLevelRules ? resolveMonsterLevelScale(config.stageId, config.character.level, levelDifficulty)
       : config.dynamicLevelRules ? resolveDynamicLevel(config.stageId, config.character.level, config.character.stagesCleared) : undefined
     : undefined;
-  this.waveState = createWaveSpawnerState({ ...script, baseMobScale: field ? baseMobScale * fieldEaseFor(config.monsterLevelRules).mob : baseMobScale, ...route, ...(config.monsterLevelRules && { monsterLevelRules: true }), ...(dynamicLevel && { dynamicLevel }) }, this.difficulty);
+  this.waveState = createWaveSpawnerState({ ...script, baseMobScale: field ? baseMobScale * fieldEaseFor(config.monsterLevelRules).mob : baseMobScale, ...route, ...(config.monsterLevelRules && { monsterLevelRules: true }), ...(levelDifficulty && { levelDifficulty }), ...(dynamicLevel && { dynamicLevel }) }, this.difficulty);
   if (field) {
     this.waveState.fieldRoute = createFieldRoute(this.seed);
     if (config.talentGrowthRules) this.waveState.fieldRoute.variation = this.seed >>> 0;

@@ -70,10 +70,13 @@ export function parseLevelRange(levels: string): { readonly min: number; readonl
   return { min: matches[0], max: matches[matches.length - 1] };
 }
 
-/** 難度的怪物等級加成比例（初版）。 */
+/**
+ * 難度的怪物等級加成比例（初版）。數值讓血量倍率等於舊版血量滑桿：
+ * 加成 = 舊血量倍率^(1/1.34) − 1。傷害曲線較平，所以傷害會比舊滑桿略低，之後由詞綴補足。
+ */
 export const DIFFICULTY_LEVEL_BONUS: Readonly<Record<string, number>> = {
-  normal: 0, hard: 0.05, nightmare: 0.1,
-  hell1: 0.15, hell2: 0.225, hell3: 0.3, hell4: 0.35, hell5: 0.475, hell6: 0.6,
+  normal: 0, hard: 0.07, nightmare: 0.18,
+  hell1: 0.285, hell2: 0.42, hell3: 0.55, hell4: 0.68, hell5: 0.83, hell6: 0.98,
 };
 
 /** 進關時的怪物等級：角色等級不低於地圖最低等級，再乘難度加成並四捨五入。 */

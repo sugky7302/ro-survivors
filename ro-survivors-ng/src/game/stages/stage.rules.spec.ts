@@ -147,3 +147,16 @@ describe('resolveMonsterLevelScale（怪物等級規則）', () => {
     expect(resolveMonsterLevelScale('sewer', 1).mobLevel).toBe(min);
   });
 });
+
+describe('難度的怪物等級加成', () => {
+  it('hell6 的怪物等級比普通高約 98%，血量約等於舊版 2.5 倍', async () => {
+    const { resolveMonsterLevelScale } = await import('./stage.rules');
+    const normal = resolveMonsterLevelScale('prontera', 40, 'normal');
+    const hell = resolveMonsterLevelScale('prontera', 40, 'hell6');
+    expect(normal.mobLevel).toBe(40);
+    expect(hell.mobLevel).toBe(79);
+    expect(hell.hp / normal.hp).toBeGreaterThan(2.4);
+    expect(hell.hp / normal.hp).toBeLessThan(2.6);
+    expect(hell.damage).toBeGreaterThan(normal.damage);
+  });
+});

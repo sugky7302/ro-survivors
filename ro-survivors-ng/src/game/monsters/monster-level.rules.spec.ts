@@ -55,8 +55,8 @@ describe('進關的怪物等級', () => {
   });
 
   it('難度加成以比例放大怪物等級，名稱不認得時視為普通', () => {
-    expect(resolveMonsterLevel(40, 20, 'hell6')).toBe(64);
-    expect(resolveMonsterLevel(40, 20, 'hard')).toBe(42);
+    expect(resolveMonsterLevel(40, 20, 'hell6')).toBe(79);
+    expect(resolveMonsterLevel(40, 20, 'hard')).toBe(43);
     expect(resolveMonsterLevel(40, 20, 'unknown')).toBe(40);
     expect(resolveMonsterLevel(40, 20, 'normal', 5)).toBe(45);
   });

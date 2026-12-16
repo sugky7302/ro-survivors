@@ -53,6 +53,8 @@ export interface ResolvedStageScript {
   readonly stageRampRules?: boolean;
   /** 怪物等級規則局：第一關不套用新手減壓。 */
   readonly monsterLevelRules?: boolean;
+  /** 怪物等級規則局的狩獵難度名稱（普通到 hell6）。有值時血量與傷害滑桿改由等級加成取代。 */
+  readonly levelDifficulty?: string;
   readonly ramp?: StageRamp;
   readonly hpGrowthSec?: number;
   readonly mobHpBy?: Readonly<Record<string, number>>;
@@ -482,9 +484,12 @@ export function createRuntimeMonster(params: {
   const baseMobScale = params.script?.baseMobScale ?? 1;
   const exactSliders = baseMobScale !== 1 && t3Count === 0;
   const dynamic = params.script?.dynamicLevel;
-  const mobHpMult = (exactSliders ? params.difficulty.hp : scaleByTier3Modifiers(params.difficulty.hp, t3Count)) * baseMobScale
+  // 等級規則局的預設難度改以怪物等級加成取代血量與傷害滑桿，避免重複放大。
+  const sliderHp = params.script?.levelDifficulty ? 1 : params.difficulty.hp;
+  const sliderDamage = params.script?.levelDifficulty ? 1 : params.difficulty.damage;
+  const mobHpMult = (exactSliders ? sliderHp : scaleByTier3Modifiers(sliderHp, t3Count)) * baseMobScale
     * (dynamic?.hp ?? 1);
-  const mobDmgMult = (exactSliders ? params.difficulty.damage : scaleByTier3Modifiers(params.difficulty.damage, t3Count)) * baseMobScale
+  const mobDmgMult = (exactSliders ? sliderDamage : scaleByTier3Modifiers(sliderDamage, t3Count)) * baseMobScale
     * (dynamic?.damage ?? 1);
   const timeGrowth = isBoss ? 1 : 1 + params.elapsedSec / DEFAULT_HP_GROWTH_SEC;
 
