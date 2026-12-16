@@ -40,7 +40,7 @@ export function checkVictoryCondition(this: BattleFinish, dtMs: number): void {
     }
     // 勝利後全圖吸取地上所有經驗與戰利品
     for (const p of this.pickups) {
-      if (!p.dead && p.kind !== BattlePickupKind.Chest) {
+      if (!p.dead && p.kind !== BattlePickupKind.Chest && p.kind !== BattlePickupKind.Shrine) {
         p.magnetizing = p.kind !== BattlePickupKind.Meat || this.canCollectMeat();
         p.vacuum = true;
       }

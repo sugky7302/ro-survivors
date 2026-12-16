@@ -27,6 +27,8 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
   /** 三種地上結晶都以原圖示的 75% 顯示。 */
   /** 詛咒寶箱的光暈與光柱顏色（紫）。 */
   const CURSED_CHEST_COLOR = 0xb040ff;
+  /** 詛咒祭壇用暗紅色光圈與光柱，和紫色的詛咒寶箱分開。 */
+  const ALTAR_COLOR = 0xff2850;
   const PICKUP_GEM_SCALE = 0.75;
 
   /** 金幣以第 291 批顯示尺寸的一半繪製，所有旋轉影格共用倍率。 */
@@ -139,6 +141,20 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
       billboard.object3d.visible = false;
       this.scene.add(billboard.object3d);
       if (pickup.kind === BattlePickupKind.Zeny) return { billboard, coin: { startMs: now } };
+      if (pickup.kind === BattlePickupKind.Shrine) {
+        // 祭壇沒有貼圖，用大光圈加光柱標示位置。
+        const shadow = new THREE.Mesh(this.pickupDisc, this.pickupShadow);
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.scale.set(22, 9, 1);
+        this.scene.add(shadow);
+        const glow = new THREE.Mesh(this.pickupDisc, new THREE.MeshBasicMaterial({
+          color: ALTAR_COLOR, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        }));
+        glow.rotation.x = -Math.PI / 2;
+        glow.scale.set(34, 14, 1);
+        this.scene.add(glow);
+        return { billboard, shadow, glow };
+      }
       if (pickup.kind !== BattlePickupKind.Gem && pickup.kind !== BattlePickupKind.Chest) {
         void this.applyPickupIcon(billboard, pickup).catch(() => undefined);
         return { billboard };
@@ -286,6 +302,7 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
   function pickupBeamColor(pickup: Pick<BattlePickupState, 'kind' | 'quality' | 'cursed'>): number | null {
     // 詛咒寶箱用紫色光柱，遠處也看得出來。
     if (pickup.kind === BattlePickupKind.Chest && pickup.cursed) return CURSED_CHEST_COLOR;
+    if (pickup.kind === BattlePickupKind.Shrine) return ALTAR_COLOR;
     if (
       pickup.kind === BattlePickupKind.Jewel ||
       pickup.kind === BattlePickupKind.Gear ||

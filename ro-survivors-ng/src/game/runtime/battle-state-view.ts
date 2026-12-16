@@ -23,7 +23,7 @@ type BattleStateView = Pick<BattleSimulationContext,
   | 'affixPoolRules' | 'affixTierRules' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills'
   | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'buildDamageLogSnapshot' | 'castAnimMs' | 'castElement' | 'cheat'
-  | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'events' | 'exp'
+  | 'altarCurses' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'events' | 'exp'
   | 'expNext' | 'expandedContent' | 'facingX' | 'facingY'
   | 'hitFlashMs' | 'hp' | 'invulnMs' | 'isBankMode' | 'kafra' | 'kills' | 'killsByMonster' | 'level'
   | 'loadout' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs'
@@ -132,6 +132,7 @@ export function getState(this: BattleStateView): BattleState {
     zeny: this.zeny,
     kafra: this.kafra,
     chestsOpened: this.chestsOpened,
+    ...(this.altarCurses.length > 0 && { altarCurses: [...this.altarCurses] }),
     gear: [...this.lootGear],
     cards: [...this.lootCards],
     eggs: [...this.lootEggs],

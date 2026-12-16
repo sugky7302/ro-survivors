@@ -8,6 +8,7 @@ import { restoreBossPhase } from '../bosses/boss-phases';
 import { bossDirectorSnapshotSchema } from '../bosses/boss-tree-snapshot';
 import { passiveBonuses, rollPassiveBonuses } from '../characters/stats/passive-upgrade';
 import { expRequiredForLevel } from '../combat/battle-constants';
+import { ALTAR_SPAWN_SEC, sanitizeCurses } from '../altar/altar';
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import { createGearEffectState, restoreGearEffectState } from '../equipment/gear-effects/gear-effect-state';
@@ -47,7 +48,7 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
   | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState'
   | 'bossAttacks' | 'bossKills' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
-  | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap'
+  | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap'
   | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent' | 'findBossMinion'
   | 'focusedIds' | 'getState' | 'hp' | 'incomingDamage' | 'init' | 'invulnMs' | 'isBankMode'
   | 'isRunSkillAllowed' | 'kills' | 'killsByMonster' | 'level' | 'loadout' | 'lootBalls' | 'lootCards'
@@ -168,6 +169,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   this.kills = Math.max(0, snap.kills ?? 0);
   this.bossKills = Math.max(0, snap.bossKills ?? 0);
   this.chestsOpened = Math.max(0, snap.chestsOpened ?? 0);
+  this.altarCurses = sanitizeCurses(snap.altarCurses);
+  this.altarsSpawned = Math.min(ALTAR_SPAWN_SEC.length, Math.max(0, Math.floor(snap.altarsSpawned ?? 0)));
   this.revivesUsed = Math.max(0, snap.revivesUsed ?? 0);
   this.waveState.nextBossIndex = Math.max(0, snap.nextBoss ?? 0);
   this.waveState.t3CasterTimerSec = (Math.floor(snap.time / T3_CASTER_INTERVAL_SEC) + 1) * T3_CASTER_INTERVAL_SEC;

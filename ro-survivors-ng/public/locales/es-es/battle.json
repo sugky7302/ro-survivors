@@ -2,6 +2,7 @@
   "fieldAltar": "Acércate al altar luminoso para invocar al minijefe.",
   "emptyHand": "Sin cartas disponibles. Selección omitida.",
   "cursedChest": { "summoned": "¡El cofre maldito invocó guardianes! Derrótalos para abrirlo.", "guarded": "El cofre maldito aún tiene guardianes. Derrótalos primero." },
+  "altar": {"title": "Altar maldito", "subtitle": "Acepta una maldición (dura hasta el final de la partida) a cambio de un cofre gratis y +10% de EXP y equipo.", "appeared": "¡Apareció un altar maldito! Acércate para elegir una maldición.", "accepted": "La maldición surte efecto. Tus recompensas aumentan.", "reward": "Cofre gratis + 10% de EXP y equipo", "decline": {"title": "Rechazar", "desc": "Te vas sin maldición ni recompensa. El altar desaparece."}, "curse": {"frenzy": {"title": "Frenesí", "desc": "Velocidad de los enemigos +15%"}, "armored": {"title": "Coraza", "desc": "Los enemigos que aparezcan después tienen +20% de vida"}, "swarm": {"title": "Enjambre", "desc": "Cantidad de enemigos +25%"}, "fragile": {"title": "Fragilidad", "desc": "Recibes +15% de daño"}, "drought": {"title": "Sequía", "desc": "Toda la curación −40%"}}},
   "cardFeedback": { "evolve": "¡Evolución! Dos habilidades se fusionan", "mechanic": "Mecánica mejorada" },
   "elixir": {
     "luck": "Suerte",

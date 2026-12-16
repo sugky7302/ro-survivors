@@ -118,6 +118,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     switch (this.picker().source) {
       case 'chest': return 'skill.picker.treasureChest';
       case 'shrine': return 'skill.picker.sanctuary';
+      case 'altar': return 'battle.altar.title';
       default: return 'skill.picker.chooseASkill';
     }
   });
@@ -131,6 +132,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
         : this.cards().some((card) => card.isNewSkill);
       return hasFreeSlot ? 'skill.picker.chooseASkill' : 'skill.picker.upgradeASkill';
     }
+    if (view.source === 'altar') return 'battle.altar.subtitle';
     if (view.source === 'chest') {
       return view.chestCost === undefined ? 'skill.picker.chooseAnItem' : 'skill.picker.chooseAPieceCostZeny';
     }

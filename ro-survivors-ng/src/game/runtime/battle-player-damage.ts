@@ -24,12 +24,13 @@ import { runHurtHooks, resolveAutoGuardBlock, resolveKaupeCounter } from '../tal
 import { skillCastVolume } from '../skills/battle-skill-audio';
 import { counterPlayerHit } from '../skills/skill-executor';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
+import { curseDamageTakenMult, curseHealingMult } from '../altar/altar';
 import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePlayerDamage = Pick<BattleSimulationContext,
-  | 'addOrRefreshBuff' | 'applyRawDamageToMonster' | 'bleedHealLeft' | 'bleedHealResetSec'
+  | 'altarCurses' | 'addOrRefreshBuff' | 'applyRawDamageToMonster' | 'bleedHealLeft' | 'bleedHealResetSec'
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'cheat' | 'config'
   | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
@@ -92,6 +93,8 @@ export function hurtPlayer(
     (!trueDamage && attackerDefId && this.derived.ext['demonResist'] &&
       getMonsterAttributes(attackerDefId)?.race === MonsterRace.Demon ? Math.max(0, 1 - this.derived.ext['demonResist']) : 1) *
     attackerCurseMult *
+    // 脆弱詛咒：承受的傷害提高（不是減傷，不違反減傷只來自裝備的規則）。
+    curseDamageTakenMult(this.altarCurses) *
     elem4Mult *
     (incomingCrit ? 1.5 : 1);
   const effectiveStats = statusMods
@@ -348,6 +351,8 @@ export function healPlayer(
   this: BattlePlayerDamage, amount: number, emitEvent = true, source: 'event' | 'natural' = 'event',
 ): void {
   if (this.dead || amount <= 0) return;
+  // 枯竭詛咒：所有回復量下降。
+  amount *= curseHealingMult(this.altarCurses);
   // 聖痕：治療時額外恢復最大生命的比例。
   const stigmata = this.gearEffectRules === 2 && source === 'natural'
     ? 0 : stigmataBonus(this.gearEffectState, this.gearEffectIds, this.stats.maxHp);

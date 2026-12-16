@@ -40,7 +40,7 @@ type BattleStep = Pick<BattleSimulationContext,
   | 'removeDeadMonsters' | 'resolveAutomaticPicker' | 'resolvePlayerPosition' | 'rng' | 'scheduled'
   | 'toSkillTargetRef' | 'skills' | 'spawnBossMinion' | 'spawnEncounterMinion' | 'spawnMonsterMinion' | 'stats' | 'stillTimeSec'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'shield' | 'playerX' | 'playerY'
-  | 'playerStatuses' | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateVending'
+  | 'playerStatuses' | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'tickAltars' | 'touchAltar' | 'getSpawnDifficulty' | 'updateVending'
   | 'updateMonsterBehaviors' | 'updatePlayerMovement' | 'updatePlayerRegen' | 'updateProjectiles'
   | 'updateZones' | 'vending' | 'vendingMeleeHit' | 'victoryGraceMs' | 'waveState' | 'zeny'
 >;
@@ -166,7 +166,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
       playerX: this.playerX,
       playerY: this.playerY,
       bounds: this.mapBounds,
-      difficulty: this.difficulty,
+      difficulty: this.getSpawnDifficulty(),
       isStory: Boolean(this.config.isStory),
       escort: rescue?.phase === 'escort',
       lootGraceActive: this.victoryGraceMs !== null,
@@ -277,7 +277,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     bounds: this.mapBounds,
     navigation: this.monsterNavigation,
     nowMs: this.elapsedMs,
-    difficulty: this.difficulty,
+    difficulty: this.getSpawnDifficulty(),
     poisonSlow: this.stats.poisonSlow,
     rng: this.rng,
     updateBossAttack: (monster) => this.bossAttacks.update(monster, {
@@ -419,6 +419,9 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   // 12. 推進地面陣／環繞物與週期傷害／治療
   this.updateZones(clampedDtSec, clampedDtMs);
 
+  // 12b. 祭壇依時間出現
+  this.tickAltars();
+
   // 13. 推進拾取物吸附與收集（若開啟寶箱選單會切換 phase 至 picker）
   if (!this.dead) {
     const chestCost = this.getChestCost();
@@ -432,6 +435,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
       ...(this.config.meatPickupRules !== false && { canCollectMeat: () => this.canCollectMeat() }),
       onCollectPickup: (p) => this.collectPickup(p),
       onTryOpenChest: (pickup) => this.tryOpenChest(pickup),
+      onTouchAltar: (pickup) => this.touchAltar(pickup),
     });
     if (this.battlePet && this.phase === BattlePhase.Running) {
       updateBattlePet(this.battlePet, {

@@ -1,3 +1,4 @@
+import { ALTAR_DECLINE_ID } from '../altar';
 import { BossMovement, bossMovementInput } from './boss-movement';
 import { MonsterTier } from '../monsters/monster.constants';
 import { commonTalents } from '../progression/talent-cards';
@@ -101,6 +102,11 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
       const cards = sim.pendingPicker.choices;
       let pick = 0;
       let best = Infinity;
+      // 樣本不接受詛咒，讓平衡量測只看原本的戰鬥。
+      if (sim.pendingPicker.source === 'altar') {
+        sim.choosePickerOption(Math.max(0, cards.findIndex(({ id }) => id === ALTAR_DECLINE_ID)));
+        continue;
+      }
       for (const [i, card] of cards.entries()) {
         const id = card.targetId;
         const index = priority.indexOf(id === basic ? 'basic' : id);

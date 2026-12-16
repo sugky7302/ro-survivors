@@ -5,6 +5,7 @@ import type { FalconTiming } from '../skills/falcon-timing';
 import type { GearInstance } from '../inventory/account-stash';
 import type { BattleDebugCommand as CheatCommand } from './debug-command';
 import type { DifficultyPace } from '../difficulty/difficulty.constants';
+import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import { MonsterTier } from '../monsters/monster.constants';
 import type { IncomingDamageSource } from '../saves/run-session/incoming-damage';
 import type { RunSnapshotV1 } from '../saves/run-session/run-snapshot';
@@ -145,6 +146,11 @@ interface BattleSimulationOperations extends BattleSimulator {
   gainRunExp(rawExp: number): void;
   getChestCost(): number;
   tryOpenChest(chest?: RuntimePickup): boolean;
+  tickAltars(): void;
+  touchAltar(altar: RuntimePickup): boolean;
+  applyAltarSelection(choice: BattlePickerChoice | undefined): void;
+  /** 套用祭壇詛咒後的刷怪與移動難度。獎勵不使用它。 */
+  getSpawnDifficulty(): DifficultyConfig;
   openChestPicker(choices: BattlePickerChoice[], paid: number): void;
   castPetSignature(pet: RuntimeBattlePet): boolean;
   canCollectMeat(): boolean;

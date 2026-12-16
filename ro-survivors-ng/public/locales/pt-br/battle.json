@@ -2,6 +2,7 @@
   "fieldAltar": "Aproxime-se do altar iluminado para invocar o minichefe.",
   "emptyHand": "Sem cartas disponíveis. Seleção ignorada.",
   "cursedChest": { "summoned": "O baú amaldiçoado invocou guardiões! Derrote-os para abri-lo.", "guarded": "O baú amaldiçoado ainda tem guardiões. Derrote-os primeiro." },
+  "altar": {"title": "Altar Amaldiçoado", "subtitle": "Aceite uma maldição (dura até o fim da partida) por um baú grátis e +10% de EXP e equipamento.", "appeared": "Um altar amaldiçoado apareceu! Aproxime-se para escolher uma maldição.", "accepted": "A maldição faz efeito. Suas recompensas aumentam.", "reward": "Baú grátis + 10% de EXP e equipamento", "decline": {"title": "Recusar", "desc": "Você vai embora sem maldição e sem recompensa. O altar desaparece."}, "curse": {"frenzy": {"title": "Frenesi", "desc": "Velocidade dos inimigos +15%"}, "armored": {"title": "Blindado", "desc": "Inimigos que aparecerem depois têm +20% de vida"}, "swarm": {"title": "Enxame", "desc": "Quantidade de inimigos +25%"}, "fragile": {"title": "Fragilidade", "desc": "Você recebe +15% de dano"}, "drought": {"title": "Seca", "desc": "Toda cura −40%"}}},
   "cardFeedback": { "evolve": "Evolução! Duas habilidades se fundem", "mechanic": "Mecânica aprimorada" },
   "elixir": {
     "luck": "Sorte",

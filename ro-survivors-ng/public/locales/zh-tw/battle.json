@@ -2,6 +2,7 @@
   "fieldAltar": "血跡樹枝祭壇出現，靠近光圈召喚小王。",
   "emptyHand": "沒有可選的卡片，已跳過。",
   "cursedChest": { "summoned": "詛咒寶箱召喚了守衛！打倒他們才能開箱。", "guarded": "詛咒寶箱還有守衛，先打倒他們。" },
+  "altar": {"title": "詛咒祭壇", "subtitle": "接受一個詛咒（持續到本局結束），換一個免費寶箱，並讓經驗與裝備獎勵 +10%。", "appeared": "詛咒祭壇出現了！走近它就能選擇詛咒。", "accepted": "詛咒生效，獎勵提高了。", "reward": "免費寶箱＋經驗與裝備 +10%", "decline": {"title": "不接受", "desc": "離開祭壇，不受詛咒也沒有獎勵。祭壇會消失。"}, "curse": {"frenzy": {"title": "狂暴", "desc": "敵人移動速度 +15%"}, "armored": {"title": "堅殼", "desc": "之後出現的敵人血量 +20%"}, "swarm": {"title": "蟲潮", "desc": "敵人數量 +25%"}, "fragile": {"title": "脆弱", "desc": "你受到的傷害 +15%"}, "drought": {"title": "枯竭", "desc": "所有回復量 −40%"}}},
   "cardFeedback": { "evolve": "進化！兩招合而為一", "mechanic": "機制強化" },
   "elixir": {
     "luck": "幸運祕藥",

@@ -147,6 +147,9 @@ export interface RunSnapshotV1 {
   readonly kills?: number;
   readonly bossKills?: number;
   readonly chestsOpened?: number;
+  /** 已接受的祭壇詛咒與已出現的祭壇數。舊快照省略。 */
+  readonly altarCurses?: readonly string[];
+  readonly altarsSpawned?: number;
   readonly revivesUsed?: number;
   readonly nextBoss?: number;
   readonly mvpUntil?: number;

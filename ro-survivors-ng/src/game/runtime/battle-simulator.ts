@@ -55,6 +55,7 @@ import {
   canCollectMeat,
   collectPickup,
 } from './battle-pickup-collection';
+import { applyAltarSelection, getSpawnDifficulty, tickAltars, touchAltar } from './battle-altars';
 import { toSnapshot, captureSkillAtoms } from './battle-snapshot-write';
 import { restoreSkillAtoms } from './battle-atom-restore';
 import { fromSnapshot, restorePassivePickerChoice, restoreSightrasherCast } from './battle-snapshot-restore';
@@ -337,6 +338,10 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   gainRunExp = gainRunExp;
   getChestCost = getChestCost;
   tryOpenChest = tryOpenChest;
+  tickAltars = tickAltars;
+  touchAltar = touchAltar;
+  applyAltarSelection = applyAltarSelection;
+  getSpawnDifficulty = getSpawnDifficulty;
   openChestPicker = openChestPicker;
   castPetSignature = castPetSignature;
   canCollectMeat = canCollectMeat;

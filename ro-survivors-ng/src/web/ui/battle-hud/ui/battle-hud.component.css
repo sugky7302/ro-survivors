@@ -453,6 +453,11 @@
   color: var(--ro-blue-2);
 }
 
+.curse-chip {
+  color: #ff8aa0;
+  font-size: var(--fs-xs);
+}
+
 #zeny img {
   width: 14px;
   height: 14px;

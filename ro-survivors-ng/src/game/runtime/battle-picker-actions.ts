@@ -9,7 +9,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickerActions = Pick<BattleSimulationContext,
-  | 'applyPickerChoice' | 'applyPickerSelection' | 'autoSelectChests' | 'autoSelectSkills'
+  | 'applyAltarSelection' | 'applyPickerChoice' | 'applyPickerSelection' | 'autoSelectChests' | 'autoSelectSkills'
   | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'chestRerollRules' | 'config' | 'dead'
   | 'difficulty' | 'endless' | 'events' | 'focusedIds' | 'gainRunExp'
   | 'getState' | 'invulnMs' | 'isBankMode' | 'openChestPicker' | 'openLevelPicker'
@@ -51,6 +51,10 @@ export function applyPickerSelection(this: BattlePickerActions, index: number): 
   const choice = this.pendingPicker.choices[index];
   if (!choice && this.pendingPicker.choices.length) return;
   const source = this.pendingPicker.source;
+  if (source === 'altar') {
+    this.applyAltarSelection(choice);
+    return;
+  }
   if (choice) this.applyPickerChoice(choice);
   else this.events.push({ type: 'loot_message', key: 'battle.emptyHand' });
 
@@ -106,7 +110,7 @@ export function applyPickerSelection(this: BattlePickerActions, index: number): 
 
 /** 重抽目前選擇，並消耗有效的重骰次數。 */
 export function rerollPicker(this: BattlePickerActions): BattleState {
-  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.reroll <= 0) {
+  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.pendingPicker.source === 'altar' || this.perksLeft.reroll <= 0) {
     return this.getState();
   }
   this.perksLeft.reroll -= 1;
@@ -122,7 +126,7 @@ export function rerollPicker(this: BattlePickerActions): BattleState {
 
 /** 放逐指定技能，並只替換升級選單中的該張卡片。 */
 export function banishPickerOption(this: BattlePickerActions, index: number): BattleState {
-  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.banish <= 0) {
+  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.pendingPicker.source === 'altar' || this.perksLeft.banish <= 0) {
     return this.getState();
   }
   const target = this.pendingPicker.choices[index];
@@ -156,7 +160,7 @@ export function banishPickerOption(this: BattlePickerActions, index: number): Ba
 
 /** 記錄選項為關注項目，供後續抽卡權重使用。 */
 export function focusPickerOption(this: BattlePickerActions, index: number): BattleState {
-  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.focus <= 0) {
+  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.pendingPicker.source === 'altar' || this.perksLeft.focus <= 0) {
     return this.getState();
   }
   const target = this.pendingPicker.choices[index];
@@ -222,7 +226,7 @@ export function resolveAutomaticPicker(this: BattlePickerActions): void {
 
 /** 原作 rerollCard：單卡重抽（同技能換一個強化）。 */
 export function rerollCard(this: BattlePickerActions, index: number): BattleState {
-  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.reroll_card <= 0) {
+  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.pendingPicker.source === 'altar' || this.perksLeft.reroll_card <= 0) {
     return this.getState();
   }
   const target = this.pendingPicker.choices[index];
@@ -249,7 +253,7 @@ export function rerollCard(this: BattlePickerActions, index: number): BattleStat
 
 /** 原作 banishUpgrade：單項強化放逐（該強化不再出現）。 */
 export function banishUpgrade(this: BattlePickerActions, index: number): BattleState {
-  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.perksLeft.banish_up <= 0) {
+  if (this.phase !== BattlePhase.Picker || !this.pendingPicker || this.pendingPicker.source === 'altar' || this.perksLeft.banish_up <= 0) {
     return this.getState();
   }
   const target = this.pendingPicker.choices[index];

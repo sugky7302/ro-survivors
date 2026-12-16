@@ -263,6 +263,20 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('#weather')?.textContent).toBe('早晨 · 晴朗');
   });
 
+  it('已接受的祭壇詛咒顯示在計時旁', async () => {
+    const fixture = await render({ level: 3, curses: ['frenzy', 'drought'] });
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud']);
+    fixture.detectChanges();
+    const chips = [...fixture.nativeElement.querySelectorAll('[data-testid="hud-curse"]')] as HTMLElement[];
+    expect(chips.map(chip => chip.textContent?.trim())).toEqual(['☠ 狂暴', '☠ 枯竭']);
+  });
+
+  it('沒有詛咒時不顯示詛咒標籤', async () => {
+    const fixture = await render({ level: 3 });
+    expect(fixture.nativeElement.querySelector('[data-testid="hud-curse"]')).toBeNull();
+  });
+
   it('相同小地圖不重繪，標題仍能更新，方向、寶箱、怪物、縮放與尺寸改變會重繪', async () => {
     const context = {
       clearRect: vi.fn(), beginPath: vi.fn(), save: vi.fn(), restore: vi.fn(), translate: vi.fn(),

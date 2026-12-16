@@ -123,6 +123,9 @@ const MAX_BOSS_ROWS = 6;
                   </small>
                 }
               </span>
+              @for (id of view().curses ?? []; track id) {
+                <span class="chip curse-chip" data-testid="hud-curse">☠ {{ 'battle.altar.curse.' + id + '.title' | translate }}</span>
+              }
             </div>
             @if (view().weatherLabel; as weather) {
               <div id="weather" data-testid="hud-weather">{{ weather }}</div>

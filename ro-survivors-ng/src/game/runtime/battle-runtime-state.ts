@@ -296,6 +296,11 @@ export class BattleRuntimeState {
   battlePet?: RuntimeBattlePet;
   kafra = 0;
   chestsOpened = 0;
+  /** 本局已接受的祭壇詛咒編號，持續到本局結束。 */
+  altarCurses: string[] = [];
+  altarsSpawned = 0;
+  /** 套用詛咒後的刷怪與移動難度。詛咒改變時才重新計算。 */
+  curseDifficultyCache?: { readonly base: DifficultyConfig; readonly curses: readonly string[]; readonly value: DifficultyConfig };
   nextChestMessageAtMs = 0;
   lootGear: GearInstance[] = [];
   lootCards: number[] = [];

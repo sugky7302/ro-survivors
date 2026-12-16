@@ -61,6 +61,7 @@ export function buildHudView(context: HudContext, state: BattleState): BattleHud
     kills: state.wave.kills,
     zeny: state.loot.zeny,
     chestCost: battleChestCost(state.wave.stageId, state.loot.chestsOpened, player.stats.chestDiscount),
+    ...(state.loot.altarCurses?.length && { curses: state.loot.altarCurses }),
     zenyIcon: context.zenyIconUrl ?? '',
     portraitUrl: context.portraitUrl,
     weatherLabel: resolveWeatherLabel(context, state.wave.elapsedMs),

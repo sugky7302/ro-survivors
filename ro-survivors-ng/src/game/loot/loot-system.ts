@@ -107,7 +107,8 @@ export function isGemIcon(kind: unknown): kind is BattleGemIcon {
 function addGemToGround(
   pickups: RuntimePickup[], gem: RuntimePickup, playerX: number, playerY: number,
 ): boolean {
-  if (pickups.length > 350) {
+  // 祭壇不佔結晶的 350 件上限，否則祭壇會讓既有的固定種子樣本位移。
+  if (pickups.length > 350 && pickups.length - pickups.filter(({ kind }) => kind === BattlePickupKind.Shrine).length > 350) {
     let nearest: RuntimePickup | undefined;
     let farthest: RuntimePickup | undefined;
     let nearestSq = 60 ** 2;
@@ -684,6 +685,8 @@ export interface PickupUpdateHost {
   canCollectMeat?(): boolean;
   onCollectPickup(pickup: RuntimePickup): void;
   onTryOpenChest(pickup: RuntimePickup): boolean;
+  /** 詛咒祭壇固定不動，玩家走近才開啟選單。省略時祭壇不會有反應。 */
+  onTouchAltar?(pickup: RuntimePickup): boolean;
 }
 
 /** 推進拾取物吸附與接觸收集（對齊 `Co.updatePickups`） */
@@ -702,6 +705,11 @@ export function updatePickups(pickups: RuntimePickup[], host: PickupUpdateHost):
     const dx = host.playerX - p.x;
     const dy = targetY - p.y;
     const distSq = dx * dx + dy * dy;
+
+    if (p.kind === BattlePickupKind.Shrine) {
+      if (distSq < chestOpenSq && host.canOpenChestNow) host.onTouchAltar?.(p);
+      continue;
+    }
 
     if (p.kind === BattlePickupKind.Chest) {
       if (!p.vacuum && host.canOpenChestNow && host.canAffordChest && distSq < radiusSq) p.vacuum = true;
