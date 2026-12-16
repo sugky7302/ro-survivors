@@ -49,7 +49,7 @@ export interface PickerSkillSlotsView {
 /** 可直接使用戰鬥 HUD 解析的欄位狀態與素材。 */
 export interface PickerRunItemSlotView {
   readonly slot: string;
-  readonly state: 'filled' | 'empty' | 'pending' | 'locked' | 'hidden';
+  readonly state: 'filled' | 'empty' | 'locked' | 'hidden';
   readonly nameKey: string;
   readonly nameArgs?: Readonly<Record<string, string | number>>;
   readonly itemId?: string | null;
@@ -71,10 +71,8 @@ export interface PickerChestSlotsView {
 /** 三選一覆蓋層的顯示資料。 */
 export interface PickerView {
   readonly isTower?: boolean;
-  /** 真正的神祇選單提供升階間隔。塔內一般樓層選卡省略。 */
-  readonly deityRankInterval?: number;
   readonly choices: readonly PickerChoiceView[];
-  readonly source?: 'level' | 'bank' | 'chest' | 'shrine' | 'deity';
+  readonly source?: 'level' | 'bank' | 'chest' | 'shrine';
   readonly level?: number;
   readonly chestCost?: number;
   /** 戰鬥頁提供本局欄位狀態。learned 為空陣列時顯示所有空格。 */

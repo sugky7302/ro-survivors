@@ -39,7 +39,7 @@ type BattleStep = Pick<BattleSimulationContext,
   | 'removeDeadMonsters' | 'resolveAutomaticPicker' | 'resolvePlayerPosition' | 'rng' | 'scheduled'
   | 'skills' | 'spawnBossMinion' | 'spawnEncounterMinion' | 'spawnMonsterMinion' | 'stats' | 'stillTimeSec'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'shield' | 'playerX' | 'playerY'
-  | 'playerStatuses' | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateDeityObjects' | 'updateVending'
+  | 'playerStatuses' | 'tickBuffs' | 'tickEndless' | 'tickPlayerStatuses' | 'tryOpenChest' | 'updateVending'
   | 'updateMonsterBehaviors' | 'updatePlayerMovement' | 'updatePlayerRegen' | 'updateProjectiles'
   | 'updateZones' | 'vending' | 'vendingMeleeHit' | 'victoryGraceMs' | 'waveState' | 'zeny'
 >;
@@ -107,7 +107,6 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   tickCombo(this.combo, clampedDtMs);
   const firstNewProjectileId = this.nextEntityId;
   this.flushScheduledActions(clampedDtMs);
-  this.updateDeityObjects();
   this.updateVending();
 
   // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）
@@ -355,7 +354,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     getDecoy: (monster) => {
       if (monster.tier === MonsterTier.Normal && activeMirror(image, this.elapsedMs)) return mirrorTarget;
       const vending = this.vending;
-      return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: vending.skill.deity ? 1.4 : 1 } : undefined;
+      return vending?.targets.has(monster.id) ? { x: vending.skill.x, y: vending.skill.y, speed: 1 } : undefined;
     },
     onDecoyHit: (monster, mirror) => {
       if (!mirror) this.vendingMeleeHit();

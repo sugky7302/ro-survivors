@@ -37,14 +37,12 @@ function chestPicker(): PickerView {
     source: 'chest',
     chestCost: 30,
     chestSlots: {
-      capacity: 6,
+      capacity: 4,
       entries: [
         { slot: 'potion', state: 'empty', nameKey: 'battle.ui.potion' },
         { slot: 'elixir', state: 'empty', nameKey: 'battle.ui.elixir' },
         { slot: 'blessing', state: 'empty', nameKey: 'battle.ui.blessing' },
         { slot: 'dish', state: 'empty', nameKey: 'battle.ui.dish' },
-        { slot: 'deity', state: 'empty', nameKey: 'battle.ui.artifact' },
-        { slot: 'skill', state: 'locked', nameKey: 'battle.ui.deityChosenOnReachingLvN', nameArgs: { n: 20 } },
       ],
     },
     choices: [
@@ -411,24 +409,21 @@ describe('LevelUpPickerComponent', () => {
     const row = root.querySelector('#lu-sockets')!;
     expect(row.previousElementSibling).toBe(root.querySelector('.pk-head'));
     expect(row.nextElementSibling).toBe(root.querySelector('#pk-cards'));
-    expect(textOf('#lu-sockets > span')).toBe('道具 0/6');
-    expect(row.querySelectorAll('.run-slot')).toHaveLength(6);
-    expect(row.querySelectorAll('.run-slot.empty:not(.locked)')).toHaveLength(5);
-    expect(textOf('.run-slot.locked')).toBe('🔒');
-    expect(row.querySelector('.locked')?.getAttribute('title')).toBe('神祇：達到 Lv 20 時選擇');
+    expect(textOf('#lu-sockets > span')).toBe('道具 0/4');
+    expect(row.querySelectorAll('.run-slot')).toHaveLength(4);
+    expect(row.querySelectorAll('.run-slot.empty')).toHaveLength(4);
 
     const entries = view.chestSlots!.entries.map((slot) => {
       if (slot.slot === 'potion') {
         return { ...slot, state: 'filled' as const, itemId: 'p_dmg', nameKey: 'battle.dataLabel.damagePotionXf5a6e102', icon: '657', quality: 1, level: 0, values: [0.18] };
       }
-      return slot.slot === 'skill' ? { ...slot, state: 'pending' as const, nameKey: 'skill.picker.chooseDeity' } : slot;
+      return slot;
     });
-    fixture.componentRef.setInput('picker', { ...view, chestSlots: { capacity: 6, entries } });
+    fixture.componentRef.setInput('picker', { ...view, chestSlots: { capacity: 4, entries } });
     fixture.detectChanges();
-    expect(textOf('#lu-sockets > span')).toBe('道具 1/6');
+    expect(textOf('#lu-sockets > span')).toBe('道具 1/4');
     expect(row.querySelector('.run-slot img')?.getAttribute('src')).toBe('assets/runitems/p_dmg.png');
     expect(textOf('.run-refine')).toBe('+0');
-    expect(textOf('.run-slot.pending')).toBe('!');
     expect(textOf('.pk-slot:first-child .pk-name')).toBe('傷害藥水 +1');
     expect(textOf('.pk-slot:first-child .delta-label')).toBe('傷害');
     expect(textOf('.pk-slot:first-child .delta-amount')).toBe('+18%');
@@ -437,33 +432,13 @@ describe('LevelUpPickerComponent', () => {
 
     fixture.componentRef.setInput('picker', {
       ...view, chestSlots: {
-        capacity: 5,
-        entries: entries.map((slot) => slot.slot === 'skill' ? { ...slot, state: 'hidden' } : slot),
+        capacity: 3,
+        entries: entries.filter((slot) => slot.slot !== 'dish'),
       },
     });
     fixture.detectChanges();
-    expect(textOf('#lu-sockets > span')).toBe('道具 1/5');
-    expect(row.querySelectorAll('.run-slot')).toHaveLength(5);
-  });
-
-  it('忽略舊神祇選單', async () => {
-    const { fixture, root } = await openPicker({
-      ...picker(), source: 'deity', deityRankInterval: 10, choices: [],
-    });
-    const ids = ['coldbolt', 'fire_wall', 'thunderstorm', 'firebolt', 'atk_rod'];
-    fixture.componentRef.setInput('picker', {
-      ...picker(), source: 'deity', deityRankInterval: 10,
-      choices: ids.map((id) => ({
-        id: 'deity:' + id, titleKey: id, descriptionKey: 'skill.picker.chooseDeity',
-        descriptionArgs: { n: 4 }, icon: '', rarity: 4, badgeKey: 'skill.picker.deity',
-        effectRows: [{ label: '傷害', amount: '+15%', after: '+15%' }],
-      })),
-    });
-    fixture.detectChanges();
-
-    expect(root.querySelectorAll('.pk-slot')).toHaveLength(0);
-    expect(root.textContent).not.toContain('每升 10 級');
-
+    expect(textOf('#lu-sockets > span')).toBe('道具 1/3');
+    expect(row.querySelectorAll('.run-slot')).toHaveLength(3);
   });
 
   it('寶箱卡片顯示原作稀有度顏色、類別及本次抽選值', async () => {
@@ -586,43 +561,6 @@ describe('LevelUpPickerComponent', () => {
     fixture.componentRef.setInput('picker', { ...view, canAutoSelectChests: false });
     fixture.detectChanges();
     expect(root.querySelector('.pk-auto')).toBeNull();
-  });
-});
-
-describe('deitySlot 輸出（待選神祇格）', () => {
-  it('pending 格點擊送出 deitySlot', async () => {
-    const base = chestPicker();
-    const view: PickerView = {
-      ...base,
-      chestSlots: {
-        capacity: 6,
-        entries: [
-          ...(base.chestSlots?.entries ?? []).filter((e) => e.slot !== 'skill'),
-          { slot: 'skill', state: 'pending', nameKey: 'skill.picker.chooseDeity' },
-        ],
-      },
-    };
-    const { fixture, root } = await openPicker(view);
-    const emitted: number[] = [];
-    fixture.componentInstance.deitySlot.subscribe(() => emitted.push(1));
-    fixture.detectChanges();
-    const pending = root.querySelector('.run-slot.pending') as HTMLElement;
-    expect(pending).toBeTruthy();
-    pending.click();
-    fixture.detectChanges();
-    expect(emitted).toHaveLength(1);
-  });
-
-  it('locked 格點擊不送出 deitySlot', async () => {
-    const { fixture, root } = await openPicker(chestPicker());
-    const emitted: number[] = [];
-    fixture.componentInstance.deitySlot.subscribe(() => emitted.push(1));
-    fixture.detectChanges();
-    const locked = root.querySelector('.run-slot.locked') as HTMLElement;
-    expect(locked).toBeTruthy();
-    locked.click();
-    fixture.detectChanges();
-    expect(emitted).toHaveLength(0);
   });
 });
 

@@ -418,16 +418,7 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
-                "echoMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
                 "fx": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
-                },
-                "echoFx": {
                   "type": "string",
                   "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
                 }
@@ -436,9 +427,7 @@
                 "id",
                 "type",
                 "gapMs",
-                "echoMs",
-                "fx",
-                "echoFx"
+                "fx"
               ],
               "additionalProperties": false
             },
@@ -619,9 +608,6 @@
                     "damage"
                   ],
                   "additionalProperties": false
-                },
-                "deityScatter": {
-                  "type": "boolean"
                 }
               },
               "required": [
@@ -629,8 +615,7 @@
                 "type",
                 "firstMs",
                 "gapMs",
-                "area",
-                "deityScatter"
+                "area"
               ],
               "additionalProperties": false
             },
@@ -672,16 +657,14 @@
                   "type": "string",
                   "enum": [
                     "blessing",
-                    "haste",
-                    "regen"
+                    "haste"
                   ]
                 },
                 "value": {
                   "type": "string",
                   "enum": [
                     "blessingDamage",
-                    "blessHaste",
-                    "clementia"
+                    "blessHaste"
                   ]
                 },
                 "baseMs": {

@@ -5,7 +5,8 @@ import type { BattlePickerChoice, BattlePickerState, BattlePickerUpgradeLine } f
 import type { BattleSkillUpgradeEntry } from '../skills/skill-state';
 
 const sources = new Set<BattlePickerState['source']>(['level', 'chest', 'bank']);
-const kinds = new Set<BattlePickerChoice['kind']>(['new_skill', 'upgrade_skill', 'passive', 'run_item', 'deity', 'heal', 'zeny']);
+/** 舊快照的 `deity` 卡仍視為有效，讀檔時由還原流程略過，其他選項照常保留。 */
+const kinds = new Set<string>(['new_skill', 'upgrade_skill', 'passive', 'run_item', 'deity', 'heal', 'zeny']);
 
 const textKeys: Readonly<Record<string, string>> = legacyLabels.text;
 const numberKeys: Readonly<Record<string, string>> = legacyLabels.number;

@@ -53,12 +53,6 @@ export const TowerKillKind = {
 /** 由 TowerKillKind 常數取得可用值。 */
 export type TowerKillKind = (typeof TowerKillKind)[keyof typeof TowerKillKind];
 
-/** 記錄塔內神威使用的技能與階級。 */
-export interface TowerDeity {
-  skillId: string;
-  rank: number;
-}
-
 /** 本機最佳紀錄（不含線上排行榜）。 */
 export interface TowerBestRecord {
   characterId: string;
@@ -153,7 +147,6 @@ export interface LocalTowerReplay {
   readonly zeroDamageSkillRules?: 1;
   readonly deadTargetMultiHitRules?: 1;
   /** 錄製時執行神祇的戰鬥效果。缺少欄位時沿用舊戰鬥行為。 */
-  readonly deityCombatRules?: 1;
   /** 滿 HP 時保留地上的肉。缺省時重播舊版拾取規則。 */
   readonly meatPickupRules?: 1;
   readonly totalTicks: number;

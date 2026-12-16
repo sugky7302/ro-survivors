@@ -5,13 +5,11 @@
       "elixir": "Elixir",
       "blessing": "Bendición",
       "dish": "Plato",
-      "deity": "Artefacto",
       "skill": "Deity"
     },
     "categoryForRun": "{category} · Solo esta partida",
     "itemTitle": "{name} +{level}",
     "stacks": "Acumulaciones",
-    "soulChargeEffect": "Tu próximo Soul Strike gana {n} objetivos extra",
     "stackCounter": "×{count}",
     "cooldown": "Enfriamiento",
     "cooldownValue": "{remaining} / {total} s",
@@ -71,8 +69,7 @@
     }
   },
   "skills": {
-    "emptySlot": "Hueco libre",
-    "soulCharge": "Carga de almas {n}"
+    "emptySlot": "Hueco libre"
   },
   "controls": {
     "runStats": "Estadísticas de la partida"
@@ -93,8 +90,7 @@
     "curse": "Maldito",
     "silence": "Silenciado",
     "blind": "Cegado",
-    "bleed": "Sangrando",
-    "soulCharge": "Carga de almas"
+    "bleed": "Sangrando"
   },
   "countdown": {
     "loot": "Tiempo para recoger el botín",

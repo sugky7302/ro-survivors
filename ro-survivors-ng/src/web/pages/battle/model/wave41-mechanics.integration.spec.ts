@@ -115,8 +115,6 @@ describe('跨越舊技能神祇門檻', () => {
 
     state = sim.choosePickerOption(0);
     expect(state.phase).toBe('running');
-    expect(sim.openSkillDeityPicker().pendingPicker).toBeFalsy();
-    expect(sim.setAutoSelectDeity(true).player.skillDeityRank).toBe(0);
   });
 });
 

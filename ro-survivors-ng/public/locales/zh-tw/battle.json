@@ -127,7 +127,6 @@
     "blessing": "祝福",
     "dish": "料理",
     "artifact": "神器",
-    "deityChosenOnReachingLvN": "神祇：達到 Lv {n} 時選擇",
     "vStat": "+{v}% {stat}",
     "vStatX9973b0": "+{v} {stat}",
     "cuadroDeDano": "本局傷害",
@@ -148,8 +147,6 @@
     "cards": "選取卡片",
     "chest": "選取寶箱",
     "showDropsAsBriefNoticesKeepEveryReward": "略過掉落展示，改用簡短提示。獎勵照常取得。",
-    "deity": "神祇",
-    "preferMostUpgradedDeitySkill": "自動選擇升級次數最多的技能。同級時優先選擇已標記的技能。",
     "preferFocusedSkillsOtherwiseChooseAtRandom": "優先選擇已標記的技能。其餘依原規則隨機選擇。",
     "chooseCompatibleRewardsSelectReplacementsByHand": "自動選擇相容獎勵。需要替換現有物品時仍手動選擇。"
   },
@@ -1327,22 +1324,6 @@
     "epicX62001a82": "史詩",
     "epicXbf103e36": "史詩"
   },
-  "skillDeity": {
-    "interval": "只能奉獻一項技能。每升 {levels} 級，神祇提升一階。",
-    "basic": "神祇使普攻的傷害和急速各提高 {bonus}%。",
-    "lightning": "連鎖閃電：每道雷擊會跳向附近最多 {targets} 名敵人，每次跳擊造成原雷擊 {damage}% 的傷害。",
-    "soulStrike": "靈魂汲取：每用聖靈召喚擊殺一名敵人便獲得一層充能。再次施放會消耗全部充能，每層增加 1 個目標。",
-    "napalm": "念力波：命中後追加 {count} 次攻擊，並使目標受到的傷害提高 {bonus}%，持續 {seconds} 秒。",
-    "frostDiverFreeze": "冰凍時間 +{seconds} 秒",
-    "frostDiver": "寒冰追擊：凍結主要目標時，免費對它施放冰箭術。若已習得冰箭術，套用該技能等級與升級效果。否則施放 Lv.1 冰箭術。",
-    "sightFlames": "火球 +{count}",
-    "sight": "火狩衝擊：每顆火球每 {seconds} 秒向半徑 1.5 公尺內發出火焰脈衝，造成該火球 {damage}% 的傷害。習得燃燒天賦時也會點燃敵人。",
-    "coldBolt": "極寒：每次命中有 {chance}% 機率造成兩倍傷害，即使目標沒有凍結。",
-    "fireWall": "旋轉火牆：火牆存在時，每秒繞中心旋轉 45 度。",
-    "thunderstorm": "怒雷強擊：雷爆術結束時在整個範圍落雷。每次原有脈衝為這道落雷提供相當於單次脈衝 {damage}% 的傷害。",
-    "fireBolt": "餘燼：每次施放火箭術使燃燒傷害提高 {bonus}%，持續 {seconds} 秒，最多提高 {cap}%。",
-    "fallback": "神祇加成隨階級提升。"
-  },
   "status": {
     "stun": {
       "label": "暈眩",
@@ -1619,11 +1600,8 @@
     "cono": "錐形",
     "contraataque": "反擊",
     "capsula": "膠囊",
-    "deity": "神祇",
     "disparoDeGracia": "致命射擊",
-    "dupleLight": "雙重之光",
     "emboscada": "伏擊",
-    "epiclesis": "Epiclesis",
     "espinas": "荊棘",
     "esquirlas": "碎片",
     "estallidoHelado": "冰凍爆發",
@@ -1641,7 +1619,6 @@
     "remate": "終結者",
     "retreat": "Retreat",
     "sangrado": "流血",
-    "sharpShooting": "銳利射擊",
     "talento": "天賦",
     "vortex": "漩渦",
     "crush": "碾壓"

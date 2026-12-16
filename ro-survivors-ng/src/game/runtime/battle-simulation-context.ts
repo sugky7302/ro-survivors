@@ -72,12 +72,8 @@ interface BattleSimulationOperations extends BattleSimulator {
   spawnSkillProjectile(p: SkillProjectileSpawn): void;
   emitSkillFx(x: number, y: number, radius: number, fx: string, durationMs: number | undefined, target?: SkillPoint): void;
   buildSkillHost(buffs: ActiveBuffSnapshot): SkillExecutionHost;
-  advanceDeityDash(dtSec: number): void;
-  isInsideYggdrasil(): boolean;
-  updateDeityObjects(): void;
-  burstBastion(): void;
-  freeDeityCast(skillId: string): void;
-  arcanePull(origin: SkillPoint, radius: number, mark: number, power: number): void;
+  advanceSkillDash(dtSec: number): void;
+  arcanePull(origin: SkillPoint, radius: number, power: number): void;
   burstElementalConvergence(center: SkillPoint, power: number): void;
   startVending(skill: Vending): void;
   updateVending(): void;
@@ -85,10 +81,7 @@ interface BattleSimulationOperations extends BattleSimulator {
   refreshVendingTargets({ skill, targets }: ActiveVending): void;
   vendingMeleeHit(): void;
   fireVendingCapsules(vending: ActiveVending, isBoss: boolean): void;
-  applyDeityStatus(targetId: number, skillId: string, flags: SkillHitFlags, x: number, y: number): void;
-  stepBehind(target: SkillTargetRef): { x: number; y: number };
-  chainProvoked(radius: number, durationMs: number): void;
-  castFrostDiverBolt(targetId: number): void;
+  applyHitStatus(targetId: number, skillId: string, flags: SkillHitFlags, x: number, y: number): void;
   toSkillTargetRef(m: RuntimeMonster): SkillTargetRef;
   toHitHookTarget(m: RuntimeMonster): HitHookTarget;
   launchFalcon(target: Pick<SkillTargetRef, 'id' | 'x' | 'y'>, timing: FalconTiming): void;
@@ -121,7 +114,6 @@ interface BattleSimulationOperations extends BattleSimulator {
   isRunSkillAllowed(id: string): boolean;
   restoreSightrasherCast(slot: RuntimeSkillSlot, value: unknown): void;
   applyEndowSplash(target: RuntimeMonster, baseDamage: number): void;
-  dischargeSwordDance(target: RuntimeMonster, damage: number, rank: number): void;
   emitHitFeedback(fn: () => void, delayMs?: number): void;
   emitSkillHitSound(event: Extract<SkillAtomTask, { kind: 'playSound' }>['event'], skillId: string, delayMs?: number, skillAtom?: true): void;
   presentMonsterHit(monster: RuntimeMonster | undefined, event: Extract<BattleEvent, { type: 'damage' }>, hurtSound?: string): void;
@@ -169,7 +161,6 @@ interface BattleSimulationOperations extends BattleSimulator {
   buildDamageLogSnapshot(): readonly BattleSkillDamageEntry[];
   chooseRunItem(slot: BattleRunItemSlotId, itemId: string, value: number, quality: number, slots?: RuntimeRunItemSlots): void;
   resolveRunItemSlot(slotOrKey: string | undefined, itemId: string): BattleRunItemSlotId | null;
-  deityRankFor(skillId: string): number;
   playerRunCardBonuses(): Readonly<Record<string, number>>;
   toItemKeyedRunItems(slots?: RuntimeRunItemSlots): Readonly< Record<string, { readonly stacks: number; readonly vals: readonly number[]; readonly quality: number }> >;
   toPublicRunItemSlots(): Readonly<Partial<Record<BattleRunItemSlotId, BattleRunItemSlotEntry>>>;

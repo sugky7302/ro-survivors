@@ -9,7 +9,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePlayerMotion = Pick<BattleSimulationContext,
-  | 'advanceDeityDash' | 'aimX' | 'aimY' | 'buffs' | 'deityDash' | 'derived' | 'expandedContent'
+  | 'advanceSkillDash' | 'aimX' | 'aimY' | 'buffs' | 'skillDash' | 'derived' | 'expandedContent'
   | 'facingX' | 'facingY' | 'healPlayer' | 'hp' | 'mapBounds' | 'moving' | 'playerBaseSpeed'
   | 'playerVx' | 'playerVy' | 'playerX' | 'playerY' | 'regen5TimerSec' | 'resolvePlayerPosition'
   | 'stats' | 'stillTimeSec'
@@ -23,8 +23,8 @@ export function updatePlayerMovement(
     buffs: ActiveBuffSnapshot,
     statusMods?: AggregatedStatusModifiers,
   ): void {
-  if (this.deityDash) {
-    this.advanceDeityDash(dtSec);
+  if (this.skillDash) {
+    this.advanceSkillDash(dtSec);
     return;
   }
   if (statusMods?.incapacitated) {
@@ -125,8 +125,8 @@ export function updatePlayerRegen(
 }
 
 /** 沿地面逐步移動衝鋒中的角色，結束時在實際可達落點結算。 */
-export function advanceDeityDash(this: BattlePlayerMotion, dtSec: number): void {
-  const dash = this.deityDash!;
+export function advanceSkillDash(this: BattlePlayerMotion, dtSec: number): void {
+  const dash = this.skillDash!;
   const { effect } = dash;
   const oldProgress = dash.ageMs / effect.durationMs;
   dash.ageMs = Math.min(effect.durationMs, dash.ageMs + dtSec * 1000);
@@ -139,7 +139,7 @@ export function advanceDeityDash(this: BattlePlayerMotion, dtSec: number): void 
   const position = { x: this.playerX, y: this.playerY };
   effect.onAdvance?.(position);
   if (progress >= 1) {
-    this.deityDash = null;
+    this.skillDash = null;
     effect.onLand(position);
   }
 }

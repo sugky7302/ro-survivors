@@ -52,16 +52,6 @@ it('舊快照若缺少數值行，從升級欄位恢復，複合片段分列', (
   });
 });
 
-it.each(['coldbolt', 'fire_wall', 'thunderstorm', 'firebolt', 'atk_rod', 'mammonite'])(
-  '舊神祇卡 %s 沒有效果列', skillId => {
-    const choice: BattlePickerChoice = {
-      id: 'deity:' + skillId, kind: 'deity', targetId: skillId, rarity: 4,
-      titleKey: skillId, descriptionKey: 'skill.picker.chooseDeity', descriptionArgs: { n: 1 }, icon: '',
-    };
-    expect(pickerSkillEffects(choice, key => key, 'zh-TW')).toMatchObject({ effectRows: [], lines: [] });
-  },
-);
-
 /** 建立可由 v1 手牌走正常選卡入口的測試戰鬥。 */
 function battleWithHand(
   choice: BattlePickerChoice, source: 'level' | 'chest' = 'level', weaponItemId?: number, job: JobId = JobId.Mage,
@@ -241,14 +231,6 @@ it('複合被動效果比較全域傷害加成與最大生命，並與確認後�
     { label: 'global.runItemEffect.maxHp.label', amount: '+15', current: '0', after: '15' },
   ]);
   expect(sim.choosePickerOption(0).player.stats).toEqual(preview.player!.after.stats);
-});
-
-it('舊技能神祇無預覽', () => {
-  const choice: BattlePickerChoice = {
-    ...upgradeChoice(undefined), id: 'deity:fire_wall', kind: 'deity', targetId: 'fire_wall', descriptionArgs: { n: 1 },
-  };
-  const sim = battleWithHand(choice);
-  expect(sim.previewPickerChoice(choice)).toBeFalsy();
 });
 
 it('全域傷害合計舊版被動與已選的寶箱卡，排除神器', () => {

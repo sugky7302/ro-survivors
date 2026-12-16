@@ -22,7 +22,6 @@ export const RUN_ITEM_MAX_SLOTS = RUN_ITEM_SLOTS.length;
 export const RunItemSlotState = {
   Filled: 'filled',
   Empty: 'empty',
-  Pending: 'pending',
   Locked: 'locked',
   Hidden: 'hidden',
 } as const;
@@ -70,7 +69,6 @@ export interface RunItemHudInput {
   >;
   readonly level?: number;
   readonly isEndless?: boolean;
-  readonly needsSkillDeity?: boolean;
   readonly translate?: Translator;
   readonly locale?: Locale;
   readonly skillCooldowns?: readonly { readonly id: string; readonly cooldownMs: number; readonly maxCooldownMs: number }[];

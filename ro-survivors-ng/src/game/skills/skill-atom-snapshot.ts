@@ -45,9 +45,7 @@ const atom = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('hitFeedback'), targetId: id, hurtSound: key.optional(), event: damageFeedback }),
   z.strictObject({ kind: z.literal('areaHit'), source: damage, radius: n, fx: key, durationMs: n,
     scatter: z.strictObject({ area: n, factor: n }).optional() }),
-  z.strictObject({ kind: z.literal('coneVolley'), ...cone, sound: key.optional(),
-    echo: z.strictObject({ delayMs: n, scale: n, fx: key }).optional() }),
-  z.strictObject({ kind: z.literal('coneEcho'), ...cone }),
+  z.strictObject({ kind: z.literal('coneVolley'), ...cone, sound: key.optional() }),
   z.strictObject({ kind: z.literal('projectile'), projectile: z.strictObject({
     ...projectile, skillAtom: z.literal(true), pierce: n, leadShield: z.boolean().optional(),
   }) }),
@@ -60,7 +58,7 @@ const atom = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('impact'), source: damage, aim: target,
     impactRange: n.optional(), reservation: n.optional() }),
   z.strictObject({ kind: z.literal('pulse'), source: damage, wave: unsigned, radius: n,
-    scatter: n.optional(), sound: z.boolean(), deityFinal: z.literal(true).optional() }),
+    scatter: n.optional(), sound: z.boolean() }),
   z.strictObject({ kind: z.literal('zoneHit'), source: damage, targetId: id }),
 ]);
 const monster = z.strictObject({

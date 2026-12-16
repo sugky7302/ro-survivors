@@ -91,7 +91,6 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
       value['skillAtomsRules'] !== 2 && value['skillAtomsRules'] !== 3 && value['skillAtomsRules'] !== 4) return false;
   const bossVersion = value['bossTreeRules'];
   if (bossVersion !== undefined && (typeof bossVersion !== 'number' || !Number.isSafeInteger(bossVersion) || bossVersion < 1)) return false;
-  if (value['deityCombatRules'] !== undefined && value['deityCombatRules'] !== 1) return false;
   const affixPoolRules = value['affixPoolRules'];
   if (affixPoolRules !== undefined && affixPoolRules !== 1 && affixPoolRules !== 2) return false;
   if (value['skillLevelAffixRules'] !== undefined &&
@@ -102,16 +101,11 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['arenaChallengeRules'] !== undefined && value['arenaChallengeRules'] !== 1) return false;
   if (value['standaloneBalanceRules'] !== undefined && value['standaloneBalanceRules'] !== 1) return false;
   if (value['expansionGearRules'] !== undefined && value['expansionGearRules'] !== 1) return false;
-  if (value['autoDeity'] !== undefined && value['autoDeity'] !== 1) return false;
   if (value['affixTierRules'] !== undefined && value['affixTierRules'] !== 1) return false;
   if (value['gearEffectRules'] !== undefined && value['gearEffectRules'] !== 1 && value['gearEffectRules'] !== 2) return false;
   if (value['zeroDamageSkillRules'] !== undefined && value['zeroDamageSkillRules'] !== 1) return false;
   if (value['deadTargetMultiHitRules'] !== undefined && value['deadTargetMultiHitRules'] !== 1) return false;
   if (value['meatPickupRules'] !== undefined && value['meatPickupRules'] !== 1) return false;
-  if (value['soulCharge'] !== undefined &&
-    (typeof value['soulCharge'] !== 'number' || !Number.isSafeInteger(value['soulCharge']) || value['soulCharge'] < 0)) {
-    return false;
-  }
   const loadout = value['forgeLoadout'];
   if (loadout !== undefined && (!isRecord(loadout) || !isRecord(loadout['equipped']) ||
       !Object.values(loadout['equipped']).every((uid) => typeof uid === 'string') ||

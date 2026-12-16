@@ -5,13 +5,11 @@
       "elixir": "Elixir",
       "blessing": "Blessing",
       "dish": "Dish",
-      "deity": "Artifact",
       "skill": "Deity"
     },
     "categoryForRun": "{category} · This run only",
     "itemTitle": "{name} +{level}",
     "stacks": "Stacks",
-    "soulChargeEffect": "Your next Soul Strike gains {n} extra targets",
     "stackCounter": "×{count}",
     "cooldown": "Cooldown",
     "cooldownValue": "{remaining} / {total} s",
@@ -71,8 +69,7 @@
     }
   },
   "skills": {
-    "emptySlot": "Free slot",
-    "soulCharge": "Soul Charge {n}"
+    "emptySlot": "Free slot"
   },
   "controls": {
     "runStats": "Run stats"
@@ -93,8 +90,7 @@
     "curse": "Curse",
     "silence": "Silence",
     "blind": "Blind",
-    "bleed": "Bleeding",
-    "soulCharge": "Soul Charge"
+    "bleed": "Bleeding"
   },
   "countdown": {
     "loot": "Time left to pick up the loot",

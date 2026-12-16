@@ -17,7 +17,6 @@ export const pyramidStage: StageModule = {
   expedition: {
     nativeCombatSnapshot: true,
     clearMobsOnVictory: true,
-    continueLevelPickerAfterDeity: true,
     scaleSummonGems: true,
   },
 };

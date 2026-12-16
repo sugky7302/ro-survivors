@@ -72,14 +72,11 @@ export type SkillAtomTask =
   | { readonly kind: 'impact'; readonly source: AtomDamageSource; readonly aim: SkillTargetRef;
       readonly impactRange?: number; readonly reservation?: number }
   | { readonly kind: 'pulse'; readonly source: AtomDamageSource; readonly wave: number;
-      readonly radius: number; readonly scatter?: number; readonly sound: boolean; readonly deityFinal?: true }
+      readonly radius: number; readonly scatter?: number; readonly sound: boolean }
   | { readonly kind: 'areaHit'; readonly source: AtomDamageSource; readonly radius: number;
       readonly fx: string; readonly durationMs: number; readonly scatter?: { readonly area: number; readonly factor: number } }
   | { readonly kind: 'coneVolley'; readonly source: AtomDamageSource; readonly radius: number;
-      readonly angle: number; readonly halfAngle: number; readonly fx: string; readonly sound?: string;
-      readonly echo?: { readonly delayMs: number; readonly scale: number; readonly fx: string } }
-  | { readonly kind: 'coneEcho'; readonly source: AtomDamageSource; readonly radius: number;
-      readonly angle: number; readonly halfAngle: number; readonly fx: string }
+      readonly angle: number; readonly halfAngle: number; readonly fx: string; readonly sound?: string }
   | { readonly kind: 'showFx'; readonly x: number; readonly y: number; readonly radius: number;
       readonly fx: string; readonly durationMs: number }
   | { readonly kind: 'playSound'; readonly event: CombatSoundFeedback & { readonly volume: number } }

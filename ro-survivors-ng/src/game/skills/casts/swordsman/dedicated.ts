@@ -1,17 +1,13 @@
 import { createDamageNumberSeries, type LineageDedicatedCastInput } from '../../skill-execution-host';
 
-/** 增加減傷，並在神祇啟用時依最大生命提供防護。 */
+/** 增加減傷。 */
 export function castEndure(
-  { host, ie, durMs, deityRank, effectValue, castVolume }: LineageDedicatedCastInput,
+  { host, ie, durMs, effectValue, castVolume }: LineageDedicatedCastInput,
 ): boolean {
   if (host.findEnemiesInRadius(host.playerX, host.playerY, 240).length === 0) return false;
   const val = Math.min(0.5, effectValue('reduction', 0.24));
   const secs = 8 + ie('endureSecs');
   host.applyBuff('reduction', val, durMs(secs));
-  if (deityRank > 0) {
-    // @2972995：Bastion 容量取最大生命的 20%，每階追加 5 個百分點。
-    host.raiseBastion?.(host.playerMaxHp * (0.2 + 0.05 * (deityRank - 1)), durMs(secs));
-  }
   const healPct = ie('endureHeal');
   if (healPct > 0) host.healPlayer(host.playerMaxHp * healPct);
   host.emitFx(host.playerX, host.playerY, 70, 'fx_endure', 600);
@@ -21,13 +17,12 @@ export function castEndure(
 
 /** 在生命低於門檻時啟動回復。 */
 export function castHpRecovery(
-  { host, durMs, deityRank, effectValue, castVolume }: LineageDedicatedCastInput,
+  { host, durMs, effectValue, castVolume }: LineageDedicatedCastInput,
 ): boolean {
-  if (host.playerHp >= host.playerMaxHp * (deityRank > 0 ? 0.8 : 0.85)) return false;
+  if (host.playerHp >= host.playerMaxHp * 0.85) return false;
   const pctPerSec = effectValue('heal', 0.01);
-  const duration = durMs(deityRank > 0 ? 10 : 8);
+  const duration = durMs(8);
   host.applyBuff('regen', host.playerMaxHp * pctPerSec, duration);
-  if (deityRank > 0) host.plantYggdrasil?.(duration);
   host.emitFx(host.playerX, host.playerY, 60, 'fx_heal', 700);
   host.emitSfx('heal', castVolume('heal', 0.4));
   return true;

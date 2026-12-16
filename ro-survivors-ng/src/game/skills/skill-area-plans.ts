@@ -43,7 +43,7 @@ export function planSkillZone(
 /** 取得範圍攻擊的中心、單次命中半徑及隨機散布上限。 */
 export function planSkillArea(
   spec: ActiveSkillSpec, host: SkillExecutionHost, eff: ReturnType<typeof computeEffectiveSkillMod>,
-  deityRank: number, center?: SkillGroundCast['origin'],
+  center?: SkillGroundCast['origin'],
 ) {
   const referenceRange = skillLevelValue(spec.id, 'range', 1);
   const range = referenceRange ?? spec.range;
@@ -54,9 +54,8 @@ export function planSkillArea(
   const handler = lookupCast(spec.id);
   const baseRadius = handler?.standardRules?.area?.baseRadius?.(host, defaultRadius) ?? defaultRadius;
   const areaFactor = host.stats.areaMult * eff.areaFactor;
-  const greaterFan = spec.id === 'fan_of_knives' && deityRank > 0;
   const waveBaseRadius = referenceRange === undefined
-    ? baseRadius * areaFactor * (greaterFan ? 1.35 : 1)
+    ? baseRadius * areaFactor
     : baseRadius * host.stats.reachMult * eff.reachFactor;
   const ranged = splash !== undefined || spec.tags.includes(SkillTag.RangedStrike) || spec.tags.includes(SkillTag.Ground);
   let x = center?.x ?? host.playerX;
@@ -74,7 +73,7 @@ export function planSkillArea(
   const ticks = skillLevelValue(spec.id, 'ticks', 1) ?? spec.ticks;
   const hits = Math.max(1, (ticks ?? 1) + (ticks === undefined ? 0 : eff.countBonus));
   const scatterRadius = area === undefined ? undefined : area * areaFactor;
-  return { x, y, hits, waveBaseRadius, scatterRadius, area, areaFactor, greaterFan };
+  return { x, y, hits, waveBaseRadius, scatterRadius, area, areaFactor };
 }
 
 /** 取得本次詠唱的地面範圍。無有效落點時回傳 null，無地面範圍的技能回傳 undefined。 */
@@ -114,7 +113,7 @@ export function readCastingArea(
     const radius = skillLevelValue(spec.id, 'radius', 1) ?? spec.radius ?? 200;
     return { ...self, radius: scaledSkillArea(radius, host, eff.areaFactor) };
   }
-  const area = planSkillArea(spec, host, eff, host.deityRank?.(spec.id) ?? 0);
+  const area = planSkillArea(spec, host, eff);
   if (!area) return null;
   return { x: area.x, y: area.y,
     radius: area.waveBaseRadius * (1 + Math.max(0, spec.grow ?? 0) * (area.hits - 1)) + (area.scatterRadius ?? 0) };

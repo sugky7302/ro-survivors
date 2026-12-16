@@ -11,7 +11,7 @@ it('正式頁可保留既有開局設定、事件欄位與固定步輸入', () =
   type Operations = Pick<BattleSimulator,
     'setPaused' | 'choosePickerOption' | 'rerollPicker' | 'rerollCard' | 'banishPickerOption' |
     'banishUpgrade' | 'focusPickerOption' | 'setAutoSelectSkills' | 'setAutoSelectChests' |
-    'setAutoSelectDeity' | 'openBankedPicker' | 'openSkillDeityPicker' | 'chooseSkillDeity' | 'applyCheat'>;
+    'openBankedPicker' | 'applyCheat'>;
   expectTypeOf<NonNullable<ReturnType<BattleSessionHost['createSession']>['simulator']>>().toExtend<Operations>();
   expectTypeOf<ExpeditionInit>().toEqualTypeOf<BattleInitConfig>();
   expectTypeOf<Parameters<BattleSimulator['step']>[1]>().toEqualTypeOf<BattleInput>();
