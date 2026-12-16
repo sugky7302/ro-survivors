@@ -4,7 +4,7 @@ import {
   PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock, hasPaperdollCombatMotion,
   paperdollAnimationFrame, paperdollDirection,
 } from './paperdoll-animation';
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { hasPlayerImpact, playerImpactPose } from '../effects/hit-feedback/player-hit-feedback';
 import type { BattleEvent, BattlePlayerState, BattleState, CharacterLook } from '@game/presentation';
 import { SpriteBillboard, placeUprightBillboard } from './sprite-billboard';
@@ -111,6 +111,8 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     private playerCloakUntilMs = 0;
     private playerImpactAtMs = Number.NEGATIVE_INFINITY;
     private disposed = false;
+    private shieldRing?: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+    private shieldDome?: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
 
     /** 使用場景的鏡頭與素材。角色圖層在首次繪製時建立。 */
     constructor(
@@ -242,6 +244,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         material.opacity = opacity;
       }
 
+      this.renderShield(player, ground, now);
       this.renderMirror(state, now, cinematic);
       this.petBillboard.object3d.visible = false;
       const petPose = state.pet;
@@ -260,6 +263,53 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
           this.petBillboard.object3d.visible = true;
         }
       }
+    }
+
+    /** 護盾存在時，在角色腳下顯示發光環並以半透明球罩住角色；護盾消失即收起。 */
+    private renderShield(player: BattlePlayerState, ground: number, now: number): void {
+      const active = player.shield > 0 && !player.dead;
+      if (!active) {
+        if (this.shieldRing) this.shieldRing.visible = false;
+        if (this.shieldDome) this.shieldDome.visible = false;
+        return;
+      }
+      const pulse = this.reducedMotion() ? 0.5 : 0.5 + 0.5 * Math.sin(now / 260);
+      if (!this.shieldRing) {
+        const material = new THREE.ShaderMaterial({
+          uniforms: { opacity: { value: 0 } },
+          vertexShader: `varying vec2 ringUv;
+            void main() { ringUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `uniform float opacity; varying vec2 ringUv;
+            void main() {
+              float d = length(ringUv - 0.5) * 2.0;
+              float ring = smoothstep(0.62, 0.86, d) * (1.0 - smoothstep(0.9, 1.0, d));
+              float fill = (1.0 - smoothstep(0.0, 0.9, d)) * 0.25;
+              gl_FragColor = vec4(vec3(0.45, 0.85, 1.0), (ring + fill) * opacity);
+            }`,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+          polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide,
+        });
+        this.shieldRing = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
+        this.shieldRing.rotation.x = -Math.PI / 2;
+        this.shieldRing.renderOrder = 1;
+        this.shieldRing.scale.set(64, 64, 1);
+        this.scene.add(this.shieldRing);
+      }
+      if (!this.shieldDome) {
+        const material = new THREE.MeshBasicMaterial({
+          color: 0x8fdcff, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending,
+        });
+        this.shieldDome = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), material);
+        this.shieldDome.renderOrder = 20;
+        this.shieldDome.scale.set(30, 40, 30);
+        this.scene.add(this.shieldDome);
+      }
+      this.shieldRing.visible = true;
+      this.shieldRing.position.set(player.x, ground + 1, player.y);
+      this.shieldRing.material.uniforms['opacity'].value = 0.55 + 0.35 * pulse;
+      this.shieldDome.visible = true;
+      this.shieldDome.position.set(player.x, ground + 34, player.y);
+      this.shieldDome.material.opacity = 0.1 + 0.1 * pulse;
     }
 
     /** 分身沿用玩家外觀與貼圖，按施放朝向獨立播放待機影格。淡出依單局時鐘暫停。 */
@@ -307,6 +357,12 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       this.mirrorLayers.clear();
       this.petBillboard.dispose();
       this.falconFlights?.clear();
+      for (const mesh of [this.shieldRing, this.shieldDome]) {
+        if (!mesh) continue;
+        mesh.removeFromParent();
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
     }
   }
 

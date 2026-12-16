@@ -48,6 +48,7 @@ export function buildHudView(context: HudContext, state: BattleState): BattleHud
   return {
     hp: player.hp,
     maxHp: player.maxHp,
+    ...(player.shield > 0 && { shield: player.shield }),
     exp: player.exp,
     expNext: player.expNext,
     level: player.level,
@@ -137,7 +138,8 @@ function buildPlayerWorldBar(context: HudContext, state: BattleState): BattleHud
   const projected = context.scene.projectPlayerFeet(player.x, player.y);
   if (!projected) return null;
   const hpRatio = player.maxHp > 0 ? Math.max(0, Math.min(1, player.hp / player.maxHp)) : 0;
-  return { ...projected, hpRatio };
+  const shieldRatio = player.maxHp > 0 && player.shield > 0 ? Math.min(1, player.shield / player.maxHp) : 0;
+  return { ...projected, hpRatio, ...(shieldRatio > 0 && { shieldRatio }) };
 }
 
 /** 依 lR 建立小地圖 view：底圖、寶箱、Boss（紅／橘）與玩家。 */

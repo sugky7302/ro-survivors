@@ -16,7 +16,7 @@ export function buildSkillTooltipDetails(context: BattleViewContext,
   return {
     rows: [
       ...buildSkillTooltipRows(context, slot.id),
-      ...(context.state ? timingRows(slot.id, slot.isBasic, context.state.player.stats) : []),
+      ...(context.state ? timingRows(slot.id, slot.isBasic, context.state.player.stats, (key, args) => context.label(key, args)) : []),
     ],
     talents: (context.simulator?.getSkillTalents(slot.id) ?? [])
       .map(({ nameKey, descriptionKey, count }) => ({ name: nameKey, description: descriptionKey, ...(count && count > 1 && { count }) })),
@@ -36,6 +36,8 @@ function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillToo
   const percent = (value: number) => format(value * 100) + '%';
   const signedPct = (value: number) => (value >= 0 ? '+' : '−') + percent(Math.abs(value));
   const seconds = (value: number) => format(value, 2) + ' s';
+  // 不造成傷害的增益技能不顯示總傷害、暴擊效益與雙重詠唱效益。
+  const dealsDamage = getActiveSkillSpec(id)?.type !== SkillType.Buff || info.damagePerHit > 0;
   const rows: SkillTooltipRow[] = [];
   if (info.gearLevel) {
     const { run, shared, gear, effective, capped } = info.gearLevel;
@@ -46,7 +48,7 @@ function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillToo
     if (capped) rows.push({ label: 'battle.skillLevel.label', value: context.label('battle.skillLevel.capped') });
   }
   if (info.damagePerHit > 0) rows.push({ label: 'battle.ui.damagePerHit', value: '~' + format(info.damagePerHit, 0) });
-  rows.push({ label: 'battle.damage.totalDamage', value: signedPct(info.damageBonus) });
+  if (dealsDamage) rows.push({ label: 'battle.damage.totalDamage', value: signedPct(info.damageBonus) });
   const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
   rows.push({
     label: 'battle.ui.cooldown',
@@ -61,7 +63,7 @@ function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillToo
     const value = effect.fmt === 's' ? seconds(current) : effect.fmt === 'pct' ? percent(current) : format(current);
     rows.push({ label: effect.label, value });
   }
-  if (info.overflow) {
+  if (info.overflow && dealsDamage) {
     // 普攻提示沿用角色資訊的 ASPD 格式（有溢出才補普攻倍率）。
     const basic = id.startsWith('atk_');
     rows.push(...buildOverflowRows(context,

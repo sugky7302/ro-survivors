@@ -5,6 +5,7 @@
     "speed": "攻速 ASPD",
     "bonus": "溢出轉傷",
     "interval": "施放間隔",
+    "everySeconds": "每 {seconds} 秒施放一次",
     "cast": "變動詠唱",
     "action": "固定動作",
     "cooldown": "基礎冷卻"

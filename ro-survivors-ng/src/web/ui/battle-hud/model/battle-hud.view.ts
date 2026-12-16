@@ -31,6 +31,8 @@ export interface PlayerWorldBarView {
   readonly y: number;
   readonly scale: number;
   readonly hpRatio: number;
+  /** 護盾佔最大生命的比例（已限制在 0～1）。無護盾時省略。 */
+  readonly shieldRatio?: number;
 }
 
 /** 小地圖上的單一標記（玩家／Boss／T3／寶箱）。 */
@@ -129,6 +131,8 @@ export interface GearEffectHudBadge {
 export interface BattleHudView {
   readonly hp: number;
   readonly maxHp: number;
+  /** 目前護盾量。無護盾時省略。 */
+  readonly shield?: number;
   readonly exp: number;
   readonly expNext: number;
   readonly level: number;
