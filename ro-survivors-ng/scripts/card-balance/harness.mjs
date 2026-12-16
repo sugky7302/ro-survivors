@@ -1,0 +1,101 @@
+// 卡片數值平衡探針：沿用 simulate-expedition 的合成角色，但自帶戰鬥迴圈，
+// 讓每次選卡後可注入「預算」（傷害、減傷、冷卻）。不修改任何現有檔案，避免與卡池實作衝突。
+import { createStaticModuleLoader } from '../load-static-module.mjs';
+import { resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '../..');
+const load = createStaticModuleLoader(root);
+const { DefaultBattleSimulator } = load('src/game/runtime/battle-simulator.ts');
+const { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, remainingStatPoints } = load('src/game/characters/index.ts');
+const { normalizeAccountStash } = load('src/game/inventory/account-stash.ts');
+const { getWorldEntryForStage } = load('src/game/stages/world-map.catalog.ts');
+const { prepareHunt } = load('src/game/modes/expedition/hunt.ts');
+const { applyHuntLevel } = load('src/game/difficulty/hunt-rewards.ts');
+const { DEFAULT_DIFFICULTY } = load('src/game/difficulty/difficulty.catalog.ts');
+const { arenaVersionRules, expeditionConfigs } = load('src/game/modes/expedition/expedition-config.ts');
+const { BASE_LIMITS } = load('src/game/equipment/base-progress.ts');
+const { getBaseJob } = load('src/game/jobs/jobs.rules.ts');
+const { jobSkillIds } = load('src/game/skills/expedition-catalog.ts');
+const { ACTIVE_SKILL_SPECS } = load('src/game/skills/skill-specs.catalog.ts');
+const { addSkillMod } = load('src/game/characters/stats/stat-accumulator.ts');
+
+export const WEAPONS = {
+  knight: 1402, crusader: 1104, wizard: 1601, sage: 1550, hunter: 1701, bard: 1901, priest: 1601,
+  monk: 1501, assassin: 1252, rogue: 1201, blacksmith: 1301, alchemist: 1301, star_gladiator: 1801, soul_linker: 1601,
+};
+const ARMOR = { head_top: 2207, armor: 2302, garment: 2502, shoes: 2402 };
+
+/** 建立合成角色。armor 為 true 時加上同階四件防具（職業不合法的防具會被略過）。 */
+export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
+  const base = getBaseJob(job);
+  const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
+    { id: 'simulation', characters: [], createdAt: 1 });
+  const stats = { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 };
+  if (level >= 99) Object.assign(stats, { vit: 95, dex: 90, agi: 34 });
+  if (remainingStatPoints(level, stats) < 0) throw Error('配點超出預算');
+  const core = jobSkillIds(job, { job, spec }).find(id => {
+    const s = ACTIVE_SKILL_SPECS[id];
+    return s && !s.needsShield && !s.weapons?.length && !id.startsWith('atk_');
+  });
+  const limits = BASE_LIMITS[tier];
+  const slots = { weapon: WEAPONS[job], ...(armor && ARMOR) };
+  const equipped = {};
+  const inventory = Object.entries(slots).map(([uid, itemId]) => {
+    equipped[uid] = uid;
+    return { uid, itemId, cards: Array(limits.cards).fill(null), affixes: [], quality: 2, tier, ilvl: 30,
+      refine: limits.refine, baseProgress: { tier, fp: limits.fp, ...(tier > 1 && { branch: uid === 'weapon' ? 'power' : 'defense' }) } };
+  });
+  const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats, equipped,
+    expedition: { core: core ?? null, banished: [] } };
+  return { character, core, stash: normalizeAccountStash({ inventory }) };
+}
+
+/**
+ * 跑一場。budget = { dmg, cd, dr } 為「每次選卡」的預算：
+ *   dmg 每張卡讓全技能傷害 +dmg（加法，沿用 mods.dmg），cd 為冷卻加成，dr 為每張卡的承傷折減（乘法，上限 maxDr）。
+ * onPick(sim, card, n) 可選，用於接上真實卡片資料。
+ */
+export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
+  seed = 1, stageId = 'prontera', budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  const { character, core, stash } = outfit({ job, spec, tier, level, armor });
+  const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
+  const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
+  const { initial } = expeditionConfigs({
+    character, stageId, stash, difficulty: settings, expandedContent: true, ...(hunt && { hunt }),
+    standaloneBalanceRules: true, gearEffectRules: 2, skillLevelAffixRules: true, overflowRules: true,
+  }, { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
+  const sim = new DefaultBattleSimulator();
+  sim.init(initial);
+  const basic = sim.skills[0].id;
+  const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core] : [];
+  const step = 1000 / 60;
+  const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
+  let picks = 0;
+  let dr = 1;
+  const origHurt = sim.hurtPlayer;
+  sim.hurtPlayer = function (raw, ...rest) { return origHurt.call(this, raw * dr, ...rest); };
+  const timeline = [];
+  for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
+    sim.stepIntermediate(step, { moveX: 0, moveY: 0 });
+    sim.drainEvents();
+    while (sim.pendingPicker) {
+      const cards = sim.pendingPicker.choices;
+      let pick = 0, best = Infinity;
+      for (const [i, c] of cards.entries()) {
+        const idx = priority.indexOf(c.targetId === basic ? 'basic' : c.targetId);
+        if (idx >= 0 && idx < best) { pick = i; best = idx; }
+      }
+      const card = cards[pick];
+      sim.choosePickerOption(pick);
+      picks++;
+      if (budget.dmg || budget.cd) for (const s of sim.skills) s.mods = addSkillMod(s.mods, { dmg: budget.dmg ?? 0, cd: budget.cd ?? 0 });
+      if (budget.dr) dr = Math.max(1 - maxDr, dr * (1 - budget.dr));
+      onPick?.(sim, card, picks);
+    }
+    if (tick % 3600 === 0) timeline.push({ s: Math.round(sim.elapsedMs / 1000), lv: sim.level, hp: Math.round(sim.hp) });
+  }
+  const r = sim.summary;
+  if (!r || r.aborted) throw new Error('未正常結算');
+  return { outcome: r.victory ? 'victory' : 'death', seed, elapsedMs: r.elapsedMs, level: r.levelReached, kills: r.kills, picks,
+    bossMs: sim.mvpsDefeated.length ? 1 : null, timeline };
+}
