@@ -1,5 +1,5 @@
 import { buildIncomingDamageView } from '../incoming-damage-view';
-import type { BattleSummary } from '@game/stages';
+import type { BattleBossResult, BattleSummary } from '@game/stages';
 import {
   type Character, type CharacterV1, BASE_LEVEL_CAP, activeAdvancement, advancedJobNameKey, jobLevelLimit, baseExperienceToNext, characterJob, jobExperienceToNext,
   statBudget,
@@ -7,7 +7,7 @@ import {
 import { getJob } from '@game/jobs';
 import { buildSummaryDps } from './summary-dps';
 import { buildSummaryLootItems } from '../loot/summary-loot';
-import type { PauseSummaryView } from '@web/ui/pause-summary';
+import type { PauseSummaryView, SummaryBossView } from '@web/ui/pause-summary';
 import type { BattleViewContext } from '@web/ui/arena-panels';
 
 /** 以結算前後的角色快照計算等級差，重播時可省略結算後的角色。 */
@@ -71,8 +71,13 @@ export function toSummaryView(context: SummaryContext, s: BattleSummary | null, 
     jobExpNotice = { key: 'battle.summary.jobExpRounded' };
   }
 
+  const boss = s.boss && toBossView(s.boss, (key) => context.label(key));
   return {
     victory: s.victory,
+    outcome: s.outcome,
+    ...(boss && { boss }),
+    oldBaseLevel: oldLevel,
+    oldJobLevel,
     incomingDamage: s.incomingDamage && buildIncomingDamageView(s.incomingDamage, (key) => context.label(key)),
     cheatCommands: s.cheat?.commands,
     elapsedMs: s.elapsedMs,
@@ -113,5 +118,19 @@ export function toSummaryView(context: SummaryContext, s: BattleSummary | null, 
           : 0) + s.endless.pointsEarned,
       },
     } : {}),
+  };
+}
+
+/** 換算首領剩餘血量與輸出差距；輸出已達所需時不給差距。 */
+export function toBossView(boss: BattleBossResult, label: (key: string) => string): SummaryBossView {
+  const { effectiveDps, requiredDps } = boss;
+  const gap = requiredDps !== undefined && effectiveDps > 0 && requiredDps > effectiveDps
+    ? requiredDps / effectiveDps - 1 : undefined;
+  return {
+    name: label(boss.nameKey),
+    remainingRatio: boss.remainingRatio,
+    effectiveDps,
+    ...(requiredDps !== undefined && { requiredDps }),
+    ...(gap !== undefined && { dpsGapRatio: gap }),
   };
 }

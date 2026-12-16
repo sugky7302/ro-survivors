@@ -5,6 +5,8 @@ import { isFestivalRarePending } from '../modes/festival';
 import { MonsterTier } from '../monsters/monster.constants';
 import { stageJobRank } from '../stages/stage.rules';
 import { toEndlessSummary } from '../modes/endless-tower/endless-tower';
+import { classifyBattleOutcome, buildBossResult } from './battle-boss-result';
+import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
 import { VICTORY_LOOT_GRACE_SEC } from '../combat/battle-constants';
 import { BattlePickupKind } from '../events/loot';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -12,7 +14,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 /** 本模組需要的單局狀態與回呼。 */
 type BattleFinish = Pick<BattleSimulationContext,
   | 'bossKills' | 'buildDamageLogSnapshot' | 'canCollectMeat' | 'charBaseExpGained' | 'charJobExpGained'
-  | 'charJobStageCap' | 'cheat' | 'combo' | 'config' | 'elapsedMs' | 'endless' | 'events' | 'finishBattle'
+  | 'charJobStageCap' | 'cheat' | 'combo' | 'config' | 'dead' | 'elapsedMs' | 'endless' | 'events' | 'finishBattle'
   | 'incomingDamage' | 'kafra' | 'kills' | 'killsByMonster' | 'level' | 'lootBalls' | 'lootCards'
   | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs' | 'monsters' | 'mvpsDefeated' | 'pendingPicker'
   | 'stats' | 'seed' | 'runItemSlots' | 'phase' | 'pickups' | 'removeDeadMonsters' | 'summary' | 'victoryGraceMs' | 'waveState' | 'zeny'
@@ -76,9 +78,16 @@ export function finishBattle(this: BattleFinish, victory: boolean, aborted: bool
     materials: this.stats.luckDiscoveryBonus + elixirBonus(this.runItemSlots, 'greed'),
     exalted: elixirBonus(this.runItemSlots, 'exalted'),
   }) : undefined;
+  const outcome = classifyBattleOutcome(victory, aborted, this.dead);
+  // 勝利或撤離不需要解釋失敗原因；無時限的關卡不計通關所需輸出。
+  const boss = outcome === 'death' || outcome === 'timeout'
+    ? buildBossResult(this.monsters, this.elapsedMs, this.waveState.fieldRoute ? FIELD_DEADLINE_MS : undefined)
+    : undefined;
   this.summary = {
     victory,
     aborted,
+    outcome,
+    ...(boss && { boss }),
     ...(this.cheat && { cheat: this.cheat }),
     stageId: this.waveState.script.stageId,
     elapsedMs: Math.round(this.elapsedMs),

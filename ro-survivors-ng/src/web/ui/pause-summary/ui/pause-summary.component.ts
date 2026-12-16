@@ -47,9 +47,42 @@ export interface SummaryIncomingDamageView {
   readonly fatal?: Readonly<{ label: string; damage: number }>;
 }
 
+/** 結算時仍存活的首領進度，所有文字皆已翻譯。 */
+export interface SummaryBossView {
+  readonly name: string;
+  /** 剩餘血量比例 0..1。 */
+  readonly remainingRatio: number;
+  readonly effectiveDps: number;
+  /** 時限內通關所需的平均輸出；無時限關卡省略。 */
+  readonly requiredDps?: number;
+  /** 還需提高的輸出比例（所需 ÷ 有效 − 1）；輸出已足夠或尚未輸出時省略。 */
+  readonly dpsGapRatio?: number;
+}
+
+/**
+ * 結算的一列收集進度（舊值 → 新值）。
+ * 掉落名稱與冒險目標追蹤（T51、T52）由此擴充，不需要改動版面。
+ */
+export interface SummaryProgressRow {
+  readonly id: string;
+  readonly label: string;
+  readonly from: number;
+  readonly to: number;
+  /** 目標數量；沒有上限的統計省略。 */
+  readonly goal?: number;
+}
+
 /** 戰鬥結算介面使用的經驗、戰利品與統計資料。 */
 export interface PauseSummaryView {
   readonly victory: boolean;
+  /** 結束原因，決定標題與是否顯示首領戰況。 */
+  readonly outcome: 'victory' | 'death' | 'timeout' | 'retreat';
+  /** 失敗時仍存活的首領進度。 */
+  readonly boss?: SummaryBossView;
+  /** 本局的收集與冒險目標進度。 */
+  readonly progress?: readonly SummaryProgressRow[];
+  readonly oldBaseLevel: number;
+  readonly oldJobLevel: number;
   readonly incomingDamage?: SummaryIncomingDamageView;
   readonly elapsedMs: number;
   readonly levelReached: number;
@@ -128,8 +161,26 @@ export interface PauseSummaryView {
     }
     @if (summary(); as s) {
       <div class="overlay">
-        <ro-window class="summary-window" [windowTitle]="(s.victory ? 'battle.summary.youSurvived' : 'battle.summary.youDied') | translate">
+        <ro-window class="summary-window" [windowTitle]="titleKey(s.outcome) | translate">
           <div class="go-stats">
+            @if (s.boss; as boss) {
+              <section class="go-box" data-testid="summary-boss">
+                <div class="go-box-title"><span>{{ 'battle.summary.bossTitle' | translate }}</span></div>
+                <p class="boss-line">{{ 'battle.summary.bossRemaining' | translate: { name: boss.name, pct: pct(boss.remainingRatio) } }}</p>
+                <div class="bar boss"><div [style.width.%]="expPct(boss.remainingRatio)"></div></div>
+                <div class="boss-dps">
+                  <span>{{ 'battle.summary.bossEffectiveDps' | translate }} <b>{{ fmtDamage(boss.effectiveDps) }}</b></span>
+                  @if (boss.requiredDps !== undefined) {
+                    <span>{{ 'battle.summary.bossRequiredDps' | translate }} <b>{{ fmtDamage(boss.requiredDps) }}</b></span>
+                  }
+                </div>
+                @if (boss.dpsGapRatio !== undefined) {
+                  <p class="boss-gap">{{ 'battle.summary.bossDpsGap' | translate: { pct: pct(boss.dpsGapRatio) } }}</p>
+                } @else if (boss.requiredDps !== undefined && boss.effectiveDps >= boss.requiredDps) {
+                  <p class="boss-gap">{{ 'battle.summary.bossDpsOnTrack' | translate }}</p>
+                }
+              </section>
+            }
             <section class="go-box">
               <div class="go-box-title"><span>{{ 'battle.summary.run' | translate }}</span></div>
               <div class="go-chips">
@@ -168,7 +219,11 @@ export interface PauseSummaryView {
             }
             @if (s.hasExp && !s.cheatCommands?.length) {
               <section class="go-box">
-                <div class="go-box-title"><span>{{ 'battle.summary.experience' | translate }}</span></div>
+                <div class="go-box-title"><span>{{ 'battle.summary.harvestTitle' | translate }}</span></div>
+                <p class="level-change" data-testid="summary-level-change">
+                  <span>{{ 'battle.summary.levelChange' | translate: { label: 'Base', from: s.oldBaseLevel, to: s.newBaseLevel } }}</span>
+                  <span>{{ 'battle.summary.levelChange' | translate: { label: 'Job', from: s.oldJobLevel, to: s.newJobLevel } }}</span>
+                </p>
                 <div class="go-exp">
                   <span>{{ 'battle.summary.baseExp' | translate }}: <b>+{{ s.baseExpGained }}</b> · Base Lv <b>{{ s.newBaseLevel }}</b></span>
                   @if (s.baseLevelsGained > 0) {
@@ -189,6 +244,18 @@ export interface PauseSummaryView {
 
             @if (s.lootItems.length || s.lootCards.length) {
               <ro-summary-loot [items]="s.lootItems" [cards]="s.lootCards" />
+            }
+
+            @if (s.progress?.length) {
+              <section class="go-box" data-testid="summary-progress">
+                <div class="go-box-title"><span>{{ 'battle.summary.progressTitle' | translate }}</span></div>
+                @for (row of s.progress; track row.id) {
+                  <div class="progress-row">
+                    <span>{{ row.label }}</span>
+                    <b>{{ fmt(row.from) }} → {{ fmt(row.to) }}@if (row.goal !== undefined) { / {{ fmt(row.goal) }} }</b>
+                  </div>
+                }
+              </section>
             }
 
             @if (!s.victory && s.incomingDamage; as damage) {
@@ -242,7 +309,14 @@ export interface PauseSummaryView {
             </section>
           </div>
           <div roWindowFooter class="btn-row pad">
-            <button roButton variant="primary" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
+            @if (canRerun() && !s.cheatCommands?.length) {
+              <button roButton variant="primary" type="button" data-testid="summary-again" (click)="again.emit()">{{ 'battle.summary.again' | translate }}</button>
+              <button roButton type="button" data-testid="summary-adjust" (click)="adjust.emit()">{{ 'battle.summary.adjust' | translate }}</button>
+            }
+            @if (canPracticeBoss()) {
+              <button roButton type="button" data-testid="summary-practice" (click)="practiceBoss.emit()">{{ 'battle.summary.practiceBoss' | translate }}</button>
+            }
+            <button roButton [attr.variant]="canRerun() ? null : 'primary'" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
           </div>
         </ro-window>
       </div>
@@ -273,6 +347,13 @@ export interface PauseSummaryView {
       .bar > div { position: relative; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #2465d6, #3ea2f2 70%, light-dark(#8ee0ff, var(--ro-selected))); }
       .bar > div::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 48%; background: linear-gradient(light-dark(#ffffff80, color-mix(in srgb, var(--ro-surface) 50.2%, transparent)), light-dark(#ffffff14, color-mix(in srgb, var(--ro-surface) 7.84%, transparent))); border-radius: inherit; }
       .bar.job > div { background: linear-gradient(90deg, #2f9a68, #48c58a 70%, light-dark(#a3edc4, var(--ro-positive-panel))); }
+      .boss-line, .boss-gap { margin: 0 0 4px; font-size: var(--fs-md); font-weight: 800; }
+      .boss-gap { color: var(--ro-red); }
+      .boss-dps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: var(--fs-sm); color: var(--ro-muted); }
+      .boss-dps b { color: var(--ro-text, #24304f); }
+      .bar.boss > div { background: linear-gradient(90deg, #c23b3b, #e86a5a); }
+      .level-change { margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 800; font-size: var(--fs-md); }
+      .progress-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: var(--fs-md); }
       .paused-loot { margin: 0 10px 10px; }
       .small-window:has(.paused-loot) { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); }
       .incoming-fatal, .incoming-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
@@ -295,7 +376,7 @@ export interface PauseSummaryView {
       .dps-val { flex: none; display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
       .dps-val small { font-size: var(--fs-xs); font-weight: 700; }
       .dps-val b { min-width: 42px; text-align: right; font-size: var(--fs-md); font-weight: 900; }
-      .btn-row.pad { display: flex; justify-content: center; width: 100%; padding: 10px 12px 12px; margin-top: 0; border-top: 1px solid var(--ro-line); background: light-dark(#eaeff999, color-mix(in srgb, var(--ro-panel-2) 60%, transparent)); }
+      .btn-row.pad { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; padding: 10px 12px 12px; margin-top: 0; border-top: 1px solid var(--ro-line); background: light-dark(#eaeff999, color-mix(in srgb, var(--ro-panel-2) 60%, transparent)); }
       @media (max-width: 720px) {
         .btn-row.pad { padding: 8px; }
       }
@@ -326,6 +407,27 @@ export class PauseSummaryComponent {
   @Output() confirm = new EventEmitter<void>();
   @Output() suspend = new EventEmitter<void>();
   @Output() continueFloor = new EventEmitter<number>();
+  /** 以同一組設定立刻再出發。 */
+  @Output() again = new EventEmitter<void>();
+  /** 回到角色配置頁調整技能與裝備。 */
+  @Output() adjust = new EventEmitter<void>();
+  /** 以首領登場時的快照無獎勵重打（T50 接上後才開放）。 */
+  @Output() practiceBoss = new EventEmitter<void>();
+
+  /** 本局能否再次出發；無盡之塔、劇情與重播不提供。 */
+  readonly canRerun = input(false);
+  /** 本局是否有可用的首領練習快照。 */
+  readonly canPracticeBoss = input(false);
+
+  /** 依結束原因選擇結算標題的語系鍵。 */
+  protected titleKey(outcome: PauseSummaryView['outcome']): string {
+    switch (outcome) {
+      case 'victory': return 'battle.summary.youSurvived';
+      case 'timeout': return 'battle.summary.timedOut';
+      case 'retreat': return 'battle.summary.retreated';
+      case 'death': return 'battle.summary.youDied';
+    }
+  }
 
   /** 原作 btn-quit：一般關卡可暫存時 suspend，否則 abort；無盡之塔依樓層模式／已用暫存決定。 */
   protected quit(): void {

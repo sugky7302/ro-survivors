@@ -12,6 +12,9 @@ useLocaleFixtures();
 function summary(overrides: Partial<PauseSummaryView> = {}): PauseSummaryView {
   return {
     victory: true,
+    outcome: 'victory',
+    oldBaseLevel: 4,
+    oldJobLevel: 2,
     elapsedMs: 65000,
     levelReached: 4,
     kills: 12,
@@ -376,4 +379,64 @@ it('在戰敗結算列出承受傷害排名與最後一擊', async () => {
     .toEqual(['盜蟲 · 接觸攻擊', '黃金盜蟲 · 黃金大顎']);
   expect(rows[0]?.textContent).toContain('33 HP');
   expect(rows[0]?.textContent).toContain('66%');
+});
+
+describe('結算結果分類', () => {
+  it.each([
+    ['death', '你死了'],
+    ['timeout', '挑戰逾時'],
+    ['retreat', '已撤離'],
+    ['victory', '你存活下來了！'],
+  ] as const)('%s 顯示對應標題', async (outcome, title) => {
+    const root = await render(summary({ victory: outcome === 'victory', outcome }), 'zh-TW');
+    expect(root.querySelector('ro-window')?.textContent).toContain(title);
+  });
+
+  it('逾時顯示首領剩餘血量、輸出差距與等級變化', async () => {
+    const root = await render(summary({
+      victory: false,
+      outcome: 'timeout',
+      boss: { name: '波利之王', remainingRatio: 0.083, effectiveDps: 503, requiredDps: 549, dpsGapRatio: 549 / 503 - 1 },
+    }), 'zh-TW');
+    const boss = root.querySelector('[data-testid="summary-boss"]')?.textContent ?? '';
+    expect(boss).toContain('波利之王 剩餘 8.3% HP');
+    expect(boss).toContain('503');
+    expect(boss).toContain('549');
+    expect(boss).toContain('還差 9.1%');
+    expect(root.querySelector('[data-testid="summary-level-change"]')?.textContent).toContain('Base Lv.4 → Lv.5');
+    expect(root.querySelector('[data-testid="summary-level-change"]')?.textContent).toContain('Job Lv.2 → Lv.2');
+  });
+
+  it('再次遠征與調整配置只在可重打時顯示，並送出事件', async () => {
+    const view = summary();
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [PauseSummaryComponent],
+      providers: [{ provide: PlayerPreferencesRepository, useValue: { preferences: () => ({ numberDisplay: 'compact' }) } }],
+    }).compileComponents();
+    await TestBed.inject(TranslateService).preloadDomains(['battle']);
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    const fixture = TestBed.createComponent(PauseSummaryComponent);
+    fixture.componentRef.setInput('phase', 'victory');
+    fixture.componentRef.setInput('summary', view);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-testid="summary-again"]')).toBeNull();
+    expect(root.querySelector('[data-testid="summary-practice"]')).toBeNull();
+    fixture.componentRef.setInput('canRerun', true);
+    fixture.detectChanges();
+    let again = 0;
+    let adjust = 0;
+    fixture.componentInstance.again.subscribe(() => again++);
+    fixture.componentInstance.adjust.subscribe(() => adjust++);
+    (root.querySelector('[data-testid="summary-again"]') as HTMLButtonElement).click();
+    (root.querySelector('[data-testid="summary-adjust"]') as HTMLButtonElement).click();
+    expect([again, adjust]).toEqual([1, 1]);
+  });
+
+  it('收集進度列顯示舊值、新值與目標', async () => {
+    const root = await render(summary({ progress: [{ id: 'ant', label: '螞蟻頭飾碎片', from: 18, to: 25, goal: 30 }] }), 'zh-TW');
+    expect(root.querySelector('[data-testid="summary-progress"]')?.textContent).toContain('螞蟻頭飾碎片');
+    expect(root.querySelector('[data-testid="summary-progress"]')?.textContent).toMatch(/18 → 25 \/ 30/);
+  });
 });

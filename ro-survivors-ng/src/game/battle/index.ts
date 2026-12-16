@@ -29,7 +29,7 @@ export type { BattleProjectileState, BattleZoneState } from '../combat/area-stat
 export type { BattleSimulator } from '../runtime/simulator';
 export type { BattleSkillModDelta } from '../characters/stats/stats.types';
 export type { BattleState } from '../runtime/battle-state';
-export type { BattleSummary } from '../runtime/battle-summary';
+export type { BattleSummary, BattleOutcome, BattleBossResult } from '../runtime/battle-summary';
 export { bossPath } from '../bosses/cast';
 export { BossAttackController } from '../bosses/controller';
 export { bossAttackLabelKey } from '../bosses/label';

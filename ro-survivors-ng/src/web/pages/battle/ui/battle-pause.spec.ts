@@ -310,7 +310,7 @@ describe('戰鬥頁結算職業經驗', () => {
   );
   const knight = { ...base, job: 'knight', promotion: 'knight' } as const;
   const result: BattleSummary = {
-    victory: true, aborted: false, stageId: 'geffen', elapsedMs: 60_000,
+    victory: true, outcome: 'victory', aborted: false, stageId: 'geffen', elapsedMs: 60_000,
     levelReached: 4, kills: 4, bossKills: 0, bestCombo: 0,
     baseExpGained: 10, jobExpGained: 15, zenyEarned: 0, kafraEarned: 0,
     mvpsDefeated: [], lootGear: [], lootCards: [], lootEggs: [], lootJewels: [],
