@@ -34,3 +34,24 @@ it('火焰導管與殘留冰霜在已學箭術後入池，選取後共享強化�
   expect(sim.derived.ext['boltConduit']).toBe(1);
   expect(sim.derived.ext['allColdBolt']).toBe(1);
 });
+
+it('導管共享來的箭術強化也算進接收技能的強化欄', () => {
+  const { setup, first } = legacyExpedition();
+  const id = 'mage.0.fire_conduit';
+  const character = normalizeCharacter({ ...first, job: 'mage', jobLevel: 40,
+    talents: { [id]: 1 }, expedition: { core: 'firebolt', banished: [] } });
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...setup, character, stageId: 'prontera' });
+  for (const sid of ['firebolt', 'coldbolt']) {
+    if (!sim.skills.some(slot => slot.id === sid)) sim.skills.push(createRuntimeSkillSlot(sid, false));
+  }
+  const cold = sim.skills.find(slot => slot.id === 'coldbolt')!;
+  cold.history.push({ aspect: 'cd', rarity: 0, amount: 0.05 });
+  cold.mods = { ...cold.mods, cd: 0.05, dmg: 0.1 };
+  expect(sim.getSharedSkillUpgrades('firebolt').history).toEqual([]);
+  sim.applyPickerChoice({ id: 'talent:' + id, kind: 'talent', targetId: id, rarity: 0, icon: '', titleKey: '', descriptionKey: '' });
+  const shared = sim.getSharedSkillUpgrades('firebolt');
+  expect(shared.history.map(h => h.aspect)).toEqual(['cd']);
+  expect(shared.damage).toBeCloseTo(0.1);
+  expect(sim.getSharedSkillUpgrades('coldbolt').history).toEqual([]);
+});

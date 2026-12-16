@@ -66,26 +66,29 @@ export function sharedSkillUpgrades(
   };
 }
 
+/** 目前天賦會把哪些其他箭術的卡片強化共享給這招（冰霜／雷壓／火焰導管與冰系共通）。 */
+export function sharedRunSkillPeers(
+  slot: RuntimeSkillSlot,
+  skills: readonly RuntimeSkillSlot[],
+  derived: Pick<SkillDerivedPower, 'ext'>,
+): RuntimeSkillSlot[] {
+  if (!ELEMENT_BOLTS.some((id) => id === slot.id)) return [];
+  const coldGroup = queryTalentExt(derived, 'allColdBolt') > 0;
+  const modKey = coldGroup ? 'coldbolt' : slot.id;
+  const element = ELEMENT_BOLTS.findIndex((id) => id === modKey);
+  const conduit = (queryTalentExt(derived, 'boltConduit') & (1 << element)) !== 0;
+  if (!coldGroup && !conduit) return [];
+  return skills.filter((peer) => peer.id !== slot.id && ELEMENT_BOLTS.some((id) => id === peer.id));
+}
+
 /** 按當前天賦合併已取得箭術的卡片修飾，保留各自的局內等級。 */
 function sharedRunSkillUpgrades(
   slot: RuntimeSkillSlot,
   skills: readonly RuntimeSkillSlot[],
   derived: Pick<SkillDerivedPower, 'ext'>,
 ): SkillUpgrades {
-  const isBolt = ELEMENT_BOLTS.some((id) => id === slot.id);
-  if (!isBolt) return { rank: slot.level, up: slot.mods };
-
-  const coldGroup = queryTalentExt(derived, 'allColdBolt') > 0;
-  const modKey = coldGroup ? 'coldbolt' : slot.id;
-  const element = ELEMENT_BOLTS.findIndex((id) => id === modKey);
-  const conduit = (queryTalentExt(derived, 'boltConduit') & (1 << element)) !== 0;
-  if (!coldGroup && !conduit) return { rank: slot.level, up: slot.mods };
-
   let up = slot.mods;
-  for (const peer of skills) {
-    if (peer.id === slot.id || !ELEMENT_BOLTS.some((id) => id === peer.id)) continue;
-    up = addSkillMod(up, peer.mods);
-  }
+  for (const peer of sharedRunSkillPeers(slot, skills, derived)) up = addSkillMod(up, peer.mods);
   return { rank: slot.level, up };
 }
 

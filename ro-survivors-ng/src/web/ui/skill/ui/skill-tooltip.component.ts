@@ -45,7 +45,7 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
       <h3>{{ 'skill.tooltip.talents' | translate }}</h3>
       <ul class="st-talents">
         @for (talent of data().talents; track talent.name) {
-          <li><b>{{ label(talent.name) }}</b> <span>{{ label(talent.description) }}</span></li>
+          <li><b>{{ label(talent.name) }}{{ talent.count ? ' ×' + talent.count : '' }}</b>：<span>{{ label(talent.description) }}</span></li>
         }
       </ul>
     }

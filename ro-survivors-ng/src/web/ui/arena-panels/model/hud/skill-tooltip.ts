@@ -12,15 +12,16 @@ import type { BattleViewContext } from '../battle-view-context';
 export function buildSkillTooltipDetails(context: BattleViewContext,
   slot: BattleState['player']['skills'][number], type?: SkillType,
 ): Pick<SkillTooltipData, 'rows' | 'upgrades' | 'talents'> {
+  const shared = context.simulator?.getSharedSkillUpgrades(slot.id) ?? { history: [], damage: 0 };
   return {
     rows: [
       ...buildSkillTooltipRows(context, slot.id),
       ...(context.state ? timingRows(slot.id, slot.isBasic, context.state.player.stats) : []),
     ],
     talents: (context.simulator?.getSkillTalents(slot.id) ?? [])
-      .map(({ nameKey, descriptionKey }) => ({ name: nameKey, description: descriptionKey })),
+      .map(({ nameKey, descriptionKey, count }) => ({ name: nameKey, description: descriptionKey, ...(count && count > 1 && { count }) })),
     upgrades: formatSkillTooltipUpgrades(
-      slot.history, slot.mods.dmg, type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
+      [...slot.history, ...shared.history], slot.mods.dmg + shared.damage, type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
       getSkillCountUnit(slot.id), (key, args) => context.label(key, args),
     ),
   };
