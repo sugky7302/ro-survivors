@@ -130,16 +130,16 @@ describe('resolveMonsterLevelScale（怪物等級規則）', () => {
   it('角色等級等於關卡最高建議等級時倍率為 1，現有關卡數值不變', async () => {
     const { resolveMonsterLevelScale } = await import('./stage.rules');
     expect(resolveMonsterLevelScale('geffen', 34)).toMatchObject({ hp: 1, damage: 1, exp: 1, mobLevel: 34 });
-    // 已校準的關卡在同等級時乘上校準倍率
-    expect(resolveMonsterLevelScale('prontera', 8)).toMatchObject({ hp: 0.37, damage: 0.37, mobLevel: 8 });
+    // 血量改由每隻怪依曲線計算，這裡只剩校準倍率
+    expect(resolveMonsterLevelScale('prontera', 8)).toMatchObject({ curveHp: true });
   });
 
   it('不看是否通關，等級越高怪物與首領越強且沒有上限', async () => {
     const { resolveMonsterLevelScale } = await import('./stage.rules');
     const low = resolveMonsterLevelScale('prontera', 20);
     const high = resolveMonsterLevelScale('prontera', 99);
-    expect(low.hp).toBeGreaterThan(1);
-    expect(high.hp).toBeGreaterThan(low.hp);
+    expect(low.damage).toBeGreaterThan(1);
+    expect(high.damage).toBeGreaterThan(low.damage);
     expect(high.mobLevel).toBe(99);
   });
 
@@ -151,14 +151,12 @@ describe('resolveMonsterLevelScale（怪物等級規則）', () => {
 });
 
 describe('難度的怪物等級加成', () => {
-  it('hell6 的怪物等級比普通高約 98%，血量約等於舊版 2.5 倍', async () => {
+  it('hell6 的怪物等級比普通高約 98%', async () => {
     const { resolveMonsterLevelScale } = await import('./stage.rules');
     const normal = resolveMonsterLevelScale('prontera', 40, 'normal');
     const hell = resolveMonsterLevelScale('prontera', 40, 'hell6');
     expect(normal.mobLevel).toBe(40);
     expect(hell.mobLevel).toBe(79);
-    expect(hell.hp / normal.hp).toBeGreaterThan(2.4);
-    expect(hell.hp / normal.hp).toBeLessThan(2.6);
     expect(hell.damage).toBeGreaterThan(normal.damage);
   });
 });

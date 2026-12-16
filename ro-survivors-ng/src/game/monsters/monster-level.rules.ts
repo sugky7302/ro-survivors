@@ -6,6 +6,7 @@
 
 import { MonsterRace, MonsterSize } from './monster-attributes';
 import { MonsterTier } from './monster.constants';
+import { getMonsterAttributes } from './monsters.rules';
 
 /** 基準曲線：值 = a × 等級^k。 */
 export const MONSTER_LEVEL_CURVE = {
@@ -49,7 +50,11 @@ export const RACE_HP_MULT: Readonly<Partial<Record<MonsterRace, number>>> = {
   [MonsterRace.Formless]: 0.85,
 };
 
-/** 階級血量倍率，以同等級普通怪為 1。小頭目與 MVP 取現有資料的中位數量級。 */
+/**
+ * 階級血量倍率，以同等級普通怪為 1。小頭目與 MVP 取現有資料的中位數量級。
+ * 12/16 稽核：現有首領與基準曲線 × 150 相比，低等級約 0.9 倍，高等級（Lv34 以上）常達 5～10 倍，
+ * 改用同一條曲線後會把這些離群首領拉回同一尺度。
+ */
 export const TIER_HP_MULT: Readonly<Record<MonsterTier, number>> = {
   [MonsterTier.Normal]: 1,
   [MonsterTier.Mini]: 12,
@@ -61,6 +66,16 @@ export function authoredMonsterHp(
   level: number, size: MonsterSize, race: MonsterRace, tier: MonsterTier = MonsterTier.Normal,
 ): number {
   return Math.round(monsterBaseStat('hp', level) * SIZE_HP_MULT[size] * (RACE_HP_MULT[race] ?? 1) * TIER_HP_MULT[tier]);
+}
+
+/**
+ * 怪物依曲線算出的血量，除以它自己的手寫血量。血量倍率乘上它，就等於把這隻怪的血量換成曲線值。
+ * 查不到體型與種族的怪物當作中型、無種族修正。
+ */
+export function curveHpRatio(def: { readonly id: string; readonly hp: number; readonly tier: MonsterTier }, level: number): number {
+  const attributes = getMonsterAttributes(def.id);
+  const target = authoredMonsterHp(level, attributes?.size ?? MonsterSize.Medium, attributes?.race ?? MonsterRace.Formless, def.tier);
+  return target / def.hp;
 }
 
 /** 關卡建議等級字串（例如 "1–8"）的最低與最高等級。 */
