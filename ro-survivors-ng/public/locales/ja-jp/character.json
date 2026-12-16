@@ -265,8 +265,7 @@
     "inventory": "インベントリ",
     "job": "Job",
     "pets": "ペット",
-    "status": "ステータス",
-    "runes": "ルーン"
+    "status": "ステータス"
   },
   "profile": {
     "title": "プロフィール",
@@ -281,44 +280,15 @@
     "close": "閉じる"
   },
   "runeBoard": {
-    "capacity": "容量 {used}/{total}",
-    "points": "ルーンポイント 残り {free}/{total}",
-    "layout": "盤面 {n}",
-    "generic": "汎用・レアルーン",
-    "resonance": "流派共鳴",
-    "cost": "容量 {n}",
-    "upgrade": "強化（ポイント消費）",
-    "downgrade": "弱体化（ポイント返却）",
-    "place": "装着",
-    "remove": "外す",
-    "intro": "ルーン盤はタレント配分に代わります。有効にすると現在のタレントがルーンに変換されます。純粋な基本ステータス強化は引き継がれません。",
-    "enable": "ルーン盤を有効にする",
-    "error": {
-      "unknownRune": "そのルーンはありません。",
-      "notOwned": "このルーンを持っていません。",
-      "duplicate": "すでに盤面にあります。",
-      "jobMismatch": "現在の職業では使えません。",
-      "overCapacity": "容量が足りません。",
-      "convertLimit": "変換ルーンは盤面に1つまでです。",
-      "notPlaced": "このルーンは盤面にありません。",
-      "resonanceBreak": "外すと共鳴が切れて容量を超えます。",
-      "layoutIndex": "この盤面は使えません。",
-      "maxLevel": "すでに最大レベルです。",
-      "minLevel": "すでにレベル1です。",
-      "notEnoughPoints": "ルーンポイントが足りません。"
-    },
     "rune": {
       "gAmpProjectile": "投射物強化",
       "gAmpFire": "火強化",
       "gAmpPoison": "毒強化",
       "gAmpMelee": "近接強化",
-      "gThrProjectile5": "投射物しきい値",
-      "gThrArea5": "範囲しきい値",
       "gRareProjectile": "レア投射物強化",
       "gRareFire": "レア火強化",
       "gRarePoison": "レア毒強化",
       "gRareMelee": "レア近接強化"
-    },
-    "level": "Lv.{n}/{max}"
+    }
   }
 }

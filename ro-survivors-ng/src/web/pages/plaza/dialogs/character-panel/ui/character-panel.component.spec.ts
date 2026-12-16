@@ -390,20 +390,20 @@ describe('CharacterPanelComponent', () => {
     expect(fixture.componentInstance.talentPointsLeft()).toBe(5);
   });
 
-  it('C3 預設裝備並切換九個分頁，兩種未分配點數保持可見', async () => {
+  it('C3 預設裝備並切換八個分頁，兩種未分配點數保持可見', async () => {
     const { fixture } = await createFixture();
     const el = fixture.nativeElement as HTMLElement;
     await TestBed.inject(TranslateService).setLocale('zh-TW');
     fixture.detectChanges();
 
     const tabs = el.querySelectorAll('[role="tab"]');
-    expect(tabs.length).toBe(9);
+    expect(tabs.length).toBe(8);
     expect(fixture.componentInstance.activeTab()).toBe('equip');
     expect(el.querySelector('.gs-total')).toBeTruthy();
 
     const tabsByContent = [
       'ro-equip-tab', 'ro-inv-tab', 'ro-cards-tab', 'ro-pet-roster',
-      'ro-cosmetic-wardrobe', 'ro-stats-tab', 'ro-talents-tab', 'ro-expedition-tab', 'ro-rune-board-tab',
+      'ro-cosmetic-wardrobe', 'ro-stats-tab', 'ro-talents-tab', 'ro-expedition-tab',
     ];
     for (const [index, selector] of tabsByContent.entries()) {
       selectTab(fixture, index);

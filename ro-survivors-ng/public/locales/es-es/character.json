@@ -265,8 +265,7 @@
     "inventory": "Inventario",
     "job": "Job",
     "pets": "Pets",
-    "status": "Estado",
-    "runes": "Runas"
+    "status": "Estado"
   },
   "profile": {
     "title": "Perfil",
@@ -281,44 +280,15 @@
     "close": "Cerrar"
   },
   "runeBoard": {
-    "capacity": "Capacidad {used}/{total}",
-    "points": "Puntos de runa restantes {free}/{total}",
-    "layout": "Tablero {n}",
-    "generic": "Runas genéricas y raras",
-    "resonance": "Resonancia de escuela",
-    "cost": "Coste {n}",
-    "upgrade": "Mejorar (gasta puntos)",
-    "downgrade": "Reducir (devuelve puntos)",
-    "place": "Colocar",
-    "remove": "Quitar",
-    "intro": "El tablero de runas sustituye los puntos de talento. Al activarlo, tus talentos se convierten en runas; las mejoras puras de atributos base no se conservan.",
-    "enable": "Activar tablero de runas",
-    "error": {
-      "unknownRune": "Esa runa no existe.",
-      "notOwned": "No tienes esta runa.",
-      "duplicate": "Ya está en el tablero.",
-      "jobMismatch": "Esta runa no sirve para tu clase.",
-      "overCapacity": "Capacidad insuficiente.",
-      "convertLimit": "Solo una runa de conversión por tablero.",
-      "notPlaced": "Esta runa no está en el tablero.",
-      "resonanceBreak": "Quitarla rompe la resonancia y excede la capacidad.",
-      "layoutIndex": "No se puede usar este tablero.",
-      "maxLevel": "Ya está en el nivel máximo.",
-      "minLevel": "Ya está en el nivel 1.",
-      "notEnoughPoints": "Puntos de runa insuficientes."
-    },
     "rune": {
       "gAmpProjectile": "Potenciador de proyectil",
       "gAmpFire": "Potenciador de fuego",
       "gAmpPoison": "Potenciador de veneno",
       "gAmpMelee": "Potenciador cuerpo a cuerpo",
-      "gThrProjectile5": "Umbral de proyectil",
-      "gThrArea5": "Umbral de área",
       "gRareProjectile": "Potenciador raro de proyectil",
       "gRareFire": "Potenciador raro de fuego",
       "gRarePoison": "Potenciador raro de veneno",
       "gRareMelee": "Potenciador raro cuerpo a cuerpo"
-    },
-    "level": "Nv.{n}/{max}"
+    }
   }
 }
