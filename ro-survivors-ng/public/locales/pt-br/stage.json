@@ -210,10 +210,10 @@
   "antNest": {
     "place": "Formigueiro Infernal",
     "name": "Treino do Ninho",
-    "subtitle": "Formigueiro Infernal · Maya aparece aos 2 minutos.",
-    "rule1": "Com 66% de vida, destrua os ovos em 8 segundos para impedir o nascimento dos soldados.",
-    "rule2": "Com 33% de vida, o dano e a velocidade aumentam 30%.",
-    "rule3": "Apenas EXP de base e classe. Sem equipamentos ou cartas."
+    "subtitle": "Formigueiro Infernal · A rainha está lá desde o início. 15 minutos.",
+    "rule1": "Abaixo de 66% de HP ela põe ovos. Quebre-os em 8 segundos para impedir que os soldados nasçam.",
+    "rule2": "Abaixo de 33% de HP ela enfurece: dano e velocidade +30%.",
+    "rule3": "Derrotá-la dá EXP e pode soltar Coroa, Tiara, Anel de Segurança de nível máximo ou a carta Maya."
   },
   "journey": {
     "nest": "Algo rói a areia sob as dunas de Morroc. O batedor deixou um mapa rasgado com a frase “Antes que os ovos eclodam”.",

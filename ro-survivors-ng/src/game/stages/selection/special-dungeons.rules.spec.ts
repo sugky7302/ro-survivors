@@ -8,11 +8,11 @@ import {
 } from './special-dungeons.rules';
 
 describe('特殊副本選單資料', () => {
-  it('特殊副本分別列出 Ms008 和無卡片獎品的巢穴練習', () => {
+  it('特殊副本分別列出 Ms008 和蟻地獄個人討伐', () => {
     expect(SPECIAL_DUNGEONS).toHaveLength(2);
     const nest = getSpecialDungeon('ant_nest')!;
     expect(nest.prizeCardId).toBeUndefined();
-    expect(listSpecialDungeonBosses(nest)).toEqual([{ id: 'maya', t: 120, mvp: true }]);
+    expect(listSpecialDungeonBosses(nest)).toEqual([{ id: 'maya', t: 0, mvp: true }]);
     expect(getSpecialDungeon('ms008')).toMatchObject({
       stageId: 'mvp_arena', bannerStageId: 'prontera', previewBossId: 'baphomet', prizeCardId: 94147,
     });

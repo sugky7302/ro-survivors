@@ -268,8 +268,8 @@
     "source": "src/game/stages/data/stages.data.json",
     "field": "specials",
     "mode": "numbers",
-    "count": 181,
-    "sha256": "a676fdbfcffbcb323be077cb83a6474ca7dc29954c08c1fd78b8936be390f7e4"
+    "count": 169,
+    "sha256": "50d5796d8aa1148abfe03b4e6a08e8500508ab6a4262f4a887a8b4db9af95298"
   },
   {
     "id": "stage.mvpSubstitutes",

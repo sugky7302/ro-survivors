@@ -1,3 +1,4 @@
+import { MAYA_WORLD_LOOT } from '../loot/maya-world-loot';
 import { meetsRescueRequirements } from '../characters/advancement';
 import { REGION_ACHIEVEMENTS } from '../achievements/region-achievements';
 import {
@@ -71,9 +72,16 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
       ...rewards, stage: undefined, stageFinalBoss: undefined, countMvps: false,
     });
     const { level, exp, jobLevel, jobExp } = progress;
+    // 擊倒蟻后才發獎，且最多一件蟻后專屬裝備。其餘掉落一律忽略。
+    const prize = rewards.win && !rewards.skipped
+      ? rewards.gear.flatMap(entry => {
+          const item = gearFromRun(entry);
+          return item && MAYA_WORLD_LOOT.some(({ id }) => id === item.itemId) ? [{ ...item, uid: makeUid(), isNew: true }] : [];
+        }).slice(0, 1)
+      : [];
     return {
       roster: roster.map(entry => entry.id === characterId ? { ...entry, level, exp, jobLevel, jobExp } : entry),
-      stash, convertedKafra: 0,
+      stash: prize.length ? { ...stash, inventory: [...stash.inventory, ...prize] } : stash, convertedKafra: 0,
     };
   }
   const regularStage = stage ? getStageById(stage, true) : undefined;

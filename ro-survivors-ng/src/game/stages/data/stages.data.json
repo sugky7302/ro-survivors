@@ -2395,7 +2395,7 @@
         234,
         241
       ],
-      "runLength": 600,
+      "runLength": 900,
       "jobCap": 46,
       "charExp": 1.5,
       "gemExp": 1.3,
@@ -2430,7 +2430,7 @@
       "minis": [],
       "mvp": {
         "id": "maya",
-        "t": 120,
+        "t": 0,
         "stats": {
           "level": 50,
           "hp": 3368421,
@@ -2441,51 +2441,16 @@
       "waves": [
         {
           "from": 0,
-          "to": 60,
-          "pool": [
-            "andre",
-            "piere",
-            "deniro"
-          ],
-          "perSecond": 1.4,
-          "maxAlive": 60
-        },
-        {
-          "from": 60,
-          "to": 120,
-          "pool": [
-            "andre",
-            "piere",
-            "deniro",
-            "vitata",
-            "giearth"
-          ],
-          "perSecond": 2.4,
-          "maxAlive": 110
-        },
-        {
-          "from": 120,
-          "to": 300,
+          "to": 1000000000,
           "pool": [
             "andre",
             "deniro",
             "giearth",
+            "vitata",
             "soldier_andre"
           ],
-          "perSecond": 1.6,
-          "maxAlive": 80
-        },
-        {
-          "from": 300,
-          "to": 600,
-          "pool": [
-            "soldier_andre",
-            "giearth",
-            "vitata",
-            "piere"
-          ],
-          "perSecond": 2.2,
-          "maxAlive": 110
+          "perSecond": 2.5,
+          "maxAlive": 60
         }
       ]
     },
