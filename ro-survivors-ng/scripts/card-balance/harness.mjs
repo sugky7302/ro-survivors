@@ -80,7 +80,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const origHurt = sim.hurtPlayer;
   sim.hurtPlayer = function (raw, ...rest) { hitLog?.push([Math.round(sim.elapsedMs / 1000), Math.round(raw)]); return origHurt.call(this, raw * dr, ...rest); };
   const timeline = [];
-  let forced = 0, forceOffered = false;
+  let forced = 0, forceOffered = false, forcedIdx = -1;
   const picked = [];
   const mechs = {};
   let maxShield = 0;
@@ -92,8 +92,12 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
       if (forceSkill && !sim.skills.some(x => x.id === forceSkill) && sim.skills.length > 1) {
         // 探針專用：把一張「新技能」卡換成指定技能，模擬一定會學到
         const spec = ACTIVE_SKILL_SPECS[forceSkill];
-        const slot = cards.find(c => c.kind === 'new_skill');
-        if (slot && spec) Object.assign(slot, { id: 'new:' + forceSkill, targetId: forceSkill, titleKey: spec.name, icon: spec.icon });
+        // 換掉一張非新技能卡，避免奪走原本會學到的輸出技能
+        const slot = cards.findLast(c => c.kind !== 'new_skill');
+        if (slot && spec) Object.assign(slot, { id: 'new:' + forceSkill, kind: 'new_skill', targetId: forceSkill, rarity: 0,
+          titleKey: spec.name, descriptionKey: 'skill.picker.newSkill', icon: spec.icon, descriptionArgs: undefined,
+          aspect: undefined, amount: undefined, effect: undefined, lines: undefined, levels: undefined });
+        if (slot) forcedIdx = cards.indexOf(slot);
       }
       if (forceItem && forced < forceItem.times) {
         // 探針專用：把寶箱的藥水格換成指定藥水（只在藥水格空著或已是該藥水時），模擬「保證出現」
@@ -118,6 +122,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
         const idx = priority.indexOf(c.targetId === basic ? 'basic' : c.targetId);
         if (idx >= 0 && idx < best) { pick = i; best = idx; }
       }
+      if (forcedIdx >= 0) { pick = forcedIdx; forcedIdx = -1; }
       if (forceOffered) { pick = cards.findIndex(c => c.targetId === forceItem.id); forced++; forceOffered = false; }
       const card = cards[pick];
       picked.push(card);
