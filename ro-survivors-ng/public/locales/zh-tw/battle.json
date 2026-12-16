@@ -1,6 +1,7 @@
 {
   "emptyHand": "沒有可選的卡片，已跳過。",
   "cursedChest": { "summoned": "詛咒寶箱召喚了守衛！打倒他們才能開箱。", "guarded": "詛咒寶箱還有守衛，先打倒他們。" },
+  "cardFeedback": { "evolve": "進化！兩招合而為一", "mechanic": "機制強化" },
   "elixir": {
     "luck": "幸運祕藥",
     "greed": "貪婪祕藥",
