@@ -1264,8 +1264,12 @@
     "totalWithBonus": "{total}（{bonus}）",
     "cappedValue": "{value}（上限）",
     "history": "強化",
+    "shieldAmount": "護盾量",
     "talents": "天賦",
-    "basicAttack": "普通攻擊"
+    "basicAttack": "普通攻擊",
+    "sourceSelf": "本技能",
+    "sourcePeer": "{skill}・{talent}",
+    "fromSource": "{text}（{source}）"
   },
   "tag": {
     "dark": "暗",
@@ -1434,6 +1438,7 @@
     "moveSpeed": "+{0}% 移動速度",
     "moveSpeedNegative": "-{0}% 移動速度",
     "duration": "+{0}% 持續時間",
+    "shield": "+{0}% 護盾量",
     "splash": "+{0}% 濺射",
     "cone": "錐形打擊（對其他敵人造成 {0}% 傷害）",
     "proyectilSingular": "+{0} 投射物",
