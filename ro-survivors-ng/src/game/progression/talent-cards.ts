@@ -45,3 +45,26 @@ export function talentCards(
 
 /** 依固定順序補滿三選一。通用天賦可重複取得，不消耗職業解鎖名額。 */
 export const commonTalents = ['mastery', 'precision', 'ferocity'] as const;
+
+/** 技能與等級累積出的天賦名額：每學一招 +1，每 5 級再 +1。普攻開局不送，裝備加級僅計入已學主動技。 */
+export function earnedTalentDraws(
+  skills: readonly RuntimeSkillSlot[], skillLevelSources?: Readonly<Record<string, number>>,
+): number {
+  let draws = 0;
+  for (const skill of skills) {
+    const gear = skill.isBasic ? 0 : skillLevelSources?.[skill.id] ?? 0;
+    draws += (skill.isBasic ? 0 : 1) + Math.floor((skill.level + gear) / 5);
+  }
+  return draws;
+}
+
+/** 已花掉的天賦名額：已取得的職業天賦加上通用天賦的取得次數。 */
+export function spentTalentDraws(plan: ExpeditionPlan): number {
+  return Object.keys(plan.pickedTalents ?? {}).length + commonTalents.reduce((sum, id) => sum + (plan[id] ?? 0), 0);
+}
+
+/** 通用天賦卡。沒有職業天賦可選時，用它花掉這次的名額。 */
+export function commonTalentChoice(id: (typeof commonTalents)[number]): BattlePickerChoice {
+  return { kind: 'talent', id: 'talent:' + id, targetId: id, rarity: 0, icon: 'sm_bash',
+    titleKey: 'talent.pool.' + id, descriptionKey: 'talent.pool.' + id + 'Effect', badgeKey: 'talent.pool.card' };
+}

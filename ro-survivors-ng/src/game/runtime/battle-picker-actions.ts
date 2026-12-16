@@ -45,24 +45,12 @@ export function choosePickerOption(this: BattlePickerActions, index: number): Ba
   return this.getState();
 }
 
-/** 計算已取得的天賦次數。普攻開局不送，裝備加級僅計入已學主動技。 */
-function earnedDraws(state: BattlePickerActions): number {
-  let draws = 0;
-  for (const skill of state.skills) {
-    const gear = skill.isBasic ? 0 : state.derived.skillLevelSources?.[skill.id] ?? 0;
-    draws += (skill.isBasic ? 0 : 1) + Math.floor((skill.level + gear) / 5);
-  }
-  return draws;
-}
-
 /** 套用目前選項並開啟下一個選單，保留自動選取的迴圈控制。 */
 export function applyPickerSelection(this: BattlePickerActions, index: number): void {
   if (this.phase !== BattlePhase.Picker || !this.pendingPicker) return;
   const choice = this.pendingPicker.choices[index];
   if (!choice && this.pendingPicker.choices.length) return;
   const source = this.pendingPicker.source;
-  const due = this.config.expeditionPlan?.talentDraws;
-  const before = due === undefined ? 0 : earnedDraws(this);
   if (choice) this.applyPickerChoice(choice);
   else this.events.push({ type: 'loot_message', key: 'battle.emptyHand' });
 
@@ -79,22 +67,6 @@ export function applyPickerSelection(this: BattlePickerActions, index: number): 
       this.invulnMs = Math.max(this.invulnMs, PICKER_SHIELD_SEC * 1000);
     }
     return;
-  }
-
-  const plan = this.config.expeditionPlan;
-  if (plan && due !== undefined) {
-    // 純學習節點也會升級。以實際等級差計算，避免多級卡、續玩或重抽重複入帳。
-    const remaining = Math.max(0, due - 1) + earnedDraws(this) - before;
-    if (remaining > 0) {
-      this.config = { ...this.config, expeditionPlan: { ...plan, talentDraws: remaining } };
-      const cards = this.rollCurrentLevelChoices();
-      if (cards.length) {
-        replaceChoices(this, cards);
-        return;
-      }
-      this.events.push({ type: 'loot_message', key: 'battle.emptyHand' });
-    }
-    if (due || remaining) this.config = { ...this.config, expeditionPlan: { ...plan, talentDraws: 0 } };
   }
 
   if (source === 'bank') {

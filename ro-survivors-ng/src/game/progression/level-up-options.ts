@@ -21,7 +21,7 @@ import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
 import { getJobLineage } from '../talents/talent.rules';
 import { rollExpeditionQuality } from './expedition-quality';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
-import { commonTalents, talentCards } from './talent-cards';
+import { commonTalentChoice, commonTalents, talentCards } from './talent-cards';
 
 /** 橘卡強化改出施放類機制卡的機率。 */
 const CAST_CARD_CHANCE = 0.35;
@@ -47,6 +47,8 @@ export interface LevelPickerRollContext {
   readonly easyMode: boolean;
   readonly banishedIds: ReadonlySet<string>;
   readonly focusedIds: ReadonlySet<string>;
+  /** 天賦成長規則下，這次升級有尚未使用的天賦名額，會保底放進一張天賦卡。 */
+  readonly talentDue?: boolean;
   readonly rng: () => number;
 }
 
@@ -343,18 +345,6 @@ export function buildEvolutionChoice(ctx: LevelPickerRollContext): BattlePickerC
 
 /** 產生 3 張升級三選一卡牌（對齊 `Co.rollChoices`） */
 export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
-  const plan = ctx.expedition;
-  if (plan?.talentDraws) {
-    const cards = talentCards(plan, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
-      .filter(card => !ctx.banishedIds.has(card.targetId));
-    const selected = Array.from({ length: Math.min(3, cards.length) }, () =>
-      takeWeightedChoice(cards, ctx.focusedIds, ctx.rng));
-    for (const id of commonTalents.slice(0, 3 - selected.length)) {
-      selected.push({ kind: 'talent', id: 'talent:' + id, targetId: id, rarity: 0, icon: 'sm_bash',
-        titleKey: 'talent.pool.' + id, descriptionKey: 'talent.pool.' + id + 'Effect', badgeKey: 'talent.pool.card' });
-    }
-    return selected;
-  }
   const upgrades = buildUpgradeChoices(ctx);
   const fresh = buildFreshSkillChoices(ctx);
   const picked: BattlePickerChoice[] = [];
@@ -370,8 +360,25 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
       const dup = upgrades.findIndex(c => c.targetId === guaranteed.targetId);
       if (dup >= 0) upgrades.splice(dup, 1);
     }
+    // 天賦成長規則：有名額時，三選一保底放一張天賦卡，不再另開第二個畫面。
+    // 優先序在進化卡與門檻卡之後，放不下時名額留到下次升級。
+    const integrated = ctx.expedition.talentDraws !== undefined;
+    if (integrated && ctx.talentDue && learned && picked.length < RUN_LEVEL_CARD_CHOICES) {
+      const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
+        .filter(c => !ctx.banishedIds.has(c.targetId));
+      picked.push(cards.length ? takeWeightedChoice(cards, ctx.focusedIds, ctx.rng)
+        : commonTalentChoice(commonTalents[Math.floor(ctx.rng() * commonTalents.length)]!));
+    }
+    // 技能都選完（沒有新技能可學）後，三選一改出天賦卡（技能強化卡），不受每次 1 張的限制。
+    if (integrated && learned && !fresh.length && picked.length < RUN_LEVEL_CARD_CHOICES) {
+      const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
+        .filter(c => !ctx.banishedIds.has(c.targetId) && !picked.some(p => p.id === c.id));
+      while (picked.length < RUN_LEVEL_CARD_CHOICES && cards.length) {
+        picked.push(takeWeightedChoice(cards, ctx.focusedIds, ctx.rng));
+      }
+    }
     // 每輪只抽一個天賦候選，避免大池擠掉一般強化與核心保底。
-    if (ctx.expedition.talentDraws === undefined && ctx.expedition.talentPool && learned) {
+    if (!integrated && ctx.expedition.talentPool && learned) {
       const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
         .filter(c => !ctx.banishedIds.has(c.targetId));
       if (cards.length) upgrades.unshift(takeWeightedChoice(cards, ctx.focusedIds, ctx.rng));
@@ -381,6 +388,10 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
       const learn = fresh.length && (!upgrades.length || !learned || picked.length === 0 ||
         (picked.length === 2 && ctx.rng() < 0.5));
       picked.push(takeWeightedChoice(learn ? fresh : upgrades, ctx.focusedIds, ctx.rng, ctx.expedition));
+    }
+    // 技能卡全數用盡時，用通用天賦補位，避免整手空白。
+    if (integrated && !picked.length) {
+      for (const id of commonTalents) picked.push(commonTalentChoice(id));
     }
     return picked;
   }
