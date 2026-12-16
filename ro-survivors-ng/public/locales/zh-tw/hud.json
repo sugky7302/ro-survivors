@@ -54,7 +54,8 @@
       "magnificat": "聖母之頌歌",
       "quicken": "攻擊加速",
       "wp": "武器完美",
-      "cp": "化學武器保護"
+      "cp": "化學武器保護",
+      "shield": "護盾"
     },
     "statusEffect": {
       "stun": "暫時無法行動。",

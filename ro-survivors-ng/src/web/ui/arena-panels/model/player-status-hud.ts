@@ -21,6 +21,7 @@ const BUFF_EFFECTS: Readonly<Record<string, readonly [label: string, format: 'pe
   armor: ['armor', 'number', 'sm_endure'],
   reduction: ['reduction', 'percent', 'cr_defender'],
   soulWard: ['reduction', 'percent', 'mg_energycoat'],
+  psiMantle: ['shield', 'number', 'mg_energycoat'],
   brace: ['reduction', 'percent', 'sm_endure'],
   bashGuard: ['reduction', 'percent', 'sm_bash'],
   immune: ['immune', 'flag', 'pr_kyrie'],

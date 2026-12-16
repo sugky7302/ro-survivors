@@ -41,3 +41,12 @@ it('增益與異常依有效套用時間排序，只為有效期及實際層數�
   });
   expect(statuses.find(({ id }) => id === 'damage')?.stacks).toBeUndefined();
 });
+
+it('能量外套增益顯示護盾量、圖示與剩餘時間倒數', () => {
+  const [status] = buildPlayerStatusHud({
+    ...player(),
+    buffs: [{ id: 'psiMantle', value: 320, durationMs: 15000, remainingMs: 12000, stacks: 1 }],
+  }, translate);
+  expect(status).toMatchObject({ id: 'psiMantle', isBuff: true, iconUrl: 'assets/icons/mg_energycoat.png' });
+  expect(status!.countdown).toMatchObject({ ratio: .8 });
+});

@@ -1,3 +1,4 @@
+import { PSI_MANTLE_DURATION_MS } from './casts/mage/psi-mantle';
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '../inventory/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK } from '../characters/character.rules';
@@ -93,6 +94,14 @@ describe('S2 二轉技能', () => {
     const after = sim.getState().player;
     expect(after.shield).toBe(Math.max(psiMantle.minShield, expected));
     expect(after.shield).toBeGreaterThan(80 * psiMantle.intFactor);
+    const buff = after.buffs.find(({ id }) => id === 'psiMantle');
+    expect(buff).toBeDefined();
+    expect(buff!.remainingMs).toBeGreaterThan(0);
+    expect(buff!.remainingMs).toBeLessThanOrEqual(PSI_MANTLE_DURATION_MS);
+    // 增益數值同步剩餘護盾；冷卻結束自動重施後仍以新護盾重新計時。
+    timeline(sim, 1000);
+    const later = sim.getState().player;
+    expect(later.buffs.find(({ id }) => id === 'psiMantle')?.value).toBe(Math.round(later.shield ?? 0));
   });
 
   it('地屬性附加延長後可續玩，武器命中轉成地屬性並只濺射一次', () => {

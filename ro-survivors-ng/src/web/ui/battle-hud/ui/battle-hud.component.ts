@@ -57,7 +57,10 @@ const MAX_BOSS_ROWS = 6;
                     [style.--hp-s]="hpTone().s + '%'"
                     [style.--hp-l]="hpTone().l + '%'"
                   ></div>
-                  <span class="hp-text" data-testid="hud-hp-text">{{ hpText() }}</span>
+                  @if (shieldPct() > 0) {
+                    <div class="shield-fill" data-testid="hud-shield" [style.width.%]="shieldPct()"></div>
+                  }
+                  <span class="hp-text" data-testid="hud-hp-text">{{ hpText() }}@if (shieldPct() > 0) { +{{ numberText(view().shield ?? 0) }}}</span>
                 </div>
                 <div class="hud-exp">
                   <span>EXP</span>
@@ -169,6 +172,9 @@ const MAX_BOSS_ROWS = 6;
           [style.left.px]="pb.x" [style.top.px]="pb.y"
           [style.transform]="'translate(-50%, 0) scale(' + pb.scale + ')'">
           <div class="pb-fill" [class.low]="pb.hpRatio < 0.25" [style.width.%]="pb.hpRatio * 100"></div>
+          @if (pb.shieldRatio > 0) {
+            <div class="pb-shield" data-testid="hud-player-bar-shield" [style.width.%]="pb.shieldRatio * 100"></div>
+          }
         </div>
       }
 
@@ -282,6 +288,12 @@ export class BattleHudComponent {
   protected hpPct(): number {
     const v = this.view();
     return v.maxHp > 0 ? Math.max(0, Math.min(100, (v.hp / v.maxHp) * 100)) : 0;
+  }
+
+  /** 換算護盾疊在生命條上的寬度比例，上限為整條。 */
+  protected shieldPct(): number {
+    const v = this.view();
+    return v.maxHp > 0 && (v.shield ?? 0) > 0 ? Math.min(100, ((v.shield ?? 0) / v.maxHp) * 100) : 0;
   }
 
   /**

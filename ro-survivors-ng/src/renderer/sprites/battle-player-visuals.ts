@@ -94,7 +94,37 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
   }
 
   /** 管理玩家、寵物與獵鷹的場景呈現和最新外觀載入。 */
+  /** 護盾泡泡的貼圖邊長。以程式繪製，不依賴素材包。 */
+  const SHIELD_BUBBLE_SIZE = 96;
+
+  /** 繪製半透明青色護盾泡泡：邊緣較亮的放射漸層加一圈細線。 */
+  function drawShieldBubble(): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = SHIELD_BUBBLE_SIZE;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+    const c = SHIELD_BUBBLE_SIZE / 2;
+    const gradient = ctx.createRadialGradient(c, c, c * 0.35, c, c, c - 2);
+    gradient.addColorStop(0, 'rgba(120, 214, 255, 0.06)');
+    gradient.addColorStop(0.75, 'rgba(120, 214, 255, 0.22)');
+    gradient.addColorStop(1, 'rgba(200, 240, 255, 0.55)');
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(c, c, c - 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(220, 246, 255, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.beginPath();
+    ctx.ellipse(c - c * 0.35, c - c * 0.45, c * 0.22, c * 0.1, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+    return canvas;
+  }
+
   class BattlePlayerVisuals {
+    private shieldBubble?: SpriteBillboard;
+    private shieldCanvas?: HTMLCanvasElement;
     private readonly playerAnimation = new PaperdollAnimationClock();
     private falconFlights?: InstanceType<typeof BattleFalconFlights>;
     private playerPose?: { action: string; until: number };
@@ -242,6 +272,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         material.opacity = opacity;
       }
 
+      this.renderShield(player, ground, now, layers.length);
       this.renderMirror(state, now, cinematic);
       this.petBillboard.object3d.visible = false;
       const petPose = state.pet;
@@ -260,6 +291,28 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
           this.petBillboard.object3d.visible = true;
         }
       }
+    }
+
+    /** 有護盾時在角色身上罩一個會呼吸的青色泡泡，護盾消失即隱藏。 */
+    private renderShield(player: BattlePlayerState, ground: number, now: number, layerCount: number): void {
+      const active = player.shield > 0 && !player.dead;
+      if (!this.shieldBubble) {
+        if (!active) return;
+        this.shieldCanvas = drawShieldBubble();
+        this.shieldBubble = new SpriteBillboard(this.shieldCanvas, 0.85);
+        this.scene.add(this.shieldBubble.object3d);
+      }
+      const bubble = this.shieldBubble;
+      bubble.object3d.visible = active;
+      if (!active) return;
+      const half = SHIELD_BUBBLE_SIZE / 2;
+      bubble.setTexture(this.shieldCanvas!);
+      bubble.setFrame({ x: 0, y: 0, w: SHIELD_BUBBLE_SIZE, h: SHIELD_BUBBLE_SIZE, originX: half, originY: half + 22 });
+      placeUprightBillboard(bubble.object3d, this.camera, player.x, ground, player.y, layerCount + 1);
+      bubble.object3d.renderOrder = 4 + layerCount;
+      const pulse = this.reducedMotion() ? 0 : Math.sin(now / 260) * 0.08;
+      const material = bubble.object3d.material as THREE.MeshBasicMaterial;
+      material.opacity = 0.8 + pulse;
     }
 
     /** 分身沿用玩家外觀與貼圖，按施放朝向獨立播放待機影格。淡出依單局時鐘暫停。 */
@@ -306,6 +359,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       for (const layer of this.mirrorLayers.values()) layer.dispose();
       this.mirrorLayers.clear();
       this.petBillboard.dispose();
+      this.shieldBubble?.dispose();
       this.falconFlights?.clear();
     }
   }

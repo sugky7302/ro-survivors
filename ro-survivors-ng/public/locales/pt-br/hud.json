@@ -54,7 +54,8 @@
       "magnificat": "Magnificat",
       "quicken": "Aceleração de ataque",
       "wp": "Perfeição da arma",
-      "cp": "Proteção química"
+      "cp": "Proteção química",
+      "shield": "Escudo"
     },
     "statusEffect": {
       "stun": "Impede ações temporariamente.",

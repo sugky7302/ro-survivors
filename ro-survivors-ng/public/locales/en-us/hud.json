@@ -54,7 +54,8 @@
       "magnificat": "Magnificat",
       "quicken": "Quicken",
       "wp": "Weapon Perfection",
-      "cp": "Chemical Protection"
+      "cp": "Chemical Protection",
+      "shield": "Shield"
     },
     "statusEffect": {
       "stun": "Temporarily prevents actions.",

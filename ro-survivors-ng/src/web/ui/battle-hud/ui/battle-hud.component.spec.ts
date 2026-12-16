@@ -310,7 +310,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
       skills: [{ id: 'atk_sword', nameKey: 'Ataque', icon: '', cooldownMs: 0, maxCooldownMs: 1000, isBasic: true, level: 1 }],
       maxSkills: 4,
       dpsOpen: true,
-      playerBar: { x: 640, y: 420, scale: 1.2, hpRatio: 0.2 },
+      playerBar: { x: 640, y: 420, scale: 1.2, hpRatio: 0.2, shieldRatio: 0.5 },
       runItemSlotViews: [emptySlot('potion', 'battle.ui.potion')],
       minimap: {
         width: 12800, height: 12800, playerX: 6400, playerY: 6400, facingX: 0, facingY: 1,
@@ -328,6 +328,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('[data-testid="cd-atk_sword"] .lvl')?.textContent).toBe('1');
     expect(root.querySelector('#player-bar .pb-fill')?.classList.contains('low')).toBe(true);
     expect(root.querySelector('#minimap .ro-title')?.textContent).toContain('普隆德拉原野 (200, 200)');
+    expect(root.querySelector<HTMLElement>('[data-testid="hud-player-bar-shield"]')?.style.width).toBe('50%');
 
     const dpsBtn = root.querySelector<HTMLButtonElement>('#dps-toggle')!;
     expect(dpsBtn.classList.contains('on')).toBe(true);

@@ -5,7 +5,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleBuffs = Pick<BattleSimulationContext,
-  | 'buffs' | 'derived' | 'gearEffectRules' | 'gearEffectState' | 'recomputeStats'
+  | 'buffs' | 'derived' | 'gearEffectRules' | 'gearEffectState' | 'recomputeStats' | 'shield'
 >;
 
 const snapshots = new WeakMap<BattleBuffs['buffs'], { rate: number; value: ActiveBuffSnapshot }>();
@@ -187,6 +187,12 @@ export function tickBuffs(this: BattleBuffs, dtMs: number): void {
   for (let i = this.buffs.length - 1; i >= 0; i--) {
     const b = this.buffs[i]!;
     b.remainingMs -= dtMs;
+    if (b.id === 'psiMantle') {
+      // 護盾被打破或到期時，增益一併結束；到期時剩餘護盾消失。
+      if (b.remainingMs <= 0) this.shield = 0;
+      b.value = Math.max(0, Math.round(this.shield));
+      if (this.shield <= 0) b.stacks = 0;
+    }
     if (b.remainingMs <= 0 || b.stacks <= 0) {
       invalidateBuffs(this.buffs);
       this.buffs.splice(i, 1);
