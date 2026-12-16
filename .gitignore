@@ -20,3 +20,5 @@ save/
 
 ro-survivors-ng/
 save/
+/server/game-guard/*.env
+/server/game-guard/.env*

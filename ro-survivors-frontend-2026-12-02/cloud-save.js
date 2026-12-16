@@ -27,7 +27,9 @@ const copy = {
   completeRestore: ["Partida restaurada en este navegador.", "Save restored in this browser.", "已在這個瀏覽器還原存檔。", "Save restaurado neste navegador.", "このブラウザーにセーブを復元しました。"],
   connection: ["No se pudo acceder a la nube. Inténtalo de nuevo.", "Could not access cloud saves. Try again.", "無法連線至雲端存檔。請再試一次。", "Falha ao acessar a nuvem. Tente novamente.", "クラウドに接続できませんでした。もう一度お試しください。"],
   emailError: ["No se pudo enviar el código. Revisa el correo o inténtalo más tarde.", "Could not send the code. Check the address or try again later.", "無法寄送驗證碼。請確認信箱或稍後再試。", "Falha ao enviar o código. Confira o e-mail ou tente mais tarde.", "コードを送信できませんでした。アドレスを確認するか、しばらくしてからお試しください。"],
-  rateLimit: ["Espera un momento antes de pedir otro código.", "Wait a moment before requesting another code.", "請稍等片刻，再索取新的驗證碼。", "Aguarde antes de pedir outro código.", "しばらく待ってからコードを再送信してください。"],
+  rateLimit: ["Demasiadas solicitudes. Inténtalo más tarde.", "Too many requests. Try again later.", "操作過於頻繁，請稍後再試。", "Muitas solicitações. Tente mais tarde.", "操作が多すぎます。しばらくしてからお試しください。"],
+  challengeFailed: ["No se completó la verificación. Inténtalo de nuevo.", "Verification failed. Please try again.", "未完成人機驗證，請再試一次。", "A verificação falhou. Tente novamente.", "認証できませんでした。もう一度お試しください。"],
+  assetsRejected: ["Progreso no válido. Se conservaron ambas partidas.", "Progress failed validation. Both saves were kept.", "進度未通過檢查，本機和雲端存檔均已保留。", "Progresso inválido. Ambos os saves foram mantidos.", "進行状況を確認できません。両方のセーブを保持しました。"],
   invalidCode: ["El código no es válido o ha caducado. Revísalo o pide otro.", "The code is invalid or expired. Check it or request another.", "驗證碼錯誤或已過期。請確認或重新索取。", "Código inválido ou expirado. Confira ou solicite outro.", "コードが無効か期限切れです。確認するか、再送信してください。"],
   uploadConflict: ["El respaldo cambió en otro dispositivo. Revisa la fecha antes de volver a subir.", "Another device updated the backup. Review the new date before backing up again.", "另一台裝置已更新備份。請確認最新時間，再重新上傳。", "Outro dispositivo atualizou o backup. Confira a data antes de enviar de novo.", "別の端末でバックアップが更新されました。日時を確認してからやり直してください。"],
   invalidSave: ["La partida no es compatible con esta versión.", "This save is incompatible with this version.", "這份存檔與目前版本不相容。", "O save é incompatível com esta versão.", "現在のバージョンではこのセーブを使用できません。"],
@@ -56,7 +58,17 @@ async function loadConfig() {
     const key = publishableKey.startsWith("sb_publishable_")
       || /^[\w-]+\.[\w-]+\.[\w-]+$/.test(publishableKey)
       && JSON.parse(atob(publishableKey.split(".")[1].replaceAll("-", "+").replaceAll("_", "/"))).role === "anon";
-    return key ? {url: url.href.replace(/\/$/, ""), publishableKey, emailSender} : null;
+    if (!key) return null;
+    return {
+      url: url.href.replace(/\/$/, ""), publishableKey, emailSender, sharedPassword,
+      emailRedirectTo, emailSubject, friendsEnabled: friendsEnabled === true,
+      saveProtection: settings.saveProtection === true,
+      liveHandoff: settings.liveHandoff === true,
+      turnstileSiteKey: settings.turnstileSiteKey,
+      signupEmailSubject: settings.signupEmailSubject || emailSubject,
+      resetEmailRedirectTo: settings.resetEmailRedirectTo || emailRedirectTo,
+      resetEmailSubject: settings.resetEmailSubject || emailSubject,
+    };
   } catch {
     return null;
   }
@@ -94,6 +106,11 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
   const download = document.getElementById("cloud-save-download");
   let client, user, remote, preview, pendingEmail, backupLink, notice;
   let address = "";
+  let accountView = "password";
+  let playerId;
+  let passwordProof;
+  let recovery, verification;
+  let retryUploadAt = 0;
   let busy = false;
   let dialogGeneration = 0;
 
@@ -146,6 +163,93 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
     if (focus || !dialog.contains(document.activeElement)) {
       (content.querySelector("input:enabled") ?? title).focus();
     }
+  }
+
+  function accountPanel() {
+    if (dialog.open) return dialog;
+    if (splashTab !== "guest") return splashPanels[splashTab];
+  }
+
+  function resetAccountView() {
+    accountGeneration++;
+    verification?.abort();
+    historyRows = undefined;
+    clearRecovery();
+    preview = pendingEmail = backupLink = notice = undefined;
+    accountView = user ? "account" : splashTab === "register" ? "register" : "password";
+    address = "";
+    content.replaceChildren();
+    actions.replaceChildren();
+    download.replaceChildren();
+  }
+
+  function selectSplashTab(value) {
+    if (value === splashTab) return;
+    splashTab = value;
+    resetAccountView();
+    for (const tab of tabs) {
+      const key = tab.dataset.cloudTab;
+      const selected = key === value;
+      tab.classList.toggle("active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      splashPanels[key].hidden = !selected;
+    }
+    // The title tabs and the in-game dialog use the same account form.
+    if (value === "guest") {
+      dialog.insertBefore(formBody, footer);
+      footer.append(actions);
+    } else {
+      splashPanels[value].append(formBody, actions);
+    }
+    render();
+    if (value !== "guest" && !client) void run(connect);
+  }
+
+  function finishSplashSignIn(generation) {
+    if (splashTab !== "guest" && accountGeneration === generation) {
+      selectSplashTab("guest");
+      guestTab.focus({preventScroll: true});
+    }
+  }
+
+  function showAccountView(view) {
+    clearRecovery();
+    accountView = view;
+    pendingEmail = undefined;
+    notice = undefined;
+    render();
+  }
+
+  function formFor(id, submit) {
+    const form = document.createElement("form");
+    form.id = id;
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (!busy) submit(new FormData(form));
+    };
+    content.append(form);
+    return form;
+  }
+
+  function field(form, key, attributes = {}) {
+    const labelElement = document.createElement("label");
+    const input = document.createElement("input");
+    labelElement.textContent = label(key);
+    input.name = key;
+    input.required = true;
+    input.disabled = busy;
+    input.spellcheck = false;
+    for (const [name, value] of Object.entries(attributes)) input.setAttribute(name, value);
+    labelElement.append(input);
+    form.append(labelElement);
+    return input;
+  }
+
+  function emailField(form) {
+    const input = field(form, "email", {type: "email", autocomplete: "username"});
+    input.value = address;
+    input.oninput = () => { address = input.value; };
   }
 
   function renderLogin() {
@@ -221,6 +325,27 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
     notice = {key, error};
   }
 
+  function guardError(error) {
+    if (error?.status === 429 || error?.code === "PT429") return "rateLimit";
+    if (error?.code === "PT422") return "assetsRejected";
+    if (error?.code === "weak_password") return "passwordRule";
+    if (error?.code?.startsWith?.("captcha_")) return "challengeFailed";
+  }
+
+  async function captchaToken(action) {
+    if (!config.turnstileSiteKey) return;
+    const controller = verification = new AbortController();
+    try {
+      const {challenge} = await import("./cloud-challenge.js");
+      return await challenge(config.turnstileSiteKey, action, status, controller.signal);
+    } catch {
+      controller.signal.throwIfAborted();
+      throw Object.assign(new Error("Verification failed"), {code: "captcha_failed"});
+    } finally {
+      verification = undefined;
+    }
+  }
+
   async function run(work, fallback = "connection") {
     if (busy) return;
     busy = true;
@@ -229,7 +354,7 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
     try {
       await work();
     } catch (error) {
-      result(error?.status === 429 ? "rateLimit" : fallback, true);
+      if (error?.name !== "AbortError") result(guardError(error) ?? fallback, true);
     } finally {
       busy = false;
       render();
@@ -238,6 +363,18 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
 
   function setUser(next) {
     if (user?.id !== next?.id) {
+      play?.reset(next?.id);
+      clearTimeout(urgentTimer);
+      urgentTimer = undefined;
+      urgentPending = false;
+      lastUpload = retryUploadAt = 0;
+      historyRows = undefined;
+      friends?.reset();
+      clearRecovery();
+      authGeneration++;
+      lastSync = 0;
+      lastLocal = undefined;
+      syncState = undefined;
       remote = undefined;
       preview = undefined;
       pendingEmail = undefined;
@@ -245,6 +382,20 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
       backupLink = undefined;
     }
     user = next;
+    document.body.classList.toggle("cloud-player", Boolean(user));
+    renderProfileName();
+  }
+
+  async function createAccountClient(auth) {
+    const {createClient} = await import("./vendor/supabase-client.js");
+    return createClient(config.url, config.publishableKey, {
+      auth: {detectSessionInUrl: false, flowType: "pkce", ...auth},
+      global: {fetch: (url, init) => {
+        const timeout = AbortSignal.timeout(String(url).includes("/auth/v1/") ? 16000 : 10000);
+        const signal = init?.signal && AbortSignal.any ? AbortSignal.any([init.signal, timeout]) : timeout;
+        return fetch(url, {...init, signal});
+      }},
+    });
   }
 
   async function connect() {
@@ -262,14 +413,72 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
     }
     const {session} = check(await client.auth.getSession());
     setUser(session?.user);
-    if (user) await loadRemote(user.id);
+    if (user) await onSignedIn();
+  }
+
+  async function onSignedIn() {
+    const profile = loadPlayerId().catch(() => {});
+    await synchronize(true);
+    if (dialog.open) await profile;
+  }
+
+  async function loginWithPassword(email, password) {
+    const generation = accountGeneration;
+    const {session} = check(await client.auth.signInWithPassword({email, password}));
+    if (!session?.user) throw new Error("Missing session");
+    setUser(session.user);
+    address = "";
+    await onSignedIn();
+    finishSplashSignIn(generation);
+  }
+
+  async function registerAccount(email, password) {
+    const generation = accountGeneration;
+    const {session} = check(await client.auth.signUp({email, password, options: {
+      emailRedirectTo: config.emailRedirectTo, captchaToken: await captchaToken("signup"),
+    }}));
+    if (session?.user) {
+      setUser(session.user);
+      address = "";
+      await onSignedIn();
+      finishSplashSignIn(generation);
+    } else if (accountPanel() && accountGeneration === generation && !user) {
+      pendingEmail = email;
+    }
   }
 
   async function sendCode() {
-    const email = (pendingEmail ?? address).trim();
-    const generation = dialogGeneration;
-    check(await client.auth.signInWithOtp({email, options: {shouldCreateUser: true}}));
-    if (dialog.open && dialogGeneration === generation && !user) pendingEmail = email;
+    const verifyPassword = accountView === "verifyPassword";
+    const email = (pendingEmail ?? (verifyPassword ? user.email : address)).trim();
+    const generation = accountGeneration;
+    const owner = user?.id;
+    const current = () => accountPanel() && accountGeneration === generation && user?.id === owner;
+    const emailRedirectTo = accountView === "resetPassword" ? config.resetEmailRedirectTo : config.emailRedirectTo;
+    if (accountView === "register") {
+      check(await client.auth.resend({type: "signup", email, options: {emailRedirectTo, captchaToken: await captchaToken("resend")}}));
+    } else if (verifyPassword || accountView === "resetPassword") {
+      // Supabase issues a session when a code is verified. Keep recovery
+      // separate from the game session, cloud sync and other browser tabs.
+      if (!verifyPassword && !recovery) {
+        const {auth} = await createAccountClient({
+          storageKey: storageKey + ":recovery", persistSession: false, autoRefreshToken: false,
+        });
+        if (!current()) return auth.dispose();
+        recovery = {auth};
+      }
+      const auth = verifyPassword ? client.auth : recovery.auth;
+      check(await auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo, captchaToken: await captchaToken("otp")}}));
+    } else {
+      return;
+    }
+    if (current()) pendingEmail = email;
+  }
+
+  function clearRecovery() {
+    if (!recovery) return;
+    const {auth} = recovery;
+    recovery = undefined;
+    void auth.signOut({scope: "local"}).finally(() => auth.dispose());
   }
 
   async function verify(token) {
@@ -297,6 +506,227 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
   async function loadRemote(owner) {
     const row = check(await readRemote(owner));
     if (user?.id === owner) remote = row;
+  }
+
+  function readBase() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(baseKey) ?? "null");
+      return typeof saved?.owner === "string" && typeof saved.revision === "string"
+        && /^[a-f0-9]{64}$/.test(saved.digest) ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function remember(owner, row, digest) {
+    retryUploadAt = 0;
+    const record = JSON.stringify({owner, revision: row.revision, digest});
+    if (localStorage.getItem(baseKey) !== record) localStorage.setItem(baseKey, record);
+    remote = row;
+    syncState = {key: "synced"};
+  }
+
+  async function flushForHandoff() {
+    if (busy || preview || historyRows || !user || !navigator.onLine) return false;
+    const generation = authGeneration;
+    if (syncPromise) await syncPromise;
+    if (busy || generation !== authGeneration || !play.valid()) return false;
+    checkpointRun();
+    clearTimeout(urgentTimer);
+    urgentTimer = undefined;
+    urgentPending = false;
+    // Flush pending data immediately, reusing the lease and revision when fresh.
+    await synchronize(false, true);
+    return generation === authGeneration && play.valid() && lastLocal &&
+      sameProgress(lastLocal, readLocal()) && (!syncState || syncState.key === "synced");
+  }
+
+  function synchronize(force = false, important = false) {
+    if (syncPromise) return syncPromise;
+    if (!user) return;
+    if (!navigator.onLine) {
+      play?.offline();
+      if (syncState?.key !== "syncOffline") {
+        syncState = {key: "syncOffline"};
+        render();
+      }
+      return;
+    }
+
+    const owner = user.id;
+    const auth = authGeneration;
+    const current = () => user?.id === owner && authGeneration === auth;
+    let checked = false;
+    const work = async () => {
+      const entries = readLocal();
+      const unchanged = lastLocal && sameProgress(entries, lastLocal);
+      if (play && !force && !play.due()) {
+        if (!play.valid() || unchanged || (!important && Date.now() - lastSync < 12000)) return;
+      } else if (!play && !force && unchanged && Date.now() - lastSync < remoteInterval) return;
+      checked = true;
+      const previousState = syncState;
+      syncState = {key: "syncBusy"};
+      render();
+
+      let row;
+      if (play) {
+        row = force || play.due() || remote === undefined ? await play.claim() : remote;
+        if (!current()) return;
+        if (row === undefined) {
+          syncState = {key: "deviceLocked", error: true};
+          return;
+        }
+        if (!force && unchanged && row?.revision === remote?.revision &&
+            (previousState?.key === "synced" || previousState?.key === "syncConflict")) {
+          syncState = previousState;
+          return;
+        }
+      } else {
+        row = check(await readRemote(owner));
+      }
+      if (!current()) return;
+      lastLocal = entries;
+      lastSync = Date.now();
+      const local = snapshot(entries);
+      const digest = await progressDigest(local.data);
+      const base = readBase();
+      if (!current()) return;
+
+      let cloudSave, cloudDigest;
+      if (row && base?.owner === owner && row.revision === base.revision) {
+        cloudDigest = base.digest;
+      } else if (row) {
+        const full = check(await readRemote(owner, metadata + ",save"));
+        if (!current()) return;
+        if (full) {
+          const {save, ...info} = full;
+          row = info;
+          cloudSave = validateForSync(save);
+          if (!cloudSave) return;
+          cloudDigest = await progressDigest(cloudSave.data);
+        } else {
+          row = null;
+        }
+      }
+
+      if (!current() || !sameProgress(entries, readLocal())) {
+        lastSync = 0;
+        if (current()) queueImportant();
+        return;
+      }
+      remote = row;
+      const decision = reconcileProgress({owner, base, local: digest,
+        cloud: row && {...row, digest: cloudDigest},
+        // An explicit deletion of the last character on an already synced device
+        // is progress too. A fresh browser can have only default-valued save keys.
+        hasLocal: hasLocal(local) || Boolean(base?.owner === owner && entries.size)});
+      if (decision === "conflict") {
+        syncState = {key: "syncConflict", error: true};
+        if (play && !canManage()) play.reload();
+      } else if (decision === "adopt") {
+        remember(owner, row, digest);
+      } else if (decision === "upload") {
+        if (!force && Date.now() < retryUploadAt) {
+          lastLocal = undefined;
+          syncState = previousState;
+          return;
+        }
+        const valid = validateForSync(local);
+        if (!valid) return;
+        lastUpload = Date.now();
+        const written = play ? await play.commit(row?.revision, valid) : await writeBackup(client, owner, row?.revision, valid);
+        if (!current()) return;
+        if (written) remember(owner, written, digest);
+        else {
+          lastSync = 0;
+          remote = undefined;
+          syncState = {key: "syncConflict", error: true};
+        }
+      } else if (decision === "restore") {
+        if (!canRestore() || document.visibilityState !== "visible") {
+          syncState = {key: "syncPending"};
+          if (play && !canManage()) play.reload();
+          return;
+        }
+        const mayApply = () => current() && canRestore() && document.visibilityState === "visible" && (!play || play.valid());
+        const peers = navigator.locks ? (await navigator.locks.query()).held.filter(lock => lock.name === `${baseKey}:tab`) : [];
+        if (!mayApply() || peers.length > 1) {
+          syncState = {key: peers.length > 1 ? "syncTab" : "syncPending"};
+          return;
+        }
+        if (!cloudSave) {
+          const full = check(await readRemote(owner, metadata + ",save"));
+          if (full?.revision !== row.revision || !mayApply()) {
+            lastSync = 0;
+            return;
+          }
+          cloudSave = validateForSync(full.save);
+          if (!cloudSave) return;
+        }
+        await restore(cloudSave, entries, mayApply);
+        if (current()) remember(owner, row, cloudDigest);
+      } else {
+        syncState = undefined;
+      }
+    };
+
+    syncPromise = Promise.resolve().then(() => navigator.locks && !play
+      ? navigator.locks.request(`${baseKey}:sync`, {ifAvailable: true}, lock => lock && work())
+      : work()
+    ).catch(error => {
+      if (current()) {
+        lastLocal = undefined;
+        const key = guardError(error);
+        if (key) retryUploadAt = Date.now() + 60000;
+        else remote = undefined;
+        syncState = {key: key ?? (navigator.onLine ? "connection" : "syncOffline"), error: true};
+      }
+    }).finally(() => {
+      syncPromise = undefined;
+      if (current() && checked) play?.ready(syncState?.key === "connection");
+      if (checked) render();
+      if (urgentPending && !busy) queueImportant();
+    });
+    return syncPromise;
+  }
+
+  function validateForSync(save) {
+    try {
+      return validate(save);
+    } catch {
+      syncState = {key: "invalidSave", error: true};
+      return null;
+    }
+  }
+
+  function queueImportant() {
+    if (!user || !navigator.onLine || (play && (!play.valid() || play.transferring()))) return;
+    urgentPending = true;
+    if (busy || syncPromise || urgentTimer !== undefined) return;
+    // Take the snapshot after the whole event (inventory, character, pets)
+    // and coalesce rapid bursts without resetting the trailing deadline.
+    urgentTimer = setTimeout(() => {
+      urgentTimer = undefined;
+      if (busy || syncPromise) return;
+      urgentPending = false;
+      if (!preview && !historyRows) void synchronize(false, true);
+    }, Math.max(0, lastUpload + 2000 - Date.now()));
+  }
+
+  function scheduleSync(event) {
+    if (!user || busy || play?.transferring()) return;
+    if (play && document.hidden && !play.valid()) return;
+    if (play && (preview || historyRows || (accountPanel() && accountView !== "account"))) {
+      if (play.due() && !document.hidden && navigator.onLine) {
+        void play.claim().then(() => play.ready()).catch(() => {});
+      }
+      return;
+    }
+    if (!preview && (!accountPanel() || accountView === "account")
+        && (document.visibilityState === "visible" || event?.type === "visibilitychange")) {
+      const returnedToMenu = syncState?.key === "syncPending" && canRestore();
+      void synchronize(returnedToMenu || event?.type === "online" || event?.type === "visibilitychange");
+    }
   }
 
   function previewUpload() {

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import {spawn} from "node:child_process";
-import {randomUUID} from "node:crypto";
-import {existsSync} from "node:fs";
-import {readFile} from "node:fs/promises";
-import {chromium} from "playwright";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
 
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0"], {
   cwd: new URL("../", import.meta.url),
@@ -38,8 +38,16 @@ async function startDevice(base, viewport, seed, enabled = true) {
     errors.push(error);
     console.error(error);
   });
-  await page.route("**/build/soul_linker-JI7_ZzFw.js", route => {
-    return route.fulfill({contentType: "text/javascript", body: focusedBundle});
+  await page.addInitScript(() => {
+    window.turnstile = {
+      render(node, options) {
+        if (options.sitekey !== "test-site") throw new Error("Incorrect test key");
+        node.dataset.fixtureChallenge = options.action;
+        queueMicrotask(() => options.callback("test-" + options.action));
+        return "fixture";
+      },
+      remove() {},
+    };
   });
   if (seed) {
     await page.addInitScript(({charactersKey, seed}) => {
@@ -53,7 +61,16 @@ async function startDevice(base, viewport, seed, enabled = true) {
   await page.route("**/cloud-save-config.json", route => route.fulfill({json: enabled ? {
     supabaseUrl: new URL("cloud-test/", base).href,
     publishableKey: "sb_publishable_local_fixture",
-    emailSender: "xAI Dating",
+    emailSender: "RO Survivors",
+    turnstileSiteKey: "test-site",
+    sharedPassword: true,
+    emailRedirectTo: gameEmailRedirect,
+    emailSubject: gameEmailSubject,
+    signupEmailSubject,
+    resetEmailRedirectTo: resetEmailRedirect,
+    resetEmailSubject,
+    saveProtection: Boolean(protection),
+    liveHandoff: Boolean(protection?.socket),
   } : {supabaseUrl: "", publishableKey: ""}}));
   if (enabled) {
     await page.route("**/cloud-test/**", async route => {
@@ -61,6 +78,27 @@ async function startDevice(base, viewport, seed, enabled = true) {
       const url = new URL(request.url());
       const payload = request.postDataJSON();
       const method = request.method();
+      const action = url.pathname.split("/").at(-1);
+      if (["signup", "otp", "resend"].includes(action)) {
+        assert.equal(payload.gotrue_meta_security.captcha_token, "test-" + action);
+      } else {
+        assert.equal(payload?.gotrue_meta_security?.captcha_token, undefined);
+      }
+      if (url.pathname.endsWith("/signup")) {
+        assert.equal(payload.email, email);
+        assert.equal(url.searchParams.get("redirect_to"), gameEmailRedirect);
+        signupRequests++;
+        if (!password) pendingSignup = payload.password;
+        return route.fulfill({json: authUser});
+      }
+      if (url.pathname.endsWith("/resend")) {
+        assert.equal(payload.type, "signup");
+        assert.equal(payload.email, email);
+        assert.equal(payload.password, undefined);
+        assert.equal(url.searchParams.get("redirect_to"), gameEmailRedirect);
+        signupResends++;
+        return route.fulfill({json: {}});
+      }
       if (url.pathname.endsWith("/otp")) {
         assert.equal(payload.email, email);
         assert.equal(payload.create_user, true);
