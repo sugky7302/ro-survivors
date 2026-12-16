@@ -5,6 +5,7 @@
  */
 
 import type { JobId } from '../jobs';
+import { monsterLevelRatio, parseLevelRange, resolveMonsterLevel } from '../monsters/monster-level.rules';
 import { getWorldEntryForStage } from './world-map.catalog';
 import { evaluateWorldEntry } from './world-map.rules';
 import {
@@ -151,6 +152,25 @@ export function resolveDynamicLevel(
   const over = Math.min(DYNAMIC_LEVEL_MAX_OVER, characterLevel - getStageMaxLevel(stageId));
   if (!(over > 0)) return undefined;
   return { hp: 1 + over * DYNAMIC_LEVEL_HP_STEP, damage: 1 + over * DYNAMIC_LEVEL_DAMAGE_STEP, mobLevel: characterLevel };
+}
+
+/** 關卡的建議等級範圍；最低等級就是入場下限。 */
+export function getStageLevelRange(stageId: string): { readonly min: number; readonly max: number } {
+  const stage = stagesWithExpansion.find((entry) => entry.id === stageId || entry.story === stageId);
+  return stage ? parseLevelRange(stage.levels) : { min: 1, max: 10 };
+}
+
+/**
+ * 怪物等級規則：進關時怪物與首領的數值倍率。角色等級不低於關卡最低等級，上限不設。
+ * 故事、競技場、無盡與訓練由呼叫端排除。等級等於關卡最高建議等級時倍率為 1。
+ */
+export function resolveMonsterLevelScale(
+  stageId: string, characterLevel: number, difficulty = 'normal',
+): { readonly hp: number; readonly damage: number; readonly exp: number; readonly mobLevel: number } {
+  const { min, max } = getStageLevelRange(stageId);
+  const monsterLevel = resolveMonsterLevel(characterLevel, min, difficulty);
+  const ratio = monsterLevelRatio(monsterLevel, max);
+  return { hp: ratio.hp, damage: ratio.damage, exp: ratio.exp, mobLevel: monsterLevel };
 }
 
 /** 取得關卡階級 Tier 1..4（對應 bundle xn，預設 1） */

@@ -170,6 +170,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.bossLootRules && { bossLootRules: true as const }),
     ...(this.config.standaloneBalanceRules && { standaloneBalanceRules: true as const }),
     ...(this.config.dynamicLevelRules && { dynamicLevelRules: true as const }),
+    ...(this.config.monsterLevelRules && { monsterLevelRules: true as const }),
     ...(this.config.expansionGearRules && { expansionGearRules: true as const }),
     ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules }),
     ...(this.affixTierRules && { affixTierRules: true as const }),

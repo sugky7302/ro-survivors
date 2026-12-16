@@ -5,7 +5,7 @@ export {
   type MonsterUpdateHost, MONSTER_ATTACK_ANIMATION_MS, MONSTER_HURT_ANIMATION_MS,
   RANGED_ATTACK_SOUNDS, updateMonstersMovementAndAttacks,
 } from './monster-movement';
-import { advanceFieldRoute, easeFieldBoss, FIELD_EASE, FIELD_ELITES, FIELD_MVP_SEC, type FieldRoute } from '../stages/first-expedition';
+import { advanceFieldRoute, easeFieldBoss, fieldEaseFor, FIELD_ELITES, FIELD_MVP_SEC, type FieldRoute } from '../stages/first-expedition';
 import { connectedWalkablePoints, nearestWalkablePoint } from '@engine';
 import { countTier3Modifiers, scaleByTier3Modifiers } from '../difficulty/difficulty.rules';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
@@ -31,7 +31,7 @@ export interface ResolvedStageScript {
   /** 1.4.0 難度基準與原有 HP、傷害滑桿相乘。 */
   readonly baseMobScale?: number;
   /** 通關後依角色等級調整的血量、傷害倍率與經驗懲罰用等級（動態等級）。 */
-  readonly dynamicLevel?: { readonly hp: number; readonly damage: number; readonly mobLevel: number };
+  readonly dynamicLevel?: { readonly hp: number; readonly damage: number; readonly mobLevel: number; readonly exp?: number };
   readonly stageId: string;
   readonly mapId: string;
   readonly mvpCell?: StageDefinition['mvpCell'];
@@ -51,6 +51,8 @@ export interface ResolvedStageScript {
   readonly monsterScalingRules?: boolean;
   /** 啟用逐關爬升、原作取整及最終頭目登場規則。 */
   readonly stageRampRules?: boolean;
+  /** 怪物等級規則局：第一關不套用新手減壓。 */
+  readonly monsterLevelRules?: boolean;
   readonly ramp?: StageRamp;
   readonly hpGrowthSec?: number;
   readonly mobHpBy?: Readonly<Record<string, number>>;
@@ -584,7 +586,7 @@ export function createRuntimeMonster(params: {
     baseDamage: damage,
     damage,
     speedMult,
-    exp: def.exp,
+    exp: def.exp * (dynamic?.exp ?? 1),
     gemMult: gemRamp * params.gemExpMult * waveGemScale,
     hitFlashMs: 0,
     attackCooldownMs: 600,
@@ -685,7 +687,7 @@ function spawnFieldEncounters(state: WaveSpawnerState, host: SpawnTickHost, boun
       host.onAnnounce?.('battle.fieldAltar');
       return;
     }
-    const count = Math.max(1, Math.round((kind === 'invasion' ? 12 : kind === 'pack' ? 3 : 1) * FIELD_EASE.event));
+    const count = Math.max(1, Math.round((kind === 'invasion' ? 12 : kind === 'pack' ? 3 : 1) * fieldEaseFor(state.script.monsterLevelRules).event));
     for (let i = 0; i < count; i++) {
       const pool = findCurrentWave(state.script, at).wave.pool;
       const defId = kind === 'altar' ? 'toad' : kind === 'guard' ? 'eclipse' : kind === 'mimic' ? 'mimic'
@@ -697,9 +699,10 @@ function spawnFieldEncounters(state: WaveSpawnerState, host: SpawnTickHost, boun
         elite: kind === 'elite' || kind === 'pack',
       });
       if (!monster) continue;
-      if (FIELD_EASE.mob !== 1) {
-        monster.hp = monster.maxHp = Math.max(1, Math.round(monster.maxHp * FIELD_EASE.mob));
-        monster.damage = monster.baseDamage = Math.max(1, Math.round(monster.baseDamage * FIELD_EASE.mob));
+      const ease = fieldEaseFor(state.script.monsterLevelRules);
+      if (ease.mob !== 1) {
+        monster.hp = monster.maxHp = Math.max(1, Math.round(monster.maxHp * ease.mob));
+        monster.damage = monster.baseDamage = Math.max(1, Math.round(monster.baseDamage * ease.mob));
       }
       if (route.variation !== undefined && monster.elite) {
         if (at === FIELD_ELITES[0]) route.firstElite = monster.id;
@@ -779,7 +782,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       elite: false,
     });
     if (boss) {
-      if (state.fieldRoute) easeFieldBoss(boss);
+      if (state.fieldRoute && !state.script.monsterLevelRules) easeFieldBoss(boss);
       if (state.fieldRoute?.variation !== undefined && boss.tier === MonsterTier.Mvp) {
         fieldEnhancement(boss, state.fieldRoute.variation);
       }
@@ -887,7 +890,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
   if (!host.isStory && !script.isArena && elapsedSec >= state.nextHordeAtSec && elapsedSec < script.runLengthSec) {
     state.nextHordeAtSec += DEFAULT_HORDE_INTERVAL_SEC / eventsMult;
     if (host.holdThroneSpawns) return;
-    const hordeCount = Math.round(Math.min(120, 36 + elapsedSec / 8) * difficulty.count * (state.fieldRoute ? FIELD_EASE.horde : 1));
+    const hordeCount = Math.round(Math.min(120, 36 + elapsedSec / 8) * difficulty.count * (state.fieldRoute ? fieldEaseFor(script.monsterLevelRules).horde : 1));
     const ringRadius = 560;
     const originalCount = host.monsters.length;
     const selectHordePoint = stageSpawning?.prepareHordePoint?.(host, spawnBounds);
@@ -941,7 +944,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     elapsedSec < SPAWN_WARMUP_SEC
       ? SPAWN_WARMUP_MIN_RATIO + (1 - SPAWN_WARMUP_MIN_RATIO) * (elapsedSec / SPAWN_WARMUP_SEC)
       : 1;
-  const fieldCount = state.fieldRoute ? FIELD_EASE.count : 1;
+  const fieldCount = state.fieldRoute ? fieldEaseFor(script.monsterLevelRules).count : 1;
   const effectiveMaxAlive = Math.max(1, Math.round(wave.maxAlive * difficulty.count * warmup * fieldCount));
 
   if (aliveCount < effectiveMaxAlive || (host.escort && state.spawnAcc >= 1)) {

@@ -60,6 +60,8 @@ export interface BattleState extends SceneFrame {
   /** 本局使用 1.4.0 的單機平衡與掉落規則。 */
   readonly standaloneBalanceRules?: true;
   readonly dynamicLevelRules?: true;
+  /** 本局怪物與首領依怪物等級曲線動態計算。取代 dynamicLevelRules；舊快照省略。 */
+  readonly monsterLevelRules?: true;
   /** 啟用時本局使用擴充遭遇的新裝備掉落表。 */
   readonly expansionGearRules?: true;
   /** 本局使用部位詞綴。未設定時沿用舊池。 */

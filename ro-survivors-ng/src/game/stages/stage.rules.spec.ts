@@ -124,3 +124,25 @@ describe('resolveDynamicLevel', () => {
     expect(resolveDynamicLevel('prontera', 99, ['prontera'])?.hp).toBeCloseTo(2.8);
   });
 });
+
+describe('resolveMonsterLevelScale（怪物等級規則）', () => {
+  it('角色等級等於關卡最高建議等級時倍率為 1，現有關卡數值不變', async () => {
+    const { resolveMonsterLevelScale } = await import('./stage.rules');
+    expect(resolveMonsterLevelScale('prontera', 8)).toMatchObject({ hp: 1, damage: 1, exp: 1, mobLevel: 8 });
+  });
+
+  it('不看是否通關，等級越高怪物與首領越強且沒有上限', async () => {
+    const { resolveMonsterLevelScale } = await import('./stage.rules');
+    const low = resolveMonsterLevelScale('prontera', 20);
+    const high = resolveMonsterLevelScale('prontera', 99);
+    expect(low.hp).toBeGreaterThan(1);
+    expect(high.hp).toBeGreaterThan(low.hp);
+    expect(high.mobLevel).toBe(99);
+  });
+
+  it('低於關卡最低等級時以最低等級計', async () => {
+    const { resolveMonsterLevelScale, getStageLevelRange } = await import('./stage.rules');
+    const { min } = getStageLevelRange('sewer');
+    expect(resolveMonsterLevelScale('sewer', 1).mobLevel).toBe(min);
+  });
+});
