@@ -197,11 +197,11 @@ export const RARITY_UPGRADE_MULTS: readonly number[] = [1, 1.25, 1.5, 2, 3];
 export const RARITY_BASE_WEIGHTS: readonly number[] = [55, 26, 12, 5.5, 1.5];
 
 /**
- * 技能傷害升級每階的增加量（普通到傳說依序為 +10%、+20%、+30%、+45%、+60%）。
+ * 技能傷害升級每階的增加量：基礎 +20% 乘稀有度倍率（舊版 `xu.dmg`），普通到傳說依序為 +20%、+25%、+30%、+40%、+60%。
  *
  * 其他升級維度仍使用 `RARITY_UPGRADE_MULTS`。
  */
-export const DMG_UPGRADE_BY_RARITY: readonly number[] = [0.1, 0.2, 0.3, 0.45, 0.6];
+export const DMG_UPGRADE_BY_RARITY: readonly number[] = [0.2, 0.25, 0.3, 0.4, 0.6];
 
 /** 指定技能升級的基礎增量、上限與是否限用整數。 */
 export interface UpgradeAspectSpec {
