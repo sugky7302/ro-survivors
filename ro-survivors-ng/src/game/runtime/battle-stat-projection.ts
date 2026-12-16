@@ -1,4 +1,5 @@
-import { expeditionAttack } from '../skills/skill-modifiers';
+import { expeditionAttack, sharedRunSkillPeers } from '../skills/skill-modifiers';
+import type { BattleSkillUpgradeEntry } from '../skills/skill-state';
 import { AGI_HASTE_PER_POINT } from '../combat/combat.constants';
 import { hasteFactor } from '../combat/cast-time';
 import { BattlePickerChoiceKind, type BattlePickerChoice, type PickerEffectPreview } from '../progression/picker-state';
@@ -208,6 +209,15 @@ export function statWindowBreakdown(this: BattleStatProjection) {
     rows: buildBattleStatBreakdown({ ...input, battleStats: this.stats }, stages),
     speed: attackSpeedBreakdown.call(this, stages),
   };
+}
+
+/** 導管類天賦共享給這招的其他箭術強化（歷程與傷害加成）。查詢不推進模擬。 */
+export function getSharedSkillUpgrades(this: BattleStatProjection, skillId: string): {
+  readonly history: BattleSkillUpgradeEntry[]; readonly damage: number;
+} {
+  const slot = this.skills.find((skill) => skill.id === skillId);
+  const peers = slot ? sharedRunSkillPeers(slot, this.skills, this.derived) : [];
+  return { history: peers.flatMap((peer) => peer.history), damage: peers.reduce((sum, peer) => sum + peer.mods.dmg, 0) };
 }
 
 /** 技能提示列出的已選天賦。 */
