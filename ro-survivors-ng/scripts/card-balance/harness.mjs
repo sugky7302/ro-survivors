@@ -71,7 +71,8 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const DEFENSE_ITEMS = ['e_armor', 'p_armor', 'e_hp', 'p_hp', 'p_regen', 'b_regen', 'b_lifesteal', 'e_dodge'];
   // single＝只優先核心技能；defense＝核心技能加上寶箱優先拿防禦類消耗品
   const priority0 = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core]
-    : strategy === 'defense' ? [core, ...DEFENSE_ITEMS] : [];
+    : strategy === 'defense' ? [core, ...DEFENSE_ITEMS]
+    : strategy === 'defense2' ? [core, ...DEFENSE_ITEMS, 'd_vit'] : [];  // defense2＝再加上 VIT 料理
   const priority = [...priority0, ...prio];
   const step = 1000 / 60;
   const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
