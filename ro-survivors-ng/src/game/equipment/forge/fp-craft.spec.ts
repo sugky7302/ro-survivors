@@ -41,14 +41,11 @@ it('碎片或 FP 不足、他人穿戴、過期與偽造操作都不能付款或
   expect(rng).not.toHaveBeenCalled();
 });
 
-it('技能加級在 T5 為 +2，每件僅一條，固定數值禁止洗煉', () => {
-  let result = craft(stock, 'add', 'skillLevel.firebolt');
-  for (let i = 0; i < 4; i++) result = craft(result, 'upgrade', 'skillLevel.firebolt');
-  const gear = result.inventory[0]!;
-  expect(gear.affixes).toEqual([{ stat: 'skillLevel', tier: 5, value: 2, skill: 'firebolt' }]);
-  expect(fpOffers(result, gear).some(q => q.affix.stat === 'skillLevel')).toBe(false);
-  const full = craft(result, 'add');
-  expect(fpOffers(full, full.inventory[0]!).some(q => q.action === 'add')).toBe(false);
+it('「+技能等級」詞綴已停用：不再提供新增，舊裝備上的詞綴讀取倉庫時移除', () => {
+  expect(fpOffers(stock, stock.inventory[0]!).some(q => q.affix.stat === 'skillLevel')).toBe(false);
+  const old = normalizeAccountStash({ inventory: [{ ...item, affixes: [
+    { stat: 'skillLevel', tier: 5, value: 2, skill: 'firebolt' }, { stat: 'str', tier: 1, value: 2 }] }] });
+  expect(old.inventory[0]!.affixes).toEqual([{ stat: 'str', tier: 1, value: 2 }]);
 });
 
 it.each(['attackRate', 'echoRate', 'damage_fire', 'resist_dark', 'shape_melee', 'skillHealing', 'skillSummon'])(

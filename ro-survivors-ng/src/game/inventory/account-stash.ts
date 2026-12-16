@@ -177,6 +177,13 @@ function stripGearRunes(gear: GearInstance): GearInstance {
   return rest;
 }
 
+/** 丟棄已停用的「+技能等級」詞綴。 */
+function stripSkillLevelAffix(gear: GearInstance): GearInstance {
+  const affixes = gear.affixes as readonly { readonly stat?: string }[] | undefined;
+  if (!affixes?.some(affix => affix?.stat === 'skillLevel')) return gear;
+  return { ...gear, affixes: affixes.filter(affix => affix?.stat !== 'skillLevel') as GearInstance['affixes'] };
+}
+
 /** 補齊庫存預設值，將舊最高品質轉為遺物並修復零值詞條，並丟棄舊版符文欄位。 */
 export function normalizeAccountStash(saved: AccountStashV1 = {}): AccountStash {
   const rest: Record<string, unknown> = { ...saved };
@@ -186,7 +193,7 @@ export function normalizeAccountStash(saved: AccountStashV1 = {}): AccountStash 
   if (legacySettled?.length) rest['settledRunIds'] = [...new Set([...(saved.settledRunIds ?? []), ...legacySettled])];
   return {
     ...(rest as AccountStashV1),
-    inventory: (saved.inventory ?? []).map((gear) => repairZeroGearAffixes(normalizeLegacyRelic(stripGearRunes(gear)))),
+    inventory: (saved.inventory ?? []).map((gear) => repairZeroGearAffixes(normalizeLegacyRelic(stripSkillLevelAffix(stripGearRunes(gear))))),
     cards: { ...saved.cards },
     materials: { ...saved.materials },
     kafra: saved.kafra ?? 0,
