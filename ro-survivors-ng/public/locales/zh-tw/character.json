@@ -284,17 +284,5 @@
     "exit": "離開",
     "choosePortrait": "選擇你的頭像",
     "close": "關閉"
-  },
-  "runeBoard": {
-    "rune": {
-      "gAmpProjectile": "投射物增幅",
-      "gAmpFire": "火焰增幅",
-      "gAmpPoison": "毒素增幅",
-      "gAmpMelee": "近戰增幅",
-      "gRareProjectile": "稀有投射物增幅",
-      "gRareFire": "稀有火焰增幅",
-      "gRarePoison": "稀有毒素增幅",
-      "gRareMelee": "稀有近戰增幅"
-    }
   }
 }

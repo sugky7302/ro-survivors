@@ -284,17 +284,5 @@
     "exit": "Sair",
     "choosePortrait": "Escolha seu retrato",
     "close": "Fechar"
-  },
-  "runeBoard": {
-    "rune": {
-      "gAmpProjectile": "Reforço de Projétil",
-      "gAmpFire": "Reforço de Fogo",
-      "gAmpPoison": "Reforço de Veneno",
-      "gAmpMelee": "Reforço Corpo a Corpo",
-      "gRareProjectile": "Reforço Raro de Projétil",
-      "gRareFire": "Reforço Raro de Fogo",
-      "gRarePoison": "Reforço Raro de Veneno",
-      "gRareMelee": "Reforço Raro Corpo a Corpo"
-    }
   }
 }

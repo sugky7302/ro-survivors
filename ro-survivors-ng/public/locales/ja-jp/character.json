@@ -284,17 +284,5 @@
     "exit": "抜ける",
     "choosePortrait": "肖像を選択",
     "close": "閉じる"
-  },
-  "runeBoard": {
-    "rune": {
-      "gAmpProjectile": "投射物強化",
-      "gAmpFire": "火強化",
-      "gAmpPoison": "毒強化",
-      "gAmpMelee": "近接強化",
-      "gRareProjectile": "レア投射物強化",
-      "gRareFire": "レア火強化",
-      "gRarePoison": "レア毒強化",
-      "gRareMelee": "レア近接強化"
-    }
   }
 }

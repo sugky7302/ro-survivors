@@ -284,17 +284,5 @@
     "exit": "Salir",
     "choosePortrait": "Elige tu retrato",
     "close": "Cerrar"
-  },
-  "runeBoard": {
-    "rune": {
-      "gAmpProjectile": "Potenciador de proyectil",
-      "gAmpFire": "Potenciador de fuego",
-      "gAmpPoison": "Potenciador de veneno",
-      "gAmpMelee": "Potenciador cuerpo a cuerpo",
-      "gRareProjectile": "Potenciador raro de proyectil",
-      "gRareFire": "Potenciador raro de fuego",
-      "gRarePoison": "Potenciador raro de veneno",
-      "gRareMelee": "Potenciador raro cuerpo a cuerpo"
-    }
   }
 }

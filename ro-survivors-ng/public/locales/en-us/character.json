@@ -284,17 +284,5 @@
     "exit": "Leave",
     "choosePortrait": "Choose your portrait",
     "close": "Close"
-  },
-  "runeBoard": {
-    "rune": {
-      "gAmpProjectile": "Projectile Boost",
-      "gAmpFire": "Fire Boost",
-      "gAmpPoison": "Poison Boost",
-      "gAmpMelee": "Melee Boost",
-      "gRareProjectile": "Rare Projectile Boost",
-      "gRareFire": "Rare Fire Boost",
-      "gRarePoison": "Rare Poison Boost",
-      "gRareMelee": "Rare Melee Boost"
-    }
   }
 }
