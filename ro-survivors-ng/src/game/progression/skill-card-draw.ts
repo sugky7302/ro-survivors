@@ -18,7 +18,8 @@ export const TALENT_CARD_EVERY = 3;
 export const THRESHOLD_CARD_EVERY = 10;
 
 /** 步驟 2 的結果：這一級要抽哪一類卡。 */
-export type SkillCardKind = 'upgrade' | 'talent' | 'threshold';
+export const SKILL_CARD_KINDS = ['upgrade', 'talent', 'threshold'] as const;
+export type SkillCardKind = (typeof SKILL_CARD_KINDS)[number];
 
 /** 步驟 2：依技能下一級決定卡種。10 的倍數優先於 3 的倍數。 */
 export function skillCardKind(nextLevel: number): SkillCardKind {
