@@ -1,26 +1,62 @@
-import { JobId } from '../jobs/job.constants';
+import { TALENT_CATALOG } from '../talents/talents.catalog';
+import type { TalentNodeDefinition } from '../talents/talents.schema';
+import { BASIC_STAT_KEYS, BoardRuneKind, BoardRuneModule } from './rune-board.constants';
 import type { BoardRuneDef } from './rune-board.types';
 
+/** 通用符文。以標籤為條件，所有職業共用。 */
+const GENERIC_RUNES: readonly BoardRuneDef[] = [
+  { id: 'g.amp.projectile', nameKey: 'rune.board.g.amp.projectile', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 1, tag: 'projectile', ampPct: 8 },
+  { id: 'g.amp.fire', nameKey: 'rune.board.g.amp.fire', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 1, tag: 'fire', ampPct: 8 },
+  { id: 'g.amp.poison', nameKey: 'rune.board.g.amp.poison', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'poison', ampPct: 15 },
+  { id: 'g.amp.melee', nameKey: 'rune.board.g.amp.melee', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 1, tag: 'melee', ampPct: 8 },
+  { id: 'g.thr.projectile5', nameKey: 'rune.board.g.thr.projectile5', kind: BoardRuneKind.Generic, module: BoardRuneModule.Threshold, cost: 3, tag: 'projectile', thresholdLevel: 5, effectId: 'projectile+1' },
+  { id: 'g.thr.area5', nameKey: 'rune.board.g.thr.area5', kind: BoardRuneKind.Generic, module: BoardRuneModule.Threshold, cost: 2, tag: 'area', thresholdLevel: 5, effectId: 'area+15' },
+];
+
+/** 天賦符文識別碼前綴。 */
+export const TALENT_RUNE_PREFIX = 't.';
+
 /**
- * 符文盤目錄。名稱為本專案自訂。
- * 初始內容涵蓋四種模組與數個流派，後續階段再依職業補齊。
+ * 由原天賦節點推導模組與費用，費用與效果強度成正比：
+ * 純數值或技能加成為增幅（1～2），習得技能或空節點為門檻（2～3），特殊機制為觸發（3～4）。
  */
-export const BOARD_RUNES: Readonly<Record<string, BoardRuneDef>> = Object.fromEntries(([
-  { id: 'g.amp.projectile', nameKey: 'rune.board.g.amp.projectile', kind: 'generic', module: 'amp', cost: 1, tag: 'projectile', ampPct: 8 },
-  { id: 'g.amp.fire', nameKey: 'rune.board.g.amp.fire', kind: 'generic', module: 'amp', cost: 1, tag: 'fire', ampPct: 8 },
-  { id: 'g.amp.poison', nameKey: 'rune.board.g.amp.poison', kind: 'generic', module: 'amp', cost: 2, tag: 'poison', ampPct: 15 },
-  { id: 'g.amp.melee', nameKey: 'rune.board.g.amp.melee', kind: 'generic', module: 'amp', cost: 1, tag: 'melee', ampPct: 8 },
-  { id: 'g.thr.projectile5', nameKey: 'rune.board.g.thr.projectile5', kind: 'generic', module: 'threshold', cost: 3, tag: 'projectile', thresholdLevel: 5, effectId: 'projectile+1' },
-  { id: 'g.thr.area5', nameKey: 'rune.board.g.thr.area5', kind: 'generic', module: 'threshold', cost: 2, tag: 'area', thresholdLevel: 5, effectId: 'area+15' },
-  { id: 'c.flame.meteor', nameKey: 'rune.board.c.flame.meteor', kind: 'class', module: 'amp', cost: 2, jobs: [JobId.Mage, JobId.Wizard], school: 'flame', skill: 'meteor_storm', ampPct: 12 },
-  { id: 'c.flame.burn', nameKey: 'rune.board.c.flame.burn', kind: 'class', module: 'trigger', cost: 3, jobs: [JobId.Mage, JobId.Wizard], school: 'flame', effectId: 'burn.explode' },
-  { id: 'c.flame.rocket', nameKey: 'rune.board.c.flame.rocket', kind: 'class', module: 'threshold', cost: 2, jobs: [JobId.Mage, JobId.Wizard], school: 'flame', skill: 'fire_bolt', thresholdLevel: 5, effectId: 'bolt+1' },
-  { id: 'c.flame.shift', nameKey: 'rune.board.c.flame.shift', kind: 'class', module: 'convert', cost: 5, jobs: [JobId.Mage, JobId.Wizard], school: 'flame', effectId: 'fire>dark' },
-  { id: 'c.falcon.dive', nameKey: 'rune.board.c.falcon.dive', kind: 'class', module: 'amp', cost: 2, jobs: [JobId.Archer, JobId.Hunter], school: 'falcon', ampPct: 12 },
-  { id: 'c.falcon.chain', nameKey: 'rune.board.c.falcon.chain', kind: 'class', module: 'trigger', cost: 3, jobs: [JobId.Archer, JobId.Hunter], school: 'falcon', effectId: 'falcon.chain' },
-  { id: 'c.falcon.mark', nameKey: 'rune.board.c.falcon.mark', kind: 'class', module: 'threshold', cost: 3, jobs: [JobId.Archer, JobId.Hunter], school: 'falcon', thresholdLevel: 10, effectId: 'falcon+1' },
-  { id: 'c.trap.blast', nameKey: 'rune.board.c.trap.blast', kind: 'class', module: 'amp', cost: 2, jobs: [JobId.Archer, JobId.Hunter], school: 'trap', ampPct: 12 },
-  { id: 'c.venom.boil', nameKey: 'rune.board.c.venom.boil', kind: 'class', module: 'trigger', cost: 4, jobs: [JobId.Thief, JobId.Assassin], school: 'venom', effectId: 'venom.boil' },
-  { id: 'c.venom.chain', nameKey: 'rune.board.c.venom.chain', kind: 'class', module: 'threshold', cost: 3, jobs: [JobId.Thief, JobId.Assassin], school: 'venom', skill: 'sonic_blow', thresholdLevel: 5, effectId: 'chain.sonic' },
-  { id: 'c.venom.edge', nameKey: 'rune.board.c.venom.edge', kind: 'class', module: 'amp', cost: 2, jobs: [JobId.Thief, JobId.Assassin], school: 'venom', ampPct: 12 },
-] as BoardRuneDef[]).map((rune) => [rune.id, rune]));
+export function talentRuneShape(node: TalentNodeDefinition): { module: BoardRuneModule; cost: number } {
+  if (node.extKeys?.length) return { module: BoardRuneModule.Trigger, cost: node.row >= 7 ? 4 : 3 };
+  if (node.start) return { module: BoardRuneModule.Threshold, cost: node.row >= 5 ? 3 : 2 };
+  if (node.mod || node.statPerRank || node.statByRank) {
+    return { module: BoardRuneModule.Amp, cost: node.maxRank >= 5 || node.row >= 6 ? 2 : 1 };
+  }
+  return { module: BoardRuneModule.Threshold, cost: 2 };
+}
+
+/** 純基本屬性加成的天賦（只有數值欄位、全屬基本屬性）。這類節點不轉成符文。 */
+export function isBasicStatTalent(node: TalentNodeDefinition): boolean {
+  if (node.mod || node.start || node.extKeys?.length) return false;
+  const keys = [...Object.keys(node.statPerRank ?? {}), ...(node.statByRank ?? []).flatMap((rank) => Object.keys(rank))];
+  return keys.length > 0 && keys.every((key) => BASIC_STAT_KEYS.has(key));
+}
+
+/** 把一個天賦節點轉成符文。流派沿用原分支，指名技能取節點的技能。 */
+export function talentToRune(node: TalentNodeDefinition): BoardRuneDef {
+  const skill = node.mod?.skill ?? node.start?.skill;
+  return {
+    id: `${TALENT_RUNE_PREFIX}${node.id}`,
+    nameKey: node.nameKey,
+    kind: BoardRuneKind.Class,
+    ...talentRuneShape(node),
+    jobs: [node.job],
+    school: `${node.job}.${node.branch}`,
+    ...(skill && { skill }),
+    talentId: node.id,
+    maxRank: node.maxRank,
+  };
+}
+
+/**
+ * 符文盤目錄：通用符文加上所有職業原天賦節點轉成的職業符文。
+ * 純基本屬性加成（護甲、減傷、暴擊、冷卻等）不轉換。職業符文可由該職業及其轉職線使用。
+ */
+export const BOARD_RUNES: Readonly<Record<string, BoardRuneDef>> = Object.fromEntries(
+  [...GENERIC_RUNES, ...Object.values(TALENT_CATALOG).filter((node) => !isBasicStatTalent(node)).map(talentToRune)].map((rune) => [rune.id, rune]),
+);
+

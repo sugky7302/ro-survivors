@@ -23,16 +23,25 @@ export interface BoardRuneDef {
   readonly thresholdLevel?: number;
   /** 效果識別碼，由戰鬥端解讀。 */
   readonly effectId?: string;
+  /** 由原天賦節點轉換而來時，保存該節點識別碼。裝上等同於該節點滿階。 */
+  readonly talentId?: string;
+  /** 轉換自天賦節點的原階數上限，即符文最高等級。 */
+  readonly maxRank?: number;
 }
 
 /** 一組盤面。只保存符文 id，同名不重複。 */
 export type BoardLayout = readonly string[];
+
+/** 符文等級表。未記錄者為 1 級。 */
+export type RuneLevels = Readonly<Record<string, number>>;
 
 /** 角色符文盤存檔資料。 */
 export interface RuneBoardState {
   readonly version: 1;
   /** 持有的符文與數量。符文拾取後直接進此庫存。 */
   readonly inventory: Readonly<Record<string, number>>;
+  /** 各符文目前等級。等級越高效果越強、容量費用越高。 */
+  readonly levels: RuneLevels;
   /** 最多 3 組盤面。 */
   readonly layouts: readonly BoardLayout[];
   /** 目前使用的盤面索引。 */

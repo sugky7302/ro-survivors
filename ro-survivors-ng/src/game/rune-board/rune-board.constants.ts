@@ -31,7 +31,14 @@ export type BoardRuneModule = (typeof BoardRuneModule)[keyof typeof BoardRuneMod
 export const RuneBoardError = {
   UnknownRune: 'unknownRune', NotOwned: 'notOwned', Duplicate: 'duplicate', JobMismatch: 'jobMismatch',
   OverCapacity: 'overCapacity', ConvertLimit: 'convertLimit', NotPlaced: 'notPlaced',
-  ResonanceBreak: 'resonanceBreak', LayoutIndex: 'layoutIndex',
+  ResonanceBreak: 'resonanceBreak', LayoutIndex: 'layoutIndex', MaxLevel: 'maxLevel', MinLevel: 'minLevel', NotEnoughPoints: 'notEnoughPoints',
 } as const;
 /** 由 RuneBoardError 常數取得可用值。 */
 export type RuneBoardError = (typeof RuneBoardError)[keyof typeof RuneBoardError];
+
+/** 基本屬性加成的欄位。只提供這些欄位的天賦不轉成符文，避免符文盤變成數值堆疊。 */
+export const BASIC_STAT_KEYS: ReadonlySet<string> = new Set([
+  'damageMult', 'critMult', 'critChance', 'haste', 'castHaste', 'damageReduction', 'armor', 'flee', 'maxHp', 'maxHpPct',
+  'speedMult', 'doubleChance', 'areaMult', 'reachMult', 'projSpeedMult', 'regen', 'regenStill', 'regenMoving',
+  'bossEliteMult', 'bossUndeadMult', 'powerMelee', 'int', 'pickupRadius', 'expMult', 'zenyMult', 'potionMult', 'chestDiscount',
+]);
