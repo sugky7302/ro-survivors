@@ -117,6 +117,8 @@ describe('地圖、選關與正式入場', () => {
     expect(prepareExpedition({ ...start, character: progress, stageId: 'sewer' })).not.toBeNull();
     expect(prepareExpedition({ ...start, character: { ...progress, level: 1 }, stageId: 'sewer', resuming: true })).not.toBeNull();
     expect(evaluateStageUnlockById({ ...progress, level: 1 }, 'deep_tide_rift', true)?.missing).toEqual([EntryLock.BaseLevel]);
+    expect(evaluateStageUnlockById({ ...progress, level: 8 }, 'sewer', true)).toMatchObject({ levelMin: 9, levelOk: false });
+    expect(evaluateStageUnlockById({ ...progress, level: 9 }, 'sewer', true)).toMatchObject({ levelMin: 9, levelOk: true });
     expect(evaluateStageUnlockById({ ...progress, level: 99 }, 'deep_tide_rift', true)?.canEnter).toBe(true);
   });
 

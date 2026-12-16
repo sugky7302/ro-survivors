@@ -23,6 +23,9 @@ export interface StageUnlockStatus {
   readonly gsOk: boolean;
   readonly jobOk: boolean;
   readonly promotionOk?: boolean;
+  /** 自由選關入口的最低角色等級與是否達標，供條件列顯示真正擋住入場的原因。 */
+  readonly levelMin?: number;
+  readonly levelOk?: boolean;
   /** 地點達標後仍可能需要先進行劇情。 */
   readonly unlocked: boolean;
   /** 目前入口可以直接開新局，尚須由宿主檢查未結算的單局與鍛造。 */

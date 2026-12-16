@@ -88,10 +88,15 @@
         <ro-hunt-sources [expanded]="expandedContent.enabled()" [stage]="row.stage.id" [tier]="row.stage.tier"
           [config]="difficulty()" (chosen)="selectById($event)" />
       }
-      @if (row.unlock.needMvpStage || row.stage.gsMin || row.stage.jobLvMin || row.stage.requiresPromotion || row.stage.story) {
+      @if (row.unlock.levelMin || row.unlock.needMvpStage || row.stage.gsMin || row.stage.jobLvMin || row.stage.requiresPromotion || row.stage.story) {
         <section class="stg-sec">
           <h4>{{ 'stage.selector.requirements' | translate }}</h4>
           <div class="req-strip">
+            @if (row.unlock.levelMin) {
+              <span class="req-chip" [class.ok]="row.unlock.levelOk" [class.bad]="!row.unlock.levelOk">
+                {{ row.unlock.levelOk ? '✓' : '✗' }} {{ 'stage.selector.baseLvNYouHaveLv' | translate: { n: row.unlock.levelMin, lv: character().level } }}
+              </span>
+            }
             @if (row.unlock.needMvpStage; as prev) {
               <span class="req-chip" [class.ok]="row.unlock.mvpOk" [class.bad]="!row.unlock.mvpOk">
                 {{ row.unlock.mvpOk ? '✓' : '✗' }}
