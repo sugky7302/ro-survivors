@@ -11,13 +11,15 @@ import { BattlePhase } from './battle-input';
 import { BattlePickupKind } from '../events/loot';
 import type { BattlePickerChoice } from '../progression/picker-state';
 import { type RuntimePickup, rollDroppedGearInstance } from '../loot/loot-system';
+import { CURSED_CHEST_GUARDS, CURSED_CHEST_QUALITY_BONUS } from '../combat/battle-constants';
+import { createRuntimeMonster } from '../spawning/wave-spawner';
 import { createPickerState } from '../progression/picker-system';
 import { coinMagnetExtraZeny, hoardGemMultiplier } from '../equipment/gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickupCollection = Pick<BattleSimulationContext,
-  | 'addOrRefreshBuff' | 'affixPoolRules' | 'affixTierRules' | 'applyMonsterSlow' | 'banishedIds'
+  | 'addMonster' | 'difficulty' | 'monsters' | 'pendingChestBoost' | 'addOrRefreshBuff' | 'affixPoolRules' | 'affixTierRules' | 'applyMonsterSlow' | 'banishedIds'
   | 'bankedChestCosts' | 'bankedLevels' | 'buildSkillHost' | 'canCollectMeat' | 'chestsOpened'
   | 'config' | 'dead' | 'elapsedMs' | 'events' | 'exp' | 'expNext' | 'focusedIds' | 'gainRunExp'
   | 'getBuffSnapshot' | 'getChestCost' | 'healPlayer' | 'hp' | 'isBankMode' | 'level' | 'lootCards'
@@ -91,9 +93,46 @@ export function getChestCost(this: BattlePickupCollection): number {
   return battleChestCost(this.waveState.script.stageId, this.chestsOpened, this.stats.chestDiscount);
 }
 
-/** 接觸寶箱時重新確認資格。只有開啟或存入成功才移除地面寶箱。 */
-export function tryOpenChest(this: BattlePickupCollection): boolean {
+/** 詛咒寶箱第一次被碰到時，在寶箱周圍召喚守衛精英，並記下他們的 ID。 */
+function summonCursedGuards(this: BattlePickupCollection, chest: RuntimePickup): void {
+  const script = this.waveState.script;
+  // 優先沿用場上的怪物種類，沒有時用關卡的精英種類。
+  const source = this.monsters.find(m => !m.dead && !m.elite && m.tier === 'normal');
+  const defId = source?.defId ?? script.eliteMonsterId ?? 'poring';
+  chest.guardIds = [];
+  for (let i = 0; i < CURSED_CHEST_GUARDS; i++) {
+    const angle = (Math.PI * 2 * i) / CURSED_CHEST_GUARDS;
+    const guard = createRuntimeMonster({
+      id: this.nextEntityId++, defId, x: chest.x + Math.cos(angle) * 90, y: chest.y + Math.sin(angle) * 90,
+      elapsedSec: this.elapsedMs / 1000, difficulty: this.difficulty, stageTier: script.stageTier,
+      gemExpMult: script.gemExpMult, script, elite: true,
+    });
+    if (!guard) continue;
+    this.addMonster(guard);
+    chest.guardIds.push(guard.id);
+    this.events.push({
+      type: 'monster_spawn', monsterId: guard.id, defId: guard.defId, tier: guard.tier, elite: guard.elite, x: guard.x, y: guard.y,
+    });
+  }
+  this.events.push({ type: 'loot_message', key: 'battle.cursedChest.summoned' });
+}
+
+/** 接觸寶箱時重新確認資格。只有開啟或存入成功才移除地面寶箱。詛咒寶箱要先打倒守衛。 */
+export function tryOpenChest(this: BattlePickupCollection, chest?: RuntimePickup): boolean {
   if (this.phase !== BattlePhase.Running) return false;
+  if (chest?.cursed) {
+    if (!chest.guardIds) {
+      summonCursedGuards.call(this, chest);
+      return false;
+    }
+    if (this.monsters.some(m => !m.dead && chest.guardIds!.includes(m.id))) {
+      if (this.elapsedMs >= this.nextChestMessageAtMs) {
+        this.events.push({ type: 'loot_message', key: 'battle.cursedChest.guarded' });
+        this.nextChestMessageAtMs = this.elapsedMs + 2500;
+      }
+      return false;
+    }
+  }
   const cost = this.getChestCost();
   if (this.zeny < cost) {
     if (this.elapsedMs >= this.nextChestMessageAtMs) {
@@ -105,6 +144,7 @@ export function tryOpenChest(this: BattlePickupCollection): boolean {
 
   const banking = this.isBankMode();
   // 原作在一般模式先擲出內容。所有選項用盡時只給經驗，不收費或提高下次價格。
+  this.pendingChestBoost = chest?.cursed ? CURSED_CHEST_QUALITY_BONUS : 0;
   const choices = banking ? [] : this.rollCurrentChestChoices();
   if (!banking && choices.length === 0) {
     this.events.push({ type: 'chest_open' });

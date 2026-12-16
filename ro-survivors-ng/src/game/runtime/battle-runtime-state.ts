@@ -267,6 +267,8 @@ export class BattleRuntimeState {
   focusedIds = new Set<string>();
   pendingPicker: BattlePickerState | null = null;
   pendingChestCost = 0;
+  /** 目前開啟的寶箱的品質加成（詛咒寶箱為 1）。重抽沿用，續玩後歸零。 */
+  pendingChestBoost = 0;
   // 實體清單與遞增 ID
   nextEntityId = 1;
   readonly monsters: RuntimeMonster[] = [];

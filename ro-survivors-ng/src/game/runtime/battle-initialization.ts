@@ -47,7 +47,7 @@ type BattleInitialization = Pick<BattleSimulationContext,
   | 'loadout' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear' | 'lootJewels' | 'lootUntilMs'
   | 'mapBounds' | 'monsterNavigation' | 'monsterScalingRules' | 'monsters' | 'monstersById' | 'moving'
   | 'multiTargetRules' | 'mvpsDefeated' | 'nextChestMessageAtMs' | 'nextEntityId' | 'noEgg' | 'overflowRules'
-  | 'passiveRanks' | 'passives' | 'pendingChestCost' | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft'
+  | 'passiveRanks' | 'passives' | 'pendingChestBoost' | 'pendingChestCost' | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft'
   | 'petRng' | 'petSpeech' | 'phase' | 'pickups' | 'playerBaseSpeed' | 'playerStatusImmunityMs'
   | 'playerStatuses' | 'playerVx' | 'playerVy' | 'playerX' | 'playerY' | 'projectileTargetsRules'
   | 'projectiles' | 'recomputeStats' | 'regen5TimerSec' | 'revivesUsed' | 'rng'
@@ -203,6 +203,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.autoSelectSkills = false;
   this.autoSelectChests = false;
   this.pendingChestCost = 0;
+  this.pendingChestBoost = 0;
 
   this.nextEntityId = 1;
   this.monsters.length = 0;

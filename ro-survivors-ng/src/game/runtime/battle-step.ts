@@ -424,7 +424,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
       canOpenChestNow: this.phase === BattlePhase.Running,
       ...(this.config.meatPickupRules !== false && { canCollectMeat: () => this.canCollectMeat() }),
       onCollectPickup: (p) => this.collectPickup(p),
-      onTryOpenChest: () => this.tryOpenChest(),
+      onTryOpenChest: (pickup) => this.tryOpenChest(pickup),
     });
     if (this.battlePet && this.phase === BattlePhase.Running) {
       updateBattlePet(this.battlePet, {
