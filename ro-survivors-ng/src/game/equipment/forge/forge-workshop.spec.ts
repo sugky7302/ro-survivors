@@ -88,7 +88,7 @@ describe('已升階裝備的單條重擲', () => {
       affixes: [
         { stat: 'str', tier: 2, value: 5 },
         { stat: 'agi', tier: 3, value: max },
-        { stat: 'skillLevel', value: 1, skill: 'bash' },
+        { stat: 'extraEcho', value: 0.5 },
         { stat: 'vit', tier: 3, value: 7 },
       ],
       ...(forged && { forge: { version: 1, startQuality: 2, refineQuality: 3, tieredAffixes: true, rolls: [], failures: 0,

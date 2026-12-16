@@ -23,8 +23,15 @@ export function isSkillLevelTarget(value: unknown): value is SkillLevelTarget {
   return typeof value === 'string' && Object.hasOwn(SKILL_LEVEL_NAMES, value);
 }
 
-/** 依品質、武器底材和可穿戴職系決定候選。 */
+/**
+ * 「+技能等級」詞綴已停用：技能等級不再提高基礎傷害，詞綴不再產生、鍛造或生效。
+ * 舊存檔的這條詞綴在讀取倉庫時移除。保留函式以維持呼叫端與舊重播的相容。
+ */
+export const SKILL_LEVEL_AFFIX_ENABLED = false;
+
+/** 依品質、武器底材和可穿戴職系決定候選。詞綴停用後恆為空。 */
 export function gearSkillLevelTargets(itemId: number, quality: number): readonly SkillLevelTarget[] {
+  if (!SKILL_LEVEL_AFFIX_ENABLED) return [];
   const item = EQUIPMENT_CATALOG[itemId];
   if (!(quality >= RarityIndex.Epic) || item?.slot !== GearSlotKind.Weapon ||
       (item.wtype === undefined || !MAGIC_WEAPON_TYPES.has(item.wtype)) ||
