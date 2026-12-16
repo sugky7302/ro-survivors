@@ -469,6 +469,8 @@ export function createRuntimeMonster(params: {
   readonly isT3Unit?: boolean;
   readonly stats?: StageBossSpawn['stats'];
   readonly script?: ResolvedStageScript;
+  /** 只套用怪物等級倍率，不帶整份關卡腳本。首領與事件怪物用，避免連帶套用關卡層級倍率。 */
+  readonly dynamicLevel?: ResolvedStageScript['dynamicLevel'];
 }): RuntimeMonster | null {
   const base = getMonster(params.defId) ?? getMonster('poring');
   if (!base) return null;
@@ -483,7 +485,7 @@ export function createRuntimeMonster(params: {
   // 難度倍率（含 Tier 3 修飾詞遞增）
   const baseMobScale = params.script?.baseMobScale ?? 1;
   const exactSliders = baseMobScale !== 1 && t3Count === 0;
-  const dynamic = params.script?.dynamicLevel;
+  const dynamic = params.dynamicLevel ?? params.script?.dynamicLevel;
   // 等級規則局的預設難度改以怪物等級加成取代血量與傷害滑桿，避免重複放大。
   const sliderHp = params.script?.levelDifficulty ? 1 : params.difficulty.hp;
   const sliderDamage = params.script?.levelDifficulty ? 1 : params.difficulty.damage;
@@ -674,7 +676,7 @@ function spawnFieldEncounters(state: WaveSpawnerState, host: SpawnTickHost, boun
     if (Math.hypot(x - host.playerX, y - host.playerY) <= 52) {
       const summoned = createRuntimeMonster({ x, y, id: host.nextMonsterId(), defId: 'toad',
         elapsedSec: host.elapsedSec, difficulty: host.difficulty, stageTier: state.script.stageTier,
-        gemExpMult: state.script.gemExpMult, elite: false });
+        gemExpMult: state.script.gemExpMult, elite: false, dynamicLevel: state.script.dynamicLevel });
       if (summoned) {
         delete route.altar;
         host.addMonster(summoned);
@@ -701,7 +703,7 @@ function spawnFieldEncounters(state: WaveSpawnerState, host: SpawnTickHost, boun
       const monster = createRuntimeMonster({
         ...point, id: host.nextMonsterId(), defId, elapsedSec: at, difficulty: host.difficulty,
         stageTier: state.script.stageTier, gemExpMult: state.script.gemExpMult,
-        elite: kind === 'elite' || kind === 'pack',
+        elite: kind === 'elite' || kind === 'pack', dynamicLevel: state.script.dynamicLevel,
       });
       if (!monster) continue;
       const ease = fieldEaseFor(state.script.monsterLevelRules);
@@ -785,6 +787,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
       stageTier: script.stageTier,
       gemExpMult: script.gemExpMult,
       elite: false,
+      dynamicLevel: script.dynamicLevel,
     });
     if (boss) {
       if (state.fieldRoute && !state.script.monsterLevelRules) easeFieldBoss(boss);
@@ -1026,7 +1029,7 @@ function spawnShamanUnit(
   if (isWalkable && !isWalkable(point.x, point.y)) return;
   const unit = createRuntimeMonster({
     id: host.nextMonsterId(), defId, ...point, elapsedSec: host.elapsedSec,
-    difficulty: host.difficulty, stageTier: script.stageTier, gemExpMult: script.gemExpMult, elite: true, isT3Unit: true,
+    difficulty: host.difficulty, stageTier: script.stageTier, gemExpMult: script.gemExpMult, elite: true, isT3Unit: true, dynamicLevel: script.dynamicLevel,
   });
   if (!unit) return;
   const finalMinute = Math.max(2, Math.ceil(script.runLengthSec / 60) - 1);

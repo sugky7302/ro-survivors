@@ -48,3 +48,19 @@ describe('怪物等級規則局的難度滑桿', () => {
     expect(make(undefined, 2.5).maxHp).toBeGreaterThan(make(undefined, 1).maxHp);
   });
 });
+
+describe('首領套用怪物等級倍率', () => {
+  it('只帶 dynamicLevel 也會放大首領的血量、傷害與經驗，不帶關卡腳本倍率', async () => {
+    const { createRuntimeMonster } = await import('./wave-spawner');
+    const { DEFAULT_DIFFICULTY } = await import('../difficulty');
+    const make = (dynamicLevel?: { hp: number; damage: number; exp: number; mobLevel: number }) => createRuntimeMonster({
+      id: 1, defId: 'mastering', x: 0, y: 0, elapsedSec: 0, stageTier: 1, gemExpMult: 1, elite: false,
+      difficulty: DEFAULT_DIFFICULTY, ...(dynamicLevel && { dynamicLevel }),
+    })!;
+    const base = make();
+    const scaled = make({ hp: 3, damage: 2, exp: 1.5, mobLevel: 20 });
+    expect(scaled.maxHp).toBe(base.maxHp * 3);
+    expect(scaled.damage).toBe(base.damage * 2);
+    expect(scaled.exp).toBeCloseTo(base.exp * 1.5);
+  });
+});

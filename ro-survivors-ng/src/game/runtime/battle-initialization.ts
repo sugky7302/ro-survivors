@@ -136,7 +136,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const levelDifficulty = config.monsterLevelRules && huntKey && huntKey !== 'custom' ? huntKey : undefined;
   const levelScaled = !config.isStory && !config.training && !script.isArena && config.stageId !== 'endless';
   const dynamicLevel = levelScaled
-    ? config.monsterLevelRules ? resolveMonsterLevelScale(config.stageId, config.character.level, levelDifficulty)
+    ? config.monsterLevelRules ? resolveMonsterLevelScale(config.stageId, config.character.level, levelDifficulty, config.levelCalibrationOverride)
       : config.dynamicLevelRules ? resolveDynamicLevel(config.stageId, config.character.level, config.character.stagesCleared) : undefined
     : undefined;
   this.waveState = createWaveSpawnerState({ ...script, baseMobScale: field ? baseMobScale * fieldEaseFor(config.monsterLevelRules).mob : baseMobScale, ...route, ...(config.monsterLevelRules && { monsterLevelRules: true }), ...(levelDifficulty && { levelDifficulty }), ...(dynamicLevel && { dynamicLevel }) }, this.difficulty);

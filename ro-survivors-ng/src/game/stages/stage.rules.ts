@@ -5,6 +5,7 @@
  */
 
 import type { JobId } from '../jobs';
+import { MONSTER_LEVEL_CALIBRATION } from '../monsters/monster-level.calibration';
 import { monsterLevelRatio, parseLevelRange, resolveMonsterLevel } from '../monsters/monster-level.rules';
 import { getWorldEntryForStage } from './world-map.catalog';
 import { evaluateWorldEntry } from './world-map.rules';
@@ -168,11 +169,12 @@ export function getStageLevelRange(stageId: string): { readonly min: number; rea
  */
 export function resolveMonsterLevelScale(
   stageId: string, characterLevel: number, difficulty = 'normal',
+  calibration: { readonly hp: number; readonly damage: number } = MONSTER_LEVEL_CALIBRATION[stageId] ?? { hp: 1, damage: 1 },
 ): { readonly hp: number; readonly damage: number; readonly exp: number; readonly mobLevel: number } {
   const { min, max } = getStageLevelRange(stageId);
   const monsterLevel = resolveMonsterLevel(characterLevel, min, difficulty);
   const ratio = monsterLevelRatio(monsterLevel, max);
-  return { hp: ratio.hp, damage: ratio.damage, exp: ratio.exp, mobLevel: monsterLevel };
+  return { hp: ratio.hp * calibration.hp, damage: ratio.damage * calibration.damage, exp: ratio.exp, mobLevel: monsterLevel };
 }
 
 /** 取得關卡階級 Tier 1..4（對應 bundle xn，預設 1） */
