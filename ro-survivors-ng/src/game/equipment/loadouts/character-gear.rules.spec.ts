@@ -240,7 +240,7 @@ it('轉換降低實際裝備分數時，保留原先達成的分數門檻與頭�
   const progress = { ...converted.character, gearScore: after };
   expect(evaluateStageUnlockById(progress, 'sunken')).toMatchObject({ gsOk: true, unlocked: true });
   expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: [] }, 'sunken')).toMatchObject({
-    gsOk: true, mvpOk: false, unlocked: false,
+    gsOk: true, mvpOk: false, unlocked: true,
   });
   expect(evaluateStageUnlockById(progress, 'byalan')?.gsOk).toBe(false);
 });

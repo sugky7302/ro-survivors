@@ -15,9 +15,9 @@ const hero = createCharacter({
 const idle = { moveX: 0, moveY: 0 };
 
 /** 使用未轉職的角色驗證正式出征資格，避免測試預先取得二轉里程碑。 */
-function prepare(gearScore = 490, mvpsDefeated = ['dark_lord']) {
+function prepare(gearScore = 490, mvpsDefeated = ['dark_lord'], level = 99) {
   return prepareExpedition({
-    stageId: 'geffen_dungeon', gearScore, character: { ...hero, mvpsDefeated },
+    stageId: 'geffen_dungeon', gearScore, character: { ...hero, level, mvpsDefeated },
     stash: normalizeAccountStash(), difficulty: DEFAULT_DIFFICULTY, resuming: false, expandedContent: false,
   });
 }
@@ -29,9 +29,9 @@ function dungeon(snapshot?: RunSnapshotV1): DefaultBattleSimulator {
   }, snapshot).simulator as DefaultBattleSimulator;
 }
 
-it('GS 490 並擊敗黑暗之王即可進入，無須進階二轉', () => {
-  expect(prepare(489)).toBeNull();
-  expect(prepare(490, [])).toBeNull();
+it('角色等級達到 56 即可進入，沒有 GS、前置 MVP 與進階二轉門檻', () => {
+  expect(prepare(490, ['dark_lord'], 55)).toBeNull();
+  expect(prepare(0, [], 56)?.hunt?.selection.entryId).toBe('hunt_geffen_dungeon');
   expect(prepare()?.hunt?.selection.entryId).toBe('hunt_geffen_dungeon');
   const { script } = dungeon().waveState;
   expect(script).toMatchObject({ mapId: 'gef_dun01', stageTier: 4, runLengthSec: 720,

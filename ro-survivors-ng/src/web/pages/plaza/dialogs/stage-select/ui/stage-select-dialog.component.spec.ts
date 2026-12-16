@@ -49,7 +49,7 @@ it('切換語系時更新關卡名稱和地點', async () => {
   }
 });
 
-/** 建立共用地圖視窗，預設以最低等級角色測試鎖定狀態。 */
+/** 建立共用地圖視窗。預設高等級角色，因為狩獵入場只看最低等級。 */
 function setup(progress: Partial<CharacterV1> = {}) {
   const storage = new Map<string, string>();
   TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: {
@@ -59,7 +59,7 @@ function setup(progress: Partial<CharacterV1> = {}) {
   const fixture = TestBed.createComponent(StageSelectDialogComponent);
   fixture.componentRef.setInput('character', normalizeCharacter({
     id: 'hero', name: 'Hero', slot: 0, job: 'swordsman', record: {},
-    look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 }, ...progress,
+    look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 }, level: 99, levelRules: CURRENT_LEVEL_RULES, ...progress,
   }));
   fixture.componentRef.setInput('gearScore', 175);
   fixture.detectChanges();
@@ -76,8 +76,8 @@ function setup(progress: Partial<CharacterV1> = {}) {
   return { fixture, root, click, depart, storage };
 }
 
-it('E1 顯示十五張關卡橫幅，鎖定關卡不能出發且不受上一張橫幅失敗影響', () => {
-  const { root, click, fixture } = setup();
+it('E1 顯示十五張關卡橫幅，等級不足的關卡不能出發且不受上一張橫幅失敗影響', () => {
+  const { root, click, fixture } = setup({ level: 40 });
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
   fixture.detectChanges();
   const stageIds = ['prontera', 'sewer', 'sunken', 'byalan', 'payon', 'payon_cave', 'prt_castle', 'geffen',
@@ -99,8 +99,8 @@ it('E1 顯示十五張關卡橫幅，鎖定關卡不能出發且不受上一張�
   expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')?.disabled).toBe(true);
 });
 
-it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async () => {
-  const { fixture, root, click } = setup({ mvpsDefeated: ['goblin_king_t'] });
+it('原生金字塔只看最低等級，後續四關使用擴充標籤', async () => {
+  const { fixture, root, click } = setup({ mvpsDefeated: ['goblin_king_t'], level: 40 });
   await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster', 'equipment', 'card']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   const expanded = TestBed.inject(ExpandedContentSetting);
@@ -121,7 +121,7 @@ it('原生金字塔保留解鎖門檻，後續四關使用擴充標籤', async (
   const depart = root.querySelector<HTMLButtonElement>('[data-action="depart"]')!;
   expect(depart.disabled).toBe(true);
 
-  fixture.componentRef.setInput('gearScore', 530);
+  fixture.componentRef.setInput('character', { ...fixture.componentInstance.character(), level: 41 });
   fixture.detectChanges();
   expect(depart.disabled).toBe(false);
   const launched: unknown[] = [];
@@ -381,7 +381,7 @@ it('E1 只有同帳號其他角色完成故事時才提供跳過故事，發出�
   expect(skip).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ storyId: 'sunken_story' }));
 });
 
-it('沉船故事結算後才可出發挑戰一般沉船關卡', () => {
+it('沉船狩獵不必先完成故事，故事結算後仍可出發', () => {
   const { fixture, root, click, storage } = setup({ mvpsDefeated: ['golden_thief_bug'] });
   const character = fixture.componentInstance.character();
   storage.set(CHARACTER_STORAGE_KEY, JSON.stringify([character]));
@@ -390,8 +390,7 @@ it('沉船故事結算後才可出發挑戰一般沉船關卡', () => {
 
   click('[data-stage="sunken"]');
   const depart = () => root.querySelector<HTMLButtonElement>('[data-action="depart"]')!;
-  expect(depart().disabled).toBe(true);
-  click('[data-action="depart"]');
+  expect(depart().disabled).toBe(false);
   expect(launch).not.toHaveBeenCalled();
 
   fixture.componentInstance.onLaunch(true);
@@ -411,7 +410,7 @@ it('沉船故事結算後才可出發挑戰一般沉船關卡', () => {
   expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'sunken', isStory: false }));
 });
 
-it('普隆德拉城堡故事失敗後仍鎖定吉芬，通關並結算後可出發', () => {
+it('吉芬狩獵不必先通關普隆德拉城堡故事，通關並結算後仍可出發', () => {
   const { fixture, root, click, storage } = setup({
     jobLevel: 50, levelRules: CURRENT_LEVEL_RULES, mvpsDefeated: ['moonlight'],
   });
@@ -436,8 +435,7 @@ it('普隆德拉城堡故事失敗後仍鎖定吉芬，通關並結算後可出�
   fixture.componentRef.setInput('character', characters.read()[0]);
   click('[data-stage="geffen"]');
   const depart = () => root.querySelector<HTMLButtonElement>('[data-action="depart"]')!;
-  expect(depart().disabled).toBe(true);
-  click('[data-action="depart"]');
+  expect(depart().disabled).toBe(false);
   expect(launch).not.toHaveBeenCalled();
 
   runs.settle(character.id, {
@@ -604,20 +602,20 @@ it('使用者 2026-12-08：難度選單沿用上次的難度設定', () => {
   expect(fixture.componentInstance.difficulty().pace).toBe(3);
 });
 
-it('難度視窗開啟後換裝低於 GS 門檻，確認時不得送出舊的入場資格', () => {
+it('難度視窗開啟後角色等級低於最低等級，確認時不得送出舊的入場資格', () => {
   const { fixture, click } = setup({ mvpsDefeated: ['mastering'] });
   const launch = vi.fn();
   fixture.componentInstance.launched.subscribe(launch);
   click('[data-stage="sewer"]');
   click('[data-action="depart"]');
-  fixture.componentRef.setInput('gearScore', 19);
+  fixture.componentRef.setInput('character', { ...fixture.componentInstance.character(), level: 8 });
   fixture.detectChanges();
   click('[data-action="confirm"]');
   expect(launch).not.toHaveBeenCalled();
 });
 
-it('同址樓層共用標記。鎖定入口仍能查看掉落及跳到前置地點', () => {
-  const { root, fixture, click } = setup();
+it('同址樓層共用標記。等級不足的入口仍能查看掉落及跳到前置地點', () => {
+  const { root, fixture, click } = setup({ level: 30 });
   TestBed.inject(ExpandedContentSetting).setEnabled(true);
   fixture.detectChanges();
   expect(root.querySelectorAll('[data-location]')).toHaveLength(18);
@@ -707,7 +705,7 @@ it('達標角色從每個一般狩獵入口都能進入既有難度確認並送�
 });
 
 it('從共享物品反查兩個入口，跳轉後只顯示該區掉落且不略過資格', () => {
-  const { root, fixture, click } = setup();
+  const { root, fixture, click } = setup({ level: 30 });
   const search = root.querySelector<HTMLInputElement>('ro-hunt-sources input')!;
   search.value = '2296';
   search.dispatchEvent(new Event('input'));
@@ -738,8 +736,8 @@ it('洛陽直接出發前核對裝備分數，區域內列出自選造型及兩�
   expect(launch).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'louyang', useIncense: true }));
 });
 
-it('古城共用標記，低 GS 角色只能從救援樓層啟動故事', () => {
-  const { fixture, root, click } = setup({ job: 'knight', jobLevel: 50, levelRules: CURRENT_LEVEL_RULES, mvpsDefeated: ['baphomet'] });
+it('古城共用標記，等級不足的角色只能從救援樓層啟動故事', () => {
+  const { fixture, root, click } = setup({ job: 'knight', level: 50, jobLevel: 50, levelRules: CURRENT_LEVEL_RULES, mvpsDefeated: ['baphomet'] });
   fixture.componentRef.setInput('gearScore', 10);
   fixture.detectChanges();
   const launched = vi.fn();
@@ -755,7 +753,7 @@ it('古城共用標記，低 GS 角色只能從救援樓層啟動故事', () => 
 });
 
 it('吉芬原野和密穴共用地標，各自顯示門檻、魔物及可出發狀態', async () => {
-  const { fixture, root, click } = setup({ mvpsDefeated: ['dark_lord'] });
+  const { fixture, root, click } = setup({ mvpsDefeated: ['dark_lord'], level: 55 });
   await TestBed.inject(TranslateService).preloadDomains(['stage', 'monster', 'equipment', 'card']);
   fixture.componentRef.setInput('gearScore', 489);
   fixture.detectChanges();
@@ -767,7 +765,7 @@ it('吉芬原野和密穴共用地標，各自顯示門檻、魔物及可出發�
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('雄壯小惡魔');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('死靈');
   expect(root.textContent).toContain('0.6');
-  fixture.componentRef.setInput('gearScore', 490);
+  fixture.componentRef.setInput('character', { ...fixture.componentInstance.character(), level: 56 });
   fixture.detectChanges();
   expect(fixture.componentInstance.canStartNormal()).toBe(true);
   click('[data-entry="hunt_geffen"]');

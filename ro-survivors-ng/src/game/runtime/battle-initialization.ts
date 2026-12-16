@@ -11,13 +11,13 @@ import { canAwaken, isAwakened, jobLevelLimit, jobRankOffset } from '../characte
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
 import { getJob } from '../jobs/jobs.rules';
 import { PET_CATALOG } from '../pets/pet.rules';
-import { resolveDynamicLevel, stageJobRank } from '../stages/stage.rules';
+import { resolveDynamicLevel, resolveMonsterLevelScale, stageJobRank } from '../stages/stage.rules';
 import { readTowerProgress } from '../modes/endless-tower/progress.rules';
 import { createEndlessRuntime } from '../modes/endless-tower/endless-tower';
 import { resolveFestivalActivity } from '../stages/gameplay-registry';
 import { MonsterChaseNavigation } from '../spawning/monster-chase-navigation';
 import { createBattlePet } from '../pets/battle-pet';
-import { createFieldRoute, FIELD_EASE, FIELD_MINIS, FIELD_MVP_SEC } from '../stages/first-expedition';
+import { createFieldRoute, fieldEaseFor, FIELD_MINIS, FIELD_MVP_SEC } from '../stages/first-expedition';
 import { createMulberry32 } from '@engine';
 import { PET_SPEECH_SOUNDS, createPetSpeechState, petSpeechGreeting } from '../pets/pet-speech';
 import {
@@ -132,9 +132,14 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const field = config.firstExpedition && config.stageId === 'prontera' && !config.training && !config.isStory;
   const route = field ? { runLengthSec: 900, mvpTimeSec: 90,
     bosses: [...FIELD_MINIS, { id: 'mastering', t: FIELD_MVP_SEC }] } : {};
-  const dynamicLevel = config.dynamicLevelRules && !config.isStory && !config.training && !script.isArena && config.stageId !== 'endless'
-    ? resolveDynamicLevel(config.stageId, config.character.level, config.character.stagesCleared) : undefined;
-  this.waveState = createWaveSpawnerState({ ...script, baseMobScale: field ? baseMobScale * FIELD_EASE.mob : baseMobScale, ...route, ...(dynamicLevel && { dynamicLevel }) }, this.difficulty);
+  const huntKey = config.hunt?.selection.level;
+  const levelDifficulty = config.monsterLevelRules && huntKey && huntKey !== 'custom' ? huntKey : undefined;
+  const levelScaled = !config.isStory && !config.training && !script.isArena && config.stageId !== 'endless';
+  const dynamicLevel = levelScaled
+    ? config.monsterLevelRules ? resolveMonsterLevelScale(config.stageId, config.character.level, levelDifficulty)
+      : config.dynamicLevelRules ? resolveDynamicLevel(config.stageId, config.character.level, config.character.stagesCleared) : undefined
+    : undefined;
+  this.waveState = createWaveSpawnerState({ ...script, baseMobScale: field ? baseMobScale * fieldEaseFor(config.monsterLevelRules).mob : baseMobScale, ...route, ...(config.monsterLevelRules && { monsterLevelRules: true }), ...(levelDifficulty && { levelDifficulty }), ...(dynamicLevel && { dynamicLevel }) }, this.difficulty);
   if (field) {
     this.waveState.fieldRoute = createFieldRoute(this.seed);
     if (config.talentGrowthRules) this.waveState.fieldRoute.variation = this.seed >>> 0;

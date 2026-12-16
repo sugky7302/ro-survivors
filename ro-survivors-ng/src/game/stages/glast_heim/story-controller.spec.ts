@@ -23,9 +23,9 @@ const options = { seed: 734, debugEvents: true, walkGrid: null, isWalkable: () =
 const map = { width: 150, height: 150, start: [150, 240] as const };
 
 it('停用擴充仍接受本人既有巴風特紀錄。狩獵及救援資格互不替代', () => {
-  const hunt = { ...config, stageId: 'glast_heim', character: hero };
-  expect(prepareExpedition({ ...hunt, gearScore: 459 })).toBeNull();
-  expect(prepareExpedition({ ...hunt, gearScore: 460 })?.hunt?.selection.entryId).toBe('hunt_glast_heim');
+  const hunt = { ...config, stageId: 'glast_heim', character: { ...hero, level: 99 } };
+  expect(prepareExpedition({ ...hunt, character: { ...hero, level: 51 } })).toBeNull();
+  expect(prepareExpedition({ ...hunt, gearScore: 0 })?.hunt?.selection.entryId).toBe('hunt_glast_heim');
   expect(prepareExpedition({ ...config, useIncense: true })).toMatchObject({ isStory: true, useIncense: false });
   for (const resuming of [true, false]) {
     expect(prepareExpedition({ ...config, resuming, character: { ...character, jobLevel: 49 } })).toBeNull();

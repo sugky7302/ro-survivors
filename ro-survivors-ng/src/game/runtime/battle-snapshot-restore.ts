@@ -114,6 +114,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     bossLootRules: snap.bossLootRules === 1,
     standaloneBalanceRules: snap.standaloneBalanceRules === 1,
     dynamicLevelRules: snap.dynamicLevelRules === 1,
+    monsterLevelRules: snap.monsterLevelRules === 1,
     expansionGearRules: snap.expansionGearRules === 1,
     affixPoolRules: snap.affixPoolRules ?? false,
     affixTierRules: snap.affixTierRules === 1,
@@ -289,7 +290,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
       ...(route && { script: this.waveState.script }),
     });
     if (boss) {
-      if (route) easeFieldBoss(boss);
+      if (route && !this.waveState.script.monsterLevelRules) easeFieldBoss(boss);
       const duelDamage = resolveStageStory(snap.stage)?.duelDamage?.[defId];
       if (duelDamage !== undefined) boss.damage = boss.baseDamage = duelDamage;
       if (typeof b['maxHp'] === 'number') boss.maxHp = Math.max(1, b['maxHp']);

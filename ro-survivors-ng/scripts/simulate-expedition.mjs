@@ -39,7 +39,7 @@ export function sampleTalents(job, spec) {
 
 /** 只用合成角色與合法職業武器。相同種子每次重建倉庫和亂數，避免跨場污染。 */
 export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir,
-  traceBoss, steer, focusBoss, bossMovement, growthLevel, armor, legacyMvp, fixedSkills, legacyStar, dynamic, coreSkill }, campaign) {
+  traceBoss, steer, focusBoss, bossMovement, growthLevel, armor, legacyMvp, fixedSkills, legacyStar, dynamic, monsterLevel, coreSkill }, campaign) {
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
     { id: 'simulation', characters: [], createdAt: 1 });
@@ -99,7 +99,7 @@ export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'pro
   }, { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
   const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core] : [];
   if (elixir) priority.unshift(elixir);
-  const rules = { ...initial, ...(dynamic && { dynamicLevelRules: true,
+  const rules = { ...initial, ...(monsterLevel && { monsterLevelRules: true, dynamicLevelRules: false }), ...(dynamic && { dynamicLevelRules: true,
     character: { ...initial.character, stagesCleared: [stageId] } }), ...(legacyMvp && { mvpSkillRules: false }), ...(legacyStar && { starSkillRules: false }) };
   return simulateExpedition(rules, {
     fixedSkills,

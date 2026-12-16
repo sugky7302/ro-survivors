@@ -48,7 +48,7 @@ function setup() {
     affixes: [{ stat: 'armor', value: 30 }],
   }));
   const character = {
-    ...hero,
+    ...hero, level: 99,
     equipped: Object.fromEntries(Object.keys(equipment).map((slot) => [slot, 'test-' + slot])),
     mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet'],
     stats: { ...hero.stats, vit: 2500 },
@@ -98,11 +98,11 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
     expect(stages.indexOf('orc_village')).toBe(stages.indexOf('maze') + 1);
 
     expect(configure(stageId)).toMatchObject({ stageId, expandedContent: true });
-    // 未擊敗巴風特不可進入（即使已擊敗俄塞里斯）
-    expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king_t', 'osiris'] })).toBeNull();
-    expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
-    expect(evaluateStageUnlockById({ ...character, gearScore: 769 }, stageId, true)?.unlocked).toBe(false);
-    expect(evaluateStageUnlockById({ ...character, gearScore: 770 }, stageId, true)?.unlocked).toBe(true);
+    // 自由選關：只看最低等級 Lv 44，前置 MVP 與裝備分數不擋入場。
+    expect(configure(stageId, { ...character, level: 43 })).toBeNull();
+    expect(configure(stageId, { ...character, mvpsDefeated: [], equipped: {} })).not.toBeNull();
+    expect(evaluateStageUnlockById({ ...character, gearScore: 769 }, stageId, true)).toMatchObject({ gsOk: false, unlocked: true });
+    expect(evaluateStageUnlockById({ ...character, gearScore: 770 }, stageId, true)).toMatchObject({ gsOk: true, unlocked: true });
 
     const stage = getStageById(stageId, true)!;
     expect(stage.levels).toBe('61–70');

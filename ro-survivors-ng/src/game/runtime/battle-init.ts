@@ -110,6 +110,8 @@ export interface BattleInitConfig {
   readonly standaloneBalanceRules?: boolean;
   /** 新局：通關後的關卡依角色等級調整怪物強度；續玩依快照旗標，舊重播為 false。 */
   readonly dynamicLevelRules?: boolean;
+  /** 新局：怪物與首領依角色等級與關卡最低等級動態計算；續玩依快照旗標，舊重播為 false。 */
+  readonly monsterLevelRules?: boolean;
   /** 新局使用擴充遭遇的新裝備掉落表。續玩與重播依紀錄版本決定。 */
   readonly expansionGearRules?: boolean;
   /** 缺省使用版 2；續玩及重播依保存版本指定，未錄製效果時用 false。 */

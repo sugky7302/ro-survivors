@@ -52,7 +52,7 @@ function setup() {
     affixes: [{ stat: 'armor', value: 30 }],
   }));
   const character = {
-    ...hero,
+    ...hero, level: 99,
     equipped: Object.fromEntries(Object.keys(equipment).map((slot) => [slot, 'test-' + slot])),
     mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet', 'orc_hero'],
     stats: { ...hero.stats, vit: 3000 },
@@ -177,11 +177,11 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     expect(stages.indexOf('toy_factory')).toBe(stages.indexOf('orc_village') + 1);
 
     expect(configure(stageId)).toMatchObject({ stageId, expandedContent: true });
-    // 未擊敗獸人英雄不可進入（即使已擊敗巴風特）
-    expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king_t', 'osiris', 'baphomet'] })).toBeNull();
-    expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
-    expect(evaluateStageUnlockById({ ...character, gearScore: 904 }, stageId, true)?.unlocked).toBe(false);
-    expect(evaluateStageUnlockById({ ...character, gearScore: 905 }, stageId, true)?.unlocked).toBe(true);
+    // 自由選關：只看最低等級 Lv 71，前置 MVP 與裝備分數不擋入場。
+    expect(configure(stageId, { ...character, level: 70 })).toBeNull();
+    expect(configure(stageId, { ...character, mvpsDefeated: [], equipped: {} })).not.toBeNull();
+    expect(evaluateStageUnlockById({ ...character, gearScore: 904 }, stageId, true)).toMatchObject({ gsOk: false, unlocked: true });
+    expect(evaluateStageUnlockById({ ...character, gearScore: 905 }, stageId, true)).toMatchObject({ gsOk: true, unlocked: true });
 
     const stage = getStageById(stageId, true)!;
     expect(stage.levels).toBe('71–80');

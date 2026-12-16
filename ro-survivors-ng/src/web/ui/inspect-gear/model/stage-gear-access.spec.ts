@@ -13,7 +13,7 @@ function fixture() {
     look: DEFAULT_CHARACTER_LOOK, stats: initialStats() }, { id: 'wave412b-legacy', characters: [], createdAt: 1 });
   const { legacyStageGearAccess: _access, ...old } = character;
   const record = { ...old, equipped: { weapon: 'weapon' }, mvpsDefeated: ['mastering', 'golden_thief_bug'],
-    starterGiven: true, jobLevel: 18, levelRules: character.levelRules };
+    starterGiven: true, jobLevel: 18, level: 99, levelRules: character.levelRules };
   const gear = { uid: 'weapon', itemId: 1104, quality: 0, tier: 1 as const,
     cards: [], affixes: [{ stat: 'str' as const, value: 12 }] };
   let raw = JSON.stringify([record]);
@@ -53,12 +53,12 @@ it('新版角色用新版門檻。已有資格滿足 GS 後仍須通過其他門
   const fresh = [{ ...record, legacyStageGearAccess: character.legacyStageGearAccess }];
   expect(preserveStageGearAccess(storage, fresh, stash)).toBe(fresh);
   expect(writes()).toBe(0);
-  expect(evaluateStageUnlockById({ ...fresh[0], jobLevel: 18, gearScore: 40 }, 'sunken')?.unlocked).toBe(false);
+  expect(evaluateStageUnlockById({ ...fresh[0], jobLevel: 18, gearScore: 40 }, 'sunken')).toMatchObject({ gsOk: false, unlocked: true });
   expect(evaluateStageUnlockById({ job: 'swordsman', jobLevel: 30, gearScore: 0, legacyStageGearAccess: ['deep_tide_rift'],
     mvpsDefeated: ['stormy_knight'], stagesCleared: ['toy_factory'] }, 'deep_tide_rift', true))
-    .toMatchObject({ gsOk: true, promotionOk: false, unlocked: false });
+    .toMatchObject({ gsOk: true, promotionOk: false, unlocked: true });
   expect(evaluateStageUnlockById({ jobLevel: 18, gearScore: 0, legacyStageGearAccess: ['sunken'] }, 'sunken'))
-    .toMatchObject({ gsOk: true, mvpOk: false, unlocked: false });
+    .toMatchObject({ gsOk: true, mvpOk: false, unlocked: true });
 });
 
 it('既有季節關卡 GS 資格在遷移後可以個別辨識', () => {

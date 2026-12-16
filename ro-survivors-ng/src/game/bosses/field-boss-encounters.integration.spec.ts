@@ -332,7 +332,7 @@ describe('原作的金字塔關卡條目', () => {
     expect(stage.waves).toHaveLength(6);
     const requirements = { jobLevel: 50, mvpsDefeated: ['goblin_king_t'] };
     expect(evaluateStageUnlockById({ ...requirements, gearScore: 529 }, 'pyramid')).toMatchObject({
-      gsOk: false, mvpOk: true, unlocked: false,
+      gsOk: false, mvpOk: true, unlocked: true,
     });
     expect(evaluateStageUnlockById({ ...requirements, gearScore: 530 }, 'pyramid')).toMatchObject({
       gsOk: true, needMvpStage: { mvp: { id: 'goblin_king_t' } }, unlocked: true,

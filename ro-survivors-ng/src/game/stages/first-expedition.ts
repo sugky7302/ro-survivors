@@ -10,6 +10,12 @@ export const FIELD_MVP_SEC = 810;
  * bossHp、bossDamage＝小頭目與首領在 mob 之外再乘的血量與傷害倍率。
  */
 export const FIELD_EASE = { mob: 0.1, count: 0.3, horde: 0.2, event: 0.3, bossHp: 0.04, bossDamage: 0.2 };
+/** 怪物等級規則下不再特別減壓：新手難度改由等級曲線與重複挑戰成長決定。 */
+export const FIELD_EASE_NONE = { mob: 1, count: 1, horde: 1, event: 1, bossHp: 1, bossDamage: 1 };
+/** 依本局規則取得首張遠征的減壓係數。舊局沿用 FIELD_EASE，怪物等級規則局為不減壓。 */
+export function fieldEaseFor(levelRules: boolean | undefined): typeof FIELD_EASE {
+  return levelRules ? FIELD_EASE_NONE : FIELD_EASE;
+}
 /** 小頭目與首領的減壓：生成與讀檔還原共用，避免續玩後首領突然變強。 */
 export function easeFieldBoss(boss: { hp: number; maxHp: number; damage: number; baseDamage: number }): void {
   boss.hp = boss.maxHp = Math.max(1, Math.round(boss.maxHp * FIELD_EASE.bossHp));

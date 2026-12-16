@@ -34,3 +34,17 @@ describe('怪物時間縮放（原作 ramp / climb / hpClimb / mobCurve）', () 
     }
   });
 });
+
+describe('怪物等級規則局的難度滑桿', () => {
+  it('預設難度改由等級加成取代血量與傷害滑桿，不重複放大', async () => {
+    const { createRuntimeMonster } = await import('./wave-spawner');
+    const { DEFAULT_DIFFICULTY } = await import('../difficulty');
+    const script = { ...resolveStageScript('prontera'), monsterLevelRules: true as const };
+    const make = (levelDifficulty: string | undefined, hp: number) => createRuntimeMonster({
+      id: 1, defId: 'poring', x: 0, y: 0, elapsedSec: 0, stageTier: 1, gemExpMult: 1, elite: false,
+      difficulty: { ...DEFAULT_DIFFICULTY, hp, damage: hp }, script: { ...script, ...(levelDifficulty && { levelDifficulty }) },
+    })!;
+    expect(make('hell6', 2.5).maxHp).toBe(make('hell6', 1).maxHp);
+    expect(make(undefined, 2.5).maxHp).toBeGreaterThan(make(undefined, 1).maxHp);
+  });
+});

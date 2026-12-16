@@ -141,6 +141,8 @@ export interface RunSnapshotV1 {
   readonly standaloneBalanceRules?: 1;
   /** 通關後依角色等級調整怪物強度。舊快照省略。 */
   readonly dynamicLevelRules?: 1;
+  /** 怪物與首領依怪物等級曲線動態計算。舊快照省略。 */
+  readonly monsterLevelRules?: 1;
   /** 本局使用擴充遭遇的新裝備掉落表。舊快照省略。 */
   readonly expansionGearRules?: 1;
   readonly banked?: readonly unknown[];

@@ -47,7 +47,8 @@ describe('替代 MVP 與解鎖條件規則', () => {
     const sewerLocked = evaluateStageUnlockById({ jobLevel: 10, gearScore: 15, mvpsDefeated: ['mastering'] }, 'sewer')!;
     expect(sewerLocked.mvpOk).toBe(true);
     expect(sewerLocked.gsOk).toBe(false);
-    expect(sewerLocked.unlocked).toBe(false);
+    // 自由選關：戰力只是建議，不擋入場。
+    expect(sewerLocked.unlocked).toBe(true);
 
     const sewerOk = evaluateStageUnlockById({ jobLevel: 10, gearScore: 20, mvpsDefeated: ['golden_thief_bug'] }, 'sewer')!;
     expect(sewerOk.unlocked).toBe(true);
@@ -58,7 +59,7 @@ describe('替代 MVP 與解鎖條件規則', () => {
       'sunken',
     )!;
     expect(sunkenNoStory.unlocked).toBe(true);
-    expect(sunkenNoStory.storyOk).toBe(false);
+    expect(sunkenNoStory.storyOk).toBe(true);
 
     const sunkenWithStory = evaluateStageUnlockById(
       { jobLevel: 20, gearScore: 55, mvpsDefeated: ['golden_thief_bug'], stagesCleared: ['sunken_story'] },
@@ -102,9 +103,9 @@ describe('替代 MVP 與解鎖條件規則', () => {
   });
 });
 
-it('保留轉換前的裝備分數門檻，仍檢查前關 MVP 與職業門檻', () => {
+it('保留轉換前的裝備分數記錄，狩獵地圖不再被前關 MVP 擋住，轉職關仍檢查職業門檻', () => {
   const progress = { jobLevel: 10, gearScore: 5, forgeStageEligibility: ['sewer', 'prt_castle'] };
-  expect(evaluateStageUnlockById(progress, 'sewer')).toMatchObject({ gsOk: true, mvpOk: false, unlocked: false });
+  expect(evaluateStageUnlockById(progress, 'sewer')).toMatchObject({ gsOk: true, mvpOk: false, unlocked: true });
   expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: ['mastering'] }, 'sewer'))
     .toMatchObject({ gsOk: true, unlocked: true });
   expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: ['moonlight'] }, 'prt_castle'))
@@ -122,5 +123,40 @@ describe('resolveDynamicLevel', () => {
     expect(scaled?.damage).toBeCloseTo(1.4);
     expect(scaled?.mobLevel).toBe(18);
     expect(resolveDynamicLevel('prontera', 99, ['prontera'])?.hp).toBeCloseTo(2.8);
+  });
+});
+
+describe('resolveMonsterLevelScale（怪物等級規則）', () => {
+  it('角色等級等於關卡最高建議等級時倍率為 1，現有關卡數值不變', async () => {
+    const { resolveMonsterLevelScale } = await import('./stage.rules');
+    expect(resolveMonsterLevelScale('prontera', 8)).toMatchObject({ hp: 1, damage: 1, exp: 1, mobLevel: 8 });
+  });
+
+  it('不看是否通關，等級越高怪物與首領越強且沒有上限', async () => {
+    const { resolveMonsterLevelScale } = await import('./stage.rules');
+    const low = resolveMonsterLevelScale('prontera', 20);
+    const high = resolveMonsterLevelScale('prontera', 99);
+    expect(low.hp).toBeGreaterThan(1);
+    expect(high.hp).toBeGreaterThan(low.hp);
+    expect(high.mobLevel).toBe(99);
+  });
+
+  it('低於關卡最低等級時以最低等級計', async () => {
+    const { resolveMonsterLevelScale, getStageLevelRange } = await import('./stage.rules');
+    const { min } = getStageLevelRange('sewer');
+    expect(resolveMonsterLevelScale('sewer', 1).mobLevel).toBe(min);
+  });
+});
+
+describe('難度的怪物等級加成', () => {
+  it('hell6 的怪物等級比普通高約 98%，血量約等於舊版 2.5 倍', async () => {
+    const { resolveMonsterLevelScale } = await import('./stage.rules');
+    const normal = resolveMonsterLevelScale('prontera', 40, 'normal');
+    const hell = resolveMonsterLevelScale('prontera', 40, 'hell6');
+    expect(normal.mobLevel).toBe(40);
+    expect(hell.mobLevel).toBe(79);
+    expect(hell.hp / normal.hp).toBeGreaterThan(2.4);
+    expect(hell.hp / normal.hp).toBeLessThan(2.6);
+    expect(hell.damage).toBeGreaterThan(normal.damage);
   });
 });
