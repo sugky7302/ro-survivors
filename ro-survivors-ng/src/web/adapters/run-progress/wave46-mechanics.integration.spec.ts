@@ -322,7 +322,7 @@ describe('Wave 46 (2) E5/E16 中斷快照完整恢復與結算冪等性', () => 
     const reward = {
       settleId: 'run-idem-42',
       fieldRewards: { materials: { 984: 1 }, baseStones: { 2: 2 }, affixShards: { luk: 1 },
-        runes: { plague_lord: 1 }, salvaged: 0 },
+        salvaged: 0 },
       stage: 'geffen',
       win: true,
       level: 10,
@@ -356,7 +356,6 @@ describe('Wave 46 (2) E5/E16 中斷快照完整恢復與結算冪等性', () => 
     expect(stash.materials[984]).toBe(1);
     expect(stash.affixShards?.['luk']).toBe(1);
     expect(stash.baseStones?.[2]).toBe(2);
-    expect(stash.runes?.['plague_lord']).toBe(1);
     expect(backing.get(CHARACTER_STORAGE_KEY)).toBe(rosterAfterFirst);
     const savedHero = (JSON.parse(rosterAfterFirst!) as { level: number; exp: number; jobLevel: number; jobExp: number }[])[0]!;
     expect(savedHero.level > 1 || savedHero.exp > 0).toBe(true);

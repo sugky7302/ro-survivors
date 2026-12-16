@@ -28,8 +28,7 @@ import type { AccountStash, GearInstance } from '../../inventory/account-stash';
 import { EquipmentSlotId } from '../../items/item-identifiers';
 import { EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
 import { petDefinition } from '../../pets/pet.rules';
-import { equippedRuneKeys, RUNE_TALENTS } from '../../talents/rune-talents';
-import { reconcileRuneTalents, getJobLineage, getTalentById, sanitizeTalentAllocations } from '../../talents/talent.rules';
+import { getJobLineage, getTalentById, sanitizeTalentAllocations } from '../../talents/talent.rules';
 import { TALENT_JOB_META } from '../../talents/talents.catalog';
 
 /** 擷取角色當前育成狀態為 v1 方案快照（對應 bundle v9） */
@@ -170,9 +169,6 @@ export function applyLoadoutPreset(
       effectiveSpec, profile,
     );
     nextTalents = sanitized;
-    for (const node of RUNE_TALENTS) {
-      if (preset.t[node.id] === node.cost) nextTalents[node.id] = node.cost;
-    }
     if (Object.keys(sanitized).some(id => getTalentById(id)?.job === job)) {
       nextSecondary = secondarySpecialization(profile);
     }
@@ -354,9 +350,7 @@ export function applyLoadoutPreset(
   const nextCharacter: Character = {
     ...character,
     stats: nextStats,
-    // 只在整套裝備已決定後計算資格，不因先卸下舊件而退點。
-    talents: reconcileRuneTalents(job, character.jobLevel, nextTalents,
-      equippedRuneKeys({ equipped: nextEquipped }, stash.inventory), character),
+    talents: nextTalents,
     equipped: nextEquipped,
     look: nextLook,
     secondarySpec: nextSecondary,

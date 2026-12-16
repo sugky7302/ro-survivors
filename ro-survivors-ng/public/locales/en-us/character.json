@@ -75,7 +75,7 @@
     "noMigration": "No conversion needed.",
     "migrationBlocked": "Check unfinished crafting, jewel mappings and stock. Save unchanged.",
     "migrationPreview": "Convert {gear} items, {loose} loose and {socketed} socketed jewels, and {dust} dust. Grant {stones} T3 stones. Return {cards} cards, {runes} runes and {talents} talent points. Reset talents in {presets} presets. Keep {snapshots} runs unchanged.",
-    "migrationLoss": "Compatible export omits presets, expedition setup, base progress, imprints, runes, stones and shards. Keep a full backup.",
+    "migrationLoss": "Compatible export omits presets, expedition setup, base progress, imprints, stones and shards. Keep a full backup.",
     "history": "Save history",
     "historyHint": "This browser keeps the last 3 distinct backups. Clearing site data deletes them.",
     "noHistory": "No backups yet. A backup is created before importing or restoring.",
@@ -253,7 +253,6 @@
     "changed": "Some core or banished skills are no longer valid. Review your setup.",
     "weight": "Weight",
     "gear": "Gear",
-    "rune": "Rune eligibility",
     "apply": "Apply setup",
     "missing": "Missing gear"
   },
@@ -265,8 +264,7 @@
     "inventory": "Inventory",
     "job": "Job",
     "pets": "Pets",
-    "status": "Status",
-    "runes": "Runes"
+    "status": "Status"
   },
   "profile": {
     "title": "Profile",
@@ -281,44 +279,15 @@
     "close": "Close"
   },
   "runeBoard": {
-    "capacity": "Capacity {used}/{total}",
-    "points": "Rune points {free}/{total} left",
-    "layout": "Board {n}",
-    "generic": "Generic and rare runes",
-    "resonance": "School resonance",
-    "cost": "Cost {n}",
-    "upgrade": "Upgrade (spends points)",
-    "downgrade": "Downgrade (refunds points)",
-    "place": "Place",
-    "remove": "Remove",
-    "intro": "The rune board replaces talent points. When enabled, your talents convert to runes; pure base-stat bonuses are not kept.",
-    "enable": "Enable rune board",
-    "error": {
-      "unknownRune": "No such rune.",
-      "notOwned": "You do not own this rune.",
-      "duplicate": "Already on the board.",
-      "jobMismatch": "This rune does not fit your job.",
-      "overCapacity": "Not enough capacity.",
-      "convertLimit": "Only one conversion rune per board.",
-      "notPlaced": "This rune is not on the board.",
-      "resonanceBreak": "Removing it breaks resonance and exceeds capacity.",
-      "layoutIndex": "Cannot use this board.",
-      "maxLevel": "Already at max level.",
-      "minLevel": "Already level 1.",
-      "notEnoughPoints": "Not enough rune points."
-    },
     "rune": {
       "gAmpProjectile": "Projectile Boost",
       "gAmpFire": "Fire Boost",
       "gAmpPoison": "Poison Boost",
       "gAmpMelee": "Melee Boost",
-      "gThrProjectile5": "Projectile Threshold",
-      "gThrArea5": "Area Threshold",
       "gRareProjectile": "Rare Projectile Boost",
       "gRareFire": "Rare Fire Boost",
       "gRarePoison": "Rare Poison Boost",
       "gRareMelee": "Rare Melee Boost"
-    },
-    "level": "Lv.{n}/{max}"
+    }
   }
 }

@@ -1,6 +1,5 @@
 import { expeditionSets } from '../expedition-sets';
 import { collectGearTriggers } from '../gear-effects/gear-triggers';
-import { refreshRuneTalents } from '../../talents/talent.rules';
 import { maxSkillSlotsForRank } from '../../combat/combat.constants';
 import { weaponTiming } from '../../combat/attack-speed';
 import { computeLoadoutStats } from '../../characters/stats/battle-stat-projection';
@@ -13,12 +12,11 @@ import { ACTIVE_SKILL_SPECS } from '../../skills/skill-specs.catalog';
 import { getJobLineage } from '../../talents/talent.rules';
 import { expeditionBanishLimit, expeditionSelection, type ExpeditionSelection } from './expedition';
 
-/** 依職系與當前裝備建立學習池。符文只能提高合法技能的權重。 */
+/** 依職系與當前裝備建立學習池。技能等級決定學習權重。 */
 export function expeditionPool(
   character: Character, loadout: BattleLoadoutSummary,
   levels: Readonly<Record<string, number>> = {},
 ) {
-  const runes = new Set(loadout.runeSkillIds);
   const jobs = getJobLineage(character.promotion ?? character.job);
   const ids = new Set(jobs.flatMap(job => jobSkillIds(job, character)));
   const skills = [];
@@ -28,9 +26,8 @@ export function expeditionPool(
     if (spec.needsShield && !loadout.hasShield) continue;
     if (spec.weapons?.length && (!loadout.weaponType || !spec.weapons.includes(loadout.weaponType))) continue;
     const level = levels[id] ?? 0;
-    const rune = runes.has(id);
-    const weight = rune || level >= 2 ? 200 : level > 0 ? 150 : 100;
-    skills.push({ id, name: spec.name, level, rune, weight } as const);
+    const weight = level >= 2 ? 200 : level > 0 ? 150 : 100;
+    skills.push({ id, name: spec.name, level, weight } as const);
   }
   return skills;
 }
@@ -67,19 +64,15 @@ export function previewExpedition(character: Character, stash: AccountStash) {
 export function expeditionGearPreview(character: Character, stash: AccountStash) {
   const worn = new Set(Object.values(character.equipped));
   const items = stash.inventory.filter(gear => worn.has(gear.uid));
-  const current = refreshRuneTalents(character, items);
-  const { stats } = previewExpedition(current, { ...stash, inventory: items });
+  const { stats } = previewExpedition(character, { ...stash, inventory: items });
   const trigger = collectGearTriggers(items, true).find(rule => rule.event === 'OnHit' &&
     rule.skill === 'meteor_storm' && rule.cooldownMs === 250);
   const sets = expeditionSets(items);
-  const shadow = items.some(item => item.runes?.includes('obsidian_disaster'));
   return {
     aspd: Math.round(weaponTiming({ agi: stats.agi, flat: stats.flatAspd }).rawAspd * 100) / 100,
     meteor: Math.round((trigger?.chance ?? 0) * 100),
     discovery: Math.round(stats.luckDiscoveryBonus * 1000) / 10,
     gold: Math.round((stats.luckGoldBonus + sets.gold) * 1000) / 10,
     explorer: sets.pieces,
-    shadow: shadow ? 1 : 0,
-    dark: shadow && current.talents?.['wizard.shadow'] === 5 ? 1 : 0,
   };
 }

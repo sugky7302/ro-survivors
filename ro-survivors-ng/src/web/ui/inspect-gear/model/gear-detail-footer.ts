@@ -1,10 +1,9 @@
-import { RUNE_TALENTS } from '@game/skills';
 import type { GearInstance } from '@game/inventory';
 import {
   cardNameKey, collectCardBonusTexts, getCardArtworkId, getCardArtworkPath, getCardById,
   getExpandedCardById,
 } from '@game/items';
-import { getCardSlotCount, isRuneId, RUNES } from '@game/equipment';
+import { getCardSlotCount } from '@game/equipment';
 import { resolveManifestCardImageUrl, resolveManifestIconUrl, type AssetManifest } from '@web/adapters/assets';
 import { type Locale, type Translator } from '@web/adapters/locale';
 import type { DetailFooter, DetailIconRow } from '@web/ui/controls';
@@ -38,17 +37,6 @@ export function buildGearDetailFooter(
   return {
     rows: [
       ...gearCardContents(gear).map((id) => cardRow(id, manifest, t)),
-      ...(gear.runes ?? []).map((id): DetailIconRow => {
-        if (!id) return { label: t('equipment.tooltip.emptyInlay'), shape: 'gem', filled: false };
-        const rune = isRuneId(id) ? RUNES[id] : undefined;
-        return {
-          label: t(RUNE_TALENTS.find(node => node.rune === id)?.name ?? rune?.nameKey ?? 'equipment.rune.unknown'),
-          shape: 'gem',
-          filled: true,
-          quality: gear.quality,
-          bonus: rune ? t(rune.effectKey) : undefined,
-        };
-      }),
     ],
     badge: t('equipment.tooltip.gsBadge', { score }),
   };

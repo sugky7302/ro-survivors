@@ -76,17 +76,11 @@
           @if (baseStatsSummary(eq); as stats) {
             <div class="base-stats">{{ stats }}</div>
           }
-          @if (runeWordFor(eq); as word) {
-            <div data-equipped-rune-word>
-              <b class="quality-name" [attr.data-quality]="word.quality">{{ word.nameKey | translate }}</b>
-              · {{ (activeWordUid() === eq.uid ? 'equipment.rune.active' : 'equipment.rune.inactive') | translate }}
-            </div>
-          }
           @if (affixLines(eq); as lines) {
             @if (lines.length) {
               <ul class="bon-list" role="list">
                 @for (line of lines; track $index) {
-                  <li [class.accent]="line.source === 'fixed' || line.source === 'rune-word'">{{ affixLineText(line) }}</li>
+                  <li [class.accent]="line.source === 'fixed'">{{ affixLineText(line) }}</li>
                 }
               </ul>
             }

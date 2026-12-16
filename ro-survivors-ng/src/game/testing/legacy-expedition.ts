@@ -17,10 +17,10 @@ export function legacyExpedition() {
   );
   const second: Character = {
     ...first, id: 'knight2', name: 'Knight', slot: 1, level: 80, jobLevel: 50, job: 'knight',
-    promotion: 'knight', spec: 0, equipped: { armor: 'armor15' }, runeWordChoice: { uid: 'armor15' },
+    promotion: 'knight', spec: 0, equipped: { armor: 'armor15' },
   };
   const advanced: Character = {
-    ...second, id: 'lord3', name: 'Lord', slot: 2, equipped: {}, runeWordChoice: { uid: null },
+    ...second, id: 'lord3', name: 'Lord', slot: 2, equipped: {},
     glastRescued: true, advancedJob: AdvancedJob.LordKnight, secondarySpec: 1,
   };
   const armor = {
@@ -40,7 +40,7 @@ export function legacyExpedition() {
     pendingLevelUps: 1, skillDeityPending: 1,
     pyramidPlayer: { v: 1, deityOpen: true, buffs: [], weapons: [] },
     slots, weapons: slots.map(id => ({ id, history: [] })),
-    affixLoadout: { gear: [armor], equipped: second.equipped, runeWordChoice: second.runeWordChoice },
+    affixLoadout: { gear: [armor], equipped: second.equipped },
     runItems: new Map([
       ['deity', { item: 'g_avarice', vals: [10], quality: 1 }],
       ['potion', { item: 'p_regen', vals: [3], quality: 1 }],

@@ -1,5 +1,4 @@
 import { bindTownMouse } from './town-mouse';
-import { refreshRuneTalents } from '@game/skills';
 import { ChatLog } from '@web/adapters/chat-log';
 import { ChatLogComponent } from '@web/ui/chat-log';
 import {
@@ -23,7 +22,7 @@ import { GameLoop } from '@web/adapters/game-session';
 import { InputRouter } from '@web/adapters/input';
 import { fetchAssetManifest, type AssetManifest } from '@web/adapters/assets';
 import {
-  activeRuneWord, hasEquippedForgeChoice, type ApplyPresetContext, type ApplyPresetResult,
+  hasEquippedForgeChoice, type ApplyPresetContext, type ApplyPresetResult,
 } from '@game/equipment';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
@@ -325,7 +324,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private readonly roster = computed(() => preserveStageGearAccess(this.storage, this.storedRoster(), this.stash()));
   protected readonly activeCharacter = computed(() => {
     const character = this.roster().find(({ id }) => id === this.characterId);
-    return character ? refreshRuneTalents(normalizeCharacter(character), this.stash().inventory) : undefined;
+    return character ? normalizeCharacter(character) : undefined;
   });
   protected readonly otherCharacters = computed(() => this.roster()
     .filter(({ id }) => id !== this.characterId).map(normalizeCharacter));
@@ -679,17 +678,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.saveChange({ stash });
   }
 
-  /** 同時保存角色及倉庫。已指派的配方失效時將選項清為關閉。 */
+  /** 同時保存角色及倉庫。 */
   protected saveChange(change: Partial<CharacterPanelChangeEvent> & { cosmetics?: CosmeticCollection }): void {
     const values = new Map<ProgressKey, unknown>();
-    const inventory = (change.stash ?? this.stash()).inventory;
     const roster = this.roster();
-    const updated = roster.map((entry) => {
-      const character = refreshRuneTalents(change.character?.id === entry.id ? change.character : entry, inventory);
-      const choice = character.runeWordChoice;
-      return choice?.uid && !activeRuneWord(character.equipped ?? {}, inventory, choice)
-        ? { ...character, runeWordChoice: { uid: null } } : character;
-    });
+    const updated = roster.map((entry) => change.character?.id === entry.id ? change.character : entry);
     if (updated.some((entry, index) => entry !== roster[index])) values.set(CHARACTER_STORAGE_KEY, updated);
     if (change.stash) values.set(ACCOUNT_STASH_STORAGE_KEY, change.stash);
     if (change.cosmetics) values.set(COSMETICS_STORAGE_KEY, change.cosmetics);

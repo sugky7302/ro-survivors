@@ -2,11 +2,10 @@ import type { MirrorImage } from '../../skills/mirror-image';
 import type { HuntSnapshot } from '../../modes/expedition/hunt';
 import type { IncomingDamageSnapshot } from './incoming-damage';
 
-/** 保存入場裝備，舊存檔可省略符文之語。 */
+/** 保存入場裝備。 */
 interface RunLoadout {
   readonly equipped: Readonly<Record<string, string>>;
   readonly gear: readonly JsonRecord[];
-  readonly runeWordChoice?: { readonly uid: string | null; readonly skill?: 'arrow_repel' | 'shuriken' };
 }
 
 /** 保留歷代存檔的可選欄位，解讀前由各領域驗證。 */
@@ -119,10 +118,7 @@ export interface RunSnapshotV1 {
   /** 保存本局出發的局外據點，供續玩及結束時返回。 */
   readonly returnHub?: 'south-gate';
   /** 新制戰鬥保存入場裝備，續玩時使用同一份孔位和詞條。 */
-  readonly forgeLoadout?: RunLoadout & {
-    /** 1 表示星瀾以遺物為門檻。舊快照省略此欄。 */
-    readonly relicRuneRules?: 1;
-  };
+  readonly forgeLoadout?: RunLoadout;
   readonly cheat?: RunCheatState;
   readonly savedAt?: number;
   readonly stage: string;

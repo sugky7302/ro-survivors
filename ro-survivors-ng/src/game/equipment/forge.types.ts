@@ -9,7 +9,6 @@ export interface ForgeQualityRule {
   readonly random: number;
   readonly tiers: readonly [number, number];
   readonly cardSockets: readonly [number, number];
-  readonly runeSockets: number;
   readonly kinds: readonly ForgeAffixKind[];
   readonly specialLimit: number;
   readonly baseMultiplier: number;

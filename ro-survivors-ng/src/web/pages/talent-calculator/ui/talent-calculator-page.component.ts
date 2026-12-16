@@ -161,9 +161,6 @@ interface JobLineVm {
 
               }
 
-              @if (store.selectedJobId() === 'wizard' || store.selectedJobId() === 'assassin') {
-                <p>{{ 'talent.rune.simulated' | translate }}</p>
-              }
               <div class="calc-bar">
                 <b>
                   {{
@@ -206,7 +203,7 @@ interface JobLineVm {
               <ro-talent-tree-board
                 [treeJobId]="store.selectedJobId()"
                 [currentJobId]="store.selectedJobId()"
-                [jobLevel]="maxJobLevel" [runeKeys]="store.runeKeys"
+                [jobLevel]="maxJobLevel"
                 [allocations]="store.currentAllocations()"
                 [lockedSpec]="store.lockedSpec()"
                 [mode]="store.mode()"

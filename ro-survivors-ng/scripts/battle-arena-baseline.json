@@ -278,7 +278,7 @@
   "expected": {
     "prontera": {
       "eventSha256": "3db0790fb4a870677bf3aa5e35c0fb48bb375e3d45e930ff1d8965995a7c3981",
-      "snapshotSha256": "2fc7fa141abb4c30dbafe56dfa3d1aa05d2ee08dc6ef0244ff1ee3d29813eccc",
+      "snapshotSha256": "a3f504cb38663d83730631fdc393a7e575a54b88a42c39bc5d4260870d27fb0b",
       "eventTypes": {
         "monster_spawn": 33,
         "skill_cast": 24,
@@ -296,7 +296,7 @@
     },
     "mvp_arena": {
       "eventSha256": "68fb059e88a00e5c719df1242ff0c0530d66076344110383da6cddd535451c42",
-      "snapshotSha256": "1c4ac19c82caca09a046b35cccecf7da953541e92c9b8c09fde20d5e6f6cbddd",
+      "snapshotSha256": "b381c68688deaf3e16a220d720b19444418f62173fcb22f33af1130d880675ed",
       "eventTypes": {
         "monster_spawn": 360,
         "skill_cast": 73,
@@ -324,7 +324,7 @@
     },
     "endless": {
       "eventSha256": "f9d31ac995b660744cef36c87be5226cb5236340cb22ac284809e2ead0fddc75",
-      "snapshotSha256": "e7872c86efeaf4f33019b94ca621838ee5a49d796383bf73c13d2509bee405ec",
+      "snapshotSha256": "12e827b9e706b1059e87e6aa841aadf078a78746279db62075b2b2008ec94ac8",
       "eventTypes": {
         "tower_theme": 1,
         "boss_announce": 1,
@@ -342,7 +342,7 @@
     },
     "prt_castle": {
       "eventSha256": "bb264aabead02ef024ecb39aa75a79d667a6baa4bea44020efe871ae1395edbf",
-      "snapshotSha256": "5cd33753a26322915ccc9091429c38b620577fe7cdcf02c92848871c56b16bde",
+      "snapshotSha256": "ee25f719cb21042ba1dc9f35096227c975f4593a8674baf354c0f306bce36651",
       "eventTypes": {
         "fx": 15,
         "sfx": 77,
@@ -378,7 +378,7 @@
     },
     "arena-baseline-60": {
       "eventSha256": "9a94f34b678be3ce253dbb831036256b7bb2b9c65d137dc5e7a491231e46f174",
-      "snapshotSha256": "5015835e33fbf475066099a7bf6fecbeffaf2ec62e669cd0ae31dd5c24d34219",
+      "snapshotSha256": "02e6a7ffa20130c4082f4678b80ad26b9fa8e2a7061be711614203cfdd042b2e",
       "eventTypes": {
         "tower_theme": 1,
         "boss_announce": 1,
@@ -396,7 +396,7 @@
     },
     "arena-baseline-30": {
       "eventSha256": "d47180f4a816aef59f9d8d39b71f0ccb87e95c122b7be0ff67111cab512678a8",
-      "snapshotSha256": "a2b2e45279eb1c23250c8f477a7ff9af1a97663058e263f76a530c60ba74aa3b",
+      "snapshotSha256": "ace963b230c9be32f35ffcfaf59a970e9f5568f8a4aefb00ebcdac2bd203b8b5",
       "eventTypes": {
         "tower_theme": 1,
         "monster_spawn": 194,

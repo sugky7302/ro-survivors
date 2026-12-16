@@ -14,7 +14,6 @@
         0,
         0
       ],
-      "runeSockets": 0,
       "kinds": [
         "base"
       ],
@@ -34,7 +33,6 @@
         1,
         1
       ],
-      "runeSockets": 0,
       "kinds": [
         "base"
       ],
@@ -54,7 +52,6 @@
         2,
         1
       ],
-      "runeSockets": 0,
       "kinds": [
         "base",
         "skill"
@@ -75,7 +72,6 @@
         3,
         1
       ],
-      "runeSockets": 2,
       "kinds": [
         "base",
         "skill",
@@ -97,7 +93,6 @@
         4,
         2
       ],
-      "runeSockets": 3,
       "kinds": [
         "base",
         "skill",
@@ -120,7 +115,6 @@
         4,
         2
       ],
-      "runeSockets": 4,
       "kinds": [
         "base",
         "skill",
@@ -145,7 +139,6 @@
         0,
         0
       ],
-      "runeSockets": 0,
       "kinds": [
         "base"
       ],

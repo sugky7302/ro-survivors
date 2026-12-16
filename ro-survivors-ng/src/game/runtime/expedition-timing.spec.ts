@@ -144,20 +144,6 @@ describe('單局事件排程', () => {
   });
 });
 
-it('暗影天啟轉換隕石標籤，複製命中消耗十層，內冷與深度擋下的命中不扣層', () => {
-  const battle = battleSample();
-  const engine = new ExpeditionEvents(battle, { 'wizard.shadow': 5 });
-  const event: ExpeditionEvent = {
-    skill: 'meteor_storm', atMs: 10, source: 'copy', depth: 0, kind: 'hit', targetId: 1, sequence: 0,
-  };
-  expect(engine.tags(event.skill)).not.toEqual(new ExpeditionEvents(battleSample()).tags(event.skill));
-  expect(engine.shadowHit(event, 9)).toBe(9);
-  expect(engine.shadowHit(event, 12)).toBe(2);
-  expect(engine.shadowHit({ ...event, atMs: 209 }, 10)).toBe(10);
-  expect(engine.shadowHit({ ...event, atMs: 210, depth: 1, source: 'talent' }, 10)).toBe(10);
-  expect(battle.events).toMatchObject([{ source: 'talent', depth: 1, skill: 'meteor_storm' }]);
-});
-
 it('連續 15 分鐘以 60 Hz 推進，140 ms 普攻與 60 ms 複製不累積誤差', () => {
   const battle = battleSample();
   battle.skills.length = 1;
@@ -183,16 +169,14 @@ it('連續 15 分鐘以 60 Hz 推進，140 ms 普攻與 60 ms 複製不累積誤
   expect(Math.max(...copies.map((at, i) => Math.abs(at - originals[i]! - 60)))).toBeLessThan(0.001);
 });
 
-it('讀檔重新編譯暗影天啟，拔除符文恢復火屬性，同時到期按序號執行', () => {
+it('讀檔後同時到期的延遲命中按序號執行', () => {
   const battle = battleSample();
-  const events = new ExpeditionEvents(battle, { 'wizard.shadow': 5 });
-  const dark = events.tags('meteor_storm');
+  const events = new ExpeditionEvents(battle);
   const original = { kind: 'cast', skill: 'firebolt', source: 'original', sequence: 0, depth: 0, atMs: 0 } as const;
   events.delayHit(original, 2, 60);
   events.delayHit(original, 1, 60);
   battle.events.reverse();
   const restored = new ExpeditionEvents(battle);
-  expect(restored.tags('meteor_storm')).not.toEqual(dark);
   const ids: number[] = [];
   restored.step([], 60, { chance: () => 0, release: event => { ids.push(event.targetId!); return true; } });
   expect(ids).toEqual([2, 1]);

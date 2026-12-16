@@ -114,7 +114,6 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   }
   const loadout = value['forgeLoadout'];
   if (loadout !== undefined && (!isRecord(loadout) || !isRecord(loadout['equipped']) ||
-      (loadout['relicRuneRules'] !== undefined && loadout['relicRuneRules'] !== 1) ||
       !Object.values(loadout['equipped']).every((uid) => typeof uid === 'string') ||
       !Array.isArray(loadout['gear']) || !loadout['gear'].every(isRecord))) return false;
   const player = value['player'];

@@ -1,4 +1,3 @@
-import { refreshRuneTalents, RUNE_TALENTS } from '@game/skills';
 import {
   afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef,
   inject, input, output, signal, viewChild,
@@ -9,15 +8,13 @@ import {
 } from '@game/items';
 import type { Character } from '@game/characters';
 import {
-  activeRuneWord, equippedRuneWords, ForgeSocketKind, forgeSocketContents, getEquipmentById, isRuneId,
-  matchRuneWord, possibleRuneWords, RUNES, WIND_FEATHER_SKILLS, type WindFeatherSkill,
+  ForgeSocketKind, forgeSocketContents,
   canInsertForgeSocket, canManageGearSockets, forgeSocketRemovalCost, insertForgeSocket,
   removeForgeSockets, type ForgeSocketAddress,
   type ForgeSocketRemoval,
 } from '@game/equipment';
 import { formatKeyedGearName } from '@web/ui/item';
-import { ACTIVE_SKILL_SPECS, getJobSkillPool, getJobLineage } from '@game/skills';
-import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
+import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective, RoGearIconComponent } from '@web/ui/controls';
 import type { CharacterPanelChangeEvent } from '../model/character-panel.types';
 
@@ -34,7 +31,7 @@ interface PendingSocketRemoval {
   readonly cost: number;
 }
 
-/** 在鐵匠視窗管理卡片與符文。 */
+/** 在鐵匠視窗管理卡片孔位。 */
 @Component({
   selector: 'ro-gear-socket-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,9 +74,7 @@ interface PendingSocketRemoval {
     .jw-stock-title { margin: 12px 0 6px; }
     .jw-stock-empty { display: grid; place-items: center; min-height: 44px; color: var(--ro-muted); }
     .jw-stock-empty p { margin: 0; text-align: center; }
-    .forge-word { margin-block: 8px; }
-    .forge-word small, .j-name small { margin-inline-start: 6px; }
-    fieldset select { margin-inline: 6px; font: inherit; }
+    .j-name small { margin-inline-start: 6px; }
     .socket-confirmation { max-width: min(420px, 90vw); color: var(--ro-ink); background: var(--ro-panel); border: 1px solid var(--ro-line); }
     .socket-confirmation form { display: flex; gap: 8px; justify-content: end; }
     .socket-confirmation:modal, .socket-confirmation::backdrop { overscroll-behavior: contain; }
@@ -151,8 +146,9 @@ export class GearSocketPanelComponent {
 
   /** 依各類孔位的原順序建立顯示列。 */
   forgeHoles(gear: GearInstance): readonly ForgeHoleRow[] {
-    return [ForgeSocketKind.Card, ForgeSocketKind.Rune].flatMap((kind) =>
-      forgeSocketContents(gear, kind).map((value, index) => ({ id: `${kind}-${index}`, kind, index, value })));
+    return forgeSocketContents(gear, ForgeSocketKind.Card).map((value, index) => ({
+      id: `${ForgeSocketKind.Card}-${index}`, kind: ForgeSocketKind.Card, index, value,
+    }));
   }
 
   /** 切換裝備後預設選擇第一孔。 */
@@ -163,92 +159,16 @@ export class GearSocketPanelComponent {
     return holes.find(({ id }) => id === this.forgeHoleId()) ?? holes.find(({ value }) => value === null) ?? holes[0];
   });
 
-  /** 依穿戴欄位排序顯示可啟用的配方。 */
-  readonly equippedWords = computed(() => equippedRuneWords(this.character().equipped, this.stash().inventory));
-  /** 顯示已實際啟用的配方，與暫存的選單不同。 */
-  readonly activeWord = computed(() => activeRuneWord(
-    this.character().equipped, this.stash().inventory, this.character().runeWordChoice));
-  /** 顯示所選裝備已完成的配方。 */
-  readonly matchedWord = computed(() => {
-    const gear = this.selectedGear();
-    return gear && matchRuneWord(gear);
-  });
-  /** 列出仍能依孔序完成的配方及缺少的符文。 */
-  readonly recipePreviews = computed(() => {
-    const gear = this.selectedGear();
-    return gear ? possibleRuneWords(gear).filter((word) => word.id !== this.matchedWord()?.id).map((word) => ({
-      word, missing: word.runes.filter((id, index) => gear.runes?.[index] !== id)
-        .map((id) => this.i18n.t(RUNES[id].nameKey)),
-    })) : [];
-  });
-  /** 選擇先保存在視窗，直到玩家送出。 */
-  readonly requestedUid = signal<string | undefined>(undefined);
-  /** 疾風翎所選技能需再次通過配戴和職業檢查。 */
-  readonly requestedSkill = signal<WindFeatherSkill | undefined>(undefined);
-  /** 保留同一個啟用選項的既有技能。 */
-  readonly activationUid = computed(() => this.requestedUid() ?? this.activeWord()?.uid ?? '');
-  /** 找出目前編輯中的配方。 */
-  readonly activationWord = computed(() => this.equippedWords().find(({ uid }) => uid === this.activationUid()));
-  /** 找出目前編輯中的技能。 */
-  readonly assignment = computed(() => this.requestedSkill() ??
-    (this.activationUid() === this.character().runeWordChoice?.uid ? this.character().runeWordChoice?.skill : undefined));
-  /** 疾風翎只列出當前職業與武器可用的技能。 */
-  readonly windSkills = computed(() => {
-    const c = this.character();
-    const weapon = this.stash().inventory.find(({ uid }) => uid === c.equipped['weapon']);
-    const weaponType = weapon && getEquipmentById(weapon.itemId)?.wtype;
-    return WIND_FEATHER_SKILLS.filter((id) => {
-      const spec = ACTIVE_SKILL_SPECS[id];
-      return spec && weaponType && getJobLineage(c.promotion ?? c.job).some((job) => getJobSkillPool(job).includes(id)) &&
-        (!spec.weapons || spec.weapons.includes(weaponType));
-    });
-  });
-
-  /** 用語系的技能名稱顯示已指派項目。 */
-  skillName(id: WindFeatherSkill): string {
-    return this.i18n.t(`skill.${localeKeySegment(id)}.name`);
-  }
-
-  /** 切換配方時清除其他配方的暫存技能。 */
-  selectActivation(uid: string): void {
-    this.requestedUid.set(uid);
-    this.requestedSkill.set(undefined);
-  }
-
-  /** 暫存目前職業可用的技能。 */
-  assignSkill(value: string): void {
-    this.requestedSkill.set(this.windSkills().find((id) => id === value));
-  }
-
-  /** 儲存唯一啟用項。選擇關閉時明確保存 null。 */
-  saveActivation(event: Event): void {
-    event.preventDefault();
-    const entry = this.activationWord();
-    const skill = this.assignment();
-    if ((this.activationUid() && !entry) ||
-        (entry?.word.assignsSkill && (!skill || !this.windSkills().includes(skill)))) return;
-    const runeWordChoice = { uid: entry?.uid ?? null, ...(entry?.word.assignsSkill && { skill }) };
-    this.stateChanged.emit({ stash: this.stash(), character: { ...this.character(), runeWordChoice } });
-    this.requestedUid.set(undefined);
-    this.requestedSkill.set(undefined);
-  }
-
   /** 只列出可鑲入目前空孔的已持有物件。 */
   readonly forgeChoices = computed(() => {
     const gear = this.selectedGear();
     const hole = this.forgeHole();
     if (!gear || !hole || hole.value !== null) return [];
     const character = this.character();
-    const stock = hole.kind === ForgeSocketKind.Card ? this.stash().cards
-      : this.stash().runes ?? {};
-    return Object.entries(stock).flatMap(([key, count]) => {
-      const value = hole.kind === ForgeSocketKind.Card ? Number(key) : key;
+    return Object.entries(this.stash().cards).flatMap(([key, count]) => {
+      const value = Number(key);
       if (count <= 0 || !canInsertForgeSocket(gear, hole, value, character.promotion ?? character.job)) return [];
-      const rune = hole.kind === ForgeSocketKind.Rune && isRuneId(value) ? value : undefined;
-      const preview = rune ? matchRuneWord({
-        ...gear, runes: gear.runes?.map((id, index) => index === hole.index ? rune : id),
-      }) : undefined;
-      return [{ value, count, label: this.socketName({ ...hole, value }), rune: rune ? RUNES[rune].effectKey : undefined, preview }];
+      return [{ value, count, label: this.socketName({ ...hole, value }) }];
     });
   });
 
@@ -263,13 +183,9 @@ export class GearSocketPanelComponent {
   /** 顯示這一批拆卸的總費用。 */
   readonly removalCost = computed(() => forgeSocketRemovalCost(this.markedHoles()));
 
-  /** 翻譯鑲入的卡片、符文或空孔。未知符文仍能從舊存檔拆卸。 */
+  /** 翻譯鑲入的卡片或空孔。 */
   socketName({ kind, value }: ForgeHoleRow): string {
     if (value === null) return this.i18n.t('equipment.sockets.empty');
-    if (kind === ForgeSocketKind.Rune) {
-      const node = RUNE_TALENTS.find(entry => entry.rune === value);
-      return this.i18n.t(node?.name ?? (isRuneId(value) ? RUNES[value].nameKey : 'equipment.rune.unknown'));
-    }
     if (kind === ForgeSocketKind.Card && typeof value === 'number') {
       const card = getCardById(value) ?? getExpandedCardById(value);
       if (card) return this.i18n.t(cardNameKey(card.id));
@@ -293,7 +209,7 @@ export class GearSocketPanelComponent {
     const stash = insertForgeSocket(this.stash(), gear, hole, value, this.character(), this.otherCharacters());
     if (stash) {
       this.forgeHoleId.set(null);
-      this.stateChanged.emit({ stash, character: refreshRuneTalents(this.character(), stash.inventory) });
+      this.stateChanged.emit({ stash, character: this.character() });
     }
   }
 
@@ -307,7 +223,6 @@ export class GearSocketPanelComponent {
   holeIcon(kind: ForgeSocketKind): string {
     switch (kind) {
       case ForgeSocketKind.Card: return 'assets/icons/card.png';
-      case ForgeSocketKind.Rune: return 'assets/icons/rk_runemastery.png';
       case ForgeSocketKind.Jewel: return '';
     }
   }
@@ -330,6 +245,6 @@ export class GearSocketPanelComponent {
     const stash = removeForgeSockets(this.stash(), gear, request.selection, this.character().id, this.otherCharacters());
     if (!stash) return;
     this.removalIds.set([]);
-    this.stateChanged.emit({ stash, character: refreshRuneTalents(this.character(), stash.inventory) });
+    this.stateChanged.emit({ stash, character: this.character() });
   }
 }

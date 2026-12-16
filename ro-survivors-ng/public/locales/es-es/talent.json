@@ -1,13 +1,4 @@
 {
-  "rune": {
-    "shadow": "Apocalipsis sombrío · Desastre de obsidiana y Meteoritos, oscuridad y rotura de armadura",
-    "chain": "Cadena infinita · Hojas fantasma. Ataque básico de ladrón Nv. 5/10. Al acertar Ataque doble hay un 15%/30% de activar Golpe sónico. Crítico garantizado al Nv. 10.",
-    "venom": "Veneno hirviente · Señor de la peste, daño continuo crítico",
-    "refund": "Devolver",
-    "buy": "Asignar",
-    "lock": "Falta runa",
-    "simulated": "La simulación supone que llevas las runas correspondientes."
-  },
   "acolyte0Angelus": {
     "name": "Angelus",
     "description": {

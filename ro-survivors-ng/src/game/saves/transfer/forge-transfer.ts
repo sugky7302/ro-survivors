@@ -10,6 +10,14 @@ import { getJewelSocketCount } from '../../jewels/jewel.rules';
 import { isLoadoutRecord } from '../loadout-record';
 import { isSaveRecord, SAVE_CHARACTERS_KEY, type SaveV1 } from '../save-v1';
 
+/** 舊版單機倉庫仍可能帶有的符文欄位。符文已移除，轉出時一律剔除。 */
+interface LegacyRuneStash {
+  readonly runeFragments?: number;
+  readonly runes?: unknown;
+  readonly runeCatalog?: unknown;
+  readonly runeRewardedRuns?: unknown;
+}
+
 /** 每件轉換至相容存檔前需顯示的差異。 */
 export interface ForgeV1Difference {
   readonly uid: string;
@@ -39,9 +47,9 @@ export function projectForgeArchive(
     : account === undefined && isCharacterRosterV1(characters) ? migrateLegacyStash(characters) : {};
   const {
     expeditionVersion: _version, baseStones: _stones, affixShards: _shards, imprints: _imprints,
-    runeFragments: _fragments, runes: _runes, runeCatalog: _catalog, runeRewardedRuns: _rewarded,
-    legacyZenyNotice: _notice, forgeDust: _dust, forgeDustWeek: _dustWeek, ...legacyStock
-  } = stock;
+    settledRunIds: _settled, legacyZenyNotice: _notice, forgeDust: _dust, forgeDustWeek: _dustWeek,
+    runeFragments: _fragments, runes: _runes, runeCatalog: _catalog, runeRewardedRuns: _rewarded, ...legacyStock
+  } = stock as typeof stock & LegacyRuneStash;
   const cards = { ...stock.cards };
   const jewels = { ...stock.jewels };
   const differences: ForgeV1Difference[] = [];
@@ -50,7 +58,7 @@ export function projectForgeArchive(
   const project = (gear: GearInstance) => {
     if (gear.forge === undefined && !gear.qualityUpgrade && !gear.baseProgress) {
       const affixes = gear.affixes?.filter((affix) => !isSaveRecord(affix) || affix['stat'] !== SKILL_LEVEL_AFFIX);
-      const { refinement, baseProgress, mvpOrigin, runes, ...legacy } = gear;
+      const { refinement, baseProgress, mvpOrigin, runes, ...legacy } = gear as GearInstance & { readonly runes?: unknown };
       const omittedSkillLevel = affixes?.length !== gear.affixes?.length;
       if (!baseProgress && !mvpOrigin && !runes && !refinement && !omittedSkillLevel) return gear;
       const refine = refinement ? Math.min(gear.refine ?? 0, MAX_REFINE_LEVEL) : gear.refine;
@@ -84,7 +92,7 @@ export function projectForgeArchive(
   };
   const inventory = stock.inventory?.map(project);
   if (isCharacterRosterV1(characters)) {
-    data[SAVE_CHARACTERS_KEY] = characters.map(({ expedition: _expedition, forgeStageEligibility: _eligibility, runeWordChoice: _word, ...character }) => ({
+    data[SAVE_CHARACTERS_KEY] = characters.map(({ expedition: _expedition, forgeStageEligibility: _eligibility, ...character }) => ({
       ...character,
       ...(character.inventory ? { inventory: character.inventory.map((gear) => isGearInstance(gear) ? project(gear) : gear) } : {}),
     }));
@@ -105,7 +113,7 @@ export function projectForgeArchive(
       runLoot: run['runLoot'].map((entry) => isGearInstance(entry) ? project(entry) : entry),
     }) };
   }
-  if (_version || _stones || _shards || _imprints || differences.length || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined || _notice !== undefined || _dust !== undefined || _dustWeek !== undefined) {
+  if (_version || _stones || _shards || _imprints || differences.length || _settled !== undefined || _fragments !== undefined || _runes !== undefined || _catalog !== undefined || _rewarded !== undefined || _notice !== undefined || _dust !== undefined || _dustWeek !== undefined) {
     data[ACCOUNT_STASH_STORAGE_KEY] = { ...legacyStock, ...(inventory ? { inventory } : {}), cards, jewels };
   }
   return { save: { ...save, data }, differences };

@@ -89,13 +89,13 @@ async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action
 }
 
 describe('CharacterPanelComponent', () => {
-  it('從已穿戴裝備插卡、鑲嵌並確認拆卸，同步更新庫存和裝備欄', async () => {
+  it('從已穿戴裝備插卡並確認拆卸，同步更新庫存和裝備欄', async () => {
     const gear = rollForgePilot({
       uid: 'shield', itemId: 2104, quality: ForgeQuality.Epic,
-      cards: [null], jewels: [null], runes: [null],
+      cards: [null], jewels: [null],
     }, () => 0.3)!;
     const { fixture: panel } = await createFixture({ equipped: { shield: gear.uid } }, {
-      inventory: [gear], kafra: 12, cards: { 4066: 1 }, jewels: { 'g.str.2': 1 }, runes: { poringGel: 1 },
+      inventory: [gear], kafra: 12, cards: { 4066: 1 }, jewels: { 'g.str.2': 1 },
     });
     const fixture = TestBed.createComponent(BlacksmithDialogComponent);
     fixture.componentRef.setInput('character', panel.componentInstance.character());
@@ -115,12 +115,8 @@ describe('CharacterPanelComponent', () => {
     expect(component.stash().cards[4066]).toBeUndefined();
     expect(root.querySelector('[data-forge-hole="jewel-0"]')).toBeNull();
     expect(component.stash().jewels?.['g.str.2']).toBe(1);
-    click(fixture, '[data-forge-hole="rune-0"]');
-    click(fixture, '[data-socket-item="poringGel"]');
-    expect(component.stash().runes?.['poringGel']).toBeUndefined();
-    expect(component.stash().inventory[0]).toMatchObject({
-      cards: [4066], jewels: [null], runes: ['poringGel'],
-    });
+    expect(root.querySelector('[data-forge-hole="rune-0"]')).toBeNull();
+    expect(component.stash().inventory[0]).toMatchObject({ cards: [4066], jewels: [null] });
 
     click(fixture, '[data-forge-hole="card-0"]');
     click(fixture, '[data-forge-hole="card-0"]');
@@ -377,33 +373,20 @@ describe('CharacterPanelComponent', () => {
     expect(fixture.componentInstance.expeditionDraft()).toEqual({ core: 'coldbolt', banished: [] });
   });
 
-  it('巫師使用測試符文一次分配及退還暗影天啟五點', async () => {
-    const { fixture } = await createFixture({
-      job: 'wizard', promotion: 'wizard', jobLevel: 6, spec: 0, talents: { 'wizard.0.s1': 1 }, equipped: { weapon: 'staff' },
-    }, { inventory: [{ uid: 'staff', itemId: 1601, cards: [], runes: ['obsidian_disaster'] }] });
-    const events = bindChanges(fixture);
-    selectTab(fixture, 6);
-    click(fixture, '.rare-node button');
-    expect(events.at(-1)?.character.talents['wizard.shadow']).toBe(5);
-    expect(fixture.componentInstance.talentPointsLeft()).toBe(0);
-    click(fixture, '.rare-node button');
-    expect(fixture.componentInstance.talentPointsLeft()).toBe(5);
-  });
-
-  it('C3 預設裝備並切換九個分頁，兩種未分配點數保持可見', async () => {
+  it('C3 預設裝備並切換八個分頁，兩種未分配點數保持可見', async () => {
     const { fixture } = await createFixture();
     const el = fixture.nativeElement as HTMLElement;
     await TestBed.inject(TranslateService).setLocale('zh-TW');
     fixture.detectChanges();
 
     const tabs = el.querySelectorAll('[role="tab"]');
-    expect(tabs.length).toBe(9);
+    expect(tabs.length).toBe(8);
     expect(fixture.componentInstance.activeTab()).toBe('equip');
     expect(el.querySelector('.gs-total')).toBeTruthy();
 
     const tabsByContent = [
       'ro-equip-tab', 'ro-inv-tab', 'ro-cards-tab', 'ro-pet-roster',
-      'ro-cosmetic-wardrobe', 'ro-stats-tab', 'ro-talents-tab', 'ro-expedition-tab', 'ro-rune-board-tab',
+      'ro-cosmetic-wardrobe', 'ro-stats-tab', 'ro-talents-tab', 'ro-expedition-tab',
     ];
     for (const [index, selector] of tabsByContent.entries()) {
       selectTab(fixture, index);

@@ -62,11 +62,6 @@
               "minItems": 2,
               "maxItems": 2
             },
-            "runeSockets": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
             "kinds": {
               "minItems": 1,
               "type": "array",
@@ -106,7 +101,6 @@
             "random",
             "tiers",
             "cardSockets",
-            "runeSockets",
             "kinds",
             "specialLimit",
             "baseMultiplier",
@@ -164,11 +158,6 @@
               "minItems": 2,
               "maxItems": 2
             },
-            "runeSockets": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
             "kinds": {
               "minItems": 1,
               "type": "array",
@@ -208,7 +197,6 @@
             "random",
             "tiers",
             "cardSockets",
-            "runeSockets",
             "kinds",
             "specialLimit",
             "baseMultiplier",
@@ -266,11 +254,6 @@
               "minItems": 2,
               "maxItems": 2
             },
-            "runeSockets": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
             "kinds": {
               "minItems": 1,
               "type": "array",
@@ -310,7 +293,6 @@
             "random",
             "tiers",
             "cardSockets",
-            "runeSockets",
             "kinds",
             "specialLimit",
             "baseMultiplier",
@@ -368,11 +350,6 @@
               "minItems": 2,
               "maxItems": 2
             },
-            "runeSockets": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
             "kinds": {
               "minItems": 1,
               "type": "array",
@@ -412,7 +389,6 @@
             "random",
             "tiers",
             "cardSockets",
-            "runeSockets",
             "kinds",
             "specialLimit",
             "baseMultiplier",
@@ -470,11 +446,6 @@
               "minItems": 2,
               "maxItems": 2
             },
-            "runeSockets": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
             "kinds": {
               "minItems": 1,
               "type": "array",
@@ -514,7 +485,6 @@
             "random",
             "tiers",
             "cardSockets",
-            "runeSockets",
             "kinds",
             "specialLimit",
             "baseMultiplier",
@@ -572,11 +542,6 @@
               "minItems": 2,
               "maxItems": 2
             },
-            "runeSockets": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
             "kinds": {
               "minItems": 1,
               "type": "array",
@@ -616,7 +581,6 @@
             "random",
             "tiers",
             "cardSockets",
-            "runeSockets",
             "kinds",
             "specialLimit",
             "baseMultiplier",
@@ -674,11 +638,6 @@
               "minItems": 2,
               "maxItems": 2
             },
-            "runeSockets": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
             "kinds": {
               "minItems": 1,
               "type": "array",
@@ -718,7 +677,6 @@
             "random",
             "tiers",
             "cardSockets",
-            "runeSockets",
             "kinds",
             "specialLimit",
             "baseMultiplier",

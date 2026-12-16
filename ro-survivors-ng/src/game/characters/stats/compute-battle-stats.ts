@@ -26,7 +26,6 @@ import type { Character } from '../character.types';
 import {
   isForgeSkillEffectKind, ForgeSkillEffectKind, type ForgeSkillEffect,
 } from '../../equipment/forge-skill-effect';
-import { activeRuneWord, collectRuneEffects } from '../../equipment/runes.rules';
 import { readForgeState } from '../../equipment/forge.rules';
 import { computeRefinedBaseStats, getGearAffixRefineMultiplier } from '../../equipment/refine.rules';
 import {
@@ -40,10 +39,7 @@ import type { GearAffix } from '../../equipment/equipment.types';
 import { getJob } from '../../jobs';
 import { petBonuses, type PetCollection } from '../../pets';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '../../skills';
-import { ampBonusBySkill, characterRuneBoard, withRuneBoardTalents } from '../../rune-board/rune-board-character';
-import { activeRunes } from '../../rune-board/rune-board.rules';
-import { jobSkillIds } from '../../skills/expedition-catalog';
-import { RUNE_TALENTS, TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '../../talents';
+import { TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '../../talents';
 
 import {
   BASE_CRIT_MULT,
@@ -112,8 +108,7 @@ export interface BattleLoadoutSummary {
   readonly shieldItemId?: number;
   readonly hasShield: boolean;
   readonly basicSkillId: string;
-  /** 已穿戴符文明示對應的技能，僅影響合法池內的新技能權重。 */
-  readonly runeSkillIds?: readonly string[];
+  /** 天賦明示習得的技能。 */
   readonly learnedSkills: readonly string[];
   readonly startSkills: readonly TalentStartSkill[];
   readonly perks: Readonly<Record<PerkId, number>>;
@@ -143,8 +138,6 @@ export interface ComputeStatsInput {
   readonly secondJobSkillRules?: boolean;
   /** 舊快照續玩時保留原規則。 */
   readonly forgeSkillRules?: boolean;
-  /** 已錄製的舊入場配裝沿用當時的星瀾資格。 */
-  readonly legacyStarTide?: boolean;
   readonly skillLevelAffixRules?: boolean;
   readonly character: Character;
   readonly stash: AccountStash;
@@ -225,8 +218,7 @@ function resolvePerks(
  * 先合計職業、裝備與局內效果，再按基本等級換算六素質。局內升級只透過選卡影響面板。
  */
 export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStats {
-  const { stash } = input;
-  const character = withRuneBoardTalents(input.character);
+  const { character, stash } = input;
   const activeJobId = character.promotion ?? character.job;
   const activeJobDef = getJob(activeJobId) ?? getJob(character.job);
   const baseJobDef = getJob(character.job) ?? activeJobDef;
@@ -351,38 +343,6 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   }
 
   const sets = expeditionSets(equipped.map(entry => entry.instance));
-  const runeSkillIds = new Set<string>();
-  for (const { instance } of equipped) {
-    if (!instance.runes?.length) continue;
-    for (const node of RUNE_TALENTS) {
-      if (node.skill && instance.runes.includes(node.rune)) runeSkillIds.add(node.skill);
-    }
-  }
-  // 符文盤上指名技能的符文：讓該招進入學習池時權重提高（沿用符文加權）。
-  const board = characterRuneBoard(input.character);
-  const boardRunes = board ? activeRunes(board) : [];
-  for (const rune of boardRunes) if (rune.skill) runeSkillIds.add(rune.skill);
-  // 通用增幅符文：依標籤加到帶該標籤的技能，只進加算池。
-  if (boardRunes.length) {
-    const pool = jobLineage.flatMap((job) => jobSkillIds(job, character));
-    for (const [id, bonus] of ampBonusBySkill(boardRunes, [...pool, basicSkillId])) getOrCreateSkillMod(skillMods, id).dmg += bonus;
-  }
-  if (useForgeSkillRules) {
-    const equippedItems = equipped.map(({ instance }) => instance);
-    const choice = character.runeWordChoice;
-    const word = activeRuneWord(character.equipped, equippedItems, choice, { legacyStarTide: input.legacyStarTide })?.word;
-    const assigned = choice?.skill;
-    const skill = assigned ? ACTIVE_SKILL_SPECS[assigned] : undefined;
-    const validSkill = skill && jobLineage.some((job) => getJobSkillPool(job).includes(skill.id)) &&
-      (!skill.needsShield || hasShield) && (!skill.weapons || (weaponType !== undefined && skill.weapons.includes(weaponType)));
-    const rune = collectRuneEffects(equippedItems, word, validSkill ? assigned : undefined);
-    stats.maxHpPct += rune.hp;
-    stats.armor += rune.armor;
-    stats.speedMult += rune.speed;
-    stats.pickupRadius *= 1 + rune.pickup;
-    for (const effect of rune.skills) if (effect.skill) runeSkillIds.add(effect.skill);
-    forgeSkillAffixes.push(...rune.skills);
-  }
   const gearProjectiles = useForgeSkillRules ? stats.extraProjectiles : undefined;
   const equipmentSkillMods = useForgeSkillRules
     ? Object.fromEntries(Object.entries(skillMods).map(([id, mod]) => [id, { ...mod }])) : undefined;
@@ -750,7 +710,6 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     hasShield,
     basicSkillId,
     learnedSkills,
-    ...(runeSkillIds.size && { runeSkillIds: [...runeSkillIds] }),
     startSkills,
     perks: resolvePerks(input.achievementProgress, input.activePerks),
     expandedAttackModifiers,

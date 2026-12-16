@@ -40,18 +40,4 @@ describe('裝備詳情底部', () => {
     expect(buildGearDetailFooter({ uid: 'none', itemId: 1601, tier: 1, cards: [] }, 0, manifest, t, 'zh-TW'))
       .toEqual({ rows: [], badge: 'GS 0' });
   });
-
-  it('鑄造裝備只列出已開孔位，舊存檔的未知符文保留為已鑲嵌', () => {
-    const gear: GearInstance = {
-      uid: 'forge', itemId: 1202, tier: 3, quality: 5, forge: {},
-      cards: [], runes: [null, 'old-rune'],
-    };
-    expect(buildGearDetailFooter(gear, 4, null, t, 'zh-TW')).toEqual({
-      rows: [
-        { label: 'equipment.tooltip.emptyInlay', shape: 'gem', filled: false },
-        { label: 'equipment.rune.unknown', shape: 'gem', filled: true, quality: 5 },
-      ],
-      badge: 'GS 4',
-    });
-  });
 });

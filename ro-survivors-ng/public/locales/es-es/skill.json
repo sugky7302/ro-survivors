@@ -10,8 +10,6 @@
     "cooldown": "Espera base"
   },
   "picker": {
-    "chain": "Ataque doble → 15% de Golpe sónico",
-    "chainCritical": "Ataque doble → 30% de Golpe sónico crítico",
     "levelGains": "Nv {n}: +{d}% de daño · +{h}% de vida cada {levels} niveles",
     "level": "Nv {n}",
     "currentValue": "Ahora {v}",
