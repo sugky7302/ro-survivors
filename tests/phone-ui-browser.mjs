@@ -89,16 +89,31 @@ try {
     await page.close();
   }
   console.log("Device gate passed, including 599/600 and partial tablet viewport");
-  // Check the fully booted, unmodified desktop/tablet paths too. A narrow
-  // browser window on either screen must not mount the phone controls.
+  // Desktop and tablet share the entry scene, but keep the classic controls.
   for(const [kind,size,touch] of [["desktop",dims(1280,900),false],["tablet",dims(768,1024),true]]) {
-    const classic = await open(size,touch,undefined,true);
+    const classic = await open(size,touch,undefined,true,useWebkit);
+    const press = selector => touch ? classic.locator(selector).tap() : classic.locator(selector).click();
     await classic.locator("#sp-play:enabled").waitFor({timeout:90000});
-    assert.match(await classic.locator(".sp-bg").evaluate(el=>getComputedStyle(el).backgroundImage), /geffen\.jpg/);
-    assert.equal(await classic.evaluate(()=>window.phoneFixture.track()),"endless");
-    await classic.locator("#sp-play").click();
+    const background = classic.locator("#splash .sp-bg");
+    const artwork = await background.evaluate(el=>getComputedStyle(el).backgroundImage);
+    assert.match(artwork, /stages\/prontera\.jpg/);
+    assert.equal(await classic.locator(".sp-swirl").count(),0);
+    assert.equal(await classic.evaluate(()=>window.phoneFixture.track()),"title");
+    assert.equal(await classic.evaluate(()=>window.phoneFixture.playing()),false);
+    await classic.screenshot({path:fileURLToPath(new URL(kind+"-home.png",results)),animations:"disabled"});
+    await press("#sp-lang .sp-lang-btn");
+    await press("#sp-lang .sp-lang-btn");
+    if (!useWebkit) {
+      await classic.waitForFunction(()=>window.phoneFixture.playing());
+      await classic.evaluate(()=>window.phoneFixture.rememberTitle());
+    }
+    await press("#sp-play");
     await classic.locator("#charselect:not(.hidden)").waitFor();
-    assert.equal(await classic.evaluate(()=>window.phoneFixture.track()),"prontera");
+    assert.equal(await classic.locator("body.sp-backdrop #splash.menu .sp-bg").isVisible(),true);
+    assert.equal(await background.evaluate(el=>getComputedStyle(el).backgroundImage),artwork);
+    assert.equal(await classic.evaluate(()=>window.phoneFixture.track()),"title");
+    if (useWebkit) assert.equal(await classic.evaluate(()=>window.phoneFixture.playing()),false);
+    else assert.equal(await classic.evaluate(()=>window.phoneFixture.sameTitle()),true);
     await classic.evaluate(()=>window.phoneFixture.populate());
     await classic.locator("#slots .selected canvas[data-pose]").waitFor();
     assert.equal(await classic.locator("#slots .slot:visible").count(),15);
@@ -107,6 +122,13 @@ try {
     assert.equal(await classic.locator(".phone-toolbar").count(),0);
     assert.equal(await classic.locator("#profile-bar #pb-exit").isVisible(),true);
     await classic.screenshot({path:fileURLToPath(new URL(kind+".png",results)),animations:"disabled"});
+    await press("#btn-play");
+    await classic.locator("#lobby-ui:not(.hidden)").waitFor({timeout:60000});
+    await classic.locator("#loading").waitFor({state:"hidden",timeout:60000});
+    assert.equal(await classic.evaluate(()=>window.phoneFixture.track()),"prontera");
+    await press("#lobby-switch");
+    await classic.locator("#charselect:not(.hidden)").waitFor();
+    assert.equal(await classic.evaluate(()=>window.phoneFixture.track()),"title");
     await classic.close();
   }
   // Chromium mutes the output device at launch, so we can check real playback.
