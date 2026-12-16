@@ -19,7 +19,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickupCollection = Pick<BattleSimulationContext,
-  | 'addMonster' | 'difficulty' | 'monsters' | 'pendingChestBoost' | 'addOrRefreshBuff' | 'affixPoolRules' | 'affixTierRules' | 'applyMonsterSlow' | 'banishedIds'
+  | 'addMonster' | 'difficulty' | 'getSpawnDifficulty' | 'monsters' | 'pendingChestBoost' | 'addOrRefreshBuff' | 'affixPoolRules' | 'affixTierRules' | 'applyMonsterSlow' | 'banishedIds'
   | 'bankedChestCosts' | 'bankedLevels' | 'buildSkillHost' | 'canCollectMeat' | 'chestsOpened'
   | 'config' | 'dead' | 'elapsedMs' | 'events' | 'exp' | 'expNext' | 'focusedIds' | 'gainRunExp'
   | 'getBuffSnapshot' | 'getChestCost' | 'healPlayer' | 'hp' | 'isBankMode' | 'level' | 'lootCards'
@@ -104,7 +104,7 @@ function summonCursedGuards(this: BattlePickupCollection, chest: RuntimePickup):
     const angle = (Math.PI * 2 * i) / CURSED_CHEST_GUARDS;
     const guard = createRuntimeMonster({
       id: this.nextEntityId++, defId, x: chest.x + Math.cos(angle) * 90, y: chest.y + Math.sin(angle) * 90,
-      elapsedSec: this.elapsedMs / 1000, difficulty: this.difficulty, stageTier: script.stageTier,
+      elapsedSec: this.elapsedMs / 1000, difficulty: this.getSpawnDifficulty(), stageTier: script.stageTier,
       gemExpMult: script.gemExpMult, script, elite: true,
     });
     if (!guard) continue;

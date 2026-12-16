@@ -151,6 +151,8 @@ export interface BattleHudView {
   readonly zeny?: number;
   /** 下個寶箱所需 Zeny（原作 #chest-cost）。 */
   readonly chestCost?: number;
+  /** 已接受的祭壇詛咒編號，持續到本局結束。 */
+  readonly curses?: readonly string[];
   /** Zeny 圖示 URL（原作 #zeny-icon）。 */
   readonly zenyIcon?: string;
   /** 角色 96×96 頭像 Data URL（原作 #hud-portrait，僅進場渲染一次）。 */

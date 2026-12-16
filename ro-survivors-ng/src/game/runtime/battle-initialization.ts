@@ -39,7 +39,7 @@ type BattleInitialization = Pick<BattleSimulationContext,
   | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
-  | 'charJobDecay' | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo'
+  | 'charJobDecay' | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'curseDifficultyCache' | 'cheat' | 'chestsOpened' | 'combo'
   | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules' | 'deathTimerMs'
   | 'skillDash' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events'
   | 'exp' | 'expNext' | 'expandedContent' | 'facingX' | 'facingY' | 'focusedIds' | 'forgeLoadout'
@@ -230,6 +230,9 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.zeny = 0;
   this.kafra = 0;
   this.chestsOpened = 0;
+  this.altarCurses = [];
+  this.altarsSpawned = 0;
+  this.curseDifficultyCache = undefined;
   this.nextChestMessageAtMs = 0;
   this.lootGear = [];
   this.lootCards = [];

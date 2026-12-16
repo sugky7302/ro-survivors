@@ -17,6 +17,7 @@ import { registerComboKill } from '../combat/combo-system';
 import { runKillHooks } from '../talents/talent-hooks';
 import { fieldTable } from '../difficulty/hunt-rewards';
 import { elixirBonus } from '../run-items/expedition-items';
+import { altarRewardBonus, huntWithAltarBonus } from '../altar/altar';
 import { rollMonsterDeathDrops } from '../loot/loot-system';
 import { type RuntimeMonster, enrageSiblingGroupBosses, triggerTier3Revenge } from '../spawning/wave-spawner';
 import { applyHunterInstinct, frostCoffinDamage, frostCoffinRadius, hunterInstinctLootBonus } from '../equipment/gear-effects/gear-effect-runtime';
@@ -25,7 +26,7 @@ import type { FrostCoffinBurst } from './battle-runtime-state';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleMonsterDeath = Pick<BattleSimulationContext,
-  | 'advanceCharacterJob' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
+  | 'altarCurses' | 'advanceCharacterJob' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buildTalentHookHost' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit' | 'charJobProgress'
   | 'charJobDecay' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead'
   | 'derived' | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
@@ -185,13 +186,17 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     return;
   }
 
+  // 祭壇詛咒帶來的經驗與裝備加成，與誓約合算並受同一組上限。
+  const altarBonus = altarRewardBonus(this.altarCurses);
+
   // 角色局外 Base / Job EXP 累計（對齊 Iw.kill）
   if (!this.dead) {
     const script = this.waveState.script;
     const mobExp = monster.exp * (monster.elite ? 5 : 1);
     const baseGain =
       mobExp * (1 + (this.derived.ext['killExpBonus'] ?? 0)) *
-      script.charExpMult * (this.config.hunt?.rewards.exp ?? 1) *
+      script.charExpMult *
+      (huntWithAltarBonus(this.config.hunt, altarBonus)?.rewards.exp ?? 1 + altarBonus) *
       levelDiffExpPenalty(this.charTrackBaseLevel, script.mobLevels?.[monster.defId] ?? monster.def.level);
     this.charBaseExpGained += baseGain;
 
@@ -225,8 +230,9 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   // 計算掉落物
   const elapsedSec = this.elapsedMs / 1000;
   const dropRes = rollMonsterDeathDrops({
-    hunt: this.config.hunt,
-    lootBonus: hunterInstinctLootBonus(this.gearEffectState),
+    hunt: huntWithAltarBonus(this.config.hunt, altarBonus),
+    // 沒有狩獵獎勵表的模式，祭壇加成直接乘在掉落倍率上。
+    lootBonus: hunterInstinctLootBonus(this.gearEffectState) + (this.config.hunt ? 0 : altarBonus),
     monster,
     stageId: this.waveState.script.stageId,
     ground: {

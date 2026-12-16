@@ -34,6 +34,8 @@ export interface BattleLootLedger {
   readonly zeny: number;
   readonly kafra: number;
   readonly chestsOpened: number;
+  /** 已接受的祭壇詛咒。舊資料省略。 */
+  readonly altarCurses?: readonly string[];
   readonly gear: readonly GearInstance[];
   readonly cards: readonly number[];
   readonly eggs: readonly number[];

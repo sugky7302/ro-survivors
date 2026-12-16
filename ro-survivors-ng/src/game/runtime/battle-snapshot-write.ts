@@ -24,7 +24,7 @@ type BattleSnapshotWrite = Pick<BattleSimulationContext,
   | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'derived' | 'aimX' | 'aimY' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'capturePyramidCombat'
   | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
-  | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
+  | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
   | 'facingX' | 'facingY' | 'focusedIds' | 'forgeLoadout' | 'hp' | 'incomingDamage' | 'invulnMs'
   | 'kills' | 'killsByMonster' | 'level' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear'
   | 'lootJewels' | 'lootUntilMs' | 'monsterScalingRules' | 'monsters' | 'multiTargetRules' | 'mvpsDefeated'
@@ -177,6 +177,8 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       kills: this.kills,
       bossKills: this.bossKills,
       chestsOpened: this.chestsOpened,
+      ...(this.altarsSpawned > 0 && { altarsSpawned: this.altarsSpawned }),
+      ...(this.altarCurses.length > 0 && { altarCurses: [...this.altarCurses] }),
       revivesUsed: this.revivesUsed,
       ...captureFestivalRare(this.waveState),
       mvpUntil: this.waveState.mvpEnrageAtSec ?? undefined,
@@ -270,7 +272,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
     savedAt,
     {
       hand: savePickerHand(this.pendingPicker),
-      levelUp: this.phase === BattlePhase.Picker,
+      levelUp: this.phase === BattlePhase.Picker && this.pendingPicker?.source !== 'altar',
       openingChest: this.pendingPicker?.source === 'chest',
       bankOpen: this.pendingPicker?.source === 'bank',
       openingCost: this.pendingChestCost,

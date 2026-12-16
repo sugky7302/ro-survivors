@@ -2,6 +2,7 @@
   "fieldAltar": "Approach the glowing altar to summon a mini-boss.",
   "emptyHand": "No eligible cards. Selection skipped.",
   "cursedChest": { "summoned": "The cursed chest summoned guards! Defeat them to open it.", "guarded": "The cursed chest is still guarded. Defeat the guards first." },
+  "altar": {"title": "Curse Altar", "subtitle": "Accept a curse (lasts the rest of the run) for a free chest and +10% EXP and equipment rewards.", "appeared": "A curse altar appeared! Walk up to it to choose a curse.", "accepted": "The curse takes hold. Your rewards grow.", "reward": "Free chest + 10% EXP and equipment", "decline": {"title": "Decline", "desc": "Walk away with no curse and no reward. The altar disappears."}, "curse": {"frenzy": {"title": "Frenzy", "desc": "Enemy move speed +15%"}, "armored": {"title": "Armored", "desc": "Enemies that appear later have +20% HP"}, "swarm": {"title": "Swarm", "desc": "Enemy count +25%"}, "fragile": {"title": "Fragile", "desc": "You take +15% damage"}, "drought": {"title": "Drought", "desc": "All healing −40%"}}},
   "cardFeedback": { "evolve": "Evolution! Two skills fuse", "mechanic": "Mechanic unlocked" },
   "elixir": {
     "luck": "Luck",

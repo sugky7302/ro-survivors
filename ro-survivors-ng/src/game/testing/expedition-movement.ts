@@ -11,7 +11,7 @@ interface VisibleBody {
 
 /** 用附近威脅及可撿取物品產生搖桿輸入，實際位移仍由戰鬥核心處理。 */
 export function steeringInput(x: number, y: number, bounds: BattleMapBounds,
-  monsters: readonly VisibleBody[], pickups: readonly (VisibleBody & { magnetizing: boolean })[], focusBoss = false): BattleInput {
+  monsters: readonly VisibleBody[], pickups: readonly (VisibleBody & { magnetizing: boolean; kind?: string })[], focusBoss = false): BattleInput {
   let nearest = 420;
   let dx = 0;
   let dy = 0;
@@ -42,7 +42,8 @@ export function steeringInput(x: number, y: number, bounds: BattleMapBounds,
   let closest = 180;
   if (nearest > 75) {
     for (const item of pickups) {
-      if (item.dead || item.magnetizing) continue;
+      // 樣本不接受詛咒，所以不走向祭壇。
+      if (item.dead || item.magnetizing || item.kind === 'shrine') continue;
       const d = Math.hypot(item.x - x, item.y - y);
       if (d < 12 || d >= closest) continue;
       closest = d;

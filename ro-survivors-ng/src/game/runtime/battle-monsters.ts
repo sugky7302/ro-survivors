@@ -7,7 +7,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleMonsters = Pick<BattleSimulationContext,
-  | 'addMonster' | 'bossAttacks' | 'config' | 'dead' | 'difficulty' | 'elapsedMs' | 'endless' | 'events' | 'hurtPlayer'
+  | 'addMonster' | 'bossAttacks' | 'config' | 'dead' | 'difficulty' | 'elapsedMs' | 'endless' | 'events' | 'getSpawnDifficulty' | 'hurtPlayer'
   | 'mapBounds' | 'monsters' | 'monstersById' | 'nextEntityId' | 'playerX' | 'playerY' | 'scheduled'
   | 'skillAtomsRules' | 'spawnEndlessMonster' | 'spawnMonsterMinion' | 'toSkillTargetRef' | 'waveState'
 >;
@@ -59,7 +59,7 @@ export function spawnMonsterMinion(this: BattleMonsters, defId: string, x: numbe
     x,
     y,
     elapsedSec: this.elapsedMs / 1000,
-    difficulty: this.difficulty,
+    difficulty: this.getSpawnDifficulty(),
     stageTier: script.stageTier,
     gemExpMult: stageRegistry.resolve(script.stageId)?.expedition?.scaleSummonGems ? script.gemExpMult : 1,
     script,

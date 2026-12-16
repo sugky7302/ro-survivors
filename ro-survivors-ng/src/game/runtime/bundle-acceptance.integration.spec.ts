@@ -175,7 +175,9 @@ describe('E7 波次與戰局期限', () => {
     expect(after.monsters.some(({ defId }) => defId === 'mastering')).toBe(true);
     expect(after.monsters.some(({ id }) => id === reinforcement)).toBe(true);
     expect(events.some(({ type }) => type === 'monster_die' || type === 'char_exp')).toBe(false);
-    expect(sim.toSnapshot(0)).toMatchObject({
+    // 時間快轉會讓祭壇依時間出現，不算戰利品。
+    const snapshot = sim.toSnapshot(0);
+    expect({ ...snapshot, pickups: snapshot.pickups.filter(pickup => pickup['kind'] !== 'shrine') }).toMatchObject({
       kills: prior.kills, exp: prior.exp, charExp: prior.charExp, pickups: prior.pickups, runLoot: prior.runLoot,
     });
   });
