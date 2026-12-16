@@ -59,19 +59,6 @@ export interface SummaryBossView {
   readonly dpsGapRatio?: number;
 }
 
-/**
- * 結算的一列收集進度（舊值 → 新值）。
- * 掉落名稱與冒險目標追蹤（T51、T52）由此擴充，不需要改動版面。
- */
-export interface SummaryProgressRow {
-  readonly id: string;
-  readonly label: string;
-  readonly from: number;
-  readonly to: number;
-  /** 目標數量；沒有上限的統計省略。 */
-  readonly goal?: number;
-}
-
 /** 戰鬥結算介面使用的經驗、戰利品與統計資料。 */
 export interface PauseSummaryView {
   readonly victory: boolean;
@@ -79,8 +66,6 @@ export interface PauseSummaryView {
   readonly outcome: 'victory' | 'death' | 'timeout' | 'retreat';
   /** 失敗時仍存活的首領進度。 */
   readonly boss?: SummaryBossView;
-  /** 本局的收集與冒險目標進度。 */
-  readonly progress?: readonly SummaryProgressRow[];
   readonly oldBaseLevel: number;
   readonly oldJobLevel: number;
   readonly incomingDamage?: SummaryIncomingDamageView;
@@ -306,10 +291,14 @@ export interface PauseSummaryView {
             </section>
           </div>
           <div roWindowFooter class="btn-row pad">
-            @if (practiceBoss(); as boss) {
-              <button roButton type="button" (click)="practice.emit()">{{ 'battle.summary.practiceBoss' | translate: { boss } }}</button>
+            @if (canRerun() && !s.cheatCommands?.length) {
+              <button roButton variant="primary" type="button" data-testid="summary-again" (click)="again.emit()">{{ 'battle.summary.again' | translate }}</button>
+              <button roButton type="button" data-testid="summary-adjust" (click)="adjust.emit()">{{ 'battle.summary.adjust' | translate }}</button>
             }
-            <button roButton variant="primary" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
+            @if (practiceBoss(); as boss) {
+              <button roButton type="button" data-testid="summary-practice" (click)="practice.emit()">{{ 'battle.summary.practiceBoss' | translate: { boss } }}</button>
+            }
+            <button roButton [attr.variant]="canRerun() ? null : 'primary'" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
           </div>
         </ro-window>
       </div>
@@ -346,7 +335,6 @@ export interface PauseSummaryView {
       .boss-dps b { color: var(--ro-text, #24304f); }
       .bar.boss > div { background: linear-gradient(90deg, #c23b3b, #e86a5a); }
       .level-change { margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 800; font-size: var(--fs-md); }
-      .progress-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: var(--fs-md); }
       .paused-loot { margin: 0 10px 10px; }
       .goal-line { margin: 2px 0 6px; font-size: var(--fs-sm); }
       .small-window:has(.paused-loot) { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); }
@@ -408,13 +396,9 @@ export class PauseSummaryComponent {
   @Output() again = new EventEmitter<void>();
   /** 回到角色配置頁調整技能與裝備。 */
   @Output() adjust = new EventEmitter<void>();
-  /** 以首領登場時的快照無獎勵重打（T50 接上後才開放）。 */
-  @Output() practiceBoss = new EventEmitter<void>();
 
   /** 本局能否再次出發；無盡之塔、劇情與重播不提供。 */
   readonly canRerun = input(false);
-  /** 本局是否有可用的首領練習快照。 */
-  readonly canPracticeBoss = input(false);
 
   /** 依結束原因選擇結算標題的語系鍵。 */
   protected titleKey(outcome: PauseSummaryView['outcome']): string {

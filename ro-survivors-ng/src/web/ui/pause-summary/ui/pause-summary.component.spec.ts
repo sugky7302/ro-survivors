@@ -434,9 +434,4 @@ describe('結算結果分類', () => {
     expect([again, adjust]).toEqual([1, 1]);
   });
 
-  it('收集進度列顯示舊值、新值與目標', async () => {
-    const root = await render(summary({ progress: [{ id: 'ant', label: '螞蟻頭飾碎片', from: 18, to: 25, goal: 30 }] }), 'zh-TW');
-    expect(root.querySelector('[data-testid="summary-progress"]')?.textContent).toContain('螞蟻頭飾碎片');
-    expect(root.querySelector('[data-testid="summary-progress"]')?.textContent).toMatch(/18 → 25 \/ 30/);
-  });
 });
