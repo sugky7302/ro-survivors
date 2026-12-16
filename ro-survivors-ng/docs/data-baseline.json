@@ -28,8 +28,8 @@
     "source": "src/game/skills/data/skills.data.json",
     "field": "skills",
     "mode": "numbers",
-    "count": 203,
-    "sha256": "97a79f669145cb26a65ad916eabde98e9987ec57d7a6594aa5800331cf81ede2"
+    "count": 204,
+    "sha256": "6637053d916063cfdfdaecfb865d4503b5b49a7ecd8a95ba187b7b3a97ecce4f"
   },
   {
     "id": "skill.levels",
@@ -44,8 +44,8 @@
     "source": "src/game/skills/data/skill-specs.data.json",
     "field": "active",
     "mode": "numbers",
-    "count": 1557,
-    "sha256": "3cb0d628661f0b3d9f8ee4d0b7ed03b8392c5d1be314c81672b60480a4e9034f"
+    "count": 1563,
+    "sha256": "f3a4fb6aad66de1d2cb2f828627ceafd5d75d2af001a08b690222ef3e028994e"
   },
   {
     "id": "skill.passiveSpecs",
@@ -61,7 +61,7 @@
     "field": "pools",
     "mode": "values",
     "count": 9,
-    "sha256": "0f14f14e0b73d6c097bbc1c19a91cce7db6f72747256e68a6f0cb419cd3fb4bc"
+    "sha256": "44936183ed7247b36c59c1e2aba2a2510ce3529d484a30fe97ab4920994d78d3"
   },
   {
     "id": "job.catalog",

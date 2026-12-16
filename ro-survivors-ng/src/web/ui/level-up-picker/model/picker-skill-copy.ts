@@ -106,6 +106,7 @@ export const PICKER_SKILL_COPY: Readonly<Partial<Record<string, { readonly typeK
   poison_bomb: { typeKey: 'skill.picker.types.area', descriptionKey: "skill.picker.copy.poison.bomb" },
   potion_pitcher: { typeKey: 'skill.picker.types.buff', descriptionKey: "skill.picker.copy.potion.pitcher" },
   provoke: { typeKey: 'skill.picker.types.control', descriptionKey: "skill.picker.copy.provoke" },
+  psi_mantle: { typeKey: 'skill.picker.types.buff', descriptionKey: "skill.picker.copy.psi.mantle" },
   raid: { typeKey: 'skill.picker.types.area', descriptionKey: "skill.picker.copy.raid" },
   rapid_shower: { typeKey: 'skill.picker.types.projectile', descriptionKey: "skill.picker.copy.rapid.shower" },
   retreat: { typeKey: 'skill.picker.types.singleTarget', descriptionKey: "skill.picker.copy.retreat" },

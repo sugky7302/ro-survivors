@@ -1,9 +1,11 @@
 import { scaledSkillArea } from '../shared/area';
 import { type CastHandler, standardCast } from '../shared/handler';
 import { castAbracadabra, castDeluge, castHindsight, castVolcano } from './sage';
-import { castEndowQuake, castPsiMantle, castSightrasher } from './second-job';
+import { castPsiMantle } from './psi-mantle';
+import { castEndowQuake, castSightrasher } from './second-job';
 
-export { castEndowQuake, castPsiMantle, castSightrasher } from './second-job';
+export { castPsiMantle, psiMantleShield, PSI_MANTLE_SHIELD } from './psi-mantle';
+export { castEndowQuake, castSightrasher } from './second-job';
 
 /** 登記魔法師及兩條轉職系譜。共用原型保留既有選敵與原子版本回退。 */
 export const mageCastHandlers: Readonly<Record<string, CastHandler>> = {
