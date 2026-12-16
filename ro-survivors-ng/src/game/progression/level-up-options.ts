@@ -14,11 +14,14 @@ import { RARITY_UPGRADE_MULTS } from '../combat/battle-constants';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
 import { rollQualityIndex } from '../loot/loot-system';
 import { rollSkillUpgrade } from '../skills/rules/skill-upgrade-roll';
-import { eligibleThresholdCards } from '../skills/mechanic-cards.catalog';
+import { eligibleCastCards, eligibleThresholdCards } from '../skills/mechanic-cards.catalog';
 import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import {
   passiveBonuses, rollPassiveBonuses, type PassiveBonuses, type PassiveProgress,
 } from '../characters/stats/passive-upgrade';
+
+/** 橘卡強化改出施放類機制卡的機率。 */
+const CAST_CARD_CHANCE = 0.35;
 
 /** 升級選卡的局內狀態；舊局可指定保留原始候選順序。 */
 export interface LevelPickerRollContext {
@@ -160,6 +163,11 @@ export function expeditionUpgrade(
   if (rarity >= 3 && projectile && !banned.has(slot.id + ':effect') &&
       !slot.splitOnHit && rng() < 0.25) {
     return { rarity, aspect: 'effect', amount: 0, effect: 'battle.splitOnHit' };
+  }
+  const castCards = rarity >= 4 && !banned.has(slot.id + ':effect') ? eligibleCastCards(slot).filter(card => card.rarity <= rarity) : [];
+  if (castCards.length && rng() < CAST_CARD_CHANCE) {
+    const card = castCards[Math.min(castCards.length - 1, Math.floor(rng() * castCards.length))]!;
+    return { rarity, aspect: 'effect', amount: 0, effect: card.effect };
   }
   if (rarity === 4 && rng() < 0.5) return { ...levelOnly, levels: rng() < 0.5 ? 3 : 4 };
   if (rarity === 3 && rng() < 0.5) return { ...levelOnly, levels: 2 };

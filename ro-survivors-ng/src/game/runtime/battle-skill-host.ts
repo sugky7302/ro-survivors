@@ -6,6 +6,7 @@ import type { SkillExecutionHost, SkillPoint, SkillTargetRef } from '../skills/s
 import type { ActiveBuffSnapshot } from '../combat/damage-pipeline';
 import type { SkillBuffs, SkillDerivedPower, SkillStats } from '../skills/skill-host-values';
 import { runCastHooks } from '../talents/talent-hooks';
+import { applyCastCards } from '../skills/mechanic-cards.catalog';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { sharedSkillUpgrades } from '../skills/skill-modifiers';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
@@ -390,6 +391,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     },
     onSkillCastComplete: (skillId) => {
       runCastHooks(this.buildTalentHookHost(this.getBuffSnapshot()), skillId);
+      applyCastCards(this.skills, skillId, this.rng);
     },
   };
 }
