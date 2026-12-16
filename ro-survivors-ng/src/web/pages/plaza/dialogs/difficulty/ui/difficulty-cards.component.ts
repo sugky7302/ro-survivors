@@ -34,7 +34,6 @@ const OATH_LEVEL: CardLevel = 'hell6';
           <div class="dc-stats">
             <span>{{ 'stage.hunt.exp' | translate }}<b data-stat="exp">×{{ card.exp.toFixed(2) }}</b></span>
             <span>{{ 'stage.hunt.treasure' | translate }}<b data-stat="gear">×{{ card.gear.toFixed(2) }}</b></span>
-            <span>{{ 'stage.hunt.gold' | translate }}<b data-stat="gold">×{{ card.gold.toFixed(2) }}</b></span>
           </div>
           @if (card.selected && card.level === oathLevel) {
             <div class="dc-oath">
@@ -115,7 +114,7 @@ export class DifficultyCardsComponent {
       const source = isSelected ? config : applyHuntLevel(clearTier3Modifiers(config), level);
       const rewards = huntRewards(source, this.stageTier(), this.hasBoss());
       const capped = rewards.raw > HUNT_CAPS.exp || rewards.raw > HUNT_CAPS.gear;
-      return { level, selected: isSelected, exp: rewards.exp, gear: rewards.gear, gold: rewards.gold, capped };
+      return { level, selected: isSelected, exp: rewards.exp, gear: rewards.gear, capped };
     });
   });
 

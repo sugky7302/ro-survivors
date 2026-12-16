@@ -46,8 +46,6 @@ export function huntRewards(config: DifficultyConfig, tier: number, hasBoss: boo
   const { exp, gear, jewel, card } = HUNT_CAPS;
   return {
     base, bonus, exp: Math.min(exp, raw), gear: Math.min(gear, raw),
-    // 金幣倍率沿用經驗的上限，只放大擊殺掉落的金幣。
-    gold: Math.min(exp, raw),
     jewel: Math.min(jewel, raw), card: Math.min(card, raw),
     /** 未封頂前的倍率，供畫面判斷是否已達上限。 */
     raw,
