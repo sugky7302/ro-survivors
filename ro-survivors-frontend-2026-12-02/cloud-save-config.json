@@ -15,6 +15,7 @@
   "resetEmailSubject": "RO Survivors 重設密碼驗證碼",
   "turnstileSiteKey": "0x4AAAAAAGyf6_GvdrO9XvE1",
   "friendsEnabled": true,
+  "townFriendsEnabled": true,
   "saveProtection": true,
   "confirmedImports": true,
   "liveHandoff": true

@@ -124,6 +124,9 @@ try{
     for(const person of [a,directB])await person.page.waitForFunction(()=>document.querySelectorAll('.town-player-name').length===1&&[...window.__partyTest.lobby().others.values()].every(other=>!!other.player));
     // No room yet: clicking a player creates one and sends a private invite.
     await a.page.locator('.town-player-name').click();
+    const first = a.page.locator("#player-menu button").first();
+    assert.equal(await first.textContent(),"加入好友");
+    assert.ok(await first.isDisabled(),"Guest players can invite to a party but cannot send friend requests");
     await a.page.locator('[data-town-party="whisper"]').click();
     assert.ok((await a.page.locator('#chat-input').inputValue()).includes(directB.name));
     await a.page.locator('.town-player-name').click();await a.page.locator('[data-town-party="invite"]').click();
@@ -135,7 +138,13 @@ try{
       await directB.page.screenshot({path:fileURLToPath(new URL(`party-direct-invite-${label}.png`,results)),animations:'disabled'});
     }
     await directB.page.setViewportSize({width:1280,height:900});
+    const invitation = directB.page.locator('#town-party-invitation');
+    assert.ok(await invitation.getByRole("button",{name:"接受並入隊"}).isEnabled());
+    assert.ok(await invitation.getByRole("button",{name:"拒絕"}).isEnabled());
     await directB.page.locator('[data-town-party="decline"]').press('Enter');
+    await invitation.waitFor({state:"hidden"});
+    assert.ok(await directB.page.locator('#town-party-window').isHidden());
+    await directB.page.getByText(/已拒絕 三人測試甲 的組隊邀請/).first().waitFor();
     await a.page.getByText(/三人測試乙 已拒絕邀請/).first().waitFor();
     // A repeated click is throttled; a later invitation can be accepted.
     await a.page.waitForTimeout(10100);

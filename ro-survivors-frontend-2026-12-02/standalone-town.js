@@ -12,6 +12,8 @@ import { createNativeTownChat } from "./standalone-town-chat.js";
 import { createWhisperIdentity } from "./standalone-town-whisper.js";
 import { createRemoteMotion, createMotionGate } from "./standalone-town-motion.js";
 import { createTownRooms } from "./standalone-town-rooms.js";
+import {townFriendService} from "./standalone-friends.js";
+import {connectTownFriends} from "./standalone-town-friends.js";
 import { mountTownPartyInvites } from "./standalone-town-party.js";
 import { mountStandaloneParty } from "./standalone-party-ui.js";
 import { mountPartyWindow } from "./standalone-party-window.js";
@@ -173,7 +175,8 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   const challengeView=party?mountTownPvpChallengeView({root:document.getElementById("lobby-ui"),lobby,onAccept:()=>void pvpChallenges?.accept(),onDecline:()=>pvpChallenges?.decline(),onCancel:()=>pvpChallenges?.cancel()}):null;
   if(party)pvpChallenges=createTownPvpChallenges({id,name,getNetwork:()=>network,getParty:()=>partyUI,notify:chatUI.system,onChange:value=>{challengeView.render(value);refreshPartyPresence();}});
   const challengeTimer=pvpChallenges?setInterval(()=>pvpChallenges.tick(),500):null;
-  const partyInvites = party ? mountTownPartyInvites({lobby,getNetwork:()=>network,getParty:()=>partyUI,system:chatUI.system,whisperTo:chatUI.whisperTo,getQuick:()=>quickParty,getChallenge:()=>partyUI?pvpChallenges:null,
+  const townFriends = connectTownFriends({account:townFriendService,id,getNetwork:()=>network,lobby,system:chatUI.system});
+  const partyInvites = party ? mountTownPartyInvites({lobby,townFriends,getNetwork:()=>network,getParty:()=>partyUI,system:chatUI.system,whisperTo:chatUI.whisperTo,getQuick:()=>quickParty,getChallenge:()=>partyUI?pvpChallenges:null,
     inspect:inspector?peerId=>inspector.request(peerId):null}) : null;
   const interactionBlocked=()=>[...document.querySelectorAll('.overlay:not(.hidden)')].some(node=>node.id!=='loading'&&!(node.id==='npc-dialog'&&node.querySelector('.standalone-party')));
   if(PVP_FAIR_UI_ENABLED&&party?.pvpBuild){
@@ -208,7 +211,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   };
   const metadata = () => {
     const seeking = quickParty?.presence();
-    return { v: TOWN_VERSION, map: TOWN_MAP, id, name, look: currentLook, lookSeq, motion: makeMotion(), ...(pvpChallenges&&partyUI?{pvpChallenges:1,...DUEL_UI_ENABLED?{pvpDuels:1}:{},pvpBusy:pvpChallenges.busy?1:0,pvpParty:pvpChallenges.presence()}:{}), ...(seeking ? { quick: seeking } : {}) };
+    return { v: TOWN_VERSION, map: TOWN_MAP, id, name, friendContact: townFriends.presence(), look: currentLook, lookSeq, motion: makeMotion(), ...(pvpChallenges&&partyUI?{pvpChallenges:1,...DUEL_UI_ENABLED?{pvpDuels:1}:{},pvpBusy:pvpChallenges.busy?1:0,pvpParty:pvpChallenges.presence()}:{}), ...(seeking ? { quick: seeking } : {}) };
   };
   const nativeSetAvatar = lobby.setAvatar;
   lobby.setAvatar = (parts, nextLook, profile) => {
@@ -254,6 +257,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
     };
   }
   function leave(peerId) {
+    if (lobby.menu?.id === peerId) lobby.closeMenu();
     remote.delete(peerId);
     inspector?.forget(peerId);
     lobby.others.get(peerId)?.destroy();
@@ -278,6 +282,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
       rooms.connect(config);
       chatUI.source(config.room);
       const next = await createTownNetwork({ config, id, metadata, area, jobs, equipment, whisperIdentity, partyInvites: !!partyUI, onParty: message => {if(message.data?.type?.startsWith("pvp-"))void pvpChallenges?.receive(message);else partyInvites?.receive(message);}, onInspect: message => inspector?.receive(message), onRelayStatus:chatUI.relayStatus, onPeer: addPeer, onMotion: setMotion, onLeave: leave,
+        onContact: townFriends.updateMenu,
         onLook: (peerId, nextLook) => { if (!disposed) lobby.others.get(peerId)?.setLook(nextLook); },
         onStatus: value => { if (!disposed && generation === bootGeneration) ui.status(value); },
         onCount: number => { if (!disposed && generation === bootGeneration) ui.count(number); },
@@ -342,6 +347,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   lobby.destroy = () => {
     if (!disposed) {
       disposed = true; bootGeneration++;
+      townFriends.destroy();
       worldBossTicker?.destroy();
       rooms.dispose();
       lobby.setAvatar = nativeSetAvatar;
