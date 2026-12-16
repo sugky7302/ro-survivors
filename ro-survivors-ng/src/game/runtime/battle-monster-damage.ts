@@ -7,16 +7,14 @@ import type { SkillAtomTask } from '../skills/skill-atom-types';
 import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
 import { SkillTag } from '../skills/skill.constants';
 import { MonsterTier } from '../monsters/monster.constants';
-import { bounceThrowStone } from '../skills/skill-deity-effects';
 import type { SkillHitContext } from '../skills/skill-execution-host';
-import { compareTargetPriority } from '../combat/target-priority';
 import { LUK_CRIT_PER_POINT } from '../combat/formulas';
 import { STILL_THRESHOLD_SEC, comboDamageMultiplier, ZERO_DAMAGE_SKILL_IDS } from '../combat/battle-constants';
 import type { BattleEvent } from '../events/battle-event';
 import type { DamageNumberSeries } from '../events/combat';
 import type { HitModifiers } from '../combat/damage-factors';
 import { applyHitStatuses, computeSkillDamage, isPlayerLowHp } from '../combat/damage-pipeline';
-import { evaluateDamageMultHooks, getBurnRampMultiplier, runHitHooks } from '../talents/talent-hooks';
+import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
 import {
   battleSkillHitSound,
   COLD_BOLT_ICE_HIT_SFX,
@@ -37,14 +35,14 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleMonsterDamage = Pick<BattleSimulationContext,
-  | 'applyDeityStatus' | 'applyEndowSplash' | 'applyMonsterBurn' | 'applyMonsterSignum' | 'applyRawDamageToMonster'
+  | 'applyHitStatus' | 'applyEndowSplash' | 'applyMonsterBurn' | 'applyMonsterSignum' | 'applyRawDamageToMonster'
   | 'applyZeroDamageHit' | 'atomHost' | 'bossAttacks' | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost'
-  | 'canTargetMonster' | 'coldBoltIceHitEmitted' | 'combo' | 'config' | 'damageLogMap' | 'deityCombatRules'
-  | 'deityRankFor' | 'derived' | 'difficulty' | 'dischargeSwordDance' | 'elapsedMs' | 'emitHitFeedback'
+  | 'canTargetMonster' | 'coldBoltIceHitEmitted' | 'combo' | 'config' | 'damageLogMap'
+  | 'derived' | 'difficulty' | 'elapsedMs' | 'emitHitFeedback'
   | 'emitSkillHitSound' | 'events' | 'expandedContent' | 'findEnemiesInRadius' | 'getBuffSnapshot'
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
-  | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng' | 'ruwachHealCount'
-  | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules' | 'soulCharge' | 'soulChargeAppliedAtMs'
+  | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng'
+  | 'scheduled' | 'secondJobSkillRules'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules' | 'waveState'
@@ -83,7 +81,6 @@ export function applyZeroDamageHit(
     derived: this.derived,
     lowHp,
     monsterIsBoss: monster.tier !== MonsterTier.Normal,
-    burnRampMult: getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000),
     rng: this.rng,
   });
   if (knockForce > 0 && monster.tier === MonsterTier.Normal) {
@@ -177,10 +174,6 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     monsterStatuses: monster.statuses,
     consumeFervor: suppressProcs ? undefined : () => this.spendBuff('fervor'),
   });
-  const zenyRank = monster.statuses.zenyMarkMs > 0 ? this.deityRankFor('zeny_rain') : 0;
-  const skillZenyBonus = params.hitFlags?.['zenyBonus'];
-  const zenyBonus = zenyRank > 0 && (params.skillId === 'mammonite' || params.hitFlags?.['zenyVuln'])
-    ? 0.65 + 0.01 * (zenyRank - 1) + (typeof skillZenyBonus === 'number' ? skillZenyBonus : 0) : 0;
   const statusMods = this.getPlayerStatusModifiers();
   if (statusMods && statusMods.hitMult < 1 && this.rng() >= statusMods.hitMult) {
     return;
@@ -223,7 +216,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     stats: effectiveStats,
     derived: this.derived,
     buffs,
-    talentDamageMult: talentDamageMult * (1 + zenyBonus) * (1 - guardReduction),
+    talentDamageMult: talentDamageMult * (1 - guardReduction),
     playerJobId: this.config.character.job,
     lowHp,
     playerStill: this.stillTimeSec > STILL_THRESHOLD_SEC,
@@ -236,7 +229,6 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     monsterStatuses: monster.statuses,
     expandedContent: this.expandedContent,
     expandedCardAttackModifiers: this.loadout.expandedAttackModifiers,
-    deityCombatRules: this.deityCombatRules,
     rng: this.rng,
   });
 
@@ -292,10 +284,6 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     monster.statuses.sleepMs = 0;
   }
 
-  const zenyMark = params.hitFlags?.['zenyMark'];
-  if (typeof zenyMark === 'number' && zenyMark > 0 && this.deityRankFor('zeny_rain') > 0) {
-    monster.statuses.zenyMarkMs = Math.max(monster.statuses.zenyMarkMs, zenyMark * 1000);
-  }
   const hpBeforeHit = monster.hp;
   const baseDamage = result.damageBeforeOverflow ?? result.amount;
   this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
@@ -316,11 +304,6 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
         undefined, undefined, undefined, undefined, true);
     }
     this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius, fx: 'fx_bash_hit', durationMs: 240 });
-  }
-  // 聖靈召喚神祇「靈魂充能」：每次擊殺累積 1 層，原作在確認目標倒下後立即加層。
-  if (this.deityCombatRules && params.hitFlags?.['soulCharge'] && monster.dead) {
-    this.soulCharge += 1;
-    this.soulChargeAppliedAtMs = this.elapsedMs;
   }
   if (!suppressProcs) {
     runHitHooks(
@@ -343,15 +326,6 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     if (this.hp > hp) this.events.push({ type: 'life_drain', amount: this.hp - hp });
   }
 
-  if (!suppressProcs && params.skillId === 'throw_stone' && !params.part && this.deityRankFor('throw_stone') > 0) {
-    bounceThrowStone(this.buildSkillHost(buffs), monster, baseDamage, new Set([monster.id]));
-  }
-
-  const chargeRank = this.buffs.find((buff) => buff.id === 'swordDanceCharge')?.value ?? 0;
-  if (!suppressProcs && params.isBasic && chargeRank > 0 && !params.part) {
-    this.dischargeSwordDance(monster, baseDamage, chargeRank);
-  }
-
   if (!monster.dead) {
     const { knockForce } = applyHitStatuses({
       statuses: monster.statuses,
@@ -363,7 +337,6 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       derived: this.derived,
       lowHp,
       monsterIsBoss: monster.tier !== MonsterTier.Normal,
-      burnRampMult: getBurnRampMultiplier(this.hookState, this.elapsedMs / 1000),
       rng: this.rng,
     });
 
@@ -377,22 +350,6 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       const len = Math.hypot(dx, dy) || 1;
       monster.kx += (dx / len) * knockForce;
       monster.ky += (dy / len) * knockForce;
-    }
-    const oratioMark = params.hitFlags?.['oratioMark'];
-    const oratioBurst = params.hitFlags?.['oratioBurst'];
-    if (typeof oratioMark === 'number' && typeof oratioBurst === 'number') {
-      this.applyMonsterSignum(monster.id, oratioMark, 2, baseDamage * oratioBurst);
-    }
-    if (params.skillId === 'ruwach' && this.deityRankFor('ruwach') > 0) {
-      this.applyDeityStatus(monster.id, 'ruwach', { blind: 2 }, params.fromX, params.fromY);
-      if (this.elapsedMs >= this.ruwachHealUntil) {
-        this.ruwachHealUntil = this.elapsedMs + 1000;
-        this.ruwachHealCount = 0;
-      }
-      if (this.ruwachHealCount < 5) {
-        this.ruwachHealCount += 1;
-        this.healPlayer(this.stats.maxHp * 0.002);
-      }
     }
     if (!suppressProcs && params.skillId !== 'magnum' && this.buffs.some((buff) => buff.id === 'igniteWeapon')) {
       const duration = queryTalentExt(this.derived, 'magnumInferno') > 0 ? 5 : 10;
@@ -416,28 +373,6 @@ export function applyEndowSplash(this: BattleMonsterDamage, target: RuntimeMonst
       targetId: victim.id, rawDamage: baseDamage * splashFactor, skillId: spec.id, isBasic: false,
       element: spec.element, hitContext: { suppressEquipmentProcs: true }, fromX: x, fromY: y,
     });
-  }
-}
-
-/** main @626683：普攻連鎖至 4 個額外目標，每次少 20% 初始電擊傷害。 */
-export function dischargeSwordDance(this: BattleMonsterDamage, target: RuntimeMonster, damage: number, rank: number): void {
-  const visited = new Set([target.id]);
-  const initial = damage * (0.6 + 0.05 * (rank - 1));
-  let center = target;
-  this.applyRawDamageToMonster(target, Math.max(1, Math.round(initial)), false, 'sword_dance', 'wind',
-    undefined, 'Rayo (Deity)');
-  for (let jump = 1; jump <= 4; jump++) {
-    const next = this.monsters
-      .filter((monster) => this.canTargetMonster(monster) && !visited.has(monster.id) &&
-        Math.hypot(monster.x - center.x, monster.y - center.y) < 180)
-      .sort((a, b) => compareTargetPriority(a, b)
-        || Math.hypot(a.x - center.x, a.y - center.y) - Math.hypot(b.x - center.x, b.y - center.y))[0];
-    if (!next) break;
-    visited.add(next.id);
-    this.events.push({ type: 'fx', x: next.x, y: next.y, radius: 45, fx: 'fx_sword_dance_chain', durationMs: 300 });
-    this.applyRawDamageToMonster(next, Math.max(1, Math.round(initial * (1 - 0.2 * jump))), false,
-      'sword_dance', 'wind', undefined, 'Rayo (Deity)');
-    center = next;
   }
 }
 

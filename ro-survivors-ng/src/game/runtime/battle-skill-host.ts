@@ -16,19 +16,19 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSkillHost = Pick<BattleSimulationContext,
-  | 'config' | 'addOrRefreshBuff' | 'aimX' | 'aimY' | 'applyDeityStatus' | 'applyMonsterMark' | 'applyMonsterSignum'
+  | 'config' | 'addOrRefreshBuff' | 'aimX' | 'aimY' | 'applyHitStatus' | 'applyMonsterMark' | 'applyMonsterSignum'
   | 'applyMonsterVendMark' | 'applyRawDamageToMonster' | 'arcanePull' | 'atomAreaDepth' | 'atomAreaTargets'
-  | 'atomHost' | 'attackAnimMs' | 'bastion' | 'buffs' | 'buildTalentHookHost' | 'canTargetMonster'
-  | 'castAnimMs' | 'castElement' | 'castFrostDiverBolt' | 'chainProvoked' | 'damageMonsterWithPipeline'
-  | 'deadTargetMultiHitRules' | 'dealSkillDamage' | 'deityCombatRules' | 'deityDash' | 'deityRankFor'
+  | 'atomHost' | 'attackAnimMs' | 'buffs' | 'buildTalentHookHost' | 'canTargetMonster'
+  | 'castAnimMs' | 'castElement' | 'damageMonsterWithPipeline'
+  | 'deadTargetMultiHitRules' | 'dealSkillDamage' | 'skillDash'
   | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'emitShake' | 'emitSkillFx' | 'events' | 'facingX'
   | 'facingY' | 'findEnemiesInRadius' | 'findNearestEnemies' | 'findNearestEnemy' | 'findRandomEnemies'
-  | 'findSkillEnemyById' | 'freeDeityCast' | 'getBuffSnapshot' | 'healPlayer' | 'hp' | 'incomingBoltDamage'
+  | 'findSkillEnemyById' | 'getBuffSnapshot' | 'healPlayer' | 'hp' | 'incomingBoltDamage'
   | 'launchFalcon' | 'monsters' | 'monstersById' | 'multiTargetRules' | 'nextEntityId' | 'overflowRules'
   | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'releaseBoltDamage' | 'rng'
-  | 'scheduled' | 'secondJobSkillRules' | 'shield' | 'skillAtomsRules' | 'skills' | 'soulCharge'
-  | 'spawnSkillProjectile' | 'spendBuff' | 'startVending' | 'stats' | 'stepBehind' | 'toSkillTargetRef'
-  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'vendingMachines' | 'yggdrasil' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
+  | 'scheduled' | 'secondJobSkillRules' | 'shield' | 'skillAtomsRules' | 'skills'
+  | 'spawnSkillProjectile' | 'spendBuff' | 'startVending' | 'stats' | 'toSkillTargetRef'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'vendingMachines' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
 >;
 
 /** 依場上順序結算脈衝，重用候選緩衝。傷害可能產生新實體，不納入已開始的波次。 */
@@ -83,7 +83,7 @@ export function dealSkillDamage(this: BattleSkillHost, params: Parameters<SkillE
   const target = this.monstersById.get(params.targetId);
   if (!target || !this.canTargetMonster(target)) return;
   if (params.finalDamage) {
-    if (params.hitFlags) this.applyDeityStatus(target.id, params.skillId, params.hitFlags, params.fromX, params.fromY);
+    if (params.hitFlags) this.applyHitStatus(target.id, params.skillId, params.hitFlags, params.fromX, params.fromY);
     this.applyRawDamageToMonster(target, Math.max(1, Math.round(params.rawDamage)), false,
       params.skillId, params.element, undefined, params.part);
     return;
@@ -230,7 +230,6 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     easyMode: this.difficulty.easy === 1,
     overflowRules: this.overflowRules,
     ...(this.config.phasedSkills && { expeditionAgi: this.stats.agi }),
-    deityCombatRules: this.deityCombatRules,
     zeroDamageSkillRules: this.zeroDamageSkillRules,
     deadTargetMultiHitRules: this.deadTargetMultiHitRules,
     projectileTargetsRules: this.projectileTargetsRules,
@@ -243,32 +242,13 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     }),
     secondJobSkillRules: this.secondJobSkillRules,
     sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
-    deityRank: (skillId) => this.deityRankFor(skillId),
-    takeSoulCharge: () => {
-      const charges = this.soulCharge;
-      this.soulCharge = 0;
-      return charges;
-    },
-    chainProvoked: (radius, durationMs) => this.chainProvoked(radius, durationMs),
-    castFrostDiverBolt: (targetId) => this.castFrostDiverBolt(targetId),
-    applyDeityStatus: (targetId, skillId, flags, x, y) => this.applyDeityStatus(targetId, skillId, flags, x, y),
-    stepBehind: (target) => this.stepBehind(target),
-    startDeityDash: (effect) => {
-      if (this.deityDash) return false;
-      this.deityDash = { effect, ageMs: 0 };
+    applyHitStatus: (targetId, skillId, flags, x, y) => this.applyHitStatus(targetId, skillId, flags, x, y),
+    startSkillDash: (effect) => {
+      if (this.skillDash) return false;
+      this.skillDash = { effect, ageMs: 0 };
       return true;
     },
-    freeDeityCast: (skillId) => this.freeDeityCast(skillId),
-    raiseBastion: (amount, durationMs) => {
-      this.bastion = { remaining: amount, absorbed: this.bastion?.absorbed ?? 0, expiresMs: this.elapsedMs + durationMs };
-      this.addOrRefreshBuff('bastion', 1, durationMs);
-      this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 90, fx: 'fx_bastion', durationMs });
-    },
-    plantYggdrasil: (durationMs) => {
-      this.yggdrasil = { x: this.playerX, y: this.playerY, expiresMs: this.elapsedMs + durationMs };
-      this.events.push({ type: 'fx', x: this.playerX, y: this.playerY, radius: 110, fx: 'fx_yggdrasil', durationMs });
-    },
-    applyArcanePull: (target, radius, mark, power) => this.arcanePull(target, radius, mark, power),
+    applyArcanePull: (target, radius, power) => this.arcanePull(target, radius, power),
     summonMirror: (hp, durationMs) => {
       if (activeMirror(this.mirrorImage, this.elapsedMs)) return false;
       this.mirrorImage = createMirrorImage(this.playerX, this.playerY, this.facingX, this.facingY, hp, this.elapsedMs, durationMs);
@@ -328,9 +308,6 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
         orbitAngle: z.orbitAngle,
         orbitRadius: z.orbitRadius,
         orbitSpeed: z.orbitSpeed,
-        wallSpin: z.wallSpin,
-        sightPulse: z.sightPulse,
-        nextSightPulseMs: z.sightPulse ? this.elapsedMs : undefined,
       });
     },
 
@@ -341,7 +318,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     },
     emitSkillCast: (skillId, dirX, dirY, isCast) => {
       if (skillId === 'enlarge_weight') this.emitShake(200, 6);
-      if (skillId === 'demoralizing_shout' || (skillId === 'crazy_uproar' && this.deityRankFor(skillId) > 0)) {
+      if (skillId === 'demoralizing_shout') {
         this.emitShake(180, 3);
       }
       const castSound = BASIC_ATTACK_CAST_SOUNDS[skillId];

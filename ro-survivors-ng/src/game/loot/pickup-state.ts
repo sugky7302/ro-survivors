@@ -49,5 +49,4 @@ export interface BattleVendingState {
   readonly ageMs: number;
   readonly fallProgress: number;
   readonly remainingMs: number;
-  readonly deity: boolean;
 }

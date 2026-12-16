@@ -21,20 +21,17 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotWrite = Pick<BattleSimulationContext,
-  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'derived' | 'aimX' | 'aimY' | 'autoSelectChests'
-  | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bastion' | 'bossAttacks' | 'bossKills'
+  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'derived' | 'aimX' | 'aimY' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'capturePyramidCombat'
   | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
-  | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules'
-  | 'deityCombatRules' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
+  | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
   | 'facingX' | 'facingY' | 'focusedIds' | 'forgeLoadout' | 'hp' | 'incomingDamage' | 'invulnMs'
   | 'kills' | 'killsByMonster' | 'level' | 'lootBalls' | 'lootCards' | 'lootEggs' | 'lootGear'
   | 'lootJewels' | 'lootUntilMs' | 'monsterScalingRules' | 'monsters' | 'multiTargetRules' | 'mvpsDefeated'
   | 'nextEntityId' | 'overflowRules' | 'passiveRanks' | 'passives' | 'pendingChestCost' | 'pendingLevelUps'
   | 'pendingPicker' | 'perksLeft' | 'phase' | 'pickups' | 'playerStatusImmunityMs' | 'playerStatuses'
   | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'revivesUsed' | 'rng'
-  | 'runItemSlots' | 'scheduled' | 'secondJobSkillRules' | 'seed' | 'shield' | 'skillAtomsRules'
-  | 'skillDeityPending' | 'skillLevelAffixRules' | 'skillSlots' | 'skills' | 'soulCharge' | 'stageMixPoolRules' | 'nativeEncounterRules'
+  | 'runItemSlots' | 'scheduled' | 'secondJobSkillRules' | 'seed' | 'shield' | 'skillAtomsRules' | 'skillLevelAffixRules' | 'skillSlots' | 'skills' | 'stageMixPoolRules' | 'nativeEncounterRules'
   | 'stageRampRules' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
 >;
 
@@ -129,7 +126,6 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.waveState.script.arenaChallengeRules && { arenaChallengeRules: 1 as const }),
       ...(this.config.damagePotionRules !== false && { damagePotionRules: 1 as const }),
       ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
-      ...(this.deityCombatRules && { deityCombatRules: 1 as const }),
       ...(this.bossLootRules && { bossLootRules: 1 as const }),
       ...(this.config.standaloneBalanceRules && { standaloneBalanceRules: 1 as const }),
       ...(this.config.expansionGearRules && { expansionGearRules: 1 as const }),
@@ -142,7 +138,6 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
       ...(this.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
       ...(this.config.meatPickupRules !== false && { meatPickupRules: 1 as const }),
-      ...(this.soulCharge > 0 && { soulCharge: this.soulCharge }),
       ...(this.forgeLoadout && { forgeLoadout: this.forgeLoadout }),
       ...(this.cheat && { cheat: {
         ...this.cheat, ...(this.endless && {
@@ -160,12 +155,8 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.autoSelectChests ? { autoChest: 1 as const } : {}),
       ...(pyramid ? {
         pyramidPlayer: {
-          ...capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, false),
+          ...capturePyramidPlayer(this.buffs, this.skills, this.invulnMs),
           ...(this.shield > 0 ? { shieldHp: this.shield } : {}),
-          ...(this.bastion && this.bastion.expiresMs > this.elapsedMs ? {
-            bastion: { remaining: this.bastion.remaining, absorbed: this.bastion.absorbed,
-              remainingMs: this.bastion.expiresMs - this.elapsedMs },
-          } : {}),
         },
         ...(this.difficulty.totem === 1 || this.difficulty.caster === 1 ? { pyramidModifiers: this.capturePyramidModifiers() } : {}),
         ...(this.lootUntilMs !== null ? { closeAt: this.lootUntilMs / 1000 } : {}),
@@ -309,11 +300,10 @@ export function captureSkillAtoms(this: BattleSnapshotWrite, bosses: readonly Ru
     })),
     zones: this.zones.filter((zone) => zone.skillId === 'summon_flora' ||
       (this.skillAtomsRules === 4 && zone.skillId === 'call_spirits')).map((zone) => ({
-      ...zone, trapTriggers: undefined, healPerTick: undefined, wallSpin: undefined,
-      sightPulse: undefined, nextSightPulseMs: undefined,
+      ...zone, trapTriggers: undefined, healPerTick: undefined,
     })),
     ...(this.skillAtomsRules && this.skillAtomsRules >= 2 && { projectiles: captureAtomProjectiles(this.projectiles) }),
-    player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs, false),
+    player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs),
   };
 }
 

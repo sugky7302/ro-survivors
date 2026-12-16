@@ -2,7 +2,7 @@ import type { SkillHitFlags } from '../../skill-specs.schema';
 import { skillCastVolume } from '../../battle-skill-audio';
 import { compareTargetPriority } from '../../../combat/target-priority';
 import { BLITZ_DEADLY_FLIGHT, BLITZ_DIVE_INTERVAL_MS, DETECTING_FLIGHT, blitzFlight } from '../../falcon-timing';
-import { fireDeityLine } from '../../skill-deity-effects';
+import { fireSkillLine } from '../../skill-area-hit';
 import { createDamageNumberSeries, type SkillExecutionHost, type SkillTargetRef } from '../../skill-execution-host';
 import { getEffectVal, mergeSkillHitFlags } from '../../skill-modifiers';
 import { type CastHandler, standardCast } from '../shared/handler';
@@ -14,23 +14,17 @@ export const archerCastHandlers: Readonly<Record<string, CastHandler>> = {
   arrow_rain: { cast: standardCast },
   arrow_repel: { cast: standardCast },
   retreat: {
-    cast: ({ spec, rawDamage, hitFlags, host, deityRank }) => {
-      if (!host.startDeityDash) return null;
+    cast: ({ spec, rawDamage, hitFlags, host }) => {
+      if (!host.startSkillDash) return null;
       const target = host.findNearestEnemy(260);
       if (!target) return false;
       const angle = Math.atan2(target.y - host.playerY, target.x - host.playerX);
-      const started = host.startDeityDash({
+      const started = host.startSkillDash({
         dirX: -Math.cos(angle), dirY: -Math.sin(angle), distance: 156, durationMs: 200,
         onLand: (point) => {
-          // @2982978：落地獲得五次保證雙重施法與四秒移速。
-          if (deityRank > 0) {
-            host.applyBuff('windWalk', 1, Number.MAX_SAFE_INTEGER, 5);
-            host.applyBuff('speed', 0.3 + 0.03 * (deityRank - 1), 4000);
-            host.emitFx(point.x, point.y, 42, 'fx_wind_walk', 4000);
-          }
           const aim = host.findEnemyById ? host.findEnemyById(target.id) : target;
           const direction = Math.atan2((aim?.y ?? host.playerY) - point.y, (aim?.x ?? host.playerX) - point.x);
-          fireDeityLine(host, { ...point, skillId: spec.id, rawDamage, element: spec.element, hitFlags },
+          fireSkillLine(host, { ...point, skillId: spec.id, rawDamage, element: spec.element, hitFlags },
             { x: Math.cos(direction), y: Math.sin(direction) }, 540, 'Retreat');
         },
       });
@@ -43,16 +37,11 @@ export const archerCastHandlers: Readonly<Record<string, CastHandler>> = {
   arcane_shot: { cast: standardCast },
   fire_arrow: { cast: standardCast },
   concentration: {
-    cast: ({ spec, eff, host, durMs, deityRank }) => {
+    cast: ({ spec, eff, host, durMs }) => {
       if (!host.findNearestEnemy(500)) return false;
       const val = getEffectVal(spec, 'agiDex', eff.effectRank, 0.12);
       const duration = durMs(10);
       host.applyBuff('agiDex', val, duration);
-      if (deityRank > 0) {
-        host.applyBuff('trueSight', 0.5 + 0.05 * (deityRank - 1), duration);
-        host.applyBuff('trueSightPierce', 0.1, duration);
-        host.applyBuff('crit', 0.05, duration);
-      }
       host.emitFx(host.playerX, host.playerY, 70, 'str_concentration', 600);
       host.emitSfx('ac_concentration', skillCastVolume('ac_concentration'));
       return true;

@@ -63,7 +63,6 @@ export function expeditionConfigs(
     earlyExpRules: replay.earlyExpRules === 1,
     damagePotionRules: replay.damagePotionRules === 1,
     chestRerollRules: replay.chestRerollRules === 1,
-    deityCombatRules: replay.deityCombatRules === 1,
     bossLootRules: replay.bossLootRules === 1,
     standaloneBalanceRules: replay.standaloneBalanceRules === 1,
     expansionGearRules: replay.expansionGearRules === 1,

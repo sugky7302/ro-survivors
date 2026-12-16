@@ -6,7 +6,7 @@ import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 import { JobId } from '../jobs/job.constants';
 import type { BattleEvent } from '../events/battle-event';
 import { DefaultBattleSimulator } from '../runtime/battle-simulator';
-import { fireDeityLine } from './skill-deity-effects';
+import { fireSkillLine } from './skill-area-hit';
 import type { SkillExecutionHost, SkillTargetRef } from './skill-execution-host';
 import { createRuntimeSkillSlot, executeActiveSkill } from './skill-executor';
 
@@ -155,7 +155,7 @@ describe('技能 Host 與正式局的事件對照', () => {
     const { sim, host, target } = startBattle(false);
     const recording = createRecordingHost(host, target, false);
     for (const source of [host, recording.host]) {
-      fireDeityLine(source, {
+      fireSkillLine(source, {
         x: ORIGIN, y: ORIGIN, rawDamage: 10, skillId: 'back_slide', element: 'neutral',
       }, { x: 1, y: 0 }, 120, 'Retreat');
     }

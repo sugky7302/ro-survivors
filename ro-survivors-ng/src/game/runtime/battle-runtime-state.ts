@@ -12,7 +12,7 @@ import { MonsterTier } from '../monsters/monster.constants';
 import type { RunCheatState, RunSnapshotV1 } from '../saves/run-session/run-snapshot';
 import type { ExpandedStatusId } from '../combat/status-effects/status-effect.constants';
 import type { MutableEndlessState } from '../modes/endless-tower/endless-tower';
-import type { DeityDash, SkillHitContext, Vending, SkillPoint } from '../skills/skill-execution-host';
+import type { SkillDash, SkillHitContext, Vending, SkillPoint } from '../skills/skill-execution-host';
 import type { RuntimeBuff } from '../saves/run-session/pyramid-snapshot';
 import { MonsterChaseNavigation } from '../spawning/monster-chase-navigation';
 import type { RuntimeBattlePet } from '../pets/battle-pet';
@@ -111,16 +111,6 @@ export interface RuntimeZone {
   orbitAngle?: number;
   readonly orbitRadius?: number;
   readonly orbitSpeed?: number;
-  readonly wallSpin?: { readonly x: number; readonly y: number; readonly speed: number };
-  readonly sightPulse?: { readonly radius: number; readonly damage: number };
-  nextSightPulseMs?: number;
-}
-
-/** 記錄守護護盾目前可吸收的傷害與到期時間。 */
-export interface ActiveBastion {
-  remaining: number;
-  absorbed: number;
-  expiresMs: number;
 }
 
 export const VENDING_LANDING_MS = 260;
@@ -188,7 +178,6 @@ export class BattleRuntimeState {
   petSpeech: PetSpeechState = createPetSpeechState();
   autoSelectSkills = false;
   autoSelectChests = false;
-  autoSelectDeity = false;
   difficulty!: DifficultyConfig;
   mapBounds: BattleMapBounds = DEFAULT_MAP_BOUNDS;
   monsterNavigation?: MonsterChaseNavigation;
@@ -279,7 +268,6 @@ export class BattleRuntimeState {
   focusedIds = new Set<string>();
   pendingPicker: BattlePickerState | null = null;
   pendingChestCost = 0;
-  skillDeityPending = false;
   // 實體清單與遞增 ID
   nextEntityId = 1;
   readonly monsters: RuntimeMonster[] = [];
@@ -292,12 +280,7 @@ export class BattleRuntimeState {
   readonly dueActions: ScheduledAction[] = [];
   readonly atomAreaTargets: RuntimeMonster[][] = [[]];
   atomAreaDepth = 0;
-  readonly provokedUntil = new Map<number, number>();
-  ruwachHealUntil = 0;
-  ruwachHealCount = 0;
-  bastion: ActiveBastion | null = null;
-  yggdrasil: (SkillPoint & { readonly expiresMs: number }) | null = null;
-  deityDash: { readonly effect: DeityDash; ageMs: number } | null = null;
+  skillDash: { readonly effect: SkillDash; ageMs: number } | null = null;
   mirrorImage?: MirrorImage;
   vending: ActiveVending | null = null;
   vendingMachines: ActiveVending[] = [];
@@ -340,11 +323,6 @@ export class BattleRuntimeState {
   multiTargetRules = true;
   skillAtomsRules: false | 1 | 2 | 3 | 4 = LATEST_SKILL_ATOMS_RULES;
   stageRampRules = true;
-  /** 是否執行神祇的戰鬥效果（極寒、連鎖閃電、靈魂充能）；舊續玩與舊重播為 false。 */
-  deityCombatRules = true;
-  /** 聖靈召喚神祇累積的靈魂充能層數，下次施放時轉為追加目標並清空。 */
-  soulCharge = 0;
-  soulChargeAppliedAtMs = 0;
   /** 是否套用「首領不是必掉裝備」的機率上限；舊續玩與舊重播為 false。 */
   bossLootRules = true;
   /** 依新局、快照或重播版本決定一般裝備池。 */

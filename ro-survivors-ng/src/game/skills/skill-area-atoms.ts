@@ -63,7 +63,7 @@ export function hitAreaPulse(task: Extract<SkillAtomTask, { kind: 'areaHit' }>, 
 export function scheduleConeVolleys(
   atom: Extract<SkillAtom, { type: 'ConeVolley' }>, source: AtomDamageSource,
   host: SkillExecutionHost, impacts: SkillAtomImpactHost, spec: { readonly range?: number; readonly sound?: string },
-  volleys: number, areaFactor: number, rank: number,
+  volleys: number, areaFactor: number,
 ): boolean {
   const radius = (spec.range ?? 300) * Math.sqrt(areaFactor);
   const { fromX: x, fromY: y } = source;
@@ -71,13 +71,11 @@ export function scheduleConeVolleys(
   if (enemies.length === 0) return false;
   const halfAngle = Math.min(120, 60 * (1 + (areaFactor - 1) * 0.5)) * Math.PI / 360;
   const angle = selectSkillConeAngle(enemies, x, y, halfAngle, host.rng);
-  const series = volleys > 1 || rank > 0
-    ? createDamageNumberSeries(host, (volleys - 1) * atom.gapMs + (rank > 0 ? atom.echoMs : 0)) : undefined;
-  const echo = rank > 0 ? { delayMs: atom.echoMs, scale: 0.2 + 0.02 * (rank - 1), fx: atom.echoFx } : undefined;
+  const series = volleys > 1 ? createDamageNumberSeries(host, (volleys - 1) * atom.gapMs) : undefined;
   for (let wave = 0; wave < volleys; wave++) {
     const task: Extract<SkillAtomTask, { kind: 'coneVolley' }> = {
       kind: 'coneVolley', source: { ...source, rawDamage: source.rawDamage * 0.9 ** wave, series },
-      radius, angle, halfAngle, fx: atom.fx, sound: spec.sound, echo,
+      radius, angle, halfAngle, fx: atom.fx, sound: spec.sound,
     };
     if (wave === 0) hitConeVolley(task, impacts);
     else impacts.schedule(wave * atom.gapMs, task);
@@ -86,27 +84,12 @@ export function scheduleConeVolleys(
   return true;
 }
 
-/** 扇形命中先於自身特效及音效。命中後再登記本波回音。 */
+/** 扇形命中先於自身特效及音效。 */
 export function hitConeVolley(task: Extract<SkillAtomTask, { kind: 'coneVolley' }>, host: SkillAtomImpactHost): void {
-  const { source, radius, angle, halfAngle, fx, sound, echo } = task;
+  const { source, radius, angle, fx, sound } = task;
   const { fromX: x, fromY: y } = source;
   host.damageArea(source, x, y, radius, { cone: task });
   host.emitFx(x, y, radius, fx, 450,
     { x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius });
   if (sound) host.emitSfx(sound, skillCastVolume(sound, 0.4));
-  if (echo) {
-    host.schedule(echo.delayMs, {
-      kind: 'coneEcho', radius: radius * 1.15, angle, halfAngle: Math.min(Math.PI / 3, halfAngle * 1.25),
-      fx: echo.fx, source: { ...source, rawDamage: source.rawDamage * echo.scale,
-        hitFlags: { ...source.hitFlags, knock: 0, slowTime: 1.5, slow: 0.5 } },
-    });
-  }
-}
-
-/** 加勒納回音先顯示自己的特效，再以原扇形中心結算。 */
-export function hitConeEcho(task: Extract<SkillAtomTask, { kind: 'coneEcho' }>, host: SkillAtomImpactHost): void {
-  const { source, radius, fx } = task;
-  const { fromX: x, fromY: y } = source;
-  host.emitFx(x, y, radius, fx, 450);
-  host.damageArea(source, x, y, radius, { cone: task, part: 'Galerna' });
 }

@@ -1,5 +1,4 @@
 import type { AtomDamageSource, BoltAtom, SkillAtomImpactHost, SkillAtomTask } from './skill-atom-types';
-import { deityScale } from './deity-values.constants';
 import { skillPrimaryCount } from './skill-tooltip-stats';
 import type { ActiveSkillSpec, SkillHitFlags } from './skill-specs.schema';
 import type { SkillAtom, SkillProgram } from './skill-programs.schema';
@@ -11,7 +10,7 @@ import { emitProjectileVolley, type ProjectileVolleyCast } from './skill-project
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
 
-import { hitAreaPulse, hitConeEcho, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
+import { hitAreaPulse, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
 
 /** 由現有技能曲線及修飾計算得出的一次施放參數。 */
 export interface SkillAtomCast {
@@ -26,7 +25,6 @@ export interface SkillAtomCast {
   readonly areaFactor: number;
   readonly durationFactor: number;
   readonly damageFactor: number;
-  readonly deityRank: number;
   readonly countBonus: number;
   /** 可加到多目標技能選敵數的獨立加成，已依本局版本決定。 */
   readonly multiTargetBonus: number;
@@ -55,8 +53,7 @@ function areaDamageSource(cast: SkillAtomCast): AtomDamageSource {
 /** 按目標外層、發數內層的次序登記發射。元素箭各目標的偏移沿用原序號。 */
 function emitStrikes(atom: BoltAtom, cast: SkillAtomCast): boolean {
   const { host, spec, slot, impacts, burst, reach, targetOverride } = cast;
-  const extra = spec.id === 'soul_strike' && host.deityCombatRules !== false ? host.takeSoulCharge?.() ?? 0 : 0;
-  const total = skillPrimaryCount(spec, cast.countBonus + cast.multiTargetBonus) + extra;
+  const total = skillPrimaryCount(spec, cast.countBonus + cast.multiTargetBonus);
   const targets = targetOverride ? [targetOverride] : atom.target === 'random'
     ? host.findRandomEnemies(total, reach) : host.findNearestEnemies(total, reach);
   const first = targets[0];
@@ -129,9 +126,6 @@ export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost)
     case 'coneVolley':
       hitConeVolley(task, host);
       return;
-    case 'coneEcho':
-      hitConeEcho(task, host);
-      return;
     case 'projectile':
       host.spawnProjectile(task.projectile);
       return;
@@ -163,10 +157,8 @@ export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost)
         x += Math.cos(angle) * distance;
         y += Math.sin(angle) * distance * 0.7;
       }
-      if (task.deityFinal) host.emitFx(x, y, task.radius, 'fx_lord_of_vermilion', 450);
       host.damageArea(source, x, y, task.radius, {
         thunderstormWave: task.sound ? task.wave : undefined,
-        part: task.deityFinal ? 'Lord of Vermilion' : undefined,
       });
     }
   }
@@ -182,13 +174,6 @@ function pulse(atom: Extract<SkillAtom, { type: 'Pulse' }>, cast: SkillAtomCast)
   for (let wave = 0; wave < hits; wave++) {
     cast.impacts.schedule(atom.firstMs + atom.gapMs * wave, { kind: 'pulse', source, wave,
       radius: waveBaseRadius, scatter: scatterRadius, sound: atom.area.sound !== undefined });
-  }
-  if (atom.deityScatter && cast.deityRank > 0 && scatterRadius !== undefined) {
-    const finale = { ...source,
-      rawDamage: source.rawDamage * deityScale('thunderstorm', cast.deityRank) * hits,
-      isBasic: false, series: undefined, hitFlags: { ...cast.hitFlags, knock: 180 } };
-    cast.impacts.schedule(atom.firstMs + atom.gapMs * hits, { kind: 'pulse', source: finale,
-      wave: hits, radius: scatterRadius, sound: true, deityFinal: true });
   }
   return true;
 }
@@ -218,14 +203,12 @@ function visit(atom: SkillAtom, cast: SkillAtomCast): boolean {
     case 'AreaPulse': return !!area && scheduleAreaPulses(atom, area, areaDamageSource(cast), host, cast.impacts, cast.spec);
     case 'ConeVolley':
       return scheduleConeVolleys(atom, areaDamageSource(cast), host, cast.impacts, cast.spec,
-        cast.coneVolleys, host.stats.areaMult * cast.areaFactor, cast.deityRank);
+        cast.coneVolleys, host.stats.areaMult * cast.areaFactor);
     case 'ResolveArea': return !!area;
     case 'Pulse': return pulse(atom, cast);
     case 'RequireEnemy': return !!host.findNearestEnemy(atom.range);
     case 'ApplyStatus': {
-      const value = atom.value === 'blessingDamage' ? cast.blessingDamage : atom.value === 'blessHaste'
-        ? cast.blessHaste : cast.deityRank > 0
-          ? (1.5 + 0.25 * (cast.deityRank - 1)) * (1 + host.stats.matk / 150) : 0;
+      const value = atom.value === 'blessingDamage' ? cast.blessingDamage : cast.blessHaste;
       if (value > 0 || atom.value === 'blessingDamage') host.applyBuff(atom.status, value, Math.round(atom.baseMs * cast.durationFactor));
       return true;
     }

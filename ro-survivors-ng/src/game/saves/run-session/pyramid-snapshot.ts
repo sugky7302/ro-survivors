@@ -22,9 +22,9 @@ export function snapshotRecord(value: unknown): Readonly<Record<string, unknown>
     ? value as Readonly<Record<string, unknown>> : undefined;
 }
 
-/** 以原作秒數及同名技能序號記錄 Buff、冷卻和已開啟的神祇選單。 */
+/** 以原作秒數及同名技能序號記錄 Buff 與冷卻。 */
 export function capturePyramidPlayer(
-  buffs: readonly RuntimeBuff[], slots: readonly RuntimeSkillSlot[], shieldMs: number, deityOpen: boolean,
+  buffs: readonly RuntimeBuff[], slots: readonly RuntimeSkillSlot[], shieldMs: number,
 ) {
   const occurrences = new Map<string, number>();
   const hidden = buffs.find((buff) => buff.id === 'hidden' && buff.remainingMs > 0);
@@ -48,7 +48,6 @@ export function capturePyramidPlayer(
     }),
     ...(hidden && { hidden: hidden.remainingMs / 1000, hideTotal: hidden.durationMs / 1000 }),
     shield: shieldMs / 1000,
-    deityOpen,
   };
 }
 
@@ -103,7 +102,7 @@ export function restoreOverflowWeapon(raw: unknown, slot: RuntimeSkillSlot): voi
 export function restorePyramidPlayer(raw: unknown, slots: RuntimeSkillSlot[]) {
   const saved = snapshotRecord(raw);
   const buffs: RuntimeBuff[] = [];
-  if (saved?.['v'] !== 1) return { buffs, shieldMs: 0, deityOpen: false };
+  if (saved?.['v'] !== 1) return { buffs, shieldMs: 0 };
   for (const input of Array.isArray(saved['buffs']) ? saved['buffs'] : []) {
     const entry = snapshotRecord(input);
     const id = entry?.['key'];
@@ -153,7 +152,7 @@ export function restorePyramidPlayer(raw: unknown, slots: RuntimeSkillSlot[]) {
     if (typeof aimX === 'number' && Number.isFinite(aimX)) slot.echoAimX = aimX;
     if (typeof aimY === 'number' && Number.isFinite(aimY)) slot.echoAimY = aimY;
   }
-  return { buffs, shieldMs: nonNegativeNumber(saved['shield']) * 1000, deityOpen: saved['deityOpen'] === true };
+  return { buffs, shieldMs: nonNegativeNumber(saved['shield']) * 1000 };
 }
 
 /** 記錄怪物已生效的控制、持續傷害來源與攻擊狀態。 */

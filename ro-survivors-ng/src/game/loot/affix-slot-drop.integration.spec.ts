@@ -61,7 +61,7 @@ describe('新版一般掉落與戰鬥版本', () => {
     expect(isRunSnapshotV1(saved)).toBe(true);
     expect(isRunSnapshotV1({ ...saved, affixPoolRules: 3 })).toBe(false);
     expect(saved).toMatchObject({
-      affixPoolRules: 2, earlyExpRules: 1, damagePotionRules: 1, deityCombatRules: 1, bossLootRules: 1, meatPickupRules: 1,
+      affixPoolRules: 2, earlyExpRules: 1, damagePotionRules: 1, bossLootRules: 1, meatPickupRules: 1,
       affixLoadout: { equipped: { weapon: 'original' }, gear: [affixGear] },
     });
     const resumed = createBattleSimulator();

@@ -88,12 +88,8 @@ export interface RunSnapshotV1 {
   readonly damagePotionRules?: 1;
   /** 本局寶箱重抽只從寶箱池抽。舊快照省略時沿用舊行為。 */
   readonly chestRerollRules?: 1;
-  /** 本局執行冰箭術極寒、雷擊術連鎖與聖靈召喚充能。舊快照省略時沿用舊戰鬥行為。 */
-  readonly deityCombatRules?: 1;
   /** 滿 HP 時保留地上的肉。缺省時維持舊版拾取規則。 */
   readonly meatPickupRules?: 1;
-  /** 聖靈召喚神祇已累積、尚未用掉的靈魂充能層數。 */
-  readonly soulCharge?: number;
   /** 1 = 首領裝備機率上限 90%。舊快照省略時沿用原作的高難度飽和規則。 */
   readonly bossLootRules?: 1;
   /** 本局一般掉落使用 T1～T7 詞綴階級。舊快照省略時沿用舊數值規則。 */
@@ -128,13 +124,10 @@ export interface RunSnapshotV1 {
   readonly expNext?: number;
   readonly pendingLevelUps?: number;
   readonly autoPick?: 1;
-  readonly skillDeityPending?: 1;
   readonly pyramidPlayer?: JsonRecord;
   readonly pyramidModifiers?: JsonRecord;
   readonly closeAt?: number;
   readonly autoChest?: 1;
-  /** 本局啟用自動選擇神祇，省略時由玩家選擇。 */
-  readonly autoDeity?: 1;
   /** 遊戲 1.4.0 的單機平衡版本。舊續玩省略。 */
   readonly standaloneBalanceRules?: 1;
   /** 本局使用擴充遭遇的新裝備掉落表。舊快照省略。 */

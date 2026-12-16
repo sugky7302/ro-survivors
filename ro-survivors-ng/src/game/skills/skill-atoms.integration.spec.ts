@@ -98,7 +98,6 @@ function start(
         { aspect: 'dmg', amount: 0.15, rarity: 0 },
       ] })),
       runItems: [['skill', { item: skill, vals: [1, 1], quality: 1 }]],
-      soulCharge: skill === 'soul_strike' ? 2 : 0,
     }, config);
   }
   placeTargets(sim, near, bolt?.enemyCount);

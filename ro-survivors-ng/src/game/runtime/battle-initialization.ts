@@ -35,13 +35,12 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
-  | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests'
-  | 'autoSelectDeity' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'bastion' | 'battlePet'
+  | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
   | 'charJobDecay' | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'chestsOpened' | 'combo'
-  | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules' | 'deathTimerMs' | 'deityCombatRules'
-  | 'deityDash' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events'
+  | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules' | 'deathTimerMs'
+  | 'skillDash' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events'
   | 'exp' | 'expNext' | 'expandedContent' | 'facingX' | 'facingY' | 'focusedIds' | 'forgeLoadout'
   | 'getState' | 'hitFlashMs' | 'hookState' | 'hp' | 'incomingDamage' | 'invulnMs' | 'isRunSkillAllowed'
   | 'kafra' | 'kills' | 'killsByMonster' | 'lastIceBurstShakeMs' | 'lastMeatAtSec' | 'level'
@@ -51,12 +50,12 @@ type BattleInitialization = Pick<BattleSimulationContext,
   | 'passiveRanks' | 'passives' | 'pendingChestCost' | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft'
   | 'petRng' | 'petSpeech' | 'phase' | 'pickups' | 'playerBaseSpeed' | 'playerStatusImmunityMs'
   | 'playerStatuses' | 'playerVx' | 'playerVy' | 'playerX' | 'playerY' | 'projectileTargetsRules'
-  | 'projectiles' | 'provokedUntil' | 'recomputeStats' | 'regen5TimerSec' | 'revivesUsed' | 'rng'
-  | 'runItemSlots' | 'ruwachHealCount' | 'ruwachHealUntil' | 'scheduled' | 'secondJobSkillRules'
-  | 'seed' | 'shield' | 'skillAtomsRules' | 'skillDeityPending' | 'skillLevelAffixRules' | 'skillSlots'
-  | 'skills' | 'soulCharge' | 'soulChargeAppliedAtMs' | 'stageMixPoolRules' | 'nativeEncounterRules' | 'stageRampRules'
+  | 'projectiles' | 'recomputeStats' | 'regen5TimerSec' | 'revivesUsed' | 'rng'
+  | 'runItemSlots' | 'scheduled' | 'secondJobSkillRules'
+  | 'seed' | 'shield' | 'skillAtomsRules' | 'skillLevelAffixRules' | 'skillSlots'
+  | 'skills' | 'stageMixPoolRules' | 'nativeEncounterRules' | 'stageRampRules'
   | 'stats' | 'stillTimeSec' | 'storyActor' | 'summary' | 'vending' | 'vendingMachines' | 'victoryGraceMs'
-  | 'waveState' | 'yggdrasil' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
+  | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules' | 'zones'
 >;
 
 /** 初始化一局獨立戰鬥，重設前一局的選取設定。 */
@@ -107,9 +106,6 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.skillAtomsRules = config.skillAtomsRules === undefined || config.skillAtomsRules === true
     ? LATEST_SKILL_ATOMS_RULES : config.skillAtomsRules;
   this.stageRampRules = config.stageRampRules !== false;
-  this.deityCombatRules = config.deityCombatRules !== false;
-  this.soulCharge = 0;
-  this.soulChargeAppliedAtMs = 0;
   this.bossLootRules = config.bossLootRules !== false;
   this.zeroDamageSkillRules = config.zeroDamageSkillRules !== false;
   this.deadTargetMultiHitRules = config.deadTargetMultiHitRules !== false;
@@ -206,9 +202,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.pendingPicker = null;
   this.autoSelectSkills = false;
   this.autoSelectChests = false;
-  this.autoSelectDeity = false;
   this.pendingChestCost = 0;
-  this.skillDeityPending = false;
 
   this.nextEntityId = 1;
   this.monsters.length = 0;
@@ -218,15 +212,10 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.zones = [];
   this.pickups = [];
   this.scheduled = [];
-  this.provokedUntil.clear();
-  this.bastion = null;
-  this.yggdrasil = null;
-  this.deityDash = null;
+  this.skillDash = null;
   this.mirrorImage = undefined;
   this.vending = null;
   this.vendingMachines = [];
-  this.ruwachHealUntil = 0;
-  this.ruwachHealCount = 0;
 
   this.combo = createComboState();
   this.kills = 0;
