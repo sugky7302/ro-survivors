@@ -11,12 +11,14 @@ import type { BattleViewContext } from '../battle-view-context';
 /** 讓戰鬥技能欄與升級選單顯示相同的本局數值及強化。 */
 export function buildSkillTooltipDetails(context: BattleViewContext,
   slot: BattleState['player']['skills'][number], type?: SkillType,
-): Pick<SkillTooltipData, 'rows' | 'upgrades'> {
+): Pick<SkillTooltipData, 'rows' | 'upgrades' | 'talents'> {
   return {
     rows: [
       ...buildSkillTooltipRows(context, slot.id),
       ...(context.state ? timingRows(slot.id, slot.isBasic, context.state.player.stats) : []),
     ],
+    talents: (context.simulator?.getSkillTalents(slot.id) ?? [])
+      .map(({ nameKey, descriptionKey }) => ({ name: nameKey, description: descriptionKey })),
     upgrades: formatSkillTooltipUpgrades(
       slot.history, slot.mods.dmg, type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
       getSkillCountUnit(slot.id), (key, args) => context.label(key, args),
