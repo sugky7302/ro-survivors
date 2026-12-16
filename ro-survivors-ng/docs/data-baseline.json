@@ -37,7 +37,7 @@
     "field": "levels",
     "mode": "numbers",
     "count": 1330,
-    "sha256": "87dcaa4e6a91bc84cee71294cbcf7bb0fa433cb11599754fd0ffe97cec251b5a"
+    "sha256": "6a6f273f610177c1ae5522b16288dbd8e879a8f35f90b14c89fc4ccea4b116c6"
   },
   {
     "id": "skill.activeSpecs",
@@ -237,7 +237,7 @@
     "field": "levels",
     "mode": "values",
     "count": 95,
-    "sha256": "51c4e72076432575a65062a83df9e3a8c4fb3a86aee8f3ee779e0fd3c2a73f84"
+    "sha256": "c8116370b66adce5652276fbe2bba23885f1bd7997a8111cb269d816aad1c751"
   },
   {
     "id": "skill.wikiTags",
