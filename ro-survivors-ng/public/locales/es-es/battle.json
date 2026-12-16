@@ -1,5 +1,6 @@
 {
   "emptyHand": "Sin cartas disponibles. Selección omitida.",
+  "cursedChest": { "summoned": "¡El cofre maldito invocó guardianes! Derrótalos para abrirlo.", "guarded": "El cofre maldito aún tiene guardianes. Derrótalos primero." },
   "elixir": {
     "luck": "Suerte",
     "greed": "Avaricia",

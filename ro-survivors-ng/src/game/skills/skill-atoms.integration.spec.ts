@@ -67,7 +67,7 @@ function start(
     stash: normalizeAccountStash(enhanced ? { inventory: [{ uid: 'test-rod', itemId: 1601, cards: [] }] } : {}),
     stageId: 'prontera', difficulty: DEFAULT_DIFFICULTY,
     mapBounds: { width: 2400, height: 2400, spawnX: 1200, spawnY: 1200 },
-    isStory: true, seed, testInitialSkills: [{ id: skill, level: 5 }],
+    isStory: true, seed, testInitialSkills: [{ id: skill, level: 1 }],
     skillAtomsRules, projectileTargetsRules, multiTargetRules: bolt?.multiTargetRules,
     // 閃避、暴擊及傷害浮動不影響目標數的測量。
     ...(bolt && { rng: () => 0.5 }),
@@ -149,12 +149,13 @@ function boltHits(sim: BattleSimulator, skill: string) {
 
 describe('箭術獨立目標數', () => {
   it.each([
-    ['firebolt', false, 5], ['firebolt', 4, 5], ['coldbolt', false, 6], ['lightning', false, 5],
+    // 4 次升級讓技能到 Lv.5，等級另外多出 2 發。
+    ['firebolt', false, 7], ['firebolt', 4, 7], ['coldbolt', false, 8], ['lightning', false, 7],
   ] as const)('%s 的目標 +4 命中不同敵人，每個 7 發（原子版本 %s）', (skill, atoms, targets) => {
     const { sim, state } = start(skill, atoms, true, false, 392, { bolt: { aspect: 'targets', enemyCount: targets } });
     expect(state.multiTargetRules).toBe(true);
     expect(sim.getSkillTooltipStats(skill)?.detail).toContainEqual(
-      { labelKey: 'skill.tooltip.targets', value: targets, bonus: 4 },
+      { labelKey: 'skill.tooltip.targets', value: targets, bonus: 6 },
     );
     expect(sim.getSkillTooltipStats(skill)?.detail).toContainEqual(
       { labelKey: 'skill.tooltip.hitsPerTarget', value: 7, bonus: 6 },
@@ -169,10 +170,10 @@ describe('箭術獨立目標數', () => {
     expect(legacy.state.multiTargetRules).toBeUndefined();
     expect(legacy.sim.toSnapshot(0).multiTargetRules).toBeUndefined();
     expect(legacy.sim.getSkillTooltipStats('firebolt')?.detail).toContainEqual(
-      { labelKey: 'skill.tooltip.targets', value: 1, bonus: 0 },
+      { labelKey: 'skill.tooltip.targets', value: 3, bonus: 2 },
     );
     const before = boltHits(legacy.sim, 'firebolt');
-    expect(before.perTarget).toEqual([7]);
+    expect(before.perTarget).toEqual([7, 7, 7]);
 
     const current = start('firebolt', atoms, true, false, 392, { bolt: { aspect: 'targets', enemyCount: 2 } });
     expect(current.sim.toSnapshot(0).multiTargetRules).toBe(1);
@@ -182,11 +183,11 @@ describe('箭術獨立目標數', () => {
   });
 
   it('一般箭術的發數型升級在舊快照仍會增加目標數', () => {
-    const { sim } = start('firebolt', 4, true, false, 392, { bolt: { aspect: 'count', multiTargetRules: false } });
+    const { sim } = start('firebolt', 4, true, false, 392, { bolt: { aspect: 'count', multiTargetRules: false, enemyCount: 7 } });
     expect(sim.getSkillTooltipStats('firebolt')?.detail).toContainEqual(
-      { labelKey: 'skill.tooltip.targets', value: 5, bonus: 4 },
+      { labelKey: 'skill.tooltip.targets', value: 7, bonus: 6 },
     );
-    expect(boltHits(sim, 'firebolt').perTarget).toEqual([7, 7, 7, 7, 7]);
+    expect(boltHits(sim, 'firebolt').perTarget).toEqual(Array<number>(7).fill(7));
   });
 });
 

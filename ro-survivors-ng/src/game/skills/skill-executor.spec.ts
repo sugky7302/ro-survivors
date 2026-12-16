@@ -1,3 +1,4 @@
+import { boltLevelCount } from './skill-modifiers';
 import { describe, expect, it, vi } from 'vitest';
 
 import { normalizeAccountStash } from '../inventory/account-stash';
@@ -687,7 +688,11 @@ describe('技能說明視窗的目前數值', () => {
       Array.from({ length: count }, (_, index) => ({ ...target, id: target.id + index })),
     );
     const hits = vi.spyOn(host, 'dealDirectDamage');
-    const expectCast = (total: number, bonus: number, shots: number): void => {
+    const expectCast = (upgradeTotal: number, upgradeBonus: number, shots: number): void => {
+      // 技能等級每 2 級自動多 1 發，與卡片加成相加。
+      const levelBonus = boltLevelCount(id, slot.level);
+      const total = upgradeTotal + levelBonus;
+      const bonus = upgradeBonus + levelBonus;
       const info = skillTooltipStats(slot, [slot], host.stats, host.derived, host.buffs, host.easyMode);
       expect(info?.detail).toEqual(expect.arrayContaining([
         { labelKey: 'skill.tooltip.targets', value: total, bonus },
