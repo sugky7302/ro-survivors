@@ -87,7 +87,7 @@
           }
           <ro-detail-footer [details]="gearDetail(eq)">
             <div class="gear-actions">
-              @if (eq.forge === undefined && maxCardSlots(eq) > 0) {
+              @if (eq.forge !== undefined ? canEditSockets(eq) : maxCardSlots(eq) > 0) {
                 <button type="button" roButton size="small" variant="primary" [attr.data-open-card-socket]="eq.uid" (click)="openSocketCards.emit(eq.uid)">
                   {{ 'equipment.panel.addCards' | translate }}
                 </button>
@@ -95,12 +95,6 @@
               @if (eq.forge === undefined && filledCardCount(eq) > 0) {
                 <button type="button" roButton size="small" (click)="stripEquippedCards.emit(filledCardCount(eq))">
                   {{ 'card.socket.remove' | translate }}
-                </button>
-              }
-              @if (canEditSockets(eq)) {
-                <button type="button" roButton size="small" variant="primary" [attr.data-open-gear-socket]="eq.uid"
-                  (click)="openGearSockets.emit(eq.uid)">
-                  {{ 'equipment.sockets.socket' | translate }}
                 </button>
               }
               <button type="button" roButton size="small" (click)="unequipSlot.emit(selectedSlot())">
@@ -192,12 +186,6 @@
                 <i [class]="cand.diff > 0 ? 'up' : 'down'">{{ cand.diff > 0 ? '▲' : '▼' }}{{ cand.diff > 0 ? cand.diff : -cand.diff }}</i>
               }
             </span>
-            @if (cand.gear.uid !== currentEquippedGear()?.uid && canEditSockets(cand.gear)) {
-              <button type="button" roButton size="small" [attr.data-open-gear-socket]="cand.gear.uid"
-                (click)="openGearSockets.emit(cand.gear.uid)">
-                {{ 'equipment.sockets.socket' | translate }}
-              </button>
-            }
             @if (!cand.holder) {
               <button type="button" roButton size="small" class="cand-eq" (click)="onEquipCandidate(cand)">
                 {{ 'equipment.actions.equip' | translate }}

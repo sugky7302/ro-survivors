@@ -94,19 +94,14 @@ describe('CharacterPanelComponent', () => {
       uid: 'shield', itemId: 2104, quality: ForgeQuality.Epic,
       cards: [null], jewels: [null],
     }, () => 0.3)!;
-    const { fixture: panel } = await createFixture({ equipped: { shield: gear.uid } }, {
+    const { fixture } = await createFixture({ equipped: { shield: gear.uid } }, {
       inventory: [gear], kafra: 12, cards: { 4066: 1 }, jewels: { 'g.str.2': 1 },
     });
-    const fixture = TestBed.createComponent(BlacksmithDialogComponent);
-    fixture.componentRef.setInput('character', panel.componentInstance.character());
-    fixture.componentRef.setInput('stash', panel.componentInstance.stash());
-    panel.componentInstance.smithRequested.subscribe(uid => fixture.componentRef.setInput('socketUid', uid));
-    fixture.componentInstance.socketChanged.subscribe(({ stash }) => fixture.componentRef.setInput('stash', stash));
-    click(panel, '[data-slot="shield"]');
-    click(panel, '[data-open-gear-socket="shield"]');
-    fixture.detectChanges();
-    expect(fixture.componentInstance.activeTab()).toBe('sockets');
-    expect(fixture.componentInstance.selectedGear()?.uid).toBe('shield');
+    bindChanges(fixture);
+    click(fixture, '[data-slot="shield"]');
+    // 裝備只剩插卡：沒有跳往鐵匠的鑲嵌按鈕，插卡直接在面板內開啟。
+    expect(fixture.nativeElement.querySelector('[data-open-gear-socket]')).toBeNull();
+    click(fixture, '[data-open-card-socket="shield"]');
     const root: HTMLElement = fixture.nativeElement;
     const component = fixture.componentInstance;
     expect(root.querySelector('ro-gear-socket-panel')).toBeTruthy();
@@ -147,10 +142,8 @@ describe('CharacterPanelComponent', () => {
       kafra: 67, cards: { 4066: 1 }, inventory: [expect.objectContaining({ cards: [null] })],
     });
 
-    const closed = vi.fn();
-    component.closed.subscribe(closed);
     click(fixture, 'ro-gear-socket-panel header button');
-    expect(closed).toHaveBeenCalledOnce();
+    expect(root.querySelector('ro-gear-socket-panel')).toBeNull();
   });
 
   it('舊裝備寶石保留在原檔且不再顯示操作入口', async () => {

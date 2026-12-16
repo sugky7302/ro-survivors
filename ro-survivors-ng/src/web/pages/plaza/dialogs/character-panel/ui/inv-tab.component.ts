@@ -252,7 +252,7 @@ import { getSkill } from '@game/skills';
                   {{ 'card.socket.remove' | translate }}
                 </button>
               }
-              @if (gear.forge === undefined && maxCards(gear) > 0) {
+              @if (gear.forge !== undefined ? canEditSockets(gear) : maxCards(gear) > 0) {
                 <button
                   type="button"
                   roButton
@@ -261,12 +261,6 @@ import { getSkill } from '@game/skills';
                   (click)="openSocketCards.emit(gear.uid)"
                 >
                   {{ 'card.socket.title' | translate }}
-                </button>
-              }
-              @if (canEditSockets(gear)) {
-                <button type="button" roButton size="small" [attr.data-open-gear-socket]="gear.uid"
-                  (click)="openGearSockets.emit(gear.uid)">
-                  {{ 'equipment.sockets.socket' | translate }}
                 </button>
               }
               <button
@@ -627,7 +621,6 @@ export class InvTabComponent {
   readonly toggleProtect = output<{ readonly uid: string; readonly safe: boolean }>();
   readonly stripCards = output<string>();
   readonly openSocketCards = output<string>();
-  readonly openGearSockets = output<string>();
 
   /** 允許未穿戴且未被其他角色使用的有孔裝備直接鑲嵌。 */
   protected canEditSockets(gear: GearInstance): boolean {

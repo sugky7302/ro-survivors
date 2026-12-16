@@ -80,6 +80,7 @@ import { PetRosterComponent } from '@web/ui/manage-pets';
 import { gearCardSlots } from '../model/card-panel-details';
 import type { CharacterPanelChangeEvent, CharacterPanelTab } from '../model/character-panel.types';
 import { CardSocketPanelComponent } from './card-socket-panel.component';
+import { GearSocketPanelComponent } from './gear-socket-panel.component';
 import { CardsTabComponent } from './cards-tab.component';
 import { EquipTabComponent } from './equip-tab.component';
 import { InvTabComponent } from './inv-tab.component';
@@ -102,6 +103,7 @@ import { TalentsTabComponent } from './talents-tab.component';
     InvTabComponent,
     CardsTabComponent,
     CardSocketPanelComponent,
+    GearSocketPanelComponent,
     StatsTabComponent,
     TalentsTabComponent,
     ExpeditionTabComponent,
@@ -182,7 +184,6 @@ import { TalentsTabComponent } from './talents-tab.component';
               (stripEquippedCards)="onStripEquippedCards($event)"
               (readGear)="onReadGear($event)"
               (openSocketCards)="openSocketPanel($event)"
-              (openGearSockets)="openGearSocketPanel($event)"
             />
           }
           @case ('inv') {
@@ -196,7 +197,6 @@ import { TalentsTabComponent } from './talents-tab.component';
               (toggleProtect)="onToggleProtect($event.uid, $event.safe)"
               (stripCards)="onStripCardsFromGear($event)"
               (openSocketCards)="openSocketPanel($event)"
-              (openGearSockets)="openGearSocketPanel($event)"
               (sellItem)="onSellItem($event)"
               (discardItem)="onDiscardItem($event)"
               (converted)="stateChanged.emit($event)"
@@ -244,6 +244,13 @@ import { TalentsTabComponent } from './talents-tab.component';
 
       <ng-template #socketPanel>
         @if (socketGear(); as gear) {
+          @if (gear.forge !== undefined) {
+            <ro-gear-socket-panel
+              [gear]="gear" [character]="character()" [stash]="stash()" [otherCharacters]="otherCharacters()"
+              (stateChanged)="stateChanged.emit($event)"
+              (closed)="closeSocketPanel()"
+            />
+          } @else {
             <ro-card-socket-panel
               [gear]="gear"
               [stock]="stash().cards"
@@ -252,6 +259,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               (removed)="onUnsocketCard(gear.uid, $event)"
               (closed)="closeSocketPanel()"
             />
+          }
         }
       </ng-template>
 
@@ -319,7 +327,6 @@ export class CharacterPanelComponent {
   readonly activeTab = model<CharacterPanelTab>('equip');
   private readonly talentJob = computed(() => this.character().promotion ?? this.character().job);
 
-  readonly smithRequested = output<string>();
   readonly stateChanged = output<CharacterPanelChangeEvent>();
   readonly backRequested = output<void>();
   readonly closed = output<void>();
@@ -429,22 +436,12 @@ export class CharacterPanelComponent {
     if (stash !== this.stash()) this.stateChanged.emit({ character, stash });
   }
 
-  /** 從目前分頁開啟插卡。新制裝備使用完整的鑲嵌面板。 */
+  /** 從目前分頁開啟插卡。新制裝備與舊制裝備都在面板內處理，不跳往鐵匠。 */
   protected openSocketPanel(uid: string): void {
     const gear = this.stash().inventory.find((item) => item.uid === uid);
     if (!gear) return;
-    if (gear.forge !== undefined) {
-      this.openGearSocketPanel(uid);
-      return;
-    }
+    if (gear.forge !== undefined && !canManageGearSockets(gear, this.character().id, this.otherCharacters())) return;
     this.socketTargetUid.set(uid);
-  }
-
-  /** 只允許編輯目前角色可調整的已開孔裝備。 */
-  protected openGearSocketPanel(uid: string): void {
-    const gear = this.stash().inventory.find((item) => item.uid === uid);
-    if (!gear || !canManageGearSockets(gear, this.character().id, this.otherCharacters())) return;
-    this.smithRequested.emit(uid);
   }
 
   /** 切換頁籤或裝備欄位時，清除原先開啟的鑲嵌面板。 */
