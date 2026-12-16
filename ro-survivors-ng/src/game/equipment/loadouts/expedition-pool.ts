@@ -9,7 +9,7 @@ import { jobSkillIds } from '../../skills/expedition-catalog';
 import { skillTooltipStats } from '../../skills/skill-modifiers';
 import { createRuntimeSkillSlot } from '../../skills/skill-slots';
 import { ACTIVE_SKILL_SPECS } from '../../skills/skill-specs.catalog';
-import { getJobLineage, getTotalSpentPoints, refreshRuneTalents } from '../../talents/talent.rules';
+import { getJobLineage, getTotalSpentPoints } from '../../talents/talent.rules';
 import { expeditionSets } from '../expedition-sets';
 import { forgeSkillEffects } from '../forge-skill-budget';
 import { collectGearTriggers } from '../gear-effects/gear-triggers';
@@ -67,7 +67,7 @@ export function previewExpedition(character: Character, stash: AccountStash) {
 export function expeditionGearPreview(character: Character, stash: AccountStash) {
   const worn = new Set(Object.values(character.equipped));
   const items = stash.inventory.filter(gear => worn.has(gear.uid));
-  const current = refreshRuneTalents(character, items);
+  const current = character;
   // 新局只套用穿戴效果，局外天賦只決定候選。固定以一級普攻、無防禦與無增益比較。
   const { stats, derived, basicId } = previewExpedition({ ...current, talents: {} }, { ...stash, inventory: items });
   const slot = createRuntimeSkillSlot(basicId, true);
@@ -78,15 +78,7 @@ export function expeditionGearPreview(character: Character, stash: AccountStash)
   const trigger = collectGearTriggers(items, true).find(rule => rule.event === 'OnHit' &&
     rule.skill === 'meteor_storm' && rule.cooldownMs === 250);
   const sets = expeditionSets(items);
-  const shadow = items.some(item => item.runes?.includes('obsidian_disaster'));
-  // 解鎖只讓天賦進入候選池，轉暗的影響需另列，不能扣掉開局火傷。
-  const meteor = ACTIVE_SKILL_SPECS['meteor_storm']!;
-  const fireLosses = shadow ? (stats.forgeSkillAffixes ?? []).flatMap(effect => {
-    const fire = forgeSkillEffects([effect], meteor, 'fire').damage;
-    return fire && !forgeSkillEffects([effect], meteor, 'dark').damage ? [Math.round(fire * 10000) / 100] : [];
-  }) : [];
   return {
-    fireLosses,
     hit: Number(hit.toFixed(2)),
     interval: Number(interval.toFixed(2)),
     dps: interval ? Number((1000 * hit / interval).toFixed(2)) : 0,

@@ -58,7 +58,6 @@ import { EquipmentSlotId, socketCard, stripAllCards, unsocketCard } from '@game/
 import { getJob, jobTranslationKey, type JobId } from '@game/jobs';
 import {
   allocateTalent, deallocateTalent,
-  equippedRuneKeys,
   getJobLineage, getRemainingTalentPoints, getTalentById, resetJobTalents,
 } from '@game/skills';
 import { bestClearedTowerFloor } from '@game/stages';
@@ -656,9 +655,7 @@ export class CharacterPanelComponent {
   onAllocateTalent(talentId: string): void {
     const char = this.character();
     const job = this.talentJob();
-    const node = getTalentById(talentId);
-    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char,
-      node ? undefined : equippedRuneKeys(char, this.stash().inventory));
+    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char);
     if (!res.changed) return;
     this.stateChanged.emit({
       character: { ...char, talents: res.talents },

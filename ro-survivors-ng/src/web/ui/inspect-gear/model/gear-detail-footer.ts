@@ -37,18 +37,6 @@ export function buildGearDetailFooter(
   return {
     rows: [
       ...gearCardContents(gear).map((id) => cardRow(id, manifest, t)),
-      ...(gear.runes ?? []).map((id): DetailIconRow => {
-        if (!id) return { label: t('equipment.tooltip.emptyInlay'), shape: 'gem', filled: false };
-        const rune = isRuneId(id) ? RUNES[id] : undefined;
-        const talent = gear.baseProgress && RUNE_TALENTS.find(node => node.rune === id);
-        return {
-          label: t(talent?.name ?? rune?.nameKey ?? 'equipment.rune.unknown'),
-          shape: 'gem',
-          filled: true,
-          quality: gear.quality,
-          bonus: talent ? t('talent.pool.card') : rune ? t(rune.effectKey) : undefined,
-        };
-      }),
     ],
     badge: t('equipment.tooltip.gsBadge', { score }),
   };

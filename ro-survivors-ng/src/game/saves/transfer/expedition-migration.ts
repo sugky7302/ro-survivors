@@ -11,7 +11,6 @@ import {
 } from '../../inventory/account-stash';
 import { LEGACY_STARTER_ITEM_IDS } from '../../inventory/inventory-options.catalog';
 import { formatJewelKey, parseJewelKey } from '../../jewels/jewel.rules';
-import { RUNE_TALENTS, runePrerequisite } from '../../talents/rune-talents';
 import { talentCost } from '../../talents/talent.rules';
 import { TALENT_CATALOG } from '../../talents/talents.catalog';
 import type { StandaloneSave } from '../save-standalone';
@@ -51,13 +50,7 @@ function migrateAllocations(saved: unknown) {
     refunded += paid - kept;
     if (!Number.isSafeInteger(refunded)) throw new Error('天賦點數溢位。');
   }
-  // 先檢查一般節點，避免預設欄位順序影響符文前置判定。
-  for (const rune of RUNE_TALENTS) {
-    if (saved[rune.id] === rune.cost && runePrerequisite(rune, talents)) {
-      talents[rune.id] = rune.cost;
-      refunded -= rune.cost;
-    }
-  }
+  // 舊符文稀有天賦已移除，id 不在目錄內時整筆退點。
   return { talents, refunded };
 }
 

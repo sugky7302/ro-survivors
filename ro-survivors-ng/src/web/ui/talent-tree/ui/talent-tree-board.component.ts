@@ -3,9 +3,7 @@ import { type AdvancedProfile } from '@game/characters';
 import type { WeaponType } from '@game/items';
 import type { JobId } from '@game/jobs';
 import {
-  RUNE_TALENTS,
   canAllocateTalent,
-  canBuyRuneTalent,
   canDeallocateTalent,
   characterTalents,
   getBranchSpentPoints, getJobBranches,
@@ -32,15 +30,6 @@ export type TalentBoardMode = (typeof TalentBoardMode)[keyof typeof TalentBoardM
   imports: [TranslatePipe, RoButtonDirective],
   template: `
     <div class="intro"><b>{{ 'talent.pool.title' | translate }}</b>{{ 'talent.pool.hint' | translate }}</div>
-    @for (entry of rareNodes(); track entry.id) {
-      <div class="rare-node">
-        <span>{{ entry.name | translate }} · {{ entry.cost }}</span>
-        <button type="button" roButton size="small" [disabled]="!entry.active && !entry.available"
-          (click)="entry.active ? nodeDeallocate.emit(entry.id) : nodeAllocate.emit(entry.id)">
-          {{ (entry.active ? 'talent.rune.refund' : entry.hasKey ? 'talent.rune.buy' : 'talent.rune.lock') | translate }}
-        </button>
-      </div>
-    }
     <div class="trees">
       @for (tree of branchVms(); track tree.branch.index) {
         <section class="tree"
@@ -77,10 +66,9 @@ export type TalentBoardMode = (typeof TalentBoardMode)[keyof typeof TalentBoardM
   `,
   styles: `
     :host { display:block; min-width:0; }
-    .intro,.rare-node,header { display:flex; align-items:center; gap:8px; padding:10px; }
+    .intro,header { display:flex; align-items:center; gap:8px; padding:10px; }
     .intro { flex-wrap:wrap; color:var(--ro-muted); font-size:var(--fs-sm); }
     .intro b { font-size:var(--fs-md, 15px); color:var(--ro-blue-3); }
-    .rare-node { background:var(--ro-surface); justify-content:space-between; }
     .trees { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr)); gap:12px; align-items:start; }
     .tree { min-width:0; border:1px solid var(--ro-line); border-radius:12px; overflow:hidden; background:var(--ro-surface); }
     header { color:white; background:linear-gradient(#7597e6,#395999); font-weight:bold; }
@@ -110,13 +98,6 @@ export class TalentTreeBoardComponent {
   readonly currentJobId = input<JobId | null>(null);
   /** 角色當前職業等級（預設 50） */
   readonly jobLevel = input<number>(50);
-  /** 依實際穿戴或試算設定提供的符文資格。 */
-  readonly runeKeys = input<ReadonlySet<string>>(new Set());
-  readonly rareNodes = computed(() => RUNE_TALENTS.filter(node => node.job === this.treeJobId()).map(node => ({
-    ...node, active: this.allocations()[node.id] === node.cost, hasKey: this.runeKeys().has(node.rune),
-    available: canBuyRuneTalent(node.id, this.effectiveCurrentJob(), this.jobLevel(), this.allocations(),
-      this.runeKeys(), this.profile()),
-  })));
   readonly allocations = input.required<TalentAllocationMap>();
   /** 角色的轉職歷程與進階路線。 */
   readonly profile = input<AdvancedProfile>();
@@ -133,17 +114,15 @@ export class TalentTreeBoardComponent {
   protected readonly branchKey = talentBranchKey;
   readonly branchVms = computed(() => {
     const job = this.treeJobId();
-    const spec = this.lockedSpec();
     const allocations = this.allocations();
     const nodes = characterTalents(job, this.profile());
     return getJobBranches(job).map(branch => ({
       branch, spent: getBranchSpentPoints(job, branch.index, allocations),
-      dimmed: spec !== undefined && spec !== branch.index && this.secondary() !== branch.index,
       cards: nodes.filter(n => n.branch === branch.index).map(node => {
         const active = !!allocations[node.id];
         const disabled = active ? !canDeallocateTalent(node, allocations) :
-          this.mode() === 'remove' || (this.requireSpecialization() && spec === undefined) ||
-          !canAllocateTalent(node, this.effectiveCurrentJob(), this.jobLevel(), allocations, spec, this.profile());
+          this.mode() === 'remove' ||
+          !canAllocateTalent(node, this.effectiveCurrentJob(), this.jobLevel(), allocations, undefined, this.profile());
         const weapon = this.equippedWeaponType();
         const missing = this.hasShield() !== null && ((node.needsShield && !this.hasShield()) ||
           (node.weapons?.length && (!weapon || !node.weapons.includes(weapon))));

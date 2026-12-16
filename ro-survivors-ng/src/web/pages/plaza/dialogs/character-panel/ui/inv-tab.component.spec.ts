@@ -265,26 +265,3 @@ it('換裝比較分開列出固定攻速、卡片念咒和幸運收益', async (
   const text = root.querySelector('[data-build-change]')?.textContent;
   for (const label of ['ASPD', '命中隕石術', '尋寶加成', '金幣加成']) expect(text).toContain(label);
 });
-
-it('換下黑曜災厄時區分候選卡和局內轉暗，列出隕石術失效的火傷詞綴', async () => {
-  const { fixture, root, click } = await setup({ inventory: [
-    { uid: 'old', itemId: 1604, cards: [], runes: ['obsidian_disaster'],
-      baseProgress: { tier: 2, branch: 'power', fp: 0 } },
-    { uid: 'new', itemId: 1604, cards: [] },
-    { uid: 'shield', itemId: 2104, cards: [],
-      forge: { version: 1, startQuality: 0, refineQuality: 0, tieredAffixes: true, failures: 0, rolls: [] },
-      affixes: [{ stat: 'skillElement', skill: 'fire', value: 0.12 },
-        { stat: 'skillElement', skill: 'water', value: 0.15 }] },
-  ] }, { weapon: 'old', shield: 'shield' }, 'zh-TW');
-  fixture.componentRef.setInput('character', {
-    ...fixture.componentInstance.character(), job: 'mage', promotion: 'wizard', jobLevel: 6, spec: 0,
-    talents: { 'wizard.0.s1': 1, 'wizard.shadow': 5 },
-  });
-  fixture.detectChanges();
-  click('[data-uid="new"]');
-  const text = root.querySelector('[data-build-change]')?.textContent;
-  expect(text).toContain('已解鎖暗影天啟候選卡 ✓ → —');
-  expect(text).toContain('局內學會隕石術並選取暗影天啟');
-  expect(text).toContain('+12% → —');
-  expect(text).not.toContain('+15%');
-});

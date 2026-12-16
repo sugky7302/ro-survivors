@@ -1,5 +1,3 @@
-import { RUNES } from '../../equipment/runes.catalog';
-import { RUNE_TALENTS } from '../../talents/rune-talents';
 import { jobSkillIds } from '../../skills/expedition-catalog';
 import { expect, it } from 'vitest';
 import { ACCOUNT_STASH_STORAGE_KEY as account, normalizeAccountStash, type AccountStashV1 } from '../../inventory/account-stash';
@@ -123,20 +121,3 @@ it('混合新舊資料僅退回不相容的配點，保留現行天賦與方案�
   expect(JSON.stringify(data)).toBe(original);
 });
 
-it('十四枚舊符文各保留一個新資格，遷移後散裝和已鑲嵌數量守恆', () => {
-  const ids = Object.keys(RUNES);
-  expect(ids).toHaveLength(14);
-  const runes = Object.fromEntries(ids.map((id, index) => [id, index + 2]));
-  const source = sample({ runes });
-  const before = source.data[account] as AccountStashV1;
-  const after = previewMigration(source)!.save.data[account] as AccountStashV1;
-  for (const id of ids) {
-    const matches = RUNE_TALENTS.filter(node => node.rune === id);
-    expect(matches).toHaveLength(1);
-    expect(jobSkillIds(matches[0].job)).toContain(matches[0].skill);
-    /** 同一個 UID 只在倉庫計數，角色與預設只是參照。 */
-    const total = (stash: AccountStashV1) => (stash.runes?.[id] ?? 0) +
-      (stash.inventory ?? []).flatMap(gear => gear.runes ?? []).filter(value => value === id).length;
-    expect(total(after)).toBe(total(before));
-  }
-});

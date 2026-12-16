@@ -25,7 +25,6 @@
       </header>
       <small>{{ 'character.expedition.weight' | translate }} {{ banned ? 0 : skill.weight }}
         @if (skill.level) { · {{ 'character.expedition.gear' | translate }} +{{ skill.level }} }
-        @if (skill.rune) { · {{ 'character.expedition.rune' | translate }} ✓ }
       </small>
       <div class="controls">
         <button type="button" [attr.data-core]="skill.id" [attr.aria-pressed]="main" [disabled]="banned"

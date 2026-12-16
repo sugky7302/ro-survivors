@@ -14,7 +14,6 @@ import { MAX_STEP_SEC, MVP_TIMED_WINDOW_SEC, PLAYER_COLLISION_RADIUS, T3_BOSS_UP
 import { BattlePhase, type BattleInput } from './battle-input';
 import type { BattleState } from './battle-state';
 import { tickCombo } from '../combat/combo-system';
-import { venomModifiers } from '../talents/rune-talents';
 import { EXPEDITION_ITEM_BY_ID } from '../run-items/expedition-items';
 import { needsStatusTick, tickMonsterStatuses } from '../combat/damage-pipeline';
 import { runTickHooks } from '../talents/talent-hooks';
@@ -230,17 +229,13 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     });
   }
 
-  // 每步僅檢查一次藥水，避免逐怪掃描道具。
-  const talents = this.config.character.talents;
-  const venom = talents['assassin.venom'] === 5 ? venomModifiers(talents, true,
-    Array.from(this.runItemSlots.values()).some(slot => EXPEDITION_ITEM_BY_ID.get(slot.item)?.slot === 'potion')) : undefined;
   // 9. 推進怪物異常狀態與 DoT 結算
   const easyMode = this.difficulty.easy === 1;
   for (const m of this.monsters) {
     if (m.dead || !needsStatusTick(m.statuses)) continue;
     const dotTicks = tickMonsterStatuses({
       statuses: m.statuses,
-      venom, dtMs: clampedDtMs,
+      dtMs: clampedDtMs,
       stats: this.stats,
       derived: this.derived,
       buffs: buffSnap,

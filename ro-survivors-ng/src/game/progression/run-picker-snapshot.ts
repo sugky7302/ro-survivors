@@ -5,7 +5,7 @@ import legacyLabels from './legacy-run-labels.json';
 import type { BattlePickerChoice, BattlePickerState, BattlePickerUpgradeLine } from './picker-state';
 
 const sources = new Set<BattlePickerState['source']>(['level', 'chest', 'bank']);
-const kinds = new Set<BattlePickerChoice['kind']>(['new_skill', 'talent', 'upgrade_skill', 'passive', 'run_item', 'deity', 'heal', 'zeny']);
+const kinds = new Set<BattlePickerChoice['kind']>(['new_skill', 'talent', 'upgrade_skill', 'passive', 'run_item', 'heal', 'zeny']);
 
 const textKeys: Readonly<Record<string, string>> = legacyLabels.text;
 const numberKeys: Readonly<Record<string, string>> = legacyLabels.number;

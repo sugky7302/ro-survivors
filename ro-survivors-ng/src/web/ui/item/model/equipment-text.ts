@@ -1,6 +1,4 @@
-import { formatItemDisplayName, isRuneId, matchRuneWord, RUNES, type GearAffix } from '@game/equipment';
-import type { GearInstance } from '@game/inventory';
-import { RUNE_TALENTS } from '@game/skills';
+import { formatItemDisplayName, type GearAffix } from '@game/equipment';
 import type { Locale, TranslationArgs } from '@web/adapters/locale';
 import { buildGearAffixLines, type GearAffixLine } from './gear-affix-lines';
 export { equipmentNameKey } from '@game/equipment';
@@ -17,8 +15,6 @@ interface GearTextInput {
   readonly affixes?: readonly unknown[];
   readonly cards?: readonly (number | null)[];
   readonly forge?: unknown;
-  readonly baseProgress?: GearInstance['baseProgress'];
-  readonly runes?: readonly (string | null)[];
 }
 
 /** 依既有語系組字規則顯示名稱、精煉值及詞綴。 */
@@ -110,23 +106,5 @@ export function buildKeyedGearAffixLines(
   translate: TranslateKey,
   skillNameKey: (id: string) => string,
 ): GearAffixLine[] {
-  const lines = buildGearAffixLines(gear, translate, skillNameKey);
-  if (!gear.runes?.length) return lines;
-  for (const id of gear.runes) {
-    if (gear.baseProgress) {
-      const node = RUNE_TALENTS.find(entry => entry.rune === id);
-      if (node) lines.push({ text: translate('talent.pool.card') + ' · ' + translate(node.name), source: 'rune' });
-      continue;
-    }
-    if (!isRuneId(id)) continue;
-    lines.push({ text: translate('equipment.rune.detail', {
-      name: translate(RUNES[id].nameKey), effect: translate(RUNES[id].effectKey),
-    }), source: 'rune' });
-  }
-  if (gear.baseProgress) return lines;
-  const word = matchRuneWord({ ...gear, cards: gear.cards ?? [] });
-  if (word) lines.push({ text: translate('equipment.rune.detail', {
-    name: translate(word.nameKey), effect: translate(word.effectKey),
-  }), source: 'rune-word' });
-  return lines;
+  return buildGearAffixLines(gear, translate, skillNameKey);
 }

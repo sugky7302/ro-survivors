@@ -544,27 +544,6 @@ it('顯示碎片不足並一次提交 FP 與對應碎片', async () => {
   }] });
 });
 
-it.each(['poringGel', 'obsidian_disaster'])('新基底在鐵匠可鑲入天賦符文 %s，僅扣所選符文', async id => {
-  const { fixture, stash } = await setup();
-  const weapon: GearInstance = { ...stash.inventory[0]!, cards: [null], runes: [null],
-    baseProgress: { tier: 2, branch: 'speed', fp: 4 } };
-  fixture.componentRef.setInput('stash', { ...stash,
-    runes: { poringGel: 1, obsidian_disaster: 1 }, inventory: [weapon] });
-  fixture.componentInstance.selectTab('sockets');
-  fixture.detectChanges();
-  const root: HTMLElement = fixture.nativeElement;
-  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
-  fixture.detectChanges();
-  root.querySelector<HTMLButtonElement>('[data-forge-hole="rune-0"]')!.click();
-  fixture.detectChanges();
-  const changes: AccountStash[] = [];
-  fixture.componentInstance.socketChanged.subscribe(event => changes.push(event.stash));
-  const other = id === 'poringGel' ? 'obsidian_disaster' : 'poringGel';
-  root.querySelector<HTMLButtonElement>(`[data-socket-item="${id}"]`)!.click();
-  expect(changes[0]).toMatchObject({ runes: { [other]: 1 }, inventory: [{ runes: [id] }] });
-  expect(changes[0].runes?.[id]).toBeUndefined();
-});
-
 it('先預覽 MVP 萃取與覆蓋，確認才一次提交印記與 FP', async () => {
   const { fixture, stash } = await setup();
   const baseProgress = { tier: 3, fp: 4, branch: 'power' } as const;

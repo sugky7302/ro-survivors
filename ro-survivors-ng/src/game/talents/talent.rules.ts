@@ -1,7 +1,6 @@
 import { type AdvancedProfile } from '../characters/advancement';
 import { JobId } from '../jobs/job.constants';
 import { matchesTalentRoute } from '../skills/advanced-skills.catalog';
-import { RUNE_TALENTS } from './rune-talents';
 import type { TalentBranchDefinition } from './talent-branches.schema';
 import type { TalentAllocationMap } from './talent.types';
 import {
@@ -257,21 +256,20 @@ export function canAllocateTalent(
 ): boolean {
   return (
     matchesTalentRoute(node, profile) &&
-    meetsSpecConstraint(node, lockedSpec, profile) &&
     !allocations[node.id] &&
     getRemainingTalentPoints(currentJobId, jobLevel, allocations, node.job, profile) >= talentCost(node)
   );
 }
 
-/** 一般卡花一點，指定連動卡與符文卡一次支付全額。 */
+/** 一般卡花一點，指定連動卡一次支付全額。 */
 export function talentCost(node: TalentNodeDefinition): number {
   if (node.id === 'mage.2.resonance' || node.id === 'mage.2.echo') return 3;
   return node.id === 'mage.0.firebolt_bolts' || node.id === 'mage.1.eternal_winter' ? 2 : 1;
 }
 
-/** 退回整張卡的費用。仍有符文卡依賴時須先退還符文卡。 */
+/** 退回整張卡並全額退點。 */
 export function canDeallocateTalent(node: TalentNodeDefinition, allocations: TalentAllocationMap): boolean {
-  return !!allocations[node.id] && !RUNE_TALENTS.some(t => t.requires === node.id && allocations[t.id]);
+  return !!allocations[node.id];
 }
 
 /** 解鎖局內卡片資格。二轉首次選擇會鎖定專精。 */
@@ -283,11 +281,6 @@ export function allocateTalent(
   legacySpec?: number,
   profile?: AdvancedProfile,
 ): { readonly changed: boolean; readonly talents: Record<string, number>; readonly spec: number | undefined } {
-  const rare = RUNE_TALENTS.find(entry => entry.id === talentId);
-  if (rare) {
-    const changed = canBuyRuneTalent(talentId, currentJobId, jobLevel, allocations, keys, profile);
-    return { changed, talents: changed ? { ...allocations, [talentId]: rare.cost } : { ...allocations }, spec: legacySpec };
-  }
   const node = TALENT_CATALOG[talentId];
   if (!node || !canAllocateTalent(node, currentJobId, jobLevel, allocations, legacySpec, profile)) {
     return { changed: false, talents: { ...allocations }, spec: legacySpec };
@@ -325,7 +318,7 @@ export function sanitizeTalentAllocations(
   for (const [id, paid] of entries) {
     const node = TALENT_CATALOG[id];
     if (node && Number.isInteger(paid) && paid >= talentCost(node) &&
-        canAllocateTalent(node, currentJobId, jobLevel, out, lockedSpec, profile)) {
+        canAllocateTalent(node, currentJobId, jobLevel, out, legacySpec, profile)) {
       out[id] = talentCost(node);
     }
   }
@@ -337,19 +330,14 @@ export function normalizeTalentPool(
   saved: TalentAllocationMap, job: JobId, level: number, spec?: number, profile?: AdvancedProfile,
 ): Record<string, number> {
   const pool = sanitizeTalentAllocations(Object.entries(saved), job, level, spec, profile);
-  for (const rune of RUNE_TALENTS) {
-    if (saved[rune.id] === rune.cost && runePrerequisite(rune, pool) &&
-        getRemainingTalentPoints(job, level, pool, rune.job, profile) >= rune.cost) pool[rune.id] = rune.cost;
-  }
   return pool;
 }
 
-/** 驗證解鎖費用與符文前置，舊樹的列數與路線不再限制卡池。 */
+/** 驗證解鎖費用，舊樹的列數與路線不再限制卡池。 */
 export function isAllocationTreeValid(allocations: TalentAllocationMap): boolean {
   return Object.entries(allocations).every(([id, paid]) => {
-    const rare = RUNE_TALENTS.find(entry => entry.id === id);
     const node = TALENT_CATALOG[id];
-    return rare ? rare.cost === paid && runePrerequisite(rare, allocations) : !!node && talentCost(node) === paid;
+    return !!node && talentCost(node) === paid;
   });
 }
 

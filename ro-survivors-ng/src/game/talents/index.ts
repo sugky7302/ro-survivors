@@ -1,6 +1,4 @@
-export { chainTrigger, equippedRuneKeys, RUNE_TALENTS, venomModifiers } from './rune-talents';
 export type { TalentBranchDefinition, TalentJobMeta } from './talent-branches.schema';
-export { canBuyRuneTalent, reconcileRuneTalents, refreshRuneTalents } from './talent.rules';
 export type { TalentAllocationMap } from './talent.types';
 export type { TalentNodeDefinition, TalentSkillMod, TalentStartSkill } from './talents.schema';
 
@@ -44,6 +42,6 @@ export type {
   FinAutoHookSpec, FinEmpowerHookSpec, FinExecuteHookSpec, FinFieldHookSpec, FinLeechHookSpec,
   StepCastBuffHookSpec, TalentEffectDetail, TalentGearStatDetail
 } from './talent-effects.schema';
-export { talentDescriptionKey as getTalentDescription, talentDescriptionKey as getTalentDescription, talentBranchKey, talentBranchKey, talentCardText, talentDescriptionKey, talentDescriptionKey, talentNameKey, talentNameKey } from './talent-text-keys';
-export { isSecondJobTalent, isSecondJobTalent } from './talents.catalog';
+export { talentDescriptionKey as getTalentDescription, talentBranchKey, talentCardText, talentDescriptionKey, talentNameKey } from './talent-text-keys';
+export { isSecondJobTalent } from './talents.catalog';
 

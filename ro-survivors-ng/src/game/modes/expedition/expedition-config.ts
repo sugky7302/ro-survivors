@@ -4,6 +4,7 @@ import type { RunSnapshotV1 } from '../../saves/run-session';
 import type { LocalTowerReplay } from '../endless-tower/tower.types';
 
 import { createLcg as createBattleReplayRng } from '@engine';
+import type { WalkGrid } from '@engine';
 import type { BattleInitConfig } from '../../runtime/battle-init';
 import type { BattleMapBounds } from '../../runtime/battle-input';
 import type { StoryController } from '../../story/story-runtime';
