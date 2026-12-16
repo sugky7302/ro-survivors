@@ -9,22 +9,14 @@ try {
   const id = await createBattleTestPlayer(cdp, url);
   const battle = url + '/battle?characterId=' + encodeURIComponent(id) + '&stageId=';
   await cdp.goto(battle + 'prontera');
-  const speed = 'battle-hud .hud-map-controls battle-shortcuts [data-battle-control="speed"]';
-  await cdp.wait(speed, { timeoutMs: 30000 });
-  await cdp.evaluate(selector => document.querySelector(selector).focus(), speed);
-  await cdp.send('Input.dispatchKeyEvent', {
-    type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r',
-  });
-  await cdp.send('Input.dispatchKeyEvent', {
-    type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13,
-  });
-  await cdp.wait(speed + '.active');
+  await cdp.wait('battle-hud', { timeoutMs: 30000 });
+  assert.equal(await cdp.evaluate(() => document.querySelector('battle-shortcuts')), null);
   await cdp.pressKey('Escape');
   const exit = 'pause-summary .pause-btns button:nth-of-type(3)';
   await cdp.wait(exit);
   await cdp.click(exit);
   await cdp.wait('app-town canvas.town-canvas', { timeoutMs: 25000 });
-  console.log('快捷列投影、Enter 切換倍速、Escape 暫停與返回廣場通過。');
+  console.log('戰鬥畫面不顯示快捷面板，Escape 暫停與返回廣場通過。');
 
   // 只更新隔離瀏覽器的測試角色，讓劇情關卡通過進場檢查。
   await cdp.evaluate(id => {

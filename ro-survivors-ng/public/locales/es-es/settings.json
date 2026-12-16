@@ -94,6 +94,8 @@
     "autoPickCardsHint": "Elige las cartas de nivel automáticamente, priorizando habilidades marcadas o al azar",
     "autoOpenChests": "Abrir cofres automáticamente",
     "autoOpenChestsHint": "Elige recompensas compatibles de los cofres. Los reemplazos se siguen eligiendo a mano",
+    "compactDrops": "Omitir revelación de botín",
+    "compactDropsHint": "Muestra los botines como avisos breves. Conservas todas las recompensas",
     "expandedContent": "Contenido ampliado",
     "expandedContentHint": "Añade contenido de RO que no estaba en el original (elementos, cartas, etc.)"
   },

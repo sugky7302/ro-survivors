@@ -94,6 +94,8 @@
     "autoPickCardsHint": "Pick level-up cards automatically, preferring focused skills, otherwise at random",
     "autoOpenChests": "Auto-open chests",
     "autoOpenChestsHint": "Pick compatible chest rewards automatically. Replacements are still chosen by hand",
+    "compactDrops": "Skip drop reveal",
+    "compactDropsHint": "Show drops as brief notices. Every reward is still kept",
     "expandedContent": "Expanded content",
     "expandedContentHint": "Adds RO content not in the original (elements, cards, etc.)"
   },

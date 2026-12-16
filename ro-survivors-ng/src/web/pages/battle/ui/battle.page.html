@@ -18,10 +18,6 @@
     </button>
   }
   <battle-hud #hud class="battle-hud" [class.dps-open]="showDps()" [view]="hudView()" (bank)="pressBank()" (toggleDps)="toggleDps()" (toggleStats)="toggleStatsWindow()">
-    @if (sceneVisible() && shortcutView(); as shortcuts) {
-      <battle-shortcuts battleHudControls [speed]="shortcuts.speed" [toggles]="shortcutToggles()"
-        [disabled]="shortcuts.dead" (speedChanged)="cycleBattleSpeed()" (toggled)="toggleBattleShortcut($event)" />
-    }
     @if (showDps()) {
       <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
     }

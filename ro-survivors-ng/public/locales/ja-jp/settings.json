@@ -94,6 +94,8 @@
     "autoPickCardsHint": "レベルアップ時にカードを自動で選びます。注目スキル優先、なければランダム",
     "autoOpenChests": "宝箱の自動選択",
     "autoOpenChestsHint": "対応する宝箱の報酬を自動で選びます。入れ替えは手動です",
+    "compactDrops": "ドロップ演出を省略",
+    "compactDropsHint": "ドロップを短い通知で表示します。報酬はすべて受け取れます",
     "expandedContent": "拡張コンテンツ",
     "expandedContentHint": "原作になかったROの要素（属性、カードなど）を追加します"
   },

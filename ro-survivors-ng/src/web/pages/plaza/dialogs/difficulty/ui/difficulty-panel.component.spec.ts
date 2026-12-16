@@ -2,24 +2,23 @@ import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
 import { DifficultyPanelComponent } from './difficulty-panel.component';
 
-it('E2 五項單機滑桿可達 soloMax，基礎倍率最高 2.5 倍，三種節奏的掉落倍率相同', () => {
+it('E2 不顯示數值滑桿與基礎倍率區塊，三種節奏的掉落倍率相同', () => {
   const fixture = TestBed.createComponent(DifficultyPanelComponent);
   fixture.detectChanges();
   const root: HTMLElement = fixture.nativeElement;
-  const sliders = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="range"]'));
-  expect(sliders.map(({ max }) => Number(max))).toEqual([3.5, 1.75, 2.5, 1.75, 2.5]);
-  for (const slider of sliders) {
-    slider.value = slider.max;
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-    fixture.detectChanges();
-  }
-  expect(root.querySelector('.mult-badge b')?.textContent).toBe('×2.50');
+  expect(root.querySelector('input[type="range"]')).toBeNull();
+  root.querySelector<HTMLButtonElement>('[data-level="hell6"]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelector('.mult-badge')).toBeNull();
+  expect(root.querySelector('.quick-btns')).toBeNull();
+  const base = fixture.componentInstance.rewards().base;
+  expect(base).toBeCloseTo(2.5, 5);
   for (const pace of [2, 3]) {
     const button = root.querySelector<HTMLButtonElement>('[data-pace="' + pace + '"]')!;
     button.click();
     fixture.detectChanges();
     expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(root.querySelector('.mult-badge b')?.textContent).toBe('×2.50');
+    expect(fixture.componentInstance.rewards().base).toBe(base);
   }
 });
 
