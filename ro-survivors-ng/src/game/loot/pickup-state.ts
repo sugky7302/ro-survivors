@@ -23,6 +23,8 @@ export interface BattlePickupState {
   readonly jewelKey?: string;
   readonly ballIndex?: number;
   readonly cost?: number;
+  /** 詛咒寶箱：畫面可用來換色或加框。 */
+  readonly cursed?: boolean;
   readonly magnetizing: boolean;
   readonly petCarried?: boolean;
 }

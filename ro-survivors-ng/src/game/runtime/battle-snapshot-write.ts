@@ -94,6 +94,8 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
     ...(p.quality !== undefined ? { quality: p.quality } : {}),
     ...(p.jewelKey !== undefined ? { jewel: p.jewelKey } : {}),
     ...(p.ballIndex !== undefined ? { ball: p.ballIndex } : {}),
+    ...(p.cursed ? { cursed: 1 } : {}),
+    ...(p.guardIds ? { guards: [...p.guardIds] } : {}),
   }));
 
   const hunt = this.config.hunt;

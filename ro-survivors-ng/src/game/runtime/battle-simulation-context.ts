@@ -152,7 +152,7 @@ interface BattleSimulationOperations extends BattleSimulator {
   applyBleedHeal(amount: number): void;
   gainRunExp(rawExp: number): void;
   getChestCost(): number;
-  tryOpenChest(): boolean;
+  tryOpenChest(chest?: RuntimePickup): boolean;
   openChestPicker(choices: BattlePickerChoice[], paid: number): void;
   castPetSignature(pet: RuntimeBattlePet): boolean;
   canCollectMeat(): boolean;

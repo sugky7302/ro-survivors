@@ -1,5 +1,6 @@
 {
   "emptyHand": "No eligible cards. Selection skipped.",
+  "cursedChest": { "summoned": "The cursed chest summoned guards! Defeat them to open it.", "guarded": "The cursed chest is still guarded. Defeat the guards first." },
   "elixir": {
     "luck": "Luck",
     "greed": "Greed",

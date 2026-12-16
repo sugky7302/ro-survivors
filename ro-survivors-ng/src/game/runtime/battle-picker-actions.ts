@@ -12,7 +12,7 @@ type BattlePickerActions = Pick<BattleSimulationContext,
   | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'chestRerollRules' | 'config' | 'dead'
   | 'difficulty' | 'endless' | 'events' | 'focusedIds' | 'gainRunExp'
   | 'getState' | 'invulnMs' | 'isBankMode' | 'openChestPicker' | 'openLevelPicker'
-  | 'openNextBankedReward' | 'pendingChestCost' | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft'
+  | 'openNextBankedReward' | 'pendingChestBoost' | 'pendingChestCost' | 'pendingLevelUps' | 'pendingPicker' | 'perksLeft'
   | 'phase' | 'rerollChestChoices' | 'resolveAutomaticPicker' | 'rng' | 'rollChestSlotReplacement'
   | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots'
   | 'skills' | 'waveState'
@@ -56,6 +56,7 @@ export function applyPickerSelection(this: BattlePickerActions, index: number): 
   if (source === 'chest') {
     this.pendingPicker = null;
     this.pendingChestCost = 0;
+    this.pendingChestBoost = 0;
     if (this.isBankMode()) {
       this.openNextBankedReward();
     } else if (this.pendingLevelUps > 0) {

@@ -37,7 +37,7 @@ import { resolveFestivalActivity } from '../stages/gameplay-registry';
 import type { StageTier } from '../stages/stages.schema';
 
 import {
-  BOSS_GEAR_CHANCE_MAX, CARD_DROP_RATE_BOSS, CARD_DROP_RATE_MOB, CHEST_OPEN_RADIUS, ELITE_EXP_MULT,
+  BOSS_GEAR_CHANCE_MAX, CARD_DROP_RATE_BOSS, CURSED_CHEST_CHANCE, CARD_DROP_RATE_MOB, CHEST_OPEN_RADIUS, ELITE_EXP_MULT,
   MEAT_BASE_HEAL, MEAT_PITY_INTERVAL_SEC, MEAT_STORY_PITY_INTERVAL_SEC, MOB_CHEST_DROP_CHANCE,
   MOB_MEAT_DROP_CHANCE, MOB_ZENY_DROP_CHANCE, PICKUP_COLLECT_RADIUS, PICKUP_MAGNET_SPEED, PICKUP_VACUUM_SPEED,
   QUALITY_EPIC, QUALITY_LEGENDARY, QUALITY_RARE, QUALITY_UNCOMMON, computeRarityWeights, gearDropRate,
@@ -63,6 +63,10 @@ export interface RuntimePickup {
   readonly jewelKey?: string;
   readonly ballIndex?: number;
   readonly cost?: number;
+  /** 詛咒寶箱：先打倒守衛精英才能開，道具品質 +1。 */
+  cursed?: boolean;
+  /** 詛咒寶箱召喚出的守衛怪物 ID。尚未召喚時為 undefined。 */
+  guardIds?: number[];
   magnetizing: boolean;
   petCarried?: boolean;
   vacuum: boolean;
@@ -83,6 +87,7 @@ export function toPublicPickupState(p: RuntimePickup): BattlePickupState {
     jewelKey: p.jewelKey,
     ballIndex: p.ballIndex,
     cost: p.cost,
+    ...(p.cursed && { cursed: true }),
     magnetizing: p.magnetizing,
     ...(p.petCarried && { petCarried: true }),
   };
@@ -473,6 +478,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
       vacuum: false,
       dead: false,
     };
+    if (kind === BattlePickupKind.Chest && !input.isStory && rng() < CURSED_CHEST_CHANCE) pickup.cursed = true;
     if (kind === BattlePickupKind.Gem) {
       if (ground && !addGemToGround(ground.pickups, pickup, ground.playerX, ground.playerY)) return;
       pickup.gemIcon ??= gemIconForValue(value);

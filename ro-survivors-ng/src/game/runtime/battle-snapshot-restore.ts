@@ -343,6 +343,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
       quality: typeof p['quality'] === 'number' ? p['quality'] : undefined,
       jewelKey: typeof jewel === 'string' ? jewel : undefined,
       ballIndex: ball === 0 || ball === 1 || ball === 2 ? ball : undefined,
+      ...(p['cursed'] === 1 && { cursed: true }),
+      ...(Array.isArray(p['guards']) && { guardIds: p['guards'].filter((id): id is number => typeof id === 'number') }),
       magnetizing: pyramid && (p['magnet'] === true || (p['vacuum'] === undefined && this.lootUntilMs !== null && kind !== 'chest')),
       vacuum: pyramid && (p['vacuum'] === true || (p['vacuum'] === undefined && this.lootUntilMs !== null && kind !== 'chest')),
       dead: false,
