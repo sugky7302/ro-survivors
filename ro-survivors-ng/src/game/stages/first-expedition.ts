@@ -25,7 +25,9 @@ export function createFieldRoute(seed: number): FieldRoute {
   const random = createMulberry32((seed ^ 0x327afa87) >>> 0);
   return {
     cursor: 0,
-    first: (['altar', 'guard', 'invasion'] as const)[Math.floor(random() * 3)],
+    // 5:00 一定有小頭目（藍瘋兔或蛙王）。舊版第三個分支「入侵」沒有頭目，選關畫面卻只列出兩隻，
+    // 玩家連續遇到會誤以為藍瘋兔不會出現。仍消耗同一次亂數，既有種子的其他事件不變。
+    first: (['altar', 'guard', 'guard'] as const)[Math.floor(random() * 3)],
     second: random() < 0.5 ? 'mimic' : 'pack',
   };
 }
