@@ -41,6 +41,7 @@
     <link rel="modulepreload" crossorigin href="./build/getPo2TextureFromSource-BiHw05bk.js">
     <link rel="stylesheet" crossorigin href="./build/main-hOcO6pzu.css">
     <link rel="stylesheet" href="./standalone-content.css">
+    <link rel="stylesheet" href="./standalone-inventory-skills.css">
     <link rel="stylesheet" href="./save-transfer.css">
     <link rel="stylesheet" href="./standalone-splash.css">
     <link rel="stylesheet" href="./cloud-save.css">
@@ -84,6 +85,7 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-geffen-dungeon.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-glast-heim-story.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-glast-heim.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-inventory-skills.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-item-pages.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-jeweler.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-labyrinth.js" />
@@ -499,7 +501,9 @@
             <div class="browse-layout">
               <div class="inv-box"><div class="box-title">Inventario <span id="cp-kafra" class="kafra"></span></div><div id="cp-inv-filters" class="inv-filters"></div>
                 <div id="cp-inv-head" class="inv-sort hidden" role="group"></div>
-                <div id="cp-inv-sort" class="inv-sort"></div><div id="cp-inv-tier" class="inv-sort"></div><div id="cp-inventory" class="item-grid"></div></div>
+                <div id="cp-inv-sort" class="inv-sort"></div><div id="cp-inv-tier" class="inv-sort"></div>
+                <div id="cp-inv-skills" class="gear-skills" hidden></div>
+                <div id="cp-inventory" class="item-grid"></div></div>
               <div id="cp-inv-detail" class="inv-box browse-detail"></div>
             </div>
           </div>
@@ -608,6 +612,7 @@
           <div id="shop-sell">
             <div id="shop-filters" class="inv-filters"></div>
             <div id="shop-tiers" class="shop-quality"></div>
+            <div id="shop-skills" class="gear-skills" hidden></div>
             <div id="shop-quality" class="shop-quality"></div>
             <div id="shop-items" class="item-grid shop-grid"></div>
             <div id="shop-info" class="info-panel"></div>
@@ -780,6 +785,7 @@
         <div class="ro-body smith-body">
           <div class="smith-side">
             <div id="smith-filters" class="inv-filters"></div>
+            <div id="smith-skills" class="gear-skills" hidden></div>
             <div id="smith-list" class="cand-list"></div>
           </div>
           <div id="smith-detail" class="smith-detail"></div>
