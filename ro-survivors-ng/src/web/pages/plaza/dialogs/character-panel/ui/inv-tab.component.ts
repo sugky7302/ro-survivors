@@ -20,7 +20,7 @@ import {
 import { ItemPagesComponent, itemPages } from './item-pages.component';
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  INVENTORY_CATEGORIES, INVENTORY_SORT_OPTIONS, checkGearDiscard, filterAndSortInventory, gearWearer,
+  FESTIVAL_FRAGMENT_IDS, INVENTORY_CATEGORIES, INVENTORY_SORT_OPTIONS, checkGearDiscard, filterAndSortInventory, gearWearer,
   type AccountStash, type GearInstance, type InventoryCategory, type InventorySortKey,
 } from '@game/inventory';
 import type { Character } from '@game/characters';
@@ -31,7 +31,7 @@ import {
   findOtherHolderName, canManageGearSockets,
 } from '@game/equipment';
 import {
-  formatKeyedGearName, gearBaseStatsSummary, gearMetaText, buildKeyedGearAffixLines, formatGearAffixLine,
+  formatKeyedGearName, translateItemAssetName, gearBaseStatsSummary, gearMetaText, buildKeyedGearAffixLines, formatGearAffixLine,
 } from '@web/ui/item';
 import { getRarityByIndex } from '@web/shared/rarity';
 import { EQUIPMENT_SLOTS, EquipmentSlotId, isHeadGearSlot } from '@game/items';
@@ -43,6 +43,9 @@ import {
 } from '@web/ui/controls';
 import { buildGearDetailFooter, buildGearTooltip, computeGearInstanceScore } from '@web/ui/inspect-gear';
 import { getSkill } from '@game/skills';
+
+/** 鐵匠精煉使用的礦石編號。 */
+const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]);
 
 /** 呈現背包清單與所選裝備。裝備操作依該實例的 UID 執行。 */
 @Component({
@@ -139,7 +142,9 @@ import { getSkill } from '@game/skills';
           @if (res.kind === 'materials') {
             <div class="item-grid">
               @for (mat of res.items; track mat.itemId) {
-                <div class="grid-cell mat-cell">
+                <div class="grid-cell mat-cell" tabindex="0" [attr.data-material]="mat.itemId"
+                  [attr.aria-label]="materialName(mat.itemId) + ' ×' + mat.count"
+                  [roQualityTooltip]="materialTooltip(mat.itemId, mat.count)">
                   @if (itemIcon(mat.itemId); as url) {
                     <img [src]="url" alt="" />
                   } @else {
@@ -886,6 +891,36 @@ export class InvTabComponent {
   itemIcon(itemId: number): string | null {
     const manifest = this.manifestService.manifest();
     return manifest ? resolveManifestItemIconUrl(manifest, itemId) : null;
+  }
+
+  /** 材料名稱：優先採用語系的素材名稱，沒有時沿用素材庫名稱。 */
+  protected materialName(itemId: number): string {
+    const raw = this.manifestService.manifest()?.items[String(itemId)]?.name ?? `#${itemId}`;
+    return translateItemAssetName(itemId, raw, (key) => this.i18n.t(key));
+  }
+
+  /** 材料格的提示：名稱、持有數量、說明與用途。 */
+  materialTooltip(itemId: number, count: number): QualityTooltipContent {
+    const t = (key: string, args?: Record<string, string | number>) => this.i18n.t(key, args);
+    const lines: string[] = [];
+    const descKey = `equipment.${itemId}.description`;
+    const description = t(descKey);
+    if (description !== descKey) lines.push(description);
+    const usageKey = FESTIVAL_FRAGMENT_IDS.includes(itemId)
+      ? 'character.inventory.material.usageFestival'
+      : MATERIAL_REFINE_ORES.has(itemId) ? 'character.inventory.material.usageRefine' : null;
+    if (usageKey) lines.push(t(usageKey));
+    const icon = this.itemIcon(itemId);
+    return {
+      title: this.materialName(itemId),
+      quality: 0,
+      body: {
+        subtitle: t('character.inventory.material.owned', { n: count }),
+        ...(icon ? { icon } : {}),
+        lines,
+        plainLines: true,
+      },
+    };
   }
 
   /** 用丟棄規則的穿戴判斷辨識目前角色穿戴的實例。 */

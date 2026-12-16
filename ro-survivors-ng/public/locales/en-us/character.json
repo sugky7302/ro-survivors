@@ -216,6 +216,11 @@
       "new": "Newest",
       "quality": "Quality",
       "tier": "Tier"
+    },
+    "material": {
+      "owned": "Owned ×{n}",
+      "usageRefine": "Refining ore. Use it at the blacksmith in the plaza.",
+      "usageFestival": "Lantern Festival fragment. Collect enough to craft incense during the festival."
     }
   },
   "panel": {
