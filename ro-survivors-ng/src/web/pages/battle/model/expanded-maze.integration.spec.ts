@@ -48,7 +48,7 @@ function setup() {
     affixes: [{ stat: 'armor', value: 30 }],
   }));
   const character = {
-    ...hero,
+    ...hero, level: 99,
     equipped: Object.fromEntries(Object.keys(equipment).map((slot) => [slot, 'test-' + slot])),
     mvpsDefeated: ['goblin_king_t', 'osiris'],
     stats: { ...hero.stats, vit: 2500 },
@@ -99,11 +99,11 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
     expect(getStageById('maze', true)?.prerequisiteStageId).toBe('pyramid');
 
     expect(configure(stageId)).toMatchObject({ stageId, expandedContent: true });
-    // 未擊敗俄塞里斯不可進入（即使已擊敗王座哥布林王）
-    expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king_t'] })).toBeNull();
-    expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
-    expect(evaluateStageUnlockById({ ...character, gearScore: 684 }, stageId, true)?.unlocked).toBe(false);
-    expect(evaluateStageUnlockById({ ...character, gearScore: 685 }, stageId, true)?.unlocked).toBe(true);
+    // 自由選關：只看最低等級 Lv 48，前置 MVP 與裝備分數不擋入場。
+    expect(configure(stageId, { ...character, level: 47 })).toBeNull();
+    expect(configure(stageId, { ...character, mvpsDefeated: [], equipped: {} })).not.toBeNull();
+    expect(evaluateStageUnlockById({ ...character, gearScore: 684 }, stageId, true)).toMatchObject({ gsOk: false, unlocked: true });
+    expect(evaluateStageUnlockById({ ...character, gearScore: 685 }, stageId, true)).toMatchObject({ gsOk: true, unlocked: true });
 
     const stage = getStageById(stageId, true)!;
     expect(stage.levels).toBe('51–60');

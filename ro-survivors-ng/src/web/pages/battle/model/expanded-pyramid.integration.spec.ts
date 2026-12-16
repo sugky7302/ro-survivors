@@ -42,7 +42,7 @@ function setup() {
     affixes: [{ stat: 'armor', value: 30 }],
   }));
   const character = {
-    ...hero, equipped: Object.fromEntries(Object.keys(equipment).map((slot) => [slot, 'test-' + slot])),
+    ...hero, level: 99, equipped: Object.fromEntries(Object.keys(equipment).map((slot) => [slot, 'test-' + slot])),
     mvpsDefeated: ['goblin_king_t'],
     stats: { ...hero.stats, vit: 2500 },
   };
@@ -80,10 +80,11 @@ describe('原生夢羅克金字塔', () => {
     expect(getStageById(stageId, true)).toBe(stage);
     expect(stage).toMatchObject({ map: 'pyramid', runLength: 720, levels: '41–44', spawnCell: [102, 163] });
     expect(configure(stageId)).toMatchObject({ stageId, expandedContent: false });
-    expect(configure(stageId, { ...character, mvpsDefeated: ['goblin_king'] })).toBeNull();
-    expect(configure(stageId, { ...character, equipped: {} })).toBeNull();
-    expect(evaluateStageUnlockById({ ...character, gearScore: 529 }, stageId)?.unlocked).toBe(false);
-    expect(evaluateStageUnlockById({ ...character, gearScore: 530 }, stageId)?.unlocked).toBe(true);
+    // 自由選關：只看最低等級 Lv 41，前置 MVP 與裝備分數不擋入場。
+    expect(configure(stageId, { ...character, level: 40 })).toBeNull();
+    expect(configure(stageId, { ...character, mvpsDefeated: [], equipped: {} })).not.toBeNull();
+    expect(evaluateStageUnlockById({ ...character, gearScore: 529 }, stageId)).toMatchObject({ gsOk: false, unlocked: true });
+    expect(evaluateStageUnlockById({ ...character, gearScore: 530 }, stageId)).toMatchObject({ gsOk: true, unlocked: true });
     expect(stageBgmId(stageId)).toBe('glast');
   });
 

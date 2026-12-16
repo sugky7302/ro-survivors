@@ -156,7 +156,9 @@ export function resolveDynamicLevel(
 
 /** 關卡的建議等級範圍；最低等級就是入場下限。 */
 export function getStageLevelRange(stageId: string): { readonly min: number; readonly max: number } {
-  const stage = stagesWithExpansion.find((entry) => entry.id === stageId || entry.story === stageId);
+  // 狩獵遭遇有自己的等級範圍（例如迷宮 48–52），以入口實際使用的關卡為準，與入場下限一致。
+  const hunt = getWorldEntryForStage(stageId, true)?.gate;
+  const stage = hunt ?? stagesWithExpansion.find((entry) => entry.id === stageId || entry.story === stageId);
   return stage ? parseLevelRange(stage.levels) : { min: 1, max: 10 };
 }
 
