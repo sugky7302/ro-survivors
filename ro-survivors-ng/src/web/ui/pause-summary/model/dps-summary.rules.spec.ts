@@ -12,7 +12,6 @@ const ZH_DICT: Record<string, string> = {
   'battle.damagePart.combustion': '燃燒',
   'battle.damagePart.talento': '天賦',
   'battle.damagePart.sangrado': '流血',
-  'battle.damagePart.deity': '神祇',
   Venenos: '毒',
   Cono: '錐形',
 };
@@ -52,12 +51,11 @@ describe('dps-summary.rules', () => {
     });
   });
 
-  it('normalizeSummaryDpsPart 依原作 Dw 隱藏 Golpe 與基礎 Cono、歸一 Deity', () => {
+  it('normalizeSummaryDpsPart 依原作 Dw 隱藏 Golpe 與基礎 Cono', () => {
     expect(normalizeSummaryDpsPart(undefined)).toBe('');
     expect(normalizeSummaryDpsPart('Golpe')).toBe('');
     expect(normalizeSummaryDpsPart('Cono', true)).toBe('');
     expect(normalizeSummaryDpsPart('Cono', false)).toBe('Cono');
-    expect(normalizeSummaryDpsPart('Golpe (Deity)')).toBe('Deity');
     expect(normalizeSummaryDpsPart('Sangrado')).toBe('Sangrado');
   });
 
@@ -71,7 +69,6 @@ describe('dps-summary.rules', () => {
     expect(formatSummaryDpsLabel({ name: 'Ataque: Espada', part: 'Golpe', isBasic: true }, tZh)).toBe('攻擊：劍');
     expect(formatSummaryDpsLabel({ name: 'Ataque: Espada', part: 'Cono', isBasic: true }, tZh)).toBe('攻擊：劍');
     expect(formatSummaryDpsLabel({ name: 'Bash', part: 'Sangrado' }, tZh)).toBe('狂擊 · 流血');
-    expect(formatSummaryDpsLabel({ name: 'Bash', part: 'Rayo (Deity)' }, tZh)).toBe('狂擊 · 神祇');
     expect(formatSummaryDpsLabel({ name: 'Bash', part: 'Quemadura (talento)' }, tZh)).toBe('狂擊 · 燃燒 (天賦)');
     expect(formatSummaryDpsLabel({ name: MERGED_POISON_DPS_KEY }, tZh)).toBe('毒');
     expect(formatSummaryDpsLabel({ name: MERGED_BURN_DPS_KEY }, tZh)).toBe('燃燒 (燃燒)');

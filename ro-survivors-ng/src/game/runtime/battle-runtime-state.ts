@@ -149,7 +149,6 @@ export const SKILL_EFFECT_SHAKES: Readonly<Record<string, readonly [durationMs: 
   fx_magnum: [300, 6],
   fx_bash_slam: [300, 5],
   fx_lord_of_vermilion: [300, 5],
-  fx_sharp_shooting: [80, 2],
   fx_retreat_shot: [80, 2],
   fx_holy_smite: [150, 4],
   fx_cart_revolution: [140, 4],

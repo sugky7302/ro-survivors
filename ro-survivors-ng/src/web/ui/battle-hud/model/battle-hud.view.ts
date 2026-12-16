@@ -22,7 +22,6 @@ export interface SkillCooldownView {
   /** 技能有裝備加值時，顯示局內、共享及裝備的等級算式。 */
   readonly levelFormula?: string;
   /** 聖靈召喚目前累積的靈魂充能層數，顯示在左下角小徽章；0 層時省略。 */
-  readonly soulCharge?: number;
   readonly tooltip?: SkillTooltipData;
 }
 
@@ -50,7 +49,7 @@ export interface MinimapChestView {
 
 /** 局內道具顯示（原作 HUD `#runitems` 的 `df()` 格子）。 */
 export interface RunItemHudView {
-  /** 槽位 id（potion/elixir/blessing/dish/deity）。 */
+  /** 槽位 id（potion/elixir/blessing/dish）。 */
   readonly id: string;
   /** 已解析的圖示 URL。 */
   readonly icon: string;
@@ -61,7 +60,7 @@ export interface RunItemHudView {
 
 /** 原作 df() 的固定槽位。由戰鬥頁面依原作順序提供。 */
 export interface RunItemSlotHudView {
-  readonly slot: 'bag1' | 'bag2' | 'bag3' | 'bag4' | 'bag5' | 'bag6' | 'potion' | 'elixir' | 'blessing' | 'dish' | 'deity' | 'skill';
+  readonly slot: 'bag1' | 'bag2' | 'bag3' | 'bag4' | 'bag5' | 'bag6' | 'potion' | 'elixir' | 'blessing' | 'dish' | 'skill';
   readonly nameKey: string;
   readonly nameArgs?: TranslationArgs;
   readonly itemId: string | null;
@@ -69,7 +68,7 @@ export interface RunItemSlotHudView {
   readonly quality: number | null;
   readonly qualityCls: string;
   readonly level: number;
-  readonly state: 'filled' | 'empty' | 'pending' | 'locked' | 'hidden';
+  readonly state: 'filled' | 'empty' | 'locked' | 'hidden';
   readonly tooltip?: QualityTooltipContent;
 }
 

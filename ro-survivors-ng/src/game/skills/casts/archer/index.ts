@@ -25,7 +25,7 @@ export const archerCastHandlers: Readonly<Record<string, CastHandler>> = {
           const aim = host.findEnemyById ? host.findEnemyById(target.id) : target;
           const direction = Math.atan2((aim?.y ?? host.playerY) - point.y, (aim?.x ?? host.playerX) - point.x);
           fireSkillLine(host, { ...point, skillId: spec.id, rawDamage, element: spec.element, hitFlags },
-            { x: Math.cos(direction), y: Math.sin(direction) }, 540, 'Retreat');
+            { x: Math.cos(direction), y: Math.sin(direction) }, 540);
         },
       });
       if (!started) return false;

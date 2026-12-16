@@ -39,22 +39,20 @@ export function applyHitStatusInRadius(
 }
 
 
-/** @2808060：沿直線搜尋目標，依每個目標的距離計算飛行時間。 */
+/** @2808060：後退射擊沿直線搜尋目標，依每個目標的距離計算飛行時間。 */
 export function fireSkillLine(
   host: SkillExecutionHost,
   area: Omit<SkillAreaHit, 'radius'>,
   direction: SkillPoint,
   length: number,
-  part: 'Sharp Shooting' | 'Retreat',
 ): void {
+  const part = 'Retreat';
   const width = 34;
   host.emitFx(area.x + direction.x * length / 2, area.y + direction.y * length / 2,
-    length / 2, part === 'Retreat' ? 'fx_retreat_shot' : 'fx_sharp_shooting', length / 2.6);
-  if (part === 'Retreat') {
-    host.emitAreaFx?.({
-      kind: 'line', x: area.x, y: area.y, angle: Math.atan2(direction.y, direction.x), radius: length, width,
-    }, 'arrows');
-  }
+    length / 2, 'fx_retreat_shot', length / 2.6);
+  host.emitAreaFx?.({
+    kind: 'line', x: area.x, y: area.y, angle: Math.atan2(direction.y, direction.x), radius: length, width,
+  }, 'arrows');
   for (const target of host.findEnemiesInRadius(
     area.x + direction.x * length / 2, area.y + direction.y * length / 2, length / 2 + width,
   )) {
@@ -63,8 +61,7 @@ export function fireSkillLine(
     const forward = dx * direction.x + dy * direction.y;
     const sideways = Math.abs(-dx * direction.y + dy * direction.x);
     if (forward < 0 || forward > length || sideways > width) continue;
-    const hitFlags = { ...area.hitFlags, knock: part === 'Retreat' ? area.hitFlags?.knock ?? 80 : 60 };
-    if (part === 'Sharp Shooting' && !target.isBoss) hitFlags.critBonus = (hitFlags.critBonus ?? 0) + 0.25;
+    const hitFlags = { ...area.hitFlags, knock: area.hitFlags?.knock ?? 80 };
     host.scheduleAction(forward / 2.6, () => {
       if (host.findEnemyById && !host.findEnemyById(target.id)) return;
       host.dealDirectDamage({
@@ -72,7 +69,7 @@ export function fireSkillLine(
         ...(area.numberSeries && { numberSeries: area.numberSeries }),
         isBasic: false, element: area.element, hitFlags, fromX: area.x, fromY: area.y,
       });
-      if (part === 'Retreat') host.emitSfx('hit_arrow', skillCastVolume('hit_arrow', 0.4));
+      host.emitSfx('hit_arrow', skillCastVolume('hit_arrow', 0.4));
     });
   }
 }

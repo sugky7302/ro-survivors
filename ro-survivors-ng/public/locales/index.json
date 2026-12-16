@@ -33,8 +33,7 @@
     "card.json"
   ],
   "skill": [
-    "skill.json",
-    "skill/deity.json"
+    "skill.json"
   ],
   "talent": [
     "talent.json"

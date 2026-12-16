@@ -157,7 +157,7 @@ describe('技能 Host 與正式局的事件對照', () => {
     for (const source of [host, recording.host]) {
       fireSkillLine(source, {
         x: ORIGIN, y: ORIGIN, rawDamage: 10, skillId: 'back_slide', element: 'neutral',
-      }, { x: 1, y: 0 }, 120, 'Retreat');
+      }, { x: 1, y: 0 }, 120);
     }
     const events = readSkillEvents(sim.drainEvents());
     expect(readSkillEvents(recording.drainEvents())).toEqual(events);

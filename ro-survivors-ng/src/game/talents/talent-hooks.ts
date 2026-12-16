@@ -419,7 +419,7 @@ export function runHitHooks(
     }
   }
 
-  // [#4] Bash Deity 護衛減傷（bashGuard）
+  // [#4] bashGuard 護衛減傷（需要 bashDeity 擴充，目前沒有來源）
   if (skillId === 'bash' && dealtDamage > 0 && !part &&
       queryTalentExt(derived, 'bashDeity') > 0) {
     if (nowSec - hookState.bashGuardAtSec > 0.25) {

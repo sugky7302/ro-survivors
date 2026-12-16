@@ -5,13 +5,11 @@
       "elixir": "エリクサー",
       "blessing": "祝福",
       "dish": "料理",
-      "deity": "神器",
       "skill": "神格"
     },
     "categoryForRun": "{category} · この戦闘のみ",
     "itemTitle": "{name} +{level}",
     "stacks": "スタック数",
-    "soulChargeEffect": "次に使うソウルストライクの対象が {n} 体増える",
     "stackCounter": "×{count}",
     "cooldown": "クールダウン",
     "cooldownValue": "残り {remaining} / {total} 秒",
@@ -71,8 +69,7 @@
     }
   },
   "skills": {
-    "emptySlot": "空きスロット",
-    "soulCharge": "ソウルチャージ {n}"
+    "emptySlot": "空きスロット"
   },
   "controls": {
     "runStats": "ランのステータス"
@@ -93,8 +90,7 @@
     "curse": "呪い",
     "silence": "沈黙",
     "blind": "暗黒",
-    "bleed": "出血",
-    "soulCharge": "ソウルチャージ"
+    "bleed": "出血"
   },
   "countdown": {
     "loot": "戦利品の回収残り時間",

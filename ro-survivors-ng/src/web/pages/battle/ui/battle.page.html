@@ -17,7 +17,7 @@
       </svg>
     </button>
   }
-  <battle-hud #hud class="battle-hud" [class.dps-open]="showDps()" [view]="hudView()" (bank)="pressBank()" (pickDeity)="pickDeity()" (toggleDps)="toggleDps()" (toggleStats)="toggleStatsWindow()">
+  <battle-hud #hud class="battle-hud" [class.dps-open]="showDps()" [view]="hudView()" (bank)="pressBank()" (toggleDps)="toggleDps()" (toggleStats)="toggleStatsWindow()">
     @if (sceneVisible() && shortcutView(); as shortcuts) {
       <battle-shortcuts battleHudControls [speed]="shortcuts.speed" [toggles]="shortcutToggles()"
         [disabled]="shortcuts.dead" (speedChanged)="cycleBattleSpeed()" (toggled)="toggleBattleShortcut($event)" />
@@ -125,8 +125,6 @@
         (focus)="focusPicker($event)"
         (autoSelectSkills)="autoSelectSkills()"
         (autoSelectChests)="autoSelectChests()"
-        (autoSelectDeity)="autoSelectDeity(true)"
-        (deitySlot)="pickDeity()"
       />
     </div>
   }

@@ -18,7 +18,6 @@ describe('局內道具欄', () => {
         },
         level: 10,
         isEndless: false,
-        needsSkillDeity: false,
       },
       MOCK_MANIFEST,
     );
@@ -57,12 +56,12 @@ describe('局內道具的詳細提示', () => {
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
     const bundle = buildRunItemHudView({
-      runItemSlots: { deity: { item: 'g_memory', quality: 3, vals: [10, 10] } },
+      runItemSlots: { deity: { item: 'g_memory', quality: 3, vals: [10, 10] } } as never,
       translate: (key, args) => i18n.translate(key, args),
       locale: i18n.locale(),
     }, MOCK_MANIFEST);
     expect(bundle.runItems).toEqual([]);
-    expect(bundle.slots.some(slot => slot.slot === 'deity')).toBe(false);
+    expect(bundle.slots.some(slot => (slot.slot as string) === 'deity')).toBe(false);
   });
 
   it('所有寶箱道具都提供原作效果、品質與累積層數', () => {
@@ -81,7 +80,7 @@ describe('局內道具的詳細提示', () => {
 
   it('舊版待選和已選技能不會顯示神祇圖示', () => {
     const hud = buildRunItemHudView({
-      runItemSlots: { skill: { item: 'firebolt', quality: 4, vals: [1] } }, needsSkillDeity: true, level: 40,
+      runItemSlots: { skill: { item: 'firebolt', quality: 4, vals: [1] } }, level: 40,
     }, MOCK_MANIFEST);
     expect(hud.runItems).toHaveLength(0);
     expect(hud.slots.some(slot => slot.slot === 'skill')).toBe(false);
