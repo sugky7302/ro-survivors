@@ -5,11 +5,9 @@ import type { BattleShortcutToggle } from '../../model/battle-shortcuts';
 
 const TOGGLES = [
   { id: 'compact', label: 'battle.shortcuts.skip', hint: 'battle.shortcuts.showDropsAsBriefNoticesKeepEveryReward' },
-  { id: 'autoPick', label: 'battle.shortcuts.cards', hint: 'battle.shortcuts.preferFocusedSkillsOtherwiseChooseAtRandom' },
-  { id: 'autoChest', label: 'battle.shortcuts.chest', hint: 'battle.shortcuts.chooseCompatibleRewardsSelectReplacementsByHand' },
 ] as const;
 
-/** 顯示一般單機關卡的倍速及自動操作。父頁面管理本機設定與戰鬥快照。 */
+/** 顯示一般單機關卡的倍速與略過展示。自動選卡、自動開寶箱屬局外設定，不放在戰鬥畫面。父頁面管理本機設定與戰鬥快照。 */
 @Component({
   selector: 'battle-shortcuts',
   imports: [TranslatePipe],
