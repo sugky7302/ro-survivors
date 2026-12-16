@@ -155,7 +155,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       }
       const tier = criticalMonsterHitTier(event);
       if (tier) {
-        const vx = direction * (20 + Math.random() * 20);
+        const vx = direction * (110 + Math.random() * 50);
         this.spawn(event, NumberKind.Burst, amount, '#fff', direction, 0, 0, 0, vx);
         this.spawn(event, NumberKind.Critical, amount, criticalNumberStyle(tier).color, direction, 0, 0, 0, vx);
       } else {

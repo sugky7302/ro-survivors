@@ -28,7 +28,9 @@ export const NumberKind = {
 /** 區分浮字圖層，暴擊數字與底圖共用動態及退場時間。 */
 export type NumberKind = (typeof NumberKind)[keyof typeof NumberKind];
 
-const CRITICAL_MOTION = { life: 950, fade: 0.70, vx: 20, vy: 220, gravity: 400 } as const;
+/** 暴擊弧線沿用原作：先小幅上揚再落下，同時往旁邊飄並線性淡出。單位為螢幕像素。 */
+const CRITICAL_ARC = { rise: 140, fall: 290 } as const;
+const CRITICAL_MOTION = { life: 1500, fade: 0, vx: 120, vy: 0, gravity: 0 } as const;
 
 export const NUMBER_MOTION = {
   normal:   { life: 750,  fade: 0.60, layer: 1, vx: 40, vy: 180, gravity: 550 },
@@ -64,7 +66,10 @@ export function damageNumberPose(
     out.lift = reducedMotion ? 0 : t * (20 + 55 * (1 - p + p * p / 3));
     out.scale = reducedMotion ? 1.25 : popScale(ms / 120, 0.5, 1.5, 1.25, 1.7);
   } else if (kind === NumberKind.Critical || kind === NumberKind.Burst) {
-    const shrink = 0.25 * (1 - out.opacity);
+    if (!straight && !reducedMotion) {
+      out.lift = CRITICAL_ARC.rise * Math.sin(1.5 * Math.PI * p) - CRITICAL_ARC.fall * p;
+    }
+    const shrink = 0.7 * p;
     out.scale = reducedMotion ? CRITICAL_STYLE.scale : popScale(ms / 120, 0.4, 1.75, CRITICAL_STYLE.scale, 2.2) - shrink;
   } else {
     const hit = kind === NumberKind.Hit;
