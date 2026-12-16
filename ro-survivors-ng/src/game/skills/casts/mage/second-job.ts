@@ -16,7 +16,7 @@ export function castEndowQuake(
 }
 
 /**
- * 靈能外套：沒有魔力資源，護盾量由 INT 與最大 HP 組成，再乘上持續時間成長（升級與裝備）。
+ * 能量外套：沒有魔力資源，護盾量由 INT 與最大 HP 組成，再乘上持續時間成長（升級與裝備）。
  * 護盾不疊加，只取目前護盾與新護盾的較大值，直到被打破或下次施放。
  */
 export function psiMantleShield(host: SkillExecutionHost, durationFactor: number): number {

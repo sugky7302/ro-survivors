@@ -81,7 +81,7 @@ describe('S2 二轉技能', () => {
     expect(sim['monsters'][0]?.kx).toBeGreaterThan(0);
   });
 
-  it.each([JobId.Wizard, JobId.Sage] as const)('靈能外套讓%s以 INT 與最大 HP 展開護盾，且冷卻中不會再疊加', (job) => {
+  it.each([JobId.Wizard, JobId.Sage] as const)('能量外套讓%s以 INT 與最大 HP 展開護盾，且冷卻中不會再疊加', (job) => {
     const { sim } = setup(job, [PSI_MANTLE]);
     target(sim, 1300);
     const { psiMantle } = SECOND_JOB_SKILLS;
