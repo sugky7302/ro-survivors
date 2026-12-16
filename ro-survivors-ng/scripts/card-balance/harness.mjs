@@ -17,6 +17,7 @@ const { BASE_LIMITS } = load('src/game/equipment/base-progress.ts');
 const { getBaseJob } = load('src/game/jobs/jobs.rules.ts');
 const { jobSkillIds } = load('src/game/skills/expedition-catalog.ts');
 const { ACTIVE_SKILL_SPECS } = load('src/game/skills/skill-specs.catalog.ts');
+const { RUN_ITEM_SPECS } = load('src/game/run-items/run-item-specs.catalog.ts');
 const { addSkillMod } = load('src/game/characters/stats/stat-accumulator.ts');
 
 export const WEAPONS = {
@@ -56,7 +57,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', hitLog, offerLog, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   const { character, core, stash } = outfit({ job, spec, tier, level, armor });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
@@ -78,18 +79,32 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const origHurt = sim.hurtPlayer;
   sim.hurtPlayer = function (raw, ...rest) { hitLog?.push([Math.round(sim.elapsedMs / 1000), Math.round(raw)]); return origHurt.call(this, raw * dr, ...rest); };
   const timeline = [];
+  let forced = 0, forceOffered = false;
   const picked = [];
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
     sim.stepIntermediate(step, { moveX: 0, moveY: 0 });
     sim.drainEvents();
     while (sim.pendingPicker) {
       const cards = sim.pendingPicker.choices;
+      if (forceItem && forced < forceItem.times) {
+        // 探針專用：把寶箱的藥水格換成指定藥水（只在藥水格空著或已是該藥水時），模擬「保證出現」
+        const spec = RUN_ITEM_SPECS[forceItem.id];
+        const held = sim.runItemSlots.get('potion');
+        const potion = cards.find(c => c.kind === 'run_item' && c.descriptionKey === 'potion');
+        if (potion && spec && (!held || held.item === forceItem.id)) {
+          const value = Math.max(1, Math.round((spec.range[0] + (spec.range[1] - spec.range[0]) * potion.rarity / 4) * (spec.unit ? 1 : 100))) / (spec.unit ? 1 : 100);
+          Object.assign(potion, { id: 'run_item:' + spec.id + ':' + potion.rarity, targetId: spec.id, titleKey: spec.name,
+            icon: String(spec.icon), amount: value, descriptionArgs: { value } });
+          forceOffered = true;
+        }
+      }
       offerLog?.push(cards.map(c => c.kind + ':' + c.targetId));
       let pick = 0, best = Infinity;
       for (const [i, c] of cards.entries()) {
         const idx = priority.indexOf(c.targetId === basic ? 'basic' : c.targetId);
         if (idx >= 0 && idx < best) { pick = i; best = idx; }
       }
+      if (forceOffered) { pick = cards.findIndex(c => c.targetId === forceItem.id); forced++; forceOffered = false; }
       const card = cards[pick];
       picked.push(card);
       sim.choosePickerOption(pick);
