@@ -13,7 +13,7 @@ import {
 } from '../progression/picker-system';
 import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses } from '../characters/stats/passive-upgrade';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
-import { commonTalents, talentCards } from '../progression/talent-cards';
+import { commonTalents, earnedTalentDraws, spentTalentDraws, talentCards } from '../progression/talent-cards';
 import { applySkillUpgrade, createRuntimeSkillSlot, isPassiveSkill } from '../skills/skill-executor';
 import { EVOLVE_EFFECT } from '../skills/mechanic-cards.catalog';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -49,6 +49,9 @@ export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: (
     easyMode: this.difficulty.easy === 1,
     banishedIds: this.banishedIds,
     focusedIds: this.focusedIds,
+    ...(this.config.expeditionPlan?.talentDraws !== undefined && {
+      talentDue: earnedTalentDraws(this.skills, this.derived.skillLevelSources) > spentTalentDraws(this.config.expeditionPlan),
+    }),
     rng: rngOverride ?? this.rng,
   });
 }
@@ -202,9 +205,7 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
       const plan = this.config.expeditionPlan;
       const id = choice.targetId;
       const common = commonTalents.find(key => key === id);
-      if (plan?.talentDraws && common && choice.id === 'talent:' + common &&
-          talentCards(plan, this.skills, this.loadout.weaponType, this.loadout.hasShield)
-            .filter(card => !this.banishedIds.has(card.targetId)).length + commonTalents.indexOf(common) < 3) {
+      if (plan?.talentDraws !== undefined && common && choice.id === 'talent:' + common) {
         this.config = { ...this.config, expeditionPlan: { ...plan, [common]: (plan[common] ?? 0) + 1 } };
         this.recomputeStats(false);
         break;
