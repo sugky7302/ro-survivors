@@ -18,7 +18,7 @@ const conditions = { characterId: 'char-1', stage: 'prontera', state: 'playing',
 
 describe('局內快照規則', () => {
   it('核對關卡 ID、快照鍵與可儲存狀態', () => {
-    expect(RUN_SNAPSHOT_STAGES).toHaveLength(22);
+    expect(RUN_SNAPSHOT_STAGES).toHaveLength(23);
     expect(isRunStage('geffen_dungeon')).toBe(true);
     expect(isRunStage('ant_nest')).toBe(true);
     expect(isRunStage('pyramid')).toBe(true);

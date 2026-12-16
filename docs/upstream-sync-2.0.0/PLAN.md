@@ -6,7 +6,7 @@
 
 | 編號 | 項目 | 上游依據 | 做法 | 狀態 |
 | --- | --- | --- | --- | --- |
-| U1 | 艾爾帕蘭鐘塔單人遠征與 8 張 T4 卡 | `docs/clock-tower-cards.md`、`standalone-clock-tower*.js`、`standalone-time-stop.js` | 依新規重寫資料、首領行為與卡片觸發 | 未開始 |
+| U1 | 艾爾帕蘭鐘塔單人遠征與 8 張 T4 卡 | `docs/clock-tower-cards.md`、`standalone-clock-tower*.js`、`standalone-time-stop.js` | 依新規重寫資料、首領行為與卡片觸發 | 已完成（PR 審查中）。與上游的差異見下方「U1 差異」 |
 | U2 | 研究所 B1 劇情與六隻二轉 MVP | `standalone-biolab*.js` | 走 T33／T39 行為樹與 T65 區域解鎖，套新掉落階梯 | 未開始 |
 | U3 | Maya 與世界王單機部分 | `docs/world-boss-design.md` | 只移植單機；全服血量與貢獻獎依賴 `server/`，不移植 | 未開始 |
 | U4 | 按需載入素材與 Rust WASM 碰撞 | `docs/rust-collision.md`、`standalone-collision.js`、`standalone-startup-assets.js` | 先比較重寫版 F02／F04 的格網與投影快取，再決定是否導入 | 未開始 |
@@ -27,3 +27,12 @@
 
 - **增益覆蓋：適用，已修。** 重寫版的 `addOrRefreshBuff` 以相同 id 合併並取最大值與最長時間。偽裝的 20% 傷害與較長的拳刃修練 12% 會合併成「20% 持續到修練結束」。現在偽裝、拳刃修練、致命毒藥的傷害、速度、爆擊各用「技能.素質」的獨立 id（`game/runtime/buff-sources.ts`），快照取最高者而不相加。測試見 `buff-sources.spec.ts`。
 - **偽裝續接與現身觸發：不適用。** 上游有 `hiddenUntil` 與待現身觸發。重寫版沒有隱身狀態，偽裝只是閃避增益，埋伏增益在施放時給予。若要採用上游的現身時才給埋伏，需先新增隱身狀態與敵人索敵規則，屬於玩法改動，未做。
+
+
+## U1 差異（鐘塔）
+
+- 時間暫停改為首領招式資料的命中狀態 `timeStop`：預警 2.4 秒，範圍內的玩家被定身 3 秒（沿用重擊的 `stun` 狀態，期間不能移動、施放或普攻）。上游的錶盤著色器與全場暫停畫面未移植。
+- 時間支配者的「午夜十二刻」在半血（40%）狂暴後才加入招式池；上游是持續疊加的怒氣。
+- 時間支配者卡與其他卡片的「一般怪物」在重寫版只有 normal 階級（沒有菁英階級）。暫停沿用怪物 `stunMs`，不另開「時停」狀態。
+- 上游 `mobCurve.hpMult`（血量額外 ×1.1）重寫版的關卡資料沒有對應欄位，未移植；難度倍率維持 `mult`。
+- 鐘塔屬基礎關卡，前置為吉芬地下密穴二樓，GS 需求 520。

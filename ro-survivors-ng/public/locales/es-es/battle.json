@@ -1643,5 +1643,22 @@
     "charge": "Carga de la reina",
     "laying": "Época de puesta",
     "fury": "Furia de la reina"
+  },
+  "clockTower": {
+    "angryBell": {
+      "pendulum": "Golpe de péndulo",
+      "chime": "Campanada horaria"
+    },
+    "tower": {
+      "gears": "Engranajes trituradores",
+      "summon": "Invocar relojes"
+    },
+    "timeholder": {
+      "pendulum": "Combo de péndulo",
+      "stop": "Detención del tiempo",
+      "chime": "Campanada horaria",
+      "midnight": "Medianoche",
+      "fury": "Tiempo desbocado"
+    }
   }
 }

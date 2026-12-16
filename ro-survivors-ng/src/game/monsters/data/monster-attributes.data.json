@@ -1163,6 +1163,62 @@
       "race": "demon",
       "size": "medium",
       "source": "gef_dun01"
+    },
+    "punk": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "small",
+      "source": "standalone-clock-tower.js"
+    },
+    "rideword": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "small",
+      "source": "standalone-clock-tower.js"
+    },
+    "clock": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "medium",
+      "source": "standalone-clock-tower.js"
+    },
+    "angry_clock": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "medium",
+      "source": "standalone-clock-tower.js"
+    },
+    "alarm": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "medium",
+      "source": "standalone-clock-tower.js"
+    },
+    "elder": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "large",
+      "source": "standalone-clock-tower.js"
+    },
+    "c_tower_manager": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "large",
+      "source": "standalone-clock-tower.js"
+    },
+    "timeholder": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "large",
+      "source": "standalone-clock-tower.js"
     }
   }
 }

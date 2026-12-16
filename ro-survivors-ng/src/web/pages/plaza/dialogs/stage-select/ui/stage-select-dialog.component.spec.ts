@@ -76,12 +76,12 @@ function setup(progress: Partial<CharacterV1> = {}) {
   return { fixture, root, click, depart, storage };
 }
 
-it('E1 顯示十三張關卡橫幅，鎖定關卡不能出發且不受上一張橫幅失敗影響', () => {
+it('E1 顯示十四張關卡橫幅，鎖定關卡不能出發且不受上一張橫幅失敗影響', () => {
   const { root, click, fixture } = setup();
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
   fixture.detectChanges();
   const stageIds = ['prontera', 'sewer', 'sunken', 'byalan', 'payon', 'payon_cave', 'prt_castle', 'geffen',
-    'goblin_camp', 'goblin_throne', 'pyramid', 'glast_heim', 'geffen_dungeon'];
+    'goblin_camp', 'goblin_throne', 'pyramid', 'glast_heim', 'geffen_dungeon', 'clock_tower'];
   const rows = Array.from(root.querySelectorAll('[data-stage]'), (row) => row.getAttribute('data-stage'));
   expect(rows).toEqual(stageIds);
   const banner = () => root.querySelector<HTMLImageElement>('.banner-box img')!;
@@ -626,7 +626,7 @@ it('同址樓層共用標記。鎖定入口仍能查看掉落及跳到前置地�
   const { root, fixture, click } = setup();
   TestBed.inject(ExpandedContentSetting).setEnabled(true);
   fixture.detectChanges();
-  expect(root.querySelectorAll('[data-location]')).toHaveLength(16);
+  expect(root.querySelectorAll('[data-location]')).toHaveLength(17);
   click('[data-location="goblin_camp"]');
   click('[data-entry="hunt_goblin_throne"]');
   expect(root.querySelector('[data-stage="goblin_throne"].sel')).toBeTruthy();
@@ -701,7 +701,7 @@ it('達標角色從每個一般狩獵入口都能進入既有難度確認並送�
   const launched = vi.fn();
   fixture.componentInstance.launched.subscribe(launched);
   const hunts = listWorldEntries(true).filter(entry => entry.mode === WorldEntryMode.Hunt);
-  expect(hunts).toHaveLength(16);
+  expect(hunts).toHaveLength(17);
   for (const entry of hunts) {
     click('[data-location="' + entry.locationId + '"]');
     if (root.querySelector('.floors')) click('[data-entry="' + entry.entryId + '"]');

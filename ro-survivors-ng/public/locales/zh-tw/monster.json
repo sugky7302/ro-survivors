@@ -645,5 +645,29 @@
   },
   "doppelganger": {
     "name": "死靈"
+  },
+  "punk": {
+    "name": "朽魔"
+  },
+  "rideword": {
+    "name": "飛行魔書"
+  },
+  "clock": {
+    "name": "古鐘魔"
+  },
+  "alarm": {
+    "name": "鐘怪"
+  },
+  "elder": {
+    "name": "邪靈魔導士"
+  },
+  "angryClock": {
+    "name": "憤怒古鐘魔"
+  },
+  "cTowerManager": {
+    "name": "鐘塔守護者"
+  },
+  "timeholder": {
+    "name": "時間支配者"
   }
 }

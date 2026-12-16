@@ -97,6 +97,36 @@ export function applyZeroDamageHit(
 }
 
 /** 結算技能命中，並在擊殺後更新會影響後續施放的觸發狀態。 */
+/** 鐘塔卡片：長者對小王與 MVP 的魔法傷害，憤怒古鐘對一般怪物的物理傷害。 */
+export function clockTowerCardFactor(
+  ext: Readonly<Record<string, number>>, tier: MonsterTier, tags: readonly string[],
+): number {
+  if (tier !== MonsterTier.Normal) return tags.includes(SkillTag.Magic) ? 1 + (ext['magicBossDamage'] ?? 0) : 1;
+  return tags.includes(SkillTag.Physical) ? 1 + (ext['physicalMobDamage'] ?? 0) : 1;
+}
+
+const TIMEHOLDER_RADIUS = 160;
+const TIMEHOLDER_STOP_MS = 1500;
+const TIMEHOLDER_COOLDOWN_MS = 10000;
+
+/** 時間支配者卡：魔法命中時讓附近一般怪物暫停，冷卻 10 秒。持續傷害與反射不觸發。 */
+function triggerTimeholderCard(
+  host: BattleMonsterDamage, target: RuntimeMonster,
+  params: { readonly skillId: string; readonly part?: string; readonly hitFlags?: SkillHitFlags },
+): void {
+  if (!host.derived.ext['timeholderMatk'] || (host.gearEffectState.cooldowns['timeholder'] ?? 0) > 0) return;
+  const tags = getSkillTags(params.skillId);
+  if (!tags.includes(SkillTag.Magic) || tags.includes(SkillTag.Persistent)) return;
+  let stopped = false;
+  for (const mob of host.monsters) {
+    if (mob.dead || mob.hp <= 0 || mob.tier !== MonsterTier.Normal) continue;
+    if (Math.hypot(mob.x - target.x, mob.y - target.y) > TIMEHOLDER_RADIUS) continue;
+    mob.statuses.stunMs = Math.max(mob.statuses.stunMs, TIMEHOLDER_STOP_MS);
+    stopped = true;
+  }
+  if (stopped) host.gearEffectState.cooldowns['timeholder'] = TIMEHOLDER_COOLDOWN_MS;
+}
+
 export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
@@ -164,7 +194,9 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const physicalBonus = this.derived.ext['physicalBossDamage'];
   const bossFactor = physicalBonus && monster.tier !== MonsterTier.Normal &&
     !getSkillTags(params.skillId).includes(SkillTag.Magic) ? 1 + physicalBonus : 1;
-  const rawDamage = params.rawDamage * bossFactor * (endow ? 1 + endow.value : 1) * gearDamageMult *
+  const clockFactor = clockTowerCardFactor(this.derived.ext, monster.tier, getSkillTags(params.skillId));
+  if (!suppressProcs) triggerTimeholderCard(this, monster, params);
+  const rawDamage = params.rawDamage * bossFactor * clockFactor * (endow ? 1 + endow.value : 1) * gearDamageMult *
     orcDamageFactor(monster.defId, this.derived.ext['orcDamage']);
   const effectiveRawDamage = statusMods ? rawDamage * statusMods.atkMult : rawDamage;
   const effectiveStats =

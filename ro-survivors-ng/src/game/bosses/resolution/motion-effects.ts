@@ -57,6 +57,7 @@ export function applyHitStatus(task: TaskByType['impact'], frame: ResolutionFram
   const status = task.onHit;
   if (!status) return;
   if (status.kind === 'silence') host.silencePlayer?.(status.durationMs);
+  else if (status.kind === 'timeStop') host.stopPlayerTime?.(status.durationMs);
   else if (status.kind === 'freeze') host.inflictPlayerStatus?.('freeze', status.chance);
   else if (status.kind === 'slow') host.geffen?.slowPlayer(status.factor, status.durationMs);
   else if (status.kind === 'poison') startPoison(task, frame);

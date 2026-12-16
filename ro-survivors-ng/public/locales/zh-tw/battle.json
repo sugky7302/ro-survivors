@@ -1643,5 +1643,22 @@
     "charge": "女王衝鋒",
     "laying": "產卵期",
     "fury": "狂怒女王"
+  },
+  "clockTower": {
+    "angryBell": {
+      "pendulum": "鐘擺重擊",
+      "chime": "整點鐘聲"
+    },
+    "tower": {
+      "gears": "齒輪碾壓",
+      "summon": "召喚鐘怪"
+    },
+    "timeholder": {
+      "pendulum": "鐘擺連擊",
+      "stop": "時間暫停",
+      "chime": "整點鐘聲",
+      "midnight": "午夜十二刻",
+      "fury": "時間失控"
+    }
   }
 }

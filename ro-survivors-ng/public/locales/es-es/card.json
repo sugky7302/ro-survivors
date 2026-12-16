@@ -980,5 +980,57 @@
     "effect": {
       "1": "ASPD +2"
     }
+  },
+  "4313": {
+    "name": "Carta de Punk",
+    "effect": {
+      "1": "Esquiva +3%",
+      "2": "Al esquivar, velocidad de movimiento +20% durante 2 s. Recarga de 6 s."
+    }
+  },
+  "4185": {
+    "name": "Carta de Rideword",
+    "effect": {
+      "1": "INT +2",
+      "2": "Clases de Acólito: INT +1 y armadura +1 adicionales."
+    }
+  },
+  "4299": {
+    "name": "Carta de Clock",
+    "effect": {
+      "1": "Si un golpe costaría al menos el 20% de tus PS máximos, reduce su daño un 40%. No afecta al daño puro. Recarga de 8 s."
+    }
+  },
+  "4244": {
+    "name": "Carta de Alarm",
+    "effect": {
+      "1": "VIT +1",
+      "2": "+5% de PS máximos"
+    }
+  },
+  "4251": {
+    "name": "Carta de Elder",
+    "effect": {
+      "1": "Daño mágico a minijefes y MVP +15%."
+    }
+  },
+  "4626": {
+    "name": "Carta de Angry Clock",
+    "effect": {
+      "1": "Daño físico a enemigos normales +15%. No afecta a jefes."
+    }
+  },
+  "4229": {
+    "name": "Carta de Clock Tower Manager",
+    "effect": {
+      "1": "INT +3",
+      "2": "Velocidad de lanzamiento +5%"
+    }
+  },
+  "4625": {
+    "name": "Carta de Timeholder",
+    "effect": {
+      "1": "MATK +15%.\n<strong>Al atacar a un enemigo con magia</strong>, detienes a los monstros normales cercanos durante 1,5 s.\nRecarga de 10 s."
+    }
   }
 }

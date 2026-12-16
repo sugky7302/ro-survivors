@@ -306,6 +306,12 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
         this.playerStatuses = [...this.playerStatuses.filter(s => s.id !== 'silence'),
           { id: 'silence', remainingSec: seconds, durationSec: seconds, tickAccSec: 0, stacks: 1 }];
       },
+      stopPlayerTime: durationMs => {
+        if (this.playerStatuses.some(s => s.id === 'stun')) return;
+        const seconds = durationMs / 1000;
+        this.playerStatuses = [...this.playerStatuses,
+          { id: 'stun', remainingSec: seconds, durationSec: seconds, tickAccSec: 0, stacks: 1 }];
+      },
       inflictPlayerStatus: (statusId, chance) => this.applyPlayerExpandedStatus(statusId, chance),
       startThroneClock: encounter?.deferredMvpClock ? () => {
         this.waveState.mvpEnrageAtSec ??= this.elapsedMs / 1000 + MVP_TIMED_WINDOW_SEC;
