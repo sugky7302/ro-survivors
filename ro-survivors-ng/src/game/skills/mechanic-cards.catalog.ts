@@ -51,3 +51,50 @@ export function eligibleThresholdCards(slot: RuntimeSkillSlot): readonly Mechani
     return amount > 0 && getSkillAspectRemaining(slot, spec, def.aspect as never) >= amount - 1e-9;
   });
 }
+
+/** 施放時觸發的機制卡。稀有度為紫以上，每招各一張。 */
+export interface CastCardDef {
+  readonly effect: string;
+  readonly rarity: number;
+}
+
+/** 魔力回流、連鎖咒文、蓄勢待發。 */
+export const CAST_CARDS: readonly CastCardDef[] = [
+  { effect: 'battle.card.manaFlow', rarity: 3 },
+  { effect: 'battle.card.chainSpell', rarity: 4 },
+  { effect: 'battle.card.surge', rarity: 3 },
+];
+
+/** 魔力回流每次縮短其他招的冷卻。 */
+export const MANA_FLOW_CUT_MS = 1000;
+/** 連鎖咒文的觸發率。 */
+export const CHAIN_SPELL_CHANCE = 0.2;
+/** 蓄勢待發每幾次施放就重置冷卻。 */
+export const SURGE_EVERY = 4;
+
+/** 技能是否已取得某張機制卡。 */
+export function hasMechanicCard(slot: Pick<RuntimeSkillSlot, 'history'>, effect: string): boolean {
+  return slot.history.some(entry => entry.effect === effect);
+}
+
+/** 此技能還能取得的施放類機制卡。基本攻擊不出現。 */
+export function eligibleCastCards(slot: RuntimeSkillSlot): readonly CastCardDef[] {
+  if (slot.isBasic || !ACTIVE_SKILL_SPECS[slot.id]) return [];
+  return CAST_CARDS.filter(card => !hasMechanicCard(slot, card.effect));
+}
+
+/** 技能施放完成時結算持有的機制卡。只作用於非基本攻擊。 */
+export function applyCastCards(slots: readonly RuntimeSkillSlot[], castSkillId: string, rng: () => number): void {
+  const caster = slots.find(slot => slot.id === castSkillId && !slot.isBasic);
+  if (!caster) return;
+  const others = slots.filter(slot => slot !== caster && !slot.isBasic);
+  if (hasMechanicCard(caster, 'battle.card.manaFlow')) {
+    for (const slot of others) slot.cooldownMs = Math.max(0, slot.cooldownMs - MANA_FLOW_CUT_MS);
+  }
+  if (hasMechanicCard(caster, 'battle.card.chainSpell') && others.length > 0 && rng() < CHAIN_SPELL_CHANCE) {
+    others[Math.min(others.length - 1, Math.floor(rng() * others.length))]!.cooldownMs = 0;
+  }
+  if (hasMechanicCard(caster, 'battle.card.surge') && caster.casts > 0 && caster.casts % SURGE_EVERY === 0) {
+    caster.cooldownMs = 0;
+  }
+}
