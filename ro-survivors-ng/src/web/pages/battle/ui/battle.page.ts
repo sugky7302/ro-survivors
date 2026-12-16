@@ -2,7 +2,7 @@ import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
 import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
 import { BattleArenaCanvasComponent } from '@web/ui/game-canvas';
 import {
-  BattleSessionHost, pageDamageNumberOptions, battlePortraitUrl, type BattleScene,
+  BattleSessionHost, BossPracticeStore, pageDamageNumberOptions, battlePortraitUrl, type BattleScene,
 } from '@web/adapters/battle';
 import {
   type BattleEndlessState, type BattleInitConfig, type BattlePickerState, type BattleSimulator,
@@ -166,6 +166,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly difficulty = inject(DifficultyRepository);
+  protected readonly bossPractice = inject(BossPracticeStore);
   private readonly runs = inject(RunProgress);
   private readonly characters = inject(CharacterRepository);
   @ViewChild(ChatLogComponent) private chatPanel?: ChatLogComponent;
@@ -220,6 +221,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     // 每局重新產生結算 ID（原作每局 settleId 唯一，避免第二層被當成重複結算）。
     this.runSettleId = newRunSettleId();
     this.resumedStoryCheckpoint = undefined;
+    this.bossPractice.clear();
     try {
       this.showDps.set(this.storage.read(DPS_OPEN_KEY) === '1');
     } catch {
@@ -302,6 +304,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         this.throttleHud(state);
       },
       onCheckpoint: () => { this.checkpoint(); },
+      onBossArrive: capture => this.bossPractice.save(capture),
       onHide: () => this.saveOnHide(),
       onAppearance: (manifest, character, parts) => { void this.renderHudPortrait(manifest, character.look, parts); },
       prepareTranslations: () => this.translate.preloadDomains(['talent', 'job', 'stage', 'festival', 'chat', 'attribute', 'npc', 'wiki']),
@@ -827,6 +830,19 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected confirmSummary(): void {
     if (this.settled) this.backToTown();
     else if (this.commitResults()) this.backToTown();
+  }
+
+  /** 結算畫面按鈕使用的首領名稱。沒有快照時為 null。 */
+  protected practiceBossName(): string | null {
+    const name = this.bossPractice.capture()?.bossName;
+    return name ? this.translate.translate(name) : null;
+  }
+
+  /** 先保存正式結算，再以首領登場的快照進入無獎勵練習。 */
+  protected startBossPractice(): void {
+    if (!this.bossPractice.capture()) return;
+    if (!this.settled && !this.commitResults()) return;
+    void this.router.navigate(['/boss-practice']);
   }
 
   /** 原作 go-floor-next：結算存檔後以同角色、floor=n 重新進入樓層模式。 */

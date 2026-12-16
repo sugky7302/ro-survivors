@@ -136,6 +136,8 @@
     [endless]="stageId === 'endless'"
     [floorMode]="floorMode()"
     [saveUsed]="towerSaveUsed()"
+    [practiceBoss]="practiceBossName()"
+    (practice)="startBossPractice()"
     (suspend)="suspendRun()"
     (resume)="resume()"
     (openOptions)="openOptions()"

@@ -207,6 +207,7 @@
     "endTheRun": "End the run",
     "youSurvived": "You survived!",
     "youDied": "You died",
+    "practiceBoss": "Practice boss ({boss})",
     "run": "Run",
     "time": "Time",
     "runLevel": "Run level",

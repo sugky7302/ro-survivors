@@ -24,6 +24,11 @@ export const routes: Routes = [
     loadComponent: () => import('@web/pages/training-ground').then((m) => m.TrainingGroundPage),
   },
   {
+    path: 'boss-practice',
+    resolve: { translations: preloadTranslations('training', 'job', 'skill', 'talent', 'attribute', 'monster', 'equipment', 'card', 'battle', 'hud', 'chat') },
+    loadComponent: () => import('@web/pages/boss-practice').then((m) => m.BossPracticePage),
+  },
+  {
     path: 'talents',
     resolve: { translations: preloadTranslations('talent', 'job', 'skill') },
     loadComponent: () =>
