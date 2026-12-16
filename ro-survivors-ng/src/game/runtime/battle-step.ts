@@ -19,6 +19,7 @@ import { runTickHooks } from '../talents/talent-hooks';
 import { updatePickups } from '../loot/loot-system';
 import { tickSkillSlot } from '../skills/skill-executor';
 import { tickWaveSpawner, updateMonstersMovementAndAttacks } from '../spawning/wave-spawner';
+import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
 import { advanceResolve, silentWatchShield, tickGearEffectState } from '../equipment/gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -305,6 +306,15 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
         if (!seconds) return;
         this.playerStatuses = [...this.playerStatuses.filter(s => s.id !== 'silence'),
           { id: 'silence', remainingSec: seconds, durationSec: seconds, tickAccSec: 0, stacks: 1 }];
+      },
+      healAlly: (source, targets, radius, ratio) => {
+        let best: RuntimeMonster | undefined;
+        for (const ally of this.monsters) {
+          if (ally.dead || ally.hp <= 0 || ally.hp >= ally.maxHp || !targets.includes(ally.defId)) continue;
+          if (ally !== source && Math.hypot(ally.x - source.x, ally.y - source.y) > radius) continue;
+          if (!best || ally.hp / ally.maxHp < best.hp / best.maxHp) best = ally;
+        }
+        if (best) best.hp = Math.min(best.maxHp, best.hp + Math.max(1, Math.round(best.maxHp * ratio)));
       },
       stopPlayerTime: durationMs => {
         if (this.playerStatuses.some(s => s.id === 'stun')) return;

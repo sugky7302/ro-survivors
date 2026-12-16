@@ -7,6 +7,7 @@ export const BGM_IDS: readonly BgmId[] = [
   'prontera',
   'field',
   'boss',
+  'biolab_b1',
   'byalan',
   'clock_tower',
   'endless',

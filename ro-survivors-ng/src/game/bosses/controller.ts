@@ -713,6 +713,7 @@ export class BossAttackController {
     const context = {
       handle, now, source: monster, target: aim, lockedTarget: target, rng, baseRadius: monster.def.radius,
       frenzy: (durationMs: number) => { monster.frenzyUntilMs = now + durationMs; },
+      healAlly: (targets: readonly string[], radius: number, ratio: number) => host.healAlly?.(monster, targets, radius, ratio),
       guard: (durationMs: number, reduction: number) => { brain.guard = { until: now + durationMs, reduction }; },
       goblinJump: (to: Point, windupMs: number, radius: number, multiplier: number) =>
         queueGoblinJump(this.battle, monster, brain, tree, host, handle, skillKey, now, to, windupMs, radius, multiplier),

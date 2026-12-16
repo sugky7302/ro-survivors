@@ -1893,7 +1893,7 @@
         72,
         34
       ],
-      "charExp": 2.46,
+      "charExp": 2.6,
       "monsters": [
         "punk",
         "rideword",
@@ -1918,6 +1918,139 @@
       "name": "stage.clockTower.name",
       "place": "stage.clockTower.place",
       "description": "stage.clockTower.description"
+    },
+    {
+      "map": "lhz_dun01_arena",
+      "bgm": "biolab_b1",
+      "runLength": 720,
+      "mvpTime": 180,
+      "jobCap": 100,
+      "jobExp": 4,
+      "waves": [
+        {
+          "from": 0,
+          "to": 90,
+          "pool": [
+            "ygnizem",
+            "whikebain",
+            "kavac",
+            "armaia",
+            "erend",
+            "rawrel"
+          ],
+          "perSecond": 1.4,
+          "maxAlive": 65
+        },
+        {
+          "from": 90,
+          "to": 270,
+          "pool": [
+            "ygnizem",
+            "whikebain",
+            "kavac",
+            "armaia",
+            "erend",
+            "rawrel"
+          ],
+          "perSecond": 2.1,
+          "maxAlive": 100
+        },
+        {
+          "from": 270,
+          "to": 450,
+          "pool": [
+            "ygnizem",
+            "whikebain",
+            "kavac",
+            "armaia",
+            "erend",
+            "rawrel"
+          ],
+          "perSecond": 3,
+          "maxAlive": 155
+        },
+        {
+          "from": 450,
+          "to": 720,
+          "pool": [
+            "ygnizem",
+            "whikebain",
+            "kavac",
+            "armaia",
+            "erend",
+            "rawrel"
+          ],
+          "perSecond": 3.8,
+          "maxAlive": 210
+        }
+      ],
+      "mobCurve": {
+        "like": "payon_cave",
+        "mult": 3.635465574479301
+      },
+      "ramp": {
+        "hp": 0.104,
+        "damage": 0.3,
+        "gems": 0.25,
+        "full": 450,
+        "early": {
+          "hp": 0.24,
+          "until": 60
+        }
+      },
+      "climb": 2.059,
+      "hpClimb": 2.091,
+      "mobHp": 0.791,
+      "mobAtk": 0.857,
+      "mobDmg": 0.75,
+      "gemExp": 1.38,
+      "id": "biolab_b1",
+      "levels": "64–68",
+      "tier": 4,
+      "gsMin": 550,
+      "prerequisiteStageId": "clock_tower",
+      "spawnCell": [
+        64,
+        68
+      ],
+      "charExp": 2.9,
+      "monsters": [
+        "ygnizem",
+        "whikebain",
+        "kavac",
+        "armaia",
+        "erend",
+        "rawrel"
+      ],
+      "minis": [
+        {
+          "t": 180,
+          "id": "lab_assassin"
+        },
+        {
+          "t": 180,
+          "id": "lab_wizard"
+        },
+        {
+          "t": 360,
+          "id": "lab_knight"
+        },
+        {
+          "t": 360,
+          "id": "lab_priest"
+        },
+        {
+          "t": 540,
+          "id": "lab_blacksmith"
+        }
+      ],
+      "mvp": {
+        "t": 540,
+        "id": "lab_hunter"
+      },
+      "name": "stage.biolabB1.name",
+      "place": "stage.biolabB1.place",
+      "description": "stage.biolabB1.description"
     }
   ],
   "specials": {
