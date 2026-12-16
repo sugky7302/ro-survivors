@@ -26,36 +26,37 @@ it('一次跨越八個菁英時點及兩次事件，讀回游標後不重複生�
       if (kind === 'elite') times.push(at);
       else {
         branches.add(kind);
-        expect(at).toBe(kind === route.first ? 300 : 690);
+        expect(kind).toBe(at === 300 ? route.first : route.second);
       }
     });
     expect(times).toEqual(FIELD_ELITES);
     advanceFieldRoute({ ...route }, 810, () => { throw new Error('重複生成'); });
   }
-  expect(branches).toEqual(new Set(['altar', 'guard', 'mimic', 'pack']));
+  expect(branches).toEqual(new Set(['invasion', 'mimic', 'pack']));
 });
 
-it('暫停不跨時點。祭壇前後和擊殺後續玩各只發生一次，地面寶箱不自動選卡', () => {
-  const seed = Array.from({ length: 100 }, (_, i) => i).find(i => createFieldRoute(i).first === 'altar')!;
-  const { sim, config } = field(seed);
-  sim.elapsedMs = 299990;
-  sim.setPaused(true);
-  sim.step(20, idle);
-  expect(sim.elapsedMs).toBe(299990);
-  sim.setPaused(false);
-  for (let i = 0; i < 3; i++) {
-    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(i)))!;
-    sim.fromSnapshot(saved, { ...config, seed: 999 });
+it('小頭目固定時間登場，暫停不跨時點，續玩與重複擊殺各只發生一次，地面寶箱不自動選卡', () => {
+  for (const [id, sec] of [['eclipse', 180], ['toad', 420]] as const) {
+    const { sim, config } = field(7);
+    sim.elapsedMs = sec * 1000 - 10;
+    sim.waveState.nextBossIndex = id === 'toad' ? 1 : 0;
+    sim.setPaused(true);
     sim.step(20, idle);
-    expect(sim.waveState.fieldRoute?.first).toBe('altar');
-    expect(sim.monsters.filter(m => !m.dead && m.defId === 'toad')).toHaveLength(i === 2 ? 0 : 1);
-    if (i === 1) {
-      const mini = sim.monsters.find(m => m.defId === 'toad')!;
-      sim.killMonster(mini);
-      sim.killMonster(mini);
+    expect(sim.elapsedMs).toBe(sec * 1000 - 10);
+    sim.setPaused(false);
+    for (let i = 0; i < 3; i++) {
+      const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(i)))!;
+      sim.fromSnapshot(saved, { ...config, seed: 999 });
+      sim.step(20, idle);
+      expect(sim.monsters.filter(m => !m.dead && m.defId === id)).toHaveLength(i === 2 ? 0 : 1);
+      if (i === 1) {
+        const mini = sim.monsters.find(m => m.defId === id)!;
+        sim.killMonster(mini);
+        sim.killMonster(mini);
+      }
+      expect(sim.pendingPicker).toBeNull();
+      expect(sim.pickups.filter(p => p.kind === 'chest')).toHaveLength(i === 0 ? 0 : 1);
     }
-    expect(sim.pendingPicker).toBeNull();
-    expect(sim.pickups.filter(p => p.kind === 'chest')).toHaveLength(i === 0 ? 0 : 1);
   }
 });
 
@@ -63,7 +64,7 @@ it('810 秒生成 MVP，逾時保留金幣且沒有勝利或 MVP 獎勵', () => 
   const { sim, config } = field(42);
   sim.zeny = 300;
   sim.elapsedMs = 809990;
-  sim.step(20, idle);
+  for (let i = 0; i < 3; i++) sim.step(20, idle);
   expect(sim.monsters.filter(m => !m.dead).map(m => m.defId)).toEqual(['mastering']);
   const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!;
   sim.fromSnapshot(saved, config);
@@ -75,7 +76,7 @@ it('810 秒生成 MVP，逾時保留金幣且沒有勝利或 MVP 獎勵', () => 
 });
 
 it.each(['mimic', 'pack'])('690 秒分支 %s 在舊菁英仍存活時獨立生成', branch => {
-  const seed = Array.from({ length: 100 }, (_, i) => i).find(i => createFieldRoute(i).second === branch)!;
+  const seed = Array.from({ length: 100 }, (_, i) => i).find(i => createFieldRoute(i).second === branch && createFieldRoute(i).first === 'invasion')!;
   const { sim, config } = field(seed);
   sim.elapsedMs = 689990;
   sim.step(20, idle);
@@ -98,9 +99,8 @@ it('正式入口載入普隆德拉新腳本，舊局仍照原排程', () => {
   expect(legacy.simulator.toSnapshot(1).fieldRoute).toBeUndefined();
 });
 
-it('新祭壇靠近才召喚，讀檔後不重抽，第一隻菁英另保底一枚碎片', () => {
-  const seed = Array.from({ length: 100 }, (_, i) => i).find(i => createFieldRoute(i).first === 'altar')!;
-  const { sim, config } = field(seed);
+it('第一隻菁英另保底一枚碎片', () => {
+  const { sim, config } = field(7);
   const modern = { ...config, talentGrowthRules: true, skillPoolRules: true };
   sim.init(modern);
   sim.elapsedMs = 149990;
@@ -108,19 +108,6 @@ it('新祭壇靠近才召喚，讀檔後不重抽，第一隻菁英另保底一�
   const elite = sim.monsters.find(m => m.id === sim.waveState.fieldRoute?.firstElite)!;
   expect(elite.elite).toBe(true);
   sim.killMonster(elite);
-  sim.elapsedMs = 299990;
-  sim.step(20, idle);
-  const point = sim.waveState.fieldRoute!.altar!;
-  expect(point).toBeDefined();
-  expect(sim.monsters.some(m => m.defId === 'toad')).toBe(false);
-  sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!, modern);
-  expect(sim.waveState.fieldRoute?.altar).toEqual(point);
-  sim.playerX = point.x;
-  sim.playerY = point.y;
-  sim.step(20, idle);
-  sim.step(20, idle);
-  expect(sim.waveState.fieldRoute?.altar).toBeUndefined();
-  expect(sim.monsters.filter(m => m.defId === 'toad')).toHaveLength(1);
   sim.finishBattle(false, false);
   expect(Object.values(sim.summary!.fieldRewards!.affixShards)).toEqual([1]);
 });

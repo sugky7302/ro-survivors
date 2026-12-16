@@ -13,7 +13,8 @@ import type { StoryController } from '../../story/story-runtime';
 export function arenaVersionRules(replay?: LocalTowerReplay, snapshot?: RunSnapshotV1) {
   const source = replay ?? snapshot;
   return {
-    stageMixPoolRules: !source || source.stageMixPoolRules === 1,
+    // 新局怪物種類依波次由弱到強；舊續玩與舊重播保留整關混合池。
+    stageMixPoolRules: !!source && source.stageMixPoolRules === 1,
     nativeEncounterRules: !source || source.nativeEncounterRules === 1,
     monsterScalingRules: !source || source.monsterScalingRules === 1,
     stageRampRules: !source || source.stageRampRules === 1,
@@ -42,7 +43,7 @@ export function expeditionConfigs(
 ): { readonly base: BattleInitConfig; readonly initial: BattleInitConfig } {
   const { seed, rules, debugEvents, story, fieldBounds, replay, walkGrid, isWalkable } = options;
   const { stageId, expandedContent } = config;
-  const { stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules } = rules;
+  const { stageMixPoolRules, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules } = rules;
   const walkCells = walkGrid ? {
     cellSize: walkGrid.cellSize, originX: walkGrid.originX, originY: walkGrid.originY,
   } : undefined;
@@ -108,7 +109,7 @@ export function expeditionConfigs(
   };
   // 首播與倒轉必須使用相同的錄製版本。舊錄製缺少的怪物規則不可套用新局預設值。
   const initial: BattleInitConfig = replay ? base : {
-    ...baseInit, ...route, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
+    ...baseInit, ...route, stageMixPoolRules, stageRampRules, projectileTargetsRules, multiTargetRules, skillAtomsRules,
     ...(debugEvents && { debugEvents: true }),
   };
   return { base, initial };
