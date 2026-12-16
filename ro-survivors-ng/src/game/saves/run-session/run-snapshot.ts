@@ -139,6 +139,8 @@ export interface RunSnapshotV1 {
   readonly autoChest?: 1;
   /** 遊戲 1.4.0 的單機平衡版本。舊續玩省略。 */
   readonly standaloneBalanceRules?: 1;
+  /** 通關後依角色等級調整怪物強度。舊快照省略。 */
+  readonly dynamicLevelRules?: 1;
   /** 本局使用擴充遭遇的新裝備掉落表。舊快照省略。 */
   readonly expansionGearRules?: 1;
   readonly banked?: readonly unknown[];

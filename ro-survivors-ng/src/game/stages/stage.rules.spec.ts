@@ -110,3 +110,17 @@ it('保留轉換前的裝備分數門檻，仍檢查前關 MVP 與職業門檻',
   expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: ['moonlight'] }, 'prt_castle'))
     .toMatchObject({ gsOk: true, jobOk: false, unlocked: false });
 });
+
+describe('resolveDynamicLevel', () => {
+  it('通關且角色等級高於關卡建議上限才放大怪物', async () => {
+    const { resolveDynamicLevel } = await import('./stage.rules');
+    expect(resolveDynamicLevel('prontera', 30, undefined)).toBeUndefined();
+    expect(resolveDynamicLevel('prontera', 30, ['sewer'])).toBeUndefined();
+    expect(resolveDynamicLevel('prontera', 8, ['prontera'])).toBeUndefined();
+    const scaled = resolveDynamicLevel('prontera', 18, ['prontera']);
+    expect(scaled?.hp).toBeCloseTo(1.6);
+    expect(scaled?.damage).toBeCloseTo(1.4);
+    expect(scaled?.mobLevel).toBe(18);
+    expect(resolveDynamicLevel('prontera', 99, ['prontera'])?.hp).toBeCloseTo(2.8);
+  });
+});
