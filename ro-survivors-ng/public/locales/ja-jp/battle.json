@@ -1643,5 +1643,22 @@
     "charge": "女王の突撃",
     "laying": "産卵期",
     "fury": "女王の怒り"
+  },
+  "clockTower": {
+    "angryBell": {
+      "pendulum": "振り子の一撃",
+      "chime": "整時の鐘"
+    },
+    "tower": {
+      "gears": "歯車の圧殺",
+      "summon": "鐘の魔物を召喚"
+    },
+    "timeholder": {
+      "pendulum": "振り子連撃",
+      "stop": "時間停止",
+      "chime": "整時の鐘",
+      "midnight": "真夜中の十二刻",
+      "fury": "時間の暴走"
+    }
   }
 }

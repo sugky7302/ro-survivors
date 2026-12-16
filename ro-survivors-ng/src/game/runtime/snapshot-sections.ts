@@ -118,8 +118,8 @@ export function restorePlayerStatuses(
   state.playerStatuses = [];
   state.playerStatusImmunityMs = {};
   state.yggdrasilBrewUsed = state.expandedContent && snap.yggdrasilBrewUsed === 1;
-  if (state.expandedContent || snap.stage === 'glast_heim' || snap.stage === 'glast_rescue') {
-    const validIds = new Set<string>(state.expandedContent ? EXPANDED_STATUS_IDS : ['silence']);
+  if (state.expandedContent || snap.stage === 'glast_heim' || snap.stage === 'glast_rescue' || snap.stage === 'clock_tower') {
+    const validIds = new Set<string>(state.expandedContent ? EXPANDED_STATUS_IDS : ['silence', 'stun']);
     if (Array.isArray(snap.playerStatuses)) {
       for (const entry of snap.playerStatuses) {
         if (

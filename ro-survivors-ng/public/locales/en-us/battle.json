@@ -1643,5 +1643,22 @@
     "charge": "Queen's Charge",
     "laying": "Laying Season",
     "fury": "Queen's Fury"
+  },
+  "clockTower": {
+    "angryBell": {
+      "pendulum": "Pendulum Strike",
+      "chime": "Hourly Chime"
+    },
+    "tower": {
+      "gears": "Grinding Gears",
+      "summon": "Summon Alarms"
+    },
+    "timeholder": {
+      "pendulum": "Pendulum Combo",
+      "stop": "Time Stop",
+      "chime": "Hourly Chime",
+      "midnight": "Midnight Hour",
+      "fury": "Time Unbound"
+    }
   }
 }

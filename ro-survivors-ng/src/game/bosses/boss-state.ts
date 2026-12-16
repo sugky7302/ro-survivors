@@ -45,6 +45,8 @@ export interface BossAttackHost {
   /** 依指定機率對玩家施加狀態。 */
   /** 首領的無傷害沉默不受擴充內容開關影響。 */
   silencePlayer?(durationMs: number): void;
+  /** 時間暫停：讓玩家無法行動指定時間；已有護盾或免疫時由主機決定是否略過。 */
+  stopPlayerTime?(durationMs: number): void;
   inflictPlayerStatus?(statusId: ExpandedStatusId, chance: number): void;
   readonly geffen?: GeffenCombatHost;
   readonly startThroneClock?: () => void;

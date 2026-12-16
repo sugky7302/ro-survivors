@@ -1643,5 +1643,22 @@
     "charge": "Investida da Rainha",
     "laying": "Época de Postura",
     "fury": "Fúria da Rainha"
+  },
+  "clockTower": {
+    "angryBell": {
+      "pendulum": "Golpe do Pêndulo",
+      "chime": "Badalada da Hora"
+    },
+    "tower": {
+      "gears": "Engrenagens Esmagadoras",
+      "summon": "Invocar Alarmes"
+    },
+    "timeholder": {
+      "pendulum": "Combo do Pêndulo",
+      "stop": "Parada do Tempo",
+      "chime": "Badalada da Hora",
+      "midnight": "Meia-Noite",
+      "fury": "Tempo Descontrolado"
+    }
   }
 }

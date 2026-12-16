@@ -52,6 +52,8 @@ export const hitStatusSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('silence'), durationMs: duration }),
   z.strictObject({ kind: z.literal('slow'), factor: ratio.positive(), durationMs: duration }),
   z.strictObject({ kind: z.literal('freeze'), chance: ratio }),
+  /** 時間暫停：玩家被定住，期間不能移動、施放技能或普攻。 */
+  z.strictObject({ kind: z.literal('timeStop'), durationMs: duration }),
 ]);
 
 /** 可在施放或預警結算時建立的週期傷害區域。最後一擊可以晚於區域消退。 */

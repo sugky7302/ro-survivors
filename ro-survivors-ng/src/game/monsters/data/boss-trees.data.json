@@ -9470,6 +9470,324 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "angry_clock",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "pendulum",
+          "nameKey": "battle.clockTower.angryBell.pendulum",
+          "cooldownMs": 5000,
+          "range": 300,
+          "lockMs": 1500,
+          "root": {
+            "type": "Cone",
+            "radius": 305,
+            "halfAngle": 0.85,
+            "windupMs": 1100,
+            "multiplier": 2.3,
+            "style": "gold",
+            "id": "pendulum.effect"
+          }
+        },
+        {
+          "id": "chime",
+          "nameKey": "battle.clockTower.angryBell.chime",
+          "cooldownMs": 8000,
+          "range": 250,
+          "lockMs": 1800,
+          "root": {
+            "type": "Circle",
+            "radius": 225,
+            "windupMs": 1350,
+            "multiplier": 2.4,
+            "style": "sound",
+            "id": "chime.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-pendulum",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "pendulum"
+                  },
+                  {
+                    "id": "cast-chime",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "chime"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "c_tower_manager",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "gears",
+          "nameKey": "battle.clockTower.tower.gears",
+          "cooldownMs": 7000,
+          "range": 620,
+          "lockMs": 1600,
+          "root": {
+            "type": "FallingCircles",
+            "count": 5,
+            "radius": 84,
+            "windupMs": 1200,
+            "intervalMs": 250,
+            "spread": 210,
+            "multiplier": 1.8,
+            "style": "dust",
+            "id": "gears.effect"
+          }
+        },
+        {
+          "id": "summon",
+          "nameKey": "battle.clockTower.tower.summon",
+          "cooldownMs": 14000,
+          "range": 700,
+          "summon": true,
+          "lockMs": 800,
+          "root": {
+            "type": "Summon",
+            "minionId": "alarm",
+            "count": 4,
+            "id": "summon.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-gears",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "gears"
+                  },
+                  {
+                    "id": "cast-summon",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "summon"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "timeholder",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "pendulum",
+          "nameKey": "battle.clockTower.timeholder.pendulum",
+          "cooldownMs": 6000,
+          "range": 260,
+          "lockMs": 2400,
+          "root": {
+            "type": "RotatingLines",
+            "count": 3,
+            "length": 250,
+            "width": 40,
+            "gapMs": 433,
+            "windupMs": 800,
+            "multiplier": 4.5,
+            "style": "dust",
+            "aimed": true,
+            "id": "pendulum.effect"
+          }
+        },
+        {
+          "id": "stop",
+          "nameKey": "battle.clockTower.timeholder.stop",
+          "cooldownMs": 10000,
+          "range": 680,
+          "lockMs": 2800,
+          "root": {
+            "type": "Circle",
+            "radius": 128,
+            "windupMs": 2400,
+            "multiplier": 0,
+            "style": "quiet",
+            "atTarget": true,
+            "onHit": {
+              "kind": "timeStop",
+              "durationMs": 3000
+            },
+            "id": "stop.effect"
+          }
+        },
+        {
+          "id": "chime",
+          "nameKey": "battle.clockTower.timeholder.chime",
+          "cooldownMs": 10000,
+          "range": 275,
+          "lockMs": 1900,
+          "root": {
+            "type": "Circle",
+            "radius": 245,
+            "windupMs": 1450,
+            "multiplier": 2.5,
+            "style": "sound",
+            "id": "chime.effect"
+          }
+        },
+        {
+          "id": "midnight",
+          "nameKey": "battle.clockTower.timeholder.midnight",
+          "cooldownMs": 15000,
+          "range": 660,
+          "minPhase": 1,
+          "lockMs": 2000,
+          "root": {
+            "type": "ParallelLines",
+            "angles": [
+              0.0,
+              0.5235987755982988,
+              1.0471975511965976,
+              1.5707963267948966,
+              2.0943951023931953,
+              2.6179938779914944
+            ],
+            "lanes": 1,
+            "spacing": 1,
+            "length": 840,
+            "width": 48,
+            "intervalMs": 0,
+            "laneGapMs": 0,
+            "windupMs": 1700,
+            "multiplier": 0.3,
+            "style": "quiet",
+            "id": "midnight.effect"
+          }
+        }
+      ],
+      "phases": [
+        {
+          "nameKey": "battle.clockTower.timeholder.fury",
+          "atHpRatio": 0.4,
+          "haste": 0.6,
+          "required": {
+            "guardMs": 600
+          },
+          "effect": {
+            "kind": "enrage",
+            "lockMs": 1200,
+            "damage": 1.2,
+            "speed": 1.2
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-pendulum",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "pendulum"
+                  },
+                  {
+                    "id": "cast-stop",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "stop"
+                  },
+                  {
+                    "id": "cast-chime",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "chime"
+                  },
+                  {
+                    "id": "cast-midnight",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "midnight"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
