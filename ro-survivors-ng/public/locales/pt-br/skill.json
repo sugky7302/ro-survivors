@@ -1462,6 +1462,11 @@
     "originalName": "Endow Quake",
     "tooltipDescription": "Transforma temporariamente os ataques básicos da arma em ataques de Terra e aumenta o dano. Os acertos causam dano a inimigos próximos."
   },
+  "psiMantle": {
+    "name": "Manto Psíquico",
+    "originalName": "Psi Mantle",
+    "tooltipDescription": "Envolve você em um escudo baseado em INT e HP máximo (INT x4 + 10% do HP máximo, ampliado pelo crescimento de duração). Absorve dano até quebrar e não acumula."
+  },
   "advancedConcentration": {
     "name": "Concentration",
     "originalName": "Concentration",

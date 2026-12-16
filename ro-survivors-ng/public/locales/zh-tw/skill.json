@@ -1462,6 +1462,11 @@
     "originalName": "Endow Quake",
     "tooltipDescription": "暫時讓武器普攻改為地屬性並提高傷害。命中時讓傷害擴及鄰近敵人。"
   },
+  "psiMantle": {
+    "name": "靈能外套",
+    "originalName": "Psi Mantle",
+    "tooltipDescription": "展開一層由智力與最大生命構成的護盾（智力×4＋最大生命10%，隨持續時間成長），吸收傷害直到被打破。不會疊加。"
+  },
   "advancedConcentration": {
     "name": "集中攻擊",
     "originalName": "Concentration",

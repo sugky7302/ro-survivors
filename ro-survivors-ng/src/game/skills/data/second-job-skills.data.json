@@ -103,5 +103,50 @@
     "weaponBonus": 3.5,
     "splashFactor": 4,
     "splashRadius": 230
+  },
+  "psiMantle": {
+    "skill": {
+      "id": "psi_mantle",
+      "name": "skill.psiMantle.name",
+      "originalNameKey": "skill.psiMantle.originalName",
+      "desc": "skill.psiMantle.tooltipDescription",
+      "icon": "mg_energycoat",
+      "kind": "active",
+      "type": "buff",
+      "cd": 20,
+      "tags": [
+        "buff",
+        "magic",
+        "neutral"
+      ]
+    },
+    "spec": {
+      "id": "psi_mantle",
+      "name": "skill.psiMantle.name",
+      "icon": "mg_energycoat",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "magic",
+        "neutral"
+      ],
+      "cdBase": 20,
+      "dmgBase": 0,
+      "dmgScale": 1,
+      "castTime": 0,
+      "castKind": "single",
+      "element": "neutral",
+      "isBolt": false,
+      "countStep": 1,
+      "basicExp": 0.5,
+      "noRepeat": true,
+      "aspects": [
+        "duration",
+        "cd"
+      ]
+    },
+    "intFactor": 4,
+    "maxHpFactor": 0.1,
+    "minShield": 20
   }
 }

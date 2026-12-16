@@ -15,6 +15,27 @@ export function castEndowQuake(
   return true;
 }
 
+/**
+ * 靈能外套：沒有魔力資源，護盾量由 INT 與最大 HP 組成，再乘上持續時間成長（升級與裝備）。
+ * 護盾不疊加，只取目前護盾與新護盾的較大值，直到被打破或下次施放。
+ */
+export function psiMantleShield(host: SkillExecutionHost, durationFactor: number): number {
+  const { intFactor, maxHpFactor, minShield } = SECOND_JOB_SKILLS.psiMantle;
+  const base = host.stats.int * intFactor + host.playerMaxHp * maxHpFactor;
+  return Math.max(minShield, Math.round(base * durationFactor));
+}
+
+/** 在自己身上展開護盾。 */
+export function castPsiMantle(
+  _spec: ActiveSkillSpec, host: SkillExecutionHost, skillId: string, durationFactor: number,
+): boolean {
+  host.grantShield(psiMantleShield(host, durationFactor));
+  host.emitSkillCast(skillId, host.facingX, host.facingY, true);
+  host.emitFx(host.playerX, host.playerY, 70, 'fx_blessing', 600);
+  host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell'));
+  return true;
+}
+
 /** 火之獵殺沿用詠唱鎖定的落點，對每個有效目標各結算一次。 */
 export function castSightrasher(
   spec: ActiveSkillSpec, host: SkillExecutionHost, skillId: string,

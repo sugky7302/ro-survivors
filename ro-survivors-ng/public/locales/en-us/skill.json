@@ -1462,6 +1462,11 @@
     "originalName": "Endow Quake",
     "tooltipDescription": "Temporarily turns basic weapon attacks into Earth attacks and increases their damage. Hits spread damage to nearby enemies."
   },
+  "psiMantle": {
+    "name": "Psi Mantle",
+    "originalName": "Psi Mantle",
+    "tooltipDescription": "Wraps you in a shield built from INT and max HP (INT x4 + 10% max HP, scaled by duration growth). It absorbs damage until broken and does not stack."
+  },
   "advancedConcentration": {
     "name": "Concentration",
     "originalName": "Concentration",
