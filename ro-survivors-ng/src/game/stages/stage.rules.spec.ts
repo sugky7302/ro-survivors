@@ -136,8 +136,8 @@ describe('resolveMonsterLevelScale（怪物等級規則）', () => {
 
   it('不看是否通關，等級越高怪物與首領越強且沒有上限', async () => {
     const { resolveMonsterLevelScale } = await import('./stage.rules');
-    const low = resolveMonsterLevelScale('prontera', 20);
-    const high = resolveMonsterLevelScale('prontera', 99);
+    const low = resolveMonsterLevelScale('prontera', 20, 'normal', { hp: 1, damage: 1 });
+    const high = resolveMonsterLevelScale('prontera', 99, 'normal', { hp: 1, damage: 1 });
     expect(low.damage).toBeGreaterThan(1);
     expect(high.damage).toBeGreaterThan(low.damage);
     expect(high.mobLevel).toBe(99);
