@@ -2,20 +2,7 @@
 begin;
 set local lock_timeout = '3s';
 
-create table if not exists ro_guard.save_rejections (
-  id bigint generated always as identity primary key,
-  rejected_at timestamptz not null default clock_timestamp(),
-  owner_id uuid not null references auth.users(id) on delete cascade,
-  player_id text,
-  operation text not null,
-  reason text not null,
-  equipment jsonb not null default '[]'::jsonb
-);
-create index if not exists save_rejections_owner_recent on ro_guard.save_rejections(owner_id,id desc);
-alter table ro_guard.save_rejections enable row level security;
-revoke all on ro_guard.save_rejections, ro_guard.save_rejections_id_seq from public,anon,authenticated;
-
--- Diagnostics only run after the original validator has already refused a save.
+-- Describe anomalies without modifying the saved values.
 -- Project safe, bounded fields. Never concatenate client strings into a log message.
 create or replace function ro_guard.array_or_empty(v jsonb)
 returns jsonb language sql immutable set search_path = '' as $$
@@ -57,7 +44,7 @@ begin
     if not ro_guard.amount(card,9999999)=any(ro_guard.registry(false)) then return 'cards'; end if;
   end loop;
   if exists(select from jsonb_array_elements_text(g->'jewels') j
-    where j !~ '^[a-z]\.[a-z0-9_]{1,64}(\.[a-z0-9_]{1,32})?\.[0-4]$') then return 'jewels'; end if;
+    where j !~ ro_guard.jewel_pattern()) then return 'jewels'; end if;
   for affix in select value from jsonb_array_elements(g->'affixes') loop
     if jsonb_typeof(affix->'value') is distinct from 'number' or abs((affix->>'value')::numeric)>1000
       then return 'affixes'; end if;
@@ -125,32 +112,8 @@ $$;
 -- archival, and budget changes before this separate insert runs.
 create or replace function ro_guard.reject_save(actor uuid, operation text, reason text, candidate jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare
-  previous jsonb;
-  evidence jsonb := '[]';
-  player text;
 begin
-  select handle into player from public.ro_player_profiles where owner_id=actor;
-  if reason in ('Invalid or duplicated gear','Gear identity changed','Invalid asset amount',
-                'Invalid asset format','Invalid run rewards','Invalid save format') then
-    begin
-      select save->'data' into previous from public.ro_cloud_saves where owner_id=actor;
-      evidence := ro_guard.rejection_equipment(candidate->'data',previous,reason);
-    exception when others then
-      -- Bad input must never hide the rejection or turn it into a successful write.
-      raise warning 'RO save diagnostic unavailable (%)',sqlstate;
-    end;
-  end if;
-
-  begin
-    insert into ro_guard.save_rejections(owner_id,player_id,operation,reason,equipment)
-      values(actor,player,operation,reason,evidence);
-    delete from ro_guard.save_rejections where id in (
-      select id from ro_guard.save_rejections where owner_id=actor order by id desc offset 100
-    );
-  exception when others then
-    raise warning 'RO save rejection audit unavailable (%)',sqlstate;
-  end;
+  perform ro_guard.record_save_event(actor,operation,reason,candidate,'rejected');
   perform set_config('response.status','422',true);
   return jsonb_build_object('code','PT422','message',reason,'details',null,'hint',null);
 end;
@@ -178,6 +141,9 @@ declare
   actor uuid;
   operation text;
 begin
+  -- Label only. This setting is never consulted for access or validation.
+  perform set_config('ro_guard.save_operation',case when p_restore is not null then 'restore'
+    when p_manual then 'manual' else 'sync' end,true);
   return ro_guard.ro_cloud_commit(p_lease,p_revision,p_save,p_restore,p_manual);
 exception when sqlstate 'PT422' then
   if current_setting('request.method',true) is distinct from 'POST' then raise; end if;

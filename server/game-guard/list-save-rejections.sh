@@ -17,7 +17,8 @@ select to_char(r.rejected_at at time zone 'Asia/Taipei','YYYY-MM-DD HH24:MI:SS')
   coalesce(r.player_id,p.handle,r.owner_id::text) as "玩家 ID（未設定時顯示帳號 UUID）",
   case r.operation when 'initial' then '首次備份' when 'sync' then '自動同步'
     when 'replace' then '確認覆蓋' when 'manual' then '手動備份' when 'restore' then '歷史還原' end as "操作",
-  r.reason as "拒絕原因",nullif(r.equipment,'[]'::jsonb) as "異常裝備"
+  case r.outcome when 'warning' then '已備份（警告）' else '已拒絕' end as "結果",
+  r.reason as "原因",nullif(r.equipment,'[]'::jsonb) as "異常裝備"
 from ro_guard.save_rejections r
 left join public.ro_player_profiles p on p.owner_id=r.owner_id
 where :'player'='' or coalesce(r.player_id,p.handle)=lower(:'player') or r.owner_id::text=lower(:'player')
