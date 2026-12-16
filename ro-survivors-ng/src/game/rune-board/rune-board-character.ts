@@ -1,0 +1,46 @@
+import type { CharacterV1 } from '../characters/character.types';
+import { TALENT_CATALOG } from '../talents/talents.catalog';
+import { BOARD_RUNES, TALENT_RUNE_PREFIX } from './rune-board.catalog';
+import { boardTalentAllocations, createRuneBoard, maxRuneLevel, sanitizeRuneBoard, type RuneBoardCharacter } from './rune-board.rules';
+import type { RuneBoardState } from './rune-board.types';
+
+/** 由角色存檔取出符文盤計算所需的職階、等級與成就點數。 */
+export function runeBoardContext(character: CharacterV1): RuneBoardCharacter {
+  return {
+    job: character.job,
+    ...(character.promotion && { promotion: character.promotion }),
+    ...(character.advancedJob && { advancedJob: character.advancedJob }),
+    ...(character.jobLevel !== undefined && { jobLevel: character.jobLevel }),
+    ...(character.standalonePromotion && { baseJobLevel: character.standalonePromotion.baseJobLevel }),
+    ...(character.runeBonusPoints !== undefined && { bonusPoints: character.runeBonusPoints }),
+  };
+}
+
+/** 取得已清理的符文盤。角色尚未建立符文盤時回傳 undefined。 */
+export function characterRuneBoard(character: CharacterV1): RuneBoardState | undefined {
+  return character.runeBoard ? sanitizeRuneBoard(character.runeBoard, runeBoardContext(character)) : undefined;
+}
+
+/**
+ * 把舊天賦配點轉成符文盤：每個有配點且有對應符文的節點給一顆符文，等級為原配點。
+ * 純基本屬性的節點沒有符文而被捨棄。盤面依節點順序放入，超出容量或點數的部分由清理規則移除。
+ */
+export function migrateTalentsToBoard(character: CharacterV1): RuneBoardState {
+  const inventory: Record<string, number> = {};
+  const levels: Record<string, number> = {};
+  const layout: string[] = [];
+  for (const [talentId, rank] of Object.entries(character.talents ?? {})) {
+    const rune = TALENT_CATALOG[talentId] && BOARD_RUNES[`${TALENT_RUNE_PREFIX}${talentId}`];
+    if (!rune || !(rank > 0)) continue;
+    inventory[rune.id] = 1;
+    levels[rune.id] = Math.min(rank, maxRuneLevel(rune));
+    layout.push(rune.id);
+  }
+  return sanitizeRuneBoard({ ...createRuneBoard(), inventory, levels, layouts: [layout] }, runeBoardContext(character));
+}
+
+/** 角色有符文盤時，把配點換成符文盤還原的結果，其餘欄位不變。沒有符文盤則原樣回傳。 */
+export function withRuneBoardTalents<T extends CharacterV1>(character: T): T {
+  const board = characterRuneBoard(character);
+  return board ? { ...character, talents: boardTalentAllocations(board) } : character;
+}

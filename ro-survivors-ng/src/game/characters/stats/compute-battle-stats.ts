@@ -40,6 +40,7 @@ import type { GearAffix } from '../../equipment/equipment.types';
 import { getJob } from '../../jobs';
 import { petBonuses, type PetCollection } from '../../pets';
 import { ACTIVE_SKILL_SPECS, getJobSkillPool, PASSIVE_SKILL_SPECS, type SkillHitFlags } from '../../skills';
+import { withRuneBoardTalents } from '../../rune-board/rune-board-character';
 import { RUNE_TALENTS, TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '../../talents';
 
 import {
@@ -222,7 +223,8 @@ function resolvePerks(
  * 先合計職業、裝備與局內效果，再按基本等級換算六素質。局內升級只透過選卡影響面板。
  */
 export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStats {
-  const { character, stash } = input;
+  const { stash } = input;
+  const character = withRuneBoardTalents(input.character);
   const activeJobId = character.promotion ?? character.job;
   const activeJobDef = getJob(activeJobId) ?? getJob(character.job);
   const baseJobDef = getJob(character.job) ?? activeJobDef;
