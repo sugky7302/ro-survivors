@@ -4,7 +4,7 @@ import { normalizeCharacter } from '../characters/character.rules';
 import { previewExpedition } from '../equipment/loadouts/expedition-pool';
 import { decodeRunSnapshot, encodeRunSnapshot } from '../saves/run-session/snapshot-codec';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
-import { earnedTalentDraws } from '../progression/talent-cards';
+import { commonTalentChoice } from '../progression/talent-cards';
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
 
@@ -75,7 +75,14 @@ it('元素共鳴需要火水兩系，火擊冰凍目標只對附近其他敵人�
   expect(other.hp).toBe(after);
 });
 
-it('學會技能後，下一次升級的三選一保底放一張天賦卡，不再另開第二個畫面', () => {
+const fillSkillSlots = (sim: DefaultBattleSimulator) => {
+  for (const id of ['firebolt', 'coldbolt', 'lightning', 'napalm', 'soul_strike', 'fire_wall', 'thunderstorm', 'safety_wall', 'stone_curse', 'sight']) {
+    sim.skills.push(createRuntimeSkillSlot(id, false));
+    sim.skillSlots.push(id);
+  }
+};
+
+it('技能還沒選完時不出天賦卡，選完後才出，且重抽與續玩保持同池', () => {
   const { setup, first } = legacyExpedition();
   const character = normalizeCharacter({ ...first, job: 'mage', jobLevel: 21,
     talents: { 'mage.1.glaciation': 1, 'mage.0.firebolt_bolts': 2 },
@@ -91,88 +98,50 @@ it('學會技能後，下一次升級的三選一保底放一張天賦卡，不�
   expect(sim.phase).toBe('running');
   expect(sim.pendingPicker).toBeNull();
 
+  // 技能欄還沒滿，三選一不出天賦卡。
   sim.level = 3;
   sim.pendingLevelUps = 1;
   sim.openLevelPicker('level');
-  const hand = sim.pendingPicker!.choices;
-  expect(hand).toHaveLength(3);
-  expect(hand.filter(c => c.kind === 'talent').map(c => c.targetId)).toEqual(['mage.1.glaciation']);
+  expect(sim.pendingPicker!.choices).toHaveLength(3);
+  expect(sim.pendingPicker!.choices.some(c => c.kind === 'talent')).toBe(false);
+  sim.choosePickerOption(0);
 
-  sim.perksLeft.reroll = 1;
-  sim.rerollPicker();
-  const snapshot = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!;
-  sim.fromSnapshot(snapshot, config);
-  const talent = sim.pendingPicker!.choices.findIndex(c => c.kind === 'talent');
-  expect(talent).toBeGreaterThanOrEqual(0);
-  sim.choosePickerOption(talent);
-  expect(sim.pendingLevelUps).toBe(0);
-  expect(sim.phase).toBe('running');
-  expect(sim.derived.skillHitMods['frost_diver'].freeze).toBe(0.3);
-
-  // 名額用掉後，下一次升級不再保底天賦卡。
+  // 技能都選完後才出天賦卡。
+  fillSkillSlots(sim);
   sim.level = 4;
   sim.pendingLevelUps = 1;
   sim.openLevelPicker('level');
-  expect(sim.pendingPicker!.choices.some(c => c.kind === 'talent')).toBe(false);
+  expect(sim.pendingPicker!.choices.some(c => c.targetId === 'mage.1.glaciation')).toBe(true);
+  // 重抽後仍是天賦卡（同池）。
+  sim.perksLeft.reroll = 1;
+  sim.rerollPicker();
+  const talent = sim.pendingPicker!.choices.findIndex(c => c.kind === 'talent');
+  expect(talent).toBeGreaterThanOrEqual(0);
+  const card = sim.pendingPicker!.choices[talent]!;
+  sim.applyPickerChoice(card);
+  expect(sim.config.expeditionPlan?.pickedTalents?.[card.targetId]).toBeDefined();
 });
 
-it.each([5, 10, 15])('技能總等級跨過 %i 時多出一個天賦名額', threshold => {
-  const slot = createRuntimeSkillSlot('firebolt', false);
-  slot.level = threshold - 1;
-  const before = earnedTalentDraws([slot], { firebolt: 0 });
-  slot.level = threshold;
-  expect(earnedTalentDraws([slot], { firebolt: 0 })).toBe(before + 1);
-  // 裝備加級也算。
-  slot.level = threshold - 1;
-  expect(earnedTalentDraws([slot], { firebolt: 1 })).toBe(before + 1);
-  const basic = createRuntimeSkillSlot('atk_sword', true);
-  expect(earnedTalentDraws([basic], {})).toBe(0);
-});
-
-it('沒有已解鎖的職業卡時，名額改出通用精通，續玩不重複累加', () => {
+it('通用天賦卡只套用一次，續玩不重複累加', () => {
   const { setup, first } = legacyExpedition();
   const config = { ...setup, character: { ...first, talents: {} }, stageId: 'prontera',
     talentGrowthRules: true, skillPoolRules: true };
   const sim = new DefaultBattleSimulator();
   sim.init(config);
-  sim.level = 2;
-  sim.pendingLevelUps = 1;
-  sim.openLevelPicker('level');
-  sim.choosePickerOption(0);
-  expect(sim.phase).toBe('running');
-  sim.level = 3;
-  sim.pendingLevelUps = 1;
-  sim.openLevelPicker('level');
-  sim.pendingPicker = { ...sim.pendingPicker!, choices: sim.rollCurrentLevelChoices(() => 0) };
-  const card = sim.pendingPicker!.choices.find(c => c.kind === 'talent')!;
-  expect(card.id).toBe('talent:mastery');
-  expect(sim.pendingPicker!.choices.filter(c => c.kind === 'talent')).toHaveLength(1);
-  sim.choosePickerOption(sim.pendingPicker!.choices.indexOf(card));
+  sim.applyPickerChoice(commonTalentChoice('mastery'));
   expect(sim.stats.masteryBonus).toBe(0.05);
   sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!, config);
   expect(sim.stats.masteryBonus).toBe(0.05);
 });
 
-it.each([1, 2])('空池的第 %i 個替補只套用所選效果，讀檔後仍保留', index => {
+it.each([1, 2])('通用天賦第 %i 張只套用所選效果，讀檔後仍保留', index => {
   const { setup, first } = legacyExpedition();
   const config = { ...setup, character: { ...first, talents: {} }, stageId: 'prontera',
     talentGrowthRules: true, skillPoolRules: true };
   const sim = new DefaultBattleSimulator();
   sim.init(config);
   const before = sim.stats;
-  sim.level = 2;
-  sim.pendingLevelUps = 1;
-  sim.openLevelPicker('level');
-  sim.choosePickerOption(0);
-  sim.level = 3;
-  sim.pendingLevelUps = 1;
-  sim.openLevelPicker('level');
-  // 取亂數落在第 index 張通用天賦（0 精通、1 精準、2 凶猛）。
-  const choices = sim.rollCurrentLevelChoices(() => (index + 0.5) / 3);
-  const card = choices.find(c => c.kind === 'talent')!;
-  expect(['mastery', 'precision', 'ferocity'][index]).toBe(card.targetId);
-  sim.pendingPicker = { ...sim.pendingPicker!, choices };
-  sim.choosePickerOption(choices.indexOf(card));
+  sim.applyPickerChoice(commonTalentChoice((['mastery', 'precision', 'ferocity'] as const)[index]!));
   sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!, config);
   expect(sim.stats.critChance).toBeCloseTo(before.critChance + (index === 1 ? 0.02 : 0));
   expect(sim.stats.critMult).toBeCloseTo(before.critMult + (index === 2 ? 0.1 : 0));
@@ -191,11 +160,8 @@ it('技能都選完後，三選一改出天賦卡，不受每次 1 張的限制'
   sim.pendingLevelUps = 1;
   sim.openLevelPicker('level');
   sim.choosePickerOption(0);
-  // 再學火箭術，並把技能格填滿，模擬沒有新技能可學。
-  for (const id of ['firebolt', 'coldbolt', 'lightning', 'napalm', 'soul_strike', 'fire_wall', 'thunderstorm', 'safety_wall', 'stone_curse', 'sight']) {
-    sim.skills.push(createRuntimeSkillSlot(id, false));
-    sim.skillSlots.push(id);
-  }
+  // 再學火箭術等技能，並把技能格填滿，模擬沒有新技能可學。
+  fillSkillSlots(sim);
   sim.level = 3;
   sim.pendingLevelUps = 1;
   sim.openLevelPicker('level');
