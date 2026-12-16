@@ -57,7 +57,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', hitLog, offerLog, forceItem, mech, prio = [], forceSkill, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   const { character, core, stash } = outfit({ job, spec, tier, level, armor });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
@@ -70,8 +70,9 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const basic = sim.skills[0].id;
   const DEFENSE_ITEMS = ['e_armor', 'p_armor', 'e_hp', 'p_hp', 'p_regen', 'b_regen', 'b_lifesteal', 'e_dodge'];
   // single＝只優先核心技能；defense＝核心技能加上寶箱優先拿防禦類消耗品
-  const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core]
+  const priority0 = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core]
     : strategy === 'defense' ? [core, ...DEFENSE_ITEMS] : [];
+  const priority = [...priority0, ...prio];
   const step = 1000 / 60;
   const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
   let picks = 0;
@@ -81,11 +82,19 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const timeline = [];
   let forced = 0, forceOffered = false;
   const picked = [];
+  const mechs = {};
+  let maxShield = 0;
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
     sim.stepIntermediate(step, { moveX: 0, moveY: 0 });
     sim.drainEvents();
     while (sim.pendingPicker) {
       const cards = sim.pendingPicker.choices;
+      if (forceSkill && !sim.skills.some(x => x.id === forceSkill) && sim.skills.length > 1) {
+        // 探針專用：把一張「新技能」卡換成指定技能，模擬一定會學到
+        const spec = ACTIVE_SKILL_SPECS[forceSkill];
+        const slot = cards.find(c => c.kind === 'new_skill');
+        if (slot && spec) Object.assign(slot, { id: 'new:' + forceSkill, targetId: forceSkill, titleKey: spec.name, icon: spec.icon });
+      }
       if (forceItem && forced < forceItem.times) {
         // 探針專用：把寶箱的藥水格換成指定藥水（只在藥水格空著或已是該藥水時），模擬「保證出現」
         const spec = RUN_ITEM_SPECS[forceItem.id];
@@ -100,24 +109,31 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
       }
       offerLog?.push(cards.map(c => c.kind + ':' + c.targetId));
       let pick = 0, best = Infinity;
+      if (mech) {
+        const m = cards.findIndex(c => c.effect && mech.some(e => c.effect === 'battle.card.' + e));
+        if (m >= 0) { best = -1; pick = m; }
+      }
       for (const [i, c] of cards.entries()) {
+        if (best === -1) break;
         const idx = priority.indexOf(c.targetId === basic ? 'basic' : c.targetId);
         if (idx >= 0 && idx < best) { pick = i; best = idx; }
       }
       if (forceOffered) { pick = cards.findIndex(c => c.targetId === forceItem.id); forced++; forceOffered = false; }
       const card = cards[pick];
       picked.push(card);
+      if (card.effect?.startsWith('battle.card.')) mechs[card.effect] = (mechs[card.effect] ?? 0) + 1;
       sim.choosePickerOption(pick);
       picks++;
       if (budget.dmg || budget.cd) for (const s of sim.skills) s.mods = addSkillMod(s.mods, { dmg: budget.dmg ?? 0, cd: budget.cd ?? 0 });
       if (budget.dr) dr = Math.max(1 - maxDr, dr * (1 - budget.dr));
       onPick?.(sim, card, picks);
     }
+    if (sim.shield > maxShield) maxShield = sim.shield;
     if (tick % 3600 === 0) timeline.push({ s: Math.round(sim.elapsedMs / 1000), lv: sim.level, hp: Math.round(sim.hp) });
   }
   const r = sim.summary;
   if (!r || r.aborted) throw new Error('未正常結算');
   const items = {}; for (const c of picked) if (c.kind === 'run_item') items[c.targetId] = (items[c.targetId] ?? 0) + 1;
-  return { items, outcome: r.victory ? 'victory' : 'death', seed, elapsedMs: r.elapsedMs, level: r.levelReached, kills: r.kills, picks,
+  return { maxShield: Math.round(maxShield), mantleCasts: sim.skills.find(x => x.id === 'psi_mantle')?.casts ?? 0, items, mechs, outcome: r.victory ? 'victory' : 'death', seed, elapsedMs: r.elapsedMs, level: r.levelReached, kills: r.kills, picks,
     bossMs: sim.mvpsDefeated.length ? 1 : null, timeline };
 }
