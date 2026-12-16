@@ -56,7 +56,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', hitLog, offerLog, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   const { character, core, stash } = outfit({ job, spec, tier, level, armor });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
@@ -76,7 +76,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   let picks = 0;
   let dr = 1;
   const origHurt = sim.hurtPlayer;
-  sim.hurtPlayer = function (raw, ...rest) { return origHurt.call(this, raw * dr, ...rest); };
+  sim.hurtPlayer = function (raw, ...rest) { hitLog?.push([Math.round(sim.elapsedMs / 1000), Math.round(raw)]); return origHurt.call(this, raw * dr, ...rest); };
   const timeline = [];
   const picked = [];
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
@@ -84,6 +84,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
     sim.drainEvents();
     while (sim.pendingPicker) {
       const cards = sim.pendingPicker.choices;
+      offerLog?.push(cards.map(c => c.kind + ':' + c.targetId));
       let pick = 0, best = Infinity;
       for (const [i, c] of cards.entries()) {
         const idx = priority.indexOf(c.targetId === basic ? 'basic' : c.targetId);
