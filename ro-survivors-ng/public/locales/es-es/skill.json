@@ -651,10 +651,6 @@
     "tooltipDescription": "Aguantas los golpes: recibes -24% de daño durante 8 s.",
     "originalName": "Endure"
   },
-  "energyCoat": {
-    "name": "Capa de energía",
-    "originalName": "Energy Coat"
-  },
   "enlargeWeight": {
     "name": "Aumentar peso máximo",
     "tooltipDescription": "Al bajar del 20% de vida plantas el carro: te curas un 20% de tu vida máxima, empujas a los de alrededor y recibes -80% de daño durante 4 s, pero te mueves un 25% más lento.",

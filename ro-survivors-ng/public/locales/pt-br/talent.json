@@ -5459,16 +5459,6 @@
       "5": "+40% de daño en Lanças de Gelo."
     }
   },
-  "mage1EnergyCoat": {
-    "name": "Proteção Arcana",
-    "description": {
-      "1": "-1,5% de dano recebido.",
-      "2": "-3% de dano recebido.",
-      "3": "-4,5% de dano recebido.",
-      "4": "-6% de dano recebido.",
-      "5": "-7,5% de dano recebido."
-    }
-  },
   "mage1EternalWinter": {
     "name": "Explosão Gelada",
     "description": {

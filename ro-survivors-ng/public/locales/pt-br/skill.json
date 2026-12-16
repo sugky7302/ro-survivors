@@ -651,10 +651,6 @@
     "tooltipDescription": "Você resiste aos golpes: -24% de dano recebido por 8 s.",
     "originalName": "Endure"
   },
-  "energyCoat": {
-    "name": "Proteção Arcana",
-    "originalName": "Energy Coat"
-  },
   "enlargeWeight": {
     "name": "Aumentar Capacidade de Carga",
     "tooltipDescription": "Com menos de 20% de HP, você finca o carrinho no chão: recupera 20% do HP máximo, afasta todos ao redor e recebe -80% de dano por 4 s, mas fica 25% mais lento.",

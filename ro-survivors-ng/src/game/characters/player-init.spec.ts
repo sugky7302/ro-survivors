@@ -155,7 +155,7 @@ describe('player-init 屬性合成', () => {
       stash: makeEmptyStash([weapon]),
       pets,
       runLevel: 1,
-      passives: { sword_mastery: 2, energy_coat: 3 },
+      passives: { sword_mastery: 2, divine_protection: 3 },
       runItems: { p_dmg: { stacks: 1, vals: [0.2] } },
     });
 
@@ -174,7 +174,7 @@ describe('player-init 屬性合成', () => {
       character: char,
       stash: makeEmptyStash(),
       runLevel: 1,
-      passives: { energy_coat: 20, improve_dodge: 20 },
+      passives: { divine_protection: 20, improve_dodge: 20 },
       runItems: {},
     });
 

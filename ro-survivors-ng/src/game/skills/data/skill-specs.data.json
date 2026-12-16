@@ -5814,14 +5814,6 @@
       },
       "name": "skill.spRecovery.name"
     },
-    "energy_coat": {
-      "id": "energy_coat",
-      "icon": "mg_energycoat",
-      "stats": {
-        "damageReduction": 0.06
-      },
-      "name": "skill.energyCoat.name"
-    },
     "stone_curse": {
       "id": "stone_curse",
       "icon": "mg_stonecurse",

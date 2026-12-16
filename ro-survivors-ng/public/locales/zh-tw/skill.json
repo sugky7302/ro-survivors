@@ -651,10 +651,6 @@
     "tooltipDescription": "你硬扛攻擊：8 秒內受到傷害 -24%。",
     "originalName": "Endure"
   },
-  "energyCoat": {
-    "name": "能量外套",
-    "originalName": "Energy Coat"
-  },
   "enlargeWeight": {
     "name": "負重量上升",
     "tooltipDescription": "HP 低於 20% 時架起手推車：恢復最大 HP 的 20%，推開周圍所有敵人，4 秒內受到傷害 -80%，但移動速度降低 25%。",

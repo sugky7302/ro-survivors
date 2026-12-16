@@ -5459,16 +5459,6 @@
       "5": "+40% damage on Cold Bolt."
     }
   },
-  "mage1EnergyCoat": {
-    "name": "Energy Coat",
-    "description": {
-      "1": "-1.5% damage taken.",
-      "2": "-3% damage taken.",
-      "3": "-4.5% damage taken.",
-      "4": "-6% damage taken.",
-      "5": "-7.5% damage taken."
-    }
-  },
   "mage1EternalWinter": {
     "name": "Frozen Burst",
     "description": {

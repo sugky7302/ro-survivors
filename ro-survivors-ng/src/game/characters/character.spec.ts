@@ -8,6 +8,7 @@ import {
   sortCharacters, statBudget, statUpgradeCost,
 } from './index';
 import type { CharacterDraft } from './index';
+import { getRemainingTalentPoints } from '../talents';
 
 const draft: CharacterDraft = {
   name: ' 諾亞 ', job: 'swordsman', slot: 0,
@@ -24,6 +25,15 @@ describe('角色規則', () => {
     for (const job of ['taekwon', 'ninja', 'gunslinger'] as const) {
       expect(createCharacter({ ...draft, job }, context).job).toBe(job);
     }
+  });
+
+  it('讀檔時丟棄已移除的被動「能量外套」天賦，點數退回', () => {
+    const mage = createCharacter({ ...draft, job: 'mage' }, context);
+    const saved = { ...mage, jobLevel: 10, talents: { 'mage.1.energy_coat': 3 } };
+    const loaded = normalizeCharacter(saved);
+    expect(loaded.talents['mage.1.energy_coat']).toBeUndefined();
+    expect(getRemainingTalentPoints('mage', 10, loaded.talents))
+      .toBe(getRemainingTalentPoints('mage', 10, {}));
   });
 
   it('檢查名稱、素質預算和 15 個欄位，並輸出可驗證的角色', () => {

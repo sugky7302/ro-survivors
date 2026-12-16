@@ -172,14 +172,6 @@
       "className": "passive",
       "isCustomOnFire": false
     },
-    "energy_coat": {
-      "id": "energy_coat",
-      "kind": "passive",
-      "regKind": "Ct",
-      "bundlePos": 2695421,
-      "className": "passive",
-      "isCustomOnFire": false
-    },
     "stone_curse": {
       "id": "stone_curse",
       "kind": "passive",

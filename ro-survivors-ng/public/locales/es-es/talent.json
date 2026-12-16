@@ -5459,16 +5459,6 @@
       "5": "+40% de daño en Saeta de hielo."
     }
   },
-  "mage1EnergyCoat": {
-    "name": "Capa de energía",
-    "description": {
-      "1": "-1,5% de daño recibido.",
-      "2": "-3% de daño recibido.",
-      "3": "-4,5% de daño recibido.",
-      "4": "-6% de daño recibido.",
-      "5": "-7,5% de daño recibido."
-    }
-  },
   "mage1EternalWinter": {
     "name": "Estallido helado",
     "description": {

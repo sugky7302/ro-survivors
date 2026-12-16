@@ -651,10 +651,6 @@
     "tooltipDescription": "攻撃に耐える：8秒間、被ダメージ-24%。",
     "originalName": "Endure"
   },
-  "energyCoat": {
-    "name": "エナジーコート",
-    "originalName": "Energy Coat"
-  },
   "enlargeWeight": {
     "name": "所持限界量増加",
     "tooltipDescription": "HPが20%を切るとカートを据え、最大HPの20%を回復して周囲の敵を押し返し、4秒間被ダメージ-80%になりますが、移動速度が25%低下します。",
