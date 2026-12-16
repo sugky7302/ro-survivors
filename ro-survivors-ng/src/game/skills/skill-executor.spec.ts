@@ -293,7 +293,8 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
       dealDirectDamage: (hit) => damage.push(hit.rawDamage),
       scheduleAction: (_, action) => action(),
     })).toBe(true);
-    expect(damage).toHaveLength(1);
+    // 等級發數加在每個目標的連發數。
+    expect(damage).toHaveLength(1 + boltLevelCount('firebolt', fire.level));
     expect(damage[0]).toBeGreaterThan(0);
   });
 
@@ -556,7 +557,7 @@ it.each(['firebolt', 'coldbolt', 'lightning'])('%s 各目標依序落下且不�
     const { host } = createMockHost();
     const baseTarget = host.findNearestEnemy(100)!;
     const targets = Array.from({ length: targetCount }, (_, i) => ({ ...baseTarget, id: i + 1 }));
-    const slot = { ...createRuntimeSkillSlot(id, false), level: 3, casts };
+    const slot = { ...createRuntimeSkillSlot(id, false), level: 1, casts };
     slot.mods = { ...slot.mods, effect: 2 };
     const todo: { at: number; fn: () => void }[] = [];
     const impacts: { at: number; targetId: number; rawDamage: number }[] = [];
@@ -688,11 +689,12 @@ describe('技能說明視窗的目前數值', () => {
       Array.from({ length: count }, (_, index) => ({ ...target, id: target.id + index })),
     );
     const hits = vi.spyOn(host, 'dealDirectDamage');
-    const expectCast = (upgradeTotal: number, upgradeBonus: number, shots: number): void => {
-      // 技能等級每 2 級自動多 1 發，與卡片加成相加。
+    const expectCast = (upgradeTotal: number, upgradeBonus: number, upgradeShots: number): void => {
+      // 技能等級每 2 級自動多 1 發，加在每個目標的連發數，不增加目標數。
       const levelBonus = boltLevelCount(id, slot.level);
-      const total = upgradeTotal + levelBonus;
-      const bonus = upgradeBonus + levelBonus;
+      const total = upgradeTotal;
+      const bonus = upgradeBonus;
+      const shots = upgradeShots + levelBonus;
       const info = skillTooltipStats(slot, [slot], host.stats, host.derived, host.buffs, host.easyMode);
       expect(info?.detail).toEqual(expect.arrayContaining([
         { labelKey: 'skill.tooltip.targets', value: total, bonus },

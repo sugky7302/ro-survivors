@@ -101,11 +101,11 @@ describe('累計命中音調', () => {
         rates.push(rate);
       }
     });
-    const baseline = '7b1ecb6b3d26d7c7acf5b0de588c223b1647be57f426d21f096e6e2143a0d6cc';
+    const baseline = '4db2f2251d9e1b128fdea76a2a00630bc6ef6b0fc62586805032cf5a7b5561ca';
     expect(createHash('sha256').update(JSON.stringify(trace)).digest('hex')).toBe(baseline);
     expect(createHash('sha256').update(JSON.stringify(traceBattle((events) => pitch.collect(events, false))))
       .digest('hex')).toBe(baseline);
-    expect(rates).toEqual([1.03, 1.06]);
+    expect(rates).toEqual([1.03, 1.06, 1.09]);
     expect(trace.flat().some((event) => event.type === 'damage' && event.crit)).toBe(true);
   });
 });

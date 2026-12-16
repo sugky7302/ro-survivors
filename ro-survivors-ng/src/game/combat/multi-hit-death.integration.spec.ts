@@ -42,6 +42,8 @@ function runCast(skill: string, { legacy = false, initialHp = 100_000, alternate
   // 箭術明示額外兩段，測試出手途中轉移目標，不依賴技能等級。
   const bolt = sim['skills'][0]!;
   if (skill !== 'double_strafe') bolt.mods = { ...bolt.mods, effect: 2 };
+  // 等級發數另有專屬測試；這裡固定 1 級，只驗證由卡片提供的三段。
+  if (skill !== 'double_strafe') bolt.level = 1;
   const target = sim.spawnTestMonster({
     defId: 'poring', x: ORIGIN + 105, y: ORIGIN, hp: initialHp, statuses: { stunMs: 60_000 },
   })!;

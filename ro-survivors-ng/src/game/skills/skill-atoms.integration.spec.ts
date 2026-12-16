@@ -150,17 +150,18 @@ describe('箭術獨立目標數', () => {
   it.each([
     // 4 次升級讓技能到 Lv.5，等級另外多出 2 發。
     ['firebolt', false, 7], ['firebolt', 4, 7], ['coldbolt', false, 8], ['lightning', false, 7],
-  ] as const)('%s 的目標 +4 命中不同敵人，每個 7 發（原子版本 %s）', (skill, atoms, targets) => {
+  ] as const)('%s 的目標 +4 命中不同敵人，每個 9 發（原子版本 %s）', (skill, atoms, targets) => {
     const { sim, state } = start(skill, atoms, true, false, 392, { bolt: { aspect: 'targets', enemyCount: targets } });
     expect(state.multiTargetRules).toBe(true);
     expect(sim.getSkillTooltipStats(skill)?.detail).toContainEqual(
-      { labelKey: 'skill.tooltip.targets', value: targets, bonus: 6 },
+      { labelKey: 'skill.tooltip.targets', value: targets - 2, bonus: 4 },
     );
+    // Lv.5 的 2 發加在每個目標的連發數，不增加目標數。
     expect(sim.getSkillTooltipStats(skill)?.detail).toContainEqual(
-      { labelKey: 'skill.tooltip.hitsPerTarget', value: 7, bonus: 6 },
+      { labelKey: 'skill.tooltip.hitsPerTarget', value: 9, bonus: 8 },
     );
-    expect(boltHits(sim, skill).perTarget).toEqual(Array<number>(targets).fill(7));
-    expect(sim.getState().damageLog.find((entry) => entry.skillId === skill)?.hits).toBe(targets * 7);
+    expect(boltHits(sim, skill).perTarget).toEqual(Array<number>(targets - 2).fill(9));
+    expect(sim.getState().damageLog.find((entry) => entry.skillId === skill)?.hits).toBe((targets - 2) * 9);
   });
 
   it.each([false, 1, 2, 3, 4] as const)('舊快照保留單目標，且新局每發傷害相同（原子版本 %s）', (atoms) => {
@@ -169,24 +170,24 @@ describe('箭術獨立目標數', () => {
     expect(legacy.state.multiTargetRules).toBeUndefined();
     expect(legacy.sim.toSnapshot(0).multiTargetRules).toBeUndefined();
     expect(legacy.sim.getSkillTooltipStats('firebolt')?.detail).toContainEqual(
-      { labelKey: 'skill.tooltip.targets', value: 3, bonus: 2 },
+      { labelKey: 'skill.tooltip.targets', value: 1, bonus: 0 },
     );
     const before = boltHits(legacy.sim, 'firebolt');
-    expect(before.perTarget).toEqual([7, 7, 7]);
+    expect(before.perTarget).toEqual([9]);
 
     const current = start('firebolt', atoms, true, false, 392, { bolt: { aspect: 'targets', enemyCount: 2 } });
     expect(current.sim.toSnapshot(0).multiTargetRules).toBe(1);
     const after = boltHits(current.sim, 'firebolt');
-    expect(after.perTarget).toEqual([7, 7]);
+    expect(after.perTarget).toEqual([9, 9]);
     expect(after.normalDamage).toEqual(before.normalDamage);
   });
 
   it('一般箭術的發數型升級在舊快照仍會增加目標數', () => {
     const { sim } = start('firebolt', 4, true, false, 392, { bolt: { aspect: 'count', multiTargetRules: false, enemyCount: 7 } });
     expect(sim.getSkillTooltipStats('firebolt')?.detail).toContainEqual(
-      { labelKey: 'skill.tooltip.targets', value: 7, bonus: 6 },
+      { labelKey: 'skill.tooltip.targets', value: 5, bonus: 4 },
     );
-    expect(boltHits(sim, 'firebolt').perTarget).toEqual(Array<number>(7).fill(7));
+    expect(boltHits(sim, 'firebolt').perTarget).toEqual(Array<number>(5).fill(9));
   });
 });
 

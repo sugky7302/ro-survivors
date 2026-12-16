@@ -5,6 +5,7 @@ import { DEFAULT_CHARACTER_LOOK, createCharacter } from '../characters/character
 import { initialStats } from '../characters/character-growth.rules';
 import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 import { skillLevelValue } from './skill-level-curve.rules';
+import { boltLevelCount } from './skill-modifiers';
 
 import { castTimeSeconds, hasteFactor } from '../combat/cast-time';
 import { SIGHT_CONTACT_SFX, skillCastVolume, skillHitVolume } from './battle-skill-audio';
@@ -130,13 +131,13 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     expect(hitAmounts(step(sim, 6 + 100 / STEP_MS), id)).toEqual([expectedDamage(id, config, rank)]);
   });
 
-  it.each([1, 4, 5, 9])('Fire Bolt 第 %i 階只提高傷害，維持單發', (rank) => {
+  it.each([1, 4, 5, 9])('Fire Bolt 第 %i 階提高傷害，並依等級多出連發', (rank) => {
     const id = 'firebolt';
     const { sim, config } = startBattle(id, rank);
     addTarget(sim, 75);
-    const steps = 118;
+    const steps = 190;
     const amounts = hitAmounts(step(sim, steps), id);
-    expect(amounts).toHaveLength(1);
+    expect(amounts).toHaveLength(1 + boltLevelCount(id, rank));
     expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config, rank)));
   });
 
@@ -190,10 +191,10 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
         }
       }
     }
-    expect(castFrames).toHaveLength(3);
+    expect(castFrames).toHaveLength(4);
     expect(variants).toEqual(cast);
     expect(impactFrames).toEqual(castFrames.map((frame) => frame + 18));
-    expect(hits).toHaveLength(3);
+    expect(hits).toHaveLength(4);
     expect(hits[0]?.numberSeries).toBeDefined();
     expect(hits[0]?.numberTargetId).toBeDefined();
     expect(hits.map(({ numberSeries }) => numberSeries).every((series) => series === hits[0]?.numberSeries)).toBe(true);
@@ -221,7 +222,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
         if (impact.test(event.sound) && event.volume === hitVolume && event.limit === 4) strikeFrames.push(frame);
       }
     }
-    expect(damageFrames).toHaveLength(3);
+    expect(damageFrames).toHaveLength(4);
     expect(strikeFrames).toEqual(damageFrames);
     expect(strikeFrames[0]).toBe(castFrames[0]! + 450 / STEP_MS);
     expect(soundFrames).toEqual(castFrames);
@@ -518,7 +519,7 @@ describe('正式戰鬥的技能第 1 級規格與局內階級', () => {
     const { sim, config } = startBattle(id, rank);
     addTarget(sim, 75);
     const amounts = hitAmounts(step(sim, 160), id);
-    expect(amounts).toHaveLength(1);
+    expect(amounts).toHaveLength(1 + boltLevelCount(id, rank));
     expect(amounts).toEqual(amounts.map(() => expectedDamage(id, config, rank)));
   });
 
