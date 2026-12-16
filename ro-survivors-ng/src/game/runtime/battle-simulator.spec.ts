@@ -796,7 +796,7 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
   });
 
   it.each([
-    { earlyExpRules: false, expected: { hp: 154, kills: 22, level: 3, exp: 8, x: 1506, y: 1474, dmg: 906 } },
+    { earlyExpRules: false, expected: { hp: 154, kills: 34, level: 4, exp: 6, x: 1506, y: 1474, dmg: 1347 } },
     // 新局依怪物等級計入防禦，擊殺時機會影響結晶拾取及後續選卡。
     { earlyExpRules: true, expected: { hp: 131, kills: 20, level: 3, exp: 7, x: 1506, y: 1474, dmg: 817 } },
   ])('無天賦時前期經驗規則 $earlyExpRules 維持固定種子的 60 秒戰鬥結果',

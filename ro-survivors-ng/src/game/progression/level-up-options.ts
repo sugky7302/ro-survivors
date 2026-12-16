@@ -363,6 +363,13 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
     const learned = ctx.activeSkills.filter(slot => !slot.isBasic).length;
     const core = ctx.firstLevel && !learned ? fresh.findIndex(c => c.targetId === ctx.expedition?.core) : -1;
     if (core >= 0) picked.push(fresh.splice(core, 1)[0]!);
+    // 進化卡與門檻卡保底先於天賦候選，遠征升級達標時必定出現。
+    for (const guaranteed of [buildEvolutionChoice(ctx), buildThresholdChoice(ctx)]) {
+      if (!guaranteed || picked.some(c => c.targetId === guaranteed.targetId)) continue;
+      picked.push(guaranteed);
+      const dup = upgrades.findIndex(c => c.targetId === guaranteed.targetId);
+      if (dup >= 0) upgrades.splice(dup, 1);
+    }
     // 每輪只抽一個天賦候選，避免大池擠掉一般強化與核心保底。
     if (ctx.expedition.talentDraws === undefined && ctx.expedition.talentPool && learned) {
       const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)

@@ -40,7 +40,7 @@ export function triggerAreaSpell(
   const derived = !learned && host.derived.skillLevelSources
     ? { ...host.derived, skillLevelSources: undefined } : host.derived;
   const mods = computeEffectiveSkillMod(slot, spec, host.stats, derived, host.easyMode);
-  const element = spec.id === 'meteor_storm' && derived.ext['shadowApocalypse'] ? 'dark' : spec.element;
+  const element = spec.element;
   const areaFactor = host.stats.areaMult * mods.areaFactor;
   return scheduleAreaPulses(program.root, {
     x, y, hits, waveBaseRadius: radius * areaFactor, areaFactor,

@@ -41,11 +41,3 @@ describe('裝備詳情底部', () => {
       .toEqual({ rows: [], badge: 'GS 0' });
   });
 });
-
-it('新基底顯示轉換後的天賦資格，避免同時宣告舊符文數值', () => {
-  const view = buildGearDetailFooter({ uid: 'wand', itemId: 1601, cards: [], runes: ['flameHeart'],
-    baseProgress: { tier: 2, branch: 'power', fp: 10 } }, 10, null, t, 'zh-TW');
-  expect(view.rows.find(row => row.shape === 'gem')).toMatchObject({
-    label: 'talent.rune.flameHeart', bonus: 'talent.pool.card',
-  });
-});

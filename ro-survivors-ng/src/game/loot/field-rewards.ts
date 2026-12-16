@@ -19,6 +19,7 @@ export const MVP_LEGENDARY: Readonly<Record<string, readonly string[]>> = {
   osiris: ['silent_watch', 'blood_debt'], baphomet: ['spark', 'blood_debt'],
   dark_lord: ['frost_coffin', 'blood_debt'], orc_hero: ['resolve', 'artisan_strike'],
   stormy_knight: ['gale_afterimage', 'frost_coffin'], bacsojin: ['stigmata', 'silent_watch'],
+  timeholder: ['silent_watch', 'spark'], lab_hunter: ['hunter_instinct', 'hoard'],
 };
 
 const shardKeys = [...BASE_AFFIX_STATS, ...Object.keys(SKILL_LEVEL_NAMES).map(id => 'skillLevel.' + id)];
@@ -63,7 +64,6 @@ export function settleField(input: {
   const materials: Record<number, number> = {};
   const affixShards: Record<string, number> = {};
   const baseStones: FieldRewards['baseStones'] = {};
-  const runes: Record<string, number> = {};
   if (input.firstShard && stage === 'prontera') {
     const key = ['str', 'agi', 'vit', 'int', 'dex', 'luk'][(seed >>> 0) % 6];
     affixShards[key] = 1;

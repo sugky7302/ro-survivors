@@ -170,11 +170,7 @@ export class GearSocketPanelComponent {
     return Object.entries(this.stash().cards).flatMap(([key, count]) => {
       const value = Number(key);
       if (count <= 0 || !canInsertForgeSocket(gear, hole, value, character.promotion ?? character.job)) return [];
-      const rune = hole.kind === ForgeSocketKind.Rune && isRuneId(value) ? value : undefined;
-      const preview = rune ? matchRuneWord({
-        ...gear, runes: gear.runes?.map((id, index) => index === hole.index ? rune : id),
-      }) : undefined;
-      return [{ value, count, label: this.socketName({ ...hole, value }), rune: rune && !gear.baseProgress ? RUNES[rune].effectKey : undefined, preview }];
+      return [{ value, count, label: this.socketName({ ...hole, value }) }];
     });
   });
 

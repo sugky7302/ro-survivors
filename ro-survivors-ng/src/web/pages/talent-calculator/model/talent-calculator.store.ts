@@ -46,7 +46,6 @@ export function createTalentCalculatorStore(initialJobId: JobId = JobId.Swordsma
       jobId,
       CALCULATOR_MAX_JOB_LEVEL,
       currentAllocations(),
-      undefined, undefined, runeKeys,
     );
     if (!res.changed) return false;
     allocationsByJob.update((prev) => ({ ...prev, [jobId]: res.talents }));

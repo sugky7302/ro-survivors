@@ -124,8 +124,7 @@ export function computeEffectiveSkillMod(
   const power = computeSkillPower(spec, derived);
   const kickMultiplier = TAEKWON_KICK_IDS.has(slot.id) ? TAEKWON_KICK_DAMAGE_MULTIPLIER : 1;
   const equipment = stats.equipmentSkillMods?.[slot.id];
-  const affinity = spec.id === 'meteor_storm' && derived.ext['shadowApocalypse'] ? 'dark' : element;
-  const tagged = stats.equipmentSkillMods && forgeSkillEffects(stats.forgeSkillAffixes ?? [], spec, affinity);
+  const tagged = stats.equipmentSkillMods && forgeSkillEffects(stats.forgeSkillAffixes ?? [], spec, element);
   const scale = derived.standaloneBalanceRules ? standaloneSkillDamageScale(spec.id, spec.dmgScale) : spec.dmgScale;
   const levelScale = skillLevelMultiplier(slot.level, slot.isBasic ? 0 : derived.skillLevelSources?.[slot.id]);
   const baseDmgFactor = power * scale * kickMultiplier * levelScale;

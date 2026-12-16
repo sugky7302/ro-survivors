@@ -220,9 +220,9 @@ const elementTargets = new Map(['fire', 'water'].map(element => ['elem:' + eleme
   Object.values(ACTIVE_SKILL_SPECS).filter(spec => spec.element === element).map(spec => spec.id)] as const));
 
 /** 將元素條件轉成可套用的技能，轉暗後的隕石術不再吃火系卡。 */
-function talentTargets(key: string, shadow: boolean): string[] {
+function talentTargets(key: string): string[] {
   const targets = elementTargets.get(key);
-  return targets ? (shadow ? targets.filter(id => id !== 'meteor_storm') : targets) : [key];
+  return targets ?? [key];
 }
 
 /**
@@ -376,13 +376,6 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   }
 
   const sets = expeditionSets(equipped.map(entry => entry.instance));
-  const runeSkillIds = new Set<string>();
-  for (const { instance } of equipped) {
-    if (!instance.runes?.length) continue;
-    for (const node of RUNE_TALENTS) {
-      if (node.skill && instance.runes.includes(node.rune)) runeSkillIds.add(node.skill);
-    }
-  }
   const gearProjectiles = useForgeSkillRules ? stats.extraProjectiles : undefined;
   const equipmentSkillMods = useForgeSkillRules
     ? Object.fromEntries(Object.entries(skillMods).map(([id, mod]) => [id, { ...mod }])) : undefined;
@@ -391,15 +384,6 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const learnedSkills: string[] = [];
   const startSkills: TalentStartSkill[] = [];
 
-  // 沿用原物品 ID，只有本局已選且穿戴對應符文的天賦才加入指定技能加算池。
-  for (const rune of RUNE_TALENTS) {
-    if (rune.id.startsWith('rune.') && rune.skill && character.talents[rune.id] === rune.cost &&
-        jobLineage.includes(rune.job) && equipped.some(entry => entry.instance.runes?.includes(rune.rune))) {
-      getOrCreateSkillMod(skillMods, rune.skill).dmg += 0.2;
-    }
-  }
-  const shadow = character.talents['wizard.shadow'] === 5;
-  if (shadow) ext['shadowApocalypse'] = 1;
   for (const [talentId, rank] of Object.entries(character.talents)) {
     if (!rank || rank <= 0) continue;
     const node = TALENT_CATALOG[talentId];
@@ -436,7 +420,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     // 4b. 技能修飾（含 modAlso 與 modOwn）
     const detail = TALENT_EFFECT_DETAILS[talentId];
     if (node.mod && node.mod.per) {
-      const targetSkills = [...talentTargets(node.mod.skill, shadow), ...(detail?.modAlso ?? [])];
+      const targetSkills = [...talentTargets(node.mod.skill), ...(detail?.modAlso ?? [])];
       for (const skillKey of targetSkills) {
         const mod = getOrCreateSkillMod(skillMods, skillKey);
         const perMap: Readonly<Record<string, number>> =
@@ -498,7 +482,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
         const idx = Math.min(rank, detail.modHitByRank.length) - 1;
         const hitObj = detail.modHitByRank[idx];
         if (hitObj) {
-          const targets = [...talentTargets(detail.modHitSkill, shadow), ...(detail.modAlso ?? [])];
+          const targets = [...talentTargets(detail.modHitSkill), ...(detail.modAlso ?? [])];
           for (const targetSkill of targets) {
             mergeHitMod(targetSkill, hitObj);
           }

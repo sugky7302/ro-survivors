@@ -143,21 +143,8 @@ export function applyLoadoutPreset(
   if (preset.j !== job && !legacyBaseJob) {
     warnings.push({ key: 'npc.kafra.warning.otherJob' });
   } else {
-    const effectiveSpec = character.spec ?? preset.sp;
-    const profile = { ...character, spec: effectiveSpec, secondarySpec: nextSecondary ?? preset.sp2 };
-    const sanitized = normalizeTalentPool(preset.t ?? {}, job, character.jobLevel, effectiveSpec, profile);
+    const sanitized = normalizeTalentPool(preset.t ?? {}, job, character.jobLevel, character.spec, character);
     nextTalents = sanitized;
-    if (Object.keys(sanitized).some(id => getTalentById(id)?.job === job)) {
-      nextSecondary = secondarySpecialization(profile);
-    }
-    if (
-      isSecondRank &&
-      character.spec === undefined &&
-      preset.sp !== undefined &&
-      Object.keys(sanitized).some((id) => getTalentById(id)?.job === job)
-    ) {
-      nextSpec = preset.sp;
-    }
     const rawEntries = Object.entries(preset.t ?? {}).filter(([id, pts]) => !!getTalentById(id) && Number.isInteger(pts) && pts > 0);
     const unplaced = rawEntries.reduce((sum, [id, pts]) => sum + pts - (sanitized[id] ?? 0), 0);
     if (unplaced > 0) {

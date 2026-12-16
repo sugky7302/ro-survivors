@@ -14,11 +14,7 @@
     "meteor": "Meteoro ao acertar (%, recarga 0,25 s)",
     "discovery": "Descoberta (%)",
     "gold": "Ouro (%)",
-    "explorer": "Peças de explorador",
-    "shadow": "Desastre de obsidiana equipado",
-    "dark": "Carta Apocalipse sombrio desbloqueada",
-    "condition": "Após o desbloqueio, aprenda Meteoros e escolha Apocalipse sombrio na partida para converter o elemento em trevas.",
-    "fireLoss": "Bônus de fogo de Meteoros perdidos na conversão"
+    "explorer": "Peças de explorador"
   },
   "cards": {
     "empty": "Sem cartas. Cada monstro pode deixar a sua.",

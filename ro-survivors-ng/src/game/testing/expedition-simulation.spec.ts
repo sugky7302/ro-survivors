@@ -16,9 +16,9 @@ it('固定種子只省略畫面投影，T17 結算、傷害、選卡和掉落一
   const options = { stepMs: 50, priority: ['bash'] };
   const result = simulateExpedition(config, options);
   expect(result).toEqual(simulateExpedition(config, { ...options, fullView: true }));
-  expect(result).toMatchObject({ outcome: 'victory', thresholdMs: null, firstSkillFiveMs: 103050, bossMs: 813650,
-    damage: { atk_sword: 429659, sword_dance: 488198, bash: 222303, demoralizing_shout: 69531 } });
-  expect(result.choices).toHaveLength(42);
+  expect(result).toMatchObject({ outcome: 'victory', thresholdMs: null, firstSkillFiveMs: 86300, bossMs: 811850,
+    damage: { atk_sword: 468729, sword_dance: 520288, bash: 177211, demoralizing_shout: 86899 } });
+  expect(result.choices).toHaveLength(45);
 });
 
 it('分開記錄出征解鎖、局內候選及選取後生效的天賦', { timeout: 60000 }, () => {

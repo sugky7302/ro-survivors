@@ -14,11 +14,7 @@
     "meteor": "Meteoro al golpear (%, recarga 0,25 s)",
     "discovery": "Hallazgo (%)",
     "gold": "Oro (%)",
-    "explorer": "Piezas de explorador",
-    "shadow": "Desastre de obsidiana equipado",
-    "dark": "Carta Apocalipsis sombrío desbloqueada",
-    "condition": "Tras desbloquearla, aprende Meteoritos y elige Apocalipsis sombrío en la partida para cambiar el elemento a oscuridad.",
-    "fireLoss": "Bonificaciones de fuego de Meteoritos perdidas al cambiar el elemento"
+    "explorer": "Piezas de explorador"
   },
   "cards": {
     "empty": "Sin cartas. Cada monstruo puede soltar la suya.",

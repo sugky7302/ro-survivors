@@ -364,19 +364,6 @@ describe('CharacterPanelComponent', () => {
     expect(fixture.componentInstance.expeditionDraft()).toEqual({ core: 'coldbolt', banished: [] });
   });
 
-  it('巫師使用測試符文一次分配及退還暗影天啟五點', async () => {
-    const { fixture } = await createFixture({
-      job: 'wizard', promotion: 'wizard', jobLevel: 6, spec: 0, talents: { 'wizard.0.s1': 1 }, equipped: { weapon: 'staff' },
-    }, { inventory: [{ uid: 'staff', itemId: 1601, cards: [], runes: ['obsidian_disaster'] }] });
-    const events = bindChanges(fixture);
-    selectTab(fixture, 7);
-    click(fixture, '.rare-node button');
-    expect(events.at(-1)?.character.talents['wizard.shadow']).toBe(5);
-    expect(fixture.componentInstance.talentPointsLeft()).toBe(0);
-    click(fixture, '.rare-node button');
-    expect(fixture.componentInstance.talentPointsLeft()).toBe(5);
-  });
-
   it('C3 預設裝備並切換八個分頁，兩種未分配點數保持可見', async () => {
     const { fixture } = await createFixture();
     const el = fixture.nativeElement as HTMLElement;

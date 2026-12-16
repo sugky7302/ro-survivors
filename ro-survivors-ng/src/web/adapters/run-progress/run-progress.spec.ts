@@ -297,7 +297,7 @@ describe('RunProgress', () => {
     expect(remainingFirstJobPoints).toBe(34);
     expect(allocateTalent(secondJobTalent.id, 'knight', saved.jobLevel, saved.talents)).toEqual({
       changed: true,
-      spec: secondJobTalent.branch,
+      spec: undefined,
       talents: { [firstJobTalent.id]: 1, [secondJobTalent.id]: 1 },
     });
   });

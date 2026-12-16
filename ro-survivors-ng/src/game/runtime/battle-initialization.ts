@@ -26,7 +26,7 @@ import {
 import type { BattleInitConfig } from './battle-init';
 import type { BattleState } from './battle-state';
 import { createComboState } from '../combat/combo-system';
-import { normalizeTalentPool, refreshRuneTalents } from '../talents/talent.rules';
+import { normalizeTalentPool } from '../talents/talent.rules';
 import { runStartHooks } from '../talents/talent-hooks';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { createGearEffectState } from '../equipment/gear-effects/gear-effect-state';
@@ -271,7 +271,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.playerBaseSpeed = jobDef?.speed ?? 140;
 
   // 固定本局資格。已選效果由局內複本持有，不能改寫城鎮角色。
-  const hero = refreshRuneTalents(this.config.character, gear);
+  const hero = this.config.character;
   const unlocks = normalizeTalentPool(hero.talents, hero.promotion ?? hero.job, hero.jobLevel, hero.spec, hero);
   this.config = { ...this.config, character: { ...this.config.character, talents: { ...config.testInitialTalentEffects } } };
   // 1. 計算開場屬性

@@ -103,10 +103,8 @@ export const BASE_SKILL_TAGS: Readonly<Record<string, SkillMask>> = Object.freez
   Object.fromEntries(Object.values(ACTIVE_SKILL_SPECS).map(spec => [spec.id, baseTags(spec)])),
 );
 
-const meteorDark = compileSkillTags(['magic', 'dark', 'area', 'break', 'int']);
-
-/** 前置驗證完成後才套用暗影天啟。取消轉屬或換裝時一律從原始標籤重新取得。 */
-export function runtimeSkillTags(id: string, options: { shadowApocalypse?: boolean } = {}): SkillMask {
+/** 取得技能的固定標籤。 */
+export function runtimeSkillTags(id: string): SkillMask {
   if (!Object.hasOwn(BASE_SKILL_TAGS, id)) throw new RangeError('未知技能 ' + id);
-  return id === 'meteor_storm' && options.shadowApocalypse ? meteorDark : BASE_SKILL_TAGS[id];
+  return BASE_SKILL_TAGS[id];
 }

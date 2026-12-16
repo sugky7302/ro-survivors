@@ -30,8 +30,6 @@ describe('出征技能', () => {
     for (const id of ['summon_flora', 'shield_bash']) {
       expect(matchesSkillTags(runtimeSkillTags(id), compileSkillTags(['int']))).toBe(false);
     }
-    const shadow = runtimeSkillTags('meteor_storm', { shadowApocalypse: true });
-    expect(shadow).toEqual(compileSkillTags(['magic', 'dark', 'area', 'break', 'int']));
     expect(runtimeSkillTags('meteor_storm')).toEqual(compileSkillTags(['magic', 'fire', 'area', 'burn', 'int']));
     expect(Object.isFrozen(BASE_SKILL_TAGS['meteor_storm'])).toBe(true);
   });
