@@ -3,7 +3,6 @@ export { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_
 export { effectValue, getJobSkillPool, getSkill, getSkillDataMaxRank, getSkillTags, skillTooltipDescription, hasTag, skillLevelValue, skillsByKind } from './skills.rules';
 export { skillDamagePreview } from './skill-damage-preview';
 export { BOSS_SKILL_MULTIPLIERS, BOSS_SPECIAL_MULTIPLIERS } from './boss-skill-multipliers.constants';
-export { deityScale, COLD_BOLT_DEEP_FREEZE_BONUS, FIREBOLT_BURN_RAMP, LIGHTNING_CHAIN_RADIUS_METERS, MAGE_DEITY } from './deity-values.constants';
 export {
   SKILL_TAG_LABEL_KEYS,
   SKILL_TYPE_WIKI_META,

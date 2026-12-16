@@ -33,11 +33,6 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
           @if (skill.level != null) {
             <span class="lvl" [class.level-formula]="skill.levelFormula">{{ skill.levelFormula ?? skill.level }}</span>
           }
-          @if (skill.soulCharge) {
-            <span class="soul-charge" [attr.data-soul-charge]="skill.id"
-              [attr.aria-label]="'hud.skills.soulCharge' | translate: { n: skill.soulCharge }"
-              [title]="'hud.skills.soulCharge' | translate: { n: skill.soulCharge }">{{ skill.soulCharge }}</span>
-          }
         </div>
         @if (skill.isBasic) {
           <div class="slot-sep" aria-hidden="true"></div>
@@ -65,10 +60,6 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
               }
               @case ('empty') {
                 <div class="run-slot empty" [attr.data-slot]="slot.slot" [title]="label"><span>+</span></div>
-              }
-              @case ('pending') {
-                <button class="run-slot empty pending" type="button" [attr.data-slot]="slot.slot"
-                  [title]="label" [attr.aria-label]="label" (click)="pickDeity.emit()"><span>!</span></button>
               }
               @case ('locked') {
                 <div class="run-slot empty locked" [attr.data-slot]="slot.slot" [title]="label"><span>🔒</span></div>
@@ -108,7 +99,6 @@ export class BattleHudBottomBarComponent {
   readonly runItems = input<readonly RunItemHudView[] | undefined>(undefined);
   readonly runItemMaxSlots = input<number>(0);
 
-  readonly pickDeity = output<void>();
   readonly runStats = output<void>();
 
   protected readonly visibleRunItemSlots = computed(() =>

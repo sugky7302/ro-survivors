@@ -1,4 +1,3 @@
-import { chooseSkillDeity, openSkillDeityPicker, setAutoSelectDeity, deityRankFor } from './legacy-deity-commands';
 import type { SkillAtomImpactHost } from '../skills/skill-atom-types';
 import type { BattleSimulator } from './simulator';
 import { BattleRuntimeState } from './battle-runtime-state';
@@ -69,7 +68,7 @@ import {
   updatePlayerMovement,
   resolvePlayerPosition,
   updatePlayerRegen,
-  advanceDeityDash,
+  advanceSkillDash,
 } from './battle-player-motion';
 import {
   damageSkillAtomArea,
@@ -81,17 +80,10 @@ import {
   buildSkillHost,
 } from './battle-skill-host';
 import {
-  isInsideYggdrasil,
-  updateDeityObjects,
-  burstBastion,
-  freeDeityCast,
   arcanePull,
   burstElementalConvergence,
-  applyDeityStatus,
-  stepBehind,
-  chainProvoked,
-  castFrostDiverBolt,
-} from './battle-deity-effects';
+  applyHitStatus,
+} from './battle-skill-effects';
 import {
   startVending,
   updateVending,
@@ -137,7 +129,6 @@ import {
   applyZeroDamageHit,
   damageMonsterWithPipeline,
   applyEndowSplash,
-  dischargeSwordDance,
   emitHitFeedback,
   emitSkillHitSound,
   presentMonsterHit,
@@ -226,12 +217,9 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   hasPendingDropReveal = hasPendingDropReveal;
   setAutoSelectSkills = setAutoSelectSkills;
   setAutoSelectChests = setAutoSelectChests;
-  setAutoSelectDeity = setAutoSelectDeity;
   resolveAutomaticPicker = resolveAutomaticPicker;
   rerollCard = rerollCard;
   banishUpgrade = banishUpgrade;
-  openSkillDeityPicker = openSkillDeityPicker;
-  chooseSkillDeity = chooseSkillDeity;
   setPaused = setPaused;
   abort = abort;
   awakenStoryPlayer = awakenStoryPlayer;
@@ -274,11 +262,7 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   spawnSkillProjectile = spawnSkillProjectile;
   emitSkillFx = emitSkillFx;
   buildSkillHost = buildSkillHost;
-  advanceDeityDash = advanceDeityDash;
-  isInsideYggdrasil = isInsideYggdrasil;
-  updateDeityObjects = updateDeityObjects;
-  burstBastion = burstBastion;
-  freeDeityCast = freeDeityCast;
+  advanceSkillDash = advanceSkillDash;
   arcanePull = arcanePull;
   burstElementalConvergence = burstElementalConvergence;
   startVending = startVending;
@@ -287,10 +271,7 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   refreshVendingTargets = refreshVendingTargets;
   vendingMeleeHit = vendingMeleeHit;
   fireVendingCapsules = fireVendingCapsules;
-  applyDeityStatus = applyDeityStatus;
-  stepBehind = stepBehind;
-  chainProvoked = chainProvoked;
-  castFrostDiverBolt = castFrostDiverBolt;
+  applyHitStatus = applyHitStatus;
   toSkillTargetRef = toSkillTargetRef;
   toHitHookTarget = toHitHookTarget;
   launchFalcon = launchFalcon;
@@ -323,7 +304,6 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   isRunSkillAllowed = isRunSkillAllowed;
   restoreSightrasherCast = restoreSightrasherCast;
   applyEndowSplash = applyEndowSplash;
-  dischargeSwordDance = dischargeSwordDance;
   emitHitFeedback = emitHitFeedback;
   emitSkillHitSound = emitSkillHitSound;
   presentMonsterHit = presentMonsterHit;
@@ -369,7 +349,6 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   buildDamageLogSnapshot = buildDamageLogSnapshot;
   chooseRunItem = chooseRunItem;
   resolveRunItemSlot = resolveRunItemSlot;
-  deityRankFor = deityRankFor;
   playerRunCardBonuses = playerRunCardBonuses;
   toItemKeyedRunItems = toItemKeyedRunItems;
   toPublicRunItemSlots = toPublicRunItemSlots;

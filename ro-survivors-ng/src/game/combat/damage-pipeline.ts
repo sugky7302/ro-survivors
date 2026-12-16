@@ -26,7 +26,7 @@ import {
   elementalMultiplier,
 } from './battle-constants';
 import type { BattlePlayerStats } from '../characters/stats/stats.types';
-import { SkillTag, type ActiveSkillSpec, type SkillHitFlags, COLD_BOLT_DEEP_FREEZE_BONUS } from '../skills';
+import { SkillTag, type ActiveSkillSpec, type SkillHitFlags } from '../skills';
 import type { BattleDerivedPower } from '../characters/stats/compute-battle-stats';
 import type { BattleMonsterStatuses, SkillDerivedPower } from './damage.types';
 
@@ -402,8 +402,6 @@ export interface ComputeSkillDamageParams {
   /** 啟用擴充內容（預設 false）：改用 RO 10×10×4 相剋表並套用擴充卡片攻擊乘區。 */
   readonly expandedContent?: boolean;
   readonly expandedCardAttackModifiers?: readonly CardAttackModifier[];
-  /** 舊續玩與舊重播指定 false，保留不觸發極寒的舊戰鬥結果。 */
-  readonly deityCombatRules?: boolean;
   readonly rng: () => number;
 }
 
@@ -492,13 +490,6 @@ export function computeSkillDamage(params: ComputeSkillDamageParams): SkillDamag
   // 冰凍加傷
   if (hitFlags?.frozenBonus && monsterStatuses.freezeMs > 0) {
     specialized += hitFlags.frozenBonus;
-  }
-
-  // 冰箭術神祇「極寒」：每次命中獨立判定，觸發時兩倍傷害，未凍結的目標也算。
-  // 原作在冰凍加傷之後、暴擊之前判定，兩者各自乘算、不重複計入。
-  const deepFreezeChance = Number(hitFlags?.['deepFreezeChance'] ?? 0);
-  if (params.deityCombatRules !== false && deepFreezeChance > 0 && params.rng() < deepFreezeChance) {
-    independent *= 1 + COLD_BOLT_DEEP_FREEZE_BONUS;
   }
 
   // 靜止加傷
@@ -680,7 +671,6 @@ export function applyHitStatuses(params: {
   readonly lowHp: boolean;
   readonly monsterIsBoss: boolean;
   /** 火球術 burnRamp 燃燒增傷倍率（來源：main-B5fPZH1M.js `ignite` `@546672`），預設 1。 */
-  readonly burnRampMult?: number;
   readonly rng: () => number;
 }): { readonly knockForce: number } {
   const { statuses, hitFlags, stats, derived, hitDamage, crit, skillId, monsterIsBoss } = params;
@@ -749,7 +739,7 @@ export function applyHitStatuses(params: {
 
   if (hitFlags?.burn && hitFlags.burn > 0 && hitDamage > 0) {
     const secs = hitFlags.burnTime ?? 3;
-    const total = hitDamage * hitFlags.burn * dotMult * (params.burnRampMult ?? 1);
+    const total = hitDamage * hitFlags.burn * dotMult;
     applyBurn(statuses, skillId, total / secs, secs * 1000);
   }
 

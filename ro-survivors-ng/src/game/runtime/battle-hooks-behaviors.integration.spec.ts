@@ -8,7 +8,6 @@ import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleInitConfig } from './battle-init';
-import { FIREBOLT_BURN_RAMP_MAX, FIREBOLT_BURN_RAMP_PER, FIREBOLT_BURN_RAMP_SECS, getBurnRampMultiplier } from '../talents/talent-hooks';
 
 function createSeededRng(seed: number): () => number {
   let s = seed >>> 0;
@@ -159,16 +158,7 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     expect(neighbor?.hp ?? 50_000).toBeLessThan(50_000);
   });
 
-  it('舊火箭術神祇不再提高燃燒傷害，既存倍率仍依時限到期', () => {
-    // 純倍率規則驗證（對齊 soul_linker _d={per:0.01, max:20, secs:4} 與 main ignite @546672）
-    expect(getBurnRampMultiplier({ fireboltBurnRamp: 0, fireboltBurnRampUntilSec: 10 }, 1)).toBe(1);
-    expect(
-      getBurnRampMultiplier({ fireboltBurnRamp: FIREBOLT_BURN_RAMP_MAX, fireboltBurnRampUntilSec: 10 }, 6),
-    ).toBeCloseTo(1 + FIREBOLT_BURN_RAMP_MAX * FIREBOLT_BURN_RAMP_PER, 6);
-    expect(
-      getBurnRampMultiplier({ fireboltBurnRamp: 5, fireboltBurnRampUntilSec: 4 }, 4 + FIREBOLT_BURN_RAMP_SECS),
-    ).toBe(1);
-
+  it('火箭術不會提高怒爆的燃燒傷害', () => {
     // 比較舊技能槽被忽略後，怒爆的燃燒是否仍有額外加成。
     const measureSecondMagnumBurnDps = (skills: readonly string[]) => {
       const sim = createBattleSimulator();

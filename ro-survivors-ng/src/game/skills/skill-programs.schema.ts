@@ -24,7 +24,7 @@ const leaf = z.discriminatedUnion('type', [
   atom('DirectStrike', { fx: id.optional(), fxDurationMs: ms.optional() }),
   atom('Orbit', { fx: id.optional() }),
   atom('AreaPulse', { fx: id.optional(), durationMs: ms.optional() }),
-  atom('ConeVolley', { gapMs: ms, echoMs: ms, fx: id, echoFx: id }),
+  atom('ConeVolley', { gapMs: ms, fx: id }),
   atom('Emit', {
     target: z.enum(['nearest', 'random']), flightMs: ms, gapMs: ms, fx: id,
     fallback: z.strictObject({ launchRange: range, impactRange: range, reserve: z.number().min(0).max(1) }).optional(),
@@ -32,10 +32,10 @@ const leaf = z.discriminatedUnion('type', [
     soundVolume: z.number().min(0).max(1).optional(), soundLimit: optionalLimit,
   }),
   atom('ResolveArea', {}),
-  atom('Pulse', { firstMs: ms, gapMs: ms, area, deityScatter: z.boolean() }),
+  atom('Pulse', { firstMs: ms, gapMs: ms, area }),
   atom('RequireEnemy', { range }),
   atom('ApplyStatus', {
-    status: z.enum(['blessing', 'haste', 'regen']), value: z.enum(['blessingDamage', 'blessHaste', 'clementia']),
+    status: z.enum(['blessing', 'haste']), value: z.enum(['blessingDamage', 'blessHaste']),
     baseMs: ms,
   }),
   atom('Summon', {

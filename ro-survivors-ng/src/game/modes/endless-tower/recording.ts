@@ -54,7 +54,6 @@ export function buildArenaTowerReplay(
     ...(state.stageRampRules && { stageRampRules: 1 as const }),
     ...(state.damagePotionRules && { damagePotionRules: 1 as const }),
     ...(state.chestRerollRules && { chestRerollRules: 1 as const }),
-    ...(state.deityCombatRules && { deityCombatRules: 1 as const }),
     ...(state.bossLootRules && { bossLootRules: 1 as const }),
     ...(state.standaloneBalanceRules && { standaloneBalanceRules: 1 as const }),
     ...(state.expansionGearRules && { expansionGearRules: 1 as const }),

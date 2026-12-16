@@ -3,7 +3,7 @@ import {
   castShieldCharge, castSpearQuicken,
 } from './dedicated';
 import {
-  bashRules, demoralizingShoutRules, magnumRules, provokeRules, shieldBashRules, swordDanceRules,
+  bashRules, magnumRules, provokeRules, shieldBashRules, swordDanceRules,
 } from './standard';
 import { withLineageCastHelpers } from '../shared/dedicated-adapter';
 import { type CastHandler, standardCast } from '../shared/handler';
@@ -21,7 +21,7 @@ export const swordsmanCastHandlers: Readonly<Record<string, CastHandler>> = {
   sword_dance: { cast: standardCast, standardRules: swordDanceRules },
   shield_bash: { cast: standardCast, standardRules: shieldBashRules },
   provoke: { cast: standardCast, standardRules: provokeRules },
-  demoralizing_shout: { cast: standardCast, standardRules: demoralizingShoutRules },
+  demoralizing_shout: { cast: standardCast },
   endure: { cast: withLineageCastHelpers(castEndure) },
   hp_recovery: { cast: withLineageCastHelpers(castHpRecovery) },
   brandish_spear: standard,

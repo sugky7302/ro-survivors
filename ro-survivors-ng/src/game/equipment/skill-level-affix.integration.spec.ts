@@ -106,7 +106,7 @@ describe('指定技能有效等級詞條', () => {
     const saved = sim.toSnapshot(1);
     expect(saved).toMatchObject({
       affixPoolRules: 2, skillLevelAffixRules: 1, bossLootRules: 1, meatPickupRules: 1,
-      deityCombatRules: 1, damagePotionRules: 1, earlyExpRules: 1, zeroDamageSkillRules: 1,
+      damagePotionRules: 1, earlyExpRules: 1, zeroDamageSkillRules: 1,
     });
     expect(isRunSnapshotV1(saved)).toBe(true);
     expect(isRunSnapshotV1({ ...saved, skillLevelAffixRules: 2 })).toBe(false);

@@ -1,5 +1,3 @@
-import { MAGE_DEITY } from '../skills/deity-values.constants';
-import { hitDeityArea } from '../skills/skill-deity-effects';
 import { compareTargetPriority } from '../combat/target-priority';
 import { PLAYER_COLLISION_RADIUS } from '../combat/battle-constants';
 import { SIGHT_PULSE_SFX, skillCastVolume } from '../skills/battle-skill-audio';
@@ -16,7 +14,6 @@ type BattleZones = Pick<BattleSimulationContext,
 
 /** 推進區域位置與命中計時，同一步中的火狩脈衝共用一個起音。 */
 export function updateZones(this: BattleZones, dtSec: number, dtMs: number): void {
-  let sightPulsePlayed = false;
   for (let i = this.zones.length - 1; i >= 0; i--) {
     const z = this.zones[i]!;
     const pulseDtMs = Math.min(dtMs, z.ttlMs);
@@ -31,27 +28,6 @@ export function updateZones(this: BattleZones, dtSec: number, dtMs: number): voi
       z.orbitAngle += (z.orbitSpeed ?? 2.8) * dtSec;
       z.x = this.playerX + Math.cos(z.orbitAngle) * z.orbitRadius;
       z.y = this.playerY + Math.sin(z.orbitAngle) * z.orbitRadius;
-    }
-
-    if (z.wallSpin) {
-      const { x, y, speed } = z.wallSpin;
-      const dx = z.x - x;
-      const dy = (z.y - y) / 0.75;
-      const angle = speed * dtSec;
-      z.x = x + dx * Math.cos(angle) - dy * Math.sin(angle);
-      z.y = y + (dx * Math.sin(angle) + dy * Math.cos(angle)) * 0.75;
-    }
-
-    if (z.sightPulse && z.nextSightPulseMs !== undefined && this.elapsedMs >= z.nextSightPulseMs) {
-      z.nextSightPulseMs += MAGE_DEITY.sightPulseSeconds * 1000;
-      if (!sightPulsePlayed) {
-        this.events.push({ type: 'sfx', ...SIGHT_PULSE_SFX });
-        sightPulsePlayed = true;
-      }
-      const host = this.buildSkillHost(this.getBuffSnapshot());
-      host.emitFx(z.x, z.y, z.sightPulse.radius, 'fx_sightrasher', 450);
-      hitDeityArea(host, { x: z.x, y: z.y, radius: z.sightPulse.radius, rawDamage: z.sightPulse.damage,
-        skillId: 'sight', element: 'fire', hitFlags: { ...z.hitFlags, knock: 0 } }, 'Sightrasher');
     }
 
     z.tickAccMs += pulseDtMs;

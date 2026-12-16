@@ -678,7 +678,7 @@ export function bindBattleScene(services: BattleRenderServices,
           const ring = new THREE.Mesh(
             new THREE.RingGeometry(0.94, 1, 48),
             new THREE.MeshBasicMaterial({
-              color: machine.deity ? 0xff8ed8 : 0xffd26a, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+              color: 0xffd26a, side: THREE.DoubleSide, transparent: true, depthWrite: false,
             }),
           );
           ring.rotation.x = -Math.PI / 2;

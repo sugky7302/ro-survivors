@@ -94,8 +94,6 @@ export interface BattleInitConfig {
   readonly damagePotionRules?: boolean;
   /** 寶箱重抽是否使用新規則；舊續玩與舊重播為 false。 */
   readonly chestRerollRules?: boolean;
-  /** 舊續玩與舊重播指定 false，不執行神祇的戰鬥效果。 */
-  readonly deityCombatRules?: boolean;
   /** 舊續玩與舊重播指定 false，沿用原作首領必掉的高難度飽和規則。 */
   readonly bossLootRules?: boolean;
   /** 由新局啟用，續玩與重播依各自保存的旗標。 */

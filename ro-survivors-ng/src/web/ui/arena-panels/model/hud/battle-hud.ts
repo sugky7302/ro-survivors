@@ -39,7 +39,6 @@ export function buildHudView(context: HudContext, state: BattleState): BattleHud
       runItems: player.runItems,
       level: player.level,
       isEndless: context.stageId === 'endless',
-      needsSkillDeity: player.needsSkillDeity,
       translate: (key, args) => context.label(key, args),
       locale: context.translate.locale(),
       skillCooldowns: player.skills,
@@ -57,9 +56,7 @@ export function buildHudView(context: HudContext, state: BattleState): BattleHud
     lootUntilMs: state.wave.lootUntilMs,
     bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
     gearEffects: buildGearEffectBadges(state.gearEffectIds ?? [], state.gearEffectState, state.gearEffectRules),
-    playerStatuses: buildPlayerStatusHud(
-      player, (key, args) => context.label(key, args), state.soulCharge, state.soulChargeAgeMs,
-    ),
+    playerStatuses: buildPlayerStatusHud(player, (key, args) => context.label(key, args)),
     kills: state.wave.kills,
     zeny: state.loot.zeny,
     chestCost: battleChestCost(state.wave.stageId, state.loot.chestsOpened, player.stats.chestDiscount),
@@ -94,8 +91,6 @@ export function buildHudView(context: HudContext, state: BattleState): BattleHud
         isBasic: slot.isBasic,
         level: slot.level,
         ...(levelFormula && { levelFormula }),
-        ...(slot.id === 'soul_strike' && (state.soulCharge ?? 0) > 0
-          ? { soulCharge: state.soulCharge! } : {}),
         tooltip: {
           id: slot.id, nameKey: spec?.name ?? slot.id, icon, level: slot.level, type: spec?.type,
           tags: getSkillTags(slot.id),

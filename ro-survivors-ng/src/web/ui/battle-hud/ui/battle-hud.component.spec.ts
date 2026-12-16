@@ -103,7 +103,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     slot, nameKey, itemId: null, icon: '', quality: null, qualityCls: '', level: 0, state: 'empty',
   });
 
-  it('df() 依六個固定槽位順序顯示品質、+等級、空格與鎖定說明', async () => {
+  it('df() 依四個固定槽位順序顯示品質、+等級、空格與鎖定說明', async () => {
     const runItemSlotViews: RunItemSlotHudView[] = [
       {
         ...emptySlot('potion', 'battle.ui.potion'), state: 'filled', itemId: 'potion',
@@ -115,11 +115,6 @@ describe('BattleHudComponent 戰鬥狀態', () => {
         icon: 'assets/items/656.png', quality: 1, qualityCls: 'r1',
       },
       emptySlot('dish', 'battle.ui.dish'),
-      emptySlot('deity', 'battle.ui.artifact'),
-      {
-        ...emptySlot('skill', 'battle.ui.deityChosenOnReachingLvN'),
-        state: 'locked', nameArgs: { n: 20 },
-      },
     ];
     const fixture = await render({
       runItemSlotViews,
@@ -132,7 +127,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     const root: HTMLElement = fixture.nativeElement;
     const slots = [...root.querySelectorAll<HTMLElement>('.run-slot')];
     expect(slots.map((slot) => slot.dataset['slot'])).toEqual([
-      'potion', 'elixir', 'blessing', 'dish', 'deity', 'skill',
+      'potion', 'elixir', 'blessing', 'dish',
     ]);
     expect(slots[0].classList.contains('r3')).toBe(true);
     expect(slots[0].querySelector('img')?.getAttribute('src')).toBe('assets/items/501.png');
@@ -141,36 +136,6 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(slots[1].textContent?.trim()).toBe('+');
     expect(slots[1].title).toBe('秘藥');
     expect(slots[2].querySelector('.lvl')?.textContent).toBe('+0');
-    expect(slots[5].matches('div.locked')).toBe(true);
-    expect(slots[5].textContent?.trim()).toBe('🔒');
-    expect(slots[5].title).toBe('神祇：達到 Lv 20 時選擇');
-  });
-
-  it('df() 的待選神祇槽顯示可按的 !，按一下輸出 pickDeity，隱藏時移除整格', async () => {
-    const pendingSlot: RunItemSlotHudView = {
-      ...emptySlot('skill', 'skill.picker.chooseDeity'), state: 'pending',
-    };
-    const baseSlots = [emptySlot('potion', 'battle.ui.potion')];
-    const fixture = await render({ runItemSlotViews: [...baseSlots, pendingSlot] });
-    await TestBed.inject(TranslateService).setLocale('zh-TW');
-    await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'monster', 'equipment']);
-    fixture.detectChanges();
-    const root: HTMLElement = fixture.nativeElement;
-    const picks: void[] = [];
-    fixture.componentInstance.pickDeity.subscribe((value) => picks.push(value));
-    const pending = root.querySelector<HTMLButtonElement>('button.pending[data-slot="skill"]')!;
-    expect(pending.title).toBe('選擇你的神祇');
-    expect(pending.getAttribute('aria-label')).toBe(pending.title);
-    expect(pending.textContent?.trim()).toBe('!');
-    pending.click();
-    expect(picks).toEqual([undefined]);
-
-    fixture.componentRef.setInput('view', {
-      ...view(), runItemSlotViews: [...baseSlots, { ...pendingSlot, state: 'hidden' }],
-    } satisfies BattleHudView);
-    fixture.detectChanges();
-    expect(root.querySelector('[data-slot="skill"]')).toBeNull();
-    expect(root.querySelectorAll('.run-slot')).toHaveLength(1);
   });
 
   it('固定道具列明確提供空陣列時，仍以固定道具列為準', async () => {
@@ -392,31 +357,6 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(bash.querySelector('.cdt')?.textContent).toBe('1');
   });
 
-  it('聖靈召喚的靈魂充能顯示在技能格左下角，和右下角的等級分開', async () => {
-    const fixture = await render({
-      skills: [
-        { id: 'soul_strike', nameKey: 'skill.soulStrike.name', icon: '', cooldownMs: 0, maxCooldownMs: 3500, level: 5, soulCharge: 3 },
-        { id: 'bash', nameKey: 'skill.bash.name', icon: '', cooldownMs: 0, maxCooldownMs: 3000, level: 2 },
-      ],
-    });
-    const root: HTMLElement = fixture.nativeElement;
-    const soul = root.querySelector<HTMLElement>('[data-testid="cd-soul_strike"]')!;
-    const badge = soul.querySelector<HTMLElement>('.soul-charge')!;
-    expect(badge.textContent?.trim()).toBe('3');
-    expect(badge.getAttribute('data-soul-charge')).toBe('soul_strike');
-    expect(badge.getAttribute('title')).toBeTruthy();
-    // 等級徽章與充能徽章分開存在。
-    expect(soul.querySelector('.lvl')?.textContent?.trim()).toBe('5');
-    expect(root.querySelector('[data-testid="cd-bash"] .soul-charge')).toBeNull();
-  });
-
-  it('沒有充能時不顯示技能格的充能徽章', async () => {
-    const fixture = await render({
-      skills: [{ id: 'soul_strike', nameKey: 'skill.soulStrike.name', icon: '', cooldownMs: 0, maxCooldownMs: 3500, level: 5 }],
-    });
-    expect(fixture.nativeElement.querySelector('.soul-charge')).toBeNull();
-  });
-
   it('玩家無擴充異常狀態時不顯示狀態列；有狀態時顯示圖示、倒數與無障礙名稱，並支援四語系', async () => {
     const empty = await render({ playerStatuses: [] });
     expect(empty.nativeElement.querySelector('[data-testid="hud-player-statuses"]')).toBeNull();
@@ -461,31 +401,6 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     fixture.detectChanges();
     expect(root.querySelector('[data-status="poison"]')?.getAttribute('aria-label')).toBe('毒');
     expect(root.querySelector('[data-status="curse"]')?.getAttribute('aria-label')).toBe('呪い');
-  });
-
-  it('靈魂充能在狀態列顯示圖示與層數，層數變動時重建元素以重播動畫', async () => {
-    const fixture = await render({
-      playerStatuses: [
-        { id: 'soulCharge', labelKey: 'hud.status.soulCharge', iconUrl: 'assets/icons/mg_soulstrike.png', stacks: 2, isBuff: true, animateOnStackChange: true },
-      ],
-    });
-    const root: HTMLElement = fixture.nativeElement;
-    const badge = root.querySelector<HTMLElement>('[data-status="soulCharge"]')!;
-    expect(badge.querySelector('.status-icon')?.getAttribute('src')).toBe('assets/icons/mg_soulstrike.png');
-    expect(badge.querySelector('.status-sweep')).toBeNull();
-    expect(badge.querySelector('.status-stacks')?.textContent).toBe('2');
-    expect(badge.classList.contains('status-pop')).toBe(true);
-    expect(badge.classList.contains('status-debuff')).toBe(false);
-    expect(badge.getAttribute('data-stacks')).toBe('2');
-
-    await TestBed.inject(TranslateService).setLocale('zh-TW');
-    fixture.detectChanges();
-    expect(badge.getAttribute('aria-label')).toBe('靈魂充能');
-  });
-
-  it('靈魂充能 0 層時不顯示狀態列', async () => {
-    const fixture = await render({ playerStatuses: [] });
-    expect(fixture.nativeElement.querySelector('[data-testid="hud-player-statuses"]')).toBeNull();
   });
 });
 

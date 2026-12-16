@@ -14,7 +14,6 @@ interface DedicatedSkillCastContext {
   readonly ie: (key: string) => number;
   readonly durMs: (baseSec: number) => number;
   readonly groundDurFactor: number;
-  readonly deityRank: number;
   readonly areaX: number;
   readonly areaY: number;
 }

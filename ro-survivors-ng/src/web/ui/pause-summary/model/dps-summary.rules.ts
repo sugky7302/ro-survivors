@@ -54,13 +54,11 @@ export function computeSummaryDpsBarStyle(ratio: number, fillPct: number): Summa
 /**
  * 依原作 `Dw` 規則正規化命中類型：
  * - `Golpe` 或基礎武器攻擊的 `Cono` 轉空字串（不顯示字尾）。
- * - `... (Deity)` 歸一為 `Deity`。
  * - 其餘非空字串保留作為次要命中／觸發字尾。
  */
 export function normalizeSummaryDpsPart(part: string | undefined, isBasic = false): string {
   if (!part) return '';
   if (PRIMARY_DPS_HIT_PARTS.has(part) || (part === BASIC_CONE_DPS_PART && isBasic)) return '';
-  if (part.endsWith('(Deity)')) return 'Deity';
   return part;
 }
 
@@ -72,11 +70,8 @@ const DAMAGE_PART_KEYS: Readonly<Record<string, string>> = {
   "Cono": "battle.damagePart.cono",
   "Contraataque": "battle.damagePart.contraataque",
   "Cápsula": "battle.damagePart.capsula",
-  "Deity": "battle.damagePart.deity",
   "Disparo de gracia": "battle.damagePart.disparoDeGracia",
-  "Duple Light": "battle.damagePart.dupleLight",
   "Emboscada": "battle.damagePart.emboscada",
-  "Epiclesis": "battle.damagePart.epiclesis",
   "Espinas": "battle.damagePart.espinas",
   "Esquirlas": "battle.damagePart.esquirlas",
   "Estallido helado": "battle.damagePart.estallidoHelado",
@@ -94,7 +89,6 @@ const DAMAGE_PART_KEYS: Readonly<Record<string, string>> = {
   "Remate": "battle.damagePart.remate",
   "Retreat": "battle.damagePart.retreat",
   "Sangrado": "battle.damagePart.sangrado",
-  "Sharp Shooting": "battle.damagePart.sharpShooting",
   "talento": "battle.damagePart.talento",
   "Vórtice": "battle.damagePart.vortex",
   "Aplastamiento": "battle.damagePart.crush",

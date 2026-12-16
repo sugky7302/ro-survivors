@@ -27,7 +27,7 @@ export function chooseRunItem(
   quality: number,
   slots = this.runItemSlots,
 ): void {
-  if (slot === 'skill' || slot === 'deity' || itemId.startsWith('g_')) return;
+  if (slot === 'skill' || (slot as string) === 'deity' || itemId.startsWith('g_')) return;
   if (slot.startsWith('bag')) {
     const destination = bagDestination(slots, itemId);
     if (!destination) return;
@@ -74,7 +74,7 @@ export function playerRunCardBonuses(this: BattleRunItems): Readonly<Record<stri
     }
   }
   for (const [slot, { item, vals }] of this.runItemSlots) {
-    if (slot === 'deity' || slot === 'skill') continue;
+    if ((slot as string) === 'deity' || slot === 'skill') continue;
     const spec = RUN_ITEM_SPECS[item] ?? (this.expandedContent ? EXPANDED_RUN_ITEM_SPECS[item] : undefined);
     for (const effect of spec?.effects ?? []) {
       totals[effect.key] = (totals[effect.key] ?? 0) + runItemStatBonus(vals, effect);

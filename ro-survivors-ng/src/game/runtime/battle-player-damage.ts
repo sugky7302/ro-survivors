@@ -28,13 +28,13 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePlayerDamage = Pick<BattleSimulationContext,
-  | 'addOrRefreshBuff' | 'applyDeityStatus' | 'applyRawDamageToMonster' | 'bastion' | 'bleedHealLeft' | 'bleedHealResetSec'
-  | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'burstBastion' | 'cheat' | 'config'
+  | 'addOrRefreshBuff' | 'applyRawDamageToMonster' | 'bleedHealLeft' | 'bleedHealResetSec'
+  | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'cheat' | 'config'
   | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'mirrorImage' | 'facingX' | 'facingY'
-  | 'hp' | 'incomingDamage' | 'invulnMs' | 'isInsideYggdrasil' | 'loadout' | 'monsters' | 'petRng'
+  | 'hp' | 'incomingDamage' | 'invulnMs' | 'loadout' | 'monsters' | 'petRng'
   | 'petSpeech' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerX' | 'playerY' | 'pyramidLootProtected'
   | 'revivesUsed' | 'rng' | 'shield' | 'skills' | 'spendBuff' | 'stats' | 'toHitHookTarget' | 'toSkillTargetRef'
   | 'tryInflictMonsterOnHitTakenStatuses' | 'tryInflictPlayerStatus' | 'tryTriggerYggdrasilBrew'
@@ -89,7 +89,6 @@ export function hurtPlayer(
     rawDamage *
     (!trueDamage && attackerDefId && this.derived.ext['demonResist'] &&
       getMonsterAttributes(attackerDefId)?.race === MonsterRace.Demon ? Math.max(0, 1 - this.derived.ext['demonResist']) : 1) *
-    (this.isInsideYggdrasil() ? 0.85 : 1) *
     attackerCurseMult *
     elem4Mult *
     (incomingCrit ? 1.5 : 1);
@@ -184,17 +183,6 @@ export function hurtPlayer(
       hpDamage = guarded;
       this.gearEffectState.cooldowns['clock'] = 8000;
     }
-  }
-  if (hpDamage > 0 && attacker && !attacker.dead && this.buffs.some((buff) => buff.id === 'armoredCart')) {
-    this.applyDeityStatus(attacker.id, 'enlarge_weight', { knock: 320 }, this.playerX, this.playerY);
-    this.events.push({ type: 'fx', x: attacker.x, y: attacker.y, radius: 34, fx: 'fx_armored_cart_hit', durationMs: 260 });
-  }
-  if (hpDamage > 0 && this.bastion) {
-    const absorbed = Math.min(hpDamage, this.bastion.remaining);
-    this.bastion.remaining -= absorbed;
-    this.bastion.absorbed += absorbed;
-    hpDamage -= absorbed;
-    if (this.bastion.remaining <= 0) this.burstBastion();
   }
 
   // 裝備效果：守夜與決意的減傷入口。
@@ -362,7 +350,7 @@ export function healPlayer(
   const stigmata = this.gearEffectRules === 2 && source === 'natural'
     ? 0 : stigmataBonus(this.gearEffectState, this.gearEffectIds, this.stats.maxHp);
   const prev = this.hp;
-  this.hp = Math.min(this.stats.maxHp, this.hp + (amount + stigmata) * (this.isInsideYggdrasil() ? 2 : 1));
+  this.hp = Math.min(this.stats.maxHp, this.hp + (amount + stigmata));
   const healed = Math.round(this.hp - prev);
   if (emitEvent && healed > 0) {
     this.events.push({ type: 'heal', x: this.playerX, y: this.playerY, amount: healed });
