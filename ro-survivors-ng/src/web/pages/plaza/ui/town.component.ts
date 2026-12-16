@@ -187,7 +187,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
             />
           }
           @case ('character') {
-            <ro-character-panel (smithRequested)="openSmith($event)"
+            <ro-character-panel
               [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               [cosmeticsCollection]="cosmetics()" [petCollection]="pets()"
               (stateChanged)="saveChange($event)" (closed)="closeWindow()" />
@@ -651,12 +651,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   protected openOptions(): void {
     this.openWindow('options');
-  }
-
-  /** 從角色捷徑切入同一個鐵匠視窗。實際可操作的裝備由鐵匠依最新倉庫決定。 */
-  protected openSmith(uid: string): void {
-    this.smithUid.set(uid);
-    this.openWindow(TownWindow.Smith);
   }
 
   /** 清除當次捷徑，避免下次找鐵匠時覆蓋已保存的分頁。 */

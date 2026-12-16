@@ -118,7 +118,6 @@ export class EquipTabComponent {
   readonly stripEquippedCards = output<number>();
   readonly readGear = output<string>();
   readonly openSocketCards = output<string>();
-  readonly openGearSockets = output<string>();
   readonly selectedSlotChanged = output<void>();
 
   readonly selectedSlot = signal<EquipmentSlotId>('weapon');
