@@ -124,7 +124,6 @@ try {
   await browser.click('[data-level="hell6"]');
   await browser.wait('[data-level="hell6"][aria-pressed="true"]');
   assert.equal(await browser.evaluate(() => document.querySelectorAll('[data-level]').length), 9);
-  assert.equal(await browser.evaluate(() => document.querySelector('.mult-badge b').innerText), '×2.50');
   if (process.argv[3]) await browser.screenshot(process.argv[3] + '-difficulty.png');
   await browser.click('ro-difficulty-dialog [data-action="cancel"]');
   await browser.wait('.branches');

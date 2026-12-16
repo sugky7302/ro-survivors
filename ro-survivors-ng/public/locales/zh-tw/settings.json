@@ -90,6 +90,12 @@
     "criticalVibrationHint": "暴擊時短暫震動支援的裝置。系統減少動態效果時停用。",
     "autoPause": "自動暫停",
     "autoPauseHint": "切換分頁或 App 時暫停遊戲",
+    "autoPickCards": "自動選卡",
+    "autoPickCardsHint": "升級時自動選擇技能卡，優先選重點技能，否則隨機",
+    "autoOpenChests": "自動開寶箱",
+    "autoOpenChestsHint": "自動選取相容的寶箱獎勵，需要替換現有物品時仍手動選擇",
+    "compactDrops": "略過掉落展示",
+    "compactDropsHint": "掉落只顯示簡短通知，獎勵照常入袋",
     "expandedContent": "擴充內容",
     "expandedContentHint": "加入原作沒有的 RO 內容（屬性、卡片等）"
   },

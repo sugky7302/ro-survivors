@@ -345,7 +345,7 @@ it('遠征提示將小野豬卡片限制在 27 × 27 像素的圖示框', async 
   });
 });
 
-it('E2 難度控制留在掉寶下方，滑桿、節奏及選卡時間可更新', async () => {
+it('E2 難度控制留在掉寶下方，節奏及選卡時間可更新', async () => {
   const { fixture, root, click } = setup();
   await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster', 'equipment', 'card']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
@@ -355,17 +355,11 @@ it('E2 難度控制留在掉寶下方，滑桿、節奏及選卡時間可更新'
   click('[data-action="depart"]');
   const difficulty = root.querySelector<HTMLElement>('ro-difficulty-dialog .difficulty, ro-difficulty-dialog')!;
   expect(difficulty).toBeTruthy();
-  expect(difficulty.querySelectorAll('input[type="range"]')).toHaveLength(5);
-  const first = difficulty.querySelector<HTMLInputElement>('input[type="range"]')!;
-  const before = difficulty.querySelector('.slider-val')?.textContent;
+  expect(difficulty.querySelectorAll('input[type="range"]')).toHaveLength(0);
   click('ro-difficulty-dialog [data-pace="3"]');
   expect(difficulty.querySelector('[data-pace="3"]')?.getAttribute('aria-pressed')).toBe('true');
   click('ro-difficulty-dialog [data-pick="2"]');
   expect(difficulty.querySelector('[data-pick="2"]')?.getAttribute('aria-pressed')).toBe('true');
-  first.stepUp();
-  first.dispatchEvent(new Event('input', { bubbles: true }));
-  fixture.detectChanges();
-  expect(difficulty.querySelector('.slider-val')?.textContent).not.toBe(before);
   expect(fixture.componentInstance.difficulty().pace).toBe(3);
   expect(fixture.componentInstance.difficulty().pick).toBe(2);
   expect(difficulty.querySelector('.opt-group:first-child .active')?.textContent?.trim()).toBe('×3');

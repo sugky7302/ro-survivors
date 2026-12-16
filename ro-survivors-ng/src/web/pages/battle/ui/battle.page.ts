@@ -41,10 +41,6 @@ import { OptionsComponent } from '@web/ui/options';
 import { battleConfig } from '../model/battle-entry';
 import { buildDropRevealItemView } from '../model/loot/drop-reveal';
 import { buildSummaryLootItems } from '../model/loot/summary-loot';
-import {
-  nextBattleSpeed, readCompactDrops, writeCompactDrops, type BattleShortcutToggle,
-} from '../model/battle-shortcuts';
-import { BattleShortcutsComponent } from './battle-shortcuts/battle-shortcuts.component';
 import { StoryDialogueComponent } from './story-dialogue/story-dialogue.component';
 import { DemoBarComponent } from './demo-bar/demo-bar.component';
 import { LevelUpPickerComponent, type PickerView } from '@web/ui/level-up-picker';
@@ -63,13 +59,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { buildWarmupPickerView, pickerView } from '../model/progression/picker-view';
 import { toSummaryView } from '../model/summary/summary-view';
 
-/** 面板在一般關卡顯示本局速度及自動選取狀態。 */
-interface BattleShortcutView {
-  readonly speed: DifficultyPace;
-  readonly autoPick: boolean;
-  readonly autoChest: boolean;
-  readonly dead: boolean;
-}
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
 const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 
@@ -77,7 +66,7 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 @Component({
   selector: 'app-battle',
   providers: [BattleSessionHost],
-  imports: [BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, BattleShortcutsComponent, TranslatePipe, BattleStatWindowComponent],
+  imports: [BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './battle.page.html',
   styleUrl: './battle.page.css',
@@ -158,16 +147,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly chestCostNotice = signal<{ readonly have: number; readonly cost: number } | null>(null);
   /** 讀取目前塔樓倍速。 */
   protected towerSpeed(): TowerSpeed { return this.arena()?.towerSpeed() ?? 1; }
-  protected readonly shortcutView = signal<BattleShortcutView | null>(null, {
-    equal: (a, b) => a?.speed === b?.speed && a?.autoPick === b?.autoPick
-      && a?.autoChest === b?.autoChest && a?.dead === b?.dead,
-  });
-  private readonly compactDrops = signal(false);
-  protected readonly shortcutToggles = computed(() => ({
-    compact: this.compactDrops(),
-    autoPick: this.shortcutView()?.autoPick ?? false,
-    autoChest: this.shortcutView()?.autoChest ?? false,
-  }));
+  /** 略過展示屬局外設定（選項 → 遊戲）。 */
+  private readonly compactDrops = computed(() => this.preferences.preferences().compactDrops);
 
   /** 取得展示列可播放的塔樓錄製資料。 */
   protected activeReplay(): LocalTowerReplay | null { return this.arena()?.activeReplay() ?? null; }
@@ -258,7 +239,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.debugEvents = query.get('debug') === 'events';
     this.stageId = stageId;
     this.returnHub = resolveRunReturnHub(stageId, query.get('returnHub'));
-    this.compactDrops.set(readCompactDrops(this.storage));
     const replayId = query.get('replayId');
     if (!replayId && stageId === 'endless') removeOutdatedTowerReplays(this.storage, BOSS_TREE_RULES);
     const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
@@ -329,6 +309,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (stageId === 'endless') arena.towerSpeed.set(readTowerSpeed(this.storage));
     try {
       await arena.mount();
+      // 自動選卡與自動開寶箱屬局外設定，進場時套用到本局。
+      if (this.arena() === arena && !replay && !config.isStory) {
+        const { autoPickCards, autoOpenChests } = this.preferences.preferences();
+        if (autoPickCards) this.autoSelectSkills(true);
+        if (autoOpenChests) this.autoSelectChests(true);
+      }
       if (this.arena() === arena && arena.visible()) this.schedulePickerWarmup();
     } catch {
       if (this.destroyed || this.arena() !== arena) return;
@@ -355,7 +341,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.chestCostNotice.set(null);
     this.host.unmount(options);
     this.chat.flush(performance.now(), true);
-    this.shortcutView.set(null);
     for (const id of this.lootToastIds.splice(0)) this.overlay.dismissToast(id);
 
     // 每局狀態重置（第二層以後才不會因 settled=true 跳過結算）
@@ -548,10 +533,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const state = this.state;
     if (!state) return;
     this.phase.set(state.phase);
-    this.shortcutView.set(!state.endless && !this.story && !state.summary && !this.activeReplay()
-      ? { speed: state.difficulty.pace ?? 1, autoPick: !!state.autoPick, autoChest: !!state.autoChest,
-          dead: state.player.dead }
-      : null);
     this.picker.set(this.activeReplay() ? null : state.pendingPicker);
     // 樓層公告與換層立即顯示，倒數和分數跟隨 HUD 的更新間隔。
     const tower = state.endless;
@@ -890,30 +871,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!this.simulator) return;
     this.state = this.simulator.focusPickerOption(index);
     this.picker.set(this.state.pendingPicker);
-  }
-
-  /** 循環一般戰鬥倍速，並寫入本局難度快照。 */
-  protected cycleBattleSpeed(): void {
-    const shortcuts = this.shortcutView();
-    if (!this.simulator || !shortcuts || shortcuts.dead) return;
-    this.state = this.simulator.setBattleSpeed(nextBattleSpeed(shortcuts.speed));
-    this.syncState();
-    this.checkpoint();
-  }
-
-  /** 切換指定的自動操作。啟用時也處理已開啟且相容的選單。 */
-  protected toggleBattleShortcut(toggle: BattleShortcutToggle): void {
-    const shortcuts = this.shortcutView();
-    if (!shortcuts || shortcuts.dead) return;
-    switch (toggle) {
-      case 'compact':
-        this.compactDrops.update((value) => !value);
-        writeCompactDrops(this.storage, this.compactDrops());
-        this.checkpoint();
-        break;
-      case 'autoPick': this.autoSelectSkills(!shortcuts.autoPick); break;
-      case 'autoChest': this.autoSelectChests(!shortcuts.autoChest); break;
-    }
   }
 
   /** 讓選卡視窗與快捷面板使用同一個自動選卡設定。 */

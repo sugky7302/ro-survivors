@@ -13,10 +13,10 @@ import {
 } from '@angular/core';
 import {
   HUNT_LEVELS, fieldTable, HuntLevel, applyHuntLevel, huntLevel, huntRewards, allowsHuntModifier, TIER3_MODIFIER_STEP_BONUS,
-  DEFAULT_DIFFICULTY, DIFFICULTY_PACE_OPTIONS, DIFFICULTY_PICK_RANGE, DIFFICULTY_SLIDERS, TIER3_MODIFIERS,
+  DEFAULT_DIFFICULTY, DIFFICULTY_PACE_OPTIONS, DIFFICULTY_PICK_RANGE, TIER3_MODIFIERS,
   TIER3_MODIFIER_MIN_STAGE_TIER, applyEasyPreset,
-  clearTier3Modifiers, getSliderMax, normalizeDifficulty, type DifficultyConfig,
-  type DifficultyPace, type DifficultySliderKey, type Tier3ModifierKey,
+  clearTier3Modifiers, normalizeDifficulty, type DifficultyConfig,
+  type DifficultyPace, type Tier3ModifierKey,
 } from '@game/stages';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { HuntRewardsComponent } from './hunt-rewards.component';
@@ -37,26 +37,11 @@ import { RoButtonDirective } from '@web/ui/controls';
           }
         </div>
       }
-      <div class="diff-summary">
-        <div class="mult-badge">
-          <span>{{ (selectedLevel() === custom ? 'stage.hunt.custom' : 'stage.hunt.base') | translate }}</span>
-          <b>×{{ rewards().base.toFixed(2) }}</b>
+      @if (rewards().bonus > 0) {
+        <div class="diff-summary">
+          <span class="t3-chip">+{{ formatPct(rewards().bonus) }}</span>
         </div>
-        <div class="mult-sub">
-
-          @if (rewards().bonus > 0) {
-            <span class="t3-chip">+{{ formatPct(rewards().bonus) }}</span>
-          }
-        </div>
-        <div class="quick-btns">
-          <button type="button" roButton size="small" (click)="resetAll()">
-            100%
-          </button>
-          <button type="button" roButton size="small" variant="primary" (click)="setMaxSolo()">
-            MAX
-          </button>
-        </div>
-      </div>
+      }
 
       <ro-hunt-rewards [entryId]="entryId()" [rewards]="rewards()" />
       @if (entryId() && canSalvage()) {
@@ -65,23 +50,6 @@ import { RoButtonDirective } from '@web/ui/controls';
           {{ 'stage.hunt.salvage' | translate }}
         </label>
       }
-      <div class="sliders-list">
-        @for (slider of sliders; track slider.key) {
-          <label class="slider-row" [attr.data-slider]="slider.key">
-            <span class="slider-name">{{ slider.name | translate }}</span>
-            <input
-              type="range"
-              [min]="slider.min"
-              [max]="sliderUpper(slider)"
-              step="0.05"
-              [value]="config()[slider.key]"
-              (input)="onSliderChange(slider.key, $event)"
-            />
-            <b class="slider-val">{{ formatPct(config()[slider.key]) }}</b>
-          </label>
-        }
-      </div>
-
       <div class="opts-row">
         <div class="opt-group">
           <span class="opt-lbl">{{ 'stage.difficulty.pace' | translate }}</span>
@@ -194,28 +162,8 @@ import { RoButtonDirective } from '@web/ui/controls';
       border: 1px solid light-dark(#c5d4f5, var(--ro-border));
     }
 
-    .mult-badge {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 6px;
-      font-size: var(--fs-xs);
-      color: var(--ro-muted);
-    }
 
-    .mult-badge b {
-      font-size: var(--fs-lg);
-      font-weight: 900;
-      color: var(--ro-blue-3);
-    }
 
-    .mult-sub {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: var(--fs-xs);
-      color: var(--ro-muted);
-      font-weight: 800;
-    }
 
     .t3-chip {
       padding: 1px 7px;
@@ -225,41 +173,11 @@ import { RoButtonDirective } from '@web/ui/controls';
       color: light-dark(#8f4e00, #f2cb8d);
     }
 
-    .quick-btns {
-      margin-left: auto;
-      display: flex;
-      gap: 6px;
-    }
 
-    .sliders-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
 
-    .slider-row {
-      display: grid;
-      grid-template-columns: 140px 1fr 56px;
-      align-items: center;
-      gap: 8px;
-      font-size: var(--fs-xs);
-    }
 
-    .slider-name {
-      font-weight: 800;
-      color: var(--ro-text);
-    }
 
-    .slider-row input[type='range'] {
-      width: 100%;
-      accent-color: var(--ro-blue-2);
-    }
 
-    .slider-val {
-      text-align: right;
-      color: var(--ro-blue-3);
-      font-weight: 900;
-    }
 
     .opts-row {
       display: flex;
@@ -346,15 +264,7 @@ import { RoButtonDirective } from '@web/ui/controls';
     }
 
     @media (max-width: 600px) {
-      .slider-row {
-        grid-template-columns: 110px 1fr 48px;
-      }
-
-      .t3-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  `,
+    `,
 })
 export class DifficultyPanelComponent {
   /** 載入獨立顯示與選關內嵌模式共用的難度語系。 */
@@ -366,7 +276,6 @@ export class DifficultyPanelComponent {
   readonly stageTier = input<number>(1);
   readonly solo = input<boolean>(true);
 
-  readonly sliders = DIFFICULTY_SLIDERS;
   readonly t3Modifiers = TIER3_MODIFIERS;
   readonly t3MinTier = TIER3_MODIFIER_MIN_STAGE_TIER;
   readonly paceOptions = DIFFICULTY_PACE_OPTIONS;
@@ -394,22 +303,9 @@ export class DifficultyPanelComponent {
   readonly currentPace = computed<DifficultyPace>(() => this.config().pace ?? 1);
   readonly currentPick = computed<number>(() => this.config().pick ?? DIFFICULTY_PICK_RANGE.min);
 
-  /** 依單機模式決定可調的最高倍率。 */
-  sliderUpper(slider: (typeof DIFFICULTY_SLIDERS)[number]): number {
-    return getSliderMax(slider, this.solo());
-  }
-
   /** 以普通難度為百分比基準。 */
   formatPct(val: number): string {
     return `${Math.round(val * 100)}%`;
-  }
-
-  /** 使用滑桿時保留介於預設級別之間的自訂值。 */
-  onSliderChange(key: DifficultySliderKey, event: Event): void {
-    const num = Number((event.target as HTMLInputElement | null)?.value ?? 1);
-    this.config.set(
-      normalizeDifficulty({ ...this.config(), [key]: num } as unknown as Record<string, unknown>, this.solo()),
-    );
   }
 
   /** 只調整模擬時間推進速度。 */
@@ -448,28 +344,6 @@ export class DifficultyPanelComponent {
     const checked = (event.target as HTMLInputElement | null)?.checked ? 1 : 0;
     this.config.set(
       normalizeDifficulty({ ...this.config(), [key]: checked } as unknown as Record<string, unknown>, this.solo()),
-    );
-  }
-
-  /** 恢復普通強度並清除所有偏好。 */
-  resetAll(): void {
-    this.config.set(
-      normalizeDifficulty(
-        { ...DEFAULT_DIFFICULTY, pace: 1, pick: 1, bank: 0, easy: 0, bossUp: 0, revenge: 0, totem: 0, caster: 0 },
-        this.solo(),
-      ),
-    );
-  }
-
-  /** 套用當前模式上限並關閉簡易模式。 */
-  setMaxSolo(): void {
-    const solo = this.solo();
-    const maxFields: Record<string, number> = {};
-    for (const s of DIFFICULTY_SLIDERS) {
-      maxFields[s.key] = getSliderMax(s, solo);
-    }
-    this.config.set(
-      normalizeDifficulty({ ...this.config(), ...maxFields, easy: 0 } as unknown as Record<string, unknown>, solo),
     );
   }
 }
