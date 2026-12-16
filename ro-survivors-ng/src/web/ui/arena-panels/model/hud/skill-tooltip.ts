@@ -12,7 +12,7 @@ import type { BattleViewContext } from '../battle-view-context';
 export function buildSkillTooltipDetails(context: BattleViewContext,
   slot: BattleState['player']['skills'][number], type?: SkillType,
 ): Pick<SkillTooltipData, 'rows' | 'upgrades' | 'talents'> {
-  const shared = context.simulator?.getSharedSkillUpgrades(slot.id) ?? { history: [], damage: 0 };
+  const shared = context.simulator?.getSharedSkillUpgrades(slot.id) ?? { history: [], damage: 0, groups: [] };
   return {
     rows: [
       ...buildSkillTooltipRows(context, slot.id),
@@ -20,10 +20,7 @@ export function buildSkillTooltipDetails(context: BattleViewContext,
     ],
     talents: (context.simulator?.getSkillTalents(slot.id) ?? [])
       .map(({ nameKey, descriptionKey, count }) => ({ name: nameKey, description: descriptionKey, ...(count && count > 1 && { count }) })),
-    upgrades: formatSkillTooltipUpgrades(
-      [...slot.history, ...shared.history], slot.mods.dmg + shared.damage, type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed',
-      getSkillCountUnit(slot.id), (key, args) => context.label(key, args),
-    ),
+    upgrades: skillUpgradeLines(context, slot, shared, type),
   };
 }
 
@@ -47,8 +44,8 @@ function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillToo
     });
     if (capped) rows.push({ label: 'battle.skillLevel.label', value: context.label('battle.skillLevel.capped') });
   }
-  if (info.damagePerHit > 0) rows.push({ label: 'battle.ui.damagePerHit', value: '~' + format(info.damagePerHit, 0) });
-  if (dealsDamage) rows.push({ label: 'battle.damage.totalDamage', value: signedPct(info.damageBonus) });
+  if (info.damagePerHit > 0) rows.push({ label: 'battle.ui.skillDamage', value: format(info.damagePerHit, 0) });
+  if (dealsDamage) rows.push({ label: 'battle.damage.skillDamageBonus', value: signedPct(info.damageBonus) });
   const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
   rows.push({
     label: 'battle.ui.cooldown',
@@ -83,4 +80,37 @@ export function basicAttackIcon(context: BattleViewContext, player: BattleState[
   }
   const fist = getActiveSkillSpec('atk_fist');
   return fist?.icon ? (resolveManifestIconUrl(manifest, fist.icon) ?? '') : '';
+}
+
+/**
+ * 強化列表。導管共享來的強化依來源技能分開標示，例如
+ * 「+18 冷卻縮減（本技能）」與「+8 冷卻縮減（冰箭術・電壓導管）」；沒有共享時不加註記。
+ */
+function skillUpgradeLines(
+  context: BattleViewContext, slot: BattleState['player']['skills'][number],
+  shared: NonNullable<ReturnType<NonNullable<BattleViewContext['simulator']>['getSharedSkillUpgrades']>>, type?: SkillType,
+): string[] {
+  const label = (key: string, args?: Record<string, string | number>) => context.label(key, args);
+  const speedKind = type === SkillType.Orbit ? 'orbitSpeed' : 'projSpeed';
+  const lines = (history: Parameters<typeof formatSkillTooltipUpgrades>[0], damage: number, unitId: string) =>
+    formatSkillTooltipUpgrades(unitId === 'psi_mantle' ? shieldHistory(history) : history, damage, speedKind, getSkillCountUnit(unitId), label);
+  if (!shared.groups.length) return lines([...slot.history, ...shared.history], slot.mods.dmg + shared.damage, slot.id);
+  const tagged = (texts: string[], source: string) => texts.map((text) => label('skill.tooltip.fromSource', { text, source }));
+  return [
+    ...tagged(lines(slot.history, slot.mods.dmg, slot.id), label('skill.tooltip.sourceSelf')),
+    ...shared.groups.flatMap((group) => {
+      const skillName = label(getActiveSkillSpec(group.skillId)?.name ?? group.skillId);
+      const source = group.talentNameKey
+        ? label('skill.tooltip.sourcePeer', { skill: skillName, talent: label(group.talentNameKey) }) : skillName;
+      return tagged(lines(group.history, group.damage, group.skillId), source);
+    }),
+  ];
+}
+
+/** 能量外套的持續時間成長實際放大護盾量，強化列改寫成「+N% 護盾量」。 */
+function shieldHistory<T extends { readonly aspect: string; readonly amount: number }>(history: readonly T[]): T[] {
+  const total = history.filter(({ aspect }) => aspect === 'duration').reduce((sum, { amount }) => sum + amount, 0);
+  const rest = history.filter(({ aspect }) => aspect !== 'duration');
+  if (total <= 0) return rest;
+  return [...rest, { aspect: 'effect', amount: 0, effect: 'skill.historyEffect.shield', effectArgs: { 0: Math.round(total * 100) } } as unknown as T];
 }

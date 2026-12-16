@@ -64,6 +64,14 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(ok.nativeElement.querySelector('[data-testid="hud-hp"]').classList.contains('low')).toBe(false);
   });
 
+  it('有護盾時血量文字為生命加護盾除以最大生命（106 + 95 顯示 201 / 106）', async () => {
+    const fixture = await render({ hp: 106, maxHp: 106, shield: 95 });
+    expect(fixture.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('201 / 106');
+    TestBed.resetTestingModule();
+    const none = await render({ hp: 106, maxHp: 106 });
+    expect(none.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('106 / 106');
+  });
+
   it('非累積模式不顯示累積按鈕', async () => {
     const fixture = await render({ banking: false, bankCount: 3 });
     expect(fixture.nativeElement.querySelector('[data-testid="hud-bank"]')).toBeNull();
