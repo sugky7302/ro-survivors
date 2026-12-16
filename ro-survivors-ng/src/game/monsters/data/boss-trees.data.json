@@ -9788,6 +9788,667 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "lab_assassin",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "shadow-step",
+          "nameKey": "battle.biolab.shadowStep",
+          "cooldownMs": 7000,
+          "range": 620,
+          "lockMs": 1500,
+          "root": {
+            "type": "ShadowBlink",
+            "count": 1,
+            "gapMs": 0,
+            "radius": 115,
+            "windupMs": 1050,
+            "multiplier": 1.7,
+            "style": "dark",
+            "id": "shadow-step.effect"
+          }
+        },
+        {
+          "id": "venom-slash",
+          "nameKey": "battle.biolab.venomSlash",
+          "cooldownMs": 5000,
+          "range": 230,
+          "lockMs": 1250,
+          "root": {
+            "type": "Cone",
+            "radius": 215,
+            "halfAngle": 0.8,
+            "windupMs": 950,
+            "multiplier": 1.8,
+            "style": "slash",
+            "id": "venom-slash.effect"
+          }
+        },
+        {
+          "id": "katar-rush",
+          "nameKey": "battle.biolab.katarRush",
+          "cooldownMs": 11000,
+          "range": 330,
+          "tier3": true,
+          "lockMs": 2600,
+          "root": {
+            "type": "Cone",
+            "radius": 270,
+            "halfAngle": 0.8,
+            "windupMs": 1100,
+            "multiplier": 1.6,
+            "style": "slash",
+            "count": 3,
+            "gapMs": 480,
+            "id": "katar-rush.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-shadow-step",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "shadow-step"
+                  },
+                  {
+                    "id": "cast-venom-slash",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "venom-slash"
+                  },
+                  {
+                    "id": "cast-katar-rush",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "katar-rush"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "lab_wizard",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "fire-rain",
+          "nameKey": "battle.biolab.fireRain",
+          "cooldownMs": 8000,
+          "range": 650,
+          "lockMs": 1500,
+          "root": {
+            "type": "FallingCircles",
+            "count": 5,
+            "radius": 78,
+            "windupMs": 1200,
+            "intervalMs": 300,
+            "spread": 200,
+            "multiplier": 1.6,
+            "style": "dust",
+            "id": "fire-rain.effect"
+          }
+        },
+        {
+          "id": "vermilion",
+          "nameKey": "battle.biolab.vermilion",
+          "cooldownMs": 7000,
+          "range": 420,
+          "lockMs": 3200,
+          "root": {
+            "type": "Circle",
+            "radius": 240,
+            "windupMs": 3000,
+            "multiplier": 12,
+            "style": "stormVortex",
+            "atTarget": true,
+            "id": "vermilion.effect"
+          }
+        },
+        {
+          "id": "flame-nova",
+          "nameKey": "battle.biolab.flameNova",
+          "cooldownMs": 12000,
+          "range": 320,
+          "tier3": true,
+          "lockMs": 1700,
+          "root": {
+            "type": "Circle",
+            "radius": 290,
+            "windupMs": 1400,
+            "multiplier": 2.1,
+            "style": "dust",
+            "id": "flame-nova.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-fire-rain",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "fire-rain"
+                  },
+                  {
+                    "id": "cast-vermilion",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "vermilion"
+                  },
+                  {
+                    "id": "cast-flame-nova",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "flame-nova"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "lab_knight",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "charge",
+          "nameKey": "battle.biolab.charge",
+          "cooldownMs": 7000,
+          "range": 480,
+          "lockMs": 1500,
+          "root": {
+            "type": "GroundCharge",
+            "length": 460,
+            "width": 70,
+            "windupMs": 1150,
+            "multiplier": 1.8,
+            "trail": {
+              "material": "gold"
+            },
+            "id": "charge.effect"
+          }
+        },
+        {
+          "id": "slash",
+          "nameKey": "battle.biolab.slash",
+          "cooldownMs": 5000,
+          "range": 220,
+          "lockMs": 1250,
+          "root": {
+            "type": "Cone",
+            "radius": 210,
+            "halfAngle": 0.9,
+            "windupMs": 950,
+            "multiplier": 1.7,
+            "style": "slash",
+            "id": "slash.effect"
+          }
+        },
+        {
+          "id": "sweep",
+          "nameKey": "battle.biolab.sweep",
+          "cooldownMs": 10000,
+          "range": 260,
+          "tier3": true,
+          "lockMs": 2400,
+          "root": {
+            "type": "RotatingLines",
+            "count": 3,
+            "length": 250,
+            "width": 40,
+            "gapMs": 433,
+            "windupMs": 800,
+            "multiplier": 3,
+            "style": "dust",
+            "aimed": true,
+            "id": "sweep.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "charge"
+                  },
+                  {
+                    "id": "cast-slash",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "slash"
+                  },
+                  {
+                    "id": "cast-sweep",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sweep"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "lab_priest",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "pillars",
+          "nameKey": "battle.biolab.pillars",
+          "cooldownMs": 7000,
+          "range": 620,
+          "lockMs": 1500,
+          "root": {
+            "type": "FallingCircles",
+            "count": 3,
+            "radius": 75,
+            "windupMs": 1100,
+            "intervalMs": 450,
+            "spread": 120,
+            "multiplier": 1.5,
+            "style": "holy",
+            "id": "pillars.effect"
+          }
+        },
+        {
+          "id": "heal",
+          "nameKey": "battle.biolab.heal",
+          "cooldownMs": 20000,
+          "range": 620,
+          "lockMs": 650,
+          "root": {
+            "type": "HealAlly",
+            "targets": [
+              "lab_knight",
+              "lab_priest"
+            ],
+            "radius": 620,
+            "ratio": 0.05,
+            "id": "heal.effect"
+          }
+        },
+        {
+          "id": "judgment",
+          "nameKey": "battle.biolab.judgment",
+          "cooldownMs": 12000,
+          "range": 640,
+          "tier3": true,
+          "lockMs": 1700,
+          "root": {
+            "type": "FallingCircles",
+            "count": 5,
+            "radius": 85,
+            "windupMs": 1200,
+            "intervalMs": 300,
+            "spread": 180,
+            "multiplier": 1.7,
+            "style": "holy",
+            "id": "judgment.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-pillars",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "pillars"
+                  },
+                  {
+                    "id": "cast-heal",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "heal"
+                  },
+                  {
+                    "id": "cast-judgment",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "judgment"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "lab_blacksmith",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "mammonite",
+          "nameKey": "battle.biolab.mammonite",
+          "cooldownMs": 9000,
+          "range": 150,
+          "lockMs": 1500,
+          "root": {
+            "type": "Circle",
+            "radius": 80,
+            "windupMs": 1200,
+            "multiplier": 3,
+            "style": "dust",
+            "atTarget": true,
+            "id": "mammonite.effect"
+          }
+        },
+        {
+          "id": "hammer-fall",
+          "nameKey": "battle.biolab.hammerFall",
+          "cooldownMs": 9000,
+          "range": 260,
+          "lockMs": 1600,
+          "root": {
+            "type": "Circle",
+            "radius": 230,
+            "windupMs": 1300,
+            "multiplier": 2.2,
+            "style": "dust",
+            "id": "hammer-fall.effect"
+          }
+        },
+        {
+          "id": "axe-tornado",
+          "nameKey": "battle.biolab.axeTornado",
+          "cooldownMs": 9000,
+          "range": 260,
+          "tier3": true,
+          "lockMs": 2400,
+          "root": {
+            "type": "RotatingLines",
+            "count": 3,
+            "length": 250,
+            "width": 40,
+            "gapMs": 433,
+            "windupMs": 800,
+            "multiplier": 3.5,
+            "style": "dust",
+            "aimed": true,
+            "id": "axe-tornado.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-mammonite",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "mammonite"
+                  },
+                  {
+                    "id": "cast-hammer-fall",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "hammer-fall"
+                  },
+                  {
+                    "id": "cast-axe-tornado",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "axe-tornado"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "lab_hunter",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "double-strafe",
+          "nameKey": "battle.biolab.strafe",
+          "cooldownMs": 5000,
+          "range": 840,
+          "lockMs": 2000,
+          "root": {
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "ds.face",
+                "type": "FaceTarget"
+              },
+              {
+                "id": "ds.a",
+                "type": "LineFan",
+                "offsets": [
+                  0
+                ],
+                "length": 840,
+                "width": 88,
+                "windupMs": 1050,
+                "multiplier": 1.7
+              },
+              {
+                "id": "ds.b",
+                "type": "LineFan",
+                "offsets": [
+                  0
+                ],
+                "length": 840,
+                "width": 88,
+                "windupMs": 1500,
+                "multiplier": 1.7
+              }
+            ],
+            "id": "double-strafe.effect"
+          }
+        },
+        {
+          "id": "arrow-shower",
+          "nameKey": "battle.biolab.arrowShower",
+          "cooldownMs": 9000,
+          "range": 650,
+          "lockMs": 1500,
+          "root": {
+            "type": "FallingCircles",
+            "count": 5,
+            "radius": 75,
+            "windupMs": 1050,
+            "intervalMs": 200,
+            "spread": 175,
+            "multiplier": 1.5,
+            "style": "dust",
+            "id": "arrow-shower.effect"
+          }
+        },
+        {
+          "id": "volley",
+          "nameKey": "battle.biolab.volley",
+          "cooldownMs": 14000,
+          "range": 690,
+          "tier3": true,
+          "lockMs": 1700,
+          "root": {
+            "type": "FallingCircles",
+            "count": 9,
+            "radius": 90,
+            "windupMs": 1200,
+            "intervalMs": 200,
+            "spread": 245,
+            "multiplier": 1.9,
+            "style": "dust",
+            "id": "volley.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-double-strafe",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "double-strafe"
+                  },
+                  {
+                    "id": "cast-arrow-shower",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "arrow-shower"
+                  },
+                  {
+                    "id": "cast-volley",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "volley"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

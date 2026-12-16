@@ -2120,6 +2120,221 @@
       "radius": 40,
       "tier": "mvp",
       "lootRolls": 2
+    },
+    {
+      "id": "ygnizem",
+      "name": "monster.ygnizem.name",
+      "level": 64,
+      "hp": 4370,
+      "speed": 110,
+      "damage": 42,
+      "exp": 21,
+      "radius": 18,
+      "tier": "normal"
+    },
+    {
+      "id": "whikebain",
+      "name": "monster.whikebain.name",
+      "level": 64,
+      "hp": 2480,
+      "speed": 154,
+      "damage": 35,
+      "exp": 17,
+      "radius": 15,
+      "tier": "normal"
+    },
+    {
+      "id": "kavac",
+      "name": "monster.kavac.name",
+      "level": 65,
+      "hp": 2690,
+      "speed": 117,
+      "damage": 35,
+      "exp": 19,
+      "radius": 16,
+      "tier": "normal",
+      "ranged": {
+        "range": 330,
+        "cd": 4.3,
+        "warn": 0,
+        "windup": 0.3,
+        "radius": 0,
+        "fx": "fx_arrow",
+        "arrow": 560
+      }
+    },
+    {
+      "id": "armaia",
+      "name": "monster.armaia.name",
+      "level": 66,
+      "hp": 3940,
+      "speed": 107,
+      "damage": 41,
+      "exp": 20,
+      "radius": 18,
+      "tier": "normal"
+    },
+    {
+      "id": "erend",
+      "name": "monster.erend.name",
+      "level": 66,
+      "hp": 3480,
+      "speed": 116,
+      "damage": 37,
+      "exp": 20,
+      "radius": 16,
+      "tier": "normal"
+    },
+    {
+      "id": "rawrel",
+      "name": "monster.rawrel.name",
+      "level": 67,
+      "hp": 2810,
+      "speed": 103,
+      "damage": 39,
+      "exp": 21,
+      "radius": 16,
+      "tier": "normal",
+      "ranged": {
+        "range": 315,
+        "cd": 4,
+        "warn": 1.4,
+        "windup": 0.35,
+        "radius": 48,
+        "fx": "fx_firepillar"
+      }
+    },
+    {
+      "id": "lab_assassin",
+      "name": "monster.labAssassin.name",
+      "level": 66,
+      "hp": 2500000,
+      "speed": 155,
+      "damage": 119,
+      "exp": 1400,
+      "radius": 25,
+      "scale": 1.45,
+      "lootRolls": 2,
+      "tier": "mvp",
+      "bossMelee": {
+        "reach": 40,
+        "intervalMs": 1400,
+        "multiplier": 0.3,
+        "impact": 0.375,
+        "animationMs": 500
+      },
+      "attackSound": "biolab_b1__attack_katar"
+    },
+    {
+      "id": "lab_wizard",
+      "name": "monster.labWizard.name",
+      "level": 66,
+      "hp": 1800000,
+      "speed": 103,
+      "damage": 103,
+      "exp": 1200,
+      "radius": 25,
+      "scale": 1.45,
+      "lootRolls": 2,
+      "tier": "mvp",
+      "ranged": {
+        "range": 420,
+        "cd": 2.9,
+        "warn": 0,
+        "windup": 0.3,
+        "radius": 0,
+        "fx": "fx_fireball",
+        "arrow": 440
+      },
+      "attackSound": "biolab_b1__attack_rod"
+    },
+    {
+      "id": "lab_knight",
+      "name": "monster.labKnight.name",
+      "level": 67,
+      "hp": 2850000,
+      "speed": 112,
+      "damage": 133,
+      "exp": 1700,
+      "radius": 28,
+      "scale": 1.45,
+      "lootRolls": 2,
+      "tier": "mvp",
+      "bossMelee": {
+        "reach": 40,
+        "intervalMs": 1400,
+        "multiplier": 0.3,
+        "impact": 0.4444,
+        "animationMs": 500
+      },
+      "attackSound": "biolab_b1__attack_sword"
+    },
+    {
+      "id": "lab_priest",
+      "name": "monster.labPriest.name",
+      "level": 67,
+      "hp": 2200000,
+      "speed": 105,
+      "damage": 124,
+      "exp": 1500,
+      "radius": 25,
+      "scale": 1.45,
+      "lootRolls": 2,
+      "tier": "mvp",
+      "ranged": {
+        "range": 360,
+        "cd": 3,
+        "warn": 0,
+        "windup": 0.3,
+        "radius": 0,
+        "fx": "fx_magicbullet",
+        "arrow": 460
+      },
+      "attackSound": "biolab_b1__attack_rod"
+    },
+    {
+      "id": "lab_blacksmith",
+      "name": "monster.labBlacksmith.name",
+      "level": 66,
+      "hp": 4200000,
+      "speed": 106,
+      "damage": 119,
+      "exp": 1400,
+      "radius": 28,
+      "scale": 1.45,
+      "lootRolls": 2,
+      "tier": "mvp",
+      "bossMelee": {
+        "reach": 40,
+        "intervalMs": 1400,
+        "multiplier": 0.3,
+        "impact": 0.375,
+        "animationMs": 500
+      },
+      "attackSound": "biolab_b1__attack_axe"
+    },
+    {
+      "id": "lab_hunter",
+      "name": "monster.labHunter.name",
+      "level": 68,
+      "hp": 3320000,
+      "speed": 128,
+      "damage": 156,
+      "exp": 4200,
+      "radius": 26,
+      "scale": 1.45,
+      "lootRolls": 2,
+      "tier": "mvp",
+      "ranged": {
+        "range": 450,
+        "cd": 2.6,
+        "warn": 0,
+        "windup": 0.3,
+        "radius": 0,
+        "fx": "fx_arrow",
+        "arrow": 620
+      },
+      "attackSound": "biolab_b1__attack_bow"
     }
   ],
   "deathSounds": {

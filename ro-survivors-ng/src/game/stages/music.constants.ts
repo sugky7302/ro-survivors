@@ -6,6 +6,7 @@ export const BgmId = {
   Field: 'field',
   Boss: 'boss',
   Byalan: 'byalan',
+  BiolabB1: 'biolab_b1',
   ClockTower: 'clock_tower',
   Endless: 'endless',
   Geffen: 'geffen',
