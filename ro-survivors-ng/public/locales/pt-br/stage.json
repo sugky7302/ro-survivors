@@ -250,5 +250,10 @@
     "name": "Torre do Relógio de Al De Baran",
     "place": "Salão Central",
     "description": "Os ponteiros pararam na hora errada. Silencie os relógios descontrolados e derrote o Timeholder antes que o tempo pare."
+  },
+  "biolabB1": {
+    "name": "Biolabs B1",
+    "place": "Um velho conhecido",
+    "description": "Seis soldados sombrios de primeira classe e seis chefes de segunda classe chegam em pares. Corte a cura entre Sacerdote e Cavaleiro e vença um a um."
   }
 }

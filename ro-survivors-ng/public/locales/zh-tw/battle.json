@@ -1668,5 +1668,25 @@
       "midnight": "午夜十二刻",
       "fury": "時間失控"
     }
+  },
+  "biolab": {
+    "shadowStep": "暗影步",
+    "venomSlash": "毒刃",
+    "katarRush": "拳刃連擊",
+    "fireRain": "火焰雨",
+    "vermilion": "朱紅色的雷",
+    "flameNova": "火焰新星",
+    "charge": "騎士衝鋒",
+    "slash": "騎士斬擊",
+    "sweep": "騎士橫掃",
+    "pillars": "聖光柱",
+    "heal": "治癒",
+    "judgment": "神聖審判",
+    "mammonite": "美美猛擊",
+    "hammerFall": "大地之擊",
+    "axeTornado": "旋風斧",
+    "strafe": "二連矢",
+    "arrowShower": "箭雨",
+    "volley": "獵人齊射"
   }
 }

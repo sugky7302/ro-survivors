@@ -1668,5 +1668,25 @@
       "midnight": "真夜中の十二刻",
       "fury": "時間の暴走"
     }
+  },
+  "biolab": {
+    "shadowStep": "Shadow Step",
+    "venomSlash": "Venom Slash",
+    "katarRush": "Katar Rush",
+    "fireRain": "Fire Rain",
+    "vermilion": "Lord of Vermilion",
+    "flameNova": "Flame Nova",
+    "charge": "Knight's Charge",
+    "slash": "Knight's Slash",
+    "sweep": "Knight's Sweep",
+    "pillars": "Pillars of Light",
+    "heal": "Heal",
+    "judgment": "Sacred Judgment",
+    "mammonite": "Mammonite",
+    "hammerFall": "Hammer Fall",
+    "axeTornado": "Axe Tornado",
+    "strafe": "Double Strafe",
+    "arrowShower": "Arrow Shower",
+    "volley": "Hunter's Volley"
   }
 }

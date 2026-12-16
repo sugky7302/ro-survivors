@@ -41,6 +41,11 @@ export const bossAtomHandlers: BossAtomHandlers = {
     host.persist({ kind: 'circle', x, y, radius }, durationMs, spec);
   },
 
+  /** 治療同伴。找不到受傷的指定同伴時不回復。 */
+  HealAlly(atom, host) {
+    host.healAlly(atom.targets, atom.radius, atom.ratio);
+  },
+
   /** 暫時加快攻擊。狂怒本身仍依模擬時間冷卻。 */
   Frenzy(atom, host) {
     host.frenzy(atom.durationMs);

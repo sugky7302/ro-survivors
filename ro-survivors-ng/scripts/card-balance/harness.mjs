@@ -56,7 +56,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true }) {
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', hitLog, offerLog, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
   const { character, core, stash } = outfit({ job, spec, tier, level, armor });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
@@ -67,25 +67,31 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const sim = new DefaultBattleSimulator();
   sim.init(initial);
   const basic = sim.skills[0].id;
-  const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core] : [];
+  const DEFENSE_ITEMS = ['e_armor', 'p_armor', 'e_hp', 'p_hp', 'p_regen', 'b_regen', 'b_lifesteal', 'e_dodge'];
+  // single＝只優先核心技能；defense＝核心技能加上寶箱優先拿防禦類消耗品
+  const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core]
+    : strategy === 'defense' ? [core, ...DEFENSE_ITEMS] : [];
   const step = 1000 / 60;
   const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
   let picks = 0;
   let dr = 1;
   const origHurt = sim.hurtPlayer;
-  sim.hurtPlayer = function (raw, ...rest) { return origHurt.call(this, raw * dr, ...rest); };
+  sim.hurtPlayer = function (raw, ...rest) { hitLog?.push([Math.round(sim.elapsedMs / 1000), Math.round(raw)]); return origHurt.call(this, raw * dr, ...rest); };
   const timeline = [];
+  const picked = [];
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
     sim.stepIntermediate(step, { moveX: 0, moveY: 0 });
     sim.drainEvents();
     while (sim.pendingPicker) {
       const cards = sim.pendingPicker.choices;
+      offerLog?.push(cards.map(c => c.kind + ':' + c.targetId));
       let pick = 0, best = Infinity;
       for (const [i, c] of cards.entries()) {
         const idx = priority.indexOf(c.targetId === basic ? 'basic' : c.targetId);
         if (idx >= 0 && idx < best) { pick = i; best = idx; }
       }
       const card = cards[pick];
+      picked.push(card);
       sim.choosePickerOption(pick);
       picks++;
       if (budget.dmg || budget.cd) for (const s of sim.skills) s.mods = addSkillMod(s.mods, { dmg: budget.dmg ?? 0, cd: budget.cd ?? 0 });
@@ -96,6 +102,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   }
   const r = sim.summary;
   if (!r || r.aborted) throw new Error('未正常結算');
-  return { outcome: r.victory ? 'victory' : 'death', seed, elapsedMs: r.elapsedMs, level: r.levelReached, kills: r.kills, picks,
+  const items = {}; for (const c of picked) if (c.kind === 'run_item') items[c.targetId] = (items[c.targetId] ?? 0) + 1;
+  return { items, outcome: r.victory ? 'victory' : 'death', seed, elapsedMs: r.elapsedMs, level: r.levelReached, kills: r.kills, picks,
     bossMs: sim.mvpsDefeated.length ? 1 : null, timeline };
 }
