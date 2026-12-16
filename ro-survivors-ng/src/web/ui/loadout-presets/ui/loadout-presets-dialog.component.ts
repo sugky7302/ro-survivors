@@ -348,15 +348,14 @@ export class LoadoutPresetsDialogComponent {
     const job = getJob(character.promotion ?? character.job);
     const { pool, spent } = previewExpedition(character, stash);
     const core = ACTIVE_SKILL_SPECS[character.expedition?.core ?? ''];
-    const extras = pool.filter(skill => skill.level || skill.rune)
-      .map(skill => this.i18n.translate(skill.name) + ' +' + skill.level + (skill.rune ? ' ✓' : ''));
+    const extras = pool.filter(skill => skill.level)
+      .map(skill => this.i18n.translate(skill.name) + ' +' + skill.level);
     return [
       job ? this.i18n.translate(jobTranslationKey(job, 'name')) : character.job,
       'Base ' + character.level + ' / Job ' + character.jobLevel,
       this.i18n.translate('character.expedition.points') + ' ' + spent + ' / ' + Math.max(0, character.jobLevel - spent),
       this.i18n.translate('character.expedition.core') + ' ' + this.i18n.translate(core?.name ?? 'character.expedition.none'),
       this.i18n.translate('character.expedition.banned') + ' ' + (character.expedition?.banished?.length ?? 0),
-      this.i18n.translate('character.expedition.rune') + ' ' + pool.filter(skill => skill.rune).length,
       ...extras,
     ].join(' · ');
   }

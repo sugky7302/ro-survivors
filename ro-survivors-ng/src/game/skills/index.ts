@@ -35,7 +35,6 @@ export { getSkillProgram, LATEST_SKILL_ATOMS_RULES } from './skill-programs.cata
 export type { SkillAtom, SkillProgram } from './skill-programs.schema';
 export type { SkillLevelBreakdown, SkillModDelta, SkillUpgradeEntry } from './skill-upgrade-values';
 export * from '../talents';
-export * from '../rune-board';
 export { BASE_SKILL_TAGS, SKILL_DIMENSIONS, compileSkillTags, matchesSkillTags, runtimeSkillTags,
   type ExpeditionTag, type SkillMask } from './expedition-skill';
 export { skillLevelMultiplier } from './skill-level-curve.rules';

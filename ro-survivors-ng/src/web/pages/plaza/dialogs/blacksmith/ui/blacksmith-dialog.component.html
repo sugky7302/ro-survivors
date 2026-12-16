@@ -10,25 +10,6 @@
 
   <div class="work-layout">
     <aside class="work-sidebar">
-      @if (activeTab() === 'runes') {
-        <h2 class="work-heading">{{ 'equipment.rune.chooseRune' | translate }}</h2>
-        <div class="work-gear-list rune-list" role="group" [attr.aria-label]="'equipment.rune.chooseRune' | translate">
-          @for (id of runeIds; track id) {
-            @let rune = runeRecipes[id];
-            <button #runeCard type="button" class="work-gear rune-card" [attr.data-rune]="id"
-              [attr.aria-pressed]="selectedRune() === id" [tabindex]="focusedRune() === id ? 0 : -1"
-              (click)="selectRune(id)" (keydown)="onRuneKeydown($event, id)">
-              <span class="work-icon"><img src="assets/icons/rk_runemastery.png" alt="" /></span>
-              <span class="rune-card-copy">
-                <strong>{{ rune.nameKey | translate }}</strong>
-                <small>{{ rune.effectKey | translate }}</small>
-                <small>{{ (stash().runeCatalog?.includes(id) ? 'equipment.rune.discovered' : 'equipment.rune.undiscovered') | translate }}</small>
-                <small>{{ 'equipment.rune.craftFor' | translate: { fragments: rune.fragments, kafra: runeCost(rune.zeny) } }}</small>
-              </span>
-            </button>
-          }
-        </div>
-      } @else {
         <h2 class="work-heading">{{ 'npc.shop.equipment' | translate }}</h2>
         <div class="inv-filters">
           @for (tab of filterTabs(); track tab.id) {
@@ -65,21 +46,14 @@
             <p class="work-muted">{{ (sectionKey() + '.empty') | translate }}</p>
           }
         </div>
-      }
     </aside>
 
     <section class="smith-detail work-main">
       @let gear = selectedGear();
       @let info = preview();
-      <div class="work-item" [class.quality-card]="gear && activeTab() !== 'runes'"
-        [attr.data-quality]="activeTab() === 'runes' ? null : gear?.quality">
-        @if (activeTab() === 'runes') {
-          <span class="work-icon"><img src="assets/icons/rk_runemastery.png" alt="" /></span>
-          <div>
-            <h2>{{ 'equipment.rune.craft' | translate }}</h2>
-            <div class="work-muted">{{ 'equipment.rune.fragmentsHeld' | translate: { count: stash().runeFragments ?? 0 } }}</div>
-          </div>
-        } @else if (gear) {
+      <div class="work-item" [class.quality-card]="gear"
+        [attr.data-quality]="gear?.quality">
+        @if (gear) {
           <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" size="large" />
           <div>
             <h2 class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</h2>
@@ -101,23 +75,7 @@
       }
 
       <div class="smith-panel" role="tabpanel" [attr.aria-label]="activeLabel()" [attr.data-work-tab]="activeTab()">
-        @if (activeTab() === 'runes') {
-          @let id = selectedRune();
-          @let recipe = runeRecipes[id];
-          <section class="work-box rune-preview">
-            <h3 class="work-heading">{{ recipe.nameKey | translate }}</h3>
-            <p>{{ recipe.effectKey | translate }}</p>
-            <p class="work-muted">{{ (stash().runeCatalog?.includes(id) ? 'equipment.rune.discovered' : 'equipment.rune.undiscovered') | translate }}</p>
-            <p>
-              {{ 'equipment.sockets.fragments' | translate }}
-              <b [class.ro-shortage]="(stash().runeFragments ?? 0) < recipe.fragments">{{ recipe.fragments }}</b>
-              <span aria-hidden="true"> · </span>
-              <b [class.ro-shortage]="stash().kafra < runeCost(recipe.zeny)">
-                {{ 'npc.workshop.kafra' | translate: { count: runeCost(recipe.zeny) } }}
-              </b>
-            </p>
-          </section>
-        } @else if (activeTab() === 'upgrade' && upgrade(); as draft) {
+        @if (activeTab() === 'upgrade' && upgrade(); as draft) {
           <ro-blacksmith-upgrade-panel class="work-box" data-upgrade-panel
             [draft]="draft" [forgeDust]="stash().forgeDust ?? 0" [kafra]="stash().kafra"
             [job]="character().job" [(choices)]="upgradeChoices" />
@@ -507,18 +465,6 @@
           }
         } @else if (activeTab() === 'sockets') {
           {{ 'npc.blacksmith.layout.socketNote' | translate }}
-        } @else if (activeTab() === 'runes') {
-          @let recipe = runeRecipes[selectedRune()];
-          @let fragmentsMissing = recipe.fragments - (stash().runeFragments ?? 0);
-          @let missingKafra = runeCost(recipe.zeny) - stash().kafra;
-          @if (fragmentsMissing > 0) {
-            {{ 'npc.blacksmith.layout.missingMaterial' | translate:
-              { count: fragmentsMissing, name: ('equipment.sockets.fragments' | translate) } }}
-          } @else if (missingKafra > 0) {
-            {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
-          } @else {
-            {{ (sectionKey() + '.description') | translate }}
-          }
         } @else {
           {{ (sectionKey() + '.description') | translate }}
         }
@@ -583,14 +529,6 @@
           } @else {
             {{ 'npc.blacksmith.refine' | translate }}
           }
-        </button>
-      }
-      @case ('runes') {
-        @let recipe = runeRecipes[selectedRune()];
-        <button type="button" roButton variant="primary" data-craft-rune
-          [disabled]="saving() || (stash().runeFragments ?? 0) < recipe.fragments || stash().kafra < runeCost(recipe.zeny)"
-          (click)="onCraftRune()">
-          {{ 'equipment.rune.craft' | translate }}
         </button>
       }
     }

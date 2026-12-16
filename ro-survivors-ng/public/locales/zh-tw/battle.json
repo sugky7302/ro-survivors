@@ -7,6 +7,11 @@
     "exploration": "探索祕藥"
   },
   "splitOnHit": "命中時分裂為兩枚子彈，子彈不再分裂。",
+  "card": {
+    "volley5": "Lv.5 門檻：投射數量增加。",
+    "wide5": "Lv.5 門檻：範圍擴大 15%。",
+    "apex10": "Lv.10 門檻：目標數 +1。"
+  },
   "skillLevel": {
     "label": "有效等級",
     "summary": "局內 {run} + 裝備 {gear} = {effective}",

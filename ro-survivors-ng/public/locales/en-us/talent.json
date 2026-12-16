@@ -1,13 +1,4 @@
 {
-  "rune": {
-    "shadow": "Shadow Apocalypse · Obsidian Disaster + Meteor Storm, dark and armor break",
-    "chain": "Endless Chain · Phantom Blades. At Thief basic attack levels 5/10, Double Attack hits have a 15%/30% chance to trigger Sonic Blow. Guaranteed critical at level 10.",
-    "venom": "Toxic Boil · Plague Lord, damage over time can crit",
-    "refund": "Refund",
-    "buy": "Allocate",
-    "lock": "Rune required",
-    "simulated": "This simulation assumes matching runes are equipped."
-  },
   "acolyte0Angelus": {
     "name": "Angelus",
     "description": {

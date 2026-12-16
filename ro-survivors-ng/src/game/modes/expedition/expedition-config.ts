@@ -75,7 +75,6 @@ export function expeditionConfigs(
     zeroDamageSkillRules: replay.zeroDamageSkillRules === 1,
     deadTargetMultiHitRules: replay.deadTargetMultiHitRules === 1,
     meatPickupRules: replay.meatPickupRules === 1,
-    legacyStarTide: replay.relicRuneRules !== 1,
   } : stageId === 'endless' ? {
     ...config,
     expandedContent,

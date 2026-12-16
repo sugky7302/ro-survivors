@@ -24,11 +24,11 @@ it('T01 預覽不寫入，預設與快照不重複計數，完整備份及相容
   const original = JSON.stringify(source);
   const result = previewMigration(source)!;
   expect(JSON.stringify(source)).toBe(original);
-  expect(result.stats).toMatchObject({ loose: 3, socketed: 1, gear: 1, stones: 5, runes: 1, presets: 2, snapshots: 1 });
+  expect(result.stats).toMatchObject({ loose: 3, socketed: 1, gear: 1, stones: 5, presets: 2, snapshots: 1 });
   expect(result.gains).toEqual({ str: 14, luk: 2 });
   expect(result.save.data[account]).toMatchObject({
-    inventory: [{ uid: 'armor15', baseProgress: { tier: 3, fp: 14 }, refine: 10, cards: [4001, null], runes: ['poringGel'] }],
-    runes: { thiefBugShell: 1 }, affixShards: result.gains, dust: 50, forgeDust: 17, baseStones: { 3: 5 },
+    inventory: [{ uid: 'armor15', baseProgress: { tier: 3, fp: 14 }, refine: 10, cards: [4001, null] }],
+    affixShards: result.gains, dust: 50, forgeDust: 17, baseStones: { 3: 5 },
   });
   expect(result.save.data['ro-survivors.run.v1.knight2']).toEqual(source.data['ro-survivors.run.v1.knight2']);
   expect(previewMigration(result.save)).toBeUndefined();
@@ -74,7 +74,7 @@ it('轉換及完整備份重讀後，相同配置的固定種子戰鬥一致', (
   const results = [save, readTransferSave(JSON.stringify(save)), { data: { [account]: fresh } }].map(archive => {
     const sim = new DefaultBattleSimulator();
     const stash = normalizeAccountStash(archive.data[account] as AccountStashV1);
-    sim.init({ ...setup, stash, character: { ...setup.character, talents: {}, runeWordChoice: { uid: null } } });
+    sim.init({ ...setup, stash, character: { ...setup.character, talents: {} } });
     for (let i = 0; i < 180; i++) sim.step(50, { moveX: 0, moveY: 0 });
     return { events: sim.drainEvents(), summary: sim.abort() };
   });

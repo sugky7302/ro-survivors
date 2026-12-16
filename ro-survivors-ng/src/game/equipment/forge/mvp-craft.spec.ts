@@ -5,11 +5,11 @@ import { previewImprints, extractImprints, graftChoices, graftImprint, type Work
 
 const baseProgress = { tier: 3, fp: 6, branch: 'speed' } as const;
 const source: GearInstance = { uid: 'boss', itemId: 1104, mvpOrigin: 'exalted', quality: 3, baseProgress,
-  cards: [4004, null], runes: ['obsidian_disaster'], affixes: [
+  cards: [4004, null], affixes: [
     { stat: 'str', tier: 6, value: 15 }, { stat: 'int', tier: 7, value: 21 },
   ] };
 const target: GearInstance = { uid: 'weapon', itemId: 1104, quality: 2, baseProgress,
-  cards: [4142, null], runes: [null], affixes: [{ stat: 'dex', tier: 4, value: 8 }, { stat: 'agi', tier: 2, value: 3 }] };
+  cards: [4142, null], affixes: [{ stat: 'dex', tier: 4, value: 8 }, { stat: 'agi', tier: 2, value: 3 }] };
 
 /** 建立已卸下的來源與正在穿戴的目標。 */
 function workshop(item = source, destination = target): Workshop {
@@ -24,7 +24,7 @@ it.each([0, 1])('雙崇高各產一枚，使用第 %i 欄的印記不消耗另�
   expect(marks.map(mark => mark.id)).toEqual(['boss:0', 'boss:1']);
   const pick = marks[index]!;
   const extracted = extractImprints(ctx, gear)!;
-  expect(extracted).toMatchObject({ cards: { 4004: 1 }, runes: { obsidian_disaster: 1 }, inventory: [target] });
+  expect(extracted).toMatchObject({ cards: { 4004: 1 }, inventory: [target] });
   expect(extracted.imprints).toEqual(marks);
   expect(isAccountStashV1(JSON.parse(JSON.stringify(extracted)))).toBe(true);
   const next = { ...ctx, stash: extracted };
@@ -57,7 +57,7 @@ it('固定傳奇、保護、穿戴、假冒品質、舊裝備與退庫溢位都�
   const other = { id: 'other', equipped: { weapon: gear.uid } };
   expect(previewImprints({ ...ctx, others: [other] }, gear)).toEqual([]);
   expect(previewImprints({ ...ctx, owner: other }, gear)).toEqual([]);
-  const full = { ...ctx.stash, runes: { obsidian_disaster: Number.MAX_SAFE_INTEGER } };
+  const full = { ...ctx.stash, cards: { 4004: Number.MAX_SAFE_INTEGER } };
   expect(extractImprints({ ...ctx, stash: full }, gear)).toBeUndefined();
   expect(full.inventory).toEqual([source, target]);
 });

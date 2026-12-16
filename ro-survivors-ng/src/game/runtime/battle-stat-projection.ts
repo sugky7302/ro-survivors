@@ -1,5 +1,4 @@
 import { expeditionAttack } from '../skills/skill-modifiers';
-import { basicChain } from '../talents/rune-talents';
 import { AGI_HASTE_PER_POINT } from '../combat/combat.constants';
 import { hasteFactor } from '../combat/cast-time';
 import { BattlePickerChoiceKind, type BattlePickerChoice, type PickerEffectPreview } from '../progression/picker-state';
@@ -77,12 +76,6 @@ export function previewPickerChoice(this: BattleStatProjection, choice: BattlePi
       this.difficulty.easy === 1, { expeditionAgi: this.config.phasedSkills ? this.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules });
     if (modified) {
       const skill = { before: this.getSkillTooltipStats(targetId), after: modified };
-      if (slot?.isBasic && this.config.expeditionPlan) {
-        const bonus = this.derived.skillLevelSources?.[targetId] ?? 0;
-        const current = basicChain(this.config.character, slot.level, bonus);
-        const next = basicChain(this.config.character, projected.level, bonus);
-        if (next.chance > current.chance) return { skill, chainChance: next.chance };
-      }
       return { skill };
     }
   }
@@ -105,7 +98,6 @@ function statInputs(
     agiDexBuff: host.getBuffSnapshot().agiDex,
     overflowRules: host.overflowRules,
     forgeSkillRules: host.config.forgeSkillRules,
-    legacyStarTide: host.config.legacyStarTide,
     skillLevelAffixRules: host.skillLevelAffixRules,
     easyMode: host.difficulty.easy === 1,
     expandedContent: host.expandedContent,

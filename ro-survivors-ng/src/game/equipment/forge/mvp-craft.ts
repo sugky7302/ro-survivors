@@ -35,21 +35,14 @@ export function previewImprints(context: Workshop, gear: GearInstance): Imprint[
   return candidates.length <= 2 ? candidates : [];
 }
 
-/** 每條崇高各發一枚印記，同步退還卡片與符文。任一欄位無效或重送時整筆失敗。 */
+/** 每條崇高各發一枚印記，同步退還卡片。任一欄位無效或重送時整筆失敗。 */
 export function extractImprints(context: Workshop, gear: GearInstance): AccountStash | undefined {
   const options = previewImprints(context, gear);
   if (!options.length) return;
   const { stash, owner, others } = context;
   const removal = removeGearSafely(stash, gear.uid, owner.id, [owner, ...others]);
   if (!removal.ok) return;
-  const runes = { ...stash.runes };
-  for (const rune of gear.runes ?? []) {
-    if (!rune) continue;
-    const amount = (Object.hasOwn(runes, rune) ? runes[rune]! : 0) + 1;
-    if (!Number.isSafeInteger(amount)) return;
-    Object.defineProperty(runes, rune, { value: amount, writable: true, enumerable: true, configurable: true });
-  }
-  return { ...removal.stash, runes, imprints: [...(stash.imprints ?? []), ...options] };
+  return { ...removal.stash, imprints: [...(stash.imprints ?? []), ...options] };
 }
 
 /** 嫁接只覆蓋既有欄位。列出被覆蓋詞綴、新詞綴與剩餘 FP。 */

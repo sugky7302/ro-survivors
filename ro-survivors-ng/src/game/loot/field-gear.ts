@@ -33,7 +33,6 @@ export function rollFieldGear(
     uid, itemId, quality, tier, ilvl, refine: 0, affixes, affixPoolRules: 2,
     baseProgress: { tier, fp, ...(tier > 1 && { branch: weapon ? 'power' : 'defense' }) },
     cards: Array.from({ length: limits.cards }, () => null),
-    runes: Array.from({ length: limits.runes }, () => null),
     ...(tier === 3 && exalted.length && quality === 3 ? { mvpOrigin: 'exalted' as const } : {}),
   };
 }
@@ -43,7 +42,7 @@ export function salvageableShards(gear: GearInstance): string[] | undefined {
   const base = gear.baseProgress;
   if (!base || gear.mvpOrigin || gear.safe || gear.owner || gear.unid || gear.forge || gear.qualityUpgrade ||
       gear.gearEffects?.length || gear.refine || gear.jewels?.some(Boolean) || gear.cards.some(Boolean) ||
-      gear.runes?.some(Boolean) || gear.quality === undefined || gear.quality >= 4 ||
+      gear.quality === undefined || gear.quality >= 4 ||
       (gear.quality === 3 && base.fp > 2)) return;
   const shards: string[] = [];
   for (const raw of gear.affixes ?? []) {

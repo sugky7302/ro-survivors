@@ -7,6 +7,11 @@
     "exploration": "Exploración"
   },
   "splitOnHit": "Al impactar genera dos proyectiles que no se dividen.",
+  "card": {
+    "volley5": "Umbral Nv.5: más proyectiles.",
+    "wide5": "Umbral Nv.5: área +15%.",
+    "apex10": "Umbral Nv.10: +1 objetivo."
+  },
   "skillLevel": {
     "label": "Nivel efectivo",
     "summary": "Partida {run} + Equipo {gear} = {effective}",

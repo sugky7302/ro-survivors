@@ -2,10 +2,9 @@ import { createMulberry32 } from '@engine';
 import { fieldTable } from '../difficulty/hunt-rewards';
 import { BASE_AFFIX_STATS } from '../equipment/base-progress';
 import { SKILL_LEVEL_NAMES } from '../equipment/skill-level-affix.rules';
-import type { AccountStash, GearInstance } from '../inventory/account-stash';
+import { recordSettledRun, type AccountStash, type GearInstance } from '../inventory/account-stash';
 import type { Hunt } from '../modes/expedition/hunt';
 import { getWorldEntryForStage } from '../stages/world-map.catalog';
-import { RUNE_TALENTS } from '../talents/rune-talents';
 import { rollFieldGear, salvageableShards } from './field-gear';
 import { huntPool } from './hunt-drops';
 
@@ -16,7 +15,6 @@ export interface FieldRewards {
   readonly materials: Record<number, number>;
   readonly affixShards: Record<string, number>;
   readonly baseStones: Partial<Record<2 | 3, number>>;
-  readonly runes: Record<string, number>;
   readonly salvaged: number;
 }
 
@@ -27,14 +25,15 @@ export function materialChance(base: number, bonus: number): number {
 
 /** 各獎項使用固定順序，變更崇高機率不改變固定傳奇的判定。 */
 export function rollMvpRewards(table: number, bonus: number, rng: () => number) {
-  const rune = table >= 2 && rng() < 0.1;
+  // 舊版此處擲符文掉落。保留這次擲骰，讓固定傳奇與崇高的判定順序不變。
+  if (table >= 2) rng();
   const fixed = table === 4 && rng() < 0.01;
   const ranks: (6 | 7)[] = [];
   if (table >= 3 && rng() < 0.05 * (1 + bonus)) {
     const count = table === 4 && rng() < 0.2 ? 2 : 1;
     while (ranks.length < count) ranks.push(table === 4 && rng() < 0.25 ? 7 : 6);
   }
-  return { rune, fixed, ranks };
+  return { fixed, ranks };
 }
 
 /** 限已驗證的狩獵或首張遠征。獨立亂數讓續玩與重試取得相同結果。 */
@@ -51,7 +50,6 @@ export function settleField(input: {
   const materials: Record<number, number> = {};
   const affixShards: Record<string, number> = {};
   const baseStones: FieldRewards['baseStones'] = {};
-  const runes: Record<string, number> = {};
   const stone = table === 1 ? 2 : 3;
   const ores = table === 1 ? [984, 985] : [7620, 7619, 1011];
   for (let i = 0; i < Math.floor(input.kills / 100); i++) {
@@ -74,8 +72,7 @@ export function settleField(input: {
   const boss = entry.gate.mvp?.id;
   if (hunt && boss && input.victory && input.mvps.includes(boss)) {
     const random = createMulberry32((seed ^ 0x6dc59bb3) >>> 0);
-    const { rune, fixed, ranks } = rollMvpRewards(table, input.exalted, random);
-    if (rune) runes[RUNE_TALENTS[Math.floor(random() * RUNE_TALENTS.length)]!.rune] = 1;
+    const { fixed, ranks } = rollMvpRewards(table, input.exalted, random);
     const pool = huntPool(entry.entryId, boss, !!entry.gate.expanded, hunt.selection.version).equipment;
     const id = pool[0]?.id;
     if (id && fixed) {
@@ -86,13 +83,13 @@ export function settleField(input: {
       gear.push(rollFieldGear('exalted_' + boss, pool[Math.floor(random() * pool.length)]!.id, 3, 3, 1, 0, random, ranks));
     }
   }
-  return { gear, zeny: salvaged * 10, rewards: { materials, baseStones, affixShards, runes, salvaged } };
+  return { gear, zeny: salvaged * 10, rewards: { materials, baseStones, affixShards, salvaged } };
 }
 
 /** 在同一份待寫入倉庫合併材料與結算識別碼。呼叫前必須排除已領取的局。 */
 export function grantField(stash: AccountStash, rewards: FieldRewards, id?: string): AccountStash {
   const result = { ...stash };
-  for (const key of ['materials', 'baseStones', 'affixShards', 'runes'] as const) {
+  for (const key of ['materials', 'baseStones', 'affixShards'] as const) {
     const counts: Record<string, number> = { ...stash[key] };
     for (const [name, added] of Object.entries(rewards[key])) {
       const value = (counts[name] ?? 0) + added;
@@ -101,7 +98,5 @@ export function grantField(stash: AccountStash, rewards: FieldRewards, id?: stri
     }
     result[key] = counts;
   }
-  result.runeCatalog = [...new Set([...(stash.runeCatalog ?? []), ...Object.keys(rewards.runes)])];
-  if (id) result.runeRewardedRuns = [...(stash.runeRewardedRuns ?? []), id];
-  return result;
+  return id ? recordSettledRun(result, id) : result;
 }

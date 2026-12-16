@@ -4,7 +4,6 @@ import { expeditionUpgrade } from '../progression/level-up-options';
 import { elixirBonus, EXPEDITION_ITEM_BY_ID, itemIncrement } from '../run-items/expedition-items';
 import { decodeRunSnapshot, encodeRunSnapshot } from '../saves/run-session/snapshot-codec';
 import { applySkillUpgrade, createRuntimeSkillSlot, tickSkillSlot } from '../skills/skill-executor';
-import { chainTrigger } from '../talents/rune-talents';
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
 
@@ -57,8 +56,9 @@ it('藍以下不抽離散屬性。傳說衝等直接跨越天賦門檻', () => {
     const draws = [0, random];
     const card = expeditionUpgrade(slot, 4, () => draws.shift()!, new Set());
     expect(card.levels).toBe(levels);
+    const before = slot.level;
     applySkillUpgrade(slot, card);
-    expect(chainTrigger({ 'assassin.chain': 4 }, slot.level, 0).chance).toBe(levels === 3 ? 0.15 : 0.3);
+    expect(slot.level - before).toBe(levels);
   }
 });
 
@@ -138,60 +138,3 @@ it('尋寶與幸運相加一次，只提高稀有以上的相對權重', () => {
   expect(rollExpeditionQuality(0.3, false, () => 0.767)).toBe(2);
 });
 
-it('無盡連攜只在盜賊系普攻跨級時提示，二刀連擊命中才判定並保留內冷', () => {
-  const { setup, first } = legacyExpedition();
-  const sim = new DefaultBattleSimulator();
-  const config = { ...setup, stageId: 'prontera', rng: () => 0.1,
-    character: { ...first, job: 'assassin' as const, talents: { 'assassin.chain': 4 } } };
-  sim.init(config);
-  const basic = sim.skills[0];
-  const card = { kind: 'upgrade_skill', targetId: basic.id, aspect: 'dmg', amount: 0.1,
-    id: 'up', titleKey: 'skill.picker.level', descriptionKey: 'skill.picker.level', icon: '', rarity: 0 } as const;
-  basic.level = 4;
-  expect(sim.previewPickerChoice(card)?.chainChance).toBe(0.15);
-  basic.level = 9;
-  expect(sim.previewPickerChoice(card)?.chainChance).toBe(0.3);
-  basic.level = 10;
-  expect(sim.previewPickerChoice(card)?.chainChance).toBeUndefined();
-  const targetId = sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 10, y: sim.playerY, hp: 100000 })!;
-  const hit = { targetId, rawDamage: 10, skillId: basic.id, isBasic: true, element: 'neutral',
-    fromX: sim.playerX, fromY: sim.playerY };
-  sim.dealSkillDamage(hit);
-  expect(sim.gearEffectState.cooldowns['assassin_chain']).toBeUndefined();
-  for (let i = 0; i < 2; i++) sim.dealSkillDamage({ ...hit, hitContext: { doubleAttack: true } });
-  const snapshot = sim.toSnapshot(0);
-  // 近戰浮字延遲顯示，先保存剛觸發時的內冷。
-  for (let i = 0; i < 4; i++) sim.step(50, { moveX: 0, moveY: 0 });
-  const strikes = sim.drainEvents().filter(e => e.type === 'damage' && e.skillId === 'sonic_blow');
-  expect(strikes).toHaveLength(1);
-  expect(strikes[0]).toMatchObject({ crit: true });
-  expect(sim.skillSlots).toEqual([]);
-  sim.fromSnapshot(snapshot, config);
-  expect(sim.gearEffectState.cooldowns['assassin_chain']).toBe(200);
-  sim.init({ ...config, character: first });
-  sim.skills[0].level = 4;
-  expect(sim.previewPickerChoice({ ...card, targetId: sim.skills[0].id })?.chainChance).toBeUndefined();
-});
-
-it.each([[4, 0.01, 0], [5, 0.14, 1], [5, 0.15, 0], [10, 0.29, 1], [10, 0.3, 0]])(
-  '普攻 %i 級的自然回音在亂數 %f 時追加 %i 次，不挪用主動格', (level, roll, expected) => {
-    const { setup, first } = legacyExpedition();
-    const sim = new DefaultBattleSimulator();
-    sim.init({ ...setup, stageId: 'prontera', overflowRules: true, rng: () => roll,
-      character: { ...first, job: 'assassin', talents: { 'assassin.chain': 4 } } });
-    sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 10, y: sim.playerY, hp: 100000 });
-    sim.stats = { ...sim.stats, critChance: 0, doubleChance: 1 };
-    const basic = sim.skills[0];
-    basic.level = level;
-    basic.cooldownMs = 0;
-    const host = sim.buildSkillHost(sim.getBuffSnapshot());
-    tickSkillSlot(basic, 10, host);
-    expect(basic.echoes).toHaveLength(1);
-    expect(sim.gearEffectState.cooldowns['assassin_chain']).toBeUndefined();
-    basic.cooldownMs = 2000;
-    for (let i = 0; i < 20; i++) sim.step(50, { moveX: 0, moveY: 0 });
-    const hits = sim.drainEvents().filter(e => e.type === 'damage' && e.skillId === 'sonic_blow');
-    expect(hits.length > 0).toBe(Boolean(expected));
-    for (const hit of hits) expect(hit).toMatchObject({ crit: level >= 10 });
-    expect(sim.skillSlots).toEqual([]);
-  });

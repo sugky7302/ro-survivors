@@ -81,8 +81,8 @@
         "description": "培養各職業的天賦，二轉後解鎖進階技能與分支。"
       },
       "equipment": {
-        "title": "精煉裝備與符文",
-        "description": "在鐵匠處精煉裝備並合成符文，照配方組成符文之語。"
+        "title": "精煉與鑲卡",
+        "description": "在鐵匠處精煉裝備、開孔並鑲入卡片。"
       },
       "boss": {
         "title": "挑戰 MVP 首領",

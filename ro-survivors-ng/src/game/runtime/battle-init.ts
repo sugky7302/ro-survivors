@@ -122,8 +122,6 @@ export interface BattleInitConfig {
   readonly meatPickupRules?: boolean;
   /** 舊有續玩快照要求保留原技能修飾規則。 */
   readonly forgeSkillRules?: boolean;
-  /** 舊局續玩時保留星瀾的舊品質門檻。 */
-  readonly legacyStarTide?: boolean;
   readonly character: Character;
   readonly stash: AccountStash;
   readonly stageId: string;

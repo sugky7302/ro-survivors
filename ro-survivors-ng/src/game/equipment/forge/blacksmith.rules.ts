@@ -15,8 +15,6 @@ import {
   forgeStepAt, selectForgeAffix,
 } from '../forge.rules';
 import { getRefineKind, getBaseRefinement } from '../refine.rules';
-import { RUNES } from '../runes.catalog';
-import type { RuneId } from '../runes.schema';
 import {
   beginTieredForgeReroll, finishTieredForgeReroll, quoteTieredForgeCraft, toggleTieredForgeLock,
 } from '../tiered-forge-craft.rules';
@@ -207,7 +205,7 @@ function replaceForgeGear(stash: AccountStash, gear: GearInstance): AccountStash
 export function getBlacksmithSocketOffer(gear: GearInstance, stash: AccountStash, kind: ForgeSocketKind) {
   const quote = quoteForgeSocket(gear, kind);
   if (!quote) return undefined;
-  const owned = quote.material === undefined ? stash.runeFragments ?? 0 : stash.materials[quote.material] ?? 0;
+  const owned = quote.material === undefined ? 0 : stash.materials[quote.material] ?? 0;
   const { zeny, ...socket } = quote;
   const kafra = zenyToKafra(zeny);
   return { ...socket, kafra, owned, available: quote.opened < quote.limit && owned >= quote.count && stash.kafra >= kafra };
@@ -229,25 +227,8 @@ export function openBlacksmithSocket(
     if (left > 0) materials[offer.material] = left;
     else delete materials[offer.material];
   }
-  const result = kind === ForgeSocketKind.Card ? { ...gear, cards: [...gear.cards, null] }
-    : { ...gear, runes: [...(gear.runes ?? []), null] };
-  return {
-    ...replaceForgeGear(stash, result), materials, kafra: stash.kafra - offer.kafra,
-    ...(offer.material === undefined && { runeFragments: offer.owned - offer.count }),
-  };
-}
-
-/** 扣除固定碎片及卡普拉點數，並在同一次結算記錄符文首次取得。 */
-export function craftRune(stash: AccountStash, id: RuneId): AccountStash | undefined {
-  const recipe = RUNES[id];
-  const fragments = stash.runeFragments ?? 0;
-  const cost = zenyToKafra(recipe.zeny);
-  if (fragments < recipe.fragments || stash.kafra < cost) return undefined;
-  return {
-    ...stash, runeFragments: fragments - recipe.fragments, kafra: stash.kafra - cost,
-    runes: { ...stash.runes, [id]: Math.min(Number.MAX_SAFE_INTEGER, (stash.runes?.[id] ?? 0) + 1) },
-    runeCatalog: [...new Set([...(stash.runeCatalog ?? []), id])],
-  };
+  const result = { ...gear, cards: [...gear.cards, null] };
+  return { ...replaceForgeGear(stash, result), materials, kafra: stash.kafra - offer.kafra };
 }
 
 /** 依部位列出合法升階分支。三階保留原分支。 */
@@ -276,7 +257,6 @@ export function promoteBase(
   const next: GearInstance = {
     ...gear, baseProgress: { tier, fp, branch },
     cards: Array.from({ length: limit.cards }, (_, i) => gear.cards[i] ?? null),
-    runes: Array.from({ length: limit.runes }, (_, i) => gear.runes?.[i] ?? null),
   };
   return { ...stash, baseStones: { ...stash.baseStones, [tier]: count - 1 },
     inventory: stash.inventory.map(item => item === gear ? next : item) };

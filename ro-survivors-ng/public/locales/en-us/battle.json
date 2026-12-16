@@ -7,6 +7,11 @@
     "exploration": "Exploration"
   },
   "splitOnHit": "Splits on hit into two projectiles that cannot split again.",
+  "card": {
+    "volley5": "Level 5 threshold: more projectiles.",
+    "wide5": "Level 5 threshold: area +15%.",
+    "apex10": "Level 10 threshold: +1 target."
+  },
   "skillLevel": {
     "label": "Effective level",
     "summary": "Run {run} + Gear {gear} = {effective}",

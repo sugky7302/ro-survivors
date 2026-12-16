@@ -4,7 +4,7 @@ import { ForgeSocketKind } from '../forge-sockets.rules';
 import { ForgeQuality } from '../forge.constants';
 import { readForgeState, rollForgePilot } from '../forge.rules';
 import {
-  craftRune, openBlacksmithSocket, payForgeLock, payForgeReroll, settleForgeReroll,
+  openBlacksmithSocket, payForgeLock, payForgeReroll, settleForgeReroll,
 } from './blacksmith.rules';
 import { quoteTieredForgeCraft } from '../tiered-forge-craft.rules';
 import { isAccountStashV1, normalizeAccountStash } from '../../inventory/account-stash';
@@ -64,30 +64,17 @@ describe('鐵匠鑄造', () => {
 });
 
 describe('新制開孔', () => {
-  it('按序開孔、扣除材料與卡普拉點數，並保留既有符文', () => {
-    const gear = rollForgePilot({ uid: 'socket-test', itemId: 2104, quality: ForgeQuality.Epic, cards: [], runes: ['poringGel'] }, () => 0)!;
-    const stash = normalizeAccountStash({ inventory: [gear], materials: { 1011: 1, 985: 1 }, runeFragments: 4, kafra: 153 });
+  it('按序開孔、扣除材料與卡普拉點數', () => {
+    const gear = rollForgePilot({ uid: 'socket-test', itemId: 2104, quality: ForgeQuality.Epic, cards: [] }, () => 0)!;
+    const stash = normalizeAccountStash({ inventory: [gear], materials: { 1011: 1 }, kafra: 120 });
     const first = openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [])!;
     expect(first.inventory[0]?.cards).toEqual([null]);
     expect(first.materials[1011]).toBeUndefined();
     expect(openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Card, 'a', [])).toBeUndefined();
     const second = openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Jewel, 'a', [])!;
     expect(second).toBeUndefined();
-    const third = openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Rune, 'a', [])!;
-    expect(third.inventory[0]).toMatchObject({ runes: ['poringGel', null] });
-    expect(third).toMatchObject({ materials: { 985: 1 }, runeFragments: 0, kafra: 38 });
+    expect(first.kafra).toBeLessThan(stash.kafra);
     expect(openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [{ id: 'b', equipped: { shield: gear.uid } }])).toBeUndefined();
-  });
-});
-
-describe('合成符文', () => {
-  it('扣除材料及費用並記錄首次取得，材料不足時保留原值', () => {
-    const stash = normalizeAccountStash({ runeFragments: 8, kafra: 76 });
-    const once = craftRune(stash, 'poringGel')!;
-    const twice = craftRune(once, 'poringGel')!;
-    expect(twice).toMatchObject({ runeFragments: 0, kafra: 0, runes: { poringGel: 2 }, runeCatalog: ['poringGel'] });
-    expect(craftRune(twice, 'poringGel')).toBeUndefined();
-    expect(stash.runeFragments).toBe(8);
   });
 });
 
@@ -96,7 +83,7 @@ describe('已升階裝備的單條重擲', () => {
     const [min, max] = affixTierBands('agi')![2]!;
     const gear = {
       uid: 'tiered', itemId: 2104, quality: ForgeQuality.Epic, refine: 7, cards: [4001], jewels: ['jewel'],
-      runes: ['poringGel'], gearEffects: ['stigmata'],
+      gearEffects: ['stigmata'],
       qualityUpgrade: { version: 1 as const, fixedCount: 1, randomCount: 2, socketQuality: 2 },
       affixes: [
         { stat: 'str', tier: 2, value: 5 },
@@ -131,7 +118,7 @@ describe('已升階裝備的單條重擲', () => {
     const done = settleForgeReroll(resumed, item.uid, 0, 0)!;
     expect(done).toMatchObject({ kafra: 50, materials: {} });
     expect(done.inventory[0]).toMatchObject({ refine: 7, quality: ForgeQuality.Epic, cards: gear.cards, jewels: gear.jewels,
-      runes: gear.runes, gearEffects: gear.gearEffects, affixes: gear.affixes.map((affix, index) =>
+      gearEffects: gear.gearEffects, affixes: gear.affixes.map((affix, index) =>
         index === 1 ? { ...affix, value: min } : affix) });
     expect(quoteTieredForgeCraft(done.inventory[0]!)?.state.used).toBe(forged ? 3 : 1);
     expect(settleForgeReroll(done, item.uid, 0, 0)).toBeUndefined();

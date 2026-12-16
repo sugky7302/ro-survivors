@@ -10,8 +10,6 @@
     "cooldown": "Base cooldown"
   },
   "picker": {
-    "chain": "Double Attack hit → 15% Sonic Blow",
-    "chainCritical": "Double Attack hit → 30% guaranteed critical Sonic Blow",
     "levelGains": "Lv {n}: +{d}% damage · +{h}% HP per {levels} levels",
     "level": "Lv {n}",
     "currentValue": "(Now {v})",

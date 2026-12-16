@@ -7,6 +7,11 @@
     "exploration": "探索の秘薬"
   },
   "splitOnHit": "命中時に子弾を2発放つ。子弾は分裂しない。",
+  "card": {
+    "volley5": "Lv.5 解放：弾数が増える。",
+    "wide5": "Lv.5 解放：範囲 +15%。",
+    "apex10": "Lv.10 解放：対象数 +1。"
+  },
   "skillLevel": {
     "label": "有効レベル",
     "summary": "ラン中 {run} + 装備 {gear} = {effective}",

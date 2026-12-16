@@ -1,7 +1,7 @@
 {
   "mvp": {
     "extract": "Extraer sello MVP",
-    "loss": "La extracción consume el equipo y otorga un sello por cada afijo exaltado. Las cartas y runas vuelven al almacén.",
+    "loss": "La extracción consume el equipo y otorga un sello por cada afijo exaltado. Las cartas vuelven al almacén.",
     "take": "Confirmar extracción ({count})",
     "blocked": "Revisa protección, equipo, afijos y FP.",
     "graft": "Injertar sello MVP",
@@ -79,7 +79,7 @@
       "chooseEffect": "Elige un efecto de equipo",
       "missingDust": "Faltan {count} de polvo de forja.",
       "dismantleReward": "Recibes {count} de polvo de forja.",
-      "dismantleBlocked": "Quita el equipo y su protección. Retira las runas y completa las elecciones y la conversión pendientes.",
+      "dismantleBlocked": "Quita el equipo y su protección. Completa las elecciones y la conversión pendientes.",
       "dismantleConfirm": "¿Desmontar {name} para recibir {count} de polvo de forja? Las cartas engarzadas volverán al álbum."
     },
     "layout": {
@@ -98,7 +98,7 @@
       "socketAction": "Estado y acción",
       "socketFull": "Todas abiertas",
       "socketLocked": "No disponible",
-      "socketNote": "Abre una ranura aquí para insertar una carta o runa.",
+      "socketNote": "Abre una ranura aquí para insertar una carta.",
       "forgePreview": "Vista previa de la forja",
       "lock": "Bloquear",
       "unlock": "Desbloquear",
@@ -123,13 +123,8 @@
         "empty": "No hay equipo con afijos que puedas elegir, bloquear o volver a tirar."
       },
       "sockets": {
-        "description": "Abre una ranura aquí para insertar una carta o runa.",
+        "description": "Abre una ranura aquí para insertar una carta.",
         "empty": "No hay equipo en el que se puedan abrir más ranuras."
-      },
-      "runes": {
-        "description": "Usa fragmentos de runa y Zeny para crear runas.",
-        "empty": "No necesitas elegir equipo para crear runas.",
-        "label": "Runas"
       }
     },
     "atMaximum": "Ya está al máximo (+{n}).",

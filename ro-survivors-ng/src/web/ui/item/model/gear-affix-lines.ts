@@ -93,10 +93,10 @@ const EFFECT_PERCENT_STATS = new Set<string>([
   'speedMult', 'stunChance', 'zenyMult',
 ]);
 
-/** 一列裝備效果及其來源。符文效果另記來源，以區別裝備本身的屬性。 */
+/** 一列裝備效果及其來源。來源區別固定與隨機屬性。 */
 export interface GearAffixLine {
   readonly text: string;
-  readonly source: 'fixed' | 'random' | 'rune' | 'rune-word';
+  readonly source: 'fixed' | 'random';
 }
 
 /** 把裝備屬性加上固定或隨機標記，供清單及文字提示共用。 */

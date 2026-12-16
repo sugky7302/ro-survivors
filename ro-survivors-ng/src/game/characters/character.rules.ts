@@ -182,9 +182,19 @@ export function migrateStandalonePromotion(saved: CharacterV1): CharacterV1 {
   };
 }
 
+/** 舊版需要裝備符文才能購買的稀有天賦。符文已移除，讀檔時一律丟棄。 */
+const LEGACY_RUNE_TALENT_IDS: ReadonlySet<string> = new Set(['wizard.shadow', 'assassin.chain', 'assassin.venom']);
+
+/** 丟棄舊版符文天賦與符文之語選擇，其餘欄位維持原樣。 */
+function stripLegacyRuneFields(input: CharacterV1): CharacterV1 {
+  const { runeWordChoice: _choice, ...rest } = input as CharacterV1 & { readonly runeWordChoice?: unknown };
+  if (!input.talents || !Object.keys(input.talents).some((id) => LEGACY_RUNE_TALENT_IDS.has(id))) return rest;
+  return { ...rest, talents: Object.fromEntries(Object.entries(input.talents).filter(([id]) => !LEGACY_RUNE_TALENT_IDS.has(id))) };
+}
+
 /** 為遊戲流程補齊角色欄位，並正規化原作與舊單機存檔。 */
 export function normalizeCharacter(input: CharacterV1): Character {
-  const saved = migrateStandalonePromotion(input);
+  const saved = migrateStandalonePromotion(stripLegacyRuneFields(input));
   const job = saved.job === 'novice' ? JobId.Swordsman : saved.job;
   const progress = normalizedGrowth(saved, job);
   const stats = Object.fromEntries(PRIMARY_STATS.map((stat) => {
