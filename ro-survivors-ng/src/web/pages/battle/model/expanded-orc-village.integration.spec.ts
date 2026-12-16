@@ -189,7 +189,7 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
       type: 'boss_announce', defId: 'high_orc', tier: 'mini',
     }));
     const highOrc = sim.getState().monsters.find(({ defId }) => defId === 'high_orc')!;
-    expect(highOrc.maxHp).toBe(684_000);
+    expect(highOrc.maxHp).toBe(81_626);
 
     sim.fromSnapshot({ ...start, time: 359.95, nextBoss: 1 }, config);
     expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
@@ -204,7 +204,7 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
 
     // 驗證獸人英雄 HP（4,750,000 × 0.95 = 4,512,500）與沿用既有原作四招（main @396186）
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'orc_hero')!;
-    expect(boss.maxHp).toBe(4_512_500);
+    expect(boss.maxHp).toBe(1_020_324);
     const nearBossSnap = decodeRunSnapshot(encodeRunSnapshot({
       ...sim.toSnapshot(0),
       player: { x: boss.x - 120, y: boss.y },
@@ -225,7 +225,7 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
     }))!;
     const resumed = createBattleSimulator();
     expect(resumed.fromSnapshot(saved, config).monsters).toContainEqual(expect.objectContaining({
-      defId: 'orc_hero', hp: 1, maxHp: 4_512_500, damage: 138,
+      defId: 'orc_hero', hp: 1, maxHp: 1_020_324, damage: 138,
     }));
     expect(advance(resumed, 20_000)).toContainEqual({ type: 'battle_end', victory: true });
     const summary = resumed.getState().summary!;

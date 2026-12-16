@@ -147,7 +147,7 @@ describe('原生夢羅克金字塔', () => {
     expect(early.every(({ defId }) => pyramidPool.has(defId))).toBe(true);
     expect(early.some(({ elite }) => elite)).toBe(true);
 
-    for (const [index, [time, id, maxHp]] of [[180, 'ghostring', 950_000], [360, 'deviling', 1_200_000]].entries()) {
+    for (const [index, [time, id, maxHp]] of [[180, 'ghostring', 45_401], [360, 'deviling', 45_401]].entries()) {
       sim.fromSnapshot({ ...start, time: Number(time) - 0.05, nextBoss: index }, config);
       expect(advance(sim, 50)).toContainEqual(expect.objectContaining({ type: 'boss_announce', defId: id, tier: 'mini' }));
       expect(sim.getState().monsters).toContainEqual(expect.objectContaining({ defId: id, maxHp, damage: 54 }));
@@ -159,7 +159,7 @@ describe('原生夢羅克金字塔', () => {
     expect(sim.getState().wave.mvpEnrageAtMs).toBe(720_000);
 
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'osiris')!;
-    expect(boss.maxHp).toBe(2_600_000);
+    expect(boss.maxHp).toBe(681_025);
     expect(advance(sim, 2500)).toContainEqual(expect.objectContaining({
       type: 'boss_cast', nameKey: expect.stringMatching(/Maldición|Arenas|Teletransporte|Levantaos/u),
     }));
@@ -171,7 +171,7 @@ describe('原生夢羅克金字塔', () => {
     }))!;
     const resumed = createBattleSimulator();
     expect(resumed.fromSnapshot(saved, config).monsters).toContainEqual(expect.objectContaining({
-      defId: 'osiris', hp: 1, maxHp: 2_600_000, damage: 75,
+      defId: 'osiris', hp: 1, maxHp: 681_025, damage: 75,
     }));
     resumed.spawnTestMonster({ defId: 'mummy', x: survivingBoss.x + 160, y: survivingBoss.y, hp: 9_999_999 });
     for (let elapsed = 0; elapsed < 6000 && resumed.getState().wave.lootUntilMs === null; elapsed += 50) {

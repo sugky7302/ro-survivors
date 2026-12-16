@@ -153,8 +153,8 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     const coldbolt = state.damageLog.find((d) => d.skillId === 'coldbolt');
     const neighbor = state.monsters.find((m) => m.id === neighborId);
     expect(sawIceBurstFx).toBe(true);
-    expect(coldbolt?.totalDamage).toBe(9);
-    expect(coldbolt?.byPart).toEqual({ 'Estallido helado': 9 });
+    expect(coldbolt?.totalDamage).toBe(22);
+    expect(coldbolt?.byPart).toEqual({ 'Estallido helado': 22 });
     expect(state.damageLog.some(({ skillId }) => skillId === 'frost_diver')).toBe(false);
     expect(neighbor?.hp ?? 50_000).toBeLessThan(50_000);
   });

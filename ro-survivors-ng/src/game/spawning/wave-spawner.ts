@@ -10,6 +10,7 @@ import { connectedWalkablePoints, nearestWalkablePoint } from '@engine';
 import { countTier3Modifiers, scaleByTier3Modifiers } from '../difficulty/difficulty.rules';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import { ELITE_MULTIPLIERS, getMonster } from '../monsters/monsters.rules';
+import { curveHpRatio } from '../monsters/monster-level.rules';
 import { bossAttackRate, MonsterTier } from '../monsters/monster.constants';
 import type { MonsterDef } from '../monsters/monsters.schema';
 import { getSpecialStageById, getStageById, listSpecialStageBosses } from '../stages/stage.rules';
@@ -31,7 +32,7 @@ export interface ResolvedStageScript {
   /** 1.4.0 難度基準與原有 HP、傷害滑桿相乘。 */
   readonly baseMobScale?: number;
   /** 通關後依角色等級調整的血量、傷害倍率與經驗懲罰用等級（動態等級）。 */
-  readonly dynamicLevel?: { readonly hp: number; readonly damage: number; readonly mobLevel: number; readonly exp?: number };
+  readonly dynamicLevel?: { readonly hp: number; readonly damage: number; readonly mobLevel: number; readonly exp?: number; readonly curveHp?: boolean };
   readonly stageId: string;
   readonly mapId: string;
   readonly mvpCell?: StageDefinition['mvpCell'];
@@ -489,8 +490,10 @@ export function createRuntimeMonster(params: {
   // 等級規則局的預設難度改以怪物等級加成取代血量與傷害滑桿，避免重複放大。
   const sliderHp = params.script?.levelDifficulty ? 1 : params.difficulty.hp;
   const sliderDamage = params.script?.levelDifficulty ? 1 : params.difficulty.damage;
+  // 怪物等級規則：血量依怪物等級曲線 × 體型 × 種族 × 階級算，不再沿用各關手寫血量。
+  const curveHpMult = dynamic?.curveHp && def.hp > 0 ? curveHpRatio(def, dynamic.mobLevel) : 1;
   const mobHpMult = (exactSliders ? sliderHp : scaleByTier3Modifiers(sliderHp, t3Count)) * baseMobScale
-    * (dynamic?.hp ?? 1);
+    * (dynamic?.hp ?? 1) * curveHpMult;
   const mobDmgMult = (exactSliders ? sliderDamage : scaleByTier3Modifiers(sliderDamage, t3Count)) * baseMobScale
     * (dynamic?.damage ?? 1);
   const timeGrowth = isBoss ? 1 : 1 + params.elapsedSec / DEFAULT_HP_GROWTH_SEC;
