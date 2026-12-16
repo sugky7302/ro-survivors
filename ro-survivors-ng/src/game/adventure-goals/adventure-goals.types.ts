@@ -4,7 +4,8 @@ export type AdventureGoal =
   | { readonly kind: 'cosmetic'; readonly id: number };
 
 /** 目標的取得方式。討伐與成就有計數，掉落只有「已取得／未取得」。 */
-export type GoalSource = 'cardDrop' | 'gearDrop' | 'kills' | 'achievement';
+export const GOAL_SOURCES = ['cardDrop', 'gearDrop', 'kills', 'achievement'] as const;
+export type GoalSource = (typeof GOAL_SOURCES)[number];
 
 /** 該入口可以追蹤的目標及其來源魔物。 */
 export interface GoalCandidate {
