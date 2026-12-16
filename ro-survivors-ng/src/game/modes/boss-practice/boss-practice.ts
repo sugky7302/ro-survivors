@@ -21,7 +21,8 @@ export interface BossPracticeCapture {
 }
 
 /** 練習結果。逾時與死亡分開，讓玩家知道為什麼沒打贏。 */
-export type BossPracticeOutcome = 'victory' | 'dead' | 'timeout';
+export const BossPracticeOutcome = { Victory: 'victory', Dead: 'dead', Timeout: 'timeout' } as const;
+export type BossPracticeOutcome = (typeof BossPracticeOutcome)[keyof typeof BossPracticeOutcome];
 
 export interface BossPracticeResult {
   readonly outcome: BossPracticeOutcome;
@@ -73,8 +74,9 @@ export function resolveBossPracticeResult(
 ): BossPracticeResult | undefined {
   const { summary } = state;
   if (!summary) return undefined;
-  const outcome: BossPracticeOutcome = summary.victory ? 'victory' : state.player.hp <= 0 ? 'dead' : 'timeout';
-  const bossHpRatio = outcome === 'victory' ? 0 : Math.min(1, Math.max(0, lastRatio));
+  const outcome: BossPracticeOutcome = summary.victory ? BossPracticeOutcome.Victory
+    : state.player.hp <= 0 ? BossPracticeOutcome.Dead : BossPracticeOutcome.Timeout;
+  const bossHpRatio = outcome === BossPracticeOutcome.Victory ? 0 : Math.min(1, Math.max(0, lastRatio));
   const elapsedSec = Math.max(0, (summary.elapsedMs - capture.capturedAtMs) / 1000);
   const bossDamage = Math.round(capture.bossMaxHp * (1 - bossHpRatio));
   return { outcome, bossHpRatio, elapsedSec, bossDamage, bossDps: elapsedSec > 0 ? bossDamage / elapsedSec : 0 };
