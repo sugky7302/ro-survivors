@@ -41,14 +41,21 @@
     <link rel="modulepreload" crossorigin href="./build/getPo2TextureFromSource-BiHw05bk.js">
     <link rel="stylesheet" crossorigin href="./build/main-hOcO6pzu.css">
     <link rel="stylesheet" href="./standalone-content.css">
-    <link rel="stylesheet" href="./standalone-inventory-skills.css">
-    <link rel="stylesheet" href="./save-transfer.css">
+    <template data-scene-styles>
+      <link rel="stylesheet" href="./standalone-inventory-skills.css">
+      <link rel="stylesheet" href="./save-transfer.css">
+    </template>
     <link rel="stylesheet" href="./standalone-splash.css">
     <link rel="stylesheet" href="./cloud-save.css">
     <link rel="stylesheet" href="./standalone-town.css">
-  <link rel="stylesheet" href="./standalone-town-rooms.css">
-    <link rel="stylesheet" href="./standalone-party.css">
-    <link rel="stylesheet" href="./standalone-phone.css">
+    <template data-scene-styles>
+      <link rel="stylesheet" href="./standalone-town-rooms.css">
+      <link rel="stylesheet" href="./standalone-party.css">
+    </template>
+    <template id="phone-styles"><link rel="stylesheet" href="./standalone-phone.css"></template>
+    <link data-startup-module rel="modulepreload" crossorigin href="./cloud-play.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./cloud-save-sync.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./cloud-save.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/builtins.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/gear.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/index.js" />

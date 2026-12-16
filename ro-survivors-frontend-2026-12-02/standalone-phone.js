@@ -304,6 +304,8 @@ function syncPhone() {
   const shortSide = Math.min(screen.width, screen.height);
   const enabled = coarse.matches && shortSide > 0 && shortSide < 600;
   if (enabled === !!unmount) return;
+  const styles = byId("phone-styles");
+  if (enabled && styles) styles.replaceWith(styles.content);
   document.documentElement.classList.toggle("phone-ui", enabled);
   if (enabled) unmount = mountPhone();
   else {
