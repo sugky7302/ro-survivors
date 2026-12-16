@@ -141,17 +141,17 @@ it('舊寶箱僅剩神器時直接恢復戰鬥', () => {
   expect(sim.previewPickerChoice(choice)).toBeFalsy();
 });
 
-it('普通聖靈召喚卡顯示升級前後每擊傷害，不將零面額當作額外詞綴', () => {
+it('普通聖靈召喚卡顯示升級前後每擊傷害（技能等級不提高基礎值），不將零面額當作額外詞綴', () => {
   const choice = { ...upgradeChoice(undefined), targetId: 'soul_strike', rarity: 0, aspect: 'dmg', amount: 0 } as const;
   const sim = battleWithHand(choice);
   const preview = sim.previewPickerChoice(choice)!;
   const t = localeFixtureTranslator('zh-TW');
   const before = preview.skill!.before!.damagePerHit;
   const after = preview.skill!.after.damagePerHit;
-  expect(after).toBeCloseTo(before * 1.15);
+  expect(after).toBeCloseTo(before);
   const format = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 });
   expect(pickerActualValues(choice, t, 'zh-TW', preview)).toEqual([
-    '每擊傷害 ' + format.format(before) + ' → ' + format.format(after),
+    '每擊傷害 ' + format.format(before),
   ]);
   expect(pickerSkillEffects(choice, t, 'zh-TW', preview).effectRows).toEqual([]);
   sim.choosePickerOption(0);

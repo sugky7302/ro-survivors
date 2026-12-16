@@ -34,9 +34,9 @@ describe('出征技能', () => {
     expect(Object.isFrozen(BASE_SKILL_TAGS['meteor_storm'])).toBe(true);
   });
 
-  it.each([[1, 1], [5, 1.6], [10, 2.35], [101, 16]])('總等級 %i 線性成長', (level, multiplier) => {
-    expect(skillLevelMultiplier(level)).toBeCloseTo(multiplier, 10);
-    expect(skillLevelMultiplier(1, level - 1)).toBeCloseTo(multiplier, 10);
+  it.each([1, 5, 10, 101])('技能等級 %i 不提高基礎傷害倍率', (level) => {
+    expect(skillLevelMultiplier(level)).toBe(1);
+    expect(skillLevelMultiplier(1, level - 1)).toBe(1);
     expect(skillLevelMultiplier(0, level)).toBe(1);
   });
 });

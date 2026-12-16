@@ -293,8 +293,8 @@
       "elapsedMs": 40000
     },
     "mvp_arena": {
-      "eventSha256": "0d446c4b37a907b15f05e8bbed4ac9767b7d0500e96f2f6a86aea88e1cf0110c",
-      "snapshotSha256": "5fe23c88277bd6248c4cb494c94e5791200d58c9dfe24a62cb6602a2d61c1c33",
+      "eventSha256": "4d3f15ad0895265c0f348ae46e7d620c50f5ead9d1fa531a220c34b95578708e",
+      "snapshotSha256": "115cab2c9d49728d15202f3e38b59874da5e24f54e814d1a224daf31477a1939",
       "eventTypes": {
         "monster_spawn": 367,
         "skill_cast": 63,

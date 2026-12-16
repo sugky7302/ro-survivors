@@ -33,7 +33,10 @@ export function skillLevelValue(id: string, key: string, level: number): number 
   return column[index];
 }
 
-/** 只放大已學會技能的基礎倍率，普攻與投射物數量不受影響。 */
-export function skillLevelMultiplier(run: number, gear = 0): number {
-  return run < 1 ? 1 : 1 + 0.15 * (run + gear - 1);
+/**
+ * 技能等級（卡片升級）不再提高基礎值，傷害成長只來自角色等級與強化卡片（對齊原作 `mod()`）。
+ * 保留函式讓呼叫端不必各自特判，永遠回傳 1。
+ */
+export function skillLevelMultiplier(_run: number, _gear = 0): number {
+  return 1;
 }

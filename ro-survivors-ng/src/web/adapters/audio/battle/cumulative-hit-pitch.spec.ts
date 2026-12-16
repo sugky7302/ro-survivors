@@ -101,7 +101,7 @@ describe('累計命中音調', () => {
         rates.push(rate);
       }
     });
-    const baseline = '4db2f2251d9e1b128fdea76a2a00630bc6ef6b0fc62586805032cf5a7b5561ca';
+    const baseline = 'f514f26f663b1c2257dc864cacf3481cd28fb57d282aa9b53926ef938c5ec942';
     expect(createHash('sha256').update(JSON.stringify(trace)).digest('hex')).toBe(baseline);
     expect(createHash('sha256').update(JSON.stringify(traceBattle((events) => pitch.collect(events, false))))
       .digest('hex')).toBe(baseline);
