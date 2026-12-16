@@ -5459,16 +5459,6 @@
       "5": "+40% de daño en Saeta de hielo."
     }
   },
-  "mage1EnergyCoat": {
-    "name": "Capa de energía",
-    "description": {
-      "1": "-1,5% de daño recibido.",
-      "2": "-3% de daño recibido.",
-      "3": "-4,5% de daño recibido.",
-      "4": "-6% de daño recibido.",
-      "5": "-7,5% de daño recibido."
-    }
-  },
   "mage1EternalWinter": {
     "name": "Estallido helado",
     "description": {
@@ -12197,6 +12187,18 @@
     "name": "Imbuir con Tierra",
     "description": {
       "1": "Convierte temporalmente los ataques básicos del arma en ataques de Tierra y aumenta su daño. Los impactos dañan a los enemigos cercanos. Al asignar este talento, la habilidad entra en el conjunto de cartas de las expediciones normales que usan el conjunto nuevo."
+    }
+  },
+  "wizardPsiMantle": {
+    "name": "Manto Psíquico",
+    "description": {
+      "1": "Te envuelve en un escudo basado en INT y PV máximos (INT x4 + 10 % de PV máximos, ampliado por el crecimiento de duración). Absorbe daño hasta romperse y no se acumula. Al asignar este talento, la habilidad entra en el conjunto de cartas de las expediciones normales que usan el conjunto nuevo."
+    }
+  },
+  "sagePsiMantle": {
+    "name": "Manto Psíquico",
+    "description": {
+      "1": "Te envuelve en un escudo basado en INT y PV máximos (INT x4 + 10 % de PV máximos, ampliado por el crecimiento de duración). Absorbe daño hasta romperse y no se acumula. Al asignar este talento, la habilidad entra en el conjunto de cartas de las expediciones normales que usan el conjunto nuevo."
     }
   },
   "wizardBlazingFront": {

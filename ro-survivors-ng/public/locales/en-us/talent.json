@@ -5459,16 +5459,6 @@
       "5": "+40% damage on Cold Bolt."
     }
   },
-  "mage1EnergyCoat": {
-    "name": "Energy Coat",
-    "description": {
-      "1": "-1.5% damage taken.",
-      "2": "-3% damage taken.",
-      "3": "-4.5% damage taken.",
-      "4": "-6% damage taken.",
-      "5": "-7.5% damage taken."
-    }
-  },
   "mage1EternalWinter": {
     "name": "Frozen Burst",
     "description": {
@@ -12197,6 +12187,18 @@
     "name": "Endow Quake",
     "description": {
       "1": "Temporarily turns basic weapon attacks into Earth attacks and increases their damage. Hits spread damage to nearby enemies. Allocating this talent adds the skill to the card pool in regular expeditions using the new skill pool."
+    }
+  },
+  "wizardPsiMantle": {
+    "name": "Psi Mantle",
+    "description": {
+      "1": "Wraps you in a shield built from INT and max HP (INT x4 + 10% max HP, scaled by duration growth). It absorbs damage until broken and does not stack. Allocating this talent adds the skill to the card pool in regular expeditions using the new skill pool."
+    }
+  },
+  "sagePsiMantle": {
+    "name": "Psi Mantle",
+    "description": {
+      "1": "Wraps you in a shield built from INT and max HP (INT x4 + 10% max HP, scaled by duration growth). It absorbs damage until broken and does not stack. Allocating this talent adds the skill to the card pool in regular expeditions using the new skill pool."
     }
   },
   "wizardBlazingFront": {

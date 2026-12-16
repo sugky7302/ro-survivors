@@ -35,7 +35,7 @@ function nest(saved?: RunSnapshotV1) {
 /** 直接跳到出場前一個模擬步，保留實際的排程、怪物生成與首領行為。 */
 function encounter() {
   const sim = nest();
-  sim.elapsedMs = 119984;
+  sim.elapsedMs = 0;
   sim.step(16, idle);
   const boss = sim.monsters.find(m => m.defId === 'maya')!;
   return { sim, boss };
@@ -48,22 +48,19 @@ function resume(sim: DefaultBattleSimulator) {
   return nest(decodeRunSnapshot(encodeRunSnapshot(saved))!);
 }
 
-it('巢穴練習由地圖特殊入口出發，四波蟻群共用原生戰場，120 秒出現一隻蟻后', () => {
+it('蟻地獄由地圖特殊入口出發，一道連續波次共用原生戰場，蟻后開場就出現', () => {
   expect(getWorldEntryForStage('ant_nest', true)?.mode).toBe('arena');
   const sim = nest();
   expect(sim.config.hunt).toBeUndefined();
   expect(sim.config.useIncense).toBeFalsy();
   expect(sim.difficulty.hp).toBe(DEFAULT_DIFFICULTY.hp);
   expect(sim.waveState.script).toMatchObject({
-    stageTier: 3, mapId: 'anthell02', spawnCell: [234, 241], runLengthSec: 600, jobCap: 46,
-    jobExpMult: 3.5, charExpMult: 1.5, gemExpMult: 1.3, bosses: [{ id: 'maya', t: 120 }],
+    stageTier: 3, mapId: 'anthell02', spawnCell: [234, 241], runLengthSec: 900, jobCap: 46,
+    jobExpMult: 3.5, charExpMult: 1.5, gemExpMult: 1.3, bosses: [{ id: 'maya', t: 0 }],
   });
-  expect(sim.waveState.script.waves.map(w => w.from)).toEqual([0, 60, 120, 300]);
+  expect(sim.waveState.script.waves.map(w => w.from)).toEqual([0]);
   expect(sim.waveState.script.mixPool).toBeUndefined();
-  sim.elapsedMs = 119966;
   sim.step(16, idle);
-  expect(sim.monsters.some(m => m.defId === 'maya')).toBe(false);
-  sim.step(20, idle);
   sim.step(16, idle);
   expect(sim.monsters.filter(m => m.defId === 'maya')).toHaveLength(1);
 });
@@ -92,7 +89,7 @@ it('首輪六顆卵可被打破，剩餘蟻卵跨讀檔滿八秒才孵化為兵�
   expect(restored.monsters.some(m => m.defId === 'ant_egg')).toBe(false);
 });
 
-it('致命連擊不能越過 66% 與 33%，狂怒換圖並只加成一次，主人死亡無專屬掉落', () => {
+it('致命連擊不能越過 66% 與 33%，狂怒換圖並只加成一次，擊倒後只掉一件蟻后專屬裝備', () => {
   const { sim, boss } = encounter();
   const damage = boss.damage;
   const speed = boss.speedMult;
@@ -115,7 +112,10 @@ it('致命連擊不能越過 66% 與 33%，狂怒換圖並只加成一次，主�
   expect(restored.charBaseExpGained).toBeGreaterThan(0);
   expect(restored.charJobExpGained).toBeGreaterThan(0);
   expect(restored.mvpsDefeated).toEqual([]);
-  expect(restored.pickups.some(p => ['gear', 'card', 'egg', 'drop', 'jewel'].includes(p.kind))).toBe(false);
+  expect(restored.pickups.some(p => ['card', 'egg', 'drop', 'jewel'].includes(p.kind))).toBe(false);
+  const prizes = restored.pickups.filter(p => p.kind === 'gear');
+  expect(prizes).toHaveLength(1);
+  expect([2234, 2235, 2615]).toContain(prizes[0]!.itemId);
 });
 
 it('訓練場共用產卵與狂怒行為，清除目標會回收蟻群，不產生戰利品或經驗', () => {
@@ -158,6 +158,22 @@ it('巢穴結算只保留 Base 與 Job 經驗，拒絕混入劇情、轉職及�
   expect(result.stash).toBe(stash);
   expect(makeUid).not.toHaveBeenCalled();
   expect(planRunSettlement({ ...input, mode: RunMode.Training })).toBeUndefined();
+});
+
+it('擊倒蟻后才發一件專屬裝備，其餘掉落與卡片仍被忽略', () => {
+  const makeUid = vi.fn(() => 'prize');
+  const input = {
+    characterId: 'hero', roster: [character], stash, pets: parsePetCollection({}),
+    cosmetics: parseCosmeticCollection({}), settledIds: new Set<string>(), now: 0, makeUid, mode: RunMode.Expedition,
+    rewards: { stage: 'ant_nest', win: true, level: 5, kills: 5, baseExp: 2, jobExp: 2, time: 133,
+      gear: [{ id: 1104 }, { id: 2234 }, { id: 2235 }], cards: [94147], eggs: [], kafra: 200, mvps: ['maya'] },
+  };
+  const won = planRunSettlement(input)!;
+  expect(won.stash.inventory).toHaveLength(stash.inventory.length + 1);
+  expect(won.stash.inventory.at(-1)).toMatchObject({ itemId: 2234, uid: 'prize' });
+  expect(won.stash.cards).toEqual(stash.cards);
+  const lost = planRunSettlement({ ...input, rewards: { ...input.rewards, win: false } })!;
+  expect(lost.stash).toBe(stash);
 });
 
 it('巢穴的兩種本機備份均可回讀，保留首領與召喚者的規則版本', () => {
