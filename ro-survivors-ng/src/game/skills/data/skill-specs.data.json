@@ -2854,7 +2854,7 @@
     },
     "atk_fist": {
       "id": "atk_fist",
-      "icon": "",
+      "icon": "mo_ironhand",
       "type": "single",
       "tags": [
         "melee",

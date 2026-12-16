@@ -6,7 +6,8 @@ import type { ExpeditionRecord } from '../saves/run-session';
 import { createEmptyMonsterStatuses, tickMonsterStatuses } from '../combat/damage-pipeline';
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
-import { createRuntimeSkillSlot, tickSkillSlot, expeditionTiming } from '../skills/skill-executor';
+import { createRuntimeSkillSlot, tickSkillSlot, expeditionTiming, advanceExpeditionClock } from '../skills/skill-executor';
+import { activeCastMs } from '../skills/skill-slots';
 import { expeditionClocks, stepExpeditionClocks } from './expedition-timing';
 
 /** 每個樣本都有獨立普攻及四個主動技能，避免讀寫真實存檔。 */
@@ -66,10 +67,23 @@ describe('出征三段計時', () => {
     const copy: typeof battle = JSON.parse(JSON.stringify(battle));
     const resumed = expeditionClocks(copy, input, 'resume');
     expect(copy.skills[0].retryMs).toBe(150);
-    expect(copy.skills[2]).toMatchObject({ castMs: 0, actionMs: 0, cooldownMs: 5900 });
+    expect(copy.skills[2]).toMatchObject({ castMs: 1200, actionMs: 0, cooldownMs: 4700 });
     const hits: number[] = [];
     stepExpeditionClocks(resumed, 151, (_, offset) => { hits.push(offset); return true; });
     expect(hits).toEqual([150, 150]);
+  });
+});
+
+describe('詠唱條與出手時機', () => {
+  it('詠唱放在固定動作與冷卻之後，詠唱走完的瞬間才出手', () => {
+    const clock = { id: 'firebolt', castMs: 400, actionMs: 300, cooldownMs: 300 };
+    expect(advanceExpeditionClock(clock, 300)).toBeLessThan(0);
+    expect(activeCastMs(clock)).toBe(0);
+    expect(advanceExpeditionClock(clock, 300)).toBeLessThan(0);
+    expect(activeCastMs(clock)).toBe(400);
+    expect(advanceExpeditionClock(clock, 200)).toBeLessThan(0);
+    expect(activeCastMs(clock)).toBe(200);
+    expect(advanceExpeditionClock(clock, 200)).toBeGreaterThanOrEqual(0);
   });
 });
 

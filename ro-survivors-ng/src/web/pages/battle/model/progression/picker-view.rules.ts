@@ -1,6 +1,5 @@
 /** 升級選卡 view 的純資料規則（供 battle.page.pickerView 使用）。 */
 
-import { getStartSkill } from '@game/jobs';
 import { PASSIVE_SKILL_SPECS } from '@game/skills';
 import { type SkillTooltipData } from '@web/ui/skill';
 import { resolveManifestIconUrl, resolveManifestItemIconUrl, type AssetManifest } from '@web/adapters/assets';
@@ -32,7 +31,7 @@ export interface PickerSkillSlotsBuilt {
 
 /**
  * 技能卡使用目前的技能規格與素材索引，讓續玩手牌保留選擇但更新圖示。
- * 普攻優先使用目前武器，空手時使用職業起始技能。
+ * 普攻優先使用目前武器，空手時使用拳頭圖示。
  */
 export function resolvePickerCardIcon(
   choice: Pick<BattlePickerChoice, 'kind' | 'targetId' | 'icon'>,
@@ -48,7 +47,7 @@ export function resolvePickerCardIcon(
 
   let icon = choice.icon;
   if (isSkill) {
-    const skill = basic && player ? getStartSkill(player.jobId) ?? choice.targetId : choice.targetId;
+    const skill = basic ? 'atk_fist' : choice.targetId;
     icon = getActiveSkillSpec(skill)?.icon || PASSIVE_SKILL_SPECS[skill]?.icon || icon;
   }
   if (!icon || !manifest) return icon;

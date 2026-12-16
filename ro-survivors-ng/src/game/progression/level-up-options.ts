@@ -207,10 +207,8 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
     const spec = ACTIVE_SKILL_SPECS[slot.id];
     if (!upgrade || !spec) continue;
 
-    // 基本攻擊（原作 nl()）：空手使用職業起始技能圖示；武器圖示需 manifest，於頁面層套用。
-    const icon = slot.isBasic
-      ? (ACTIVE_SKILL_SPECS[getStartSkill(ctx.jobId) ?? '']?.icon ?? spec.icon)
-      : spec.icon;
+    // 基本攻擊：空手使用拳頭圖示；武器圖示需 manifest，於頁面層套用。
+    const icon = slot.isBasic ? (ACTIVE_SKILL_SPECS['atk_fist']?.icon || spec.icon) : spec.icon;
 
     choices.push({
       id: `up:${slot.id}:${upgrade.aspect}:${rarity}`,
@@ -289,9 +287,7 @@ export function buildThresholdChoice(ctx: LevelPickerRollContext): BattlePickerC
     const card = eligibleThresholdCards(slot)[0];
     const spec = ACTIVE_SKILL_SPECS[slot.id];
     if (!card || !spec) continue;
-    const icon = slot.isBasic
-      ? (ACTIVE_SKILL_SPECS[getStartSkill(ctx.jobId) ?? '']?.icon ?? spec.icon)
-      : spec.icon;
+    const icon = slot.isBasic ? (ACTIVE_SKILL_SPECS['atk_fist']?.icon || spec.icon) : spec.icon;
     return {
       id: `card:${slot.id}:${card.effect}`,
       kind: 'upgrade_skill',

@@ -57,8 +57,8 @@ export function toPublicSkillSlot(slot: RuntimeSkillSlot, gearLevel?: SkillLevel
   };
 }
 
-/** 聖靈召喚在動作與冷卻結束後才進入詠唱。續玩時也只顯示正在進行的詠唱。 */
+/** 所有主動技能都在動作與冷卻結束後才進入詠唱，詠唱條走完即出手。續玩時也只顯示正在進行的詠唱。 */
 export function activeCastMs(clock: ExpeditionClock): number {
-  if (clock.id === 'soul_strike' && clock.actionMs + clock.cooldownMs > 1e-7) return 0;
+  if (clock.actionMs + clock.cooldownMs > 1e-7) return 0;
   return clock.castMs;
 }
