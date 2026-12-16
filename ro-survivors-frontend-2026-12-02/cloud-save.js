@@ -159,6 +159,8 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
     getClient: () => client,
     getOwner: () => user?.id,
     canOpenAccount: canManage,
+    accountLabel: label,
+    savePlayerId,
     openAccount: () => openers.find(button => button.getClientRects().length)?.click(),
   }) : null;
 
@@ -540,6 +542,49 @@ export async function installCloudSave({translate, canManage, readLocal, snapsho
     } catch {
       result("connection", true);
     }
+    if (!hasPasswordProof()) {
+      accountView = "verifyPassword";
+      result("passwordExpired", true);
+      return;
+    }
+    check(await client.auth.updateUser({password}));
+    passwordProof = undefined;
+    accountView = "account";
+    result("passwordSaved");
+  }
+
+  async function loadPlayerId() {
+    const owner = user.id;
+    const generation = authGeneration;
+    const row = check(await client.from(profiles).select("handle").eq("owner_id", owner).maybeSingle());
+    if (user?.id !== owner || authGeneration !== generation) return;
+    playerId = row?.handle ?? null;
+    renderProfileName();
+  }
+
+  async function savePlayerId(value) {
+    const owner = user.id;
+    const generation = authGeneration;
+    const handle = value.toLowerCase();
+    const response = await client.from(profiles).insert({handle}).select("handle").single();
+    if (user?.id !== owner || generation !== authGeneration) return;
+    if (response.error?.code === "23505") {
+      // Another device may have set this account's permanent ID first.
+      await loadPlayerId();
+      if (user?.id !== owner || generation !== authGeneration) return;
+    } else {
+      playerId = check(response).handle;
+      renderProfileName();
+    }
+    return playerId;
+  }
+
+  async function choosePlayerId(value) {
+    const handle = await savePlayerId(value);
+    if (handle === undefined) return;
+    if (!handle) return result("playerIdTaken", true);
+    accountView = "account";
+    result("playerIdSaved");
   }
 
   async function signOut() {
