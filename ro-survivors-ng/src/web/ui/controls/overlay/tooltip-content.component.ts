@@ -57,6 +57,9 @@ import type { QualityTooltipContent } from './overlay.types';
     @if (tip.body?.detailFooter; as footer) {
       <ro-detail-footer class="tooltip-footer" [details]="footer" />
     }
+    @if (tip.body?.restriction; as restriction) {
+      <p class="tooltip-restriction">{{ restriction }}</p>
+    }
   `,
   styles: `
     :host { display: block; min-inline-size: 0; overflow-wrap: anywhere; }
@@ -73,6 +76,7 @@ import type { QualityTooltipContent } from './overlay.types';
     .tooltip-heading small { color: var(--item-card-muted); }
     .tooltip-lines { padding-inline-start: 18px; margin: 8px 0 0; }
     .tooltip-lines.plain { padding-inline-start: 0; list-style: none; }
+    .tooltip-restriction { margin: 8px 0 0; color: light-dark(#c62828, #ff8a80); font-weight: 800; }
     .tooltip-note { margin: 6px 0 0; color: var(--item-card-muted); font-size: 0.9em; }
     .tooltip-descriptions {
       display: grid;

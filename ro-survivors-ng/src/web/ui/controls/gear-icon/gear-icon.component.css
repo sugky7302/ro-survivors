@@ -52,3 +52,19 @@ img {
   background: #e75558;
 }
 :host(:has(.locked)) .fresh { inset-inline-end: 11px; }
+
+/* 職業無法使用：圖示變暗並疊上紅色禁止符號。 */
+.blocked {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 72%;
+  block-size: 72%;
+  box-sizing: border-box;
+  border: 3px solid #e24b4b;
+  border-radius: 50%;
+  background: linear-gradient(to top right, transparent calc(50% - 1.5px), #e24b4b calc(50% - 1.5px),
+    #e24b4b calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  pointer-events: none;
+}
+:host(:has(.blocked)) img { opacity: 0.55; }
