@@ -633,6 +633,31 @@
       "ticks": 7,
       "name": "skill.thunderstorm.name"
     },
+    "psi_mantle": {
+      "id": "psi_mantle",
+      "name": "skill.psiMantle.name",
+      "icon": "mg_energycoat",
+      "type": "buff",
+      "tags": [
+        "buff",
+        "magic",
+        "neutral"
+      ],
+      "cdBase": 20,
+      "dmgBase": 0,
+      "dmgScale": 1,
+      "castTime": 0,
+      "castKind": "single",
+      "element": "neutral",
+      "isBolt": false,
+      "countStep": 1,
+      "basicExp": 0.5,
+      "noRepeat": true,
+      "aspects": [
+        "duration",
+        "cd"
+      ]
+    },
     "double_strafe": {
       "id": "double_strafe",
       "damageNumbers": { "sumHits": true },

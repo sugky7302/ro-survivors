@@ -14,7 +14,6 @@ export const ACTIVE_SKILL_SPECS: Readonly<Record<string, ActiveSkillSpec>> = {
   ...(BASE_ACTIVE_SKILL_SPECS as unknown as Readonly<Record<string, ActiveSkillSpec>>),
   [SECOND_JOB_SKILLS.sightrasher.spec.id]: SECOND_JOB_SKILLS.sightrasher.spec as ActiveSkillSpec,
   [SECOND_JOB_SKILLS.endowQuake.spec.id]: SECOND_JOB_SKILLS.endowQuake.spec as ActiveSkillSpec,
-  [SECOND_JOB_SKILLS.psiMantle.spec.id]: SECOND_JOB_SKILLS.psiMantle.spec as ActiveSkillSpec,
 };
 
 /** 原作被動技能規格，依內部識別碼查找屬性成長。 */
