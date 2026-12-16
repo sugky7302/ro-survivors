@@ -197,7 +197,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
       mobExp * (1 + (this.derived.ext['killExpBonus'] ?? 0)) *
       script.charExpMult *
       (huntWithAltarBonus(this.config.hunt, altarBonus)?.rewards.exp ?? 1 + altarBonus) *
-      levelDiffExpPenalty(this.charTrackBaseLevel, script.mobLevels?.[monster.defId] ?? monster.def.level);
+      levelDiffExpPenalty(this.charTrackBaseLevel, Math.max(script.dynamicLevel?.mobLevel ?? 0, script.mobLevels?.[monster.defId] ?? monster.def.level));
     this.charBaseExpGained += baseGain;
 
     const overCap = this.charJobProgress.level - this.charJobStageCap;

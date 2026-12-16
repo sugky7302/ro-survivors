@@ -59,7 +59,7 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
     achievementProgress: input.achievements,
     character, stash, stageId,
     difficulty: story || endless ? DEFAULT_DIFFICULTY : difficulty,
-    isStory: story, useIncense: story ? false : useIncense, expandedContent, standaloneBalanceRules: true,
+    isStory: story, useIncense: story ? false : useIncense, expandedContent, standaloneBalanceRules: true, dynamicLevelRules: true,
     expansionGearRules: true,
     pets: input.pets,
     wornCosmetics: input.wornCosmetics,

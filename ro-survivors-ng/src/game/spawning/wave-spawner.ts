@@ -30,6 +30,8 @@ import { createEmptyMonsterStatuses, toPublicMonsterStatuses } from '../combat/d
 export interface ResolvedStageScript {
   /** 1.4.0 難度基準與原有 HP、傷害滑桿相乘。 */
   readonly baseMobScale?: number;
+  /** 通關後依角色等級調整的血量、傷害倍率與經驗懲罰用等級（動態等級）。 */
+  readonly dynamicLevel?: { readonly hp: number; readonly damage: number; readonly mobLevel: number };
   readonly stageId: string;
   readonly mapId: string;
   readonly mvpCell?: StageDefinition['mvpCell'];
@@ -477,8 +479,11 @@ export function createRuntimeMonster(params: {
   // 難度倍率（含 Tier 3 修飾詞遞增）
   const baseMobScale = params.script?.baseMobScale ?? 1;
   const exactSliders = baseMobScale !== 1 && t3Count === 0;
-  const mobHpMult = (exactSliders ? params.difficulty.hp : scaleByTier3Modifiers(params.difficulty.hp, t3Count)) * baseMobScale;
-  const mobDmgMult = (exactSliders ? params.difficulty.damage : scaleByTier3Modifiers(params.difficulty.damage, t3Count)) * baseMobScale;
+  const dynamic = params.script?.dynamicLevel;
+  const mobHpMult = (exactSliders ? params.difficulty.hp : scaleByTier3Modifiers(params.difficulty.hp, t3Count)) * baseMobScale
+    * (dynamic?.hp ?? 1);
+  const mobDmgMult = (exactSliders ? params.difficulty.damage : scaleByTier3Modifiers(params.difficulty.damage, t3Count)) * baseMobScale
+    * (dynamic?.damage ?? 1);
   const timeGrowth = isBoss ? 1 : 1 + params.elapsedSec / DEFAULT_HP_GROWTH_SEC;
 
   // 原作 `Co.spawnEnemy`：mixPool 模式下以目前波次池的平均血量、傷害與結晶經驗縮放，

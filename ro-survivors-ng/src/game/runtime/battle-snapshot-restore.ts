@@ -113,6 +113,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     chestRerollRules: snap.chestRerollRules === 1,
     bossLootRules: snap.bossLootRules === 1,
     standaloneBalanceRules: snap.standaloneBalanceRules === 1,
+    dynamicLevelRules: snap.dynamicLevelRules === 1,
     expansionGearRules: snap.expansionGearRules === 1,
     affixPoolRules: snap.affixPoolRules ?? false,
     affixTierRules: snap.affixTierRules === 1,

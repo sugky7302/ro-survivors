@@ -135,6 +135,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.config.chestRerollRules !== false && { chestRerollRules: 1 as const }),
       ...(this.bossLootRules && { bossLootRules: 1 as const }),
       ...(this.config.standaloneBalanceRules && { standaloneBalanceRules: 1 as const }),
+      ...(this.config.dynamicLevelRules && { dynamicLevelRules: 1 as const }),
       ...(this.config.expansionGearRules && { expansionGearRules: 1 as const }),
       ...(this.affixPoolRules && { affixPoolRules: this.affixPoolRules, affixLoadout: this.affixLoadout }),
       ...(this.affixTierRules && { affixTierRules: 1 as const }),
