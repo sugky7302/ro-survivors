@@ -69,6 +69,13 @@
       ]
     },
     {
+      "worldId": "midgard", "regionId": "lighthalzen", "locationId": "biolabs",
+      "position": [0.78, 0.36],
+      "entries": [
+        {"floorId": "b1", "entryId": "hunt_biolab_b1", "stageId": "biolab_b1", "mode": "hunt"}
+      ]
+    },
+    {
       "worldId": "midgard", "regionId": "geffen", "locationId": "goblin_camp",
       "position": [0.294, 0.59],
       "entries": [

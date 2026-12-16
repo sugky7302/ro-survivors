@@ -251,5 +251,10 @@
     "name": "Torre del Reloj de Al De Baran",
     "place": "Sala central",
     "description": "Las agujas se han detenido a deshora. Acalla los relojes desbocados y derrota al Timeholder antes de que el tiempo se detenga."
+  },
+  "biolabB1": {
+    "name": "Biolabs B1",
+    "place": "Un viejo conocido",
+    "description": "Seis soldados oscuros de primer oficio y seis jefes de segundo oficio llegan en parejas. Corta la curación entre el Sacerdote y el Caballero y derrótalos uno a uno."
   }
 }
