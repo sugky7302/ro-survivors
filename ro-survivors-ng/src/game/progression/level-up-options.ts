@@ -20,7 +20,7 @@ import {
   passiveBonuses, rollPassiveBonuses, type PassiveBonuses, type PassiveProgress,
 } from '../characters/stats/passive-upgrade';
 
-/** 紫以上強化卡改出施放類機制卡的機率。 */
+/** 橘卡強化改出施放類機制卡的機率。 */
 const CAST_CARD_CHANCE = 0.35;
 
 /** 升級選卡的局內狀態；舊局可指定保留原始候選順序。 */
@@ -164,7 +164,7 @@ export function expeditionUpgrade(
       !slot.splitOnHit && rng() < 0.25) {
     return { rarity, aspect: 'effect', amount: 0, effect: 'battle.splitOnHit' };
   }
-  const castCards = rarity >= 3 && !banned.has(slot.id + ':effect') ? eligibleCastCards(slot).filter(card => card.rarity <= rarity) : [];
+  const castCards = rarity >= 4 && !banned.has(slot.id + ':effect') ? eligibleCastCards(slot).filter(card => card.rarity <= rarity) : [];
   if (castCards.length && rng() < CAST_CARD_CHANCE) {
     const card = castCards[Math.min(castCards.length - 1, Math.floor(rng() * castCards.length))]!;
     return { rarity, aspect: 'effect', amount: 0, effect: card.effect };

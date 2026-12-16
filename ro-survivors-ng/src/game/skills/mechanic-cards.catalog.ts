@@ -52,7 +52,7 @@ export function eligibleThresholdCards(slot: RuntimeSkillSlot): readonly Mechani
   });
 }
 
-/** 施放時觸發的機制卡。稀有度為紫以上，每招各一張。 */
+/** 施放時觸發的機制卡。三張都是橘卡，每招各一張。 */
 export interface CastCardDef {
   readonly effect: string;
   readonly rarity: number;
@@ -60,9 +60,9 @@ export interface CastCardDef {
 
 /** 魔力回流、連鎖咒文、蓄勢待發。 */
 export const CAST_CARDS: readonly CastCardDef[] = [
-  { effect: 'battle.card.manaFlow', rarity: 3 },
+  { effect: 'battle.card.manaFlow', rarity: 4 },
   { effect: 'battle.card.chainSpell', rarity: 4 },
-  { effect: 'battle.card.surge', rarity: 3 },
+  { effect: 'battle.card.surge', rarity: 4 },
 ];
 
 /** 魔力回流每次縮短其他招的冷卻。 */

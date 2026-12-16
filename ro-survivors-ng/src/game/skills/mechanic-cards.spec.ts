@@ -59,15 +59,15 @@ describe('施放類機制卡', () => {
     }
   });
 
-  it('紫以上強化卡有機會改出機制卡，藍以下不會', () => {
+  it('只有橘卡強化有機會改出機制卡，紫以下不會', () => {
     const slot = createRuntimeSkillSlot('firebolt', false);
-    const card = expeditionUpgrade(slot, 3, () => 0, new Set());
+    const card = expeditionUpgrade(slot, 4, () => 0, new Set());
     expect(card.effect).toBe('battle.card.manaFlow');
-    for (const rarity of [0, 1, 2]) {
+    for (const rarity of [0, 1, 2, 3]) {
       for (let i = 0; i < 20; i++) {
         expect(expeditionUpgrade(slot, rarity, () => i / 20, new Set()).effect?.startsWith('battle.card.')).toBeFalsy();
       }
     }
-    expect(expeditionUpgrade(slot, 3, () => 0, new Set(['firebolt:effect'])).effect).not.toBe('battle.card.manaFlow');
+    expect(expeditionUpgrade(slot, 4, () => 0, new Set(['firebolt:effect'])).effect).not.toBe('battle.card.manaFlow');
   });
 });

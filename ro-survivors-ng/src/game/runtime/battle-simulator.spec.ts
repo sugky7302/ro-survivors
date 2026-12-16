@@ -798,7 +798,7 @@ describe('DefaultBattleSimulator 端對端無畫面戰鬥模擬', () => {
   it.each([
     { earlyExpRules: false, expected: { hp: 154, kills: 34, level: 4, exp: 6, x: 1506, y: 1474, dmg: 1347 } },
     // 新局依第一波的平均經驗掉落結晶。較晚升級會改變選卡時機與後續傷害。
-    { earlyExpRules: true, expected: { hp: 156, kills: 27, level: 4, exp: 5, x: 1506, y: 1474, dmg: 956 } },
+    { earlyExpRules: true, expected: { hp: 156, kills: 24, level: 4, exp: 6, x: 1506, y: 1474, dmg: 826 } },
   ])('無天賦時前期經驗規則 $earlyExpRules 維持固定種子的 60 秒戰鬥結果',
     ({ earlyExpRules, expected }) => {
       const sim = createBattleSimulator();
