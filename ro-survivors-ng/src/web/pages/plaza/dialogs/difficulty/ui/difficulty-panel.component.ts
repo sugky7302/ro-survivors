@@ -20,13 +20,12 @@ import {
 } from '@game/stages';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { HuntRewardsComponent } from './hunt-rewards.component';
-import { RoButtonDirective } from '@web/ui/controls';
 
 /** 顯示可調整的難度選項與對應的獎勵倍率。 */
 @Component({
   selector: 'ro-difficulty-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, TranslatePipe, HuntRewardsComponent],
+  imports: [TranslatePipe, HuntRewardsComponent],
   template: `
     <div class="diff-panel">
       @if (solo()) {
@@ -162,9 +161,6 @@ import { RoButtonDirective } from '@web/ui/controls';
       border: 1px solid light-dark(#c5d4f5, var(--ro-border));
     }
 
-
-
-
     .t3-chip {
       padding: 1px 7px;
       border-radius: 999px;
@@ -172,12 +168,6 @@ import { RoButtonDirective } from '@web/ui/controls';
       border: 1px solid light-dark(#e7b86a, var(--ro-border));
       color: light-dark(#8f4e00, #f2cb8d);
     }
-
-
-
-
-
-
 
     .opts-row {
       display: flex;
@@ -264,7 +254,11 @@ import { RoButtonDirective } from '@web/ui/controls';
     }
 
     @media (max-width: 600px) {
-    `,
+      .t3-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  `,
 })
 export class DifficultyPanelComponent {
   /** 載入獨立顯示與選關內嵌模式共用的難度語系。 */

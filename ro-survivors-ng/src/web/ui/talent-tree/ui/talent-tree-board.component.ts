@@ -14,8 +14,8 @@ import {
 } from '@game/skills';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { TranslatePipe } from '@web/adapters/locale';
-import { RoButtonDirective } from '@web/ui/controls';
 
+/** 天賦節點操作模式的可用值。 */
 export const TalentBoardMode = {
   Add: 'add',
   Remove: 'remove',
@@ -24,10 +24,11 @@ export const TalentBoardMode = {
 /** 決定天賦節點操作要投入點數或退回點數。 */
 export type TalentBoardMode = (typeof TalentBoardMode)[keyof typeof TalentBoardMode];
 
+/** 依職業分支列出天賦卡，並以點擊投入、右鍵退回天賦點數。 */
 @Component({
   selector: 'ro-talent-tree-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, RoButtonDirective],
+  imports: [TranslatePipe],
   template: `
     <div class="intro"><b>{{ 'talent.pool.title' | translate }}</b>{{ 'talent.pool.hint' | translate }}</div>
     <div class="trees">
