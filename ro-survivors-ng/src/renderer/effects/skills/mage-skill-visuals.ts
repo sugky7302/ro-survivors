@@ -1437,8 +1437,8 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
     private showSoulFlight(source: Point, target: Point, index: number, texture: THREE.Texture, age: number): void {
       const duration = SOUL_STRIKE_FLIGHT_MS + (SOUL_TRAIL_COUNT - 1) * SOUL_TRAIL_DELAY;
       if (age >= duration) return;
-      const sprites = Array.from({ length: SOUL_TRAIL_COUNT }, (_, i) =>
-        this.sprite(i < 2 ? THREE.NormalBlending : THREE.AdditiveBlending));
+      // 粒子圖外緣的 RGB 是黑色。一般混合會把黑邊畫成方框，所以頭部與尾跡都用加色混合，黑色不會留痕。
+      const sprites = Array.from({ length: SOUL_TRAIL_COUNT }, () => this.sprite(THREE.AdditiveBlending));
       for (const sprite of sprites) {
         // 水面與透明精靈同層時會依鏡頭距離排序。整條彈道排在水面之後、角色之前。
         sprite.renderOrder = 1;
