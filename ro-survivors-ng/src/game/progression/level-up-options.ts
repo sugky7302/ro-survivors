@@ -14,6 +14,7 @@ import { RARITY_UPGRADE_MULTS } from '../combat/battle-constants';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
 import { rollQualityIndex } from '../loot/loot-system';
 import { rollSkillUpgrade } from '../skills/rules/skill-upgrade-roll';
+import { eligibleThresholdCards } from '../skills/mechanic-cards.catalog';
 import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import {
   passiveBonuses, rollPassiveBonuses, type PassiveBonuses, type PassiveProgress,
@@ -251,6 +252,37 @@ export function createFallbackHealChoice(): BattlePickerChoice {
   };
 }
 
+/** 技能達門檻等級後，保證在下一次升級提供的機制卡（每次最多一張）。 */
+export function buildThresholdChoice(ctx: LevelPickerRollContext): BattlePickerChoice | undefined {
+  for (const slot of ctx.activeSkills) {
+    if (ctx.banishedIds.has(slot.id)) continue;
+    const card = eligibleThresholdCards(slot)[0];
+    const spec = ACTIVE_SKILL_SPECS[slot.id];
+    if (!card || !spec) continue;
+    const icon = slot.isBasic
+      ? (ACTIVE_SKILL_SPECS[getStartSkill(ctx.jobId) ?? '']?.icon ?? spec.icon)
+      : spec.icon;
+    return {
+      id: `card:${slot.id}:${card.effect}`,
+      kind: 'upgrade_skill',
+      targetId: slot.id,
+      rarity: card.rarity,
+      titleKey: spec.name,
+      descriptionKey: 'skill.picker.level',
+      descriptionArgs: { n: slot.level + 1 },
+      icon,
+      aspect: 'effect',
+      amount: 0,
+      effect: card.effect,
+      focused: ctx.focusedIds.has(slot.id),
+      badgeKey: RARITIES[card.rarity]?.name ?? 'Común',
+      subKey: 'skill.picker.level',
+      lines: [{ part: { aspect: 'effect', amount: 0, text: card.effect }, current: 0, base: 0 }],
+    };
+  }
+  return undefined;
+}
+
 /** 產生 3 張升級三選一卡牌（對齊 `Co.rollChoices`） */
 export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] {
   const upgrades = buildUpgradeChoices(ctx);
@@ -261,6 +293,12 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
     const learned = ctx.activeSkills.filter(slot => !slot.isBasic).length;
     const core = ctx.firstLevel && !learned ? fresh.findIndex(c => c.targetId === ctx.expedition?.core) : -1;
     if (core >= 0) picked.push(fresh.splice(core, 1)[0]!);
+    const threshold = buildThresholdChoice(ctx);
+    if (threshold) {
+      picked.push(threshold);
+      const dup = upgrades.findIndex(c => c.targetId === threshold.targetId);
+      if (dup >= 0) upgrades.splice(dup, 1);
+    }
     // 兩個池分開抽。第三格先決定類別，避免大池改變混合輪的機率。
     while (picked.length < RUN_LEVEL_CARD_CHOICES && (fresh.length || upgrades.length)) {
       const learn = fresh.length && (!upgrades.length || !learned || picked.length === 0 ||
