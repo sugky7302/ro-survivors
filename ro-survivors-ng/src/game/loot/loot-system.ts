@@ -19,6 +19,7 @@ import {
 } from '../items/rarity.catalog';
 import { rollForgePilot } from '../equipment/forge.rules';
 import { rollSlotDropAffixes, rollTieredSlotAffixes } from '../equipment/affix-slots.rules';
+import { mayaWorldGear, MAYA_WORLD_LOOT_QUALITY } from './maya-world-loot';
 import { SecondaryAffixStat, RarityIndex, type PrimaryAffixStat } from '../items/item-identifiers';
 import {
   getBasicAttackAffixValue, getCardSlotCount, getEquipmentById, getOffensiveAffixPool, getLegacyDropAffixValue,
@@ -493,6 +494,10 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   const suppressSpecialLoot =
     input.stageId === 'ant_nest' || input.isStory || Boolean(input.hasAliveGroupSibling) || Boolean(input.isArena);
   const seasonalLoot = input.isSeason ? festivalLoot : undefined;
+  // 蟻地獄只有蟻后會掉裝備，且一律是最高品質的專屬獎勵。
+  if (input.stageId === 'ant_nest' && monster.defId === 'maya') {
+    pushPickup('gear', 0, 14, 0, { itemId: mayaWorldGear(rng), quality: MAYA_WORLD_LOOT_QUALITY });
+  }
 
   // 1. 卡片掉落（JX：`soul_linker-JI7_ZzFw.js` `@2742427` `JX={boss:.01,mob:.001}`；`main-B5fPZH1M.js` `@635568` `kl.boss`）
   const hunt = input.hunt;
