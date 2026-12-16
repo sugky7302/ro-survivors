@@ -5,20 +5,20 @@ import type { BoardRuneDef } from './rune-board.types';
 
 /** 通用符文。以標籤為條件，所有職業共用。 */
 const GENERIC_RUNES: readonly BoardRuneDef[] = [
-  { id: 'g.amp.projectile', nameKey: 'rune.board.g.amp.projectile', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 1, tag: 'projectile', ampPct: 8 },
-  { id: 'g.amp.fire', nameKey: 'rune.board.g.amp.fire', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 1, tag: 'fire', ampPct: 8 },
-  { id: 'g.amp.poison', nameKey: 'rune.board.g.amp.poison', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'poison', ampPct: 15 },
-  { id: 'g.amp.melee', nameKey: 'rune.board.g.amp.melee', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 1, tag: 'melee', ampPct: 8 },
-  { id: 'g.thr.projectile5', nameKey: 'rune.board.g.thr.projectile5', kind: BoardRuneKind.Generic, module: BoardRuneModule.Threshold, cost: 3, tag: 'projectile', thresholdLevel: 5, effectId: 'projectile+1' },
-  { id: 'g.thr.area5', nameKey: 'rune.board.g.thr.area5', kind: BoardRuneKind.Generic, module: BoardRuneModule.Threshold, cost: 2, tag: 'area', thresholdLevel: 5, effectId: 'area+15' },
+  { id: 'g.amp.projectile', nameKey: 'character.runeBoard.rune.gAmpProjectile', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 1, tag: 'projectile', ampPct: 8 },
+  { id: 'g.amp.fire', nameKey: 'character.runeBoard.rune.gAmpFire', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 1, tag: 'fire', ampPct: 8 },
+  { id: 'g.amp.poison', nameKey: 'character.runeBoard.rune.gAmpPoison', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'poison', ampPct: 15 },
+  { id: 'g.amp.melee', nameKey: 'character.runeBoard.rune.gAmpMelee', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 1, tag: 'melee', ampPct: 8 },
+  { id: 'g.thr.projectile5', nameKey: 'character.runeBoard.rune.gThrProjectile5', kind: BoardRuneKind.Generic, module: BoardRuneModule.Threshold, cost: 3, tag: 'projectile', thresholdLevel: 5, effectId: 'projectile+1' },
+  { id: 'g.thr.area5', nameKey: 'character.runeBoard.rune.gThrArea5', kind: BoardRuneKind.Generic, module: BoardRuneModule.Threshold, cost: 2, tag: 'area', thresholdLevel: 5, effectId: 'area+15' },
 ];
 
 /** 稀有通用符文。增幅比一般高，只由關卡首領掉落。 */
 const RARE_RUNES: readonly BoardRuneDef[] = [
-  { id: 'g.rare.projectile', nameKey: 'rune.board.g.rare.projectile', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'projectile', ampPct: 20, rare: true },
-  { id: 'g.rare.fire', nameKey: 'rune.board.g.rare.fire', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'fire', ampPct: 20, rare: true },
-  { id: 'g.rare.poison', nameKey: 'rune.board.g.rare.poison', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'poison', ampPct: 20, rare: true },
-  { id: 'g.rare.melee', nameKey: 'rune.board.g.rare.melee', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'melee', ampPct: 20, rare: true },
+  { id: 'g.rare.projectile', nameKey: 'character.runeBoard.rune.gRareProjectile', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'projectile', ampPct: 20, rare: true },
+  { id: 'g.rare.fire', nameKey: 'character.runeBoard.rune.gRareFire', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'fire', ampPct: 20, rare: true },
+  { id: 'g.rare.poison', nameKey: 'character.runeBoard.rune.gRarePoison', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'poison', ampPct: 20, rare: true },
+  { id: 'g.rare.melee', nameKey: 'character.runeBoard.rune.gRareMelee', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'melee', ampPct: 20, rare: true },
 ];
 
 /** 天賦符文識別碼前綴。 */

@@ -265,7 +265,8 @@
     "inventory": "背包",
     "job": "職業",
     "pets": "寵物",
-    "status": "狀態"
+    "status": "狀態",
+    "runes": "符文"
   },
   "profile": {
     "title": "個人資料",
@@ -278,5 +279,46 @@
     "exit": "離開",
     "choosePortrait": "選擇你的頭像",
     "close": "關閉"
+  },
+  "runeBoard": {
+    "capacity": "容量 {used}／{total}",
+    "points": "符文點數 剩餘 {free}／{total}",
+    "layout": "盤面 {n}",
+    "generic": "通用與稀有符文",
+    "resonance": "流派共鳴",
+    "cost": "容量 {n}",
+    "upgrade": "升級（耗點數）",
+    "downgrade": "降級（退回點數）",
+    "place": "放上",
+    "remove": "移除",
+    "intro": "符文盤取代舊的天賦配點。啟用後，現有天賦會轉成符文，純基本屬性加成不會保留。",
+    "enable": "啟用符文盤",
+    "error": {
+      "unknownRune": "沒有這顆符文。",
+      "notOwned": "尚未持有這顆符文。",
+      "duplicate": "已放上盤面。",
+      "jobMismatch": "這顆符文不適用目前職業。",
+      "overCapacity": "容量不足。",
+      "convertLimit": "盤面最多放一顆轉換符文。",
+      "notPlaced": "這顆符文不在盤面上。",
+      "resonanceBreak": "移除後會失去流派共鳴，容量會超出。",
+      "layoutIndex": "無法操作這組盤面。",
+      "maxLevel": "已是最高等級。",
+      "minLevel": "已是 1 級。",
+      "notEnoughPoints": "符文點數不足。"
+    },
+    "rune": {
+      "gAmpProjectile": "投射物增幅",
+      "gAmpFire": "火焰增幅",
+      "gAmpPoison": "毒素增幅",
+      "gAmpMelee": "近戰增幅",
+      "gThrProjectile5": "投射物門檻",
+      "gThrArea5": "範圍門檻",
+      "gRareProjectile": "稀有投射物增幅",
+      "gRareFire": "稀有火焰增幅",
+      "gRarePoison": "稀有毒素增幅",
+      "gRareMelee": "稀有近戰增幅"
+    },
+    "level": "Lv.{n}/{max}"
   }
 }
