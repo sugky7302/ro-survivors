@@ -23,6 +23,7 @@ import { promotionTrialGear } from './promotion-trial.rules';
 import type { RunRewards } from './run-rewards';
 import { grantField } from '../loot/field-rewards';
 import { grantRuneVictory } from './rune-rewards';
+import { grantRareRune } from '../rune-board/rune-board-drops';
 import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
 import { RunMode } from '../saves/run-session/checkpoint';
 import { canSkipStory } from '../stages/selection/story-skip.rules';
@@ -100,8 +101,12 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
         rewards.endless.pointsEarned,
       )
     : undefined;
+  const defeatedFinalBoss = stageFinalBoss !== undefined && Boolean(rewards.mvps?.includes(stageFinalBoss));
+  // 已建立符文盤的角色：關卡首領掉出的稀有符文直接進符文盤庫存。
+  const boardCharacter = regularStage && rewards.win && !rewards.skipped && !story
+    ? grantRareRune(character, rewards.settleId ?? '', defeatedFinalBoss) : character;
   const updatedCharacter = {
-    ...character,
+    ...boardCharacter,
     ...(story ? {
       ...(payout?.advancedJob && { advancedJob: payout.advancedJob }),
       ...(story === 'glast_rescue' && { glastRescued: true }),

@@ -1,7 +1,7 @@
 import { getJobLineage } from '../talents/talent.rules';
 import type { JobId } from '../jobs/job.constants';
 import {
-  CAPACITY_BY_TIER, MAX_CONVERT_RUNES, MAX_LAYOUTS, NAMED_SKILL_WEIGHT, RESONANCE_COUNT, RESONANCE_DISCOUNT,
+  CAPACITY_BY_TIER, MAX_CONVERT_RUNES, MAX_REWARDED_RUNS, MAX_LAYOUTS, NAMED_SKILL_WEIGHT, RESONANCE_COUNT, RESONANCE_DISCOUNT,
 } from './rune-board.constants';
 import { BOARD_RUNES } from './rune-board.catalog';
 import type { BoardLayout, BoardRuneDef, RuneBoardResult, RuneBoardState, RuneLevels } from './rune-board.types';
@@ -218,7 +218,11 @@ export function sanitizeRuneBoard(raw: unknown, character: RuneBoardCharacter): 
   const safe = layouts.length ? layouts : [[]];
   const active = Number.isInteger(source.active) && (source.active as number) >= 0 && (source.active as number) < safe.length
     ? source.active as number : 0;
-  const board: RuneBoardState = { version: 1, inventory, levels, layouts: safe, active };
+  const rewardedRuns = Array.isArray(source.rewardedRuns)
+    ? source.rewardedRuns.filter((id): id is string => typeof id === 'string').slice(-MAX_REWARDED_RUNS) : [];
+  const board: RuneBoardState = {
+    version: 1, inventory, levels, layouts: safe, active, ...(rewardedRuns.length && { rewardedRuns }),
+  };
   return runePointsFree(board, character) >= 0 ? board : trimToPoints(board, character);
 }
 

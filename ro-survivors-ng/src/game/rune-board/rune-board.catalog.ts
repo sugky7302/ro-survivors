@@ -13,6 +13,14 @@ const GENERIC_RUNES: readonly BoardRuneDef[] = [
   { id: 'g.thr.area5', nameKey: 'rune.board.g.thr.area5', kind: BoardRuneKind.Generic, module: BoardRuneModule.Threshold, cost: 2, tag: 'area', thresholdLevel: 5, effectId: 'area+15' },
 ];
 
+/** 稀有通用符文。增幅比一般高，只由關卡首領掉落。 */
+const RARE_RUNES: readonly BoardRuneDef[] = [
+  { id: 'g.rare.projectile', nameKey: 'rune.board.g.rare.projectile', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'projectile', ampPct: 20, rare: true },
+  { id: 'g.rare.fire', nameKey: 'rune.board.g.rare.fire', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'fire', ampPct: 20, rare: true },
+  { id: 'g.rare.poison', nameKey: 'rune.board.g.rare.poison', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'poison', ampPct: 20, rare: true },
+  { id: 'g.rare.melee', nameKey: 'rune.board.g.rare.melee', kind: BoardRuneKind.Generic, module: BoardRuneModule.Amp, cost: 2, tag: 'melee', ampPct: 20, rare: true },
+];
+
 /** 天賦符文識別碼前綴。 */
 export const TALENT_RUNE_PREFIX = 't.';
 
@@ -57,6 +65,6 @@ export function talentToRune(node: TalentNodeDefinition): BoardRuneDef {
  * 純基本屬性加成（護甲、減傷、暴擊、冷卻等）不轉換。職業符文可由該職業及其轉職線使用。
  */
 export const BOARD_RUNES: Readonly<Record<string, BoardRuneDef>> = Object.fromEntries(
-  [...GENERIC_RUNES, ...Object.values(TALENT_CATALOG).filter((node) => !isBasicStatTalent(node)).map(talentToRune)].map((rune) => [rune.id, rune]),
+  [...GENERIC_RUNES, ...RARE_RUNES, ...Object.values(TALENT_CATALOG).filter((node) => !isBasicStatTalent(node)).map(talentToRune)].map((rune) => [rune.id, rune]),
 );
 

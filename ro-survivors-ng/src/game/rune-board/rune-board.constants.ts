@@ -42,3 +42,8 @@ export const BASIC_STAT_KEYS: ReadonlySet<string> = new Set([
   'speedMult', 'doubleChance', 'areaMult', 'reachMult', 'projSpeedMult', 'regen', 'regenStill', 'regenMoving',
   'bossEliteMult', 'bossUndeadMult', 'powerMelee', 'int', 'pickupRadius', 'expMult', 'zenyMult', 'potionMult', 'chestDiscount',
 ]);
+
+/** 稀有符文掉落機率，只在擊敗關卡最終首領時判定。 */
+export const RARE_RUNE_DROP_CHANCE = 0.25;
+/** 符文盤最多記住幾筆已領取的結算識別碼。 */
+export const MAX_REWARDED_RUNS = 20;
