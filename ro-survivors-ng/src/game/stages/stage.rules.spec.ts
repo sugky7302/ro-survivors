@@ -129,7 +129,9 @@ describe('resolveDynamicLevel', () => {
 describe('resolveMonsterLevelScale（怪物等級規則）', () => {
   it('角色等級等於關卡最高建議等級時倍率為 1，現有關卡數值不變', async () => {
     const { resolveMonsterLevelScale } = await import('./stage.rules');
-    expect(resolveMonsterLevelScale('prontera', 8)).toMatchObject({ hp: 1, damage: 1, exp: 1, mobLevel: 8 });
+    expect(resolveMonsterLevelScale('geffen', 34)).toMatchObject({ hp: 1, damage: 1, exp: 1, mobLevel: 34 });
+    // 已校準的關卡在同等級時乘上校準倍率
+    expect(resolveMonsterLevelScale('prontera', 8)).toMatchObject({ hp: 0.37, damage: 0.37, mobLevel: 8 });
   });
 
   it('不看是否通關，等級越高怪物與首領越強且沒有上限', async () => {
