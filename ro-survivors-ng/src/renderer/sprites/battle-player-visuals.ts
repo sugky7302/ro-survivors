@@ -244,7 +244,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         material.opacity = opacity;
       }
 
-      this.renderShield(player, ground, now);
+      this.renderShield(player, ground);
       this.renderMirror(state, now, cinematic);
       this.petBillboard.object3d.visible = false;
       const petPose = state.pet;
@@ -266,14 +266,13 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     }
 
     /** 護盾存在時，在角色腳下顯示發光環並以半透明球罩住角色；護盾消失即收起。 */
-    private renderShield(player: BattlePlayerState, ground: number, now: number): void {
+    private renderShield(player: BattlePlayerState, ground: number): void {
       const active = player.shield > 0 && !player.dead;
       if (!active) {
         if (this.shieldRing) this.shieldRing.visible = false;
         if (this.shieldDome) this.shieldDome.visible = false;
         return;
       }
-      const pulse = this.reducedMotion() ? 0.5 : 0.5 + 0.5 * Math.sin(now / 260);
       if (!this.shieldRing) {
         const material = new THREE.ShaderMaterial({
           uniforms: { opacity: { value: 0 } },
@@ -284,9 +283,9 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
               float d = length(ringUv - 0.5) * 2.0;
               float ring = smoothstep(0.62, 0.86, d) * (1.0 - smoothstep(0.9, 1.0, d));
               float fill = (1.0 - smoothstep(0.0, 0.9, d)) * 0.25;
-              gl_FragColor = vec4(vec3(0.45, 0.85, 1.0), (ring + fill) * opacity);
+              gl_FragColor = vec4(vec3(0.88, 0.88, 0.9), (ring + fill) * opacity);
             }`,
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+          transparent: true, depthWrite: false, blending: THREE.NormalBlending,
           polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide,
         });
         this.shieldRing = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
@@ -297,19 +296,25 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       }
       if (!this.shieldDome) {
         const material = new THREE.MeshBasicMaterial({
-          color: 0x8fdcff, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending,
+          color: 0xdcdcdc, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.NormalBlending,
         });
         this.shieldDome = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), material);
         this.shieldDome.renderOrder = 20;
-        this.shieldDome.scale.set(30, 40, 30);
         this.scene.add(this.shieldDome);
       }
       this.shieldRing.visible = true;
       this.shieldRing.position.set(player.x, ground + 1, player.y);
-      this.shieldRing.material.uniforms['opacity'].value = 0.55 + 0.35 * pulse;
+      // 灰白色、固定 50% 透明（Arvin 2026-12-16）。
+      this.shieldRing.material.uniforms['opacity'].value = 0.5;
+      // 球罩依目前角色圖層的實際高度放大並置中，頭部與武器都要包在裡面。
+      let height = 0;
+      for (const billboard of this.playerLayers.values()) {
+        if (billboard.object3d.visible) height = Math.max(height, billboard.object3d.scale.y);
+      }
+      height = Math.max(96, height);
       this.shieldDome.visible = true;
-      this.shieldDome.position.set(player.x, ground + 34, player.y);
-      this.shieldDome.material.opacity = 0.1 + 0.1 * pulse;
+      this.shieldDome.scale.set(Math.max(34, height * 0.4), height * 0.6, Math.max(34, height * 0.4));
+      this.shieldDome.position.set(player.x, ground + height * 0.5, player.y);
     }
 
     /** 分身沿用玩家外觀與貼圖，按施放朝向獨立播放待機影格。淡出依單局時鐘暫停。 */

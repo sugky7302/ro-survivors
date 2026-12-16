@@ -2,13 +2,13 @@ import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
 import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
 import { BattleArenaCanvasComponent } from '@web/ui/game-canvas';
 import {
-  BattleSessionHost, pageDamageNumberOptions, battlePortraitUrl, type BattleScene,
+  BattleSessionHost, BossPracticeStore, pageDamageNumberOptions, battlePortraitUrl, type BattleScene,
 } from '@web/adapters/battle';
 import {
   type BattleEndlessState, type BattleInitConfig, type BattlePickerState, type BattleSimulator,
   type BattleSummary, type StoryController, nextTowerSpeed, type LocalTowerReplay, type TowerDemoSpeed,
   type TowerSpeed, storyAdvancement, storyPromotions, storyWeaponIds, type StoryRewardChoice, canSaveBattle,
-  resolveExpeditionStart, RunMode, shouldConsumeSnapshot, battleRewards, type DifficultyPace,
+  resolveExpeditionStart, RunMode, shouldConsumeSnapshot, battleRewards, type DifficultyPace, getWorldEntryForStage,
 } from '@game/stages';
 import {
   type BattleEvent, BattlePhase, type BattleState, type BattleDebugCommand as CheatCommand,
@@ -58,6 +58,9 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { buildWarmupPickerView, pickerView } from '../model/progression/picker-view';
 import { toSummaryView } from '../model/summary/summary-view';
+import { buildGoalLines } from '../model/summary/goal-lines';
+import { goalNameKey, goalRunChange, sameGoal, type GoalChange } from '@game/stages';
+import { AdventureGoalRepository } from '@web/adapters/adventure-goals';
 
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
 const DPS_OPEN_KEY = 'ro-survivors.dps-open';
@@ -166,12 +169,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly difficulty = inject(DifficultyRepository);
+  protected readonly bossPractice = inject(BossPracticeStore);
   private readonly runs = inject(RunProgress);
   private readonly characters = inject(CharacterRepository);
   @ViewChild(ChatLogComponent) private chatPanel?: ChatLogComponent;
   private readonly chat = inject(ChatLog);
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly translate = inject(TranslateService);
+  private readonly goalRepo = inject(AdventureGoalRepository);
 
   /** 為技能、道具與既有續玩資料查詢目前語系的顯示文字。 */
   private label(source: string, args?: TranslationArgs): string {
@@ -220,6 +225,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     // 每局重新產生結算 ID（原作每局 settleId 唯一，避免第二層被當成重複結算）。
     this.runSettleId = newRunSettleId();
     this.resumedStoryCheckpoint = undefined;
+    this.bossPractice.clear();
     try {
       this.showDps.set(this.storage.read(DPS_OPEN_KEY) === '1');
     } catch {
@@ -302,6 +308,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         this.throttleHud(state);
       },
       onCheckpoint: () => { this.checkpoint(); },
+      onBossArrive: capture => this.bossPractice.save(capture),
       onHide: () => this.saveOnHide(),
       onAppearance: (manifest, character, parts) => { void this.renderHudPortrait(manifest, character.look, parts); },
       prepareTranslations: () => this.translate.preloadDomains(['talent', 'job', 'stage', 'festival', 'chat', 'attribute', 'npc', 'wiki']),
@@ -602,6 +609,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         const item = buildDropRevealItemView(
           event, this.manifest, (key, args) => this.label(key, args), this.translate.locale(), gear, this.character?.job,
         );
+        this.announceGoalPickup(event);
         if (!story && !state.endless && this.compactDrops()) this.showCompactDrop(item);
         else pendingReveals.push(item);
       }
@@ -609,6 +617,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (pendingReveals.length > 0) {
       this.enqueueDropReveals(pendingReveals);
     }
+  }
+
+  /** 撿到正在追蹤的卡片或造型時，立刻提示目標達成。討伐類目標只在結算顯示進度。 */
+  private announceGoalPickup(event: Extract<BattleEvent, { type: 'drop_reveal' }>): void {
+    if (this.stageId === 'endless') return;
+    const entry = getWorldEntryForStage(this.stageId, true);
+    const goal = entry && this.goalRepo.readAll()[entry.entryId];
+    if (!goal || (event.kind !== 'card' && event.kind !== 'gear')) return;
+    const picked = event.kind === 'card' ? { kind: 'card' as const, id: event.itemId } : { kind: 'cosmetic' as const, id: event.itemId };
+    const nameKey = sameGoal(goal, picked) ? goalNameKey(goal) : undefined;
+    if (nameKey) this.showLootToast(this.label('stage.goal.pickupGot', { name: this.label(nameKey) }));
   }
 
   /** 每次發佈 HUD 時以同一個戰鬥狀態更新 DPS。事件可立即發佈。 */
@@ -829,26 +848,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     else if (this.commitResults()) this.backToTown();
   }
 
-  /** 結算存檔後，以同一角色與關卡立刻再出發；換一個查詢值讓頁面重建場次。 */
-  protected runAgain(): void {
+  /** 結算畫面按鈕使用的首領名稱。沒有快照時為 null。 */
+  protected practiceBossName(): string | null {
+    const name = this.bossPractice.capture()?.bossName;
+    return name ? this.translate.translate(name) : null;
+  }
+
+  /** 先保存正式結算，再以首領登場的快照進入無獎勵練習。 */
+  protected startBossPractice(): void {
+    if (!this.bossPractice.capture()) return;
     if (!this.settled && !this.commitResults()) return;
-    if (!this.characterId) return;
-    void this.router.navigate(['/battle'], {
-      queryParams: {
-        characterId: this.characterId, stageId: this.stageId,
-        ...(this.returnHub && { returnHub: this.returnHub }), again: Date.now(),
-      },
-    });
-  }
-
-  /** 結算存檔後回到出發據點，由玩家在該處調整技能、裝備與難度。 */
-  protected adjustSetup(): void {
-    this.confirmSummary();
-  }
-
-  /** 本局結算後能否提供「再次遠征」：只限一般遠征，排除無盡之塔、劇情與重播。 */
-  protected canRerun(): boolean {
-    return this.stageId !== 'endless' && !this.story && !this.activeReplay();
+    void this.router.navigate(['/boss-practice']);
   }
 
   /** 原作 go-floor-next：結算存檔後以同角色、floor=n 重新進入樓層模式。 */
@@ -922,14 +932,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   /** 從存檔讀取結算後的角色，交給結算畫面計算差值。 */
-  private toSummaryView(s: BattleSummary | null, convertedKafra?: number): PauseSummaryView | null {
+  private toSummaryView(s: BattleSummary | null, convertedKafra?: number, goal?: GoalChange): PauseSummaryView | null {
     if (!s) return null;
     const character = this.character;
     const after = character ? this.characters.read().find(c => c.id === character.id) : undefined;
     return toSummaryView({
       character, after, manifest: this.manifest, baseInitConfig: this.baseInitConfig,
       translate: this.translate, label: (key, args) => this.label(key, args),
-    }, s, convertedKafra);
+    }, s, convertedKafra, buildGoalLines(goal, (key, args) => this.label(key, args)));
   }
 
   /** 存檔成功後離場，失敗時留在本局。 */
@@ -978,6 +988,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined,
         this.characters.read().map(normalizeCharacter),
       );
+      const entry = this.stageId ? getWorldEntryForStage(this.stageId, true) : undefined;
+      const trackedGoal = entry && !summary.cheat ? this.goalRepo.readAll()[entry.entryId] : undefined;
+      const goalBefore = trackedGoal ? this.goalRepo.account() : undefined;
       const achievementsBefore = summary.cheat ? [] : completedAchievements(savedAchievements());
       const convertedKafra = this.runs.settle(this.characterId, {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
@@ -1012,7 +1025,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.error.set(undefined);
       // 結算視窗出現前關閉所有技能與品質提示，避免提示蓋在結算上。
       window.dispatchEvent(new Event('ro-close-tooltips'));
-      this.summary.set(this.toSummaryView(summary, convertedKafra));
+      const goalChange = entry && trackedGoal && goalBefore
+        ? goalRunChange(entry, trackedGoal, true, goalBefore, this.goalRepo.account()) : undefined;
+      this.summary.set(this.toSummaryView(summary, convertedKafra, goalChange));
       return true;
     } catch {
       this.failedSettlement.set(true);

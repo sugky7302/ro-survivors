@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  block-size: 100dvh;
+  overflow: hidden;
+  background: var(--ro-surface, #eef2fa);
+  color: var(--ro-text, #253252);
+}
+main { block-size: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+header {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+  padding: 0.38rem 0.85rem;
+  border-bottom: 1px solid var(--ro-border);
+  background: var(--ro-panel);
+}
+h1 { font-size: 1.1rem; margin-inline-end: auto; margin-block: 0; }
+a { color: inherit; }
+button {
+  font: inherit; color: inherit; min-height: 2.5rem; padding-inline: 0.9rem; cursor: pointer;
+  border: 1px solid var(--ro-border); border-radius: 0.45rem; background: var(--ro-panel);
+}
+.primary { background: #244d83; color: #fff; font-weight: 600; }
+.arena {
+  position: relative; isolation: isolate; min-block-size: 0; min-inline-size: 0; overflow: hidden;
+  background: #172237; color: #fff;
+}
+.arena > p { position: absolute; inset: 45% 0 auto; text-align: center; }
+.battle-hud { position: absolute; inset: 0; pointer-events: none; display: block; }
+.dps-meter { min-inline-size: 0; pointer-events: auto; }
+.battle-stats-panel {
+  position: absolute; inset: 7.5rem auto auto 0.75rem; z-index: 3;
+  max-block-size: calc(100% - 8rem); overflow: auto; pointer-events: auto;
+}
+.result {
+  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); z-index: 5;
+  inline-size: min(26rem, calc(100% - 2rem)); padding: 1.1rem 1.3rem;
+  background: var(--ro-panel, #fff); color: var(--ro-text, #253252);
+  border: 1px solid var(--ro-border, #9aaac8); border-radius: 0.7rem;
+  box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 0.4);
+  h2 { margin: 0 0 0.4rem; }
+  p { margin: 0.2rem 0; }
+  .note { font-size: 0.85rem; opacity: 0.75; }
+  .bar { block-size: 0.7rem; margin-block: 0.5rem; background: #cfd8ea; border-radius: 0.35rem; overflow: hidden; }
+  .bar i { display: block; block-size: 100%; background: #c0392b; }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0.6rem 0; text-align: center; }
+  dt { font-size: 0.8rem; opacity: 0.75; }
+  dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .actions { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-block-start: 0.8rem; }
+}
+.empty { padding: 2rem; text-align: center; }

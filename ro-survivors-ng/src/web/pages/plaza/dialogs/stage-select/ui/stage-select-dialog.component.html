@@ -10,7 +10,7 @@
       </button>
     </div>
     @if (!listOpen()) {
-      <ro-world-map [places]="places()" [current]="current()" [characterId]="character().id" (chosen)="choose($event)" />
+      <ro-world-map [places]="places()" [badges]="goalBadges()" [current]="current()" [characterId]="character().id" (chosen)="choose($event)" />
     }
     <div class="stg-gs" [hidden]="!listOpen()">
       <span>{{ 'stage.selector.gearscore' | translate }}</span>
@@ -173,7 +173,7 @@
           <h4>{{ 'stage.selector.bossLoot' | translate }}</h4>
           <div class="stg-loots">
             @for (drop of bossLoot(); track drop.key) {
-              <span class="stg-loot" [class.card]="drop.card" [title]="(drop.name | translate)">
+              <span class="stg-loot" [class.card]="drop.card" tabindex="0" [roQualityTooltip]="drop.tooltip">
                 @if (drop.card) {
                   <img [src]="assetUrl(drop.icon)" [alt]="drop.name | translate" />
                 } @else {
@@ -184,6 +184,10 @@
               <span>{{ 'stage.selector.yetToBeDiscovered' | translate }}</span>
             }
           </div>
+        </section>
+        <section class="stg-sec">
+          <ro-adventure-goal [entry]="current().entry" [expanded]="expandedContent.enabled()"
+            [account]="goalAccount()" [tracked]="trackedGoals()[current().entry.entryId]" (trackChanged)="setGoal($event)" />
         </section>
       }
 

@@ -14,6 +14,7 @@ import {
 } from '../../cards';
 import { REGIONAL_EFFECTS } from '../../cards/regional-effects';
 import { OVERFLOW_CRIT_BASE } from '../../combat/combat-overflow';
+import { RUN_LEVEL_DAMAGE_PER_LEVEL } from '../../combat/combat.constants';
 import { baseThreshold } from '../../equipment/base-progress';
 import {
   getEquipmentById, getSkillDamageAffixes,
@@ -643,7 +644,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     armor: stats.armor,
     maxHp: stats.maxHp,
     maxHpPct: stats.maxHpPct,
-    damageMult: stats.damageMult * powerMultiplier,
+    // 角色等級成長：每級傷害 ×1.03（乘法），Lv.80 約 10.3 倍。12/16 稽核發現原本只有常數與說明文字，戰鬥並未套用。
+    damageMult: stats.damageMult * powerMultiplier * (1 + RUN_LEVEL_DAMAGE_PER_LEVEL) ** Math.max(0, character.level - 1),
     ...(powerMultiplier !== 1 && { refineMultiplier: powerMultiplier }),
     ...(ghostDefense && { ghostDefense: true, ghostBonus: Math.max(0, neutralResist - 0.75) / 2 }),
     ...(Object.keys(exaltedDamage).length && { exaltedDamage }),

@@ -1264,8 +1264,12 @@
     "totalWithBonus": "{total} ({bonus})",
     "cappedValue": "{value} (limite)",
     "history": "Melhorias",
+    "shieldAmount": "Escudo",
     "talents": "Talentos",
-    "basicAttack": "Ataque básico"
+    "basicAttack": "Ataque básico",
+    "sourceSelf": "esta habilidade",
+    "sourcePeer": "{skill} · {talent}",
+    "fromSource": "{text} ({source})"
   },
   "tag": {
     "dark": "Sombrio",
@@ -1434,6 +1438,7 @@
     "moveSpeed": "+{0}% de velocidade de movimento",
     "moveSpeedNegative": "-{0}% de velocidade de movimento",
     "duration": "+{0}% de duração",
+    "shield": "+{0}% escudo",
     "splash": "+{0}% de dano em área",
     "cone": "golpe em cone ({0}% do dano aos demais)",
     "proyectilSingular": "+{0} projétil",

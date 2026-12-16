@@ -112,5 +112,21 @@
   "maya": {
     "challenge": "Desafiar a Maya",
     "queued": "Maya seleccionada. La práctica no se guarda."
+  },
+  "bossPractice": {
+    "title": "Práctica de jefe",
+    "attempt": "Intento {n}",
+    "noReward": "La práctica no da recompensas ni afecta al progreso real.",
+    "retry": "Intentar de nuevo",
+    "empty": "Aún no hay jefe para practicar. Cuando aparezca un jefe en una expedición real, la pantalla de resultados ofrecerá practicar.",
+    "result": {
+      "victory": "Jefe derrotado",
+      "dead": "Caíste durante la práctica",
+      "timeout": "Se acabó el tiempo",
+      "bossLeft": "A {boss} le queda el {percent}% de PV",
+      "time": "Tiempo de práctica",
+      "damage": "Daño al jefe",
+      "dps": "DPS medio"
+    }
   }
 }

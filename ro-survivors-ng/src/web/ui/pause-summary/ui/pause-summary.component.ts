@@ -118,6 +118,8 @@ export interface PauseSummaryView {
   readonly lootItems: readonly SummaryLootItemView[];
   /** go-cards：卡片。 */
   readonly lootCards: readonly SummaryLootItemView[];
+  /** 本次追蹤的冒險目標進度，已翻譯成一行一行的文字。沒有追蹤目標時省略。 */
+  readonly goalLines?: readonly string[];
   readonly dps: readonly SummaryDpsView[];
   readonly totalDamage: number;
   /** 無盡之塔結算資料（原作 dW）。樓層模式（floorsNext 非 null）時隱藏 Puntuación/Mejor combo。 */
@@ -246,15 +248,10 @@ export interface PauseSummaryView {
               <ro-summary-loot [items]="s.lootItems" [cards]="s.lootCards" />
             }
 
-            @if (s.progress?.length) {
-              <section class="go-box" data-testid="summary-progress">
-                <div class="go-box-title"><span>{{ 'battle.summary.progressTitle' | translate }}</span></div>
-                @for (row of s.progress; track row.id) {
-                  <div class="progress-row">
-                    <span>{{ row.label }}</span>
-                    <b>{{ fmt(row.from) }} → {{ fmt(row.to) }}@if (row.goal !== undefined) { / {{ fmt(row.goal) }} }</b>
-                  </div>
-                }
+            @if (s.goalLines?.length) {
+              <section class="go-box adventure-goal" aria-labelledby="adventure-goal-title">
+                <h3 id="adventure-goal-title" class="go-box-title">{{ 'stage.goal.summaryTitle' | translate }}</h3>
+                @for (line of s.goalLines; track $index) { <p class="goal-line">{{ line }}</p> }
               </section>
             }
 
@@ -309,14 +306,10 @@ export interface PauseSummaryView {
             </section>
           </div>
           <div roWindowFooter class="btn-row pad">
-            @if (canRerun() && !s.cheatCommands?.length) {
-              <button roButton variant="primary" type="button" data-testid="summary-again" (click)="again.emit()">{{ 'battle.summary.again' | translate }}</button>
-              <button roButton type="button" data-testid="summary-adjust" (click)="adjust.emit()">{{ 'battle.summary.adjust' | translate }}</button>
+            @if (practiceBoss(); as boss) {
+              <button roButton type="button" (click)="practice.emit()">{{ 'battle.summary.practiceBoss' | translate: { boss } }}</button>
             }
-            @if (canPracticeBoss()) {
-              <button roButton type="button" data-testid="summary-practice" (click)="practiceBoss.emit()">{{ 'battle.summary.practiceBoss' | translate }}</button>
-            }
-            <button roButton [attr.variant]="canRerun() ? null : 'primary'" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
+            <button roButton variant="primary" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
           </div>
         </ro-window>
       </div>
@@ -355,6 +348,7 @@ export interface PauseSummaryView {
       .level-change { margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 800; font-size: var(--fs-md); }
       .progress-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: var(--fs-md); }
       .paused-loot { margin: 0 10px 10px; }
+      .goal-line { margin: 2px 0 6px; font-size: var(--fs-sm); }
       .small-window:has(.paused-loot) { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); }
       .incoming-fatal, .incoming-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
       .incoming-fatal { margin: 0 0 8px; padding: 5px 8px; border: 1px solid var(--ro-line); border-radius: 8px;
@@ -396,6 +390,8 @@ export class PauseSummaryComponent {
   readonly endless = input(false);
   readonly floorMode = input(false);
   readonly saveUsed = input(false);
+  /** 有首領練習快照時為首領名稱，否則為 null。 */
+  readonly practiceBoss = input<string | null>(null);
   private readonly preferences = inject(PlayerPreferencesRepository);
   readonly summary = input<PauseSummaryView | null>(null);
   /** 暫停時顯示已取得的本局戰利品。 */
@@ -405,6 +401,7 @@ export class PauseSummaryComponent {
   @Output() openOptions = new EventEmitter<void>();
   @Output() abort = new EventEmitter<void>();
   @Output() confirm = new EventEmitter<void>();
+  @Output() practice = new EventEmitter<void>();
   @Output() suspend = new EventEmitter<void>();
   @Output() continueFloor = new EventEmitter<number>();
   /** 以同一組設定立刻再出發。 */

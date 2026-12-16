@@ -1264,8 +1264,12 @@
     "totalWithBonus": "{total}（{bonus}）",
     "cappedValue": "{value}（上限）",
     "history": "強化",
+    "shieldAmount": "シールド量",
     "talents": "タレント",
-    "basicAttack": "通常攻撃"
+    "basicAttack": "通常攻撃",
+    "sourceSelf": "このスキル",
+    "sourcePeer": "{skill}・{talent}",
+    "fromSource": "{text}（{source}）"
   },
   "tag": {
     "dark": "闇",
@@ -1434,6 +1438,7 @@
     "moveSpeed": "移動速度+{0}%",
     "moveSpeedNegative": "移動速度-{0}%",
     "duration": "持続時間+{0}%",
+    "shield": "シールド量 +{0}%",
     "splash": "飛散+{0}%",
     "cone": "扇状攻撃（周囲の敵に{0}%のダメージ）",
     "proyectilSingular": "弾+{0}",

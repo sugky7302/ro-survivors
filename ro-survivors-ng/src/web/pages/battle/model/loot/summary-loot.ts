@@ -13,6 +13,7 @@ import {
 import { type Locale, type Translator } from '@web/adapters/locale';
 import { buildGearTooltip } from '@web/ui/inspect-gear';
 import type { SummaryLootItemView } from '@web/ui/pause-summary';
+import { describeFieldReward } from './field-reward-info';
 
 /** 略過舊存檔中缺少數值或屬性名稱的詞綴。 */
 function isGearAffix(value: unknown): value is GearAffix {
@@ -50,10 +51,13 @@ export function buildSummaryLootItems(
   if (field) {
     for (const key of ['materials', 'baseStones', 'affixShards'] as const) {
       for (const [id, amount] of Object.entries(field[key])) {
+        const info = describeFieldReward(key, id, translate);
         items.push({
           icon: manifest ? (fieldRewardIcon(manifest, key, id) ?? '') : '',
-          title: translate('stage.hunt.' + key) + ' · ' + id + ' ×' + amount,
-          quality: 1,
+          title: info.title + ' ×' + amount,
+          quality: key === 'baseStones' ? 2 : 1,
+          subtitle: info.subtitle,
+          details: info.details,
         });
       }
     }

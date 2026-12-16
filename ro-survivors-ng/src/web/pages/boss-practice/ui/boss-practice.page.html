@@ -1,0 +1,60 @@
+<main aria-labelledby="boss-practice-heading">
+  <header>
+    <h1 id="boss-practice-heading">
+      {{ 'training.bossPractice.title' | translate }}
+      @if (capture) { · {{ bossLabel }} }
+    </h1>
+    @if (capture) { <span>{{ 'training.bossPractice.attempt' | translate: { n: attempt() } }}</span> }
+    <span>{{ 'training.bossPractice.noReward' | translate }}</span>
+    @if (capture; as snapshot) {
+      <a routerLink="/town" [queryParams]="{ characterId: snapshot.config.character.id }">{{ 'training.exit' | translate }}</a>
+    } @else {
+      <a routerLink="/characters">{{ 'training.characters' | translate }}</a>
+    }
+  </header>
+
+  @if (capture) {
+    <section class="arena">
+      <battle-arena-canvas [visible]="host.session()?.visible() ?? false" />
+      @if (loadError(); as error) {
+        <p role="alert">{{ error | translate }}</p>
+      } @else if (hudView(); as view) {
+        <battle-hud class="battle-hud" [class.dps-open]="showDps()" [view]="view"
+          (toggleDps)="toggleDps()" (toggleStats)="toggleStats()">
+          @if (showDps()) {
+            <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
+          }
+          @if (statView(); as stats) {
+            <battle-stat-window battleHudStats class="battle-stats-panel" [view]="stats" (close)="toggleStats()" />
+          }
+        </battle-hud>
+      } @else {
+        <p>{{ 'training.status.pendingArena' | translate }}</p>
+      }
+      @if (result(); as outcome) {
+        <section class="result" role="dialog" aria-labelledby="practice-result">
+          <h2 id="practice-result">{{ 'training.bossPractice.result.' + outcome.outcome | translate }}</h2>
+          <p>
+            {{ 'training.bossPractice.result.bossLeft' | translate: { boss: bossLabel, percent: remainingPercent() } }}
+          </p>
+          <div class="bar" aria-hidden="true"><i [style.inline-size.%]="remainingPercent()"></i></div>
+          <dl>
+            <div><dt>{{ 'training.bossPractice.result.time' | translate }}</dt><dd>{{ clock(outcome.elapsedSec) }}</dd></div>
+            <div><dt>{{ 'training.bossPractice.result.damage' | translate }}</dt><dd>{{ outcome.bossDamage }}</dd></div>
+            <div><dt>{{ 'training.bossPractice.result.dps' | translate }}</dt><dd>{{ outcome.bossDps.toFixed(0) }}</dd></div>
+          </dl>
+          <p class="note">{{ 'training.bossPractice.noReward' | translate }}</p>
+          <div class="actions">
+            <button type="button" class="primary" (click)="retry()">{{ 'training.bossPractice.retry' | translate }}</button>
+            <a routerLink="/town" [queryParams]="{ characterId: capture.config.character.id }">{{ 'training.exit' | translate }}</a>
+          </div>
+        </section>
+      }
+    </section>
+  } @else {
+    <section class="empty">
+      <p>{{ 'training.bossPractice.empty' | translate }}</p>
+      <a routerLink="/characters">{{ 'training.characters' | translate }}</a>
+    </section>
+  }
+</main>

@@ -172,6 +172,11 @@ function releaseSkill(
     (host.readBuff?.('targets') ?? 0) > 0;
   const fired = executeActiveSkill(slot, castHost, undefined, undefined, groundCast);
   if (!fired) {
+    // 遠征技能讀條結束就一定進冷卻，即使此刻已沒有目標；普攻與舊規則仍重試出手。
+    if (host.expeditionAgi !== undefined && !slot.isBasic) {
+      startSkillCooldown(slot, spec, host, attack);
+      return;
+    }
     slot.retrying = true;
     slot.cooldownMs = 150;
     return;
@@ -367,6 +372,13 @@ function tickPhasedSkill(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: Sk
   // 受擊或天賦只能縮短獨立冷卻，不能跳過固定動作。
   if (!slot.retrying) clock.cooldownMs = Math.min(clock.cooldownMs, Math.max(0, slot.cooldownMs - clock.actionMs));
   const waiting = clock.actionMs + clock.cooldownMs > 1e-7;
+  // 動作與冷卻走完後，周圍沒有敵人就不開始詠唱（剛選完技能也一樣）。讀條一旦開始，結束就出手並進冷卻。
+  if (!waiting && !slot.isBasic && !slot.retrying && !clock.retryMs && spec.type !== SkillType.Buff
+    && clock.castMs >= slot.castingTotalMs - 1e-7 && !host.findNearestEnemy(castCheckReach(slot, spec, host))) {
+    slot.castingMs = 0;
+    slot.cooldownMs = 0;
+    return;
+  }
   const rest = advanceExpeditionClock(clock, dtMs);
   // 詠唱條剛開始跑的那一步播放起手聲，與舊版 beginCast 一致。
   if (rest < 0 && waiting && !slot.isBasic && !slot.retrying && clock.castMs > 0

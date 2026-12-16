@@ -170,11 +170,12 @@ export function getStageLevelRange(stageId: string): { readonly min: number; rea
 export function resolveMonsterLevelScale(
   stageId: string, characterLevel: number, difficulty = 'normal',
   calibration: { readonly hp: number; readonly damage: number } = MONSTER_LEVEL_CALIBRATION[stageId] ?? { hp: 1, damage: 1 },
-): { readonly hp: number; readonly damage: number; readonly exp: number; readonly mobLevel: number } {
+): { readonly hp: number; readonly damage: number; readonly exp: number; readonly mobLevel: number; readonly curveHp: true } {
   const { min, max } = getStageLevelRange(stageId);
   const monsterLevel = resolveMonsterLevel(characterLevel, min, difficulty);
   const ratio = monsterLevelRatio(monsterLevel, max);
-  return { hp: ratio.hp * calibration.hp, damage: ratio.damage * calibration.damage, exp: ratio.exp, mobLevel: monsterLevel };
+  // 血量不再用「手寫血量 × 等級比」，而是每隻怪依怪物等級曲線算（見 createRuntimeMonster），這裡只留校準倍率。
+  return { hp: calibration.hp, damage: ratio.damage * calibration.damage, exp: ratio.exp, mobLevel: monsterLevel, curveHp: true };
 }
 
 /** 取得關卡階級 Tier 1..4（對應 bundle xn，預設 1） */

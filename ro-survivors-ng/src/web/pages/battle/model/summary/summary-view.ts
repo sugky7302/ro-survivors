@@ -17,7 +17,9 @@ export interface SummaryContext extends Pick<BattleViewContext, 'manifest' | 'tr
 }
 
 /** 使用結算後的角色進度顯示職業名稱、等級與經驗條。 */
-export function toSummaryView(context: SummaryContext, s: BattleSummary | null, convertedKafra?: number): PauseSummaryView | null {
+export function toSummaryView(
+  context: SummaryContext, s: BattleSummary | null, convertedKafra?: number, goalLines?: readonly string[],
+): PauseSummaryView | null {
   if (!s) return null;
   const { items: lootItems, cards: lootCards } = buildSummaryLootItems(
     s, context.manifest, (key, args) => context.label(key, args), context.translate.locale(), context.character?.job,
@@ -103,6 +105,7 @@ export function toSummaryView(context: SummaryContext, s: BattleSummary | null, 
     isJobMaxLevel: isJobMax,
     lootItems,
     lootCards,
+    ...(goalLines?.length ? { goalLines } : {}),
     dps,
     totalDamage,
     ...(s.endless ? {

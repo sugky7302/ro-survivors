@@ -112,5 +112,21 @@
   "maya": {
     "challenge": "Enfrentar Maya",
     "queued": "Maya selecionada. O treino não salva progresso."
+  },
+  "bossPractice": {
+    "title": "Prática de chefe",
+    "attempt": "Tentativa {n}",
+    "noReward": "A prática não dá recompensas nem afeta o progresso real.",
+    "retry": "Tentar de novo",
+    "empty": "Ainda não há chefe para praticar. Quando um chefe aparecer em uma expedição real, a tela de resultado oferecerá a prática.",
+    "result": {
+      "victory": "Chefe derrotado",
+      "dead": "Caiu durante a prática",
+      "timeout": "Tempo esgotado",
+      "bossLeft": "{boss} está com {percent}% de PV",
+      "time": "Tempo de prática",
+      "damage": "Dano ao chefe",
+      "dps": "DPS médio"
+    }
   }
 }
