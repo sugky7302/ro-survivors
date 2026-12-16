@@ -56,7 +56,7 @@ let nextTooltipId = 0;
                 @if (gearItemId != null) {
                   <ro-gear-icon class="loot-gear-icon" [itemId]="gearItemId" [quality]="item.gearTooltip?.quality" />
                 } @else {
-                  <img [attr.data-quality]="item.quality" [src]="item.icon || null" alt="" />
+                  @if (item.icon) { <img [attr.data-quality]="item.quality" [src]="item.icon" alt="" /> }
                 }
               </button>
             }

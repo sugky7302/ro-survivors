@@ -24,6 +24,17 @@ function isGearAffix(value: unknown): value is GearAffix {
   );
 }
 
+/** 詞綴碎片與底材石沒有道具編號，改用現有圖示庫中的對應圖示；材料沿用道具圖示。 */
+function fieldRewardIcon(
+  manifest: AssetManifest,
+  kind: 'materials' | 'baseStones' | 'affixShards',
+  id: string,
+): string | null {
+  if (kind === 'materials') return resolveManifestItemIconUrl(manifest, id);
+  return resolveManifestIconUrl(manifest, kind === 'affixShards' ? 'sp_amethyst_fragment' : `acc_stone_${id}`)
+    ?? resolveManifestIconUrl(manifest, 'acc_stone_1');
+}
+
 /** 由本局戰利品組裝暫停與結算畫面的圖示和提示。 */
 export function buildSummaryLootItems(
   summary: Pick<BattleSummary, 'fieldRewards' | 'lootGear' | 'lootCards' | 'lootJewels' | 'runBalls' | 'lootEggs'>,
@@ -39,7 +50,11 @@ export function buildSummaryLootItems(
   if (field) {
     for (const key of ['materials', 'baseStones', 'affixShards'] as const) {
       for (const [id, amount] of Object.entries(field[key])) {
-        items.push({ title: translate('stage.hunt.' + key) + ' · ' + id + ' ×' + amount, quality: 1 });
+        items.push({
+          icon: manifest ? (fieldRewardIcon(manifest, key, id) ?? '') : '',
+          title: translate('stage.hunt.' + key) + ' · ' + id + ' ×' + amount,
+          quality: 1,
+        });
       }
     }
     if (field.salvaged) items.push({

@@ -8,6 +8,22 @@ import { MOCK_MANIFEST } from '@web/ui/arena-panels/testing';
 useLocaleFixtures();
 
 describe('戰利品與傷害結算', () => {
+  it('詞綴碎片與底材石使用圖示庫圖示', () => {
+    const manifest = {
+      ...MOCK_MANIFEST,
+      icons: { ...MOCK_MANIFEST.icons, sp_amethyst_fragment: 'icons/sp_amethyst_fragment.png', acc_stone_2: 'icons/acc_stone_2.png' },
+    };
+    const { items } = buildSummaryLootItems(
+      {
+        fieldRewards: { materials: {}, baseStones: { 2: 1 }, affixShards: { str: 2 }, salvaged: 0 },
+        lootGear: [], lootCards: [], lootJewels: [], runBalls: [], lootEggs: [],
+      },
+      manifest, localeFixtureTranslator('zh-TW'), 'zh-TW',
+    );
+    expect(items[0]?.icon).toContain('acc_stone_2.png');
+    expect(items[1]?.icon).toContain('sp_amethyst_fragment.png');
+  });
+
   it('結算裝備提示依詞綴屬性取用正式語系 key', () => {
     const { items } = buildSummaryLootItems(
       {
