@@ -5,7 +5,15 @@ import type { RunCheatState } from '../saves/run-session/run-snapshot';
 import type { BattleSkillDamageEntry } from '../skills/skill-state';
 
 /** 本局結束原因：勝利、玩家倒下、時限到或任務逾時，以及主動撤離。 */
-export type BattleOutcome = 'victory' | 'death' | 'timeout' | 'retreat';
+export const BattleOutcome = {
+  Victory: 'victory',
+  Death: 'death',
+  Timeout: 'timeout',
+  Retreat: 'retreat',
+} as const;
+
+/** 限制結算可記錄的結束原因。 */
+export type BattleOutcome = (typeof BattleOutcome)[keyof typeof BattleOutcome];
 
 /** 結算時仍存活的首領進度，供失敗原因與輸出差距顯示。 */
 export interface BattleBossResult {
