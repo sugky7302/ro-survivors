@@ -16,6 +16,7 @@
     "bench:collision": "node tests/collision-browser.mjs --bench",
     "test:startup": "node tests/startup-browser.mjs",
     "test:browser": "node tests/standalone-browser.mjs",
+    "test:phone": "node tests/phone-ui-browser.mjs",
     "test:presets": "node tests/standalone-presets-browser.mjs",
     "test:saves": "node --test tests/save-transfer.test.mjs && node tests/save-transfer-browser.mjs",
     "test:inventory": "node tests/inventory-browser.mjs",

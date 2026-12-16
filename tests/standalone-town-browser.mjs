@@ -558,7 +558,7 @@ try {
   await alice.page.locator('#south-gate-town[data-players="1"]').waitFor({ timeout: 15000 });
   report.leave = true;
   assert.equal(await mobile.page.locator("#btn-play").textContent(),"進入南門組隊聊天");
-  await mobile.page.locator("#pb-exit").click();
+  await mobile.page.locator(".phone-toolbar #pb-exit").tap();
   await mobile.page.locator("#sp-play").click();
   await mobile.page.locator("#charselect:not(.hidden)").waitFor();
   assert.equal(await mobile.page.locator("#btn-town").isVisible(),true);

@@ -381,8 +381,10 @@ try{
     const {chat,skills,toggle,hud}=await c.page.evaluate(()=>{const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom};};return{chat:rect("lobby-chat"),skills:rect("skillbar"),toggle:rect("chat-toggle"),hud:rect("basic-info")};});
     assert.ok(chat.bottom<=skills.y,`chat clears the skill bar (${label})`);
     assert.ok(chat.y>hud.bottom,`chat stays below the top HUD (${label})`);
-    // The lifted chat leaves the corner beside the centred skill bar free for its toggle.
-    assert.ok(toggle.y>=chat.bottom&&toggle.right<=skills.x&&toggle.bottom>skills.y,`chat toggle sits in the bottom-left corner (${label})`);
+    assert.ok(toggle.x>=chat.x && toggle.right<=chat.right && Math.abs(toggle.y-chat.y)<2 && toggle.bottom<=chat.bottom,
+      `the collapse control sits in the chat header (${label})`);
+    const team=await c.page.locator('#run-party').boundingBox(), timer=await c.page.locator('#timer-box').boundingBox();
+    assert.ok(team.y>=timer.y+timer.height, 'party members must not cover the clock');
   };
   assert.equal(await c.page.evaluate(()=>document.documentElement.classList.contains("touch")),true,"mobile client uses the touch layout");
   await c.page.locator('#chat-input').focus();await c.page.waitForTimeout(50);
@@ -391,7 +393,8 @@ try{
   await c.page.locator('#chat-input').blur();
   await c.page.locator('#chat-toggle').click();await c.page.locator('#lobby-chat.collapsed').waitFor({state:'attached'});
   const collapsed=await c.page.evaluate(()=>({toggle:document.getElementById("chat-toggle").getBoundingClientRect().toJSON(),skills:document.getElementById("skillbar").getBoundingClientRect().toJSON()}));
-  assert.ok(collapsed.toggle.bottom<=collapsed.skills.y||collapsed.toggle.right<=collapsed.skills.x,"collapsed chat toggle clears the skill bar");
+  const items=await c.page.locator('#runitems').boundingBox();
+  assert.ok(collapsed.toggle.x<=16 && collapsed.toggle.bottom<=items.y && items.y<=collapsed.skills.y,"collapsed chat toggle stays above both bars on the left");
   await c.page.locator('#chat-toggle').click();await c.page.locator('#lobby-chat:not(.collapsed)').waitFor();
   await c.page.evaluate(()=>window.dispatchEvent(new Event("resize")));await c.page.waitForTimeout(50);
   await chatBelowHud("reopened");
@@ -406,7 +409,11 @@ try{
     assert.ok(box.x+box.width<=skills.x||box.x>=skills.x+skills.width||box.y+box.height<=skills.y);
     if(label==='landscape')assert.ok(box.x<size.width/2&&box.x+box.width<=skills.x,'landscape chat sits bottom left, beside the skill bar');
     const toggle=await c.page.locator('#chat-toggle').boundingBox();
-    assert.ok(toggle.x<=16&&toggle.x+toggle.width<=skills.x&&toggle.y+toggle.height>skills.y&&(toggle.x+toggle.width<=box.x||toggle.y>=box.y+box.height),`chat toggle sits in the bottom-left corner (${label})`);
+    if(label==='landscape'){
+      assert.ok(toggle.x>=box.x&&toggle.x+toggle.width<=box.x+box.width&&Math.abs(toggle.y-box.y)<2,'collapse control stays in phone chat header');
+    }else{
+      assert.ok(toggle.x<=16&&toggle.x+toggle.width<=skills.x&&toggle.y+toggle.height>skills.y&&(toggle.x+toggle.width<=box.x||toggle.y>=box.y+box.height),'tablet keeps its bottom-left toggle');
+    }
     await c.page.screenshot({path:fileURLToPath(new URL(`party-combat-${label}.png`,results)),animations:'disabled'});
   }
   await c.page.setViewportSize({width:390,height:844});
