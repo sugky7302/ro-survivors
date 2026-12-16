@@ -289,7 +289,7 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
       type: 'boss_announce', defId: 'baby_hatii', tier: 'mini',
     }));
-    expect(sim.getState().monsters.find(({ defId }) => defId === 'baby_hatii')!.maxHp).toBe(101_154);
+    expect(sim.getState().monsters.find(({ defId }) => defId === 'baby_hatii')!.maxHp).toBe(10_592);
 
     // 6:30 卡崙高階 Mini 與施放新招
     sim.fromSnapshot({ ...start, time: 389.95, nextBoss: 1 }, config);
@@ -297,7 +297,7 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
       type: 'boss_announce', defId: 'hatii', tier: 'mini',
     }));
     const hatii = sim.getState().monsters.find(({ defId }) => defId === 'hatii')!;
-    expect(hatii.maxHp).toBe(161_848);
+    expect(hatii.maxHp).toBe(16_946);
     sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot({
       ...sim.toSnapshot(0),
       player: { x: hatii.x - 160, y: hatii.y },
@@ -315,7 +315,7 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     }));
     expect(sim.getState().wave.mvpEnrageAtMs).toBe(720_000);
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'stormy_knight')!;
-    expect(boss.maxHp).toBe(1_719_627);
+    expect(boss.maxHp).toBe(180_055);
     sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot({
       ...sim.toSnapshot(0),
       player: { x: boss.x - 150, y: boss.y },
@@ -334,7 +334,7 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     }))!;
     const resumed = createBattleSimulator();
     expect(resumed.fromSnapshot(saved, config).monsters).toContainEqual(expect.objectContaining({
-      defId: 'stormy_knight', hp: 1, maxHp: 1_719_627, damage: 154,
+      defId: 'stormy_knight', hp: 1, maxHp: 180_055, damage: 154,
     }));
     expect(advance(resumed, 20_000, 'battle_end')).toContainEqual({ type: 'battle_end', victory: true });
     const summary = resumed.getState().summary!;

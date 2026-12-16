@@ -170,14 +170,14 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
       type: 'boss_announce', defId: 'vagabond_wolf', tier: 'mini',
     }));
     const wolf = sim.getState().monsters.find(({ defId }) => defId === 'vagabond_wolf')!;
-    expect(wolf.maxHp).toBe(56_792);
+    expect(wolf.maxHp).toBe(7_188);
 
     sim.fromSnapshot({ ...start, time: 359.95, nextBoss: 1 }, config);
     expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
       type: 'boss_announce', defId: 'ghostring', tier: 'mini',
     }));
     const ghostring = sim.getState().monsters.find(({ defId }) => defId === 'ghostring')!;
-    expect(ghostring.maxHp).toBe(56_792);
+    expect(ghostring.maxHp).toBe(7_188);
 
     sim.fromSnapshot({ ...start, time: 539.95, nextBoss: 2 }, config);
     expect(advance(sim, 50)).toContainEqual(expect.objectContaining({
@@ -187,7 +187,7 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
 
     // 驗證巴風特 HP（3,850,000 × 0.95 = 3,657,500）與原作四招施法（main @396550）
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'baphomet')!;
-    expect(boss.maxHp).toBe(1_135_846);
+    expect(boss.maxHp).toBe(143_751);
     // 將玩家移近巴風特以便所有近／遠程招式皆在射程內
     const nearBossSnap = decodeRunSnapshot(encodeRunSnapshot({
       ...sim.toSnapshot(0),
@@ -209,7 +209,7 @@ describe('E6-2 普隆德拉迷宮與巴風特遠征', () => {
     }))!;
     const resumed = createBattleSimulator();
     expect(resumed.fromSnapshot(saved, config).monsters).toContainEqual(expect.objectContaining({
-      defId: 'baphomet', hp: 1, maxHp: 1_135_846, damage: 122,
+      defId: 'baphomet', hp: 1, maxHp: 143_751, damage: 122,
     }));
     expect(advance(resumed, 20_000)).toContainEqual({ type: 'battle_end', victory: true });
     const summary = resumed.getState().summary!;
