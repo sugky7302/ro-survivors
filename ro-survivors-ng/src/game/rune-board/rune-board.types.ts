@@ -21,6 +21,8 @@ export interface BoardRuneDef {
   readonly ampPct?: number;
   /** 門檻符文需要的技能等級。 */
   readonly thresholdLevel?: number;
+  /** 稀有符文：只由首領掉落，拾取後直接進符文盤庫存。 */
+  readonly rare?: true;
   /** 效果識別碼，由戰鬥端解讀。 */
   readonly effectId?: string;
   /** 由原天賦節點轉換而來時，保存該節點識別碼。裝上等同於該節點滿階。 */
@@ -40,6 +42,8 @@ export interface RuneBoardState {
   readonly version: 1;
   /** 持有的符文與數量。符文拾取後直接進此庫存。 */
   readonly inventory: Readonly<Record<string, number>>;
+  /** 已領過稀有符文的結算識別碼（只留最近 20 筆），讓同一結算重試時不重複發放。 */
+  readonly rewardedRuns?: readonly string[];
   /** 各符文目前等級。等級越高效果越強、容量費用越高。 */
   readonly levels: RuneLevels;
   /** 最多 3 組盤面。 */
