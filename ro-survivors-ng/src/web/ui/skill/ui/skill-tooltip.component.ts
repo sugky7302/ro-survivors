@@ -41,6 +41,14 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
         }
       </dl>
     }
+    @if (data().talents?.length) {
+      <h3>{{ 'skill.tooltip.talents' | translate }}</h3>
+      <ul class="st-talents">
+        @for (talent of data().talents; track talent.name) {
+          <li><b>{{ label(talent.name) }}</b> <span>{{ label(talent.description) }}</span></li>
+        }
+      </ul>
+    }
     @if (data().upgrades?.length) {
       <h3>{{ 'skill.tooltip.history' | translate }}</h3>
       <ul>
@@ -70,7 +78,10 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
       zoom: var(--ui, 1);
     }
     .st-head .quality-badge { padding: 1px 5px; border-radius: 4px; text-shadow: none; }
-    .st-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--ro-title); color: white; text-shadow: 1px 1px #1d2d57; }
+    .st-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; color: white; text-shadow: 1px 1px #1d2d57;
+      /* 與「暫停」等視窗標題同色。header 因品質徽章設為深色配色，故固定使用淺色模式的漸層。 */
+      background: linear-gradient(180deg, #97b1e6 0%, #7d9ad6 45%, #5f7fc0 55%, #3a559a 100%);
+      border-bottom: 1px solid #2f4a8a; box-shadow: inset 0 1px rgba(255, 255, 255, 0.55); }
     .st-head img { width: 24px; height: 24px; box-sizing: content-box; padding: 3px; image-rendering: pixelated; background: var(--ro-panel); border: 1px solid var(--ro-border); border-radius: 7px; }
     .st-head b, .st-head small { display: block; }
     .st-head b span { font-weight: normal; }
@@ -84,6 +95,9 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
     dt { color: var(--ro-muted); white-space: nowrap; }
     dd { margin: 0; color: var(--ro-blue-3); font-weight: 700; text-align: end; overflow-wrap: anywhere; }
     h3 { margin: 0 10px; padding-top: 5px; border-top: 1px solid var(--ro-line); font-size: var(--fs-xs); color: var(--ro-blue-2); }
+    .st-talents { list-style: none; padding-inline: 10px; }
+    .st-talents li { margin-bottom: 3px; }
+    .st-talents b { color: var(--ro-blue-3); }
     ul { margin: 3px 0 8px; padding-inline: 24px 10px; }
   `,
 })

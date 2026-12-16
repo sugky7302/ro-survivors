@@ -1263,6 +1263,7 @@
     "totalWithBonus": "{total}（{bonus}）",
     "cappedValue": "{value}（上限）",
     "history": "強化",
+    "talents": "天賦",
     "basicAttack": "普通攻擊"
   },
   "tag": {

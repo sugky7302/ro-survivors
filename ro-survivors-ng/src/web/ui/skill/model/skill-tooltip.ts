@@ -23,6 +23,8 @@ export interface SkillTooltipData {
   readonly descriptionArgs?: TranslationArgs;
   readonly rows?: readonly SkillTooltipRow[];
   readonly upgrades?: readonly string[];
+  /** 本局已選、作用在此技能上的天賦（翻譯 key）。 */
+  readonly talents?: readonly { readonly name: string; readonly description: string }[];
 }
 
 /** 技能提示在 HUD 更新時會重用各語系的數字格式。 */
