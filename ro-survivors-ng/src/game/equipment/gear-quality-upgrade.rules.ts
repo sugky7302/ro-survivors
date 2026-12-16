@@ -2,6 +2,7 @@ import { AFFIX_TIER_DATA } from '../items/affix-tiers.catalog';
 import {
   affixTierBands, affixTierRange, rollAffixTier, rollAffixTierValue, type AffixTier,
 } from '../items/affix-tiers.rules';
+import { affixEffectKey } from './affix-overlap.rules';
 import { getAffixStatEffects, getEffectiveItemTier, getEquipmentById, getGearBaseBonuses, getRareImplicitEffects, isPierceEligibleWeapon } from './equipment.rules';
 import { GearEffectKind, listGearEffects, resolveGearEffects } from './gear-effects.catalog';
 import { rollGearEffects } from './gear-effect-roll.rules';
@@ -191,7 +192,7 @@ export function quoteGearUpgrade<G extends Omit<GearInstance, 'affixes' | 'jewel
   const extras = [...slot.third, ...slot.fourth].map(({ stat }) => stat as AffixStatKey);
   const canPierce = isPierceEligibleWeapon(definition);
   const pool = [...new Set([...primary, ...extras])].filter((stat) =>
-    !used.has(stat) && affixTierBands(stat) && (stat !== 'flee' || !isHeadGearSlot(definition.slot)) &&
+    !used.has(stat) && !used.has(affixEffectKey(stat)) && affixTierBands(stat) && (stat !== 'flee' || !isHeadGearSlot(definition.slot)) &&
     (stat !== 'pierce' || canPierce));
   const addedFixed: GearAffix[] = [];
   while (fixed.length < fixedLimit) {

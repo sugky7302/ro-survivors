@@ -6,6 +6,7 @@ import { FORGE_SHIELD_EFFECTS } from './forge-shield.rules';
 import { ForgeQuality } from './forge.constants';
 import { type ForgeQualityRule, type ForgeStep } from './forge.types';
 import { ForgeSkillEffectKind } from './forge-skill-effect';
+import { affixEffectKey, innateEffectKeys } from './affix-overlap.rules';
 import { EQUIPMENT_CATALOG } from './equipment.catalog';
 import { GearSlotKind, SecondaryAffixStat, type GearAffix, type GearInstance, type RefineKind } from './equipment.types';
 
@@ -221,14 +222,20 @@ export function forgeAffixAt(quality: ForgeQuality | ForgeQualityRule, roll: For
 }
 
 /** 產生尚未擁有的詞條候選。每項的分位會保存以支援升階。 */
-function rollChoices(quality: ForgeQuality, rolls: readonly ForgeRoll[], count: number, rng: () => number): ForgeRoll[] {
+function rollChoices(
+  quality: ForgeQuality, rolls: readonly ForgeRoll[], count: number, rng: () => number,
+  blocked: ReadonlySet<string> = new Set(),
+): ForgeRoll[] {
   const pool: { stat: GearAffix['stat']; skill?: string }[] = FORGE_RANDOM_STATS.map((stat) => ({ stat }));
   const rule = FORGE_QUALITIES[quality];
   if (rolls.filter((roll) => !isBaseForgeRoll(roll)).length < rule.specialLimit) {
     pool.push(...FORGE_SHIELD_EFFECTS.filter(({ kind }) => rule.kinds.includes(kind)).map(({ kind: _kind, ...effect }) => effect));
   }
   const used = new Set(rolls.map(rollKey));
-  const available = pool.filter((effect) => !used.has(rollKey(effect)));
+  const unused = pool.filter((effect) => !used.has(rollKey(effect)));
+  // 避開底材已有的屬性；候選不足時才放寬，避免無法產生三個候選。
+  const distinct = unused.filter((effect) => !blocked.has(affixEffectKey(effect.stat)));
+  const available = distinct.length >= count ? distinct : unused;
   return Array.from({ length: count }, () => {
     const effect = available.splice(Math.floor(rng() * available.length), 1)[0]!;
     return { ...effect, tierRoll: rng(), valueRoll: rng() };
@@ -236,8 +243,10 @@ function rollChoices(quality: ForgeQuality, rolls: readonly ForgeRoll[], count: 
 }
 
 /** 保存針對同一欄位且互不重複的三個候選。 */
-export function forgeChoices(quality: ForgeQuality, rolls: readonly ForgeRoll[], rng: () => number): ForgeChoices {
-  const [a, b, c] = rollChoices(quality, rolls, 3, rng);
+export function forgeChoices(
+  quality: ForgeQuality, rolls: readonly ForgeRoll[], rng: () => number, blocked?: ReadonlySet<string>,
+): ForgeChoices {
+  const [a, b, c] = rollChoices(quality, rolls, 3, rng, blocked);
   return [a!, b!, c!];
 }
 
@@ -303,7 +312,7 @@ export function attemptForge<G extends Pick<GearInstance, 'itemId' | 'refine' | 
   }
   const quality = forgeQualityAt(state.startQuality, next);
   if (forgeRuleAt(state, next).random > state.rolls.length) {
-    const choices = forgeChoices(quality, state.rolls, rng);
+    const choices = forgeChoices(quality, state.rolls, rng, innateEffectKeys(gear.itemId));
     return {
       gear: materializeForge(gear, next, { ...saved, pending: { level: next, choices } }),
       success: true,
@@ -324,7 +333,7 @@ export function selectForgeAffix<G extends Pick<GearInstance, 'itemId' | 'refine
   const rolls = [...state.rolls, pending.choices[index]!];
   const quality = forgeQualityForState(state, level);
   const next = pending.conversion && rolls.length < forgeRuleAt(state, level).random
-    ? { level, conversion: true as const, choices: forgeChoices(quality, rolls, rng) }
+    ? { level, conversion: true as const, choices: forgeChoices(quality, rolls, rng, innateEffectKeys(gear.itemId)) }
     : undefined;
   return materializeForge(gear, level, { ...saved, rolls, ...(next ? { pending: next } : {}) });
 }
@@ -353,7 +362,8 @@ export function beginForgeReroll<G extends Pick<GearInstance, 'itemId' | 'refine
   if (!state || state.reroll || !state.rolls[index] || state.locks?.includes(index) ||
       (state.rerollsUsed ?? 0) >= FORGE_REROLL_LIMIT) return undefined;
   const quality = forgeQualityForState(state, gear.refine ?? 0);
-  const choices = forgeChoices(quality, state.rolls.filter((_, slot) => slot !== index), rng);
+  const choices = forgeChoices(quality, state.rolls.filter((_, slot) => slot !== index), rng,
+    innateEffectKeys(gear.itemId));
   return { ...gear, forge: { ...state, reroll: { index, choices } } };
 }
 

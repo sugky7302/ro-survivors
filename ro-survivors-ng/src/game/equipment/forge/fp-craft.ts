@@ -1,4 +1,5 @@
 import type { AccountStash, EquipmentReference, GearInstance } from '../../inventory/account-stash';
+import { affixEffectKey, innateEffectKeys } from '../affix-overlap.rules';
 import { affixTierBands, rollAffixTierValue, type AffixTier } from '../../items/affix-tiers.rules';
 import { BASE_AFFIX_STATS as STATS, BASE_LIMITS, isBaseProgress } from '../base-progress';
 import { getEquipmentById } from '../equipment.rules';
@@ -50,8 +51,9 @@ export function fpOffers(stash: AccountStash, gear: GearInstance): FpOffer[] {
   });
   if (current.length < limit) {
     const used = new Set(current.map(a => a.stat));
+    const innate = innateEffectKeys(gear.itemId, gear.affixPoolRules);
     for (const stat of STATS) {
-      if (!used.has(stat)) offer('add', current.length, { stat, value: 0 }, 1);
+      if (!used.has(stat) && !innate.has(affixEffectKey(stat))) offer('add', current.length, { stat, value: 0 }, 1);
     }
     if (!used.has('skillLevel')) {
       for (const skill of targets) offer('add', current.length, { stat: 'skillLevel', skill, value: 1 }, 1);

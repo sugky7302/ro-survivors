@@ -1,4 +1,5 @@
 import { EXALTED_STATS, BASE_AFFIX_STATS, BASE_LIMITS, type BaseProgress } from '../equipment/base-progress';
+import { affixEffectKey, innateEffectKeys } from '../equipment/affix-overlap.rules';
 import { getEquipmentById } from '../equipment/equipment.rules';
 import type { GearAffix } from '../equipment/equipment.types';
 import { getRefineKind } from '../equipment/refine.rules';
@@ -15,7 +16,9 @@ export function rollFieldGear(
   const weapon = getRefineKind(getEquipmentById(itemId)) === 'weapon';
   const fp = tier === 1 ? limits.fp : 1 + Math.floor(rng() * limits.fp);
   const range = affixTierRange(quality, tier);
-  const stats = [...BASE_AFFIX_STATS];
+  // 隨機詞綴不可與底材固定屬性重複，同一個屬性在裝備上只會出現一次。
+  const innate = innateEffectKeys(itemId, 2);
+  const stats = BASE_AFFIX_STATS.filter(stat => !innate.has(affixEffectKey(stat)));
   const exclusive = [...EXALTED_STATS];
   const skills = gearSkillLevelTargets(itemId, quality);
   const affixes: GearAffix[] = [];
