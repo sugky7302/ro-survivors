@@ -36,6 +36,8 @@ export interface ChestPickerRollContext {
   readonly damagePotionRules?: boolean;
   /** 啟用擴充內容（E4）：開啟時將 5 種擴充料理／消耗品加入寶箱池，關閉時維持原作池且不耗額外亂數。 */
   readonly expandedContent?: boolean;
+  /** 詛咒寶箱：抽出的道具品質提高的等級，最高到傳說。 */
+  readonly qualityBoost?: number;
   readonly rng: () => number;
 }
 
@@ -132,8 +134,9 @@ function createChestChoice(
   slot: Exclude<BattleRunItemSlotId, 'skill'>,
   chosen: (typeof RUN_ITEM_SPECS)[string],
 ): BattlePickerChoice {
-  const rarity = ctx.freeSlots ? rollExpeditionQuality(ctx.discovery, ctx.easyMode, ctx.rng)
+  const rolled = ctx.freeSlots ? rollExpeditionQuality(ctx.discovery, ctx.easyMode, ctx.rng)
     : rollQualityIndex(0, ctx.discovery, ctx.easyMode, ctx.rng);
+  const rarity = Math.min(4, rolled + (ctx.qualityBoost ?? 0));
   const ratio = rarity / 4;
   const rawVal = chosen.range[0] + (chosen.range[1] - chosen.range[0]) * ratio;
   const scale = chosen.unit ? 1 : 100;

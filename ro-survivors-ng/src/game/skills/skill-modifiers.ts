@@ -36,6 +36,14 @@ export { getEffectVal, mergeSkillHitFlags, skillBaseCastTime } from './rules/ski
 
 const ELEMENT_BOLTS = ['firebolt', 'coldbolt', 'lightning'] as const;
 
+/** 火箭術、冰箭術、雷擊術每幾級多 1 發（Arvin 2026-12-16 定為 2 級）。 */
+export const BOLT_COUNT_LEVEL_STEP = 2;
+
+/** 元素箭隨技能等級自動多出的發數：Lv.1 為 0，之後每 {@link BOLT_COUNT_LEVEL_STEP} 級 +1。 */
+export function boltLevelCount(skillId: string, level: number): number {
+  return ELEMENT_BOLTS.some(id => id === skillId) ? Math.floor((Math.max(1, level) - 1) / BOLT_COUNT_LEVEL_STEP) : 0;
+}
+
 /** 只合併局內卡片效果。指定裝備等級只套用於已學會的主動技能。 */
 export function sharedSkillUpgrades(
   slot: RuntimeSkillSlot,
@@ -137,7 +145,7 @@ export function computeEffectiveSkillMod(
   const areaFactor = scaledRadius / Math.max(0.01, stats.areaMult);
 
   const reachFactor = 1 + gearMod.reach + up.reach;
-  const countBonus = Math.round(gearMod.count + up.count);
+  const countBonus = Math.round(gearMod.count + up.count) + boltLevelCount(slot.id, slot.level);
   const targetsBonus = Math.round(gearMod.targets + up.targets);
   const pierceBonus = gearMod.pierce + up.pierce;
   const speedBonus = gearMod.speed + up.speed;

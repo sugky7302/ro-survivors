@@ -20,7 +20,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 type BattlePickerRolls = Pick<BattleSimulationContext,
   | 'events' | 'bankedLevels' | 'banishedIds' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'expandedContent'
   | 'focusedIds' | 'healPlayer' | 'level' | 'pendingLevelUps' | 'loadout' | 'nextPassiveBonuses' | 'passiveRanks'
-  | 'passives' | 'pendingPicker' | 'perksLeft' | 'phase' | 'recomputeStats' | 'resolveRunItemSlot'
+  | 'passives' | 'pendingChestBoost' | 'pendingPicker' | 'perksLeft' | 'phase' | 'recomputeStats' | 'resolveRunItemSlot'
   | 'rng' | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots'
   | 'skillSlots' | 'skills' | 'stats' | 'zeny'
 >;
@@ -84,6 +84,7 @@ export function rollChestSlotReplacement(this: BattlePickerRolls, target: Battle
     freeSlots: !!this.config.expeditionPlan,
     occupiedSlots: this.runItemSlots,
     expandedContent: this.expandedContent,
+    qualityBoost: this.pendingChestBoost,
     damagePotionRules: this.config.damagePotionRules,
     rng: this.rng,
   }, slot, chestChoiceKey(target));
@@ -100,6 +101,7 @@ export function rollCurrentChestChoices(this: BattlePickerRolls): BattlePickerCh
     freeSlots: !!this.config.expeditionPlan,
     occupiedSlots: this.runItemSlots,
     expandedContent: this.expandedContent,
+    qualityBoost: this.pendingChestBoost,
     damagePotionRules: this.config.damagePotionRules,
     rng: this.rng,
   });

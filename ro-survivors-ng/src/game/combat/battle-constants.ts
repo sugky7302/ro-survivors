@@ -150,6 +150,12 @@ export const ZERO_DAMAGE_SKILL_IDS: ReadonlySet<string> = new Set([
 /** 普通怪掉錢／掉寶箱／掉磁鐵／掉肉機率，來源：main `killEnemy` */
 export const MOB_ZENY_DROP_CHANCE = 0.22;
 export const MOB_CHEST_DROP_CHANCE = 0.0025; // f7
+/** 掉出的寶箱是詛咒寶箱的機率。詛咒寶箱要先打倒守衛精英，開出的道具品質 +1。 */
+export const CURSED_CHEST_CHANCE = 0.2;
+/** 詛咒寶箱召喚的守衛精英數量。 */
+export const CURSED_CHEST_GUARDS = 3;
+/** 詛咒寶箱讓道具品質提高的等級。 */
+export const CURSED_CHEST_QUALITY_BONUS = 1;
 export const MOB_MAGNET_DROP_CHANCE = 0.0005; // p7
 export const ELITE_MAGNET_DROP_CHANCE = 0.1; // m7
 export const MOB_MEAT_DROP_CHANCE = 0.015; // S7
