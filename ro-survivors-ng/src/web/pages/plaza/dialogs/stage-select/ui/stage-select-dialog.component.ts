@@ -4,6 +4,9 @@ import { FestivalOfferingsComponent } from '../../festival';
 import type { AccountStash, CosmeticCollection } from '@game/inventory';
 import { SPECIAL_DUNGEONS, getFestivalBalances } from '@game/stages';
 import { HuntSourcesComponent } from './hunt-sources.component';
+import { AdventureGoalComponent } from './adventure-goal.component';
+import { goalProgress, listEntryGoals, sameGoal, type AdventureGoal, type GoalAccount } from '@game/stages';
+import { AdventureGoalRepository } from '@web/adapters/adventure-goals';
 import { DOCUMENT } from '@angular/common';
 import {
   afterRenderEffect,
@@ -32,6 +35,9 @@ import {
   getCardArtworkId, getCardArtworkPath, getCardById, getExpandedCardById, isExpandedCard,
 } from '@game/items';
 import { getEquipmentById } from '@game/equipment';
+import { isJobId, type JobId } from '@game/jobs';
+import { buildGearTooltip } from '@web/ui/inspect-gear';
+import { RoQualityTooltipDirective, type QualityTooltipContent } from '@web/ui/controls';
 import {
   ELEMENT_LABEL_KEYS, RACE_LABEL_KEYS, SIZE_LABEL_KEYS, getMonster, getMonsterAttributes,
   getOriginalElementResistance, getOriginalElementWeaknesses, getOriginalMonsterAttributes,
@@ -119,13 +125,39 @@ function stageLoot(entry: WorldEntry, id: string, expandedContent: boolean): rea
 @Component({
   selector: 'ro-stage-select-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SpecialRegionComponent, FestivalOfferingsComponent, HuntSourcesComponent, WorldMapComponent, RoGearIconComponent, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyCardsComponent, DifficultyOptionsComponent, TranslatePipe],
+  imports: [SpecialRegionComponent, FestivalOfferingsComponent, HuntSourcesComponent, AdventureGoalComponent, WorldMapComponent, RoGearIconComponent, RoQualityTooltipDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyCardsComponent, DifficultyOptionsComponent, TranslatePipe],
   templateUrl: './stage-select-dialog.component.html',
   styleUrl: './stage-select-dialog.component.css',
 })
 export class StageSelectDialogComponent {
   private readonly diffRepo = inject(DifficultyRepository);
   private readonly seenRepo = inject(StagesSeenRepository);
+  private readonly goalRepo = inject(AdventureGoalRepository);
+  /** 各入口追蹤的目標與計算進度用的帳號資料，開窗與庫存變動時重讀。 */
+  protected readonly trackedGoals = signal<Readonly<Record<string, AdventureGoal>>>(this.goalRepo.readAll());
+  protected readonly goalAccount = computed<GoalAccount>(() => {
+    this.stash(); this.cosmetics();
+    return this.goalRepo.account();
+  });
+  /** 世界地圖用的簡短進度文字，只含已追蹤的入口。 */
+  protected readonly goalBadges = computed(() => {
+    const account = this.goalAccount();
+    const expanded = this.expandedContent.enabled();
+    const badges = new Map<string, string>();
+    for (const row of this.destinations()) {
+      const goal = this.trackedGoals()[row.entry.entryId];
+      if (!goal) continue;
+      const candidate = listEntryGoals(row.entry, expanded).find(item => sameGoal(item.goal, goal));
+      const progress = candidate && goalProgress(candidate, account);
+      if (progress) badges.set(row.entry.entryId, progress.done ? '★ ✓' : progress.target > 1 ? `★ ${progress.current}/${progress.target}` : '★');
+    }
+    return badges;
+  });
+
+  /** 設定或取消目前入口的追蹤目標。 */
+  protected setGoal(goal: AdventureGoal | null): void {
+    this.trackedGoals.set(this.goalRepo.set(this.current().entry.entryId, goal));
+  }
 
   readonly character = input.required<Character>();
   readonly claimed = input(false);
@@ -366,8 +398,30 @@ export class StageSelectDialogComponent {
   protected readonly bossLoot = computed(() => {
     const expanded = this.expandedContent.enabled();
     const drops = this.bosses().flatMap(({ id }) => stageLoot(this.current().entry, id, expanded));
-    return [...new Map(drops.map((drop) => [drop.key, drop])).values()];
+    const unique = [...new Map(drops.map((drop) => [drop.key, drop])).values()];
+    return unique.map((drop) => ({ ...drop, tooltip: this.lootTooltip(drop) }));
   });
+
+  /** 頭目掉落預覽的提示。實際品質在掉落時才決定，所以裝備以基礎資料呈現。 */
+  private lootTooltip(drop: StageLootEntry): QualityTooltipContent {
+    const t = (key: string, args?: Record<string, string | number>) => this.i18n.t(key, args);
+    if (!drop.card) {
+      const { job, promotion } = this.character();
+      const jobId: JobId = promotion ?? (isJobId(job) ? job : 'swordsman');
+      return buildGearTooltip({ uid: 'preview-' + drop.key, itemId: drop.key, cards: [] },
+        jobId, this.assets.manifest(), t, this.i18n.locale());
+    }
+    const card = getCardById(drop.key) ?? getExpandedCardById(drop.key);
+    const effects = [
+      ...(card?.bonuses ?? []),
+      ...(getExpandedCardById(drop.key)?.attackModifiers ?? []),
+      ...(getExpandedCardById(drop.key)?.defenseModifiers ?? []),
+    ].flatMap((effect) => effect.text ? [t(effect.text)] : []);
+    return {
+      title: t(drop.name), quality: 4,
+      body: { subtitle: t('battle.ui.card'), lines: [...new Set(effects)], plainLines: true },
+    };
+  }
 
   /** 依目前的關卡與語系準備怪物提示內容。 */
   protected readonly selectedMonster = computed(() => {

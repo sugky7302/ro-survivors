@@ -85,6 +85,8 @@ export interface PauseSummaryView {
   readonly lootItems: readonly SummaryLootItemView[];
   /** go-cards：卡片。 */
   readonly lootCards: readonly SummaryLootItemView[];
+  /** 本次追蹤的冒險目標進度，已翻譯成一行一行的文字。沒有追蹤目標時省略。 */
+  readonly goalLines?: readonly string[];
   readonly dps: readonly SummaryDpsView[];
   readonly totalDamage: number;
   /** 無盡之塔結算資料（原作 dW）。樓層模式（floorsNext 非 null）時隱藏 Puntuación/Mejor combo。 */
@@ -191,6 +193,13 @@ export interface PauseSummaryView {
               <ro-summary-loot [items]="s.lootItems" [cards]="s.lootCards" />
             }
 
+            @if (s.goalLines?.length) {
+              <section class="go-box adventure-goal" aria-labelledby="adventure-goal-title">
+                <h3 id="adventure-goal-title" class="go-box-title">{{ 'stage.goal.summaryTitle' | translate }}</h3>
+                @for (line of s.goalLines; track $index) { <p class="goal-line">{{ line }}</p> }
+              </section>
+            }
+
             @if (!s.victory && s.incomingDamage; as damage) {
               <section class="go-box" aria-labelledby="incoming-damage-title">
                 <h3 id="incoming-damage-title" class="go-box-title">
@@ -274,6 +283,7 @@ export interface PauseSummaryView {
       .bar > div::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 48%; background: linear-gradient(light-dark(#ffffff80, color-mix(in srgb, var(--ro-surface) 50.2%, transparent)), light-dark(#ffffff14, color-mix(in srgb, var(--ro-surface) 7.84%, transparent))); border-radius: inherit; }
       .bar.job > div { background: linear-gradient(90deg, #2f9a68, #48c58a 70%, light-dark(#a3edc4, var(--ro-positive-panel))); }
       .paused-loot { margin: 0 10px 10px; }
+      .goal-line { margin: 2px 0 6px; font-size: var(--fs-sm); }
       .small-window:has(.paused-loot) { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); }
       .incoming-fatal, .incoming-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
       .incoming-fatal { margin: 0 0 8px; padding: 5px 8px; border: 1px solid var(--ro-line); border-radius: 8px;

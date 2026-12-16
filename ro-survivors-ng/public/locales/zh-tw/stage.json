@@ -260,5 +260,45 @@
     "name": "活體實驗研究所 地下 1 樓",
     "place": "故人",
     "description": "闇色的六個職業與六位二轉首領成雙來襲。先解決祭司與騎士之間的治療，再各個擊破。"
+  },
+  "goal": {
+    "title": "冒險目標",
+    "track": "追蹤",
+    "untrack": "取消追蹤",
+    "done": "已取得",
+    "notYet": "尚未取得",
+    "from": "來源：{monsters}",
+    "source": {
+      "cardDrop": "魔物卡片",
+      "gearDrop": "掉落造型",
+      "kills": "討伐造型",
+      "achievement": "成就造型"
+    },
+    "pickupGot": "目標達成：{name}",
+    "summaryTitle": "本次冒險進度",
+    "summaryRow": "{name}　{before} → {current} / {target}",
+    "summaryDone": "{name}　已取得"
+  },
+  "lootInfo": {
+    "stone": {
+      "name": "升階石 T{tier}",
+      "purpose": "到鐵匠處把基底 T{from} 的可精煉裝備升到 T{tier}，每次消耗 1 枚。武器可選威力或疾速，防具走防禦分支。"
+    },
+    "shard": {
+      "name": "{stat}碎片",
+      "purpose": "到鐵匠處消耗 1 FP 與 1 枚，替裝備新增、升級或重擲「{stat}」詞綴。",
+      "skillLevelName": "{skill}等級碎片",
+      "skillLevelPurpose": "對應的技能等級詞綴目前已停用，暫時用不到。",
+      "damage": "{tag}傷害",
+      "resist": "{tag}抗性",
+      "shape": "{tag}傷害",
+      "summon": "召喚物傷害",
+      "healing": "治療量",
+      "attackRate": "攻擊速度",
+      "echoRate": "多重詠唱"
+    },
+    "craft": "可用在：{use}",
+    "useRefine": "鐵匠精煉",
+    "useAffix": "鐵匠詞綴鑄造"
   }
 }

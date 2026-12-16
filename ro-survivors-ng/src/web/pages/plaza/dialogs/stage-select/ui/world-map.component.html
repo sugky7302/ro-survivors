@@ -20,6 +20,7 @@
               <i role="img" [attr.aria-label]="stateKey(target.status) | translate"></i>
             } @else if (target.status.cleared) { ✓ }
             {{ target.levels }}
+            @if (badges().get(entry.entryId); as badge) { <small class="goal-badge">{{ badge }}</small> }
             @if (place.floors.length > 1) { <small>×{{ place.floors.length }}</small> }
           </span>
         </button>
