@@ -193,7 +193,7 @@ import { getSkill } from '@game/skills';
             @if (lines.length) {
               <ul class="bonus-list" role="list">
                 @for (line of lines; track $index) {
-                  <li [class.accent]="line.source === 'fixed' || line.source === 'rune-word'">{{ affixLineText(line) }}</li>
+                  <li [class.accent]="line.source === 'fixed'">{{ affixLineText(line) }}</li>
                 }
               </ul>
             }
@@ -930,7 +930,7 @@ export class InvTabComponent {
     return def ? def.bonuses.map((b) => b.text) : [];
   }
 
-  /** 整理裝備本身的屬性與已鑲嵌的符文效果。 */
+  /** 整理裝備本身的屬性。 */
   /**
    * 背包格子的完整裝備提示：與角色視窗裝備欄共用同一份建構器，
    * 內容包含品質、部位、GS、屬性、裝備效果與插槽。

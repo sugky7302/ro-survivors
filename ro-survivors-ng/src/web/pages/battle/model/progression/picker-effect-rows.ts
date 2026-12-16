@@ -137,9 +137,6 @@ export function pickerSkillEffects(
   }
   const effectRows: StatDeltaRow[] = [];
   const lines: string[] = [];
-  if (preview?.chainChance) {
-    lines.push(translate(preview.chainChance === 0.3 ? 'skill.picker.chainCritical' : 'skill.picker.chain'));
-  }
   const beforeSkill = preview?.skill?.before;
   const afterSkill = preview?.skill?.after;
   if (beforeSkill?.gearLevel && afterSkill?.gearLevel && beforeSkill.gearLevel.effective !== afterSkill.gearLevel.effective) {

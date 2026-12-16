@@ -75,7 +75,7 @@
     "noMigration": "No hay datos para convertir.",
     "migrationBlocked": "Revisa la forja, las joyas y el inventario. No se modificó la partida.",
     "migrationPreview": "Convertir {gear} equipos, {loose} joyas sueltas, {socketed} engarzadas y {dust} de polvo. Dar {stones} piedras T3. Devolver {cards} cartas, {runes} runas y {talents} puntos. Reiniciar talentos en {presets} conjuntos. Conservar {snapshots} partidas.",
-    "migrationLoss": "El formato compatible omite conjuntos, expedición, progreso de base, improntas, runas, piedras y fragmentos. Guarda una copia completa.",
+    "migrationLoss": "El formato compatible omite conjuntos, expedición, progreso de base, improntas, piedras y fragmentos. Guarda una copia completa.",
     "history": "Historial de partidas",
     "historyHint": "El navegador guarda las 3 últimas copias distintas. Al borrar los datos del sitio se eliminan.",
     "noHistory": "No hay copias. Se creará una antes de importar o restaurar.",
@@ -253,7 +253,6 @@
     "changed": "Revisa la habilidad central y las exclusiones que ya no son válidas.",
     "weight": "Peso",
     "gear": "Equipo",
-    "rune": "Runa apta",
     "apply": "Aplicar",
     "missing": "Falta equipo"
   },

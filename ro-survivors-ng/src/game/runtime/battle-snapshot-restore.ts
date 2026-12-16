@@ -87,10 +87,9 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     Object.values(locked.equipped).every((uid) => lockedGear.some((gear) => gear.uid === uid));
   this.init({
     ...config,
-    ...(compatible && { character: { ...config.character, equipped: locked.equipped, runeWordChoice: locked.runeWordChoice },
+    ...(compatible && { character: { ...config.character, equipped: locked.equipped },
       stash: { ...config.stash, inventory: lockedGear } }),
     forgeSkillRules: Boolean(compatible),
-    legacyStarTide: Boolean(compatible && locked.relicRuneRules !== 1),
     stageId: snap.stage,
     firstExpedition: !!route,
     hunt: hunt ?? undefined,

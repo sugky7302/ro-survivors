@@ -7,14 +7,14 @@ import { parseExpeditionRecord, type ExpeditionCatalog, type ExpeditionRecord } 
 const catalog: ExpeditionCatalog = {
   skills: new Set(['firebolt', 'coldbolt', 'lightning', 'sight', 'napalm', 'firewall', 'thunderstorm']),
   basics: new Set(['atk_staff']), stages: new Set(['pyramid']), items: new Set(['p_regen']),
-  materials: new Set(['ore']), cards: new Set([4001]), runes: new Set(['poringGel']),
+  materials: new Set(['ore']), cards: new Set([4001]),
   upgrades: new Set(['damage']), affixes: new Set(['vit', 'skillLevel']), cardSkills: new Set(['meteor_storm']),
   talents: new Map([['mage', new Set(['bolt'])]]), slots: new Map([[2357, new Set(['armor'])]]),
 };
 const timers = { castMs: 0, actionMs: 90, cooldownMs: 10 };
 const gear = {
   uid: 'armor15', itemId: 2357, tier: 2 as const, branch: 'defense' as const, quality: 2, refine: 4, fp: 7,
-  cards: [4001], runes: ['poringGel'], affixes: [{ id: 'vit', tier: 1, value: 2, grafted: false }],
+  cards: [4001], runes: ['legacy'], affixes: [{ id: 'vit', tier: 1, value: 2, grafted: false }],
 };
 const character = {
   id: 'hero', job: 'mage' as const, level: 101, jobLevel: 20, stats: initialStats(),

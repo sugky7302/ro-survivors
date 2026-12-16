@@ -72,7 +72,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   if (locked && lockedGear && lockedGear.length === locked.gear.length) {
     config = {
       ...config,
-      character: { ...config.character, equipped: locked.equipped, runeWordChoice: locked.runeWordChoice },
+      character: { ...config.character, equipped: locked.equipped },
       stash: { ...config.stash, inventory: lockedGear },
     };
   }
@@ -88,14 +88,12 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.affixLoadout = this.affixPoolRules ? cloneRunData({
     equipped: Object.fromEntries(Object.entries(equipped).filter(([, uid]) => found.has(uid))),
     gear,
-    runeWordChoice: config.character.runeWordChoice,
   }) : undefined;
   this.forgeLoadout = config.forgeSkillRules !== false && gear.some((entry) => entry.baseProgress || readForgeState(entry))
-    ? cloneRunData({ equipped, gear, runeWordChoice: config.character.runeWordChoice,
-      ...(!config.legacyStarTide && { relicRuneRules: 1 as const }) }) : undefined;
+    ? cloneRunData({ equipped, gear }) : undefined;
   this.config = this.forgeLoadout ? {
     ...config,
-    character: { ...config.character, equipped: this.forgeLoadout.equipped, runeWordChoice: this.forgeLoadout.runeWordChoice },
+    character: { ...config.character, equipped: this.forgeLoadout.equipped },
     stash: { ...config.stash, inventory: gear.map((entry) => cloneRunData(entry)) },
   } : config;
   this.training = config.training ? new PracticeTargets() : undefined;

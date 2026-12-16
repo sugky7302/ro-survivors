@@ -422,16 +422,8 @@ describe('鐵匠工作頁籤', () => {
     expect(root.querySelector('[data-forge-sockets] .socket-action .ro-shortage')?.textContent).toBeTruthy();
     expect(root.querySelector('[data-reroll-affix]')).toBeNull();
 
-    tabs[2]!.click();
-    fixture.detectChanges();
-    root.querySelector<HTMLButtonElement>('[data-operation="runes"]')!.click();
-    fixture.detectChanges();
-    expect(visibleUids()).toEqual([]);
-    expect(root.querySelector('.inv-filters')).toBeNull();
-    expect(root.querySelectorAll('.rune-list [data-rune]')).toHaveLength(14);
-    expect(root.querySelector('[data-craft-rune]')).toBeTruthy();
-    expect(fixture.componentInstance.selectedGear()).toBeNull();
-    expect(storage.read('ro-survivors:blacksmith-tab')).toBe('runes');
+    expect(root.querySelector('[data-operation="runes"]')).toBeNull();
+    expect(storage.read('ro-survivors:blacksmith-tab')).toBe('sockets');
     expect(storage.read('ro-survivors.account.v1')).toBeNull();
     fixture.destroy();
 
@@ -439,7 +431,7 @@ describe('鐵匠工作頁籤', () => {
     reopened.componentRef.setInput('character', character);
     reopened.componentRef.setInput('stash', stock);
     reopened.detectChanges();
-    expect(reopened.nativeElement.querySelector('[role="tabpanel"]')?.dataset.workTab).toBe('runes');
+    expect(reopened.nativeElement.querySelector('[role="tabpanel"]')?.dataset.workTab).toBe('sockets');
     reopened.destroy();
     storage.remove('ro-survivors:blacksmith-tab');
   });
@@ -483,13 +475,13 @@ describe('鐵匠工作頁籤', () => {
   });
 });
 
-it('透過底部主按鈕提交重擲與合成符文，選擇詞綴時不扣款', async () => {
+it('透過底部主按鈕提交重擲，選擇詞綴時不扣款', async () => {
   const { fixture, character } = await setup();
   const storage = TestBed.inject(LOCAL_STORAGE_PORT);
   const gear = rollForgePilot({
     uid: 'footer-shield', itemId: 2104, quality: ForgeQuality.Rare, cards: [],
   }, () => 0.3)!;
-  const stock = normalizeAccountStash({ inventory: [gear], kafra: 125, materials: { 1011: 1 }, runeFragments: 4 });
+  const stock = normalizeAccountStash({ inventory: [gear], kafra: 125, materials: { 1011: 1 } });
   fixture.componentRef.setInput('character', { ...character, id: 'footer-smith' });
   fixture.componentRef.setInput('stash', stock);
   fixture.detectChanges();
@@ -510,25 +502,6 @@ it('透過底部主按鈕提交重擲與合成符文，選擇詞綴時不扣款'
   expect(component.stash().kafra).toBe(62);
   expect(readForgeState(component.stash().inventory[0]!)?.reroll).toBeDefined();
 
-  tabs[2]!.click();
-    fixture.detectChanges();
-    root.querySelector<HTMLButtonElement>('[data-operation="runes"]')!.click();
-  fixture.detectChanges();
-  const craft = root.querySelector<HTMLButtonElement>('[data-craft-rune]')!;
-  expect(craft.disabled).toBe(false);
-  const first = root.querySelector<HTMLButtonElement>('[data-rune="poringGel"]')!;
-  const second = root.querySelector<HTMLButtonElement>('[data-rune="lunaticFur"]')!;
-  expect(first.getAttribute('aria-pressed')).toBe('true');
-  first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-  fixture.detectChanges();
-  expect(second.tabIndex).toBe(0);
-  expect(second.getAttribute('aria-pressed')).toBe('false');
-  second.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  fixture.detectChanges();
-  expect(second.getAttribute('aria-pressed')).toBe('true');
-  craft.click();
-  fixture.detectChanges();
-  expect(component.stash()).toMatchObject({ kafra: 24, runeFragments: 0, runes: { lunaticFur: 1 } });
   fixture.destroy();
   storage.remove('ro-survivors:blacksmith-tab');
 });
@@ -569,26 +542,6 @@ it('顯示碎片不足並一次提交 FP 與對應碎片', async () => {
   expect(changes[0]).toMatchObject({ affixShards: {}, inventory: [{
     baseProgress: { tier: 1, fp: 0 }, affixes: [{ stat: 'str', tier: 1 }],
   }] });
-});
-
-it('新基底在鐵匠可選天賦符文，舊數值符文不列入', async () => {
-  const { fixture, stash } = await setup();
-  const weapon: GearInstance = { ...stash.inventory[0]!, cards: [null], runes: [null],
-    baseProgress: { tier: 2, branch: 'speed', fp: 4 } };
-  fixture.componentRef.setInput('stash', { ...stash,
-    runes: { poringGel: 1, obsidian_disaster: 1 }, inventory: [weapon] });
-  fixture.componentInstance.selectTab('sockets');
-  fixture.detectChanges();
-  const root: HTMLElement = fixture.nativeElement;
-  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
-  fixture.detectChanges();
-  root.querySelector<HTMLButtonElement>('[data-forge-hole="rune-0"]')!.click();
-  fixture.detectChanges();
-  const changes: AccountStash[] = [];
-  fixture.componentInstance.socketChanged.subscribe(event => changes.push(event.stash));
-  expect(root.querySelector('[data-socket-item="poringGel"]')).toBeNull();
-  root.querySelector<HTMLButtonElement>('[data-socket-item="obsidian_disaster"]')!.click();
-  expect(changes[0]).toMatchObject({ runes: { poringGel: 1 }, inventory: [{ runes: ['obsidian_disaster'] }] });
 });
 
 it('先預覽 MVP 萃取與覆蓋，確認才一次提交印記與 FP', async () => {

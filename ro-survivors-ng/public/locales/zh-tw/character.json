@@ -75,7 +75,7 @@
     "noMigration": "沒有需要轉換的舊資料。",
     "migrationBlocked": "轉換已停止。請檢查未完成的鑄造、寶石對照及庫存，原檔未變動。",
     "migrationPreview": "轉換 {gear} 件裝備、{loose} 顆散裝與 {socketed} 顆已鑲嵌寶石及 {dust} 粉塵。補 {stones} 枚 T3 升階石，退回 {cards} 張卡片、{runes} 枚符文與 {talents} 點天賦。重設 {presets} 組預設的天賦，保留 {snapshots} 份半途快照原檔。",
-    "migrationLoss": "相容匯出會省略預設、出征配置、基底進度、印記、符文、升階石及詞綴碎片。請另存完整備份。",
+    "migrationLoss": "相容匯出會省略預設、出征配置、基底進度、印記、升階石及詞綴碎片。請另存完整備份。",
     "history": "存檔紀錄",
     "historyHint": "這個瀏覽器會保留最近 3 份內容不同的備份。清除網站資料會刪除紀錄。",
     "noHistory": "尚無紀錄。匯入或還原前會自動備份。",
@@ -253,7 +253,6 @@
     "changed": "部分核心或放逐技能已失效，請確認配置。",
     "weight": "權重",
     "gear": "裝備",
-    "rune": "符文資格",
     "apply": "套用配置",
     "missing": "缺少裝備"
   },

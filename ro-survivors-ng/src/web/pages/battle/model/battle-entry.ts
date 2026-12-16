@@ -1,4 +1,3 @@
-import { refreshRuneTalents } from '@game/skills';
 import {
   ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, type AchievementProgress, COSMETICS_STORAGE_KEY,
   parseCosmeticCollection, wornCosmetics, PET_STORAGE_KEY, parsePetCollection,
@@ -26,7 +25,7 @@ export function battleConfig(
   } : storage;
   const stash = readAccountStash(source, roster);
   const protectedRoster = preserveStageGearAccess(source, roster, stash);
-  const character = refreshRuneTalents(normalizeCharacter(protectedRoster.find(({ id }) => id === saved.id) ?? saved), stash.inventory);
+  const character = normalizeCharacter(protectedRoster.find(({ id }) => id === saved.id) ?? saved);
   return prepareExpedition({
     character, stash, stageId, difficulty, useIncense, resuming, towerStartFloor,
     gearScore: computeCharacterGearScore(character, stash),

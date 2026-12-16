@@ -81,8 +81,8 @@
         "description": "Develop your class talents and unlock advanced skills and specializations when you change jobs."
       },
       "equipment": {
-        "title": "Refining gear and crafting runes",
-        "description": "Refine gear and craft runes at the blacksmith, then combine them into rune words."
+        "title": "Refining gear and socketing cards",
+        "description": "Refine gear, open sockets and insert cards at the blacksmith."
       },
       "boss": {
         "title": "Challenge MVP bosses",

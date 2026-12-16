@@ -1,7 +1,7 @@
 {
   "mvp": {
     "extract": "萃取 MVP 印記",
-    "loss": "萃取會消耗原裝備。每條崇高詞綴各取得一枚印記，卡片與符文退回倉庫。",
+    "loss": "萃取會消耗原裝備。每條崇高詞綴各取得一枚印記，卡片退回倉庫。",
     "take": "確認萃取 {count} 枚印記",
     "blocked": "請檢查裝備保護、穿戴狀態、詞綴與 FP。",
     "graft": "嫁接 MVP 印記",
@@ -79,7 +79,7 @@
       "chooseEffect": "選一項裝備效果",
       "missingDust": "還缺 {count} 個鑄造粉塵。",
       "dismantleReward": "可取得 {count} 個鑄造粉塵。",
-      "dismantleBlocked": "請先卸下裝備、解除保護並取回符文。若有待選詞綴或舊裝轉換，請先完成。",
+      "dismantleBlocked": "請先卸下裝備並解除保護。若有待選詞綴或舊裝轉換，請先完成。",
       "dismantleConfirm": "分解{name}可取得 {count} 個鑄造粉塵。已插入的卡片將退回卡冊。"
     },
     "layout": {
@@ -98,7 +98,7 @@
       "socketAction": "狀態與操作",
       "socketFull": "已開滿",
       "socketLocked": "尚未開放",
-      "socketNote": "開孔後可在此鑲入卡片或符文。",
+      "socketNote": "開孔後可在此鑲入卡片。",
       "forgePreview": "鑄造預覽",
       "lock": "鎖定",
       "unlock": "解除鎖定",
@@ -123,13 +123,8 @@
         "empty": "沒有可以選擇、鎖定或重擲詞綴的裝備。"
       },
       "sockets": {
-        "description": "開孔後可在此鑲入卡片或符文。",
+        "description": "開孔後可在此鑲入卡片。",
         "empty": "沒有可以再開孔的裝備。"
-      },
-      "runes": {
-        "description": "使用符文碎片與 Zeny 合成符文。",
-        "empty": "合成符文不需要選擇裝備。",
-        "label": "符文"
       }
     },
     "atMaximum": "已達上限（+{n}）。",

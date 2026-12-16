@@ -34,7 +34,7 @@ it('各狩獵地圖有可用的 MVP 裝備來源', () => {
   expect(missing.map(e => e.stageId)).toEqual([]);
 });
 
-it('幸運 100 與貪婪相加，升階石單次套用尋寶，符文和 MVP 裝備固定', () => {
+it('幸運 100 與貪婪相加，升階石單次套用尋寶，MVP 裝備固定', () => {
   const luck = luckRewards(100);
   const weights = [95, 5];
   adjustDiscoveryWeights(weights, 1, luck.discoveryBonus);
@@ -45,27 +45,26 @@ it('幸運 100 與貪婪相加，升階石單次套用尋寶，符文和 MVP 裝
   expect(Object.values(base.rewards.affixShards).reduce((a, b) => a + b, 0)).toBe(100);
   const stash = grantField(normalizeAccountStash({}), base.rewards, 'run');
   expect(stash.materials).toEqual(base.rewards.materials);
-  expect(stash.runeRewardedRuns).toEqual(['run']);
+  expect(stash.settledRunIds).toEqual(['run']);
   const origins = new Set();
   for (let seed = 0; seed < 1000; seed++) {
     const input = { ...field, kills: 100, seed };
     const normal = settleField(input)!;
     const lucky = settleField({ ...input, materials: 0.2 })!;
     expect(lucky.gear).toEqual(normal.gear);
-    expect(lucky.rewards.runes).toEqual(normal.rewards.runes);
     for (const item of normal.gear) origins.add(item.mvpOrigin);
     expect(settleField({ ...input, victory: false })!.gear).toEqual([]);
   }
   expect(origins).toEqual(new Set(['fixed', 'exalted']));
 });
 
-it('普通不給符文，噩夢無崇高，地獄限單 T6，深淵可出雙 T7', () => {
+it('噩夢無崇高，地獄限單 T6，深淵可出雙 T7', () => {
   /** 強制命中所有已開放的掉落。 */
   const zero = () => 0;
-  expect(rollMvpRewards(1, 100, zero)).toEqual({ rune: false, fixed: false, ranks: [] });
+  expect(rollMvpRewards(1, 100, zero)).toEqual({ fixed: false, ranks: [] });
   expect(rollMvpRewards(2, 100, zero).ranks).toEqual([]);
-  expect(rollMvpRewards(3, 0, zero)).toEqual({ rune: true, fixed: false, ranks: [6] });
-  expect(rollMvpRewards(4, 0, zero)).toEqual({ rune: true, fixed: true, ranks: [7, 7] });
+  expect(rollMvpRewards(3, 0, zero)).toEqual({ fixed: false, ranks: [6] });
+  expect(rollMvpRewards(4, 0, zero)).toEqual({ fixed: true, ranks: [7, 7] });
   for (const tier of [1, 2, 3] as const) {
     const gear = rollFieldGear('item', 1104, 3, tier, 1, 10, () => 0.9999);
     expect(gear.affixes).toHaveLength(tier === 1 ? 2 : 4);
@@ -82,7 +81,7 @@ it('勾選後分解稀有以下與低 FP 史詩，保護特殊物品與已鑲嵌
   expect(result.zeny).toBe(20);
   expect(result.gear).toEqual([]);
   expect(Object.values(result.rewards.affixShards).reduce((a, b) => a + b, 0)).toBe(6);
-  for (const patch of [{ quality: 4 }, { safe: true }, { cards: [4001] }, { runes: ['r'] },
+  for (const patch of [{ quality: 4 }, { safe: true }, { cards: [4001] },
     { baseProgress: { ...epic.baseProgress!, fp: 3 } }, { gearEffects: ['stigmata'] }, { mvpOrigin: 'exalted' as const }]) {
     expect(salvageableShards({ ...epic, ...patch })).toBeUndefined();
   }

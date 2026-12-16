@@ -28,7 +28,7 @@ export function isEligibleSelection(selection: ExpeditionSelection, pool: Readon
 /** 快照只接受有限的候選權重與合法配置，舊局可省略整份資料。 */
 export const expeditionPlanSchema = z.object({
   pool: z.array(z.object({
-    id: expeditionId, name: z.string(), level: z.int().nonnegative(), rune: z.boolean(),
+    id: expeditionId, name: z.string(), level: z.int().nonnegative(), rune: z.boolean().optional(),
     weight: z.literal([100, 150, 200]),
   })),
   limit: z.int().nonnegative(),

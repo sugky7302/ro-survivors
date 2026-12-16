@@ -888,13 +888,12 @@ describe('新制裝備續玩', () => {
     sim.init(config);
     const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot()))!;
     expect(saved.forgeLoadout?.gear).toContainEqual(shield);
-    expect(saved.forgeLoadout?.relicRuneRules).toBe(1);
     sim.fromSnapshot(saved, base);
     expect(sim.toSnapshot().forgeLoadout).toEqual(saved.forgeLoadout);
 
-    const { relicRuneRules: _relicRuneRules, ...legacyForgeLoadout } = saved.forgeLoadout!;
+    const legacyForgeLoadout = { ...saved.forgeLoadout!, relicRuneRules: 1 };
     sim.fromSnapshot({ ...saved, forgeLoadout: legacyForgeLoadout }, base);
-    expect(sim.toSnapshot().forgeLoadout).toEqual(legacyForgeLoadout);
+    expect(sim.toSnapshot().forgeLoadout).toEqual(saved.forgeLoadout);
 
     const { forgeLoadout: _loadout, ...legacy } = saved;
     sim.fromSnapshot(legacy, config);

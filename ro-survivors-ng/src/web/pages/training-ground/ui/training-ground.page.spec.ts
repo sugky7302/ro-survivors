@@ -24,7 +24,7 @@ const character: CharacterV1 = {
   stats: { int: 20 }, talents: { 'mage.0.fire_mastery': 1 },
   equipped: { weapon: 'equipped-weapon' }, pet: 'poring',
 };
-const equipped = { uid: 'equipped-weapon', itemId: 1601, cards: [4001], jewels: [{ id: 'ruby' }], runes: ['ort'] };
+const equipped = { uid: 'equipped-weapon', itemId: 1601, cards: [4001], jewels: [{ id: 'ruby' }] };
 const inventory = [equipped, { uid: 'other-gear', itemId: 1201, cards: [] }];
 const pets = { pets: { poring: { intimacy: 25, acc: true } } };
 const cosmetics = { head_top: 5367 };
@@ -108,7 +108,6 @@ describe('訓練場角色複本與唯讀路由', () => {
     expect(config.stash.inventory[0]).toEqual(equipped);
     expect(config.stash.inventory[0]?.cards).not.toBe(equipped.cards);
     expect(config.stash.inventory[0]?.jewels?.[0]).not.toBe(equipped.jewels[0]);
-    expect(config.stash.inventory[0]?.runes).not.toBe(equipped.runes);
     expect(config.pets.pets['poring']).not.toBe(pets.pets.poring);
     expect(config.cosmetics).toEqual(cosmetics);
     expect(config.cosmetics).not.toBe(cosmetics);

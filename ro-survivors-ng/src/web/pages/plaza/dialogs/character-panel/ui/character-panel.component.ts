@@ -42,7 +42,7 @@ import {
 } from '@game/equipment';
 import { getJob, jobTranslationKey, type JobId } from '@game/jobs';
 import {
-  equippedRuneKeys, SPEC_RESET_KAFRA_COST, TALENT_JOB_META, allocateTalent, deallocateTalent, getJobBranches,
+  SPEC_RESET_KAFRA_COST, TALENT_JOB_META, allocateTalent, deallocateTalent, getJobBranches,
   talentBranchKey, getJobLineage, getRemainingTalentPoints, getTalentById, resetJobTalents,
   resetSpecialization,
 } from '@game/skills';
@@ -639,8 +639,7 @@ export class CharacterPanelComponent {
     const job = this.talentJob();
     const node = getTalentById(talentId);
     if (node?.job === job && (TALENT_JOB_META[job]?.rank ?? 1) >= 2 && char.spec === undefined) return;
-    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char,
-      node ? undefined : equippedRuneKeys(char, this.stash().inventory));
+    const res = allocateTalent(talentId, job, char.jobLevel, char.talents, char.spec, char);
     if (!res.changed) return;
     this.stateChanged.emit({
       character: { ...char, talents: res.talents, spec: res.spec },

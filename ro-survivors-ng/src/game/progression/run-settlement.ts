@@ -9,7 +9,7 @@ import {
   type CosmeticCollection,
 } from '../cosmetics';
 import { getCardSlotCount } from '../equipment/equipment.rules';
-import { isGearInstance, type AccountStash, type GearInstance } from '../inventory/account-stash';
+import { isGearInstance, recordSettledRun, type AccountStash, type GearInstance } from '../inventory/account-stash';
 import { zenyToKafra } from '../inventory/zeny-to-kafra';
 import {
   bestClearedTowerFloor, createTowerProgress, readTowerProgress, recordTowerRunProgress,
@@ -22,7 +22,6 @@ import { PROMOTION_TRIAL_MATERIAL } from './promotion-trial.catalog';
 import { promotionTrialGear } from './promotion-trial.rules';
 import type { RunRewards } from './run-rewards';
 import { grantField } from '../loot/field-rewards';
-import { grantRuneVictory } from './rune-rewards';
 import { grantRareRune } from '../rune-board/rune-board-drops';
 import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
 import { RunMode } from '../saves/run-session/checkpoint';
@@ -60,7 +59,7 @@ export interface RunSettlement {
 export function planRunSettlement(input: RunSettlementInput): RunSettlement | undefined {
   const { characterId, rewards, roster, stash, now, makeUid, cosmetics } = input;
   if (input.mode !== RunMode.Expedition || rewards.cheated || (rewards.settleId && (
-    input.settledIds.has(rewards.settleId) || stash.runeRewardedRuns?.includes(rewards.settleId)
+    input.settledIds.has(rewards.settleId) || stash.settledRunIds?.includes(rewards.settleId)
   ))) return;
   const savedCharacter = roster.find(({ id }) => id === characterId);
   if (!savedCharacter) return;
@@ -119,8 +118,7 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   const rewarded = regularStage && rewards.fieldRewards && !story && !rewards.skipped && !rewards.endless
     ? grantField(stash, rewards.fieldRewards, rewards.settleId)
     : regularStage && rewards.settleId && rewards.win && !rewards.skipped
-    ? grantRuneVictory(stash, rewards.settleId, regularStage.id, regularStage.tier,
-        stageFinalBoss !== undefined && Boolean(rewards.mvps?.includes(stageFinalBoss))) : stash;
+    ? recordSettledRun(stash, rewards.settleId) : stash;
   const weeklyRewarded = regularStage?.tier === 3 && rewards.win && !rewards.skipped && !story &&
     !rewards.endless && characterId !== 'dev' && !savedCharacter['dev'] ? grantWeeklyForgeDust(rewarded, now) : rewarded;
   // 單機通關 Ms008 特殊副本後直接發放 Baphomet Card，每個存檔限領一次。

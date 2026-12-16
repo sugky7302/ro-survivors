@@ -13,10 +13,10 @@ import { GearSlotKind } from '../../items/item-identifiers';
 import { JobId } from '../../jobs/job.constants';
 
 describe('新制鑲嵌', () => {
-  /** 用完成選詞的史詩圓盾覆蓋三類孔。 */
+  /** 用完成選詞的史詩圓盾覆蓋卡片與舊寶石孔。 */
   const gear = rollForgePilot({
     uid: 'shield', itemId: 2104, quality: ForgeQuality.Epic, cards: [null],
-    jewels: [null], runes: ['poringGel', null],
+    jewels: [null],
   }, () => 0)!;
   const character = { id: 'test', job: JobId.Mage };
   const card = Object.values(CARD_CATALOG).find((entry) => canCardFitGearSlot(entry, GearSlotKind.Shield))!;
@@ -32,8 +32,6 @@ describe('新制鑲嵌', () => {
   it('用品質和部位限制孔數', () => {
     expect(forgeSocketLimit(ForgeQuality.Legendary, GearSlotKind.Weapon, ForgeSocketKind.Card)).toBe(4);
     expect(forgeSocketLimit(ForgeQuality.Legendary, GearSlotKind.Shield, ForgeSocketKind.Card)).toBe(2);
-    expect(forgeSocketLimit(ForgeQuality.Artifact, GearSlotKind.HeadTop, ForgeSocketKind.Rune)).toBe(0);
-    expect(forgeSocketLimit(ForgeQuality.Artifact, GearSlotKind.Garment, ForgeSocketKind.Rune)).toBe(4);
     expect(forgeSocketLimit(ForgeQuality.Uncommon, GearSlotKind.Armor, ForgeSocketKind.Jewel)).toBe(0);
   });
 
@@ -47,20 +45,19 @@ describe('新制鑲嵌', () => {
     expect(insertForgeSocket(set, set.inventory[0]!, cardHole, card.id, character)).toBeUndefined();
   });
 
-  it('一次扣費並將卡片與符文退回各自的庫存', () => {
+  it('一次扣費並將卡片退回庫存', () => {
     const cardSet = insertForgeSocket(stock, gear, cardHole, card.id, character)!;
     expect(insertForgeSocket(cardSet, cardSet.inventory[0]!, jewelHole, ruby, character)).toBeUndefined();
     const installed = cardSet.inventory[0]!;
     const selection = [
       { ...cardHole, value: card.id },
-      { kind: ForgeSocketKind.Rune, index: 0, value: 'poringGel' },
     ];
-    expect(removeForgeSockets({ ...cardSet, kafra: 49 }, installed, selection, character.id)).toBeUndefined();
+    expect(removeForgeSockets({ ...cardSet, kafra: 12 }, installed, selection, character.id)).toBeUndefined();
     expect(removeForgeSockets(cardSet, installed, [...selection, selection[0]!], character.id)).toBeUndefined();
     const removed = removeForgeSockets(cardSet, installed, selection, character.id)!;
-    expect(removed).toMatchObject({ kafra: 38, cards: { [card.id]: 1 }, jewels: { [ruby]: 1 }, runes: { poringGel: 1 } });
-    expect(removed.inventory[0]).toMatchObject({ cards: [null], jewels: [null], runes: [null, null] });
-    expect(installed).toMatchObject({ cards: [card.id], jewels: [null], runes: ['poringGel', null] });
+    expect(removed).toMatchObject({ kafra: 75, cards: { [card.id]: 1 }, jewels: { [ruby]: 1 } });
+    expect(removed.inventory[0]).toMatchObject({ cards: [null], jewels: [null] });
+    expect(installed).toMatchObject({ cards: [card.id], jewels: [null] });
   });
 });
 

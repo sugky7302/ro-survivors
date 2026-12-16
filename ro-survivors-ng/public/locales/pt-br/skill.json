@@ -10,8 +10,6 @@
     "cooldown": "Recarga base"
   },
   "picker": {
-    "chain": "Ataque Duplo → 15% de Lâminas Destruidoras",
-    "chainCritical": "Ataque Duplo → 30% de Lâminas Destruidoras críticas",
     "levelGains": "Nv {n}: +{d}% de dano · +{h}% de vida a cada {levels} níveis",
     "level": "Nv. {n}",
     "currentValue": "(Agora {v})",

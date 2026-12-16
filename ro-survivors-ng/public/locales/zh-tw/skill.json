@@ -10,8 +10,6 @@
     "cooldown": "基礎冷卻"
   },
   "picker": {
-    "chain": "二刀連擊命中時有 15% 機率追加音速投擲",
-    "chainCritical": "二刀連擊命中時有 30% 機率追加必暴音速投擲",
     "levelGains": "Lv {n}：+{d}% 傷害 · 每 {levels} 級 +{h}% HP",
     "level": "Lv {n}",
     "currentValue": "（目前 {v}）",

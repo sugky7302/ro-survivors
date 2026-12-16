@@ -1,11 +1,10 @@
 /** 保留尚未由裝備領域解讀的實例欄位。 */
 type JsonRecord = Record<string, unknown>;
 
-/** 保存入場裝備識別碼、實例與選用的符文之語。由消費端解讀實例內容。 */
+/** 保存入場裝備識別碼與實例。舊紀錄的符文之語欄位會被忽略。由消費端解讀實例內容。 */
 export interface LoadoutRecord {
   readonly equipped: Readonly<Record<string, string>>;
   readonly gear: readonly JsonRecord[];
-  readonly runeWordChoice?: { readonly uid: string | null; readonly skill?: 'arrow_repel' | 'shuriken' };
 }
 
 /** 判斷儲存值能否當作鍵值記錄使用。 */
@@ -23,8 +22,5 @@ export function isLoadoutRecord(value: unknown): value is LoadoutRecord {
   if (uids.size !== gear.length || !Object.values(equipped).every((uid) => typeof uid === 'string' && uids.has(uid))) {
     return false;
   }
-  const choice = value['runeWordChoice'];
-  return choice === undefined || (isRecord(choice) &&
-    (choice['uid'] === null || typeof choice['uid'] === 'string') &&
-    (choice['skill'] === undefined || choice['skill'] === 'arrow_repel' || choice['skill'] === 'shuriken'));
+  return true;
 }

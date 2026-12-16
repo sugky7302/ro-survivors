@@ -75,7 +75,7 @@
     "noMigration": "Nenhum dado para converter.",
     "migrationBlocked": "Confira a forja, as joias e o estoque. Os dados não foram alterados.",
     "migrationPreview": "Converter {gear} equipamentos, {loose} joias soltas, {socketed} encaixadas e {dust} de pó. Dar {stones} pedras T3. Devolver {cards} cartas, {runes} runas e {talents} pontos. Redefinir talentos em {presets} conjuntos. Manter {snapshots} partidas.",
-    "migrationLoss": "O formato compatível omite conjuntos, expedição, progresso de base, marcas, runas, pedras e fragmentos. Guarde uma cópia completa.",
+    "migrationLoss": "O formato compatível omite conjuntos, expedição, progresso de base, marcas, pedras e fragmentos. Guarde uma cópia completa.",
     "history": "Histórico de saves",
     "historyHint": "Este navegador mantém os 3 backups diferentes mais recentes. Limpar os dados do site apaga o histórico.",
     "noHistory": "Sem backups. Um backup será criado antes de importar ou restaurar.",
@@ -253,7 +253,6 @@
     "changed": "Confira as habilidades centrais ou banidas que perderam a validade.",
     "weight": "Peso",
     "gear": "Equipe",
-    "rune": "Runa válida",
     "apply": "Aplicar",
     "missing": "Falta equipamento"
   },

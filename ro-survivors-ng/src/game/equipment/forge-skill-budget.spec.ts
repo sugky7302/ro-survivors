@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { ForgeSkillEffectKind } from './forge-skill-effect';
-import { RUNE_WORDS } from './runes.catalog';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { SkillTag } from '../skills/skill.constants';
 import {
@@ -45,14 +44,17 @@ describe('新制技能預算', () => {
   });
 });
 
-describe('符文的技能效果', () => {
-  it('星瀾只縮減可調半徑的範圍技能冷卻', () => {
-    const effects = RUNE_WORDS.find(({ id }) => id === 'starTide')!.effects.skills!;
+describe('裝備的技能效果', () => {
+  it('範圍加成附帶的冷卻只縮減可調半徑的範圍技能冷卻', () => {
+    const effects = [
+      { stat: 'skillArea', tags: ['area'], value: 0.12 },
+      { stat: 'skillCooldown', value: 0.04, tags: ['area'], requiresRadius: true },
+    ] as Parameters<typeof forgeSkillEffects>[0];
     expect(forgeSkillEffects(effects, ACTIVE_SKILL_SPECS['storm_gust']!, SkillTag.Water)).toMatchObject({ area: 0.12, cd: 0.04 });
     expect(forgeSkillEffects(effects, ACTIVE_SKILL_SPECS['firebolt']!, SkillTag.Fire)).toMatchObject({ area: 0, cd: 0 });
   });
 
-  it('疾風翎只增加已指派的主投射物，霜界只提高可調半徑的水屬性技能', () => {
+  it('指名技能的投射物加成只加給該技能，半徑加成只提高可調半徑的水屬性技能', () => {
     const effect = { stat: ForgeSkillEffectKind.Projectile, skill: 'arrow_repel', value: 1 };
     expect(forgeSkillEffects([effect], ACTIVE_SKILL_SPECS['arrow_repel']!, SkillTag.Neutral).count).toBe(1);
     expect(forgeSkillEffects([effect], ACTIVE_SKILL_SPECS['shuriken']!, SkillTag.Neutral).count).toBe(0);

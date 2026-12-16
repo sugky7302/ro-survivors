@@ -75,7 +75,7 @@
     "noMigration": "No conversion needed.",
     "migrationBlocked": "Check unfinished crafting, jewel mappings and stock. Save unchanged.",
     "migrationPreview": "Convert {gear} items, {loose} loose and {socketed} socketed jewels, and {dust} dust. Grant {stones} T3 stones. Return {cards} cards, {runes} runes and {talents} talent points. Reset talents in {presets} presets. Keep {snapshots} runs unchanged.",
-    "migrationLoss": "Compatible export omits presets, expedition setup, base progress, imprints, runes, stones and shards. Keep a full backup.",
+    "migrationLoss": "Compatible export omits presets, expedition setup, base progress, imprints, stones and shards. Keep a full backup.",
     "history": "Save history",
     "historyHint": "This browser keeps the last 3 distinct backups. Clearing site data deletes them.",
     "noHistory": "No backups yet. A backup is created before importing or restoring.",
@@ -253,7 +253,6 @@
     "changed": "Some core or banished skills are no longer valid. Review your setup.",
     "weight": "Weight",
     "gear": "Gear",
-    "rune": "Rune eligibility",
     "apply": "Apply setup",
     "missing": "Missing gear"
   },

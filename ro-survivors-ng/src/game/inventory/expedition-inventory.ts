@@ -11,7 +11,8 @@ export const expeditionGear = z.strictObject({
   refine: z.int().nonnegative(),
   fp: z.int().nonnegative(),
   cards: z.array(z.int().positive().nullable()),
-  runes: z.array(expeditionId.nullable()),
+  /** 舊存檔相容欄位，符文已移除，讀入後不使用。 */
+  runes: z.array(expeditionId.nullable()).optional(),
   affixes: z.array(z.strictObject({
     id: expeditionId, tier: z.int().min(1).max(7), value: z.number(), grafted: z.boolean(),
     skill: expeditionId.optional(),
@@ -21,7 +22,7 @@ export const expeditionGear = z.strictObject({
 }).refine(gear => {
   const limit = BASE_LIMITS[gear.tier];
   return isBaseProgress(gear) && gear.refine <= limit.refine && gear.cards.length <= limit.cards &&
-    gear.runes.length <= limit.runes && gear.affixes.length <= limit.affixes &&
+    gear.affixes.length <= limit.affixes &&
     gear.affixes.filter(affix => affix.grafted).length <= limit.grafts &&
     gear.affixes.filter(affix => affix.id === 'skillLevel').length <= 1;
 });

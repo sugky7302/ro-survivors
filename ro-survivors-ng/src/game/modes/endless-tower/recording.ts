@@ -68,7 +68,6 @@ export function buildArenaTowerReplay(
     ...(state.zeroDamageSkillRules && { zeroDamageSkillRules: 1 as const }),
     ...(state.deadTargetMultiHitRules && { deadTargetMultiHitRules: 1 as const }),
     ...(state.meatPickupRules && { meatPickupRules: 1 as const }),
-    ...(state.relicRuneRules && { relicRuneRules: 1 as const }),
     totalTicks: recording.totalTicks,
     runs: [...recording.runs],
     picks: [...recording.picks],

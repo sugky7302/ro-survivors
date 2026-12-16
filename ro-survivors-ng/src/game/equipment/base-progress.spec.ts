@@ -19,13 +19,13 @@ describe('基底升階', () => {
     expect(promotionBranches({ ...original, itemId: 2357 })).toEqual(['defense']);
     const second = promoteBase(stock, original, 'speed', 'hero', [])!;
     const upgraded = second.inventory[0]!;
-    expect(upgraded).toMatchObject({ baseProgress: { tier: 2, fp: 6, branch: 'speed' }, runes: [null], cards: item.cards });
+    expect(upgraded).toMatchObject({ baseProgress: { tier: 2, fp: 6, branch: 'speed' }, cards: item.cards });
     expect(promoteBase(second, upgraded, 'power', 'hero', [])).toBeUndefined();
     const third = promoteBase(second, upgraded, 'speed', 'hero', [])!;
     const last = third.inventory[0]!;
     expect(third.baseStones).toEqual({ 2: 0, 3: 0 });
     expect(last).toMatchObject({ baseProgress: { tier: 3, fp: 10 }, quality: 3, refine: 6,
-      affixes: item.affixes, cards: [4004, null], runes: [null] });
+      affixes: item.affixes, cards: [4004, null] });
     expect(computeRefinedBaseStats(last)).toEqual(computeRefinedBaseStats(item));
     expect(getGearAffixRefineMultiplier(last)).toBe(1);
     expect(computeRefinedBaseStats(last).atk).toBe(Math.round(computeRawBaseStats(last).atk * 1.18));
@@ -43,10 +43,10 @@ describe('基底升階', () => {
       maxLevel: limit.refine, canRefine: false,
     });
     const data = { ...base, uid: 'a', itemId: 1104, quality: 2, refine: limit.refine,
-      cards: Array(limit.cards).fill(null), runes: Array(limit.runes).fill(null),
+      cards: Array(limit.cards).fill(null),
       affixes: Array(limit.affixes).fill({ id: 'str', tier: 1, value: 1, grafted: false }) };
     expect(expeditionGear.safeParse(data).success).toBe(true);
-    for (const key of ['runes', 'cards', 'affixes'] as const) {
+    for (const key of ['cards', 'affixes'] as const) {
       expect(expeditionGear.safeParse({ ...data, [key]: [...data[key], data[key][0] ?? null] }).success).toBe(false);
     }
     for (const key of ['fp', 'refine'] as const) {

@@ -15,7 +15,6 @@ export interface ExpeditionCatalog {
   readonly items: ReadonlySet<string>;
   readonly materials: ReadonlySet<string>;
   readonly cards: ReadonlySet<number>;
-  readonly runes: ReadonlySet<string>;
   readonly affixes: ReadonlySet<string>;
   readonly talents: ReadonlyMap<string, ReadonlySet<string>>;
   readonly slots: ReadonlyMap<number, ReadonlySet<string>>;
@@ -64,7 +63,6 @@ function validInventory(profile: ExpeditionProfile, inventory: ExpeditionInvento
     Object.keys(inventory.materials).every(id => catalog.materials.has(id)) &&
     inventory.gear.every(gear => catalog.slots.has(gear.itemId) &&
       gear.cards.every(id => id === null || catalog.cards.has(id)) &&
-      gear.runes.every(id => id === null || catalog.runes.has(id)) &&
       gear.affixes.every(affix => catalog.affixes.has(affix.id) &&
         (!affix.skill || (catalog.skills.has(affix.skill) && !catalog.basics.has(affix.skill)))));
 }

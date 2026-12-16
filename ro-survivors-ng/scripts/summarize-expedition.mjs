@@ -96,7 +96,7 @@ function hour(runs) {
   const settled = runs.filter(r => r.elapsedMs <= 3600000);
   assert.ok(settled.length && settled.length < runs.length);
   const rewards = {};
-  for (const key of ['materials', 'baseStones', 'affixShards', 'runes']) {
+  for (const key of ['materials', 'baseStones', 'affixShards']) {
     rewards[key] = sum(settled.map(r => sum(r.rewards[key])));
   }
   return { n: settled.length, winRate: settled.filter(r => r.outcome === 'victory').length / settled.length,
