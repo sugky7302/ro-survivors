@@ -645,5 +645,29 @@
   },
   "doppelganger": {
     "name": "ドッペルゲンガー"
+  },
+  "punk": {
+    "name": "パンク"
+  },
+  "rideword": {
+    "name": "ライドワード"
+  },
+  "clock": {
+    "name": "クロック"
+  },
+  "alarm": {
+    "name": "アラーム"
+  },
+  "elder": {
+    "name": "エルダー"
+  },
+  "angryClock": {
+    "name": "怒りのクロック"
+  },
+  "cTowerManager": {
+    "name": "時計塔管理者"
+  },
+  "timeholder": {
+    "name": "タイムホルダー"
   }
 }

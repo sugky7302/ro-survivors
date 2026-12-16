@@ -4,16 +4,16 @@
     "source": "src/game/monsters/data/monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
-    "count": 1110,
-    "sha256": "3c2e79c35cb822e43f558a9fc891d57aa5b6f540b9f3b9e1ec10c8c9348fa023"
+    "count": 1161,
+    "sha256": "79e4fbe67bb788c81e30e73a5eea9699a8aa7f97c7e4ea5c6674d5ff8d357103"
   },
   {
     "id": "monster.attributes",
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "numbers",
-    "count": 163,
-    "sha256": "bebc421ef98d05873e932d6cbdae5be62fb354e78bf9a6a606e87ed0b3fb489b"
+    "count": 171,
+    "sha256": "38032c623fec8927b20b567d072fe5b82e7de4c0f9ebde811e6c0f1c428142d0"
   },
   {
     "id": "monster.cards",
@@ -196,8 +196,8 @@
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "values",
-    "count": 163,
-    "sha256": "4a6e186af5aa038e60bb2cb372e547e4a5da2410f9555077b1db2f9d6a1f0c5f"
+    "count": 171,
+    "sha256": "4f3c3dc2fa9589429ae9037b8f8ea3ab6376f98a9ced03e381e5c4d6b90a71e6"
   },
   {
     "id": "character.jobReferences",

@@ -645,5 +645,29 @@
   },
   "doppelganger": {
     "name": "Doppelganger"
+  },
+  "punk": {
+    "name": "Punk"
+  },
+  "rideword": {
+    "name": "Rideword"
+  },
+  "clock": {
+    "name": "Clock"
+  },
+  "alarm": {
+    "name": "Alarm"
+  },
+  "elder": {
+    "name": "Elder"
+  },
+  "angryClock": {
+    "name": "Angry Clock"
+  },
+  "cTowerManager": {
+    "name": "Clock Tower Manager"
+  },
+  "timeholder": {
+    "name": "Timeholder"
   }
 }

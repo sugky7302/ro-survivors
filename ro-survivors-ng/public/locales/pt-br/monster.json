@@ -645,5 +645,29 @@
   },
   "doppelganger": {
     "name": "Doppelganger"
+  },
+  "punk": {
+    "name": "Punk"
+  },
+  "rideword": {
+    "name": "Rideword"
+  },
+  "clock": {
+    "name": "Relógio"
+  },
+  "alarm": {
+    "name": "Alarme"
+  },
+  "elder": {
+    "name": "Ancião"
+  },
+  "angryClock": {
+    "name": "Relógio Furioso"
+  },
+  "cTowerManager": {
+    "name": "Gerente da Torre"
+  },
+  "timeholder": {
+    "name": "Guardião do Tempo"
   }
 }

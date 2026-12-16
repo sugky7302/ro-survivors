@@ -2028,6 +2028,98 @@
         "animationMs": 500
       },
       "attackSound": "geffen_dungeon__swordman_attack"
+    },
+    {
+      "id": "punk",
+      "name": "monster.punk.name",
+      "level": 60,
+      "hp": 2288,
+      "speed": 135,
+      "damage": 32,
+      "exp": 16,
+      "radius": 14,
+      "tier": "normal"
+    },
+    {
+      "id": "rideword",
+      "name": "monster.rideword.name",
+      "level": 61,
+      "hp": 2519,
+      "speed": 146,
+      "damage": 33,
+      "exp": 17,
+      "radius": 15,
+      "tier": "normal"
+    },
+    {
+      "id": "clock",
+      "name": "monster.clock.name",
+      "level": 62,
+      "hp": 3960,
+      "speed": 86,
+      "damage": 38,
+      "exp": 20,
+      "radius": 22,
+      "tier": "normal"
+    },
+    {
+      "id": "alarm",
+      "name": "monster.alarm.name",
+      "level": 63,
+      "hp": 3432,
+      "speed": 115,
+      "damage": 36,
+      "exp": 19,
+      "radius": 20,
+      "tier": "normal"
+    },
+    {
+      "id": "elder",
+      "name": "monster.elder.name",
+      "level": 64,
+      "hp": 3091,
+      "speed": 104,
+      "damage": 39,
+      "exp": 19,
+      "radius": 18,
+      "tier": "normal"
+    },
+    {
+      "id": "angry_clock",
+      "name": "monster.angryClock.name",
+      "level": 62,
+      "hp": 1782000,
+      "speed": 108,
+      "damage": 107,
+      "exp": 1100,
+      "radius": 32,
+      "tier": "mini",
+      "sprite": "clock",
+      "scale": 1.4
+    },
+    {
+      "id": "c_tower_manager",
+      "name": "monster.cTowerManager.name",
+      "level": 63,
+      "hp": 2277000,
+      "speed": 110,
+      "damage": 122,
+      "exp": 1500,
+      "radius": 30,
+      "tier": "mini",
+      "scale": 1.25
+    },
+    {
+      "id": "timeholder",
+      "name": "monster.timeholder.name",
+      "level": 64,
+      "hp": 4675000,
+      "speed": 112,
+      "damage": 148,
+      "exp": 4000,
+      "radius": 40,
+      "tier": "mvp",
+      "lootRolls": 2
     }
   ],
   "deathSounds": {
