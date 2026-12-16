@@ -669,5 +669,41 @@
   },
   "timeholder": {
     "name": "時間支配者"
+  },
+  "ygnizem": {
+    "name": "闇●劍士"
+  },
+  "whikebain": {
+    "name": "闇●盜賊"
+  },
+  "kavac": {
+    "name": "闇●弓箭手"
+  },
+  "armaia": {
+    "name": "闇●商人"
+  },
+  "erend": {
+    "name": "闇●服事"
+  },
+  "rawrel": {
+    "name": "闇●魔法師"
+  },
+  "labKnight": {
+    "name": "闇●騎士"
+  },
+  "labPriest": {
+    "name": "闇●祭司"
+  },
+  "labWizard": {
+    "name": "闇●巫師"
+  },
+  "labBlacksmith": {
+    "name": "闇●鐵匠"
+  },
+  "labAssassin": {
+    "name": "闇●刺客"
+  },
+  "labHunter": {
+    "name": "闇●獵人"
   }
 }

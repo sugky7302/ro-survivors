@@ -4,16 +4,16 @@
     "source": "src/game/monsters/data/monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
-    "count": 1161,
-    "sha256": "79e4fbe67bb788c81e30e73a5eea9699a8aa7f97c7e4ea5c6674d5ff8d357103"
+    "count": 1289,
+    "sha256": "3669f2d82946fcbec74c8a4accd41b01a7bf7494b48f9d8afc4b60bc85a52e93"
   },
   {
     "id": "monster.attributes",
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "numbers",
-    "count": 171,
-    "sha256": "38032c623fec8927b20b567d072fe5b82e7de4c0f9ebde811e6c0f1c428142d0"
+    "count": 183,
+    "sha256": "15e36ea245e45bc23b5c23ccc351c08668aa081318e2cca2cdc5c86ff5fffa31"
   },
   {
     "id": "monster.cards",
@@ -84,8 +84,8 @@
     "source": "src/game/stages/data/stages.data.json",
     "field": "stages",
     "mode": "numbers",
-    "count": 653,
-    "sha256": "1bef58876940ee37ba889bf065db207abe1fc3aa24eea8d22417592ab928f33a"
+    "count": 697,
+    "sha256": "81ad827c3ea05ac87a432517d2433b51622d019a595a258548995caca9ea59cf"
   },
   {
     "id": "stage.expanded",
@@ -196,8 +196,8 @@
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "values",
-    "count": 171,
-    "sha256": "4f3c3dc2fa9589429ae9037b8f8ea3ab6376f98a9ced03e381e5c4d6b90a71e6"
+    "count": 183,
+    "sha256": "da6e9f99ec26319fed489012b9331ff218577f376f7e390c2f81f56a8f8c4a2a"
   },
   {
     "id": "character.jobReferences",
@@ -364,8 +364,8 @@
     "source": "src/game/saves/run-session/data/snapshot-stages.data.json",
     "field": "stages",
     "mode": "values",
-    "count": 23,
-    "sha256": "88f0c68f55898b508b7f5ec9fc2349a123237e3e6ae6d377280bc0ebcc036cf9"
+    "count": 24,
+    "sha256": "e16c15199f6e72d2dd00c209dae1231334470645f367e8a11f214dd1ab9b6d26"
   },
   {
     "id": "d6.equipment",

@@ -170,6 +170,8 @@ export interface BossAtomHost {
   readonly baseRadius: number;
   /** 以模擬時間啟動暫時攻速加成。 */
   frenzy(durationMs: number): void;
+  /** 回復指定同伴的血量。 */
+  healAlly(targets: readonly string[], radius: number, ratio: number): void;
   /** 在持續時間內以指定比例減少受傷。 */
   guard(durationMs: number, reduction: number): void;
   woodBurst(point: Point, radius: number, audible: boolean): void;

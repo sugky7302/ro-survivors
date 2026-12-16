@@ -6,7 +6,7 @@ import { EXPANDED_STAGES, STAGES, currentHuntStage } from '../stages/stages.cata
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
 
-it('各圖保留本身時程，六張十二分鐘狩獵圖在第九分鐘進入決戰', () => {
+it('各圖保留本身時程，七張十二分鐘狩獵圖在第九分鐘進入決戰', () => {
   const short = [];
   for (const original of [...STAGES, ...EXPANDED_STAGES]) {
     const stage = currentHuntStage(original);
@@ -15,11 +15,13 @@ it('各圖保留本身時程，六張十二分鐘狩獵圖在第九分鐘進入�
     expect(script.bosses.every(b => b.t <= script.runLengthSec), stage.id).toBe(true);
     if (stage.runLength !== 720) continue;
     short.push(stage.id);
-    expect(script.bosses.map(b => b.t), stage.id).toEqual([180, 360, 540]);
+    // 研究所的六隻首領兩兩成對登場。
+    expect(script.bosses.map(b => b.t), stage.id)
+      .toEqual(stage.id === 'biolab_b1' ? [180, 180, 360, 360, 540, 540] : [180, 360, 540]);
     expect(script.bosses.at(-1)?.id).toBe(stage.mvp?.id);
     expect(540 + script.mvpTimeSec).toBeLessThanOrEqual(720);
   }
-  expect(short.sort()).toEqual(['clock_tower', 'geffen_dungeon', 'glast_heim', 'maze', 'orc_village', 'pyramid']);
+  expect(short.sort()).toEqual(['biolab_b1', 'clock_tower', 'geffen_dungeon', 'glast_heim', 'maze', 'orc_village', 'pyramid']);
 });
 
 it.each(['prt_castle', 'louyang', 'endless', 'mvp_arena', 'pyramid'])(

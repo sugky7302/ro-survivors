@@ -42,6 +42,8 @@ const groundCharge = z.strictObject({ id, type: z.literal('GroundCharge'), lengt
 
 const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('Frenzy'), durationMs: ms.positive() }),
+  /** 治療附近受傷最重的同伴（含自己），只限指定魔物。每次回復最大血量的比例。 */
+  z.strictObject({ id, type: z.literal('HealAlly'), targets: z.array(id).min(1).max(8), radius: positive, ratio: ratio.positive() }),
   z.strictObject({ id, type: z.literal('Pose') }),
   z.strictObject({ id, type: z.literal('Cone'), radius: positive, halfAngle: positive, windupMs: ms, multiplier: amount,
     immediate: z.boolean().optional(), onHit: z.union([knockbackSchema, hitStatusSchema]).optional(),

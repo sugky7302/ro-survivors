@@ -1219,6 +1219,90 @@
       "race": "demon",
       "size": "large",
       "source": "standalone-clock-tower.js"
+    },
+    "ygnizem": {
+      "element": "fire",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "whikebain": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "kavac": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "armaia": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "erend": {
+      "element": "holy",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "rawrel": {
+      "element": "ghost",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "lab_assassin": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "lab_wizard": {
+      "element": "ghost",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "lab_knight": {
+      "element": "fire",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "lab_priest": {
+      "element": "holy",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "lab_blacksmith": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
+    },
+    "lab_hunter": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-biolab.js"
     }
   }
 }
