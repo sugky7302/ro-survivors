@@ -195,6 +195,7 @@ describe('PauseSummaryComponent', () => {
     const tooltip = () => root.querySelector<HTMLElement>('[role="tooltip"]');
     gearButton.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }));
     fixture.detectChanges();
+    expect(tooltip()?.querySelector('.loot-tip-heading.quality-on-dark')).toBeTruthy();
     expect(tooltip()?.textContent).toContain('+19 ATK');
     expect(tooltip()?.textContent).toContain('精煉 +3');
     expect(tooltip()?.textContent).toContain('波利卡片');
@@ -213,12 +214,15 @@ describe('PauseSummaryComponent', () => {
       runItems: [gear],
     });
     fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.go-items button')!.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    expect(tooltip()?.querySelector('.loot-tip-heading:not(.quality-on-dark)')?.textContent).toContain(gear.title);
     const cardButton = root.querySelector<HTMLButtonElement>('.go-cards button')!;
     cardButton.dispatchEvent(new FocusEvent('focus'));
     fixture.detectChanges();
     expect(tooltip()?.textContent).toContain('LUK +2');
     expect(tooltip()?.getAttribute('data-quality')).toBe('3');
-    expect(tooltip()?.querySelector('.quality-dark-name')?.textContent).toBe('波利卡片');
+    expect(tooltip()?.querySelector('.loot-tip-heading:not(.quality-on-dark) .quality-dark-name')?.textContent).toBe('波利卡片');
     expect(TestBed.inject(OverlayService).tooltip()).toBeNull();
     expect(cardButton.getAttribute('aria-expanded')).toBe('true');
     expect(cardButton.getAttribute('aria-controls')).toBe(tooltip()?.id);
