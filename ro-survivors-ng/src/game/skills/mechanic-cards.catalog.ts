@@ -151,3 +151,23 @@ export function eligibleEvolution(slots: readonly RuntimeSkillSlot[]): { readonl
   }
   return undefined;
 }
+
+/** 進化配對的選卡權重倍率：已持有配對中一招時，配對招出現較多。 */
+export const EVOLVE_PAIR_WEIGHT = 2.5;
+
+/**
+ * 仍可能進化的配對招：配對中至少一招已學、兩招都沒進化過、本局次數未滿、沒被放逐。
+ * 回傳這些配對的所有招式（含尚未學的搭檔，供新技能卡加權）。
+ */
+export function evolutionTrackedSkills(slots: readonly RuntimeSkillSlot[], banished: ReadonlySet<string>): ReadonlySet<string> {
+  const result = new Set<string>();
+  const evolved = slots.filter(slot => evolvedPartner(slot) !== undefined).length;
+  if (evolved >= EVOLVE_MAX_PER_RUN * 2) return result;
+  for (const pair of EVOLUTION_PAIRS) {
+    if (pair.skills.some(id => banished.has(id))) continue;
+    const owned = pair.skills.map(id => slots.find(slot => slot.id === id && !slot.isBasic));
+    if (!owned.some(Boolean) || owned.some(slot => slot && evolvedPartner(slot) !== undefined)) continue;
+    for (const id of pair.skills) result.add(id);
+  }
+  return result;
+}

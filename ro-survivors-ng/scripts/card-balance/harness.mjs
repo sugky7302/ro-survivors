@@ -102,7 +102,7 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true, weap
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, weapon = true, jobLevel, stats, hpMult, atkMult, ease, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', targetGs, monsterLevel, calibration, hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', targetGs, monsterLevel, calibration, hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, choose, maxDr = 0.6 }) {
   if (ease) Object.assign(FIELD_EASE, ease);
   const { character, core, stash } = outfit({ job, spec, tier, level, armor, weapon, jobLevel, stats, targetGs });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
@@ -183,6 +183,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
         const idx = priority.indexOf(c.targetId === basic ? 'basic' : c.targetId);
         if (idx >= 0 && idx < best) { pick = i; best = idx; }
       }
+      if (choose) { const i = choose(cards, sim); if (i >= 0) pick = i; }
       if (banned(cards[pick])) pick = Math.max(0, cards.findIndex(c => !banned(c)));
       if (forcedIdx >= 0) { pick = forcedIdx; forcedIdx = -1; }
       if (forceOffered) { pick = cards.findIndex(c => c.targetId === forceItem.id); forced++; forceOffered = false; }
