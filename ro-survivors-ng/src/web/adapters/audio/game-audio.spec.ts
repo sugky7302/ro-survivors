@@ -112,4 +112,30 @@ describe('GameAudio 失焦靜音', () => {
     expect(el.play).toHaveBeenCalledTimes(3);
     expect(el.paused).toBe(false);
   });
+
+  it('音效環境被系統中斷後，回到前景或收到手勢時恢復', async () => {
+    const contexts: { state: string; resume: ReturnType<typeof vi.fn> }[] = [];
+    class FakeContext {
+      state = 'running';
+      destination = {};
+      resume = vi.fn(() => { this.state = 'running'; return Promise.resolve(); });
+      close = vi.fn(() => Promise.resolve());
+      createGain = () => ({ gain: { value: 1 }, connect: vi.fn() });
+      constructor() { contexts.push(this); }
+    }
+    vi.stubGlobal('AudioContext', FakeContext);
+    audio = new GameAudio();
+    audio.unlock();
+    const ctx = contexts[0];
+
+    ctx.state = 'interrupted';
+    window.dispatchEvent(new Event('pageshow'));
+    expect(ctx.resume).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    ctx.state = 'interrupted';
+    document.dispatchEvent(new Event('touchend'));
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+  });
 });

@@ -192,6 +192,7 @@
     "towerSkills": "Habilidades de torre",
     "towerUpgrades": "Melhorias da torre"
   },
+  "minimap": { "close": "Fechar minimapa", "open": "Abrir minimapa" },
   "damage": {
     "title": "Dano da partida",
     "empty": "Nenhum dano causado ainda.",

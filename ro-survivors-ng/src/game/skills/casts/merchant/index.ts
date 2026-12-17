@@ -1,3 +1,4 @@
+import { sourcedBuffId } from '../../../runtime/buff-sources';
 import { skillCastVolume } from '../../battle-skill-audio';
 import { getEffectVal, mergeSkillHitFlags } from '../../skill-modifiers';
 import type { CastHandler } from '../shared/handler';
@@ -126,7 +127,7 @@ export const merchantCastHandlers = {
     cast: ({ host, ie, durMs }) => {
       if (!host.findNearestEnemy(450)) return false;
       const dur = durMs(14);
-      host.applyBuff('damage', 0.12, dur);
+      host.applyBuff(sourcedBuffId('damage', 'weapon_perfection'), 0.12, dur);
       host.applyBuff('wp', 1, dur);
       const wpHaste = ie('wpHaste');
       if (wpHaste > 0) host.applyBuff('haste', wpHaste, dur);

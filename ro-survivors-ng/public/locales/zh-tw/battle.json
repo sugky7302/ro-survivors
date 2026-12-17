@@ -192,6 +192,7 @@
     "towerSkills": "塔用技能",
     "towerUpgrades": "塔強化"
   },
+  "minimap": { "close": "關閉小地圖", "open": "開啟小地圖" },
   "damage": {
     "title": "本局傷害",
     "empty": "尚未造成傷害。",

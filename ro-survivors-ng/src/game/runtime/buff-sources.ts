@@ -1,11 +1,13 @@
 /**
- * 刺客的短時增益各自獨立保存，避免同名素質互相延長或覆蓋。
+ * 刺客與商人的短時增益各自獨立保存，避免同名素質互相延長或覆蓋。
  * 識別碼格式為「來源技能.素質」，例如 `cloaking.damage`。
  */
 const SOURCED_STATS: Readonly<Record<string, readonly string[]>> = {
   cloaking: ['damage', 'speed', 'crit'],
   advanced_katar_mastery: ['damage', 'crit'],
   advanced_deadly_poison: ['damage'],
+  weapon_perfection: ['damage'],
+  advanced_overthrust_max: ['damage'],
 };
 
 /** 回傳該技能提供素質時使用的增益識別碼。沒有獨立來源的技能沿用素質名稱。 */

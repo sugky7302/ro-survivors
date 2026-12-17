@@ -5,10 +5,19 @@ import {
   effect,
   input,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@web/adapters/locale';
 import type { MinimapView } from '../model/battle-hud.view';
+
+/** 記住小地圖開關的本機儲存鍵。 */
+export const MINIMAP_OPEN_KEY = 'ro-survivors:minimap-open';
+
+/** 讀取上次的開關。讀不到或被瀏覽器禁止時預設開啟。 */
+function readOpen(): boolean {
+  try { return globalThis.localStorage?.getItem(MINIMAP_OPEN_KEY) !== '0'; } catch { return true; }
+}
 
 /** 原作小地圖縮放表 `hx=[1,2,4]`。 */
 const MINIMAP_ZOOMS = [1, 2, 4] as const;
@@ -30,10 +39,20 @@ function sameMapDrawing(a: MinimapView, b: MinimapView): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud-minimap.component.css',
   template: `
+    @if (!open()) {
+      <button type="button" id="minimap-open" class="ro-btn small mm-reopen" data-testid="hud-minimap-open"
+        [title]="'battle.minimap.open' | translate" [attr.aria-label]="'battle.minimap.open' | translate"
+        (click)="setOpen(true)">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 3l4-1.5 6 2 4-1.5v11l-4 1.5-6-2-4 1.5z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 1.5v11M11 3.5v11" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+    } @else {
     <div id="minimap" class="minimap ro-window" data-testid="hud-minimap">
       <div class="ro-title">
         <span id="minimap-name" data-testid="minimap-name">{{ minimap().areaName }}</span>
         <span id="minimap-coords" data-testid="minimap-coords"> ({{ minimap().coordX }}, {{ minimap().coordY }})</span>
+        <button type="button" class="mm-close" data-testid="hud-minimap-close"
+          [title]="'battle.minimap.close' | translate" [attr.aria-label]="'battle.minimap.close' | translate"
+          (click)="setOpen(false)">×</button>
       </div>
       <canvas #minimapCanvas class="mm-canvas"></canvas>
       <button type="button" id="dps-toggle" class="ro-btn small" data-testid="hud-dps-toggle"
@@ -48,6 +67,7 @@ function sameMapDrawing(a: MinimapView, b: MinimapView): boolean {
         <button type="button" class="ro-btn small" data-zoom="in" (click)="zoom(1)">+</button>
       </div>
     </div>
+    }
   `,
 })
 export class BattleHudMinimapComponent {
@@ -56,6 +76,7 @@ export class BattleHudMinimapComponent {
   readonly toggleDps = output<void>();
 
   private readonly minimapCanvas = viewChild<ElementRef<HTMLCanvasElement>>('minimapCanvas');
+  protected readonly open = signal(readOpen());
   private zoomIndex = 0;
   private readonly minimapImage = new Image();
   private minimapImageUrl = '';
@@ -77,6 +98,13 @@ export class BattleHudMinimapComponent {
         this.refreshMinimap(canvas, mm);
       }
     });
+  }
+
+  /** 開關小地圖並記住選擇。畫布重建後須重畫。 */
+  protected setOpen(value: boolean): void {
+    this.open.set(value);
+    this.lastDrawing = undefined;
+    try { globalThis.localStorage?.setItem(MINIMAP_OPEN_KEY, value ? '1' : '0'); } catch { /* 無法儲存時只影響本次 */ }
   }
 
   /** 依小地圖可用的縮放級距移動。 */
