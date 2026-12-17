@@ -277,8 +277,8 @@
   ],
   "expected": {
     "prontera": {
-      "eventSha256": "b641c3c24c7aed576dbe0b864262893d72e78dd1a7e92a3670a7bad1fab8cf3f",
-      "snapshotSha256": "8990ddfcca9b0b455ed60a58af44b8924f48fa8f3f420f7e05b8103bd95e90ac",
+      "eventSha256": "8f80b1bd187d6ca77d5e05950323aadb5a25b079ab4e7f193a16628ded12f2bd",
+      "snapshotSha256": "727563ca589161da5a06c1f3b035ffa07719551a2eb19296e6bef518670da01b",
       "eventTypes": {
         "monster_spawn": 10,
         "skill_cast": 7,
@@ -293,8 +293,8 @@
       "elapsedMs": 40000
     },
     "mvp_arena": {
-      "eventSha256": "2419bfab2f15bad2e5215536d98642d985de3ccd84b33b4d7c333e204bf78d7a",
-      "snapshotSha256": "7122b5d3e97a196caafc411c74f52ff02d976d734b007ffb6e8d585f3c967f21",
+      "eventSha256": "a8037083eca95f91afe14d3c4ebad76e8255f8a69b647c3f088674c7eb268b95",
+      "snapshotSha256": "746ba4f36b3f9fb1eee70ec907204c758ad6c00bc562414748a8e97a6fbfd2de",
       "eventTypes": {
         "monster_spawn": 363,
         "skill_cast": 65,
@@ -356,8 +356,8 @@
       "elapsedMs": 20000
     },
     "resume": {
-      "eventSha256": "752a3718adb60b4de5bb4f8ff3be3c8b38bbdffc63a4e04741e428aaafb430a9",
-      "snapshotSha256": "63081201e37730e4f72612ce45daa044d0f6983b63384d1186a59c6e09f07e67",
+      "eventSha256": "3ebe4248245ecf823fa31314a045a17f47cc46c4a83f2451ca114c658282e20d",
+      "snapshotSha256": "cabf2ffd9003cd8a17db2227d7e86cb11655c11772900f73911cc84054f42130",
       "eventTypes": {
         "monster_spawn": 5,
         "skill_cast": 6,
@@ -376,8 +376,8 @@
       "elapsedMs": 12500
     },
     "arena-baseline-60": {
-      "eventSha256": "7bca2d73eb70ef5a6a5db22833fb79a48a06114bbf2789356ca9b057fbfbf164",
-      "snapshotSha256": "c2dc8ff471a7d422ac4b56755fc3a1983cac01ad267c28f8f0283102d0dd3990",
+      "eventSha256": "9a94f34b678be3ce253dbb831036256b7bb2b9c65d137dc5e7a491231e46f174",
+      "snapshotSha256": "9a973f27ed5847480e45ac0cea0c844f693d6802a7e3bf57a9a6465782274fcd",
       "eventTypes": {
         "tower_theme": 1,
         "boss_announce": 1,
@@ -394,8 +394,8 @@
       "elapsedMs": 18000
     },
     "arena-baseline-30": {
-      "eventSha256": "717c8d5b6de2a3580790a01db93682efad1a828af8956010b4a96e97991b1e37",
-      "snapshotSha256": "72f57048fdc1cb16926d4c293708f7acac4420fea334a5e7d055383e523a19b0",
+      "eventSha256": "d47180f4a816aef59f9d8d39b71f0ccb87e95c122b7be0ff67111cab512678a8",
+      "snapshotSha256": "b7760a6db56d8a76c6d5b8467a988e57f66006170322c5813ac9f1d298a01762",
       "eventTypes": {
         "tower_theme": 1,
         "monster_spawn": 194,
