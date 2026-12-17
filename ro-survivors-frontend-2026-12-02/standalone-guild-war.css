@@ -23,6 +23,16 @@
 #guild-war:not(.panel-window) :is(p,h3) { margin:2px 0 12px; }
 #guild-war .war-bottom { padding:10px 16px;border-top:1px solid #b0c0da;background:#e9effb; }
 #guild-war .war-bottom span { flex:1;font-weight:bold; }
+#guild-war .war-summary h3 { font-size:15px;color:#294e87;margin:10px 0 6px; }
+#guild-war .war-items { display:flex;gap:6px;flex-wrap:wrap; }
+#guild-war .war-items span {
+  display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;
+  border:1px solid #bdcce4;background:#fff;font-size:14px;overflow-wrap:anywhere;
+}
+#guild-war .war-items img { width:26px;height:32px;object-fit:contain; }
+@media(min-width:661px){
+  #guild-war:has(.war-summary){ height:auto;max-height:min(740px,95dvh); }
+}
 #guild-war :is(.war-skills,.war-cards) { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:8px; }
 #guild-war .war-choice {
   display:flex;align-items:center;gap:10px;min-height:68px;text-align:left;

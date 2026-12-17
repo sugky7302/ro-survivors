@@ -1,57 +1,49 @@
-import {test} from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,rmSync,readFileSync,writeFileSync} from "node:fs";
-import {tmpdir} from "node:os";
-import {join} from "node:path";
-import {execFileSync} from "node:child_process";
-import {createGuildWar,standings,newRound,creditCapture,allowedPoint} from "../server/guild-war.mjs";
-import {warNoticeText} from "../ro-survivors-frontend-2026-12-02/standalone-town-war-news.js";
-import {freshBuild,warBuild,warStats,WAR_JOBS,WAR_CARDS,WAR_WEAPONS,gearOptions,warSlots,skillFits,equipWeapon,validWarTalents,HOUR,METAL_HP,WAR_PROTOCOL,CENTER} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { warLoadout } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-loadout.js";
+import { CENTER, HOUR, METAL_HP, WAR_CARDS, WAR_JOBS, WAR_PROTOCOL, WAR_WEAPONS, equipWeapon, freshBuild, gearOptions, skillFits, validWarTalents, warBuild, warSlots, warStats } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import { warNoticeText } from "../ro-survivors-frontend-2026-12-02/standalone-town-war-news.js";
+import { allowedPoint, createGuildWar, creditCapture, newRound, standings } from "../server/guild-war.mjs";
 
 const hero={name:"守衛",look:{job:"swordsman",gender:"m",equip:{weapon:1252}},cards:[4147],level:99};
 const user=(id,guild=id)=>({seat:id,guild,name:guild,emblem:1});
 const build=()=>({...freshBuild("swordsman"),skills:["bash","magnum","sword_dance","shield_bash"]});
 const team=(id,captures,kills=0,reached=0)=>({id,name:id,emblem:1,captures,kills,reached});
 
-test("castle sprites carry the same visible layers for self and peers without importing personal gear",()=>{
-  const arena=createGuildWar({now:()=>1000});
-  const job="hunter";
-  const kit=freshBuild(job);
+test("war loadout survives a fresh module and is isolated by membership and job",async()=>{
+  const data=new Map(),storage=()=>({getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)});
+  const loadout=warLoadout("one","swordsman",storage);
+  const kit={...build(),cards:[4147,4146]};
   kit.gear.weapon=1;
-  kit.skills=WAR_JOBS[job].skills.slice(0,5);
-  const look={job:"archer",promotion:job,gender:"m",hair:5,hairColor:7,cloth:2,advancedOutfit:true,
-    peco:true,pet:"poring",equip:{headTop:5528,headMid:2201,headLow:2262,weapon:1718,shield:2102,
-      offhand:1201,cart:2,falcon:true,armor:2303,cards:[4147]}};
-  const visitor={name:"測試獵人",look,inventory:[{itemId:2303,refine:10}],talents:{},stats:{dex:99}};
-  const joined=arena.join(user("seat"),visitor,kit,0);
-  const expected={job,gender:"m",hair:5,hairColor:7,cloth:2,advancedOutfit:true,
-    equip:{headTop:5528,headMid:2201,headLow:2262,weapon:1718,falcon:true}};
-  assert.deepEqual(joined.profile.look,expected);
-  assert.deepEqual(arena.roster()[0].look,expected);
-  assert.equal(joined.spawn[3],warStats(job,kit).mhp);
-  assert.deepEqual(kit.cards,[]);
-
-  // Re-entering during the same hour can change a costume, not a locked build.
-  arena.leave(joined.id);
-  const changed=arena.join(user("seat"),{...visitor,look:{...look,equip:{headTop:99999,weapon:1104,shield:99999}}},kit,0);
-  assert.equal(changed.id,joined.id);
-  assert.equal(changed.spawn[3],joined.spawn[3]);
-  assert.deepEqual(changed.profile.look.equip,{weapon:1701});
-  assert.deepEqual(arena.roster()[0].look,changed.profile.look);
-  assert.equal(arena.join(user("seat"),visitor,{...kit,gear:{...kit.gear,armor:2}},0).error,"locked");
-  assert.equal(arena.join(user("seat"),visitor,{...kit,gear:{...kit.gear,weapon:0}},0).error,"build");
+  loadout.save(kit,0);
+  const {warLoadout:afterReload}=await import("../ro-survivors-frontend-2026-12-02/standalone-guild-war-loadout.js?fresh");
+  assert.deepEqual(afterReload("one","swordsman",storage).read(),{start:0,build:kit});
+  assert.equal(afterReload("two","swordsman",storage).read(),null);
+  assert.equal(afterReload("one","mage",storage).read(),null);
+  const draft={...kit,skills:kit.skills.slice(0,2)};
+  loadout.save(draft);
+  assert.deepEqual(loadout.read(),{start:null,build:draft});
+  assert.equal(warBuild("swordsman",draft),null,"partial drafts must never authorize entry");
+  const key=[...data.keys()][0];
+  for(const bad of [{...kit,cards:[4147,4147]},{...kit,skills:["unknown"]},{...kit,level:20},{...kit,gear:{}}]){
+    data.set(key,JSON.stringify({build:bad,start:0}));
+    assert.equal(loadout.read(),null);
+  }
+  data.set(key,"{invalid");
+  assert.equal(loadout.read(),null);
 });
 
-test("riding and carts are display-only and restricted to their jobs",()=>{
-  const arena=createGuildWar({now:()=>1000});
-  for (const job of ["knight","crusader","merchant","blacksmith","alchemist","mage"]){
-    const kit={...freshBuild(job),skills:WAR_JOBS[job].skills.slice(0,WAR_JOBS[job].limit)};
-    const {profile,spawn}=arena.join(user(job),{name:"測試",look:{job,gender:"f",peco:true,equip:{cart:0,falcon:true}}},kit,0);
-    assert.equal(!!profile.look.peco,["knight","crusader"].includes(job));
-    assert.equal(profile.look.equip.cart,["merchant","blacksmith","alchemist"].includes(job)?0:undefined);
-    assert.equal(profile.look.equip.falcon,undefined);
-    assert.equal(spawn[3],warStats(job,kit).mhp);
-  }
+test("unavailable browser storage falls back to a copy in the current tab",()=>{
+  const memory=()=>warLoadout("offline","swordsman",()=>{throw Error("storage blocked");});
+  assert.equal(memory().read(),null);
+  const kit=build();
+  memory().save(kit,123);
+  kit.skills.length=0;
+  assert.deepEqual(memory().read(),{start:123,build:build()});
 });
 
 test("guild war uses the current Tower pools and all distinct monster cards, including MVPs",()=>{

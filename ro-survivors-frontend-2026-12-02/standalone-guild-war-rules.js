@@ -1,5 +1,5 @@
-import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,WAR_MONSTERS,WAR_VISUALS,WAR_WEAPONS,WAR_TALENTS} from "./standalone-guild-war-catalog.js";
-export {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,WAR_MONSTERS,WAR_WEAPONS,WAR_TALENTS};
+import { WAR_ACTIONS, WAR_CARDS, WAR_JOBS, WAR_MONSTERS, WAR_TALENTS, WAR_VISUALS, WAR_WEAPONS } from "./standalone-guild-war-catalog.js";
+export { WAR_ACTIONS, WAR_CARDS, WAR_JOBS, WAR_MONSTERS, WAR_TALENTS, WAR_WEAPONS };
 
 export const HOUR = 3600000;
 // prt_throne uses two 32-unit walk cells per terrain tile. Keep the
@@ -57,91 +57,14 @@ export function warAppearance(job, look, weaponIndex) {
   if((job==="knight" || job==="crusader") && look.peco===true)result.peco=true;
   return result;
 }
-
-// The same role-specific variant index is used for headgear, armor and boots.
-// Variant 1 is the common alternative for each of these slots.
-const HEAVY=0, SCOUT=2, CASTER=3;
-function armorSet(job){
-  const base=WAR_JOBS[job].base??job;
-  if(["swordsman","merchant"].includes(base))return HEAVY;
-  if(base==="mage"||["soul_linker","acolyte","priest"].includes(job))return CASTER;
-  return SCOUT;
-}
-export function gearOptions(job,slot,gender){
-  if(slot==="weapon")return [...STANDARD.weapon.keys()].filter(i=>{
-    const w=WAR_WEAPONS[i];
-    return w.jobs.includes(job)&&(!w.gender||w.gender===gender);
-  });
-  if(["headgear","armor","shoes"].includes(slot))return [armorSet(job),1];
-  return [...STANDARD[slot].keys()];
-}
-export function warSlots(weapon){
-  if(!WAR_WEAPONS[weapon].twoHanded)return SLOTS;
-  const {shield,...rest}=SLOTS;
-  return rest;
-}
-export function skillFits(id,weapon){
-  const action=WAR_ACTIONS[id],w=WAR_WEAPONS[weapon];
-  return !(action.shield&&w.twoHanded)&&(!action.weapons||action.weapons.includes(w.id));
-}
-export function equipWeapon(build,weapon){
-  build.gear.weapon=weapon;
-  if(WAR_WEAPONS[weapon].twoHanded){
-    delete build.gear.shield;
-    build.cards=build.cards.filter(id=>WAR_CARDS[id].slot!=="shield");
-  }else build.gear.shield??=0;
-}
-export function freshBuild(job) {
-  const def=WAR_JOBS[job], weapon=Object.values(WAR_WEAPONS).findIndex(w=>w.id===def.weapon);
-  const gear={weapon};
-  for(const slot of Object.keys(warSlots(weapon)))if(slot!=="weapon")gear[slot]=gearOptions(job,slot)[0];
-  if(gear.armor===SCOUT)Object.assign(gear,{headgear:1,armor:1,garment:1,shoes:1});
-  if(gear.armor===CASTER)Object.assign(gear,{headgear:1,accessory:1});
-  return {skills:[def.start],gear,cards:[],talents:{},spec:null};
-}
-
-// The game bundle stays out of the server. Use its exported branch thresholds,
-// prerequisite ranks and mutually exclusive paths to check the final tree.
-export function validWarTalents(job,talents,spec){
-  const def=WAR_JOBS[job];
-  if(!def||!talents||typeof talents!=="object"||Array.isArray(talents)||
-     (spec!==null&&(!def.base||![0,1,2].includes(spec))))return false;
-  const totals={},paths=new Map(),entries=Object.entries(talents);
-  for(const [id,rank] of entries){
-    if(!Object.hasOwn(WAR_TALENTS,id))return false;
-    const t=WAR_TALENTS[id];
-    if((t.job!==job&&t.job!==def.base)||(def.base&&t.job===job&&spec!==t.branch)||
-       !Number.isInteger(rank)||rank<1||rank>t.max)return false;
-    totals[t.job]=(totals[t.job]??0)+rank;
-    if(totals[t.job]>WAR_JOBS[t.job].points)return false;
-    for(const req of [t.req,t.req2])if(req&&talents[req]!==WAR_TALENTS[req].max)return false;
-    if(t.path){
-      const group=t.job+"."+t.branch+"."+t.path.slice(0,t.path.lastIndexOf("."));
-      if(paths.has(group)&&paths.get(group)!==t.path)return false;
-      paths.set(group,t.path);
-    }
-  }
-  for(const [id] of entries){
-    const t=WAR_TALENTS[id];
-    let before=0;
-    for(const [key,n] of entries){
-      const a=WAR_TALENTS[key];
-      if(a.job===t.job&&a.branch===t.branch&&a.row<t.row)before+=n;
-    }
-    if(before<t.points)return false;
-  }
-  return true;
-}
-export function warBuild(job, input, gender) {
-  if (!Object.hasOwn(WAR_JOBS,job) || !input || Object.keys(input).some(k=>!["skills","gear","cards","talents","spec"].includes(k))) return null;
-  const {skills,gear,cards,talents,spec}=input, def=WAR_JOBS[job];
-  if(!validWarTalents(job,talents,spec))return null;
-  if(!gear||Array.isArray(gear)||!Number.isInteger(gear.weapon)||!WAR_WEAPONS[gear.weapon])return null;
-  const slots=warSlots(gear.weapon);
-  if(Object.keys(gear).length!==Object.keys(slots).length||
-     Object.keys(slots).some(k=>!Object.hasOwn(gear,k)||!gearOptions(job,k,gender).includes(gear[k])))return null;
-  if (!Array.isArray(skills) || skills.length!==def.limit ||
-      new Set(skills).size!==skills.length || skills.some(id=>!def.skills.includes(id)||!skillFits(id,gear.weapon))) return null;
+// A local draft may have empty skill slots. Only warBuild can authorize entry.
+export function warDraft(job, input) {
+  if (!Object.hasOwn(WAR_JOBS,job) || !input || Object.keys(input).some(k=>!["skills","gear","cards"].includes(k))) return null;
+  const {skills,gear,cards}=input, def=WAR_JOBS[job];
+  if (!Array.isArray(skills) || skills.length>def.limit ||
+      new Set(skills).size!==skills.length || skills.some(id=>!def.skills.includes(id))) return null;
+  if (!gear || Array.isArray(gear) || Object.keys(gear).length!==Object.keys(SLOTS).length ||
+      Object.keys(SLOTS).some(k=>!Object.hasOwn(gear,k)||!Number.isInteger(gear[k])||!STANDARD[k][gear[k]])) return null;
   if (!Array.isArray(cards)||cards.length>9||new Set(cards).size!==cards.length) return null;
   const counts={};
   for(const id of cards){
@@ -150,8 +73,13 @@ export function warBuild(job, input, gender) {
     counts[key]=(counts[key]??0)+1;
     if(!slots[key]||counts[key]>slots[key][1])return null;
   }
-  return {skills:[...skills],gear:Object.fromEntries(Object.keys(slots).map(k=>[k,gear[k]])),
-    cards:[...cards].sort((a,b)=>a-b),talents:Object.fromEntries(Object.entries(talents).sort()),spec};
+  return {skills:[...skills],gear:{...gear},cards:[...cards]};
+}
+export function warBuild(job,input) {
+  const build=warDraft(job,input);
+  if(!build || build.skills.length!==WAR_JOBS[job].limit)return null;
+  build.cards.sort((a,b)=>a-b);
+  return build;
 }
 export function warStats(job,build) {
   const s={};

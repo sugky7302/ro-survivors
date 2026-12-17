@@ -360,6 +360,13 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
     const heading = row(emblem(g.emblem),info);
     heading.classList.add("guild-heading");
     content.append(heading);
+    if (game?.war) {
+      // Warm the dialog modules while the player reads guild info.
+      void import("./standalone-guild-war.js").catch(()=>{});
+      const entry=button("公會戰 · 普隆德拉",openWar,true);
+      entry.id="guild-war-open";
+      heading.after(entry);
+    }
     if (g.rank===0) {
       const change = el("details");
       change.append(el("summary","更換會徽"),picker(g.emblem, selected => button("儲存會徽",
@@ -470,12 +477,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
     indicators();
   }
   function open(name = "") {
-<<<<<<< HEAD
-    if (dialog.open || war?.inBattle) return;
-    clearInterval(poll);
-=======
     if (dialog.open) return;
->>>>>>> 1f741f9b (Move guild and party chat into the South Gate chat bar and separate guild notices)
     town?.stop();
     document.getElementById("game-friends").close();
     proposed = name;
@@ -493,12 +495,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
   });
   dialog.addEventListener("close",()=>{
     if (dialog.open) return;
-<<<<<<< HEAD
-    clearInterval(poll);
-    if(!war?.inBattle)war?.close();
-=======
     watch();
->>>>>>> 1f741f9b (Move guild and party chat into the South Gate chat bar and separate guild notices)
     nav.replaceChildren();
     content.replaceChildren();
   });
@@ -574,17 +571,10 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       indicators();
       options.refresh();
       return ()=>{
-<<<<<<< HEAD
-        if(!war?.inBattle)war?.close();
-        observer.disconnect();
-        channel.remove();
-        if (town?.channel===channel) town=undefined;
-=======
         if (town === options) {
           town = undefined;
           watch();
         }
->>>>>>> 1f741f9b (Move guild and party chat into the South Gate chat bar and separate guild notices)
       };
     },
   };
