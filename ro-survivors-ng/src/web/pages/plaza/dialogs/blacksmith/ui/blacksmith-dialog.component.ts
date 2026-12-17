@@ -617,6 +617,11 @@ export class BlacksmithDialogComponent {
   }
 
 
+  /** 去掉精煉等級前綴的裝備名稱，供精煉預覽卡使用。 */
+  protected plainName(gear: GearInstance): string {
+    return this.displayName(gear).replace(/^\+\d+\s*/, '');
+  }
+
   /** 取得裝備中的狀態或欄位翻譯 key。 */
   statusKey(gear: GearInstance): string {
     if (this.isEquipped(gear.uid)) return 'npc.blacksmith.equipped';

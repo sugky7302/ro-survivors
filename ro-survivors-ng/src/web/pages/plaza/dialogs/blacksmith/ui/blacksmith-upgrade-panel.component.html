@@ -1,34 +1,12 @@
 @let quote = draft();
 @let nextScore = upgradedScore();
-@let dustShort = forgeDust() < quote.dust;
-@let kafraShort = kafra() < quote.kafra;
-<header class="upgrade-header">
-  <h3 class="quality-name" [attr.data-quality]="quote.quality">
-    {{ 'npc.blacksmith.upgrade.target' | translate: { quality: qualityName(quote.quality) } }}
-  </h3>
-  @if (nextScore !== undefined) {
-    <strong data-upgrade-score>{{ 'npc.blacksmith.upgrade.scoreChange' | translate: {
-      before: currentScore(), after: nextScore
-    } }}</strong>
-  } @else {
-    <small>{{ 'npc.blacksmith.upgrade.scorePending' | translate }}</small>
-  }
-</header>
-
-<dl class="upgrade-costs">
-  <div data-upgrade-currency="dust">
-    <dt>{{ 'npc.blacksmith.upgrade.forgeDust' | translate }}</dt>
-    <dd [class.ro-shortage]="dustShort">
-      {{ 'npc.blacksmith.upgrade.balance' | translate: { cost: quote.dust, owned: forgeDust() } }}
-    </dd>
-  </div>
-  <div data-upgrade-currency="kafra">
-    <dt>{{ 'npc.currency.kafra' | translate }}</dt>
-    <dd [class.ro-shortage]="kafraShort">
-      {{ 'npc.blacksmith.upgrade.balance' | translate: { cost: quote.kafra, owned: kafra() } }}
-    </dd>
-  </div>
-</dl>
+@if (nextScore !== undefined) {
+  <strong class="upgrade-score" data-upgrade-score>{{ 'npc.blacksmith.upgrade.scoreChange' | translate: {
+    before: currentScore(), after: nextScore
+  } }}</strong>
+} @else {
+  <small class="upgrade-score">{{ 'npc.blacksmith.upgrade.scorePending' | translate }}</small>
+}
 
 @if (quote.rows.length) {
   <div class="upgrade-preview">

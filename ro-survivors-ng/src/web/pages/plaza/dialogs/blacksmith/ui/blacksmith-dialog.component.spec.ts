@@ -324,8 +324,8 @@ describe('鐵匠工作頁籤', () => {
       fixture.detectChanges();
       const panel = root.querySelector('[data-upgrade-panel]')!;
       const submit = root.querySelector<HTMLButtonElement>('[data-upgrade]')!;
-      const dust = panel.querySelector('[data-upgrade-currency="dust"] dd')!;
-      const kafra = panel.querySelector('[data-upgrade-currency="kafra"] dd')!;
+      const dust = root.querySelector('[data-upgrade-currency="dust"] dd')!;
+      const kafra = root.querySelector('[data-upgrade-currency="kafra"] dd')!;
       const quote = component.upgrade()!;
       expect(panel.querySelectorAll('.upgrade-rows tbody tr')).toHaveLength(quote.rows.length);
       expect(panel.querySelector('.upgrade-rows')?.textContent).toContain('已達此裝備等級上限');
@@ -390,7 +390,7 @@ describe('鐵匠工作頁籤', () => {
     root.querySelector<HTMLButtonElement>('[data-uid="kafra-short"]')!.click();
     fixture.detectChanges();
     expect(root.querySelector<HTMLButtonElement>('[data-refine]')?.disabled).toBe(true);
-    expect(root.querySelector('.cost-row .ro-shortage')?.textContent).toContain('4 puntos Kafra');
+    expect(root.querySelector('.wk-row.short')?.textContent).toContain('4 puntos Kafra');
     expect(root.querySelector('.work-foot-note.ro-shortage')?.textContent).toContain('Faltan 1 puntos Kafra');
   });
 
