@@ -58,7 +58,7 @@
   </div>
 </div>
 
-<div class="eq-work" [class.sockets-open]="!!socketPanel()">
+<div class="eq-work">
   <div class="inv-box">
     @if (!socketPanel()) {
       <div class="box-title">{{ selectedSlotLabelKey() | translate }} · {{ 'equipment.panel.equipped' | translate }}</div>
@@ -109,52 +109,50 @@
     }
   </div>
 
-  @if (!socketPanel()) {
-    <div class="inv-box">
-      <div class="box-title">{{ 'equipment.panel.comparison' | translate }}</div>
-      @if (comparedCandidate(); as cand) {
-        <div class="cmp-head">
-          {{ 'equipment.panel.ifYouSwitchTo' | translate }}
-          <b [class]="cand.rarityCls">{{ cand.name }}</b>
-          <span class="diff-pill" [class.pos]="cand.diff > 0" [class.neg]="cand.diff < 0">
-            {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
-          </span>
-        </div>
-        <div class="base-stats">{{ baseStatsSummary(cand.gear) }}</div>
-        @if (comparisonDelta(); as delta) {
-          @if (delta.gain.length === 0 && delta.lose.length === 0) {
-            <div class="muted">{{ 'equipment.panel.noStatChanges' | translate }}</div>
-          } @else {
-            @if (delta.gain.length > 0) {
-              <div class="cmp-sec up">
-                <b>{{ 'equipment.panel.youGain' | translate }}</b>
-                <ul>
-                  @for (line of delta.gain; track $index) {
-                    <li><i>▲</i> {{ line }}</li>
-                  }
-                </ul>
-              </div>
-            }
-            @if (delta.lose.length > 0) {
-              <div class="cmp-sec down">
-                <b>{{ 'equipment.panel.youLose' | translate }}</b>
-                <ul>
-                  @for (line of delta.lose; track $index) {
-                    <li><i>▼</i> {{ line }}</li>
-                  }
-                </ul>
-              </div>
-            }
+  <div class="inv-box">
+    <div class="box-title">{{ 'equipment.panel.comparison' | translate }}</div>
+    @if (comparedCandidate(); as cand) {
+      <div class="cmp-head">
+        {{ 'equipment.panel.ifYouSwitchTo' | translate }}
+        <b [class]="cand.rarityCls">{{ cand.name }}</b>
+        <span class="diff-pill" [class.pos]="cand.diff > 0" [class.neg]="cand.diff < 0">
+          {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
+        </span>
+      </div>
+      <div class="base-stats">{{ baseStatsSummary(cand.gear) }}</div>
+      @if (comparisonDelta(); as delta) {
+        @if (delta.gain.length === 0 && delta.lose.length === 0) {
+          <div class="muted">{{ 'equipment.panel.noStatChanges' | translate }}</div>
+        } @else {
+          @if (delta.gain.length > 0) {
+            <div class="cmp-sec up">
+              <b>{{ 'equipment.panel.youGain' | translate }}</b>
+              <ul>
+                @for (line of delta.gain; track $index) {
+                  <li><i>▲</i> {{ line }}</li>
+                }
+              </ul>
+            </div>
+          }
+          @if (delta.lose.length > 0) {
+            <div class="cmp-sec down">
+              <b>{{ 'equipment.panel.youLose' | translate }}</b>
+              <ul>
+                @for (line of delta.lose; track $index) {
+                  <li><i>▼</i> {{ line }}</li>
+                }
+              </ul>
+            </div>
           }
         }
-        <ro-detail-footer [details]="cand.tooltip.body?.detailFooter" />
-      } @else {
-        <div class="cmp-hint">
-          {{ 'equipment.panel.comparisonHint' | translate }}
-        </div>
       }
-    </div>
-  }
+      <ro-detail-footer [details]="cand.tooltip.body?.detailFooter" />
+    } @else {
+      <div class="cmp-hint">
+        {{ 'equipment.panel.comparisonHint' | translate }}
+      </div>
+    }
+  </div>
 
   <div class="inv-box">
     <div class="box-title">{{ 'equipment.panel.forThisSlot' | translate }} ({{ candidates().length }})</div>

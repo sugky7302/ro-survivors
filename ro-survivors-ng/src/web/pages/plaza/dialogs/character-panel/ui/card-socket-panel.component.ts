@@ -75,6 +75,10 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
       min-width: 0;
       max-width: 300px;
     }
+    :host-context(ro-equip-tab),
+    :host-context(ro-inv-tab) {
+      max-width: none;
+    }
     .sock-heading {
       display: flex;
       align-items: center;
