@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { displayRows, indexedAffixes } from '../model/affix-display';
 import { baseStatsText, gainRows, rateOf } from '../model/refinement-preview';
 /**
@@ -43,6 +44,8 @@ import {
   RoQualityTooltipDirective, RoTabsComponent, RoWindowComponent, type QualityTooltipContent,
 } from '@web/ui/controls';
 import { BlacksmithUpgradePanelComponent } from './blacksmith-upgrade-panel.component';
+import { compactRange } from './forge-range';
+import { BlacksmithRerollBoardComponent, type RerollModel } from './blacksmith-reroll-board.component';
 import { BlacksmithForgeBoardComponent } from './blacksmith-forge-board.component';
 
 /** 保存一次精煉所更新的角色與庫存。 */
@@ -63,6 +66,21 @@ type SmithFilter = (typeof SmithFilter)[keyof typeof SmithFilter];
 const DEFAULT_FILTER: SmithFilter = 'all';
 
 /** 鐵匠工作頁籤及其顯示順序。 */
+/** 不可用原因對應的翻譯鍵。 */
+const BLOCKED = {
+  owner: 'npc.blacksmith.blocked.owner',
+  unid: 'npc.blacksmith.blocked.unid',
+  starter: 'npc.blacksmith.blocked.starter',
+  base: 'npc.blacksmith.blocked.base',
+  maxQuality: 'npc.blacksmith.blocked.maxQuality',
+  noDismantle: 'npc.blacksmith.blocked.noDismantle',
+  dismantleQuality: 'npc.blacksmith.blocked.dismantleQuality',
+  legacy: 'npc.blacksmith.blocked.legacy',
+  slot: 'npc.blacksmith.blocked.slot',
+  maxRefine: 'npc.blacksmith.blocked.maxRefine',
+  generic: 'npc.blacksmith.blocked.generic',
+} as const;
+
 const WORK_TABS = ['refine', 'forge', 'upgrade', 'dismantle'] as const;
 /** 每項服務下的實際操作，沿用現有儲存值。 */
 type WorkTab = typeof WORK_TABS[number];
@@ -107,7 +125,7 @@ interface SmithTab {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent],
+  imports: [NgTemplateOutlet, RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent],
   templateUrl: './blacksmith-dialog.component.html',
   styleUrls: ['../../../../../shared/styles/ro-workshop.css', './blacksmith-dialog.component.css'],
 })
@@ -195,42 +213,80 @@ export class BlacksmithDialogComponent {
 
   readonly ladderSteps = Array.from({ length: FORGE_MAX_REFINE }, (_, i) => i + 1);
 
-  /** 列出可進行這項作業的裝備。材料與卡普拉點數只限制提交。 */
-  readonly candidates = computed<readonly GearInstance[]>(() => {
+  /** 目前分頁可操作的判斷依據。清單與不可用原因共用。 */
+  private readonly eligibility = computed(() => {
     const tab = this.activeTab();
     const char = this.character();
     const stash = this.stash();
-    const equippedSet = new Set(Object.values(char.equipped));
     const otherEquipped = new Set(this.otherCharacters()
       .filter(({ id }) => id !== char.id)
       .flatMap(({ equipped }) => Object.values(equipped)));
-
-    return stash.inventory
-      .filter((gear) => {
-        if (tab === 'upgrade') return !!blacksmithUpgradeDraft(gear, char.id, this.otherCharacters());
-        if (tab === 'dismantle') return blacksmithDismantleDust(gear) > 0 && (!gear.owner || gear.owner === char.id);
-        if (tab === 'forge' && gear.baseProgress) {
-          return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid);
-        }
-        if (tab === 'forge' && gear.qualityUpgrade) {
-          return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid) &&
-            !!quoteTieredForgeCraft(gear);
-        }
-        if (!isRefinableGear(gear, char.id) || otherEquipped.has(gear.uid)) return false;
-        if (tab === 'forge') {
-          const state = readForgeState(gear);
-          return !!(state?.pending || state?.reroll || forgeCraftState(gear)?.rolls.length);
-        }
-
-        const preview = getBlacksmithRefinePreview(gear, stash);
-        return !!preview && (preview.currentLevel < preview.maxLevel || promotionBranches(gear).length > 0) &&
-          !preview.forge?.state.pending && !preview.forge?.state.reroll && !gear.qualityUpgrade?.craft?.pending;
-      })
-      .sort((a, b) => {
-        const eqDiff = Number(equippedSet.has(b.uid)) - Number(equippedSet.has(a.uid));
-        return eqDiff || (b.refine ?? 0) - (a.refine ?? 0) || (b.quality ?? 0) - (a.quality ?? 0);
-      });
+    return (gear: GearInstance): boolean => {
+      if (tab === 'upgrade') return !!blacksmithUpgradeDraft(gear, char.id, this.otherCharacters());
+      if (tab === 'dismantle') return blacksmithDismantleDust(gear) > 0 && (!gear.owner || gear.owner === char.id);
+      if (tab === 'forge' && gear.baseProgress) {
+        return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid);
+      }
+      if (tab === 'forge' && gear.qualityUpgrade) {
+        return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid) &&
+          !!quoteTieredForgeCraft(gear);
+      }
+      if (!isRefinableGear(gear, char.id) || otherEquipped.has(gear.uid)) return false;
+      if (tab === 'forge') {
+        const state = readForgeState(gear);
+        return !!(state?.pending || state?.reroll || forgeCraftState(gear)?.rolls.length);
+      }
+      const preview = getBlacksmithRefinePreview(gear, stash);
+      return !!preview && (preview.currentLevel < preview.maxLevel || promotionBranches(gear).length > 0) &&
+        !preview.forge?.state.pending && !preview.forge?.state.reroll && !gear.qualityUpgrade?.craft?.pending;
+    };
   });
+
+  private sortGear(list: readonly GearInstance[]): GearInstance[] {
+    const equippedSet = new Set(Object.values(this.character().equipped));
+    return [...list].sort((a, b) => {
+      const eqDiff = Number(equippedSet.has(b.uid)) - Number(equippedSet.has(a.uid));
+      return eqDiff || (b.refine ?? 0) - (a.refine ?? 0) || (b.quality ?? 0) - (a.quality ?? 0);
+    });
+  }
+
+  /** 列出可進行這項作業的裝備。材料與卡普拉點數只限制提交。 */
+  readonly candidates = computed<readonly GearInstance[]>(() =>
+    this.sortGear(this.stash().inventory.filter(this.eligibility())));
+
+  /** 目前分頁不能操作的裝備，列在可用裝備之後並附原因。 */
+  readonly blockedGear = computed<readonly GearInstance[]>(() => {
+    const ok = this.eligibility();
+    const flt = this.filter();
+    return this.sortGear(this.stash().inventory.filter(gear => !ok(gear) &&
+      (flt === SmithFilter.All || getRefineKind(getEquipmentById(gear.itemId)) === flt)));
+  });
+
+  /** 說明裝備為何不能在目前分頁操作。 */
+  blockedReasonKey(gear: GearInstance): string {
+    const char = this.character();
+    const tab = this.activeTab();
+    const def = getEquipmentById(gear.itemId);
+    const others = this.otherCharacters();
+    if ((gear.owner && gear.owner !== char.id) ||
+        others.some(c => c.id !== char.id && Object.values(c.equipped).includes(gear.uid))) return BLOCKED.owner;
+    if (gear.unid) return BLOCKED.unid;
+    if (def?.starter) return BLOCKED.starter;
+    if (tab === 'upgrade') {
+      if (gear.baseProgress) return BLOCKED.base;
+      if ((gear.quality ?? 0) >= ForgeQuality.Artifact) return BLOCKED.maxQuality;
+    } else if (tab === 'dismantle') {
+      if (gear.baseProgress || gear.mvpOrigin) return BLOCKED.noDismantle;
+      return BLOCKED.dismantleQuality;
+    } else if (tab === 'forge') {
+      if (!gear.baseProgress && !gear.qualityUpgrade) return BLOCKED.legacy;
+    } else if (tab === 'refine') {
+      if (!isRefinableGear(gear, char.id)) return BLOCKED.slot;
+      const preview = getBlacksmithRefinePreview(gear, this.stash());
+      if (preview && preview.currentLevel >= preview.maxLevel) return BLOCKED.maxRefine;
+    }
+    return BLOCKED.generic;
+  }
 
   readonly candidateItems = computed<readonly GearInstance[]>(() => {
     const flt = this.filter();
@@ -239,7 +295,7 @@ export class BlacksmithDialogComponent {
   });
 
   readonly filterTabs = computed<readonly SmithTab[]>(() => {
-    const list = this.candidates();
+    const list = this.stash().inventory;
     const counts: Record<SmithFilter, number> = { all: list.length, weapon: 0, armor: 0 };
     for (const gear of list) {
       const kind = getRefineKind(getEquipmentById(gear.itemId));
@@ -318,6 +374,99 @@ export class BlacksmithDialogComponent {
     const quote = this.activeTab() === 'forge' && gear ? quoteTieredForgeCraft(gear) : undefined;
     return quote && { ...quote, slots: displayRows(quote.slots, slot => slot.affix) };
   });
+
+  /** 傳說與升階裝備共用的鎖定與重擲版面資料。 */
+  readonly rerollModel = computed<RerollModel | null>(() => {
+    const gear = this.selectedGear();
+    if (this.activeTab() !== 'forge' || !gear) return null;
+    const t = (key: string, args?: Readonly<Record<string, string | number>>) => this.i18n.t(key, args);
+    const craft = this.tieredForge();
+    const forge = craft ? undefined : this.preview()?.forge;
+    if (!craft && !forge) return null;
+    const quality = craft ? craft.quality : forge!.quality;
+    const used = craft ? craft.state.used : forge!.state.rerollsUsed;
+    const locks: readonly number[] = craft ? craft.state.locks : forge!.state.locks ?? [];
+    const rule = forge ? forgeRuleAt(forge.state, this.preview()!.currentLevel) : undefined;
+    const slots = craft
+      ? craft.slots.map(slot => ({
+        index: slot.index, kind: 'affix' as const, tier: slot.affix.tier,
+        name: this.tieredForgeAffixText(slot.affix), text: this.tieredForgeAffixText(slot.affix),
+        range: this.tieredForgeRange(slot.affix, slot.min, slot.max),
+        badge: locks.includes(slot.index) ? undefined : { tone: 'lock' as const, text: t('npc.blacksmith.layout.lock') },
+      }))
+      : forge!.state.rolls.map((roll, index) => ({
+        index, kind: 'affix' as const, name: this.forgeAffixText(rule!, roll), text: this.forgeAffixText(rule!, roll),
+        badge: undefined,
+      }));
+    let choice: RerollModel['choice'];
+    if (craft?.pending) {
+      choice = {
+        legend: t('equipment.forge.reroll'), hint: t('equipment.forge.rerollPaid'),
+        options: [
+          { id: -1, text: t('equipment.forge.keepOriginal', { affix: this.tieredForgeAffixText(craft.pending.before) }) },
+          { id: 0, text: this.tieredForgeAffixText(craft.pending.after) },
+        ],
+      };
+    } else if (forge?.state.reroll) {
+      const { reroll } = forge.state;
+      choice = {
+        legend: t('equipment.forge.reroll'), hint: t('equipment.forge.rerollPaid'),
+        options: [
+          { id: -1, text: t('equipment.forge.keepOriginal', { affix: this.forgeAffixText(rule!, forge.state.rolls[reroll.index]!) }) },
+          ...reroll.choices.map((value, id) => ({ id, text: this.forgeAffixText(rule!, value) })),
+        ],
+      };
+    } else if (forge?.state.pending) {
+      const { pending } = forge.state;
+      choice = {
+        legend: t('equipment.forge.chooseTitle'),
+        hint: t(pending.conversion ? 'equipment.forge.conversionChoice' : 'equipment.forge.chooseHint'),
+        options: pending.choices.map((value, id) => ({ id, text: this.forgeAffixText(rule!, value) })),
+      };
+    }
+    const shortageKey = choice ? undefined : this.forgeShortage(quality);
+    return {
+      itemId: gear.itemId, quality: gear.quality ?? 0, name: this.displayName(gear), meta: this.gearMeta(gear),
+      quota: t('equipment.forge.craftQuota', { rerolls: this.rerollsLeft(used), locks: locks.length }),
+      slots, locks, lockCost: this.lockCost, rerollCost: this.rerollCost(quality), kafra: this.stash().kafra,
+      canReroll: this.canPayReroll(quality, used), lockedText: t('npc.blacksmith.rerollBoard.locked'),
+      shortage: shortageKey ? t(shortageKey) : undefined, choice, qualityName: this.qualityName(gear.quality ?? 0),
+      ...this.rerollPrimary(craft, forge, choice !== undefined, quality, used ?? 0),
+    };
+  });
+
+  /** 底部主按鈕：付費重擲，或確認二選一的結果。 */
+  private rerollPrimary(
+    craft: ReturnType<BlacksmithDialogComponent['tieredForge']>, forge: NonNullable<ReturnType<typeof getBlacksmithRefinePreview>>['forge'],
+    choosing: boolean, quality: ForgeQuality, used: number,
+  ): Pick<RerollModel, 'primaryLabel' | 'primaryDisabled' | 'primaryAttr'> {
+    const t = (key: string, args?: Readonly<Record<string, string | number>>) => this.i18n.t(key, args);
+    if (choosing) {
+      return {
+        primaryLabel: t('equipment.forge.chooseConfirm'), primaryDisabled: this.selectedChoice() === null,
+        primaryAttr: forge?.state.pending && !forge.state.reroll ? 'data-forge-confirm' : 'data-confirm-reroll',
+      };
+    }
+    const index = this.rerollIndex();
+    const locks: readonly number[] = craft ? craft.state.locks : forge?.state.locks ?? [];
+    return {
+      primaryLabel: t('npc.blacksmith.rerollBoard.rerollBtn', { count: Math.max(0, (craft ? craft.slots.length : forge?.state.rolls.length ?? 0) - locks.length) }),
+      primaryDisabled: index === null || locks.includes(index) || !this.canPayReroll(quality, used),
+      primaryAttr: 'data-pay-reroll',
+    };
+  }
+
+  /** 執行底部主按鈕對應的鑄造動作。 */
+  onRerollPrimary(): void {
+    if (this.saving()) return;
+    const craft = this.tieredForge();
+    const forge = craft ? undefined : this.preview()?.forge;
+    if (craft?.pending) return this.onRerollChoice(craft.pending.index);
+    if (forge?.state.reroll) return this.onRerollChoice(forge.state.reroll.index);
+    if (forge?.state.pending) return this.onForgeChoice(forge.state.pending.level);
+    const index = this.rerollIndex();
+    if (index !== null) this.onForgeReroll(index);
+  }
 
   /** 只為選取的可升階裝備預覽候選。 */
   readonly upgrade = computed(() => {
@@ -534,7 +683,7 @@ export class BlacksmithDialogComponent {
   protected tieredForgeRange(affix: GearAffix, min: number, max: number): string {
     const low = this.tieredForgeAffixText({ ...affix, value: min });
     const high = this.tieredForgeAffixText({ ...affix, value: max });
-    return low === high ? low : this.i18n.t('npc.blacksmith.upgrade.range', { min: low, max: high });
+    return compactRange(low, high, (min, max) => this.i18n.t('npc.blacksmith.upgrade.range', { min, max }));
   }
 
   /** 取得同一套鑄造費用所用的礦石名稱。 */

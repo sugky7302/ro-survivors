@@ -17,6 +17,11 @@
     "reroll": "同ランクで再抽選",
     "none": "鍛造できる項目がありません。",
     "board": {
+      "afterLabel": "強化後の範囲",
+      "sameLabel": "同階再抽選の範囲",
+      "fpLabel": "鍛造ポイント",
+      "shardLabel": "対応する欠片",
+      "hint": "1回につき FP 1 と対応する欠片 1 枚を消費します",
       "fp": "鍛造ポイント FP {count}/{max}",
       "slots": "アフィックス {count}/{max}",
       "empty": "空きスロット",
@@ -75,6 +80,32 @@
     "shortDust": "宝石の粉が不足"
   },
   "blacksmith": {
+    "rerollBoard": {
+      "rangeTitle": "再抽選の範囲",
+      "lockedChip": "固定",
+      "lockHint": "ロックした詞綴は再抽選で変わりません（最大 2 つ）",
+      "lockThis": "この詞綴をロック",
+      "metalCost": "＋レベル2の金属 1 個",
+      "rerollBtn": "再抽選（未ロック {count} 個）",
+      "rerollCost": "再抽選の費用",
+      "hint": "再抽選後に元のアフィックスか新しい結果を選べます",
+      "pick": "アフィックスを選択",
+      "pickHint": "ノードを選ぶと固定できます。下の「再抽選」の対象にもなります。",
+      "locked": "固定中"
+    },
+    "blocked": {
+      "owner": "他のキャラクターが所持・装備中",
+      "unid": "未鑑定",
+      "starter": "初期装備は使用できません",
+      "base": "基底装備は鍛造または精錬タブへ",
+      "maxQuality": "すでに最高品質",
+      "noDismantle": "基底・MVP装備は分解できません",
+      "dismantleQuality": "分解できるのはエピック以上のみ",
+      "legacy": "旧式装備は先に昇格してください",
+      "slot": "この部位は精錬できません",
+      "maxRefine": "精錬上限に到達",
+      "generic": "現在このタブでは操作できません"
+    },
     "upgrade": {
       "forgeDust": "鍛造の粉",
       "balance": "必要 {cost} · 所持 {owned}",

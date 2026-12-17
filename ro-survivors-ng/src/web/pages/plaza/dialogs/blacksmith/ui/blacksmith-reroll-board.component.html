@@ -1,0 +1,62 @@
+<div class="board" data-tiered-forge>
+  <ro-blacksmith-forge-stage class="bench" [slots]="view()" [selected]="target()" [itemId]="model().itemId"
+    [quality]="model().quality" [qualityName]="model().qualityName" [itemName]="model().name" [itemMeta]="model().meta"
+    [caption]="model().quota" (pick)="setTarget.emit($event)" />
+  <aside class="ops" data-forge-ops>
+    @if (model().choice; as choice) {
+      <h2>{{ choice.legend }}</h2>
+      <p class="sub">{{ choice.hint }}</p>
+      <fieldset class="choices" data-reroll-choices>
+        @for (option of choice.options; track option.id) {
+          <label class="box choice" [class.on]="this.choice() === option.id">
+            <input type="radio" name="tiered-reroll-choice" [checked]="this.choice() === option.id"
+              (change)="setChoice.emit(option.id)" />
+            <span>{{ option.text }}</span>
+          </label>
+        }
+      </fieldset>
+    } @else if (selected(); as slot) {
+      @let locked = isLocked(slot.index);
+      <h2>{{ slot.text }} @if (locked) { <span class="chip lock">{{ 'npc.blacksmith.rerollBoard.lockedChip' | translate }}</span> }</h2>
+      <p class="sub">{{ 'npc.blacksmith.rerollBoard.lockHint' | translate }}</p>
+      @if (slot.range) {
+        <div class="box">
+          <div class="k">{{ 'npc.blacksmith.rerollBoard.rangeTitle' | translate }}</div>
+          <div class="v">{{ slot.range }}</div>
+        </div>
+      }
+      <div class="cost">
+        <div class="box" [class.short]="!locked && model().kafra < model().lockCost">
+          <div class="k">{{ 'npc.blacksmith.layout.lock' | translate }}</div>
+          <b>{{ locked ? 0 : model().lockCost }}</b>
+          <div class="u">{{ 'npc.currency.kafra' | translate }}</div>
+        </div>
+        <div class="box" [class.short]="model().kafra < model().rerollCost">
+          <div class="k">{{ 'npc.blacksmith.rerollBoard.rerollCost' | translate }}</div>
+          <b>{{ model().rerollCost }}</b>
+          <div class="u">{{ 'npc.currency.kafra' | translate }}{{ 'npc.blacksmith.rerollBoard.metalCost' | translate }}</div>
+        </div>
+      </div>
+    } @else {
+      <h2>{{ 'npc.blacksmith.rerollBoard.pick' | translate }}</h2>
+      <p class="sub">{{ 'npc.blacksmith.rerollBoard.pickHint' | translate }}</p>
+    }
+    @if (model().shortage; as shortage) {
+      <p class="ro-shortage" role="status">{{ shortage }}</p>
+    }
+    <div class="spacer"></div>
+    @if (!model().choice && selected(); as slot) {
+      @let locked = isLocked(slot.index);
+      <button type="button" roButton class="sec-btn" [attr.data-lock-affix]="slot.index" [attr.aria-pressed]="locked"
+        [disabled]="saving() || (!locked && (model().locks.length >= 2 || model().kafra < model().lockCost))"
+        (click)="toggleLock.emit(slot.index)">
+        {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.rerollBoard.lockThis') | translate }}
+      </button>
+    }
+    <button type="button" roButton variant="primary" class="big-btn" [attr.data-pay-reroll]="model().primaryAttr === 'data-pay-reroll' ? '' : null"
+      [attr.data-confirm-reroll]="model().primaryAttr === 'data-confirm-reroll' ? '' : null"
+      [attr.data-forge-confirm]="model().primaryAttr === 'data-forge-confirm' ? '' : null"
+      [disabled]="model().primaryDisabled || saving()" (click)="primary.emit()">{{ model().primaryLabel }}</button>
+    <div class="hint" role="status">{{ message() || ('npc.blacksmith.rerollBoard.hint' | translate) }}</div>
+  </aside>
+</div>

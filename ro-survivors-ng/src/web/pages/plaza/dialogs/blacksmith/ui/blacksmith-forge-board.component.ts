@@ -1,22 +1,15 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { BASE_LIMITS, type FpOffer, type GearAffix } from '@game/equipment';
 import type { GearInstance } from '@game/inventory';
+import { BlacksmithForgeStageComponent, type StageSlot } from './blacksmith-forge-stage.component';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective } from '@web/ui/controls';
+import { compactRange } from './forge-range';
 import { formatAffix, formatSlotGearAffix } from '@web/ui/item';
-
-export type ForgeSide = 'left' | 'right';
-
-/** 依詞綴順序交錯放左右。左右只是排版，沒有前綴或後綴的意義。 */
-export function forgeSide(index: number): ForgeSide {
-  return index % 2 === 0 ? 'left' : 'right';
-}
 
 /** 單一節點。有詞綴、可新增的空槽，或需先填前面槽位的空槽。 */
 export interface ForgeSlot {
   readonly index: number;
-  readonly side: ForgeSide;
   readonly kind: 'affix' | 'add' | 'wait';
   readonly affix?: GearAffix;
   readonly tier: number;
@@ -28,7 +21,7 @@ export interface ForgeSlot {
 /** 鑄造版面：裝備在中間，詞綴節點分左右，點節點後在下方顯示操作。付款由父視窗處理。 */
 @Component({
   selector: 'ro-blacksmith-forge-board',
-  imports: [NgTemplateOutlet, TranslatePipe, RoButtonDirective],
+  imports: [TranslatePipe, RoButtonDirective, BlacksmithForgeStageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './blacksmith-forge-board.component.html',
   styleUrl: './blacksmith-forge-board.component.css',
@@ -39,6 +32,9 @@ export class BlacksmithForgeBoardComponent {
   readonly offers = input.required<readonly FpOffer[]>();
   readonly saving = input(false);
   readonly itemName = input('');
+  readonly itemId = input.required<number>();
+  readonly qualityName = input('');
+  readonly message = input('');
   readonly apply = output<FpOffer>();
 
   protected readonly selected = signal<number | null>(null);
@@ -65,17 +61,36 @@ export class BlacksmithForgeBoardComponent {
       const affix = affixes[index];
       if (affix) {
         return {
-          index, side: forgeSide(index), kind: 'affix', affix, tier: affix.tier ?? 1, adds: [],
+          index, kind: 'affix', affix, tier: affix.tier ?? 1, adds: [],
           upgrade: offers.find(o => o.action === 'upgrade' && o.index === index),
           reroll: offers.find(o => o.action === 'reroll' && o.index === index),
         };
       }
       const adds = index === affixes.length ? offers.filter(o => o.action === 'add' && o.index === index) : [];
-      return { index, side: forgeSide(index), kind: index === affixes.length ? 'add' : 'wait', tier: 1, adds };
+      return { index, kind: index === affixes.length ? 'add' : 'wait', tier: 1, adds };
     });
   });
-  protected readonly leftSlots = computed(() => this.slots().filter(s => s.side === 'left'));
-  protected readonly rightSlots = computed(() => this.slots().filter(s => s.side === 'right'));
+  /** 交給舞台顯示的節點資料。 */
+  protected readonly stageSlots = computed<readonly StageSlot[]>(() => this.slots().map((slot): StageSlot => {
+    if (slot.kind !== 'affix') {
+      return { index: slot.index, kind: slot.kind, name: this.i18n.t('npc.fp.board.empty'),
+        hint: this.i18n.t(slot.kind === 'add' ? 'npc.fp.board.emptyHint' : 'npc.fp.board.wait') };
+    }
+    const status = this.status(slot);
+    const text = (key: string, args?: Readonly<Record<string, string | number>>) => this.i18n.t(key, args);
+    return {
+      index: slot.index, kind: 'affix', tier: slot.tier, name: this.text(slot.affix!),
+      badge: status === 'can' ? { tone: 'ok', text: text('npc.fp.board.canUp', { tier: slot.upgrade!.affix.tier }) }
+        : status === 'noShard' ? { tone: 'warn', text: text('npc.fp.board.noShard') }
+        : status === 'noFp' ? { tone: 'warn', text: text('npc.fp.board.noFp') } : undefined,
+    };
+  }));
+  protected readonly steps = [1, 2, 3, 4, 5] as const;
+  protected readonly caption = computed(() => this.i18n.t('npc.fp.board.fp', { count: this.fp(), max: this.limits().fp }));
+  protected readonly fpState = computed(() => ({ value: this.fp(), max: this.limits().fp }));
+  protected readonly meta = computed(() =>
+    this.i18n.t('npc.fp.board.slots', { count: this.filled(), max: this.limits().affixes }));
+
   protected readonly current = computed(() => this.slots().find(s => s.index === this.selected()));
   protected readonly filled = computed(() => this.slots().filter(s => s.kind === 'affix').length);
 
@@ -91,9 +106,8 @@ export class BlacksmithForgeBoardComponent {
     return !this.saving() && this.fp() > 0 && offer.owned > 0;
   }
 
-  protected select(slot: ForgeSlot): void {
-    if (slot.kind === 'wait') return;
-    this.selected.set(this.selected() === slot.index ? null : slot.index);
+  protected select(index: number): void {
+    this.selected.set(this.selected() === index ? null : index);
   }
 
   /** 沿用鑄造頁的詞綴格式。 */
@@ -104,11 +118,14 @@ export class BlacksmithForgeBoardComponent {
       (id) => `skill.${localeKeySegment(id)}.name`);
   }
 
-  /** 顯示結果範圍。上下限顯示值相同時只列一次。 */
+  /** 顯示結果範圍。上下限顯示值相同時只列一次，並省略上限前重複的名稱。 */
   protected range(offer: FpOffer): string {
-    const low = this.text({ ...offer.affix, value: offer.low });
-    const high = this.text({ ...offer.affix, value: offer.high });
-    return low === high ? low : this.i18n.t('npc.blacksmith.upgrade.range', { min: low, max: high });
+    const bare = (value: string): string => {
+      const cut = value.search(/[+\-\d]/);
+      return cut > 0 ? value.slice(cut) : value;
+    };
+    return compactRange(bare(this.text({ ...offer.affix, value: offer.low })), bare(this.text({ ...offer.affix, value: offer.high })),
+      (min, max) => this.i18n.t('npc.blacksmith.upgrade.range', { min, max }));
   }
 
   /** 新增項目只列名稱。數值範圍另外顯示。 */

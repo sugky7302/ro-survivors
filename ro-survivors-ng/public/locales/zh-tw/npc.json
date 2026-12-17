@@ -17,6 +17,11 @@
     "reroll": "同階洗煉",
     "none": "沒有可用的鑄造操作。",
     "board": {
+      "afterLabel": "升級後範圍",
+      "sameLabel": "同階洗煉範圍",
+      "fpLabel": "鍛造點數",
+      "shardLabel": "對應碎片",
+      "hint": "每次操作消耗 1 FP 和 1 枚對應碎片",
       "fp": "鍛造點數 FP {count}／{max}",
       "slots": "詞綴 {count}/{max}",
       "empty": "空詞綴槽",
@@ -75,6 +80,32 @@
     "shortDust": "寶石粉不足"
   },
   "blacksmith": {
+    "rerollBoard": {
+      "rangeTitle": "重擲範圍",
+      "lockedChip": "固定",
+      "lockHint": "鎖定的詞綴重擲時不會改變（最多 2 條）",
+      "lockThis": "鎖定此詞綴",
+      "metalCost": "＋1 個級數二金屬",
+      "rerollBtn": "重擲（未鎖定 {count} 條）",
+      "rerollCost": "重擲費用",
+      "hint": "重擲後可選擇保留原詞綴或採用新結果",
+      "pick": "選擇詞綴",
+      "pickHint": "點選節點，可鎖定該詞綴，或把它當成下方「重擲」的目標。",
+      "locked": "已鎖定"
+    },
+    "blocked": {
+      "owner": "其他角色持有或穿著",
+      "unid": "尚未鑑定",
+      "starter": "初始裝備不可使用",
+      "base": "基底裝備請到鑄造或精煉分頁",
+      "maxQuality": "已是最高品質",
+      "noDismantle": "基底或 MVP 裝備不可分解",
+      "dismantleQuality": "只有史詩以上品質可分解",
+      "legacy": "舊式裝備請先到升階分頁",
+      "slot": "此部位不可精煉",
+      "maxRefine": "已達精煉上限",
+      "generic": "目前無法在此分頁操作"
+    },
     "upgrade": {
       "forgeDust": "鑄造粉塵",
       "balance": "需 {cost} · 持有 {owned}",

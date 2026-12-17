@@ -17,6 +17,11 @@
     "reroll": "Reroll value",
     "none": "No crafting options available.",
     "board": {
+      "afterLabel": "After upgrade",
+      "sameLabel": "Same-tier reroll range",
+      "fpLabel": "Forge points",
+      "shardLabel": "Matching shards",
+      "hint": "Each action costs 1 FP and 1 matching shard",
       "fp": "Forge points FP {count}/{max}",
       "slots": "Affixes {count}/{max}",
       "empty": "Empty affix slot",
@@ -75,6 +80,32 @@
     "shortDust": "Not enough gem dust"
   },
   "blacksmith": {
+    "rerollBoard": {
+      "rangeTitle": "Reroll range",
+      "lockedChip": "Locked",
+      "lockHint": "Locked affixes stay the same on reroll (max 2)",
+      "lockThis": "Lock this affix",
+      "metalCost": "+ 1 Lv. 2 metal",
+      "rerollBtn": "Reroll ({count} unlocked)",
+      "rerollCost": "Reroll cost",
+      "hint": "After rerolling you can keep the old affix or take the new one",
+      "pick": "Select an affix",
+      "pickHint": "Select a node to lock it, or make it the target of the Reroll button below.",
+      "locked": "Locked"
+    },
+    "blocked": {
+      "owner": "Held or worn by another character",
+      "unid": "Unidentified",
+      "starter": "Starter gear cannot be used",
+      "base": "Base-tier gear: use the Forge or Refine tab",
+      "maxQuality": "Already at top quality",
+      "noDismantle": "Base-tier and MVP gear cannot be dismantled",
+      "dismantleQuality": "Only Epic quality or higher can be dismantled",
+      "legacy": "Legacy gear: upgrade it first",
+      "slot": "This slot cannot be refined",
+      "maxRefine": "Refine limit reached",
+      "generic": "Not available on this tab right now"
+    },
     "upgrade": {
       "forgeDust": "Forge Dust",
       "balance": "Cost {cost} · Owned {owned}",

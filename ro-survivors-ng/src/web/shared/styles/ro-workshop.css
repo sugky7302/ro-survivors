@@ -251,3 +251,9 @@
   .work-foot { padding-inline: var(--work-pad); flex-wrap: wrap; gap: 6px; }
   .work-foot .ro-btn { margin-inline-start: auto; max-width: 100%; }
 }
+
+/* 鑄造工坊標題列的分頁：深藍膠囊，選取項用較亮的藍。 */
+.forge-screen .forge-tabs ::ng-deep .tabs { padding: 5px; gap: 6px; border-radius: 12px; background: #1d2d57cc; border: 1px solid #8fa8de; box-shadow: none; }
+.forge-screen .forge-tabs ::ng-deep .tab-btn { padding: 8px 30px; border-radius: 8px; font-size: 16px; color: #c9d8ff; }
+.forge-screen .forge-tabs ::ng-deep .tab-btn:hover:not([aria-selected='true']) { color: #fff; background: #ffffff22; }
+.forge-screen .forge-tabs ::ng-deep .tab-btn[aria-selected='true'] { color: #fff; background: linear-gradient(180deg, #7d9ad6, #3a559a); box-shadow: 0 2px 0 #1a2d68, inset 0 1px 0 #ffffff55; }

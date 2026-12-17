@@ -17,6 +17,11 @@
     "reroll": "Cambiar valor",
     "none": "No hay opciones de forja.",
     "board": {
+      "afterLabel": "Tras mejorar",
+      "sameLabel": "Rango de repetir en el mismo nivel",
+      "fpLabel": "Puntos de forja",
+      "shardLabel": "Fragmentos",
+      "hint": "Cada acción cuesta 1 FP y 1 fragmento correspondiente",
       "fp": "Puntos de forja FP {count}/{max}",
       "slots": "Afijos {count}/{max}",
       "empty": "Ranura de afijo vacía",
@@ -75,6 +80,32 @@
     "shortDust": "Falta polvo de gema"
   },
   "blacksmith": {
+    "rerollBoard": {
+      "rangeTitle": "Rango del cambio",
+      "lockedChip": "Fijo",
+      "lockHint": "Los afijos bloqueados no cambian (máx. 2)",
+      "lockThis": "Bloquear este afijo",
+      "metalCost": "+ 1 metal de nivel 2",
+      "rerollBtn": "Cambiar ({count} sin bloquear)",
+      "rerollCost": "Coste de repetir",
+      "hint": "Tras repetir puedes conservar el afijo anterior o el nuevo",
+      "pick": "Elige un afijo",
+      "pickHint": "Elige un nodo para bloquearlo o usarlo como objetivo del botón de repetir de abajo.",
+      "locked": "Bloqueado"
+    },
+    "blocked": {
+      "owner": "Lo tiene o lleva otro personaje",
+      "unid": "Sin identificar",
+      "starter": "El equipo inicial no se puede usar",
+      "base": "Equipo base: usa la pestaña Forja o Refinar",
+      "maxQuality": "Ya tiene la calidad máxima",
+      "noDismantle": "El equipo base y de MVP no se desmonta",
+      "dismantleQuality": "Solo se desmonta calidad épica o superior",
+      "legacy": "Equipo antiguo: mejóralo primero",
+      "slot": "Esta ranura no se puede refinar",
+      "maxRefine": "Límite de refinado alcanzado",
+      "generic": "No disponible en esta pestaña ahora"
+    },
     "upgrade": {
       "forgeDust": "Polvo de forja",
       "balance": "Coste {cost} · Tienes {owned}",

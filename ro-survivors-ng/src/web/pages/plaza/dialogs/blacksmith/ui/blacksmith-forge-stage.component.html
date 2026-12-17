@@ -1,0 +1,56 @@
+<div class="stage" [style.--q]="color()">
+  <div class="caption">
+    @if (fp(); as points) {
+      <span class="fp-label">{{ caption() }}</span>
+      <span class="pips" aria-hidden="true">
+        @for (on of fpPips(); track $index) { <i class="pip" [class.off]="!on"></i> }
+      </span>
+    } @else {
+      <span class="fp-label">{{ caption() }}</span>
+    }
+  </div>
+  <div class="fit" [style.width.px]="width * scale()" [style.height.px]="height() * scale()">
+  <div class="canvas" [style.width.px]="width" [style.height.px]="height()" [style.transform]="'scale(' + scale() + ')'">
+    <span class="ring r1" aria-hidden="true"></span>
+    <span class="ring r2" aria-hidden="true"></span>
+    <span class="ring r3" aria-hidden="true"></span>
+    <svg class="lines" [attr.viewBox]="'0 0 ' + width + ' ' + height()" aria-hidden="true">
+      <defs><linearGradient id="forge-line" x1="0" x2="1"><stop offset="0" stop-color="#a9bde8" stop-opacity=".25" /><stop offset="1" stop-color="#e3ecff" stop-opacity=".95" /></linearGradient></defs>
+      @for (path of paths(); track $index) { <path [attr.d]="path" /> }
+    </svg>
+    <div class="item" [style.width.px]="itemWidth" [style.height.px]="itemHeight">
+      @if (qualityName()) { <span class="quality-tag">{{ qualityName() }}</span> }
+      <span class="big"><ro-gear-icon [itemId]="itemId()" [quality]="quality()" size="large" /></span>
+      <b>{{ itemName() }}</b>
+      <small>{{ itemMeta() }}</small>
+    </div>
+    @for (slot of placed(); track slot.index) {
+      <button type="button" class="slot" [class.left]="slot.side === 'left'" [class.right]="slot.side === 'right'"
+        [class.empty]="slot.kind !== 'affix'" [class.sel]="selected() === slot.index"
+        [style.top.px]="slot.top" [style.--t]="tierColor(slot.tier)" [attr.data-slot]="slot.index"
+        [attr.aria-pressed]="selected() === slot.index" [disabled]="slot.kind === 'wait'" (click)="choose(slot)">
+        <span class="gem" aria-hidden="true">
+          <span class="gem-face">
+            @if (slot.kind !== 'affix') { ＋ } @else if (slot.tier) { T{{ slot.tier }} } @else if (slot.locked) { 🔒 } @else { ◆ }
+          </span>
+        </span>
+        <span class="plate">
+          @if (slot.kind === 'affix') {
+            <b class="nm">{{ slot.name }} @if (slot.value) { <em>{{ slot.value }}</em> }</b>
+            @if (slot.range) { <small>{{ slot.range }}</small> }
+            @if (slot.tier) {
+              <span class="tiers" aria-hidden="true">
+                @for (n of [1, 2, 3, 4, 5]; track n) { <i [class.on]="n <= slot.tier"></i> }
+              </span>
+            }
+            @if (slot.badge; as badge) { <span class="badge" [attr.data-tone]="badge.tone">{{ badge.text }}</span> }
+          } @else {
+            <b class="nm muted">{{ slot.name }}</b>
+            <small>{{ slot.hint }}</small>
+          }
+        </span>
+      </button>
+    }
+  </div>
+  </div>
+</div>
