@@ -4,6 +4,24 @@ const save=page=>page.evaluate(()=>[localStorage.getItem("ro-survivors.character
 
 export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   assert.equal(guildDB.rpc("ro_guild_war_pass",bob),null);
+  // The same castle crest is visible to a guild leader and a guildless visitor.
+  for (const page of [a,b]) {
+    await page.locator('#south-gate-town[data-castle-banners="owned"]').waitFor();
+    assert.match(await page.locator(".town-minimap").getAttribute("aria-description"), /守城旅團/);
+    const state = await page.evaluate(() => {
+      const {world3d, player} = window.__warTown();
+      const flags = world3d.scene.children.filter(m => m.name === "guild-banner-cloth");
+      const textures = flags.map(m => m.material.uniforms.skin.value);
+      const [r,g,b] = textures[0].image.getContext("2d").getImageData(57,50,1,1).data;
+      window.__flagDisposals = 0;
+      textures[0].addEventListener("dispose", () => window.__flagDisposals++);
+      return {
+        count: flags.length, textures: new Set(textures).size,
+        green: g > r && g > b, flanking: flags[0].position.x < player.x && flags[1].position.x > player.x,
+      };
+    });
+    assert.deepEqual(state, {count:2, textures:1, green:true, flanking:true});
+  }
   const pass=guildDB.rpc("ro_guild_war_pass",alice);
   assert.equal(guildDB.redeem(pass).name,"星光旅團");
   assert.equal(guildDB.redeem(pass),null);
@@ -56,6 +74,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
       return {map:g.map.name,slots:g.slots,world:!!g.world3d?.scene,weapon:g.weaponBasic,state:g.state};
     });
     assert.equal(details.map,"prt_throne");
+    assert.equal(await page.evaluate(()=>window.__flagDisposals),1);
     assert.ok(details.world);
     assert.deepEqual(details.slots,size==="desktop"?["bash","magnum","sword_dance","shield_bash"]:["firebolt","coldbolt","lightning","soul_strike"]);
     assert.equal(await page.locator("#battle-controls [data-battle-control=speed]:visible").count(),0);

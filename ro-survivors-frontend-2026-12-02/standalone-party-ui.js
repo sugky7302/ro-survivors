@@ -386,6 +386,7 @@ export async function mountStandaloneParty({actions,profile,showDialog,hideDialo
   window.addEventListener("hashchange",receiveInvitation);receiveInvitation();
   const stopCounting = subscribeBattleCount(config.serverUrl,onBattleCount);
   return Object.freeze({
+    serverUrl: config.serverUrl,
     get room(){return room;},
     say:text=>!destroyed&&!starting&&room?.phase==="lobby"&&client?.online&&client.say(text),
     get working(){return busy||starting||destroyed;},

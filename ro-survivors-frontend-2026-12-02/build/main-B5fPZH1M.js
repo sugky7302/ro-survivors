@@ -8348,6 +8348,7 @@ async function enterStandaloneSouthGate(characterId, onBack, options = {}) {
     document.body.classList.add("in-lobby");
     g0.guild = "公會"; // Register the South Gate channel in the native chat labels.
     await mountSouthGateTown({
+      three: { Geometry: _i, Attribute: fn, Material: ls, Mesh: Va, DoubleSide: vn, Texture: ew },
       lobby, area, camera: ut, tileSize: dt, name: character.name, look: Yf(character),
       formatEmote: value => zM(value),
       createChat: actions => new mG(actions, { guest: true, channels: ["general", "whisper"], defaultChannel: "general", separateWhispers: true, links: false, maxLength: 160, whisper: true, resetWhisper: true, nameAction: "密語給", phrases: nG.filter(text => text !== "¿Comerciamos?") }),

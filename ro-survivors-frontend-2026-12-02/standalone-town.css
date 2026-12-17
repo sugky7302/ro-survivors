@@ -118,6 +118,19 @@
 @media (max-width: 600px) {
   #south-gate-town .town-quick-actions:has(#town-quick-pvp):has(#town-quick:not([hidden])) ~ .town-minimap { top: max(108px, calc(env(safe-area-inset-top) + 100px)); }
 }
+/* Keep the castle crests clear of the map on portrait phones. */
+@media (max-width: 480px) and (orientation: portrait) {
+  #south-gate-town[data-castle-banners] .town-minimap {
+    width: min(var(--town-map-width), clamp(78px, 50vw - 108px, 124px));
+  }
+  #south-gate-town[data-castle-banners] #town-count {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 5px;
+  }
+  #south-gate-town[data-castle-banners] #town-count .town-divider { display: none; }
+}
 /* Keep the native chat controls; only adjust town-specific mobile placement. */
 .in-south-gate-town #lobby-chat { zoom: 1; }
 .in-south-gate-town #chat-log { color: #263b56; }

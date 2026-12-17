@@ -60,18 +60,37 @@ function submitForm(input, label, run) {
   };
   return form;
 }
+// The South Gate flags and UI badges share one built-in 24 × 24 design.
+// Only the catalogue index ever comes from the network.
+export function guildEmblemArt(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= colors.length * shapes.length) return null;
+  const [shape, path] = shapes[index % shapes.length];
+  const [color, base, ink] = colors[Math.floor(index / shapes.length)];
+  return {
+    label: color + shape,
+    layers: [
+      ["#283756", "M1 2h22v13h-2v3h-3v2h-3v2H9v-2H6v-2H3v-3H1z"],
+      [base, "M2 3h20v11h-2v3h-3v2h-3v2h-4v-2H7v-2H4v-3H2z"],
+      [ink, path],
+    ],
+  };
+}
+
 function emblem(index) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  const [shape, path] = shapes[index % 4];
-  const [color, base, ink] = colors[Math.floor(index / 4)];
   svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-label", color + shape);
   svg.setAttribute("role", "img");
   svg.classList.add("guild-crest");
-  // All SVG attributes come from the local catalogue, never user-supplied markup.
-  svg.innerHTML = '<path fill="#283756" d="M1 2h22v13h-2v3h-3v2h-3v2H9v-2H6v-2H3v-3H1z"/>' +
-    '<path fill="' + base + '" d="M2 3h20v11h-2v3h-3v2h-3v2h-4v-2H7v-2H4v-3H2z"/>' +
-    '<path fill="' + ink + '" d="' + path + '"/>';
+  const art = guildEmblemArt(index);
+  if (art) {
+    svg.setAttribute("aria-label", art.label);
+    for (const [color, path] of art.layers) {
+      const layer = document.createElementNS(svg.namespaceURI, "path");
+      layer.setAttribute("fill", color);
+      layer.setAttribute("d", path);
+      svg.append(layer);
+    }
+  }
   return svg;
 }
 export function appendGuildLabel(node, badge) {
