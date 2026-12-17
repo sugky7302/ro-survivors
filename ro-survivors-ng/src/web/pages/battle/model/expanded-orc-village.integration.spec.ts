@@ -149,11 +149,13 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
   it('經正式入口生成波次、精英、遠程弓箭手射箭、Mini 獸人戰士長與 MVP 獸人英雄，施放原作四招、續玩並結算勝利', () => {
     const { character, configure, storage } = setup();
     storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
-    const config = {
+    const productionConfig = {
       ...configure(stageId)!,
       seed: 158,
       mapBounds: { width: 12800, height: 12800, spawnX: 6416, spawnY: 6928 },
     } satisfies BattleInitConfig;
+    // 固定基準場次的倍率，讓招式、傷害與存檔檢查使用相同的戰鬥條件。
+    const config = { ...productionConfig, levelCalibrationOverride: { hp: 1, damage: 1 } };
     const sim = createBattleSimulator();
     expect(sim.init(config).wave).toMatchObject({ stageId, mapId: 'gef_fild10', runLengthMs: 720_000 });
     const start = { ...sim.toSnapshot(0), expNext: 1e12 };
@@ -205,6 +207,14 @@ describe('E6-3 獸人村與獸人英雄遠征', () => {
     // 驗證獸人英雄 HP（4,750,000 × 0.95 = 4,512,500）與沿用既有原作四招（main @396186）
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'orc_hero')!;
     expect(boss.maxHp).toBe(133_759);
+    const calibrated = createBattleSimulator();
+    calibrated.init(productionConfig);
+    calibrated.fromSnapshot({ ...start, time: 539.95, nextBoss: 2 }, productionConfig);
+    advance(calibrated, 50);
+    const calibratedBoss = calibrated.getState().monsters.find(({ defId }) => defId === boss.defId)!;
+    // 基準血量與校準血量各自取整，換算後容許一點血量差。
+    expect(Math.abs(calibratedBoss.maxHp - boss.maxHp * 0.045)).toBeLessThanOrEqual(1);
+
     const nearBossSnap = decodeRunSnapshot(encodeRunSnapshot({
       ...sim.toSnapshot(0),
       player: { x: boss.x - 120, y: boss.y },
