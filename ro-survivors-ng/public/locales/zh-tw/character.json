@@ -243,8 +243,9 @@
       "tier": "階級"
     },
     "material": {
-      "owned": "持有 ×{n}",
-      "usageRefine": "精煉裝備用的礦石。請到廣場上的鐵匠處使用。",
+      "kindOre": "礦石",
+      "kindFragment": "碎片",
+      "usageRefine": "精煉裝備用的礦石。請到廣場上的[[鐵匠]]處使用。",
       "usageFestival": "燈籠節碎片。集滿後可在燈籠節製作香。"
     }
   },

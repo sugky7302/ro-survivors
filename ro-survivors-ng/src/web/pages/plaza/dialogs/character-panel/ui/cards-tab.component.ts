@@ -118,9 +118,9 @@ interface OwnedCardVm {
             <div>
               <b class="card-title quality-name" [attr.data-quality]="entry.card.tier - 1">
                 {{ cardName(entry.card.id) }}
-              </b>
+              </b><span class="card-qty">×{{ entry.count }}</span>
               <div class="muted-small">
-                {{ filterLabelKey(entry.card.compound) | translate }} · GS +{{ entry.score }} · ×{{ entry.count }}
+                {{ filterLabelKey(entry.card.compound) | translate }} · GS +{{ entry.score }}
               </div>
             </div>
           </div>
@@ -316,6 +316,8 @@ interface OwnedCardVm {
       border-radius: 6px;
       border: 1px solid var(--ro-line);
     }
+
+    .card-qty { margin-inline-start: 6px; font-size: var(--fs-sm); font-weight: 900; color: var(--ro-muted); }
 
     .card-title {
       color: var(--quality-light-ink);

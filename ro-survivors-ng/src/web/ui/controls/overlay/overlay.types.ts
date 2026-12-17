@@ -67,6 +67,8 @@ export interface QualityTooltipContent {
 /** 詳細提示的標頭、條列效果與數值。 */
 export interface TooltipDetails {
   readonly subtitle?: string;
+  /** 持有或堆疊數量，顯示在名稱後面（×N）。 */
+  readonly quantity?: number;
   readonly icon?: string;
   /** 裝備圖示由共用元件依編號和品質呈現。 */
   readonly gearItemId?: number;
