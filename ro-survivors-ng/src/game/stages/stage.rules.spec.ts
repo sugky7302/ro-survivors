@@ -127,11 +127,33 @@ describe('resolveDynamicLevel', () => {
 });
 
 describe('resolveMonsterLevelScale（怪物等級規則）', () => {
-  it('角色等級等於關卡最高建議等級時倍率為 1，現有關卡數值不變', async () => {
+  it('狩獵及節慶都有校準值，在建議上限只套用一次，不改變經驗', async () => {
+    const { getStageLevelRange, resolveMonsterLevelScale } = await import('./stage.rules');
+    const { listWorldEntries } = await import('./world-map.catalog');
+    const { MONSTER_LEVEL_CALIBRATION } = await import('../monsters/monster-level.calibration');
+    const stages = listWorldEntries(true)
+      .filter(entry => entry.mode === 'hunt' || entry.mode === 'festival')
+      .map(entry => entry.stageId);
+    expect(Object.keys(MONSTER_LEVEL_CALIBRATION).sort()).toEqual(stages.sort());
+    for (const stage of stages) {
+      const { max } = getStageLevelRange(stage);
+      const calibration = MONSTER_LEVEL_CALIBRATION[stage];
+      expect(calibration.hp).toBeGreaterThan(0);
+      expect(calibration.damage).toBeGreaterThan(0);
+      expect(resolveMonsterLevelScale(stage, max)).toEqual({
+        ...calibration, exp: 1, mobLevel: max, curveHp: true,
+      });
+    }
+  });
+
+  it('斐揚洞穴使用實測倍率，試算覆寫不改變後續正式場次', async () => {
     const { resolveMonsterLevelScale } = await import('./stage.rules');
-    expect(resolveMonsterLevelScale('geffen', 34)).toMatchObject({ hp: 1, damage: 1, exp: 1, mobLevel: 34 });
-    // 血量改由每隻怪依曲線計算，這裡只剩校準倍率
-    expect(resolveMonsterLevelScale('prontera', 8)).toMatchObject({ curveHp: true });
+    const current = resolveMonsterLevelScale('payon_cave', 30);
+    expect(current.hp).toBeLessThan(1);
+    expect(current.damage).toBeLessThan(1);
+    const trial = { hp: 0.5, damage: 0.75 };
+    expect(resolveMonsterLevelScale('payon_cave', 30, 'normal', trial)).toMatchObject(trial);
+    expect(resolveMonsterLevelScale('payon_cave', 30)).toEqual(current);
   });
 
   it('不看是否通關，等級越高怪物與首領越強且沒有上限', async () => {
@@ -158,5 +180,9 @@ describe('難度的怪物等級加成', () => {
     expect(normal.mobLevel).toBe(40);
     expect(hell.mobLevel).toBe(79);
     expect(hell.damage).toBeGreaterThan(normal.damage);
+    const baseline = resolveMonsterLevelScale('prontera', 40, 'hell6', { hp: 1, damage: 1 });
+    expect(hell.hp).toBe(normal.hp);
+    expect(hell.damage).toBeCloseTo(baseline.damage * resolveMonsterLevelScale('prontera', 8).damage);
+    expect(hell.exp).toBe(baseline.exp);
   });
 });

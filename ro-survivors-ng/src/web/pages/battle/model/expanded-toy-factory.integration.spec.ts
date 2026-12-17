@@ -247,11 +247,13 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
   it('經正式入口生成波次、遠程怪、雙 Mini（卡崙寶寶／卡崙）與 MVP 冰暴騎士，施放招式、續玩並結算勝利', () => {
     const { character, configure, storage } = setup();
     storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: true }));
-    const config = {
+    const productionConfig = {
       ...configure(stageId)!,
       seed: 161,
       mapBounds: { width: 9600, height: 11520, spawnX: 4816, spawnY: 6256 },
     } satisfies BattleInitConfig;
+    // 固定基準場次的倍率，讓招式、傷害與存檔檢查使用相同的戰鬥條件。
+    const config = { ...productionConfig, levelCalibrationOverride: { hp: 1, damage: 1 } };
     const sim = createBattleSimulator();
     expect(sim.init(config).wave).toMatchObject({ stageId, mapId: 'xmas', runLengthMs: 600_000 });
     const start = { ...sim.toSnapshot(0), expNext: 1e12 };
@@ -316,6 +318,14 @@ describe('E6-4 玩具工廠、冰暴騎士與卡崙遠征', () => {
     expect(sim.getState().wave.mvpEnrageAtMs).toBe(720_000);
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'stormy_knight')!;
     expect(boss.maxHp).toBe(180_055);
+    const calibrated = createBattleSimulator();
+    calibrated.init(productionConfig);
+    calibrated.fromSnapshot({ ...start, time: 599.95, nextBoss: 2 }, productionConfig);
+    advance(calibrated, 50);
+    const calibratedBoss = calibrated.getState().monsters.find(({ defId }) => defId === boss.defId)!;
+    // 基準血量與校準血量各自取整，換算後容許一點血量差。
+    expect(Math.abs(calibratedBoss.maxHp - boss.maxHp * 0.023)).toBeLessThanOrEqual(1);
+
     sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot({
       ...sim.toSnapshot(0),
       player: { x: boss.x - 150, y: boss.y },

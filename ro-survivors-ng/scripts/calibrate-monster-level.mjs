@@ -1,50 +1,76 @@
 /**
- * 逐關校準怪物等級倍率：角色等級＝關卡最高建議等級、穿該階完整裝備，找出通關率約 70% 的血量／傷害倍率。
- * 樣本沿用卡片預算探針（每張卡傷害 +8%、寶箱優先防禦類消耗品），不是單純裸裝。
- * 用法：node scripts/calibrate-monster-level.mjs <stageId> [seeds=4] [jobs=knight,wizard,hunter]
- * 以對數二分搜尋 6 次，輸出一行 JSON。倍率同時乘在血量與傷害。
+ * 量測普通狩獵及節慶關卡。角色取建議等級上緣，優先選核心技能與防禦道具。
+ * node scripts/calibrate-monster-level.mjs <stageId|all> [種子數] [逗號分隔的職業] [search|current|倍率] [起始種子]
+ * 預設搜尋接近七成的倍率。用 current 驗證正式表，指定倍率時可用「血量/傷害」分別試算。
  */
 import { resolve } from 'node:path';
 import { createStaticModuleLoader } from './load-static-module.mjs';
-import { run } from './card-balance/harness.mjs';
+import { run, WEAPONS } from './card-balance/harness.mjs';
 
-const root = resolve(import.meta.dirname, '..');
-const load = createStaticModuleLoader(root);
+const load = createStaticModuleLoader(resolve(import.meta.dirname, '..'));
 const { listWorldEntries } = load('src/game/stages/world-map.catalog.ts');
 const { getStageLevelRange } = load('src/game/stages/stage.rules.ts');
-const [stageId, seedsArg, jobsArg] = process.argv.slice(2);
-const seeds = Number(seedsArg || 4);
-const jobs = (jobsArg || 'knight,wizard,hunter').split(',');
-const entry = listWorldEntries(true).find(e => e.stageId === stageId && e.gate);
-if (!entry) throw Error('找不到關卡 ' + stageId);
-const level = Math.max(getStageLevelRange(stageId).max, 8);
-const tier = entry.gate.tier <= 1 ? 1 : entry.gate.tier === 2 ? 2 : 3;
+const [stage, count = '4', roster = 'knight,wizard,hunter', mode = 'search', start = '1'] = process.argv.slice(2);
+const jobs = roster.split(',');
+const seeds = Number(count);
+const first = Number(start);
+const target = 0.7;
+const entries = listWorldEntries(true).filter(e => e.gate && ['hunt', 'festival'].includes(e.mode)
+  && (stage === 'all' || stage === e.stageId));
+if (!entries.length) throw Error('請指定狩獵或節慶關卡，或使用 all。');
+if (new Set(jobs).size !== jobs.length || jobs.some(job => !Object.hasOwn(WEAPONS, job))) {
+  throw Error('請使用不重複且有配裝的職業。');
+}
+if (!Number.isInteger(seeds) || seeds < 1 || !Number.isInteger(first) || first < 1 || first + seeds > 2 ** 32) {
+  throw Error('請指定有效的種子數與起始種子。');
+}
+const factors = mode.split('/').map(Number);
+if (!['current', 'search'].includes(mode) &&
+    (factors.length > 2 || factors.some(value => !Number.isFinite(value) || value <= 0))) {
+  throw Error('倍率必須是正數。');
+}
 
-/** 勝率 = 勝場 / 場數，跨職業與種子合併。 */
-function winRate(m) {
-  let w = 0, n = 0;
-  for (const job of jobs) for (let seed = 1; seed <= seeds; seed++) {
-    n++;
-    try {
-      const r = run({ job, tier, level, stageId, seed, monsterLevel: true, calibration: { hp: m, damage: m },
-        budget: { dmg: 0.08 }, strategy: 'defense', targetGs: entry.gate.gsMin || undefined });
-      if (r.outcome === 'victory') w++;
-    } catch { /* 未正常結算視為敗 */ }
+/** 逐職保留未結算場次。程式錯誤直接中止，避免以假敗場壓低倍率。 */
+function measure(entry, level, tier, m) {
+  const [hp, damage = hp] = m === undefined ? [] : String(m).split('/').map(Number);
+  const byJob = {};
+  let wins = 0;
+  for (const job of jobs) {
+    const counts = { victory: 0, death: 0, unfinished: 0 };
+    for (let seed = first; seed < first + seeds; seed++) {
+      const result = run({
+        stageId: entry.stageId, job, tier, level, seed, monsterLevel: true, stageCalibration: true,
+        calibration: m === undefined ? undefined : { hp, damage },
+        strategy: 'defense', targetGs: entry.gate.gsMin || undefined,
+      });
+      counts[result.outcome]++;
+    }
+    byJob[job] = counts;
+    wins += counts.victory;
   }
-  return w / n;
+  return { m: m ?? 'current', rate: wins / (jobs.length * seeds), byJob };
 }
 
-let lo = Math.log(0.01), hi = Math.log(3), best = null, bestRate = -1;
-const trace = [];
-const rate1 = winRate(1);
-trace.push([1, rate1]);
-if (rate1 >= 0.7) { console.log(JSON.stringify({ stageId, level, tier, m: 1, rate: rate1, trace })); process.exit(0); }
-best = 1; bestRate = rate1; hi = Math.log(1);
-for (let i = 0; i < 6; i++) {
-  const mid = Math.exp((lo + hi) / 2);
-  const rate = winRate(mid);
-  trace.push([Number(mid.toFixed(4)), rate]);
-  if (Math.abs(rate - 0.7) < Math.abs(bestRate - 0.7)) { best = mid; bestRate = rate; }
-  if (rate < 0.7) hi = Math.log(mid); else lo = Math.log(mid);
+for (const entry of entries) {
+  const { stageId, gate } = entry;
+  const level = getStageLevelRange(stageId).max;
+  // 四階地圖仍採用裝備系統最高的三階基底，按該圖入場分數補詞綴。
+  const tier = Math.min(3, gate.tier);
+  const trace = [];
+  if (mode === 'search') {
+    let lo = 0.001;
+    let hi = 3;
+    for (let i = 0; i < 8; i++) {
+      const m = Number(Math.sqrt(lo * hi).toPrecision(4));
+      const sample = measure(entry, level, tier, m);
+      trace.push(sample);
+      if (sample.rate === target) break;
+      if (sample.rate < target) hi = m;
+      else lo = m;
+    }
+  } else {
+    trace.push(measure(entry, level, tier, mode === 'current' ? undefined : mode));
+  }
+  const best = trace.reduce((a, b) => Math.abs(a.rate - target) <= Math.abs(b.rate - target) ? a : b);
+  console.log(JSON.stringify({ stageId, level, tier, first, seeds, ...best, trace }));
 }
-console.log(JSON.stringify({ stageId, level, tier, m: Number(best.toFixed(4)), rate: bestRate, trace }));

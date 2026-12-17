@@ -130,11 +130,13 @@ describe('原生夢羅克金字塔', () => {
   it('依時程生成波次、精英和頭目，勝利時清場並發放結算', () => {
     const { character, configure, storage } = setup();
     storage.write(SETTINGS_KEY, JSON.stringify({ expandedContent: false }));
-    const config = {
+    const productionConfig = {
       ...configure(stageId)!,
       seed: 150,
       mapBounds: { width: 6528, height: 6528, spawnX: 3280, spawnY: 5232 },
     } satisfies BattleInitConfig;
+    // 固定基準場次的倍率，讓招式、傷害與存檔檢查使用相同的戰鬥條件。
+    const config = { ...productionConfig, levelCalibrationOverride: { hp: 1, damage: 1 } };
     const sim = createBattleSimulator();
     expect(sim.init(config).wave).toMatchObject({ stageId, mapId: 'pyramid', runLengthMs: 720_000 });
     const start = { ...sim.toSnapshot(0), expNext: 1e12 };
@@ -160,6 +162,14 @@ describe('原生夢羅克金字塔', () => {
 
     const boss = sim.getState().monsters.find(({ defId }) => defId === 'osiris')!;
     expect(boss.maxHp).toBe(92_764);
+    const calibrated = createBattleSimulator();
+    calibrated.init(productionConfig);
+    calibrated.fromSnapshot({ ...start, time: 539.95, nextBoss: 2 }, productionConfig);
+    advance(calibrated, 50);
+    const calibratedBoss = calibrated.getState().monsters.find(({ defId }) => defId === boss.defId)!;
+    // 基準血量與校準血量各自取整，換算後容許一點血量差。
+    expect(Math.abs(calibratedBoss.maxHp - boss.maxHp * 0.2)).toBeLessThanOrEqual(1);
+
     expect(advance(sim, 2500)).toContainEqual(expect.objectContaining({
       type: 'boss_cast', nameKey: expect.stringMatching(/Maldición|Arenas|Teletransporte|Levantaos/u),
     }));

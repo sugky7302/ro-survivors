@@ -165,7 +165,7 @@ export function getStageLevelRange(stageId: string): { readonly min: number; rea
 
 /**
  * 怪物等級規則：進關時怪物與首領的數值倍率。角色等級不低於關卡最低等級，上限不設。
- * 故事、競技場、無盡與訓練由呼叫端排除。等級等於關卡最高建議等級時倍率為 1。
+ * 故事、競技場、無盡與訓練由呼叫端排除。普通難度在建議等級上限使用該關校準值，經驗倍率為 1。
  */
 export function resolveMonsterLevelScale(
   stageId: string, characterLevel: number, difficulty = 'normal',
