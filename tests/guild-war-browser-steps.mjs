@@ -14,6 +14,10 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   await click(b,"建立公會");
   await click(b,"確認創立");
   await guild(b).getByText("新月軍團",{exact:true}).waitFor();
+  const frameErrors=[];
+  for(const page of [a,b])page.on("console",msg=>{
+    if(msg.text().startsWith("[frame]")||msg.text().includes("[guild war]"))frameErrors.push(msg.text());
+  });
   const before=await Promise.all([save(a),save(b)]);
   async function prepare(page,size){
     const dialog=page.locator("#guild-war");
@@ -42,34 +46,63 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await screen(page,"war-cards-"+size);
     assert.ok(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.querySelector("section").scrollWidth<=d.querySelector("section").clientWidth+1));
     await dialog.locator("#war-enter").click();
-    await dialog.locator(".war-player").getByText(/HP/).waitFor();
+    await page.locator("#hud:not(.hidden) #guild-war-hud[data-hp]").waitFor({timeout:60000});
+    assert.ok(await page.locator("#game-guild").isHidden());
+    assert.ok(await dialog.isHidden());
+    assert.ok(await page.locator("#stage canvas").count()>0);
+    await page.locator("#skillbar [data-skill]").first().waitFor();
+    const details=await page.evaluate(()=>{
+      const g=window.__warGame();
+      return {map:g.map.name,slots:g.slots,world:!!g.world3d?.scene,weapon:g.weaponBasic,state:g.state};
+    });
+    assert.equal(details.map,"prt_throne");
+    assert.ok(details.world);
+    assert.deepEqual(details.slots,size==="desktop"?["bash","magnum","sword_dance","shield_bash"]:["firebolt","coldbolt","lightning","soul_strike"]);
+    assert.equal(await page.locator("#battle-controls [data-battle-control=speed]:visible").count(),0);
+    assert.ok(await page.evaluate(()=>window.__warGame().stats.ext.mayaCounter>0));
+    assert.equal(details.weapon,"atk_bow");
+    assert.equal(await page.locator("#guild-war canvas").count(),0);
+    await page.waitForFunction(()=>window.__warGame()?.enemies.some(e=>e.warId<0&&e.sprite)&&
+      window.__warGame().weapons.some(w=>w.casts>0),null,{timeout:25000});
+    console.log(size,details);
+    if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/entered-"+size+".png"});
   }
   await prepare(a,"desktop");
   await prepare(b,"mobile");
   for(const page of [a,b]){
-    await page.locator(".war-ranks").getByText(/新月軍團/).waitFor();
-    await page.locator(".war-ranks").getByText(/星光旅團/).waitFor();
+
+    await page.locator(".war-ranks").click();
+    await page.locator(".war-list").getByText(/新月軍團/).waitFor();
+    await page.locator(".war-list").getByText(/星光旅團/).waitFor();
+    await page.locator(".war-ranks").click();
     await page.locator(".war-focus").click();
   }
-  await a.waitForFunction(()=>document.querySelector("#guild-war meter")?.value<18000);
-  await b.waitForFunction(()=>document.querySelector("#guild-war meter")?.value<18000);
+  await Promise.all([a,b].map(p=>p.waitForFunction(()=>Number(document.querySelector("#guild-war-hud")?.dataset.hp)<18000,null,{timeout:20000})));
   assert.ok(war.arena.status().metal<18000);
-  await a.waitForFunction(()=>document.querySelector("#guild-war meter")?.value<16500);
-  await screen(a,"war-battle-desktop");
-  await screen(b,"war-battle-mobile");
-  await b.locator("#guild-war .ro-title button").click();
-  await b.locator("#guild-war").waitFor({state:"detached"});
-  await b.locator("#guild-war-open").click();
+  await a.waitForFunction(()=>Number(document.querySelector("#guild-war-hud")?.dataset.hp)<16700,null,{timeout:20000});
+  for(const [page,label] of [[a,"desktop"],[b,"mobile"]]){
+    await page.locator("#run-labels .war-rival").first().waitFor();
+    if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/native-"+label+".png"});
+  }
+  const pos=await a.evaluate(()=>[window.__warGame().player.x,window.__warGame().player.y]);
+  await a.keyboard.down("ArrowRight");
+  await a.waitForFunction(([x,y])=>Math.hypot(window.__warGame().player.x-x,window.__warGame().player.y-y)>8,pos);
+  await a.keyboard.up("ArrowRight");
+  await b.keyboard.press("Escape");
+  await b.locator("#pause:not(.hidden) #btn-quit").click();
+  await b.locator("#guild-war-open").click({timeout:50000});
   await b.locator("#war-enter").click();
-  await b.locator(".war-player").getByText(/HP/).waitFor();
+  await b.locator("#guild-war-hud[data-hp]").waitFor({timeout:50000});
   assert.equal(war.arena.roster().filter(r=>r.id>0).length,2);
   war.nextHour();
   for(const page of [a,b]){
-    await page.locator("#guild-war").getByText(/整點結算/).waitFor();
+    await page.locator("#guild-war").getByText(/整點結算/).waitFor({timeout:50000});
     await page.locator("#guild-war .ro-title button").click();
     await page.locator("#guild-war").waitFor({state:"detached"});
     assert.ok(await guild(page).isVisible());
+    assert.equal(await page.locator("#guild-war-hud").count(),0);
   }
   assert.deepEqual(await Promise.all([save(a),save(b)]),before);
-  console.log("Two guilds share the metal and scoreboard. Desktop and mobile draft, one-use passes and unchanged saves passed.");
+  assert.deepEqual(frameErrors,[]);
+  console.log("Native castle, HUD, shared objective, reentry, hourly settlement and unchanged saves passed.");
 }

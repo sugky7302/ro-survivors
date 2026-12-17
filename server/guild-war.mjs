@@ -1,8 +1,38 @@
-// One authority per castle. No client reports damage, HP, kills or a winner.
+// The native engine reports movement and hits, as in cooperative battles.
+// Only this ledger resolves HP, eliminations, ownership and the hourly winner.
 import {existsSync,readFileSync,writeFileSync,renameSync} from "node:fs";
-import {CENTER,HOUR,METAL_HP,PVP_RATIO,RESPAWN,WAR_ACTIONS,skillMode,warBuild,warStats}
+import {CENTER,HOUR,METAL_HP,PVP_RATIO,RESPAWN,CELL,HALL,WAR_MAP,WAR_PROTOCOL,WAR_MONSTERS,WAR_WEAPONS,warBuild,warStats}
   from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import {validatePartyProfile} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
+
+import {validDuelCast} from "../ro-survivors-frontend-2026-12-02/standalone-duel-protocol.js";
+
+// Same mask as the native map. The server never accepts a location in the
+// disconnected city portion of the castle story or inside an obstacle.
+const mapRoot=new URL("../ro-survivors-frontend-2026-12-02/assets/maps/"+WAR_MAP+"/",import.meta.url);
+const walk=readFileSync(new URL("walk.bin",mapRoot));
+const walkWidth=344;
+export function allowedPoint(x,y) {
+  return x>=HALL.x0 && x<=HALL.x1 && y>=HALL.y0 && y<=HALL.y1 &&
+    walk[Math.floor(y/CELL)*walkWidth+Math.floor(x/CELL)]===1;
+}
+function moved(unit,x,y,limit) {
+  if(!Number.isFinite(x)||!Number.isFinite(y)||!allowedPoint(x,y))return false;
+  const d=Math.hypot(x-unit.x,y-unit.y);
+  if(d>limit)return false;
+  for(let f=8;f<d;f+=8){
+    if(!allowedPoint(unit.x+(x-unit.x)*f/d,unit.y+(y-unit.y)*f/d))return false;
+  }
+  unit.x=x;unit.y=y;
+  return true;
+}
+const cells=[[63,43],[70,43],[77,43],[77,50],[77,57],[70,57],[63,57],[63,50]];
+const spawnPoints=cells.map(([x,y])=>({x:(x+.5)*CELL,y:(y+.5)*CELL}));
+const gates=[[70,32],[70,63],[55,35],[85,35],[64,37],[76,37]].map(([x,y])=>({x:(x+.5)*CELL,y:(y+.5)*CELL}));
+const kinds=Object.keys(WAR_MONSTERS);
+const actions=new Set(["atk_sword","atk_bow","atk_rod"]);
+const pose=a=>[a.id,a.x,a.y,Math.ceil(a.hp),a.face,a.respawn||0,a.life||0,a.attack||0,a.ready?1:0];
+const MAX_HIT=3000;
 
 export function standings(rows,original) {
   return rows.map(row=>({...row,bonus:Number(row.id===original),score:row.captures+Number(row.id===original)}))
@@ -28,15 +58,12 @@ const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const living=p=>p.hp>0;
 const identity=({id,name,emblem})=>({id,name,emblem});
-const pose=a=>[a.id,Math.round(a.x),Math.round(a.y),Math.ceil(a.hp),a.face,a.respawn||0,a.buff||0,a.guard||0,a.slow||0];
-const monsterTypes=[
-  ["skel_soldier",420,26,74],["orc_warrior",540,34,64],["skeleton_general",1700,53,57],
-];
-
 export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=null,log=()=>{}}={}) {
   let round=newRound(now(),owner),last=now(),lastSave=last,dirty=false,failed=false;
   let seats=new Map(),serial=0,revision=0,events=[],mobSerial=0,nextSpawn=0;
-  const players=new Map(),monsters=new Map();
+  const players=new Map(),monsters=new Map(),pending=new Map(),budgets=new Map();
+  let host=null,nextReceipt=0;
+  const eligible=p=>p?.ready&&!p.offline&&living(p)&&now()-p.lastPacket<=2200;
   if(file&&existsSync(file)){
     // Fail closed rather than silently replacing a corrupt impact ledger.
     const saved=JSON.parse(readFileSync(file,"utf8"));
@@ -45,6 +72,10 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     round=saved.round;
     seats=new Map(saved.seats);
     serial=saved.serial;
+    for(const p of seats.values()){
+      p.ready=false;
+      if(!allowedPoint(p.x,p.y))place(p,now());
+    }
   }
   function save() {
     if(!file)return;
@@ -62,8 +93,9 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     }
   }
   function record(kind,detail){
+    // A busy frame can drop cosmetic casts, never a kill or capture.
+    if(events.length>=256&&!["capture","kill","revive"].includes(kind))return;
     events.push({kind,...detail});
-    if(events.length>160)events.shift();
   }
   const rank=()=>standings(round.rows,round.owner?.id);
   function boundary(at) {
@@ -72,6 +104,9 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
       if(failed)return;
     }
     if(at<round.end)return;
+    // Count attacks that reached the server before the cutoff even when the
+    // defense response is still in flight. Never apply these to the next round.
+    for(const receipt of pending.values())resolveHit(receipt,receipt.amount,round.end-1);
     const rows=rank();
     const top=rows[0];
     // With a vacant castle and no captures, a unique kill lead breaks the
@@ -79,22 +114,20 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     const winner=top && (top.score>0 || top.kills>(rows[1]?.kills??0)) ? identity(top) : null;
     const result={start:round.start,end:round.end,winner,rows};
     round=newRound(at,winner,result);
-    players.clear();monsters.clear();seats.clear();events=[];
+    players.clear();monsters.clear();seats.clear();events=[];pending.clear();budgets.clear();host=null;
     revision++;serial=0;mobSerial=0;nextSpawn=0;last=at;
     persist();
   }
   function status() {
     const at=now();boundary(at);
-    return {now:at,start:round.start,end:round.end,owner:round.owner,holder:round.holder,
-      metal:round.hp,maxMetal:METAL_HP,rows:rank(),previous:round.previous,paused:failed};
+    return {protocol:WAR_PROTOCOL,now:at,start:round.start,end:round.end,owner:round.owner,holder:round.holder,
+      epoch:round.sequence,metal:round.hp,maxMetal:METAL_HP,rows:rank(),previous:round.previous,paused:failed};
   }
   function place(p,at) {
-    const a=random()*Math.PI*2;
-    p.x=CENTER.x+Math.cos(a)*490;p.y=CENTER.y+Math.sin(a)*355;
-    p.hp=p.mhp;p.face=0;p.respawn=0;p.protect=at+2200;
-    p.next=at+500;p.guard=p.slow=p.buff=p.speedUp=p.curse=p.stun=p.silence=0;
-    p.bleed=p.dot=null;p.target=null;p.input=null;p.cloneHp=0;
-    p.cooldowns=p.build.skills.map((_,i)=>at+600+i*250);
+    const index=(Math.floor(random()*spawnPoints.length)+p.id)%spawnPoints.length;
+    Object.assign(p,spawnPoints[index]);
+    p.hp=p.mhp;p.face=0;p.respawn=0;p.protect=at+2200;p.life=(p.life||0)+1;
+    p.attack=0;p.lastMove=at;
   }
   function join(user,rawProfile,loadout,start) {
     const at=now();boundary(at);
@@ -118,249 +151,207 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     if(!p) {
       const stats=warStats(job,build);
       p={id:++serial,name:clean.name,look,guild:user.guild,build,stats,mhp:stats.mhp,
-        revive:stats.revives||0,clockAt:0,freezeAt:0,cloneAt:0,punkAt:0,cloneUntil:0,cloneHp:0};
+        revive:stats.revives||0};
       place(p,at);
       seats.set(user.seat,p);
     }
-    p.input=null;p.target=null;p.offline=0;
+    p.offline=0;p.ready=false;p.seq=0;p.lastPacket=at;p.lastMove=at;
+    p.moveCredit=48;
+    if(p.respawn && at>=p.respawn)place(p,at);
     players.set(p.id,p);revision++;
     dirty=true;
-    return {id:p.id};
+    return {id:p.id,spawn:pose(p),profile:{name:p.name,look:p.look}};
   }
   function leave(id){
     const p=players.get(id);
     if(!p)return;
-    p.input=null;p.target=null;p.offline=now()+5000;
-  }
-  function control(id,input){
-    const p=players.get(id);
-    if(!p||p.offline||!living(p)||now()>=round.end||failed)return;
-    if(input.t==="move" && Number.isFinite(input.x)&&Number.isFinite(input.y)){
-      p.input={x:clamp(input.x,-1,1),y:clamp(input.y,-1,1),until:now()+400};
-    }else if(input.t==="focus"&&(input.id===null||Number.isSafeInteger(input.id))){
-      p.target=input.id;
-    }
+    p.offline=now()+5000;
   }
   function spawn(at) {
-    if(at<nextSpawn || monsters.size>=Math.min(45,6+players.size*2))return;
+    if(at<nextSpawn||monsters.size>=Math.min(45,6+players.size*2))return;
     nextSpawn=at+850;
-    const i=++mobSerial, a=random()*Math.PI*2;
-    const [kind,hp,damage,speed]=monsterTypes[i%9===0?2:i%2];
-    monsters.set(-i,{id:-i,x:CENTER.x+Math.cos(a)*350,y:CENTER.y+Math.sin(a)*260,
-      hp,mhp:hp,kind,damage,speed,face:0,next:at+1200,elite:i%9===0});
+    const id=++mobSerial,kind=kinds[(id-1)%kinds.length],def=WAR_MONSTERS[kind];
+    const gate=gates[(id+Math.floor(random()*gates.length))%gates.length];
+    const elite=id%9===0;
+    const mhp=elite?def.hp*2:def.hp;
+    monsters.set(-id,{id:-id,kind,...gate,hp:mhp,mhp,elite,face:0,next:at+500,attack:0});
     revision++;
   }
-  function move(p,dx,dy,len) {
-    const d=Math.hypot(dx,dy);
-    if(!d)return;
-    const step=Math.min(d,len);
-    p.x=clamp(p.x+dx/d*step,36,CENTER.x*2-36);
-    p.y=clamp(p.y+dy/d*step,40,CENTER.y*2-40);
-    const r=distance(p,CENTER);
-    if(r<48){
-      p.x=CENTER.x+48*(p.x-CENTER.x)/(r||1);
-      p.y=CENTER.y+48*(p.y-CENTER.y)/(r||1);
-    }
-    p.face=(Math.round(Math.atan2(-dx,dy)*4/Math.PI)+8)%8;
-  }
-  function heal(p,amount){
-    if(living(p))p.hp=Math.min(p.mhp,p.hp+amount);
-  }
-  function metal(p,amount,at) {
-    if(round.holder===p.guild)return 0;
-    const dealt=Math.min(round.hp,amount);
-    round.hp-=dealt;
-    dirty=true;
-    if(round.hp===0){
-      const row=round.rows.find(r=>r.id===p.guild);
-      creditCapture(round,row);
-      record("capture",{guild:row.name,by:p.name});
+  function resolveHit(receipt,damage,at){
+    if(!pending.delete(receipt.id))return;
+    const target=players.get(receipt.to);
+    if(!target||!living(target)||target.life!==receipt.life)return;
+    if(receipt.from>0)record("impact",{from:receipt.from,to:receipt.to,amount:Math.min(target.hp,damage)});
+    target.hp=Math.max(0,target.hp-damage);
+    if(target.hp===0){
+      if(target.revive>0){
+        target.revive--;target.hp=target.mhp;target.protect=at+1000;
+        target.life++;
+        record("revive",{to:target.id});
+      }else{
+        target.respawn=at+RESPAWN;
+        if(receipt.guild){
+          round.rows.find(r=>r.id===receipt.guild).kills++;
+          record("kill",{by:receipt.name,victim:target.name});
+        }
+      }
       persist();
     }
-    return dealt;
-  }
-  function hit(from,to,raw,at,skill="basic",reaction=false) {
-    if(!living(from)||!Number.isFinite(raw)||raw<=0)return;
-    const player=from.id>0, s=from.stats??{},d=to.stats??{};
-    const magic=WAR_ACTIONS[skill]?.magic || skill==="counter";
-    let damage=raw;
-    if(!reaction && player){
-      damage*=(1+(s.damageMult||0))*(magic?s.magic:1)*(from.buff>at?1.25:1);
-      if(random()<(s.critChance||0))damage*=1.5+(s.critMult||0);
-      if(random()<(s.doubleChance||0))damage*=2;
-    }
-    if(to===CENTER){
-      if(round.holder===from.guild)return;
-      damage=metal(from,damage,at);
-    }else{
-      if(!living(to)||to.protect>at||player&&from.guild===to.guild)return;
-      if(to.id>0){
-        if(player)damage*=PVP_RATIO;
-        if(!reaction){
-          if(to.cloneUntil>at && to.cloneHp>0){to.cloneHp-=damage;return;}
-          if(random()<(d.flee||0)){
-            if(d.punkSpeed&&at>=to.punkAt){to.speedUp=at+2000;to.punkAt=at+6000;}
-            if(d.marionette&&at>=to.cloneAt){to.cloneUntil=at+2000;to.cloneHp=to.mhp;to.cloneAt=at+8000;}
-            return;
-          }
-          if(d.mayaCounter && random()<d.mayaCounter){hit(to,from,d.attack*10,at,"counter",true);return;}
-        }
-        damage*= (1-(d.damageReduction||0))*(1+(d.extraDamageTaken||0))*(to.guard>at?.60:1);
-        if(!player)damage*=1-(from.elite?d.demonResist||0:d.neutralResist||0);
-        damage*=100/(100+(d.armor||0)*2);
-        if(d.clockGuard&&damage>=to.mhp*.2&&at>=to.clockAt){damage*=1-d.clockGuard;to.clockAt=at+8000;}
-      }else{
-        if(to.elite)damage*=1+(s.bossEliteMult||0)+(magic?s.magicBossDamage||0:s.physicalBossDamage||0);
-        if(!magic)damage*=1+(s.physicalMobDamage||0);
-        if(to.kind==="orc_warrior")damage*=1+(s.orcDamage||0);
-        else damage*=1+(s.bossUndeadMult||0);
-      }
-      damage*=to.curse>at?1.25:1;
-      to.hp=Math.max(0,to.hp-damage);
-      if(!living(to)){
-        if(to.id>0){
-          if(to.revive>0){to.revive--;to.hp=to.mhp;to.protect=at+1000;persist();}
-          else{
-            to.respawn=at+RESPAWN;
-            if(player){
-              round.rows.find(r=>r.id===from.guild).kills++;
-              record("kill",{by:from.name,victim:to.name});
-              persist();
-            }
-          }
-        }else{
-          monsters.delete(to.id);revision++;
-          heal(from,35*(1+(s.potionMult||0)));
-        }
-      }else if(!reaction){
-        if(random()<(s.stunChance||0))to.stun=at+500;
-        if(magic&&s.timeholderMatk&&at>=from.freezeAt){
-          from.freezeAt=at+10000;
-          for(const mob of monsters.values())if(distance(from,mob)<280)mob.stun=at+1500;
-        }
-        if(skillModeSafe(skill)==="control")to.slow=at+1800*(1-(d.nightmareSlowResist||0));
-        if(skill==="lokis_veil")to.silence=at+1000*(1-(d.silenceResist||0));
-        if(skillModeSafe(skill)==="zone"||["fire","poison"].includes(WAR_ACTIONS[skill]?.element))
-          to.dot={source:from.id,next:at+1000,ticks:3,power:raw*.12*(1+(s.dotDmg||0))};
-        if(random()<(d.nightmareCurseChance||0))from.curse=from.slow=at+4000;
-        if(!magic && random()<(d.killerMantisChance||0))from.bleed={source:to.id,next:at+1000,ticks:3,power:to.mhp};
-        if(d.meleeReflect&&distance(from,to)<=145)hit(to,from,damage*d.meleeReflect,at,"reflect",true);
-        if(random()<(d.darkLordMeteorChance||0))hit(to,from,450,at,"meteor_storm",true);
-      }
-    }
-    if(player && !reaction && random()<(s.hunterFlyChance||0))heal(from,damage*.10);
-    record("hit",{from:from.id,to:to.id??0,x:Math.round(to.x),y:Math.round(to.y),amount:Math.round(damage),skill});
-  }
-  function skillModeSafe(key){return key==="basic"?"basic":skillMode(key);}
-  function nearest(p,group,reach) {
-    let best=null,range=reach;
-    for(const entity of group){
-      const d=distance(p,entity);
-      if(d<=reach&&entity.id===p.target)return entity;
-      if(d<=range){best=entity;range=d;}
-    }
-    return best;
-  }
-  function cast(p,skill,at,targets) {
-    const mode=skillModeSafe(skill), s=p.stats,cd=WAR_ACTIONS[skill]?.cd??1;
-    if(["heal","guard","buff","speed"].includes(mode)){
-      const allies=[...players.values()].filter(a=>a.guild===p.guild&&living(a)&&distance(a,p)<200);
-      if(mode==="heal"){
-        if(!allies.some(a=>a.hp<a.mhp))return false;
-        for(const a of allies)heal(a,100+12*cd);
-      }else{
-        const key=mode==="guard"?"guard":mode==="speed"?"speedUp":"buff";
-        for(const a of mode==="buff"?allies:[p])a[key]=at+Math.min(4000,cd*550);
-      }
-      record("support",{from:p.id,skill});return true;
-    }
-    const reach=mode==="basic"?s.reach:mode==="orbit"?140:WAR_ACTIONS[skill].melee?165:280*(1+(s.projSpeedMult||0));
-    const target=nearest(p,targets,reach);
-    if(!target)return false;
-    p.protect=0;
-    const area={control:145,aoe:120,zone:110,orbit:145}[mode];
-    const power=mode==="basic"?1:({single:1.35,multi:1.22,projectile:1.15,control:.52,aoe:.87,zone:.75,orbit:.8}[mode])*(.75+.27*cd);
-    const center=mode==="orbit"?p:target;
-    const damage=s.attack*power;
-    for(const t of area?targets.filter(t=>distance(t,center)<=area*(1+(s.areaMult||0))):[target]){
-      hit(p,t,damage,at,skill);
-    }
-    return true;
-  }
-  function simulate(at,dt) {
-    if(!players.size)return;
     dirty=true;
-    spawn(at);
-    for(const p of [...players.values(),...monsters.values()]){
-      if(p.offline && at>=p.offline){players.delete(p.id);revision++;continue;}
-      if(!living(p)){
-        if(p.respawn && at>=p.respawn)place(p,at);
-        continue;
+  }
+  function hurt(from,target,damage,at){
+    if(!target?.ready || !living(target) || target.protect>at || target.guild===from.guild)return;
+    const amount=from.id>0?damage*PVP_RATIO:damage;
+    const hit={id:++nextReceipt,from:from.id,to:target.id,life:target.life,amount,until:at+900,
+      guild:from.guild,name:from.name};
+    pending.set(hit.id,hit);
+    record("hurt",{id:hit.id,from:from.id,to:hit.to,amount,life:hit.life});
+  }
+  // Clients resolve evasion, armor, immunity, shields and card reactions via
+  // hurtPlayer. Missing receipts spend the original hit, never skip it.
+  function settle(at){
+    for(const hit of pending.values())if(at>=hit.until)resolveHit(hit,hit.amount,at);
+  }
+  function damage(p,hit,at){
+    if(!Array.isArray(hit))return;
+    const [id,amount,epoch,stun,slow]=hit;
+    const target=id===0?CENTER:id>0?players.get(id):monsters.get(id);
+    if(!target || !Number.isSafeInteger(id) || !Number.isFinite(amount)||amount<=0||amount>1000000 ||
+       distance(p,target)>1450 || id===0&&(p.guild===round.holder||epoch!==round.sequence) ||
+       id>0&&(target.guild===p.guild||target.life!==epoch||!living(target)))return;
+    // Limit repeated reports across reconnects, separately per target so
+    // real area hits on a crowd don't consume another target's allowance.
+    const key=p.id+":"+id;
+    const budget=budgets.get(key)??{at,credit:MAX_HIT};
+    budget.credit=Math.min(MAX_HIT,budget.credit+Math.max(0,at-budget.at)*1.5);
+    const dealt=Math.min(amount,budget.credit);
+    budgets.set(key,{at,credit:budget.credit-dealt});
+    if(!dealt)return;
+    p.protect=0;dirty=true;
+    if(id===0){
+      round.hp=Math.max(0,round.hp-dealt);
+      if(round.hp===0){
+        const row=round.rows.find(r=>r.id===p.guild);
+        creditCapture(round,row);
+        record("capture",{guild:row.name,by:p.name});
+        persist();
       }
-      for(const key of ["dot","bleed"]){
-        const effect=p[key];
-        if(effect && effect.next<=at){
-          const source=players.get(effect.source);
-          if(source)hit(source,p,effect.power,at,key,true);
-          effect.next+=1000;
-          if(--effect.ticks<=0)p[key]=null;
-        }
+    }else if(id>0){
+      hurt(p,target,dealt,at);
+    }else{
+      target.hp=Math.max(0,target.hp-dealt);
+      if(!target.hp){
+        monsters.delete(id);revision++;
+        record("slain",{id,by:p.id});
+        p.hp=Math.min(p.mhp,p.hp+35*(1+(p.stats.potionMult||0)));
       }
-      if(!living(p)||p.stun>at||p.offline)continue;
-      const slow=p.slow>at ? .5 : 1;
-      if(p.id<0){
-        const target=nearest(p,[...players.values()].filter(living),Infinity);
-        if(!target)continue;
-        if(distance(p,target)>42)move(p,target.x-p.x,target.y-p.y,dt*p.speed*slow);
-        else if(p.next<=at){hit(p,target,p.damage,at);p.next=at+1050;}
-        continue;
-      }
-      const s=p.stats,walking=p.input?.until>at&&!!(p.input.x||p.input.y);
-      if(walking)move(p,p.input.x*1000,p.input.y*1000,dt*s.speed*slow*(p.speedUp>at?1.2:1));
-      heal(p,dt*((s.regen||0)+(walking?s.regenMoving||0:0)));
-      const targets=[...players.values()].filter(t=>t.guild!==p.guild&&living(t)&&t.protect<=at);
-      targets.push(...monsters.values());
-      if(round.holder!==p.guild)targets.push(CENTER);
-      if(at>=p.next&&cast(p,"basic",at,targets))p.next=at+850/(1+(s.basicAttackSpeed||0))/(p.speedUp>at?1.25:1);
-      if(p.silence>at)continue;
-      p.build.skills.forEach((skill,i)=>{
-        if(!living(p)||at<p.cooldowns[i])return;
-        if(cast(p,skill,at,targets))p.cooldowns[i]=at+WAR_ACTIONS[skill].cd*1000/(s.haste+(WAR_ACTIONS[skill].magic?s.castHaste||0:0));
-      });
+    }
+    if(id && (stun>0||slow>0)&&Number.isFinite(stun)&&Number.isFinite(slow))
+      record("control",{to:id,stun:clamp(stun,0,1),slow:clamp(slow,0,2)});
+  }
+  function hostReport(list,at){
+    if(!Array.isArray(list)||list.length>45)return;
+    for(const row of list){
+      if(!Array.isArray(row))continue;
+      const [id,x,y,face,victim]=row, mob=monsters.get(id);
+      if(!mob || !moved(mob,x,y,120))continue;
+      if(Number.isInteger(face))mob.face=face&7;
+      const target=players.get(victim), def=WAR_MONSTERS[mob.kind];
+      if(!target || !target.ready || mob.next>at || distance(mob,target)>def.radius+90)continue;
+      mob.next=at+1250;mob.attack=at;
+      hurt(mob,target,def.damage*(mob.elite?1.5:1),at);
     }
   }
-  function separate(){
-    // Keep feet visible when players converge on the same point.
-    const units=[...players.values(),...monsters.values()].filter(living);
-    for(const [i,a] of units.entries())for(let j=i+1;j<units.length;j++){
-      const b=units[j],min=a.id>0&&b.id>0?42:27;
-      if(Math.abs(a.x-b.x)>=min||Math.abs(a.y-b.y)>=min)continue;
-      const d=distance(a,b);
-      if(d>=min)continue;
-      const dx=d?(a.x-b.x)/d:1,dy=d?(a.y-b.y)/d:0;
-      const n=(min-d)*.45;
-      for(const [p,sign] of [[a,1],[b,-1]]){
-        const x=clamp(p.x+dx*n*sign,36,2*CENTER.x-36),y=clamp(p.y+dy*n*sign,40,2*CENTER.y-40);
-        if(Math.hypot(x-CENTER.x,y-CENTER.y)>=48){p.x=x;p.y=y;}
+  function support(p,raw){
+    const src=raw?.src;
+    if(!p.build.skills.includes(src))return;
+    const effect={src};
+    if(src==="blessing" && Array.isArray(raw.buffs)){
+      effect.buffs=raw.buffs.slice(0,4).filter(row=>Array.isArray(row)&&row.length===3&&
+        ["blessing","castHaste","haste","regen"].includes(row[0])&&
+        Number.isFinite(row[1])&&row[1]>=0&&row[1]<=1&&Number.isFinite(row[2])&&row[2]>0&&row[2]<=60);
+    }else if(src==="potion_pitcher"){
+      const potion=raw.potion;
+      if(!potion||typeof potion.id!=="string"||potion.id.length!==36||
+          players.get(potion.to)?.guild!==p.guild||!Number.isFinite(potion.amount)||!Number.isFinite(potion.regen))return;
+      effect.potion={id:potion.id,to:potion.to,amount:clamp(potion.amount,0,500),regen:clamp(potion.regen,0,50)};
+    }else if(["heal","sanctuary","aqua_benedicta"].includes(src)&&Number.isFinite(raw.heal)){
+      effect.heal=clamp(raw.heal,0,500);
+      if(src!=="heal"){
+        if(!Array.isArray(raw.area)||raw.area.length!==3||!raw.area.every(Number.isFinite)||
+            Math.hypot(raw.area[0]-p.x,raw.area[1]-p.y)>900||raw.area[2]>520)return;
+        effect.area=raw.area;
       }
+    }else return;
+    record("support",{from:p.id,guild:p.guild,effect,x:p.x,y:p.y});
+  }
+  function control(id,input){
+    const p=players.get(id),at=now();
+    if(!p||p.offline||at>=round.end||failed||input?.t!=="native"||
+       !Number.isSafeInteger(input.seq)||input.seq<=p.seq||input.life!==p.life)return;
+    p.seq=input.seq;
+    if(!p.ready){
+      p.ready=true;
+      if(!p.entered){p.protect=at+2200;p.entered=true;}
+      revision++;
     }
+    p.lastPacket=at;
+    settle(at);
+    if(!living(p))return;
+    p.moveCredit=Math.min(220,p.moveCredit+clamp(at-p.lastMove,0,500)*.55);p.lastMove=at;
+    if(Number.isFinite(input.x)&&Number.isFinite(input.y)){
+      const delta=Math.hypot(input.x-p.x,input.y-p.y);
+      if(moved(p,input.x,input.y,p.moveCredit))p.moveCredit-=delta;
+    }
+    if(Number.isInteger(input.face))p.face=input.face&7;
+    if(Array.isArray(input.receipts))for(const row of input.receipts.slice(0,64)){
+      if(!Array.isArray(row))continue;
+      const [key,value]=row, hit=pending.get(key);
+      if(hit?.to===id&&Number.isFinite(value)&&value>=0&&value<=Math.ceil(hit.amount*1.2))
+        resolveHit(hit,value,at);
+    }
+    if(!living(p))return;
+    if(input.heal>0&&Number.isFinite(input.heal)){
+      if(!p.healAt||at-p.healAt>=1000){p.healAt=at;p.healed=0;}
+      const amount=Math.min(input.heal,Math.max(0,p.mhp*.35-p.healed),p.mhp-p.hp);
+      p.healed+=amount;p.hp+=amount;
+    }
+    if(Array.isArray(input.casts))for(const cast of input.casts.slice(0,8)){
+      if(!validDuelCast(cast))continue;
+      const skill=cast[0].replace(/@bow$/,"");
+      if(!p.build.skills.includes(skill)&&!actions.has(skill))continue;
+      p.attack=at;
+      record("cast",{from:id,cast});
+    }
+    if(Array.isArray(input.support))for(const effect of input.support.slice(0,8))support(p,effect);
+    if(Array.isArray(input.hits))for(const hit of input.hits.slice(0,64))damage(p,hit,at);
+    if(id===host)hostReport(input.mobs,at);
+    dirty=true;
   }
   function tick() {
     const at=now();
     boundary(at);
     if(!failed){
-      const elapsed=clamp(at-last,0,200);
-      if(elapsed){simulate(at,elapsed/1000);separate();}
+      settle(at);
+      for(const p of players.values()){
+        if(p.offline&&p.offline<=at){players.delete(p.id);revision++;continue;}
+        if(p.respawn&&at>=p.respawn)place(p,at);
+      }
+      if(!eligible(players.get(host)))host=[...players.values()].find(eligible)?.id??null;
+      if(host)spawn(at);
+      if(at-last>=5000){
+        for(const [key,budget] of budgets)if(at-budget.at>5000)budgets.delete(key);
+        last=at;
+      }
       if(dirty&&at-lastSave>=5000)persist();
     }
-    last=at;
     const updates=events;events=[];
-    return {start:round.start,at,hp:round.hp,holder:round.holder,revision,events:updates,
+    return {start:round.start,at,host,epoch:round.sequence,hp:round.hp,holder:round.holder,revision,events:updates,
       entities:[...players.values(),...monsters.values()].map(pose),paused:failed};
   }
   function roster(){
     return [...players.values(),...monsters.values()].map(p=>p.id>0?
-      {id:p.id,name:p.name,guild:p.guild,look:p.look,mhp:p.mhp}:{id:p.id,kind:p.kind,mhp:p.mhp});
+      {id:p.id,name:p.name,guild:p.guild,look:{...p.look,equip:{weapon:WAR_WEAPONS[p.build.gear.weapon],shield:2101}},mhp:p.mhp}:{id:p.id,kind:p.kind,mhp:p.mhp,elite:p.elite});
   }
   return {join,leave,control,status,tick,save,roster,rank,get start(){return round.start;}};
 }

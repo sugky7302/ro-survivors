@@ -313,7 +313,13 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       war = openGuildWar({
         profile:{name:character.name,look:game.appearance(character)}, guild:guild().name,member,
         native:game.war, emblem,
-        ticket:async()=>available() ? rpc("ro_guild_war_pass") : null,
+        ticket:async()=>member===guild()?.member_id && ready() ? rpc("ro_guild_war_pass") : null,
+        suspend:()=>dialog.close(),
+        resume:()=>{
+          if(member!==guild()?.member_id||!ready())return false;
+          open();
+          return true;
+        },
         onClose:()=>{war=undefined;}
       });
     } catch { message("無法載入公會戰，請稍後再試。",true); }
@@ -477,7 +483,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
     indicators();
   }
   function open(name = "") {
-    if (dialog.open) return;
+    if (dialog.open || war?.inBattle) return;
     clearInterval(poll);
     town?.stop();
     document.getElementById("game-friends").close();
@@ -498,7 +504,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
   dialog.addEventListener("close",()=>{
     if (dialog.open) return;
     clearInterval(poll);
-    war?.close();
+    if(!war?.inBattle)war?.close();
     nav.replaceChildren();
     content.replaceChildren();
   });
@@ -565,7 +571,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       indicators();
       options.refresh();
       return ()=>{
-        war?.close();
+        if(!war?.inBattle)war?.close();
         observer.disconnect();
         channel.remove();
         if (town?.channel===channel) town=undefined;

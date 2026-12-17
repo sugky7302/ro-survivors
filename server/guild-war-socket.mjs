@@ -1,4 +1,5 @@
 import {WebSocket,WebSocketServer} from "ws";
+import {WAR_PROTOCOL} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import {createGuildWar} from "./guild-war.mjs";
 const tokenPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 
@@ -22,7 +23,7 @@ export function guildWarFromEnv(env){
 // All members of all guilds join the same arena. Only accept an opaque,
 // single-use token from the game client, never a client-supplied guild ID.
 export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddress,rateNow}){
-  const sockets=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false});
+  const sockets=new WebSocketServer({noServer:true,maxPayload:16384,perMessageDeflate:false});
   const connections=new Map();
   function upgrade(request,socket,head){
     const ip=clientAddress(request);
@@ -51,13 +52,14 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
       let msg;
       try{if(binary)throw Error();msg=JSON.parse(raw.toString());}catch{return dismiss(ws,"invalid");}
       if(!msg||typeof msg!=="object")return dismiss(ws,"invalid");
-      if(ws.id&&["move","focus"].includes(msg.t)){
+      if(ws.id&&msg.t==="native"){
         if(limited("war:move:"+ws.seat,1,50,1000))return dismiss(ws,"rate");
         if(ws.round===arena.start && connections.get(ws.seat)===ws)arena.control(ws.id,msg);
         return;
       }
       if(ws.pending || msg.t!==(ws.id?"renew":"join") || !tokenPattern.test(msg.token) ||
           (ws.id && rateNow()-ws.checked<5000))return dismiss(ws,"invalid");
+      if(!ws.id&&msg.v!==WAR_PROTOCOL)return dismiss(ws,"upgrade");
       ws.pending=true;
       try{
         const user=await redeem(msg.token);
@@ -73,7 +75,7 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
         ws.seat=user.seat;ws.guild=user.guild;ws.round=msg.start;ws.id=joined.id;
         connections.set(user.seat,ws);
         if(old)dismiss(old,"replaced");
-        ws.send(JSON.stringify({t:"welcome",me:ws.id,...arena.status()}));
+        ws.send(JSON.stringify({t:"welcome",me:ws.id,spawn:joined.spawn,profile:joined.profile,...arena.status()}));
       }catch{dismiss(ws,"unavailable");}
       finally{ws.pending=false;}
     });

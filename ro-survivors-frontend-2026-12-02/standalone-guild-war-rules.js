@@ -1,8 +1,17 @@
-import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS} from "./standalone-guild-war-catalog.js";
-export {WAR_JOBS,WAR_CARDS,WAR_ACTIONS};
+import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,WAR_MONSTERS} from "./standalone-guild-war-catalog.js";
+export {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,WAR_MONSTERS};
 
 export const HOUR = 3600000;
-export const CENTER = Object.freeze({id:0,x:640,y:480});
+// prt_throne uses two 32-unit walk cells per terrain tile. Keep the
+// battlefield inside the palace, separate from the exterior story map.
+export const WAR_STAGE = "prt_castle";
+export const WAR_MAP = "prt_throne";
+export const CELL = 32;
+export const CENTER = Object.freeze({id:0,x:70*CELL,y:50*CELL});
+export const HALL = Object.freeze({x0:50*CELL,x1:90*CELL-1,y0:15*CELL,y1:100*CELL-1});
+export const WAR_WEAPONS = [1101,1701,1601];
+export const WAR_PROTOCOL = 2;
+export const targetNid = id => id<0 ? -2*id : id*2+1;
 export const METAL_HP = 18000;
 export const PVP_RATIO = 0.1;
 export const RESPAWN = 7000;
@@ -13,9 +22,9 @@ export const SLOTS = {
 // All variants have identical socket capacity. No inventory object is accepted.
 export const STANDARD = {
   weapon:[
-    ["制式長劍","攻擊 +35，射程 135",{power:35,reach:135}],
-    ["制式弩弓","射程 245，普攻速度 +10%",{reach:245,basicAttackSpeed:.10}],
-    ["制式法杖","魔法傷害 +20%，射程 205",{reach:205,magic:.20}],
+    ["制式長劍","攻擊 +35，劍系普攻",{power:35}],
+    ["制式弩弓","弓系普攻，攻速 +10%",{basicAttackSpeed:.10}],
+    ["制式法杖","魔法攻擊 +20%，杖系普攻",{magic:.20}],
   ],
   headgear:[["騎兵頭盔","生命 +80",{maxHp:80}],["戰術頭巾","急速 +6%",{haste:.06}]],
   shield:[["守衛圓盾","減傷 6%",{damageReduction:.06}],["斥候小盾","閃避 +6%",{flee:.06}]],
@@ -23,17 +32,6 @@ export const STANDARD = {
   garment:[["守衛披風","每秒恢復 4 HP",{regen:4}],["風行斗篷","移速 +8%",{speedMult:.08}]],
   shoes:[["鋼鐵戰靴","護甲 +5",{armor:5}],["追擊短靴","移速 +7%",{speedMult:.07}]],
   accessory:[["雙獅徽章","暴擊 +8%",{critChance:.08}],["星紋指環","範圍 +12%",{areaMult:.12}]],
-};
-export const skillMode = id => {
-  if (["heal","potion_pitcher","sanctuary","hp_recovery","kaahi"].includes(id)) return "heal";
-  if (["sprint","hiding","cloaking","shadowstep","retreat","spear_quicken"].includes(id)) return "speed";
-  if (["endure","safety_wall","chemical_protection","auto_guard","mirror_image","kaupe","kaizel","siegfried"].includes(id)) return "guard";
-  return WAR_ACTIONS[id].type;
-};
-export const effects = {
-  heal:"治療自身與附近會友", guard:"短時間降低受傷",speed:"短時間加速移動及普攻",
-  buff:"鼓舞自身與附近會友", control:"範圍傷害並緩速", single:"單體重擊",
-  projectile:"遠程射擊",multi:"連續打擊",aoe:"範圍攻擊",zone:"範圍持續傷害",orbit:"環身攻擊",
 };
 export function freshBuild(job) {
   return {skills:[WAR_JOBS[job].start],gear:Object.fromEntries(Object.keys(SLOTS).map(k=>[k,0])),cards:[]};

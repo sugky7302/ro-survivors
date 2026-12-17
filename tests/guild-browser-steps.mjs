@@ -85,6 +85,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,ro
     await p.getByText("華麗金屬 × 0").waitFor();
     await p.locator("#guild-close").click();
     await p.locator("#btn-create").click();
+    if(war&&account===bob)await p.locator("#cc-jobs .job-btn").nth(1).click();
     await p.locator("#cc-name").fill("SameHero");
     await p.locator("#cc-ok").click();
     await p.locator("#btn-town").click();

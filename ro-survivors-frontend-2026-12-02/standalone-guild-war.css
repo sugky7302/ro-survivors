@@ -10,8 +10,6 @@
 #guild-war .ro-btn { margin:0;min-height:34px; }
 #guild-war .ro-btn.primary, #guild-war .ro-btn[aria-pressed=true] { background:#355795;color:white; }
 #guild-war .war-sheet { flex:1;display:flex;flex-direction:column;min-height:0; }
-#guild-war.at-war { width:100vw;height:100dvh;border:none;border-radius:0; }
-#guild-war.at-war .war-sheet { display:none; }
 #guild-war :is(button,input,select) { font:inherit; }
 #guild-war :is(button,input,select):focus-visible { outline:3px solid #2386c6;outline-offset:1px; }
 #guild-war :is(.war-round,.war-bottom,nav,.war-filters,.war-rack) { display:flex;align-items:center;flex-wrap:wrap;gap:7px; }
@@ -47,23 +45,6 @@
 #guild-war .war-ranking { width:100%;border-collapse:collapse;margin:12px 0; }
 #guild-war .war-ranking :is(td,th) { text-align:center;border-bottom:1px solid #becce2;padding:6px 2px; }
 #guild-war .war-ranking :is(td,th):first-child { text-align:left;overflow-wrap:anywhere;max-width:110px; }
-#guild-war .war-arena { position:relative;flex:1;min-height:0;background:#111c33;font-weight:700;color:#fff; }
-#guild-war canvas { display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none; }
-#guild-war :is(.war-ranks,.war-hud,.war-focus,.war-player,.war-toast) {
-  position:absolute;padding:9px 13px;border:1px solid #9badd888;border-radius:9px;
-  background:#101b32ed;box-shadow:0 3px 12px #09102055;color:#fff;pointer-events:none;
-}
-#guild-war .war-hud { left:50%;top:10px;transform:translateX(-50%);text-align:center;width:min(320px,48%);font-variant-numeric:tabular-nums; }
-#guild-war .war-hud b { color:#ffe5a3; }
-#guild-war .war-hud meter { display:block;width:100%;height:17px; }
-#guild-war .war-hud meter::-webkit-meter-optimum-value { background:#f4b746; }
-#guild-war .war-ranks { top:10px;left:10px;pointer-events:auto;text-align:left;cursor:pointer;max-width:24%;max-height:64%;overflow:auto;overflow-wrap:anywhere; }
-#guild-war .war-ranks span { display:block;margin-top:4px; }
-#guild-war .war-ranks .guild-crest { width:19px;height:19px;margin-right:5px; }
-#guild-war .war-player { left:12px;bottom:12px;color:#a1f2c7;max-width:55%;overflow-wrap:anywhere; }
-#guild-war .war-focus { right:10px;bottom:10px;pointer-events:auto;cursor:pointer;min-height:42px;color:#ffdd84; }
-#guild-war .war-toast { bottom:22%;left:50%;width:max-content;max-width:80%;transform:translateX(-50%);text-align:center; }
-#guild-war .war-toast:empty { display:none; }
 @media(max-width:660px) {
   #guild-war { width:100%;height:100dvh;font-size:14px; }
   #guild-war :is(nav,.war-round,.war-bottom,section) { padding-inline:9px; }
@@ -73,24 +54,32 @@
   #guild-war .war-gear { flex-wrap:wrap;gap:4px; }
   #guild-war .war-gear > b { width:100%; }
   #guild-war .war-choice { padding:7px; }
-  #guild-war .war-hud { width:56%;left:auto;right:6px;top:6px;transform:none; }
-  #guild-war :is(.war-hud,.war-ranks) { font-size:12px;padding:6px; }
-  #guild-war .war-ranks { max-width:36%;top:6px;left:6px; }
   #guild-war .war-filters :is(select,input,button) { padding-inline:4px;font-size:13px; }
   #guild-war .war-rack button { font-size:12px; }
 }
 @media(max-height:465px) {
   #guild-war .war-round { display:none; }
-  #guild-war .war-hud { font-size:12px;top:4px;padding:2px 8px; }
   #guild-war .war-bottom { padding-block:4px; }
   #guild-war nav { padding-block:3px; }
 }
-#guild-war .war-dock {
-  position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px;
-  padding:5px;background:#121b30cf;border-radius:7px;pointer-events:none;
+
+/* Score and target controls supplement the expedition HUD and native boss bar. */
+#hud:has(#guild-war-hud) { z-index:4; }
+#guild-war-hud {
+  position:absolute;top:96px;left:14px;display:flex;gap:4px;flex-wrap:wrap;
+  max-width:min(395px,80vw);pointer-events:auto;z-index:5;
 }
-#guild-war .war-dock img { width:32px;height:32px;image-rendering:pixelated; }
-@media(max-width:660px){
-  #guild-war .war-dock { left:10px;bottom:62px;transform:none; }
-  #guild-war .war-dock img { width:26px;height:26px; }
+#guild-war-hud button { margin:0;min-height:31px;padding:3px 9px;font-size:13px; }
+#guild-war-hud .war-list {
+  flex-basis:100%;max-height:40vh;overflow-y:auto;background:#eff4ff;
+  color:#193762;padding:6px 10px;font-size:14px;
+}
+#guild-war-hud .war-list[hidden] { display:none; }
+#guild-war-hud .war-list div { margin:5px 0; }
+#run-labels .war-name[hidden] { display:none; }
+#run-labels .war-name.war-rival b { color:#ffbbb1; }
+#run-labels .war-name.war-rival i span { background:#ee6655; }
+@media(max-width:700px),(max-height:500px) {
+  #guild-war-hud { left:max(7px,env(safe-area-inset-left));top:99px;max-width:92vw; }
+  #guild-war-hud button { font-size:12px;padding:4px 6px; }
 }
