@@ -238,6 +238,12 @@
                       {{ 'npc.workshop.kafra' | translate: { count: info.kafra } }}
                     </strong>
                   </div>
+                  <div class="cost-row">
+                    <span class="work-muted">{{ oreName(info.ore) }} ×{{ info.oreCount }}</span>
+                    <strong [class.ro-shortage]="info.oreOwned < info.oreCount">
+                      {{ 'equipment.sockets.owned' | translate: { count: info.oreOwned } }}
+                    </strong>
+                  </div>
                 </div>
 
                 <section class="work-box">
@@ -458,7 +464,9 @@
           }
         } @else if (activeTab() === 'refine' && preview(); as info) {
           @let missingKafra = info.kafra - stash().kafra;
-          @if (missingKafra > 0) {
+          @if (info.oreOwned < info.oreCount) {
+            {{ 'npc.workshop.shortMaterial' | translate }}
+          } @else if (missingKafra > 0) {
             {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
           } @else {
             {{ (sectionKey() + '.description') | translate }}
