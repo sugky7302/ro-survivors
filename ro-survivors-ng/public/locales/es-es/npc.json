@@ -99,8 +99,8 @@
       "starter": "El equipo inicial no se puede usar",
       "base": "Equipo base: usa la pestaña Forja o Refinar",
       "maxQuality": "Ya tiene la calidad máxima",
-      "noDismantle": "El equipo base y de MVP no se desmonta",
-      "dismantleQuality": "Solo se desmonta calidad épica o superior",
+      "noDismantle": "El equipo de MVP no se puede desmontar",
+      "dismantleQuality": "Solo se desmonta equipo Épico+ o con afijos",
       "legacy": "Equipo antiguo: mejóralo primero",
       "slot": "Esta ranura no se puede refinar",
       "maxRefine": "Límite de refinado alcanzado",
@@ -132,6 +132,9 @@
       "chooseEffect": "Elige un efecto de equipo",
       "missingDust": "Faltan {count} de polvo de forja.",
       "dismantleReward": "Recibes {count} de polvo de forja.",
+      "dismantleShardReward": "Al desmontar recibes 1 fragmento de uno de los afijos de abajo, al azar:",
+      "dismantleShardConfirm": "También recibes 1 fragmento de afijo aleatorio.",
+      "dismantleConfirmShard": "Desmontar {name}. Las cartas encajadas vuelven al álbum.",
       "dismantleBlocked": "Quita el equipo y su protección. Completa las elecciones y la conversión pendientes.",
       "dismantleConfirm": "¿Desmontar {name} para recibir {count} de polvo de forja? Las cartas engarzadas volverán al álbum."
     },
@@ -156,7 +159,7 @@
         "empty": "No hay equipo que se pueda mejorar."
       },
       "dismantle": {
-        "description": "Desmonta equipo épico, legendario o reliquia para obtener polvo de forja.",
+        "description": "Desmonta Épico, Legendario o Artefacto por polvo de forja. El equipo con afijos da un fragmento al azar.",
         "empty": "No hay equipo de alta calidad que se pueda desmontar."
       },
       "refine": {

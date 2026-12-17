@@ -99,8 +99,8 @@
       "starter": "Starter gear cannot be used",
       "base": "Base-tier gear: use the Forge or Refine tab",
       "maxQuality": "Already at top quality",
-      "noDismantle": "Base-tier and MVP gear cannot be dismantled",
-      "dismantleQuality": "Only Epic quality or higher can be dismantled",
+      "noDismantle": "MVP gear cannot be dismantled",
+      "dismantleQuality": "Only Epic+ gear or gear with affixes can be dismantled",
       "legacy": "Legacy gear: upgrade it first",
       "slot": "This slot cannot be refined",
       "maxRefine": "Refine limit reached",
@@ -132,6 +132,9 @@
       "chooseEffect": "Choose a gear effect",
       "missingDust": "You need {count} more Forge Dust.",
       "dismantleReward": "Receive {count} Forge Dust.",
+      "dismantleShardReward": "Dismantling gives 1 shard of one random affix below:",
+      "dismantleShardConfirm": "You also get 1 random affix shard.",
+      "dismantleConfirmShard": "Dismantle {name}. Inserted cards return to the card album.",
       "dismantleBlocked": "Unequip and unlock the item. Finish pending choices or legacy gear conversion.",
       "dismantleConfirm": "Dismantle {name} for {count} Forge Dust? Slotted cards return to the album."
     },
@@ -156,7 +159,7 @@
         "empty": "No gear can be upgraded."
       },
       "dismantle": {
-        "description": "Dismantle Epic, Legendary, or Relic gear for Forge Dust.",
+        "description": "Dismantle Epic, Legendary or Artifact gear for Forge Dust. Gear with affixes gives a random affix shard.",
         "empty": "No high-quality gear can be dismantled."
       },
       "refine": {

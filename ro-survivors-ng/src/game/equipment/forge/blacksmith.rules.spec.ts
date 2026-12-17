@@ -6,7 +6,7 @@ import { getCardSlotCount } from '../equipment.rules';
 import { ForgeQuality } from '../forge.constants';
 import { readForgeState, rollForgePilot } from '../forge.rules';
 import {
-  blacksmithUpgradeDraft, dismantleBlacksmithGear, performBlacksmithUpgrade,
+  blacksmithUpgradeDraft, dismantleBlacksmithGear, dismantleShardPool, performBlacksmithUpgrade,
 } from './blacksmith-upgrade.rules';
 import {
   craftForgeOre, settleForgeAffix, getBlacksmithRefinePreview, isRefinableGear, performLocalRefine,
@@ -186,4 +186,17 @@ describe('鐵匠升階和分解', () => {
       expect(dismantleBlacksmithGear(recycled, character, [], gear.uid)).toBeUndefined();
     },
   );
+
+  it('有詞綴的裝備分解時隨機取得 1 個對應詞綴碎片', () => {
+    const character = makeChar();
+    const gear = { uid: 'shard', itemId: 1104, quality: ForgeQuality.Common, cards: [],
+      affixes: [{ stat: 'str', value: 3, tier: 1 }, { stat: 'agi', value: 2, tier: 1 }, { stat: 'hp', value: 9, tier: 1 }] };
+    const stash = normalizeAccountStash({ inventory: [gear], affixShards: { agi: 2 } });
+    expect(dismantleShardPool(gear as GearInstance)).toEqual(['str', 'agi']);
+    expect(dismantleBlacksmithGear(stash, character, [], gear.uid, () => 0)!.affixShards).toEqual({ str: 1, agi: 2 });
+    const next = dismantleBlacksmithGear(stash, character, [], gear.uid, () => 0.99)!;
+    expect(next).toMatchObject({ inventory: [], affixShards: { agi: 3 } });
+    const plain = normalizeAccountStash({ inventory: [{ uid: 'p', itemId: 1104, quality: ForgeQuality.Common, cards: [] }] });
+    expect(dismantleBlacksmithGear(plain, character, [], 'p')).toBeUndefined();
+  });
 });

@@ -99,8 +99,8 @@
       "starter": "初始裝備不可使用",
       "base": "基底裝備請到鑄造或精煉分頁",
       "maxQuality": "已是最高品質",
-      "noDismantle": "基底或 MVP 裝備不可分解",
-      "dismantleQuality": "只有史詩以上品質可分解",
+      "noDismantle": "首領裝備不可分解",
+      "dismantleQuality": "只有史詩以上或有詞綴的裝備可分解",
       "legacy": "舊式裝備請先到升階分頁",
       "slot": "此部位不可精煉",
       "maxRefine": "已達精煉上限",
@@ -132,6 +132,9 @@
       "chooseEffect": "選一項裝備效果",
       "missingDust": "還缺 {count} 個鑄造粉塵。",
       "dismantleReward": "可取得 {count} 個鑄造粉塵。",
+      "dismantleShardReward": "分解時，從下列詞綴隨機取得 1 個對應的詞綴碎片：",
+      "dismantleShardConfirm": "同時隨機取得 1 個詞綴碎片。",
+      "dismantleConfirmShard": "分解{name}。已插入的卡片將退回卡冊。",
       "dismantleBlocked": "請先卸下裝備並解除保護。若有待選詞綴或舊裝轉換，請先完成。",
       "dismantleConfirm": "分解{name}可取得 {count} 個鑄造粉塵。已插入的卡片將退回卡冊。"
     },
@@ -156,7 +159,7 @@
         "empty": "沒有可升階的裝備。"
       },
       "dismantle": {
-        "description": "分解史詩、傳說或遺物以取得鑄造粉塵。",
+        "description": "分解史詩、傳說或遺物取得鑄造粉塵；有詞綴的裝備可隨機取得詞綴碎片。",
         "empty": "沒有可分解的高品質裝備。"
       },
       "refine": {

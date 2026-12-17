@@ -30,7 +30,7 @@ import {
   type GearAffix, quoteTieredForgeCraft,
   getBlacksmithRefinePreview, 
   settleForgeAffix, payForgeLock, payForgeReroll, settleForgeReroll, isRefinableGear, performLocalRefine,
-  type BlacksmithRefineOutcome, FORGE_LOCK_KAFRA_COST, forgeRerollKafraCost, blacksmithDismantleDust,
+  type BlacksmithRefineOutcome, FORGE_LOCK_KAFRA_COST, forgeRerollKafraCost, blacksmithDismantleDust, dismantleShardPool, hasDismantleReward,
   blacksmithUpgradeDraft, canDismantleGear, dismantleBlacksmithGear, performBlacksmithUpgrade,
 } from '@game/equipment';
 import { formatAffix, formatForgeSkillAffix, formatSlotGearAffix, gearMetaText } from '@web/ui/item';
@@ -223,7 +223,7 @@ export class BlacksmithDialogComponent {
       .flatMap(({ equipped }) => Object.values(equipped)));
     return (gear: GearInstance): boolean => {
       if (tab === 'upgrade') return !!blacksmithUpgradeDraft(gear, char.id, this.otherCharacters());
-      if (tab === 'dismantle') return blacksmithDismantleDust(gear) > 0 && (!gear.owner || gear.owner === char.id);
+      if (tab === 'dismantle') return hasDismantleReward(gear) && (!gear.owner || gear.owner === char.id);
       if (tab === 'forge' && gear.baseProgress) {
         return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid);
       }
@@ -276,7 +276,7 @@ export class BlacksmithDialogComponent {
       if (gear.baseProgress) return BLOCKED.base;
       if ((gear.quality ?? 0) >= ForgeQuality.Artifact) return BLOCKED.maxQuality;
     } else if (tab === 'dismantle') {
-      if (gear.baseProgress || gear.mvpOrigin) return BLOCKED.noDismantle;
+      if (gear.mvpOrigin) return BLOCKED.noDismantle;
       return BLOCKED.dismantleQuality;
     } else if (tab === 'forge') {
       if (!gear.baseProgress && !gear.qualityUpgrade) return BLOCKED.legacy;
@@ -513,9 +513,9 @@ export class BlacksmithDialogComponent {
     if (!gear || !this.canDismantle() || this.saving()) return;
     const choice = await this.upgradeOverlay.openDialog({
       title: this.i18n.t('npc.blacksmith.upgrade.dismantle'),
-      message: this.i18n.t('npc.blacksmith.upgrade.dismantleConfirm', {
+      message: this.i18n.t(this.dismantleDust(gear) > 0 ? 'npc.blacksmith.upgrade.dismantleConfirm' : 'npc.blacksmith.upgrade.dismantleConfirmShard', {
         name: this.displayName(gear), count: this.dismantleDust(gear),
-      }),
+      }) + (this.dismantleShardAffixes(gear).length ? ' ' + this.i18n.t('npc.blacksmith.upgrade.dismantleShardConfirm') : ''),
       actions: [
         { id: 'dismantle', label: this.i18n.t('npc.blacksmith.upgrade.dismantle'), danger: true },
         { id: 'cancel', label: this.i18n.t('global.close') },
@@ -524,6 +524,14 @@ export class BlacksmithDialogComponent {
     if (choice !== 'dismantle' || this.saving()) return;
     const stash = dismantleBlacksmithGear(this.stash(), this.character(), this.otherCharacters(), gear.uid);
     if (stash) this.emitStash(stash);
+  }
+
+  /** 分解可能掉出碎片的詞綴文字，依裝備現有詞綴排列。 */
+  protected dismantleShardAffixes(gear: GearInstance): string[] {
+    const pool = new Set(dismantleShardPool(gear));
+    return ((gear.affixes ?? []) as readonly GearAffix[])
+      .filter(a => pool.has(a.stat === 'skillLevel' ? 'skillLevel.' + a.skill : a.stat))
+      .map(a => this.tieredForgeAffixText(a));
   }
 
   /** 只在底部提示描述精煉或合成所缺的資源時標紅。 */

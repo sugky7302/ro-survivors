@@ -103,7 +103,7 @@ export {
 } from './forge/blacksmith.rules';
 export {
   blacksmithUpgradeDraft, performBlacksmithUpgrade, blacksmithDismantleDust, canDismantleGear,
-  dismantleBlacksmithGear,
+  dismantleBlacksmithGear, dismantleShardPool, hasDismantleReward,
 } from './forge/blacksmith-upgrade.rules';
 export {
   jewelSocketCount, isJewelSocketableGear, socketOrRemoveJewelOnGear, canManageGearSockets,

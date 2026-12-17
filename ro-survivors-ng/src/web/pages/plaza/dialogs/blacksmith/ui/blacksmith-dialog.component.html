@@ -91,7 +91,17 @@
         } @else if (activeTab() === 'dismantle' && gear) {
           <section class="work-box upgrade-panel">
             <h3 class="work-heading">{{ 'npc.blacksmith.upgrade.dismantle' | translate }}</h3>
-            <p>{{ 'npc.blacksmith.upgrade.dismantleReward' | translate: { count: dismantleDust(gear) } }}</p>
+            @if (dismantleDust(gear) > 0) {
+              <p>{{ 'npc.blacksmith.upgrade.dismantleReward' | translate: { count: dismantleDust(gear) } }}</p>
+            }
+            @if (dismantleShardAffixes(gear); as shardAffixes) {
+              @if (shardAffixes.length) {
+                <p data-dismantle-shards>{{ 'npc.blacksmith.upgrade.dismantleShardReward' | translate }}</p>
+                <ul>
+                  @for (text of shardAffixes; track $index) { <li>{{ text }}</li> }
+                </ul>
+              }
+            }
             @if (!canDismantle()) {
               <p class="ro-shortage">{{ 'npc.blacksmith.upgrade.dismantleBlocked' | translate }}</p>
             }
