@@ -127,8 +127,13 @@
   align-items: start;
 }
 
+.eq-work.sockets-open > .inv-box:first-child {
+  box-sizing: content-box;
+  max-width: 300px;
+}
+
 @media (min-width: 701px) {
-  .eq-work.sockets-open > .inv-box:first-child { grid-column: span 2; }
+  .eq-work.sockets-open { grid-template-columns: minmax(0, 322px) minmax(0, 1fr); }
 }
 
 .inv-box {
