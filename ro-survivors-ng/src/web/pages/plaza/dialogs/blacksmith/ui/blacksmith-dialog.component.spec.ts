@@ -171,7 +171,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
       affixes: [{ stat: 'str', value: 3 }],
     } as Parameters<BlacksmithDialogComponent['gainRows']>[0];
     const preview = {
-      currentLevel: 3, nextLevel: 4, maxLevel: 15, failures: 0, canRefine: true, successRate: 100, kafra: 10,
+      currentLevel: 3, nextLevel: 4, maxLevel: 15, failures: 0, canRefine: true, successRate: 100, kafra: 10, ore: 1010, oreCount: 1, oreOwned: 1,
     };
     expect(fixture.componentInstance.gainRows(gear, preview)).toEqual([{ k: 'ATK', x: '39', y: '41' }]);
   });
@@ -188,7 +188,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
         { uid: 'w-risk', itemId: 1104, refine: 4, cards: [4001], quality: 2 },
         { uid: 'w-max', itemId: 1105, refine: 15, cards: [], quality: 2 },
       ],
-      kafra: 14,
+      kafra: 14, materials: { 1011: 1 },
     });
     fixture.componentRef.setInput('character', character);
     fixture.componentRef.setInput('stash', stash);
@@ -469,7 +469,7 @@ describe('鐵匠工作頁籤', () => {
     expect(root.querySelector('[data-forge-options]')).toBeNull();
     expect(readForgeState(component.stash().inventory[0]!)?.pending).toBeUndefined();
     expect(component.stash().kafra).toBe(0);
-    expect(component.stash().materials).toEqual({ 1010: 2 });
+    expect(component.stash().materials).toEqual({});
     fixture.destroy();
     storage.remove('ro-survivors:blacksmith-tab');
   });
