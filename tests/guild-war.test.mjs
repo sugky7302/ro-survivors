@@ -282,11 +282,11 @@ test("public town notices distinguish a capture from the final owner and exclude
   arena.status();arena.tick();arena.status();
   assert.deepEqual(posted,[
     {kind:"capture",start:0,sequence:1,guild:"挑戰者",emblem:1,openingOwner:false,score:1,captures:1,kills:0},
-    {kind:"result",start:0,sequence:1,guild:"挑戰者",emblem:1,openingOwner:false,score:1,captures:1,kills:0},
+    {kind:"result",start:0,sequence:1,guild:"挑戰者",emblem:1,openingOwner:false,score:6,holdBonus:5,captures:1,kills:0},
   ]);
   assert.match(warNoticeText(posted[0]).title,/挑戰者 攻佔/);
-  assert.deepEqual(warNoticeText(posted[1]),{title:"挑戰者 佔領普隆德拉",detail:"攻佔 1 次 · 擊殺 0 人"});
-  assert.equal(warNoticeText(posted[0]).detail,warNoticeText(posted[1]).detail);
+  assert.deepEqual(warNoticeText(posted[1]),{title:"挑戰者 佔領普隆德拉",detail:"攻佔 1 次 · 擊殺 0 人 · 守城 +5 · 結算 6 分"});
+  assert.equal(warNoticeText(posted[0]).detail,"攻佔 1 次 · 擊殺 0 人");
   assert.equal(warNoticeText({...posted[0],emblem:-1}),null);
   stop();
   at+=HOUR;
@@ -352,14 +352,15 @@ test("opening credit, eleven alternating breaks and the hourly result all use on
   assert.deepEqual(counts(arena.rank()),{home:6,away:6});
   at=HOUR;
   const next=arena.status();
-  assert.equal(next.previous.winner.id,"home");
+  assert.equal(next.previous.winner.id,"away");
   assert.deepEqual(counts(next.previous.rows),{home:6,away:6});
-  assert.deepEqual(counts(next.rows),{home:1});
+  assert.deepEqual(next.previous.rows.map(r=>[r.score,r.holdBonus]),[[11,5],[6,0]]);
+  assert.deepEqual(counts(next.rows),{away:1});
   assert.equal(next.epoch,0);
   assert.equal(notices.length,12);
   assert.equal(notices.at(-1).kind,"result");
   assert.equal(notices.at(-1).captures,6);
-  assert.equal(warNoticeText(notices.at(-1)).detail,"攻佔 6 次 · 擊殺 0 人");
+  assert.equal(warNoticeText(notices.at(-1)).detail,"攻佔 6 次 · 擊殺 0 人 · 守城 +5 · 結算 11 分");
 });
 
 test("a legacy journal credits the original guild once, including when the prior winner changed",t=>{
@@ -390,8 +391,8 @@ test("a legacy journal credits the original guild once, including when the prior
   }
   at=2*HOUR;
   const next=createGuildWar(opts).status();
-  assert.equal(next.owner.id,"home");
-  assert.deepEqual(next.previous.rows.map(r=>[r.captures,r.kills]),[[6,7],[6,2]]);
+  assert.equal(next.owner.id,"away");
+  assert.deepEqual(next.previous.rows.map(r=>[r.captures,r.kills,r.score]),[[6,2,11],[6,7,6]]);
   assert.equal(next.rows[0].captures,1);
 });
 

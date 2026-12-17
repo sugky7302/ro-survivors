@@ -52,21 +52,21 @@ function migrateSeat(p){
 }
 const pose=a=>[a.id,a.x,a.y,Math.ceil(a.hp),a.face,a.respawn||0,a.life||0,a.attack||0,a.ready?1:0];
 const MAX_HIT=3000;
+const FINAL_HOLD_POINTS=5;
 
-// Cached clients still read score. It mirrors the single capture count and
-// never participates in ranking or settlement.
-function captureFields(captures, openingOwner) {
-  return {captures, openingOwner, score:captures};
+function captureFields(captures, openingOwner, holdBonus) {
+  return {captures, openingOwner, score:captures+(holdBonus??0),
+    ...(holdBonus===undefined?{}:{holdBonus})};
 }
 
-export function standings(rows,original,holder) {
-  // If the incumbent has only the opening credit, the last guild to take
-  // the castle wins a tie at one. Ties at higher counts keep the old rules.
-  const tiePriority=holder && rows.some(r=>r.id===original && r.captures===1 && r.reached===0)
-    && rows.every(r=>r.captures<=1) ? holder : original;
-  return rows.map(row=>({...row,...captureFields(row.captures,row.id===original)}))
-    .sort((a,b)=>b.captures-a.captures || Number(b.id===tiePriority)-Number(a.id===tiePriority) ||
-      b.kills-a.kills || a.reached-b.reached);
+// Supply a holder only at the cutoff. The bonus belongs to the settled
+// standings, never the live ledger, capture sequence or next opening count.
+export function standings(rows,original,finalHolder) {
+  return rows.map(row=>{
+    const bonus=finalHolder===undefined ? undefined : row.id===finalHolder ? FINAL_HOLD_POINTS : 0;
+    return {...row,...captureFields(row.captures,row.id===original,bonus)};
+  }).sort((a,b)=>b.score-a.score || Number(b.openingOwner)-Number(a.openingOwner) ||
+    b.kills-a.kills || a.reached-b.reached);
 }
 
 export function newRound(now,owner=null,previous=null) {
@@ -157,7 +157,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     if(events.length>=256&&!["capture","kill","revive","slain"].includes(kind))return;
     events.push({kind,...detail});
   }
-  const rank=()=>standings(round.rows,round.owner?.id,round.holder);
+  const rank=()=>standings(round.rows,round.owner?.id);
   // Publish at the scoring boundary. A status read can roll the round over
   // before the next socket tick, even with no fighters left in the room.
   const town = new Set();
@@ -169,8 +169,12 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     if (failed || !town.size) return;
     const notice = {kind, start:match.start, sequence:match.sequence, guild:row?.name ?? null};
     if (row) Object.assign(notice, {
-      emblem:row.emblem, kills:row.kills, ...captureFields(row.captures,row.id===match.owner?.id),
+      emblem:row.emblem, kills:row.kills, ...captureFields(row.captures,row.id===match.owner?.id,row.holdBonus),
     });
+    if(kind==="result" && match.holder && match.holder!==row?.id){
+      const defender=match.rows.find(r=>r.id===match.holder);
+      if(defender)notice.defender={name:defender.name,holdBonus:FINAL_HOLD_POINTS};
+    }
     for (const send of town) send(notice);
   }
   function boundary(at) {
@@ -182,11 +186,11 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     // Count attacks that reached the server before the cutoff even when the
     // defense response is still in flight. Never apply these to the next round.
     for(const receipt of pending.values())resolveHit(receipt,receipt.amount,round.end-1);
-    const rows=rank();
+    const rows=standings(round.rows,round.owner?.id,round.holder);
     const top=rows[0];
     // With a vacant castle and no captures, a unique kill lead breaks the
     // zero-capture tie. No guild reached a capture if everyone stayed at zero.
-    const winner=top && (top.captures>0 || top.kills>(rows[1]?.kills??0)) ? identity(top) : null;
+    const winner=top && (top.score>0 || top.kills>(rows[1]?.kills??0)) ? identity(top) : null;
     const finished=round;
     const result={start:round.start,end:round.end,winner,rows};
     round=newRound(at,winner,result);
@@ -197,7 +201,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
   }
   function status() {
     const at=now();boundary(at);
-    return {protocol:WAR_PROTOCOL,now:at,start:round.start,end:round.end,owner:round.owner,holder:round.holder,
+    return {protocol:WAR_PROTOCOL,now:at,start:round.start,end:round.end,owner:round.owner,holder:round.holder,holdPoints:FINAL_HOLD_POINTS,
       epoch:round.sequence,metal:round.hp,maxMetal:METAL_HP,rows:rank(),previous:round.previous,paused:failed};
   }
   function assignSpawnPoint(p) {

@@ -163,7 +163,9 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       renderRecords();
     }else{
       content.append(text("p",`每小時一場。擊破華麗金屬的最後一擊記 1 次，金屬回滿，攻佔者改為防守。來自敵方玩家的傷害降至原本的 ${PVP_RATIO*100}%，同公會免傷。`),
-        text("p","👑 原城主開場已有 1 次攻佔。攻佔最多者獲勝。若原城主只靠開場 1 次並列第一，最後守住城池的公會獲勝。其他並列先看原城主，再比擊殺數和先達成者。"));
+        text("p",round?.holdPoints
+          ? `👑 原城主開場已有 1 次攻佔。每次攻佔得 1 分，整點時的守方另得 ${round.holdPoints} 分。最高分獲勝，同分依序看原城主、擊殺數、先達成者。`
+          : "👑 原城主開場已有 1 次攻佔。攻佔最多者獲勝，並列時原城主優先，其餘先比擊殺數，再比達成順序。"));
       if(round){
         const defense=text("h3",null,"war-defense");
         defense.append(text("span","本場防守　"+(round.rows.find(r=>r.id===round.holder)?.name??"尚無")),
@@ -669,7 +671,9 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     nav.replaceChildren();
     head.replaceChildren(text("b","整點結算　·　"+(result?.winner ? result.winner.name+" 取得城池" : "本場無人取得城池")));
     content.replaceChildren(warRanking(result?.rows??[],emblem));
-    if(content.querySelector(".war-crown"))content.append(text("p","👑 原城主開場已計入 1 次攻佔。若只靠這 1 次並列第一，最後守住城池的公會獲勝。"));
+    const defender=result?.rows?.find(row=>row.holdBonus);
+    if(defender)content.append(text("p",defender.name+" 守到整點，結算分數已含守城獎勵 "+defender.holdBonus+" 分。"));
+    if(content.querySelector(".war-crown"))content.append(text("p","👑 原城主開場已計入 1 次攻佔，同分時優先獲勝。"));
     content.scrollTop=0;
     tools.replaceChildren(historyButton(()=>finish(result)),button("下一場",()=>{locked=false;round=null;header();step(readyPage());void loadStatus();},true));
   }

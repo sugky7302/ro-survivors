@@ -128,7 +128,10 @@ export function mountWarHistory(root,endpoint) {
     }
     const table=make("table","gh-table");
     const header=table.createTHead().insertRow();
-    for(const label of ["名次","公會","攻佔次數","擊殺數"]){
+    const scored=round.rows.some(row=>row.holdBonus!=null);
+    const labels=["名次","公會","攻佔次數","擊殺數"];
+    if(scored)labels.push("結算分數");
+    for(const label of labels){
       const th=make("th","",label);
       th.scope="col";
       header.append(th);
@@ -143,6 +146,11 @@ export function mountWarHistory(root,endpoint) {
       if(row.openingOwner)cell.append(make("small","gh-original","原城主"));
       tr.insertCell().textContent=row.captures;
       tr.insertCell().textContent=row.kills;
+      if(scored){
+        const points=tr.insertCell();
+        points.textContent=row.score;
+        if(row.holdBonus)points.append(make("small","gh-hold","守城 +"+row.holdBonus));
+      }
     }
     detail.append(table);
     if(round.guilds>detailLimit)detail.append(pager({offset:round.offset,total:round.guilds},detailLimit,n=>loadDetail(start,n,true)));

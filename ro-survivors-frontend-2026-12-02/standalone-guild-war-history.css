@@ -69,6 +69,8 @@
 .gh-table :is(th,td):first-child { text-align:center; width:1%; }
 .gh-table :is(th,td):nth-child(2) { text-align:left; }
 .gh-table td:nth-child(3) { color:var(--gh-accent); font-weight:700; }
+.gh-table td:nth-child(5) { font-weight:800; }
+.gh-hold { display:block; color:#83500b; font-size:12px; white-space:nowrap; }
 .gh-first { background:#fff7df; }
 .gh-original { display:inline-block; padding:1px 5px; margin-left:5px; color:#815018; border:1px solid #dfbf7e; border-radius:4px; font-size:11px; white-space:nowrap; }
 .gh-records .gh-note, #guild-war .gh-records .gh-note { margin:0; padding:13px 16px; color:var(--gh-muted); font-size:12px; }

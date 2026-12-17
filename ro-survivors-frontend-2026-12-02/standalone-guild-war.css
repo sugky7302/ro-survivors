@@ -270,6 +270,12 @@
 .war-ranking :is(td,th):not(:first-child) { white-space:nowrap; font-variant-numeric:tabular-nums; }
 .war-ranking .war-crown { margin-right:4px; vertical-align:middle; }
 .war-ranking td:nth-child(2) { font-weight:700; color:#244a8b; }
+.war-ranking .war-points { color:#214b96; font-weight:800; }
+.war-ranking .war-points small {
+  display:block; width:fit-content; margin:2px auto 0; border-radius:4px;
+  background:#ffedbf; color:#804911; padding:1px 5px; font-size:12px;
+}
+#guild-war-hud .war-list > small { display:block; padding:6px 2px 0; color:#37537b; }
 #run-labels .war-name[hidden] { display:none; }
 #run-labels .war-name.war-rival b { color:#ffbbb1; }
 #run-labels .war-name.war-rival i span { background:#ee6655; }

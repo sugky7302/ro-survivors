@@ -7,6 +7,7 @@ import {execFileSync} from "node:child_process";
 import {createGuildWar, newRound, standings} from "../server/guild-war.mjs";
 import {createGuildWarHistory} from "../server/guild-war-history.mjs";
 import {createPartyServer} from "../server/party-server.mjs";
+import {warNoticeText} from "../ro-survivors-frontend-2026-12-02/standalone-town-war-news.js";
 import {HOUR} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 
 const guild=(id,name=id,emblem=0)=>({id,name,emblem});
@@ -19,7 +20,7 @@ function journal(t){
   return join(dir,"guild-war.json");
 }
 
-test("only an unrecovered opening credit changes a tie at one; no rewrite of previous decisions",t=>{
+test("only the last defender gets five points on settlement; never re-score archived decisions",t=>{
   const file=journal(t);
   const previous={start:0,end:HOUR,winner:home,rows:tied.map((r,i)=>({...r,openingOwner:i===0,score:1}))};
   const round={...newRound(HOUR,home,previous),rows:tied,sequence:2,holder:last.id};
@@ -30,34 +31,71 @@ test("only an unrecovered opening credit changes a tie at one; no rewrite of pre
   arena.subscribe(value=>posted.push(value));
   assert.equal(arena.history.list().total,1);
   assert.equal(arena.history.detail(0).winner.name,home.name);
-  assert.equal(arena.rank()[0].id,last.id);
+  assert.equal(arena.status().holdPoints,5);
+  assert.ok(arena.rank().every(r=>r.score===1 && r.holdBonus===undefined));
   assert.equal(arena.history.detail(HOUR),null);
   at=HOUR*2;
   const result=arena.status().previous;
   assert.equal(result.winner.id,last.id);
   assert.equal(posted[0].guild,last.name);
+  assert.equal(posted[0].score,6);
+  assert.equal(posted[0].holdBonus,5);
   const detail=arena.history.detail(HOUR);
+  assert.deepEqual(detail.rows.map(r=>[r.captures,r.holdBonus,r.score]),[[1,5,6],[1,0,1],[1,0,1]]);
   assert.deepEqual(detail.rows.map(r=>[r.name,r.captures,r.kills,r.winner,r.openingOwner]),[
     [last.name,1,0,true,false],[home.name,1,0,false,true],[first.name,1,0,false,false],
   ]);
   assert.equal(arena.status().owner.id,last.id);
+  assert.equal(arena.status().rows[0].score,1);
   arena.close();
   arena=createGuildWar({file,now:()=>at});
   assert.deepEqual(arena.history.detail(HOUR),detail);
   assert.equal(arena.history.list().total,2);
   assert.equal(arena.history.detail(0).rows[0].winner,true);
+  assert.equal(arena.history.detail(0).rows[0].holdBonus,undefined);
   at+=HOUR;
   assert.equal(arena.status().previous.winner.id,last.id);
+  assert.equal(arena.status().previous.rows[0].score,6,"uncontested defense includes opening credit");
+  assert.equal(arena.status().previous.rows[0].captures,1);
+  assert.equal(arena.history.detail(2*HOUR).rows[0].holdBonus,5);
   assert.equal(arena.history.list().total,3);
   arena.close();
 });
 
-test("last defender does not override a real recapture, a lead, or other ties",()=>{
+test("two captures plus five points, preserved tie order, and no automatic win for the last holder",()=>{
   const order=(rows,original,holder)=>standings(rows,original,holder)[0].id;
-  assert.equal(order([row(home,6,2,10),row(first,6,7,11)],home.id,first.id),home.id);
-  assert.equal(order([row(home,1,0,0),row(first,2,2,3),row(last,2,1,4)],home.id,last.id),first.id);
-  assert.equal(order([row(home,1,0,0),row(first,2,0,3),row(last,1,0,2)],home.id,last.id),first.id);
-  assert.equal(order(tied.slice(1),undefined,last.id),first.id);
+  const defenders=row(last,2,9,14);
+  const ranked=standings([row(home,6,2,10),defenders],home.id,last.id);
+  assert.deepEqual([ranked[0].id,ranked[0].captures,ranked[0].holdBonus,ranked[0].score],[last.id,2,5,7]);
+  assert.equal(defenders.captures,2);
+  assert.equal(order([row(home,7,0,12),defenders],home.id,last.id),home.id);
+  assert.equal(order([row(first,8,0,13),defenders],null,last.id),first.id);
+  assert.equal(order([row(first,7,8,13),defenders],null,last.id),last.id);
+  assert.equal(order([row(first,7,9,13),defenders],null,last.id),first.id);
+  assert.ok(standings(tied.slice(1),null,null).every(r=>r.holdBonus===0));
+});
+
+test("the last defender keeps its five points even if another guild wins",t=>{
+  const file=journal(t);
+  // Seven attacks on the castle held at the start, with a last-minute
+  // counterattack by a third guild. The defending bonus cannot erase a six-point lead.
+  const round={...newRound(0,home),holder:last.id,sequence:15,
+    rows:[row(home,8,1,14),row(first,6,0,11),row(last,2,0,15)]};
+  writeFileSync(file,JSON.stringify({v:2,round,seats:[],serial:0}));
+  const arena=createGuildWar({file,now:()=>HOUR});
+  const events=[];
+  arena.subscribe(event=>events.push(event));
+  const done=arena.status().previous;
+  assert.equal(done.winner.id,home.id);
+  assert.deepEqual(done.rows.map(r=>[r.captures,r.holdBonus,r.score]),[[8,0,8],[2,5,7],[6,0,6]]);
+  const {rows}=arena.history.detail(0);
+  assert.deepEqual(rows.map(r=>[r.name,r.winner,r.holdBonus,r.score]),[
+    [home.name,true,0,8],[last.name,false,5,7],[first.name,false,0,6],
+  ]);
+  assert.match(warNoticeText(events[0]).detail,/結算 8 分 · 後衛 守城 \+5/);
+  assert.equal(arena.status().rows[0].score,1);
+  assert.equal(events.length,1);
+  arena.close();
 });
 
 test("the archive is immutable, atomic, paginated, and preserves empty rounds",()=>{

@@ -65,6 +65,11 @@ function makeHud(game,session,emblem,quit){
   function rank(next){
     rows=next;
     list.replaceChildren(warRanking(rows,emblem));
+    if(session.holdPoints){
+      const note=document.createElement("small");
+      note.textContent="整點時的守方另得 "+session.holdPoints+" 分，尚未計入。";
+      list.append(note);
+    }
   }
   rank(rows);
   return {focus,rank,name,

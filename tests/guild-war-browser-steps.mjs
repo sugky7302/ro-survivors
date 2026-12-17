@@ -29,10 +29,13 @@ async function checkRanking(table, rows) {
       tr.cells[0].textContent.replace("👑","").trim(),
       !!tr.querySelector('.war-crown[aria-label="原城主"]'),
       tr.cells[1].textContent,tr.cells[2].textContent,
+      tr.cells[3]?.firstChild.textContent??null,tr.querySelector(".war-points small")?.textContent??null,
     ]),
   }));
-  assert.deepEqual(rendered.columns,["公會","攻佔次數","擊殺"]);
-  assert.deepEqual(rendered.rows,rows.map(r=>[r.name,r.openingOwner,String(r.captures),String(r.kills)]));
+  const settled=rows.some(r=>r.holdBonus!=null);
+  assert.deepEqual(rendered.columns,["公會","攻佔次數","擊殺",...settled?["結算分數"]:[]]);
+  assert.deepEqual(rendered.rows,rows.map(r=>[r.name,r.openingOwner,String(r.captures),String(r.kills),
+    settled?String(r.score):null,r.holdBonus?"守城 +5":null]));
 }
 
 // Drive the real damage ledger through the same native input as a third player.
@@ -363,7 +366,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   war.nextHour();
   await b.locator('.town-war-news[data-kind="result"]').getByText("遠征騎士團 佔領普隆德拉").waitFor({timeout:10000});
   assert.equal(await b.locator(".town-war-news strong").textContent(),"遠征騎士團 佔領普隆德拉");
-  assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人");
+  assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人 · 守城 +5 · 結算 6 分");
   assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 攻佔華麗金屬/).count(),1);
   assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 佔領普隆德拉/).count(),1);
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/result.png"});
@@ -394,6 +397,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     const status=war.arena.status();
     await checkRanking(tables.nth(0),status.rows);
     await checkRanking(tables.nth(1),status.previous.rows);
+    assert.match(await dialog.innerText(),/整點時的守方另得 5 分/);
     assert.match(await dialog.innerText(),/來自敵方玩家的傷害降至原本的 5%/);
     assert.equal(await dialog.getByText(/總分|原城主加分/).count(),0);
     if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/standings-"+size+".png"});
@@ -402,6 +406,8 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await dialog.locator(".gh-victor").getByText("遠征騎士團").waitFor();
     assert.equal(await dialog.locator(".gh-first").count(),1);
     assert.equal(await dialog.locator(".gh-original").count(),1);
+    assert.equal(await dialog.locator(".gh-first .gh-hold").textContent(),"守城 +5");
+    assert.equal(await dialog.locator(".gh-first td:last-child").evaluate(n=>n.firstChild.textContent),"6");
     assert.match(await dialog.locator(".gh-first").innerText(),/遠征騎士團/);
     assert.equal(await dialog.locator(".gh-table tbody tr").count(),2);
     assert.ok(await dialog.locator(".gh-records").evaluate(n=>n.scrollWidth<=n.clientWidth+1));
@@ -542,6 +548,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await page.locator(".war-list").getByText(/新月軍團/).waitFor();
     await page.locator(".war-list").getByText(/星光旅團/).waitFor();
     await checkRanking(page.locator(".war-list .war-ranking"),war.arena.rank());
+    assert.match(await page.locator(".war-list").innerText(),/守方另得 5 分，尚未計入/);
     if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/hud-"+(page===a?"desktop":"mobile")+".png"});
     await page.locator(".war-ranks").click();
     await page.locator(".war-focus").click();
