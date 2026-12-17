@@ -3,7 +3,7 @@
  * 來源：docs/ui-kit/PLAN.md、build/main-B5fPZH1M.js（qe / ga / toast / t4）。
  */
 import type { TemplateRef } from '@angular/core';
-import type { DetailFooter } from '../detail-footer.component';
+import type { DetailFooter } from '../detail-footer.types';
 import type { StatDeltaRow } from '../stat-delta-rows.component';
 
 /** 描述對話框可回傳的操作。 */

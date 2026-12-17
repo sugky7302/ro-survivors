@@ -4,7 +4,7 @@ import { ForgeSocketKind } from '../forge-sockets.rules';
 import { ForgeQuality } from '../forge.constants';
 import { readForgeState, rollForgePilot } from '../forge.rules';
 import {
-  openBlacksmithSocket, payForgeLock, payForgeReroll, settleForgeReroll,
+  payForgeLock, payForgeReroll, settleForgeReroll,
 } from './blacksmith.rules';
 import { quoteTieredForgeCraft } from '../tiered-forge-craft.rules';
 import { isAccountStashV1, normalizeAccountStash } from '../../inventory/account-stash';
@@ -64,18 +64,6 @@ describe('鐵匠鑄造', () => {
 });
 
 describe('新制開孔', () => {
-  it('按序開孔、扣除材料與卡普拉點數', () => {
-    const gear = rollForgePilot({ uid: 'socket-test', itemId: 2104, quality: ForgeQuality.Epic, cards: [] }, () => 0)!;
-    const stash = normalizeAccountStash({ inventory: [gear], materials: { 1011: 1 }, kafra: 120 });
-    const first = openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [])!;
-    expect(first.inventory[0]?.cards).toEqual([null]);
-    expect(first.materials[1011]).toBeUndefined();
-    expect(openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Card, 'a', [])).toBeUndefined();
-    const second = openBlacksmithSocket(first, first.inventory[0]!, ForgeSocketKind.Jewel, 'a', [])!;
-    expect(second).toBeUndefined();
-    expect(first.kafra).toBeLessThan(stash.kafra);
-    expect(openBlacksmithSocket(stash, gear, ForgeSocketKind.Card, 'a', [{ id: 'b', equipped: { shield: gear.uid } }])).toBeUndefined();
-  });
 });
 
 describe('已升階裝備的單條重擲', () => {

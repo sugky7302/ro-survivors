@@ -6,7 +6,6 @@ import { BASE_LIMITS, type BaseProgress } from '../base-progress';
 import type { Character } from '../../characters/character.types';
 import { formatItemDisplayName, getEquipmentById } from '../equipment.rules';
 import type { GearAffix } from '../equipment.types';
-import { ForgeSocketKind, quoteForgeSocket } from '../forge-sockets.rules';
 import { FORGE_MAX_REFINE } from '../forge.catalog';
 import { ForgeQuality } from '../forge.constants';
 import {
@@ -199,36 +198,6 @@ export function payForgeLock(stash: AccountStash, gear: GearInstance, index: num
 /** 只置換鑄造成功的裝備實例。 */
 function replaceForgeGear(stash: AccountStash, gear: GearInstance): AccountStash {
   return { ...stash, inventory: stash.inventory.map((entry) => entry.uid === gear.uid ? gear : entry) };
-}
-
-/** 取得開孔前的材料餘額和價格。 */
-export function getBlacksmithSocketOffer(gear: GearInstance, stash: AccountStash, kind: ForgeSocketKind) {
-  const quote = quoteForgeSocket(gear, kind);
-  if (!quote) return undefined;
-  const owned = quote.material === undefined ? 0 : stash.materials[quote.material] ?? 0;
-  const { zeny, ...socket } = quote;
-  const kafra = zenyToKafra(zeny);
-  return { ...socket, kafra, owned, available: quote.opened < quote.limit && owned >= quote.count && stash.kafra >= kafra };
-}
-
-/** 驗證最新裝備與餘額，同時開啟一個空孔並扣除費用。 */
-export function openBlacksmithSocket(
-  stash: AccountStash, gear: GearInstance, kind: ForgeSocketKind,
-  characterId: string, otherCharacters: readonly EquipmentReference[],
-): AccountStash | undefined {
-  if (stash.inventory.find(({ uid }) => uid === gear.uid) !== gear || !isRefinableGear(gear, characterId) ||
-      otherCharacters.some(({ id, equipped }) => id !== characterId && Object.values(equipped).includes(gear.uid))) return undefined;
-  const offer = getBlacksmithSocketOffer(gear, stash, kind);
-  if (!offer?.available) return undefined;
-
-  const materials = { ...stash.materials };
-  if (offer.material !== undefined) {
-    const left = offer.owned - offer.count;
-    if (left > 0) materials[offer.material] = left;
-    else delete materials[offer.material];
-  }
-  const result = { ...gear, cards: [...gear.cards, null] };
-  return { ...replaceForgeGear(stash, result), materials, kafra: stash.kafra - offer.kafra };
 }
 
 /** 依部位列出合法升階分支。三階保留原分支。 */
