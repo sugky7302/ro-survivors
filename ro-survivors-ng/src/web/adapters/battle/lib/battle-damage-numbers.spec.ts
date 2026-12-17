@@ -141,10 +141,29 @@ describe('暴擊浮字', () => {
     numbers.add({ ...hit, amount: 25 }, '#fff', 50);
     numbers.addEcho(numberSeries, 1, 150);
     update(159, 159);
-    expect(labels()).toEqual(['14', '14', '14', '25', '25']);
+    expect([...labels()].sort()).toEqual(['14', '14', '14', '25', '25', '39']);
     update(1, 160);
-    expect(labels().at(-1)).toBe('39');
+    expect(labels().filter((label) => label === '39')).toHaveLength(1);
     expect(labels()).toHaveLength(6);
+    numbers.dispose();
+  });
+
+  it('累計黃字每打一段就更新，不等整組打完', () => {
+    const { numbers, labels, update } = setup();
+    const numberSeries = { endsAtMs: 300 };
+    const hit = { ...HIT, sumHits: true as const, numberSeries, numberTargetId: 1 };
+    numbers.add(hit, '#fff', 0);
+    update(0, 0);
+    expect(labels()).toEqual(['14']);
+    numbers.add({ ...hit, amount: 25 }, '#fff', 0);
+    update(0, 100);
+    expect(labels()).toContain('39');
+    numbers.add({ ...hit, amount: 10 }, '#fff', 0);
+    update(0, 200);
+    expect(labels()).toContain('49');
+    expect(labels()).not.toContain('39');
+    update(100, 300);
+    expect(labels().filter((label) => label === '49')).toHaveLength(1);
     numbers.dispose();
   });
 
