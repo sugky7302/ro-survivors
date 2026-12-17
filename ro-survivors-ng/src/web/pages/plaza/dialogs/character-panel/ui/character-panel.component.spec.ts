@@ -562,13 +562,15 @@ describe('CharacterPanelComponent', () => {
   });
 
   it('一轉天賦樹上方顯示已花點數及鎖定的二轉按鈕，重置列放在捲動區外', async () => {
-    const { fixture } = await createFixture({ jobLevel: 3, talents: { 'swordsman.0.tempered': 2 } });
+    const { fixture } = await createFixture({ jobLevel: 3, talents: { 'swordsman.0.tempered': 1, 'swordsman.0.coup': 1 } });
     const root: HTMLElement = fixture.nativeElement;
     selectTab(fixture, 7);
 
     const [firstJob, secondJob] = root.querySelectorAll<HTMLButtonElement>('.tree-jobs > button');
     expect(firstJob.getAttribute('aria-pressed')).toBe('true');
-    expect(firstJob.querySelector('.pts-tag')?.textContent?.trim()).toBe('2/3');
+    expect(firstJob.querySelector('.pts-tag')?.textContent?.trim()).toBe('1/3');
+    expect(root.querySelector('[data-talent-id="swordsman.0.tempered"]')).toBeNull();
+    expect(root.querySelector('[data-talent-id="swordsman.0.coup"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(secondJob.disabled).toBe(true);
     expect(secondJob.querySelector('.tree-lock')?.textContent).toBe('🔒');
     expect(firstJob.parentElement?.nextElementSibling?.tagName).toBe('RO-TALENT-TREE-BOARD');

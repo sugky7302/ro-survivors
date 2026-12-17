@@ -43,7 +43,7 @@ describe('抽卡流程步驟 4：強化卡抽通用詞綴', () => {
 });
 
 describe('天賦池抽完時的後備', () => {
-  it('Lv.9→Lv.10 的天賦輪池子為空時，仍發通用天賦卡並指向該技能', () => {
+  it('Lv.2→Lv.3 的天賦輪池子為空時，改發該技能的強化卡', () => {
     const slot = createRuntimeSkillSlot('firebolt', false);
     slot.level = 2;
     const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0, talentPool: {}, pickedTalents: {} } as unknown as ExpeditionPlan;
@@ -53,9 +53,8 @@ describe('天賦池抽完時的後備', () => {
       focusedIds: new Set<string>(), rng: () => 0.5, expedition: plan,
     } as LevelPickerRollContext;
     const choices = rollLevelUpChoices(ctx);
-    const talent = choices.find(c => c.kind === 'talent');
-    expect(talent?.targetId).toBe('precision');
-    expect(talent?.effectArgs?.['skill']).toBe('firebolt');
+    expect(choices.some(card => card.kind === 'talent')).toBe(false);
+    expect(choices).toContainEqual(expect.objectContaining({ kind: 'upgrade_skill', targetId: slot.id }));
   });
 
   it.each(['firebolt', 'lightning'])('%s 轉換後的天賦輪改抽技能強化', id => {

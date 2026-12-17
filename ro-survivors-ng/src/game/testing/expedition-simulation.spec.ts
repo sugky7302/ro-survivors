@@ -23,7 +23,7 @@ it('固定種子只省略畫面投影，T17 結算、傷害、選卡和掉落一
 
 it('分開記錄出征解鎖、局內候選及選取後生效的天賦', { timeout: 60000 }, () => {
   const { first, setup } = legacyExpedition();
-  const id = 'swordsman.0.tempered';
+  const id = 'swordsman.2.recovery';
   const result = simulateExpedition({
     ...setup, stageId: 'prontera', firstExpedition: true, phasedSkills: true, seed: 42,
     character: { ...first, level: 5000, talents: { [id]: 1 },

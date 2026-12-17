@@ -164,10 +164,20 @@ describe('TalentCalculatorPageComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('h1')?.textContent).not.toBe(titleEs);
     expect(btn().querySelector('.status')?.getAttribute('aria-label')).toBe('未解鎖');
-    expect(el.querySelector('[data-talent-id="swordsman.0.tempered"] .tags')?.textContent).toContain('火');
-    expect(el.querySelector('[data-talent-id="swordsman.0.bash_dmg"] .tag')?.textContent).toBe('狂擊');
+    expect(el.querySelector('[data-talent-id="swordsman.0.tempered"]')).toBeNull();
+    expect(el.querySelector('[data-talent-id="swordsman.0.bash_dmg"]')).toBeNull();
+    expect(el.querySelector('[data-talent-id="swordsman.0.coup"] .tag')?.textContent).toBe('狂擊');
     expect(el.querySelector('[data-talent-id="swordsman.1.auto_berserk"] .tag')?.textContent).toBe('通用');
     expect(btn().querySelector('small')?.textContent).not.toBe(tipEs);
+    comp.selectJob('mage');
+    fixture.detectChanges();
+    expect(el.querySelector('[data-talent-id="mage.0.combustion"] .tag')?.textContent).toBe('火');
+    expect(el.querySelector('[data-talent-id="mage.0.firebolt_bolts"] .tag')?.textContent).toBe('火箭術');
+    for (const id of ['mage.0.firebolt_dmg', 'mage.0.firewall_cd', 'mage.2.storm_area', 'mage.2.arcane_power']) {
+      expect(el.querySelector('[data-talent-id="' + id + '"]')).toBeNull();
+      expect(comp.store.allocate(id)).toBe(false);
+    }
+    expect(comp.store.spentPoints()).toBe(0);
     expect(JSON.parse(storeMap.get('ro-survivors:settings') ?? '{}')).toMatchObject({ lang: 'zh-TW' });
   });
 

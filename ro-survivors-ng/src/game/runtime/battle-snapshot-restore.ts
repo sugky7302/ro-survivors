@@ -26,6 +26,7 @@ import { loadPickerHand, migrateUpgradeEntry, readPerkCount } from '../progressi
 import { nonNegativeNumber, restoreOverflowWeapon, restorePyramidPlayer, snapshotRecord } from '../saves/run-session/pyramid-snapshot';
 import type { RunSnapshotV1 } from '../saves/run-session/run-snapshot';
 import { restoreRunSnapshot } from '../saves/run-session/snapshot-codec';
+import { getTalentById, isPoolTalent } from '../talents/talent.rules';
 import { restoreMirror } from '../skills/mirror-image';
 import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
 import { skillAtomSnapshotSchema } from '../skills/skill-atom-snapshot';
@@ -376,8 +377,10 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   restorePlayerStatuses(this, snap);
 
   const hand = loadPickerHand(snap.hand);
+  // 已選天賦沿用快照。尚未選取的下架卡不能再生效，整手失效時由下方流程重抽。
   const choices = hand?.choices.filter(choice => (choice.kind as string) !== 'deity'
     && (hand.source === 'chest' ? choice.kind === 'run_item' : choice.kind !== 'run_item')
+    && (choice.kind !== BattlePickerChoiceKind.Talent || isPoolTalent(getTalentById(choice.targetId)))
     && this.isRunSkillAllowed(choice.targetId)
     && (choice.kind !== 'run_item' || this.resolveRunItemSlot(choice.descriptionKey, choice.targetId)));
   if (hand && choices?.length) {

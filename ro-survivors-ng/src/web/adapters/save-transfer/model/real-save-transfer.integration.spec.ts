@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getRemainingTalentPoints } from '@game/skills';
 import { readAccountStash } from '@web/adapters/account-stash';
 import {
   ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, type AchievementProgress, COSMETICS_STORAGE_KEY,
@@ -41,15 +42,17 @@ function importExport(archive: unknown) {
 }
 
 describe('瀏覽器實際匯出的 v1 存檔', () => {
-  it('原作存檔匯入新版後保留角色、裝備倉庫、卡片、天賦、成就、外觀與實際戰鬥進度', () => {
+  it('原作存檔匯入時退回已移除天賦的點數，保留裝備、卡片、成就、外觀與戰鬥進度', () => {
     const { characters, stash, achievements, cosmetics } = importExport(originalExport);
     const hero = characters.find((character) => character.name === 'Legacy Marina');
     expect(hero).toMatchObject({
       job: 'swordsman', level: 2, jobLevel: 3,
       look: { gender: 'f', hair: 2, hairColor: 0, cloth: 0 },
       record: { bestTime: 60, totalKills: 36, runs: 1 },
-      equipped: { weapon: 'wave32-legacy-sword' }, talents: { 'swordsman.0.tempered': 1 },
+      equipped: { weapon: 'wave32-legacy-sword' },
     });
+    expect(hero!.talents).toEqual({});
+    expect(getRemainingTalentPoints('swordsman', hero!.jobLevel, hero!.talents)).toBe(3);
     expect(stash).toMatchObject({ kafra: 256, materials: { 985: 4 }, cards: { 4001: 2 } });
     expect(stash.inventory).toContainEqual(expect.objectContaining({
       uid: hero!.equipped['weapon'], itemId: 1104, refine: 3, cards: [null, null],
@@ -66,8 +69,10 @@ describe('瀏覽器實際匯出的 v1 存檔', () => {
     expect(hero).toMatchObject({
       job: 'mage', level: 18, jobLevel: 14,
       look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
-      equipped: { head_top: 'wave32-angular-gear' }, talents: { 'mage.0.firebolt_dmg': 1 },
+      equipped: { head_top: 'wave32-angular-gear' },
     });
+    expect(hero!.talents).toEqual({});
+    expect(getRemainingTalentPoints('mage', hero!.jobLevel, hero!.talents)).toBe(14);
     expect(characters.map(({ name }) => name)).toContain('Legacy Marina');
     expect(stash).toMatchObject({ kafra: 402, materials: { 984: 6, 985: 4 }, cards: { 4001: 2, 4002: 3 } });
     expect(stash.inventory).toContainEqual(expect.objectContaining({
