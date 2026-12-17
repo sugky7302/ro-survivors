@@ -8,12 +8,14 @@ const firstJobDamage: Readonly<Partial<Record<string, number>>> = {
   spread_attack: 2, desperado: 2, ground_drift: 2, tracking: 2,
   shuriken: 4, kunai: 4, huuma: 4, flaming_petals: 8, lightning_strike: 8,
 };
-const secondJobDamage: Readonly<Partial<Record<string, number>>> = {
-  bowling_bash: 2, charge_attack: 2.5, holy_cross: 1.7, lord_of_vermilion: 3,
-  fire_pillar: 2, storm_gust: 1.5, jupitel_thunder: 1.3, meteor_storm: 1.2,
+/** 二轉係數。依價值評估公式，偏弱且實測也偏低的招式補到一轉中位數的 75% 附近，單招最多 ×2。 */
+const secondJobDamage: Readonly<Partial<Record<string, number>>> = {  bowling_bash: 2, charge_attack: 2.5, holy_cross: 1.7, lord_of_vermilion: 3,
+  fire_pillar: 2.35, storm_gust: 2.15, jupitel_thunder: 1.3, meteor_storm: 1.2,
   heavens_drive: 2.2, arrow_vulcan: 2.4, phantasmic_arrow: 3, finger_offensive: 2,
-  chain_combo: 1.8, call_spirits: 1.6, grimtooth: 2.3, venom_knife: 1.8,
-  sonic_blow: 1.6, back_stab: 2.5, raid: 1.4, estin: 3,
+  chain_combo: 1.8, call_spirits: 1.6, grimtooth: 2.3, venom_knife: 1.8, sonic_blow: 1.95,
+  back_stab: 2.5, raid: 1.4, estin: 3, pierce: 1.15, frost_nova: 2, claymore_trap: 2,
+  magnus_exorcismus: 1.95, rush_quake: 1.3, new_moon_kick: 2, solar_burst: 1.1,
+  combo_finish: 1.1, demonstration: 2,
 };
 const extraDamage: Readonly<Partial<Record<string, number>>> = {
   new_moon_kick: 1.3, full_moon_kick: 1.3, kunai: 1.3, shuriken: 1.3,
