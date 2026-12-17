@@ -176,19 +176,29 @@ it('雙飾品分別比較已穿戴裝備，GS 在比較前，操作按鈕在比�
   expect(rows[1].compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
+it('精煉鐵盾的背包詳情與格子提示都顯示傳說與盾牌', async () => {
+  const { fixture, root, click } = await setup({
+    inventory: [{ uid: 'shield', itemId: 2101, tier: 1, quality: 4, refine: 11, cards: [] }],
+  }, {}, 'zh-TW');
+  click('[data-uid="shield"]');
+  const gear = fixture.componentInstance.selectedGear()!;
+  expect(root.querySelector('.gear-meta')?.textContent?.trim()).toBe('傳說 · 盾牌');
+  expect(fixture.componentInstance.gearTooltip(gear).body?.subtitle).toBe('傳說 · 盾牌');
+});
+
 it.each([
   ['zh-TW', '史詩 · 頭部（上）'],
   ['en', 'Epic · Head (top)'],
   ['es', 'Épico · Cabeza (arriba)'],
   ['pt-BR', 'Épico · Cabeça (topo)'],
   ['ja', 'エピック · 頭（上段）'],
-])('背包詳情在 %s 顯示實例 Tier 與部位，格子提示保留品質', async (locale, subtitle) => {
+])('背包詳情在 %s 與格子提示顯示相同的稀有度與部位', async (locale, subtitle) => {
   const { fixture, root, click } = await setup({
     inventory: [{ uid: 'ribbon', itemId: 2250, tier: 3, quality: 3, cards: [] }],
   }, {}, locale);
   click('[data-uid="ribbon"]');
   const gear = fixture.componentInstance.selectedGear()!;
-  expect(root.querySelector('.gear-meta')?.textContent?.trim()).toBe('Tier 3 · ' + subtitle.split(' · ')[1]);
+  expect(root.querySelector('.gear-meta')?.textContent?.trim()).toBe(subtitle);
   expect(fixture.componentInstance.gearTooltip(gear).body?.subtitle).toBe(subtitle);
   expect(root.querySelector('.base-stats')?.textContent).toMatch(/DEF \d+/u);
 });

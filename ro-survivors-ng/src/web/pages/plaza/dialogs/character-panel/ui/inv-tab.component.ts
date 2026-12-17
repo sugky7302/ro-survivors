@@ -33,7 +33,7 @@ import {
   findOtherHolderName, canManageGearSockets,
 } from '@game/equipment';
 import {
-  formatKeyedGearName, translateItemAssetName, gearBaseStatsSummary, gearSlotId, GEAR_SLOT_LABEL_KEYS, buildKeyedGearAffixLines, formatGearAffixLine,
+  formatKeyedGearName, translateItemAssetName, gearBaseStatsSummary, gearMetaText, GEAR_SLOT_LABEL_KEYS, buildKeyedGearAffixLines, formatGearAffixLine,
 } from '@web/ui/item';
 import { getRarityByIndex } from '@web/shared/rarity';
 import { EQUIPMENT_SLOTS, EquipmentSlotId, isHeadGearSlot } from '@game/items';
@@ -1116,9 +1116,9 @@ export class InvTabComponent {
     return computeGearInstanceScore(gear, this.character().job);
   }
 
-  /** 顯示實例的 Tier 與裝備部位。 */
+  /** 沿用背包格子提示的稀有度與裝備部位格式。 */
   protected gearMeta(gear: GearInstance): string {
-    return `Tier ${gear.baseProgress?.tier ?? getEffectiveItemTier(gear)} · ${this.i18n.t(GEAR_SLOT_LABEL_KEYS[gearSlotId(gear)])}`;
+    return gearMetaText(gear, key => this.i18n.t(key), undefined, { hideTier: true });
   }
 
   /** 顯示基礎攻防，與副標分行。 */
