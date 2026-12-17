@@ -15,7 +15,30 @@
     "add": "Añadir",
     "upgrade": "Mejorar",
     "reroll": "Cambiar valor",
-    "none": "No hay opciones de forja."
+    "none": "No hay opciones de forja.",
+    "board": {
+      "fp": "Puntos de forja FP {count}/{max}",
+      "slots": "Afijos {count}/{max}",
+      "empty": "Ranura de afijo vacía",
+      "emptyHint": "Elige para añadir un afijo",
+      "wait": "Rellena antes la ranura anterior",
+      "range": "T{tier} rango {range}",
+      "canUp": "Sube a T{tier}",
+      "noShard": "Faltan fragmentos",
+      "noFp": "Faltan FP",
+      "core": "Forja",
+      "pick": "Elige un afijo",
+      "pickHint": "Elige un nodo para ver sus acciones, rangos y coste. Cada acción cuesta 1 FP y 1 fragmento correspondiente.",
+      "detail": "{name} (T{tier})",
+      "stock": "Fragmentos ×{count}",
+      "left": "FP restantes {count}",
+      "upTo": "Mejorar → T{tier}",
+      "upRange": "Rango resultante {range}",
+      "rerollRange": "Mantiene T{tier}, repite {range}",
+      "addTitle": "Añadir un afijo",
+      "addRange": "T{tier} {range}",
+      "aria": "Nodo de afijo"
+    }
   },
   "baseTier": {
     "stone": "Piedra de ascenso T{tier}: tienes {count}, subir necesita 1",

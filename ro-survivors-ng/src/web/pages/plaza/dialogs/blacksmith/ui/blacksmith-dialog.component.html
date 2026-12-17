@@ -125,22 +125,8 @@
               }
             </details>
           }
-          <section class="work-box" data-fp-workshop>
-            <h3 class="work-heading">{{ 'npc.fp.cost' | translate: { count: gear.baseProgress.fp } }}</h3>
-            @for (offer of fpOptions(); track offer.action + offer.shard + offer.index) {
-              <div class="forge-workshop-row">
-                <div>
-                  <strong>{{ tieredForgeRange(offer.affix, offer.low, offer.high) }}</strong>
-                  <div class="work-muted">{{ 'npc.fp.stock' | translate: { count: offer.owned, tier: offer.affix.tier } }}</div>
-                </div>
-                <button type="button" roButton size="small" [attr.data-fp-action]="offer.action"
-                  [attr.data-shard]="offer.shard" [disabled]="saving() || !gear.baseProgress.fp || !offer.owned"
-                  (click)="applyFp(gear, offer)">{{ ('npc.fp.' + offer.action) | translate }}</button>
-              </div>
-            } @empty {
-              <p>{{ 'npc.fp.none' | translate }}</p>
-            }
-          </section>
+          <ro-blacksmith-forge-board [gear]="gear" [offers]="fpOptions()" [saving]="saving()"
+            [itemName]="displayName(gear)" (apply)="applyFp(gear, $event)" />
         } @else if (tieredForge(); as craft) {
           <section class="work-box upgrade-panel" data-tiered-forge>
             <h3 class="work-heading">{{ 'equipment.forge.workshop' | translate }}</h3>
