@@ -99,8 +99,8 @@
       "starter": "Equipamento inicial não pode ser usado",
       "base": "Equipamento base: use a aba Forja ou Refino",
       "maxQuality": "Já está na qualidade máxima",
-      "noDismantle": "Equipamento base e de MVP não pode ser desmontado",
-      "dismantleQuality": "Só qualidade épica ou superior pode ser desmontada",
+      "noDismantle": "Equipamentos de MVP não podem ser desmontados",
+      "dismantleQuality": "Só equipamentos Épicos+ ou com afixos podem ser desmontados",
       "legacy": "Equipamento antigo: melhore-o primeiro",
       "slot": "Este espaço não pode ser refinado",
       "maxRefine": "Limite de refino atingido",
@@ -132,6 +132,9 @@
       "chooseEffect": "Escolha um efeito de equipamento",
       "missingDust": "Faltam {count} de pó de forja.",
       "dismantleReward": "Receba {count} de pó de forja.",
+      "dismantleShardReward": "Ao desmontar, você recebe 1 fragmento de um dos afixos abaixo, ao acaso:",
+      "dismantleShardConfirm": "Você também recebe 1 fragmento de afixo aleatório.",
+      "dismantleConfirmShard": "Desmontar {name}. As cartas encaixadas voltam ao álbum.",
       "dismantleBlocked": "Desequipe e desproteja o item. Conclua as escolhas e a conversão pendentes.",
       "dismantleConfirm": "Desmontar {name} para receber {count} de pó de forja? As cartas encaixadas voltarão ao álbum."
     },
@@ -156,7 +159,7 @@
         "empty": "Nenhum equipamento pode ter a qualidade elevada."
       },
       "dismantle": {
-        "description": "Desmonte equipamentos épicos, lendários ou relíquias para obter pó de forja.",
+        "description": "Desmonte Épico, Lendário ou Artefato por pó de forja. Equipamento com afixos dá um fragmento aleatório.",
         "empty": "Nenhum equipamento de alta qualidade pode ser desmontado."
       },
       "refine": {

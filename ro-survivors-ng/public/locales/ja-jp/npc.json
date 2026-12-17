@@ -99,8 +99,8 @@
       "starter": "初期装備は使用できません",
       "base": "基底装備は鍛造または精錬タブへ",
       "maxQuality": "すでに最高品質",
-      "noDismantle": "基底・MVP装備は分解できません",
-      "dismantleQuality": "分解できるのはエピック以上のみ",
+      "noDismantle": "MVP装備は分解できません",
+      "dismantleQuality": "エピック以上、または詞綴のある装備のみ分解できます",
       "legacy": "旧式装備は先に昇格してください",
       "slot": "この部位は精錬できません",
       "maxRefine": "精錬上限に到達",
@@ -132,6 +132,9 @@
       "chooseEffect": "装備効果を選択",
       "missingDust": "鍛造の粉があと {count} 個必要です。",
       "dismantleReward": "鍛造の粉を {count} 個獲得します。",
+      "dismantleShardReward": "分解すると、次の詞綴からランダムで1つ分の詞綴の欠片を得ます：",
+      "dismantleShardConfirm": "詞綴の欠片もランダムで1つ得ます。",
+      "dismantleConfirmShard": "{name}を分解します。挿したカードはアルバムに戻ります。",
       "dismantleBlocked": "装備と保護を解除してください。未確定の効果や旧装備の変換も完了してください。",
       "dismantleConfirm": "{name}を分解して鍛造の粉を {count} 個獲得しますか？カードはアルバムに戻ります。"
     },
@@ -156,7 +159,7 @@
         "empty": "昇格できる装備がありません。"
       },
       "dismantle": {
-        "description": "エピック、レジェンダリー、遺物の装備を分解して鍛造の粉を入手できます。",
+        "description": "エピック以上は鍛造の粉を、詞綴のある装備はランダムな詞綴の欠片を得ます。",
         "empty": "分解できる高品質の装備がありません。"
       },
       "refine": {
