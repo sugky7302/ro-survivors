@@ -4,6 +4,7 @@ import { FestivalOfferingsComponent } from '../../festival';
 import type { AccountStash, CosmeticCollection } from '@game/inventory';
 import { SPECIAL_DUNGEONS, getFestivalBalances } from '@game/stages';
 import { HuntSourcesComponent } from './hunt-sources.component';
+import { stageCardTooltip } from './stage-card-tooltip';
 import { AdventureGoalComponent } from './adventure-goal.component';
 import { goalProgress, listEntryGoals, sameGoal, type AdventureGoal, type GoalAccount } from '@game/stages';
 import { AdventureGoalRepository } from '@web/adapters/adventure-goals';
@@ -425,16 +426,7 @@ export class StageSelectDialogComponent {
       return buildGearTooltip({ uid: 'preview-' + drop.key, itemId: drop.key, cards: [] },
         jobId, this.assets.manifest(), t, this.i18n.locale());
     }
-    const card = getCardById(drop.key) ?? getExpandedCardById(drop.key);
-    const effects = [
-      ...(card?.bonuses ?? []),
-      ...(getExpandedCardById(drop.key)?.attackModifiers ?? []),
-      ...(getExpandedCardById(drop.key)?.defenseModifiers ?? []),
-    ].flatMap((effect) => effect.text ? [t(effect.text)] : []);
-    return {
-      title: t(drop.name), quality: 4,
-      body: { subtitle: t('battle.ui.card'), lines: [...new Set(effects)], plainLines: true },
-    };
+    return stageCardTooltip(drop.key, t(drop.name), this.i18n);
   }
 
   /** 依目前的關卡與語系準備怪物提示內容。 */
