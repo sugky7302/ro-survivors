@@ -406,6 +406,9 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   }
   const me=await a.evaluate(()=>window.__warGame().guildWar.me);
   attack(war,me,1,5);
+  // Settle the final hit like the first four so random evasion cannot
+  // prevent the test from reaching the real seven-second countdown.
+  war.advance(1000);
   const countdown=a.locator("#guild-war-respawn");
   await countdown.waitFor({timeout:5000});
   const peer=await b.evaluate(()=>window.__warGame().guildWar.me);
