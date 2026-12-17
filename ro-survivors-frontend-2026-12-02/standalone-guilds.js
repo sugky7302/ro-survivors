@@ -17,7 +17,7 @@ const errors = {
   invalid:"請檢查字數、特殊字元或重複的職稱。", already_joined:"玩家已加入公會。",
   pending:"已有入會申請或邀請，請查看待處理項目。", missing:"找不到該公會或玩家，請確認名稱或對方是否還在南門。",
   full:"公會已滿 12 人。", name_taken:"這個公會名稱已有人使用，華麗金屬已保留。",
-  profile_required:"請先在好友設定玩家 ID。", metal_required:"請先至南門領取華麗金屬。",
+  profile_required:"請先設定玩家 ID。", metal_required:"請先至南門領取華麗金屬。",
   town_required:"請在南門連線後再領取。", transfer_required:"請先移交會長職位。",
 };
 const tabs = {info:"情報", members:"成員", roles:"職位", chat:"公會頻道"};
@@ -88,7 +88,7 @@ export function guildCommand(text) {
   return match ? match[1] ?? "" : null;
 }
 
-export function installGuilds({getClient, getOwner, ready, openFriends}) {
+export function installGuilds({getClient, getOwner, ready, openAccount}) {
   const dialog = document.getElementById("game-guild");
   const content = dialog.querySelector("#guild-content");
   const nav = dialog.querySelector("#guild-tabs");
@@ -419,8 +419,17 @@ export function installGuilds({getClient, getOwner, ready, openFriends}) {
     content.scrollTop = 0;
     refresh.hidden = !getOwner();
     if (!getOwner() || data && !data.player_id) {
-      content.append(el("p",getOwner()?"請先設定玩家 ID，再加入或建立公會。":"登入並設定玩家 ID 後，即可加入或建立公會。"),
-        button(getOwner()?"到好友設定玩家 ID":"開啟好友與帳號",()=>{dialog.close();openFriends();},true));
+      const signedIn = Boolean(getOwner());
+      content.append(el("p", signedIn ? "設定玩家 ID 後，即可加入或建立公會。" : "登入並設定玩家 ID 後，即可加入或建立公會。"),
+        button(signedIn ? "設定玩家 ID" : "前往登入", () => {
+          // Signing in resets guild state. Preserve a name entered with /guild.
+          const name = proposed;
+          if (openAccount(() => {
+            data = undefined;
+            open(name);
+          })) dialog.close();
+          else message("帳號操作進行中，請稍後再試。", true);
+        }, true));
     } else if (!data) content.append(el("p","正在讀取公會資料…"));
     else if (!guild()) renderEntry();
     else {

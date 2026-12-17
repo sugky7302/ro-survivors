@@ -1,12 +1,87 @@
 import assert from "node:assert/strict";
 
-export async function verifyGuilds({url,device,signIn,alice,bob,town,room}) {
+async function submitLogin(page,account) {
+  const cloud = page.locator("#cloud-save");
+  await page.locator("#game-guild").getByRole("button",{name:"前往登入"}).click();
+  await cloud.locator('input[name="email"]').fill(account.email);
+  await cloud.locator('input[name="password"]').fill("fixture-password");
+  await cloud.locator('input[name="password"]').press("Enter");
+}
+
+async function login(page,account) {
+  await submitLogin(page,account);
+  await page.locator("#game-guild[open]").waitFor();
+  assert.ok(await page.locator("#cloud-save").isHidden());
+  assert.ok(await page.locator("#game-friends").isHidden());
+}
+
+async function verifyFirstLogin(url,device,novice) {
+  const page = await device(url,{width:1280,height:900});
+  await page.locator("#btn-create").click();
+  await page.locator("#cc-name").fill("GuildNovice");
+  await page.locator("#cc-ok").click();
+  await page.locator("#btn-town").click();
+  await page.locator('#south-gate-town[data-connection="online"]').waitFor({timeout:60000});
+  await page.locator("#loading").waitFor({state:"hidden"});
+  await page.setViewportSize({width:390,height:740});
+  await page.locator("#town-guild").click();
+  const guild=page.locator("#game-guild");
+  const cloud=page.locator("#cloud-save");
+  const setup=guild.getByRole("button",{name:"設定玩家 ID"});
+  await login(page,novice);
+  await setup.click();
+  await cloud.getByRole("button",{name:"取消",exact:true}).click();
+  await setup.click();
+  const id=cloud.locator('input[name="playerId"]');
+  await id.fill("alice_hero");
+  await id.press("Enter");
+  await cloud.getByText(/這個玩家 ID 已有人使用/).waitFor();
+  assert.ok(await guild.isHidden());
+  await id.fill("guild_new");
+  await id.press("Enter");
+  await guild.getByText("加入公會",{exact:true}).waitFor();
+  assert.ok(await cloud.isHidden());
+  assert.ok(await page.locator("#game-friends").isHidden());
+  await page.locator("#town-player-id").getByText(/guild_new/).waitFor();
+  await guild.getByRole("button",{name:"創會教學"}).click();
+  await guild.getByRole("button",{name:"完成並領取"}).click();
+  await guild.getByText("華麗金屬 × 1").waitFor();
+  await page.context().close();
+  console.log("Guest sign-in, cancelled ID setup, duplicate ID and guild return in South Gate passed.");
+}
+
+// The earlier player-ID test saved NewHero for this account. Signing in from
+// a different guest character must keep the conflict choice ahead of Guild.
+async function verifyGuildConflict(url,device,account) {
+  const page=await device(url,{width:1280,height:900});
+  await page.locator("#btn-create").click();
+  await page.locator("#cc-name").fill("LocalHero");
+  await page.locator("#cc-ok").click();
+  await page.locator("#btn-play").click();
+  await page.locator("#lobby-guild").click({timeout:60000});
+  const cloud=page.locator("#cloud-save");
+  const guild=page.locator("#game-guild");
+  await submitLogin(page,account);
+  await cloud.getByText(/本機和雲端進度不同/).first().waitFor({timeout:12000});
+  assert.ok(await guild.isHidden());
+  assert.ok(await page.locator("#charselect").isVisible());
+  await cloud.getByRole("button",{name:"還原雲端備份"}).click();
+  await cloud.getByRole("button",{name:"備份並還原"}).click();
+  await guild.getByText("加入公會",{exact:true}).waitFor();
+  await guild.getByRole("button",{name:"關閉"}).click();
+  await page.locator("#slot-info .n").getByText("NewHero").waitFor();
+  await page.context().close();
+  console.log("Plaza guild login preserved the save conflict and returned after explicit restore.");
+}
+
+export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,room}) {
+  await verifyFirstLogin(url,device,novice);
+  await verifyGuildConflict(url,device,newcomer);
   const enter = async account => {
     const p = await device(url,{width:1280,height:900});
     p.setDefaultTimeout(9000);
-    await signIn(p,account);
-    await p.locator("#friends-close").click();
     await p.locator("#save-guild").click();
+    await login(p,account);
     await p.getByText("華麗金屬 × 0").waitFor();
     await p.locator("#guild-close").click();
     await p.locator("#btn-create").click();

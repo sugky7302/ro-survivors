@@ -8397,6 +8397,7 @@ async function LV(){var c;const offline=isStandaloneGame();if(offline)installPar
     installSaveTransfer({
       friendGame: {
         scene:friendScene, appearance:friendAppearance, profile:WA, inspect:inspectFriend,
+        returnToSelect() { if (ce && !W) { Ws(); jc(); } },
         jobs:()=>new Set([...Wt,...za].map(job=>job.id)),
       },
       setPlayBlocked: blocked => { cloudPlayBlocked = blocked; },

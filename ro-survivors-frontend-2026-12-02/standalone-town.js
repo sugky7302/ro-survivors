@@ -208,7 +208,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
     lobby.movePath = null;
     window.dispatchEvent(new Event("ro-open-game-friends"));
   };
-  const interactionBlocked=(allowFriends=false)=>Boolean(document.getElementById("game-guild")?.open)||(!allowFriends&&Boolean(document.getElementById("game-friends")?.open))||[...document.querySelectorAll('.overlay:not(.hidden)')].some(node=>node.id!=='loading'&&!(node.id==='npc-dialog'&&node.querySelector('.standalone-party')));
+  const interactionBlocked=(allowFriends=false)=>Boolean(document.querySelector("#game-guild[open], #cloud-save[open]"))||(!allowFriends&&Boolean(document.getElementById("game-friends")?.open))||[...document.querySelectorAll('.overlay:not(.hidden)')].some(node=>node.id!=='loading'&&!(node.id==='npc-dialog'&&node.querySelector('.standalone-party')));
   if(PVP_FAIR_UI_ENABLED&&party?.pvpBuild){
     const configure=document.createElement("button");configure.id="town-pvp-build";configure.type="button";configure.className="ro-btn";configure.textContent="PVP 配置";
     configure.onclick=()=>{lobby.keys.clear();lobby.movePath=null;if(partyUI)partyUI.configurePvp();else party.pvpBuild.open({onApply:()=>{},onClose:()=>{}});};
@@ -353,7 +353,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   const stop = () => { lobby.keys.clear(); lobby.movePath = null; velocity = { x: 0, y: 0 }; motionGate.reset(); };
   const visibility = () => { if (document.hidden) { stop(); lobby.sendPosition(0.016); } else network?.resync(); };
   const escape = event => {
-    if (event.key !== "Escape" || event.target?.closest?.("#lobby-chat, #game-guild") || document.querySelector(".overlay:not(.hidden)")) return;
+    if (event.key !== "Escape" || event.target?.closest?.("#lobby-chat, #game-guild, #cloud-save") || document.querySelector(".overlay:not(.hidden)")) return;
     event.preventDefault(); event.stopImmediatePropagation();
     chatUI.input.blur(); stop();
   };

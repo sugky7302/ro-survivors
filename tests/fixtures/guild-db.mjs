@@ -18,6 +18,10 @@ export function guildDatabase(accounts,channels) {
     rmSync(folder,{recursive:true,force:true});
   };
   const sessions=new Map();
+  function setHandle(account,handle) {
+    pg("insert into public.ro_player_profiles(owner_id,handle) values(:'id',:'handle');",
+      "-v","id="+account.id,"-v","handle="+handle);
+  }
   try {
     run("initdb",["-D",folder+"/pg","-U","postgres","-E","UTF8","--no-locale","--auth-local=trust","--auth-host=reject"]);
     ctl("-o","-k "+folder+" -h ''","-l",folder+"/pg.log","start");
@@ -29,8 +33,8 @@ export function guildDatabase(accounts,channels) {
     pg("","-f","tests/guilds.sql");
     for(const a of accounts) {
       sessions.set(a,{sub:a.id,session_id:randomUUID()});
-      pg("insert into auth.users(id) values (:'id');insert into public.ro_player_profiles(owner_id,handle) values(:'id',:'handle');",
-        "-v","id="+a.id,"-v","handle="+a.handle);
+      pg("insert into auth.users(id) values (:'id');","-v","id="+a.id);
+      if (a.handle) setHandle(a,a.handle);
     }
   } catch(error) { close(); throw error; }
   const calls = {
@@ -84,5 +88,5 @@ export function guildDatabase(accounts,channels) {
     assert.equal(pg("select count(*) from ro_guard.guild_members where guild_id=:'id';","-v","id="+guild),"12");
     console.log("SQL authorization, history retention and concurrent last-seat checks passed.");
   }
-  return {rpc,close,raceLastSeat};
+  return {rpc,close,raceLastSeat,setHandle};
 }
