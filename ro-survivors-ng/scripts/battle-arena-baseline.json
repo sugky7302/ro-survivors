@@ -294,7 +294,7 @@
     },
     "mvp_arena": {
       "eventSha256": "576a88242026abb1850c76bc36b1e8195dbd8ebd550d0a404a0843383fce3ad0",
-      "snapshotSha256": "760f44a67ed3311deb8d3a355c8fe5a8adc8daf2258ded00a66b4d4015a94a5f",
+      "snapshotSha256": "1072242459d9c573bdf29b24d327d48ec1a9103864af75b81e5b95e2cd2cefdd",
       "eventTypes": {
         "monster_spawn": 368,
         "skill_cast": 66,
