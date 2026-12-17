@@ -55,3 +55,30 @@ it('導管共享來的箭術強化也算進接收技能的強化欄', () => {
   expect(shared.damage).toBeCloseTo(0.1);
   expect(sim.getSharedSkillUpgrades('coldbolt').history).toEqual([]);
 });
+
+it('轉換箭術忽略角色共通與冰箭天賦，並隨共享強化更新提示', () => {
+  const { setup, first } = legacyExpedition();
+  const ids = ['mage.1.slow', 'mage.1.coldbolt_dmg'];
+  const character = normalizeCharacter({ ...first, job: 'mage', jobLevel: 40,
+    talents: Object.fromEntries(ids.map(id => [id, 1])), expedition: { core: 'firebolt', banished: [] } });
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...setup, character, stageId: 'prontera' });
+  for (const id of ['firebolt', 'coldbolt', 'lightning']) {
+    if (!sim.skills.some(slot => slot.id === id)) sim.skills.push(createRuntimeSkillSlot(id, false));
+  }
+  for (const id of ids) {
+    sim.applyPickerChoice({ id: 'talent:' + id, kind: 'talent', targetId: id, rarity: 0, icon: '', titleKey: '', descriptionKey: '' });
+  }
+  const converted = sim.getSkillTooltipStats('firebolt')!;
+  expect(sim.getSkillTalents('lightning').map(t => t.id)).toEqual(['mage.1.slow']);
+  expect(sim.getSkillTalents('coldbolt').map(t => t.id)).toContain('mage.1.coldbolt_dmg');
+  const plan = sim.config.expeditionPlan!;
+  sim.config = { ...sim.config, talentGrowthRules: true, expeditionPlan: { ...plan, precision: 4 } };
+  sim.recomputeStats(false);
+  expect(sim.getSkillTooltipStats('firebolt')!.overflow?.critChance).toEqual(converted.overflow?.critChance);
+  const host = sim.buildSkillHost(sim.getBuffSnapshot());
+  expect(host.stats.critChance - host.convertedBoltPower!.stats.critChance).toBeCloseTo(0.08);
+  const source = sim.skills.find(slot => slot.id === 'lightning')!;
+  source.mods = { ...source.mods, dmg: 0.4 };
+  expect(sim.getSkillTooltipStats('firebolt')!.damagePerHit).toBeGreaterThan(converted.damagePerHit);
+});

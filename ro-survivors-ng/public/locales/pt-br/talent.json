@@ -22,6 +22,7 @@
     "title": "Talentos da classe",
     "hint": "Use pontos de classe para liberar cartas. O efeito começa ao escolher a carta na partida.",
     "card": "Talento",
+    "appliesTo": "Funciona com",
     "cost": "{n} pt",
     "ready": "Liberado",
     "level": "Nível da habilidade +1",
@@ -5588,13 +5589,13 @@
   "mage1Slow": {
     "name": "Geada Persistente",
     "description": {
-      "1": "Lanças de Fogo e Relâmpago viram Lanças de Gelo: continuam sendo habilidades separadas, mas as três compartilham as melhorias da partida (cada uma lança as lanças de todas), os talentos e a Divindade de Lanças de Gelo. Os bolts causam 40% menos dano."
+      "1": "Lanças de Fogo e Relâmpago se transformam em Lanças de Gelo. As três habilidades compartilham os aprimoramentos. As duas habilidades convertidas mantêm os bônus da partida e não recebem efeitos de outros talentos."
     }
   },
   "mage1WaterConduit": {
     "name": "Conduto Gélido",
     "description": {
-      "1": "Lanças de Gelo também leva as melhorias de Lanças de Fogo e Relâmpago: as que ganharem na partida (dano, alvos, lanças, recarga...), os talentos, o dano de equipamento e a Divindade delas. Com Geada Persistente, as Lanças de Fogo e Relâmpago transformadas em Lanças de Gelo também recebem tudo isso."
+      "1": "Lanças de Gelo também leva as melhorias de Lanças de Fogo e Relâmpago: as que ganharem na partida (dano, alvos, lanças, recarga...), os talentos, o dano de equipamento e a Divindade delas."
     }
   },
   "mage1WaterInfusion": {

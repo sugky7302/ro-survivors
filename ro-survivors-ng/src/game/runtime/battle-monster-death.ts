@@ -80,8 +80,8 @@ function applyFrostCoffinBurst(
   }
 }
 
-/** 處理怪物擊殺，依關卡規則記錄本局獎勵與地面掉落。 */
-export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false): void {
+/** 處理擊殺獎勵與掉落。轉換冰箭保留裝備的擊殺效果，跳過擊殺天賦。 */
+export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false, convertedBolt = false): void {
   if (monster.dead) return;
   monster.dead = true;
   monster.hp = 0;
@@ -125,7 +125,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     this.events.push({ type: 'sfx', sound: dieSound, volume: volume ?? 0.3, limit: 3 });
   }
 
-  if (!suppressProcs) runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
+  if (!convertedBolt && !suppressProcs) runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
 
   // 裝備效果：獵人的直覺（菁英擊殺）與霜棺（冰凍目標死亡爆裂）。
   applyHunterInstinct(this.gearEffectState, this.gearEffectIds, monster.elite === true);

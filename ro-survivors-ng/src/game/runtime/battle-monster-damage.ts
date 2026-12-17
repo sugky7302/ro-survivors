@@ -29,6 +29,7 @@ import { getSkillTags } from '../skills/skills.rules';
 import { MONSTER_HURT_ANIMATION_MS, type RuntimeMonster } from '../spawning/wave-spawner';
 import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
 import { triggerAt } from './battle-gear-triggers';
+import { convertedBoltStats } from './battle-stat-projection';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -152,20 +153,22 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     this.applyZeroDamageHit(monster, params);
     return;
   }
+  const convertedBolt = params.hitContext?.convertedBolt;
+  const { stats, derived } = convertedBolt ? convertedBoltStats(this.derived) ?? this : this;
   const extraEcho = params.hitContext?.extraEcho === true;
   const suppressProcs = extraEcho || params.hitContext?.suppressEquipmentProcs === true || (this.overflowRules && params.autoCast === true);
   const guardReduction = this.bossAttacks.guardReduction(monster, this.elapsedMs);
 
   const buffs = this.getBuffSnapshot();
-  const lowHp = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk);
-  const talentDamageMult = evaluateDamageMultHooks({
+  const lowHp = isPlayerLowHp(this.hp, stats.maxHp, derived.berserk);
+  const talentDamageMult = convertedBolt ? 1 : evaluateDamageMultHooks({
     grouped: this.config.talentGrowthRules,
     skillId: params.skillId,
     part: params.part,
     isBasic: params.isBasic,
     element: params.element,
     nowSec: this.elapsedMs / 1000,
-    derived: this.derived,
+    derived,
     buffs,
     hookState: this.hookState,
     monsterId: monster.id,
@@ -184,26 +187,26 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     ? this.buffs.find(({ id }) => id === SECOND_JOB_SKILLS.endowQuake.skill.id) : undefined;
   // 血債：低生命時技能傷害提高（普攻不吃）。
   const gearDamageMult = params.isBasic
-    ? 1 : bloodDebtMultiplier(this.gearEffectState, this.gearEffectIds, this.hp, this.stats.maxHp);
-  const physicalBonus = this.derived.ext['physicalBossDamage'];
+    ? 1 : bloodDebtMultiplier(this.gearEffectState, this.gearEffectIds, this.hp, stats.maxHp);
+  const physicalBonus = derived.ext['physicalBossDamage'];
   const bossFactor = physicalBonus && monster.tier !== MonsterTier.Normal &&
     !getSkillTags(params.skillId).includes(SkillTag.Magic) ? 1 + physicalBonus : 1;
-  const clockFactor = clockTowerCardFactor(this.derived.ext, monster.tier, getSkillTags(params.skillId));
+  const clockFactor = clockTowerCardFactor(derived.ext, monster.tier, getSkillTags(params.skillId));
   if (!suppressProcs) triggerTimeholderCard(this, monster, params);
   const rawDamage = params.rawDamage * bossFactor * clockFactor * (endow ? 1 + endow.value : 1) * gearDamageMult *
-    orcDamageFactor(monster.defId, this.derived.ext['orcDamage']);
+    orcDamageFactor(monster.defId, derived.ext['orcDamage']);
   const effectiveRawDamage = statusMods ? rawDamage * statusMods.atkMult : rawDamage;
   const effectiveStats =
     statusMods && statusMods.lukOverride !== null
       ? {
-          ...this.stats,
+          ...stats,
           luk: statusMods.lukOverride,
           critChance: Math.max(
             0,
-            this.stats.critChance - LUK_CRIT_PER_POINT * Math.max(0, this.stats.luk - statusMods.lukOverride),
+            stats.critChance - LUK_CRIT_PER_POINT * Math.max(0, stats.luk - statusMods.lukOverride),
           ),
         }
-      : this.stats;
+      : stats;
 
   const element = endow ? SkillTag.Earth : params.element;
   const rolled = computeSkillDamage({
@@ -216,7 +219,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     element,
     hitFlags: params.hitFlags,
     stats: effectiveStats,
-    derived: this.derived,
+    derived,
     buffs,
     talentDamageMult: talentDamageMult * (1 - guardReduction),
     playerJobId: this.config.character.job,
@@ -306,13 +309,13 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const baseDamage = result.damageBeforeOverflow ?? result.amount;
   this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
     undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs,
-    params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom);
+    params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom, convertedBolt);
   if (!suppressProcs && this.gearTriggers.length && hpBeforeHit > monster.hp) {
     triggerAt(this, TriggerEvent.OnHit, monster.x, monster.y);
   }
-  const splash = this.derived.ext['splash:' + params.skillId];
-  if (splash && !suppressProcs && !params.part && hpBeforeHit > monster.hp) {
-    const radius = this.derived.ext['splashR:' + params.skillId] * 60 * this.stats.areaMult;
+  const splash = derived.ext['splash:' + params.skillId];
+  if (splash && !convertedBolt && !suppressProcs && !params.part && hpBeforeHit > monster.hp) {
+    const radius = derived.ext['splashR:' + params.skillId] * 60 * stats.areaMult;
     const host = this.buildTalentHookHost(buffs);
     for (const other of this.findEnemiesInRadius(monster.x, monster.y, radius)) {
       if (other.id === monster.id) continue;
@@ -323,7 +326,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   if (resonance && hpBeforeHit > monster.hp) {
     setGearCooldown(this.gearEffectState, 'mage_resonance', 200);
     const { x, y } = monster;
-    const radius = 100 * this.stats.areaMult;
+    const radius = 100 * stats.areaMult;
     this.events.push({ type: 'fx', x, y, radius, fx: 'fx_ice_burst', durationMs: 350 });
     const host = this.buildTalentHookHost(buffs);
     for (const other of this.findEnemiesInRadius(x, y, radius)) {
@@ -345,7 +348,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     }
     this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius, fx: 'fx_bash_hit', durationMs: 240 });
   }
-  if (!suppressProcs) {
+  if (!convertedBolt && !suppressProcs) {
     runHitHooks(
       this.buildTalentHookHost(buffs),
       this.toHitHookTarget(monster),
@@ -353,13 +356,13 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       { skillId: params.skillId, isBasic: params.isBasic, crit: result.crit, part: params.part },
     );
   }
-  const drainChance = this.derived.ext['hunterFlyChance'] ?? 0;
+  const drainChance = derived.ext['hunterFlyChance'] ?? 0;
   if (result.lifestealHeal > 0 || drainChance > 0) {
     const rate = baseDamage > 0 ? result.lifestealHeal / baseDamage : 0;
     const addedDamage = Math.min(result.amount, hpBeforeHit) - Math.min(baseDamage, hpBeforeHit);
     const normalHeal = extraEcho ? Math.min(baseDamage, hpBeforeHit) * rate : result.lifestealHeal + addedDamage * rate;
     const heal = drainChance > 0
-      ? drainWithHunterFly(this.gearEffectState, this.stats.maxHp, normalHeal, baseDamage,
+      ? drainWithHunterFly(this.gearEffectState, stats.maxHp, normalHeal, baseDamage,
         suppressProcs || this.hp <= 0 ? 0 : drainChance, this.rng) : normalHeal;
     const hp = this.hp;
     if (heal > 0) this.healPlayer(heal, false);
@@ -373,8 +376,8 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       crit: result.crit,
       skillId: params.skillId,
       hitFlags: params.hitFlags,
-      stats: this.stats,
-      derived: this.derived,
+      stats,
+      derived,
       lowHp,
       monsterIsBoss: monster.tier !== MonsterTier.Normal,
       rng: this.rng,
@@ -392,7 +395,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       monster.ky += (dy / len) * knockForce;
     }
     if (!suppressProcs && params.skillId !== 'magnum' && this.buffs.some((buff) => buff.id === 'igniteWeapon')) {
-      const duration = queryTalentExt(this.derived, 'magnumInferno') > 0 ? 5 : 10;
+      const duration = queryTalentExt(derived, 'magnumInferno') > 0 ? 5 : 10;
       this.applyMonsterBurn(monster.id, baseDamage, duration, 'magnum');
     }
   }
@@ -461,7 +464,7 @@ export function presentMonsterHit(
   if (hurtSound) this.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
 }
 
-/** 更新怪物生命與戰鬥統計，並按設定呈現這次傷害。 */
+/** 更新怪物生命與戰鬥統計，致死時保留轉換來源供擊殺效果判定。 */
 export function applyRawDamageToMonster(
   this: BattleMonsterDamage,
   monster: RuntimeMonster,
@@ -478,6 +481,7 @@ export function applyRawDamageToMonster(
     numberElementMult?: number,
     hitSound?: Extract<BattleEvent, { type: 'sfx' }>,
     skillAtom?: true,
+    convertedBolt?: boolean,
   ): void {
   if (!this.canTargetMonster(monster) || amount <= 0) return;
   // 持續傷害、反射與追加命中可直接進入此處，必須按當前血量重新判斷。
@@ -525,7 +529,7 @@ export function applyRawDamageToMonster(
   }
 
   if (killed) {
-    this.killMonster(monster, suppressProcs);
+    this.killMonster(monster, suppressProcs, convertedBolt);
   } else if (this.config.bossPhaseRules && activateBossFury(monster, this.waveState.script.stageTier, this.elapsedMs)) {
     this.bossAttacks.cancel(monster);
   } else {

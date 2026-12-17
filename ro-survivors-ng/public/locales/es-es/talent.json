@@ -22,6 +22,7 @@
     "title": "Reserva de talentos",
     "hint": "Gasta puntos de oficio para desbloquear cartas. El efecto se activa al elegir la carta en la partida.",
     "card": "Talento",
+    "appliesTo": "Compatible con",
     "cost": "{n} pt",
     "ready": "Desbloqueado",
     "level": "Nivel de habilidad +1",
@@ -5588,13 +5589,13 @@
   "mage1Slow": {
     "name": "Escarcha persistente",
     "description": {
-      "1": "Saeta de fuego y Saeta de rayo se convierten en Saeta de hielo: siguen siendo habilidades aparte, pero los tres comparten las mejoras de la partida (cada uno lanza los bolts de todos), los talentos y el Deity de Saeta de hielo. Los bolts hacen un 40% menos de daño."
+      "1": "Saeta de fuego y Saeta de rayo se convierten en Saeta de hielo. Las tres comparten las mejoras de habilidad. Las dos convertidas conservan las bonificaciones de la partida y no reciben efectos de otros talentos."
     }
   },
   "mage1WaterConduit": {
     "name": "Conducto gélido",
     "description": {
-      "1": "Saeta de hielo se lleva también las mejoras de Saeta de fuego y Saeta de rayo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity. Con Escarcha persistente, Saeta de fuego y Saeta de rayo convertidos en Saeta de hielo también se lo llevan."
+      "1": "Saeta de hielo se lleva también las mejoras de Saeta de fuego y Saeta de rayo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity."
     }
   },
   "mage1WaterInfusion": {

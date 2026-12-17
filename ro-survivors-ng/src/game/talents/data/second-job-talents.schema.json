@@ -117,6 +117,14 @@
             "type": "string",
             "minLength": 1
           },
+          "tags": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "weapons": {
             "readOnly": true,
             "type": "array",

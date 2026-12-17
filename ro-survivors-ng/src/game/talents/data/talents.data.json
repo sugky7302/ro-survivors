@@ -41,6 +41,10 @@
         "talent.swordsman0Tempered.description.1",
         "talent.swordsman0Tempered.description.2",
         "talent.swordsman0Tempered.description.3"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "swordsman.0.bash_dmg": {
@@ -82,6 +86,10 @@
       "descriptionKeys": [
         "talent.swordsman0DeepCut.description.1",
         "talent.swordsman0DeepCut.description.2"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "swordsman.0.fatal_blow": {
@@ -169,6 +177,10 @@
         "talent.swordsman0WeaponMastery.description.1",
         "talent.swordsman0WeaponMastery.description.2",
         "talent.swordsman0WeaponMastery.description.3"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "swordsman.0.giant_slayer": {
@@ -187,6 +199,10 @@
         "talent.swordsman0GiantSlayer.description.1",
         "talent.swordsman0GiantSlayer.description.2",
         "talent.swordsman0GiantSlayer.description.3"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "swordsman.0.magnum_cd": {
@@ -273,6 +289,10 @@
         "talent.swordsman0Lethal.description.1",
         "talent.swordsman0Lethal.description.2",
         "talent.swordsman0Lethal.description.3"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "swordsman.0.warrior_reach": {
@@ -292,6 +312,10 @@
       "descriptionKeys": [
         "talent.swordsman0WarriorReach.description.1",
         "talent.swordsman0WarriorReach.description.2"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "swordsman.0.magnum_inferno": {
@@ -403,6 +427,9 @@
         "talent.swordsman1Brutality.description.3",
         "talent.swordsman1Brutality.description.4",
         "talent.swordsman1Brutality.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.1.charge": {
@@ -420,6 +447,9 @@
       "descriptionKeys": [
         "talent.swordsman1Charge.description.1",
         "talent.swordsman1Charge.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.1.double_slash": {
@@ -440,6 +470,9 @@
         "talent.swordsman1DoubleSlash.description.3",
         "talent.swordsman1DoubleSlash.description.4",
         "talent.swordsman1DoubleSlash.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.1.frenzy": {
@@ -460,6 +493,9 @@
         "talent.swordsman1Frenzy.description.3",
         "talent.swordsman1Frenzy.description.4",
         "talent.swordsman1Frenzy.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.1.auto_berserk": {
@@ -524,6 +560,9 @@
       "descriptionKeys": [
         "talent.swordsman1Bloodthirst.description.1",
         "talent.swordsman1Bloodthirst.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.1.relentless": {
@@ -586,6 +625,9 @@
       "descriptionKeys": [
         "talent.swordsman1Adrenaline.description.1",
         "talent.swordsman1Adrenaline.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.1.roar": {
@@ -604,6 +646,9 @@
       "descriptionKeys": [
         "talent.swordsman1Roar.description.1",
         "talent.swordsman1Roar.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.1.steel_fury": {
@@ -762,6 +807,9 @@
         "talent.swordsman2HardSkin.description.3",
         "talent.swordsman2HardSkin.description.4",
         "talent.swordsman2HardSkin.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.stance": {
@@ -782,6 +830,9 @@
         "talent.swordsman2Stance.description.3",
         "talent.swordsman2Stance.description.4",
         "talent.swordsman2Stance.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.recovery": {
@@ -801,6 +852,9 @@
         "talent.swordsman2Recovery.description.1",
         "talent.swordsman2Recovery.description.2",
         "talent.swordsman2Recovery.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.shield_mastery": {
@@ -820,6 +874,9 @@
         "talent.swordsman2ShieldMastery.description.1",
         "talent.swordsman2ShieldMastery.description.2",
         "talent.swordsman2ShieldMastery.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.provoke_area": {
@@ -859,6 +916,9 @@
         "talent.swordsman2EndureCd.description.1",
         "talent.swordsman2EndureCd.description.2",
         "talent.swordsman2EndureCd.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.moving_recovery": {
@@ -877,6 +937,9 @@
       "descriptionKeys": [
         "talent.swordsman2MovingRecovery.description.1",
         "talent.swordsman2MovingRecovery.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.guard_up": {
@@ -895,6 +958,9 @@
         "talent.swordsman2GuardUp.description.1",
         "talent.swordsman2GuardUp.description.2",
         "talent.swordsman2GuardUp.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.taunt": {
@@ -1053,6 +1119,9 @@
         "talent.swordsman2Parry.description.1",
         "talent.swordsman2Parry.description.2",
         "talent.swordsman2Parry.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.presence": {
@@ -1070,6 +1139,9 @@
       "descriptionKeys": [
         "talent.swordsman2Presence.description.1",
         "talent.swordsman2Presence.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.immovable": {
@@ -1087,6 +1159,9 @@
       "descriptionKeys": [
         "talent.swordsman2Immovable.description.1",
         "talent.swordsman2Immovable.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.wall": {
@@ -1104,6 +1179,9 @@
       "descriptionKeys": [
         "talent.swordsman2Wall.description.1",
         "talent.swordsman2Wall.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "swordsman.2.last_breath": {
@@ -1121,6 +1199,9 @@
       "nameKey": "talent.swordsman2LastBreath.name",
       "descriptionKeys": [
         "talent.swordsman2LastBreath.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "mage.0.firebolt_dmg": {
@@ -1187,6 +1268,9 @@
         "talent.mage0InnerHeat.description.3",
         "talent.mage0InnerHeat.description.4",
         "talent.mage0InnerHeat.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "mage.0.firebolt_bolts": {
@@ -1224,6 +1308,9 @@
       "nameKey": "talent.mage0FireInfusion.name",
       "descriptionKeys": [
         "talent.mage0FireInfusion.description.1"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "mage.0.firebolt_count": {
@@ -1330,6 +1417,9 @@
       "descriptionKeys": [
         "talent.mage0Pyro.description.1",
         "talent.mage0Pyro.description.2"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "mage.0.warmth": {
@@ -1350,6 +1440,9 @@
         "talent.mage0Warmth.description.3",
         "talent.mage0Warmth.description.4",
         "talent.mage0Warmth.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "mage.0.eternal_fire": {
@@ -1412,6 +1505,9 @@
         "talent.mage0HeatWave.description.1",
         "talent.mage0HeatWave.description.2",
         "talent.mage0HeatWave.description.3"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "mage.0.orbit_flames": {
@@ -1454,6 +1550,9 @@
       "nameKey": "talent.mage0Pyromaniac.name",
       "descriptionKeys": [
         "talent.mage0Pyromaniac.description.1"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "mage.0.firestorm": {
@@ -1470,6 +1569,9 @@
       "nameKey": "talent.mage0Firestorm.name",
       "descriptionKeys": [
         "talent.mage0Firestorm.description.1"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "mage.0.meteor": {
@@ -1487,6 +1589,9 @@
       "nameKey": "talent.mage0Meteor.name",
       "descriptionKeys": [
         "talent.mage0Meteor.description.1"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "mage.1.coldbolt_dmg": {
@@ -1550,6 +1655,9 @@
         "talent.mage1FrostDmg.description.3",
         "talent.mage1FrostDmg.description.4",
         "talent.mage1FrostDmg.description.5"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "mage.1.water_infusion": {
@@ -1567,6 +1675,9 @@
       "nameKey": "talent.mage1WaterInfusion.name",
       "descriptionKeys": [
         "talent.mage1WaterInfusion.description.1"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "mage.1.freeze": {
@@ -1652,6 +1763,9 @@
         "talent.mage1FrostArmor.description.1",
         "talent.mage1FrostArmor.description.2",
         "talent.mage1FrostArmor.description.3"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "mage.1.ice_rain": {
@@ -1737,6 +1851,9 @@
         "talent.mage1WinterSkin.description.3",
         "talent.mage1WinterSkin.description.4",
         "talent.mage1WinterSkin.description.5"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "mage.1.slow": {
@@ -1754,6 +1871,9 @@
       "nameKey": "talent.mage1Slow.name",
       "descriptionKeys": [
         "talent.mage1Slow.description.1"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "mage.1.frost_area": {
@@ -1795,6 +1915,9 @@
       "nameKey": "talent.mage1EternalWinter.name",
       "descriptionKeys": [
         "talent.mage1EternalWinter.description.1"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "mage.2.soul_dmg": {
@@ -1881,6 +2004,10 @@
         "talent.mage2QuickCast.description.3",
         "talent.mage2QuickCast.description.4",
         "talent.mage2QuickCast.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "mage.2.wind_infusion": {
@@ -1898,6 +2025,10 @@
       "nameKey": "talent.mage2WindInfusion.name",
       "descriptionKeys": [
         "talent.mage2WindInfusion.description.1"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "mage.2.stone_curse": {
@@ -1927,6 +2058,10 @@
         "talent.mage2StoneCurse.description.1",
         "talent.mage2StoneCurse.description.2",
         "talent.mage2StoneCurse.description.3"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "mage.2.soul_count": {
@@ -2075,6 +2210,10 @@
         "talent.mage2DoubleCast.description.1",
         "talent.mage2DoubleCast.description.2",
         "talent.mage2DoubleCast.description.3"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "mage.2.arcane_power": {
@@ -2094,6 +2233,10 @@
         "talent.mage2ArcanePower.description.1",
         "talent.mage2ArcanePower.description.2",
         "talent.mage2ArcanePower.description.3"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "mage.2.clearcast": {
@@ -2211,6 +2354,9 @@
         "talent.archer0OwlsEye.description.3",
         "talent.archer0OwlsEye.description.4",
         "talent.archer0OwlsEye.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.0.ds_dmg": {
@@ -2275,6 +2421,9 @@
         "talent.archer0Kiting.description.3",
         "talent.archer0Kiting.description.4",
         "talent.archer0Kiting.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.0.ds_cd": {
@@ -2376,6 +2525,9 @@
         "talent.archer0Hunter.description.1",
         "talent.archer0Hunter.description.2",
         "talent.archer0Hunter.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.0.covering_fire": {
@@ -2441,6 +2593,9 @@
       "descriptionKeys": [
         "talent.archer0DsRamp.description.1",
         "talent.archer0DsRamp.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.0.twin_arrows": {
@@ -2478,6 +2633,9 @@
       "descriptionKeys": [
         "talent.archer0VulturesEye.description.1",
         "talent.archer0VulturesEye.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.0.weak_point": {
@@ -2498,6 +2656,9 @@
         "talent.archer0WeakPoint.description.3",
         "talent.archer0WeakPoint.description.4",
         "talent.archer0WeakPoint.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.0.strafe_storm": {
@@ -2539,6 +2700,10 @@
         "talent.archer1Haste.description.3",
         "talent.archer1Haste.description.4",
         "talent.archer1Haste.description.5"
+      ],
+      "tags": [
+        "fire",
+        "ghost"
       ]
     },
     "archer.1.arcane_dmg": {
@@ -2653,6 +2818,10 @@
         "talent.archer1Insight.description.3",
         "talent.archer1Insight.description.4",
         "talent.archer1Insight.description.5"
+      ],
+      "tags": [
+        "fire",
+        "ghost"
       ]
     },
     "archer.1.fire_targets": {
@@ -2692,6 +2861,10 @@
         "talent.archer1ArcaneSurge.description.1",
         "talent.archer1ArcaneSurge.description.2",
         "talent.archer1ArcaneSurge.description.3"
+      ],
+      "tags": [
+        "fire",
+        "ghost"
       ]
     },
     "archer.1.gravity": {
@@ -2732,6 +2905,10 @@
         "talent.archer1ElementalFocus.description.3",
         "talent.archer1ElementalFocus.description.4",
         "talent.archer1ElementalFocus.description.5"
+      ],
+      "tags": [
+        "fire",
+        "ghost"
       ]
     },
     "archer.1.embers": {
@@ -2791,6 +2968,10 @@
         "talent.archer1Reach.description.1",
         "talent.archer1Reach.description.2",
         "talent.archer1Reach.description.3"
+      ],
+      "tags": [
+        "fire",
+        "ghost"
       ]
     },
     "archer.1.flow": {
@@ -2811,6 +2992,10 @@
         "talent.archer1Flow.description.3",
         "talent.archer1Flow.description.4",
         "talent.archer1Flow.description.5"
+      ],
+      "tags": [
+        "fire",
+        "ghost"
       ]
     },
     "archer.1.convergence": {
@@ -2851,6 +3036,9 @@
         "talent.archer2Field.description.3",
         "talent.archer2Field.description.4",
         "talent.archer2Field.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.2.improve_concentration": {
@@ -2893,6 +3081,9 @@
         "talent.archer2SiegeStance.description.3",
         "talent.archer2SiegeStance.description.4",
         "talent.archer2SiegeStance.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.2.camouflage": {
@@ -2911,6 +3102,9 @@
         "talent.archer2Camouflage.description.1",
         "talent.archer2Camouflage.description.2",
         "talent.archer2Camouflage.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.2.shower_dmg": {
@@ -3139,6 +3333,9 @@
       "nameKey": "talent.archer2ArrowCrafting.name",
       "descriptionKeys": [
         "talent.archer2ArrowCrafting.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "archer.2.siege_rain": {
@@ -3155,6 +3352,9 @@
       "nameKey": "talent.archer2SiegeRain.name",
       "descriptionKeys": [
         "talent.archer2SiegeRain.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "acolyte.0.angelus": {
@@ -3175,6 +3375,10 @@
         "talent.acolyte0Angelus.description.3",
         "talent.acolyte0Angelus.description.4",
         "talent.acolyte0Angelus.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "acolyte.0.heal_dmg": {
@@ -3242,6 +3446,10 @@
         "talent.acolyte0DivineProtection.description.3",
         "talent.acolyte0DivineProtection.description.4",
         "talent.acolyte0DivineProtection.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "acolyte.0.heal_area": {
@@ -3302,6 +3510,10 @@
       "descriptionKeys": [
         "talent.acolyte0GraceDmg.description.1",
         "talent.acolyte0GraceDmg.description.2"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "acolyte.0.aqua_area": {
@@ -3342,6 +3554,10 @@
         "talent.acolyte0Meditatio.description.1",
         "talent.acolyte0Meditatio.description.2",
         "talent.acolyte0Meditatio.description.3"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "acolyte.0.heal_cd": {
@@ -3382,6 +3598,10 @@
         "talent.acolyte0AquaHeal.description.1",
         "talent.acolyte0AquaHeal.description.2",
         "talent.acolyte0AquaHeal.description.3"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "acolyte.0.bless_haste": {
@@ -3399,6 +3619,10 @@
       "nameKey": "talent.acolyte0BlessHaste.name",
       "descriptionKeys": [
         "talent.acolyte0BlessHaste.description.1"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "acolyte.0.assumptio": {
@@ -3417,6 +3641,10 @@
         "talent.acolyte0Assumptio.description.1",
         "talent.acolyte0Assumptio.description.2",
         "talent.acolyte0Assumptio.description.3"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "acolyte.0.aqua_slow": {
@@ -3459,6 +3687,10 @@
         "talent.acolyte0Basilica.description.1",
         "talent.acolyte0Basilica.description.2",
         "talent.acolyte0Basilica.description.3"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "acolyte.0.mana_recharge": {
@@ -3479,6 +3711,10 @@
         "talent.acolyte0ManaRecharge.description.3",
         "talent.acolyte0ManaRecharge.description.4",
         "talent.acolyte0ManaRecharge.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "acolyte.0.fountain": {
@@ -3519,6 +3755,9 @@
         "talent.acolyte1DemonBane.description.3",
         "talent.acolyte1DemonBane.description.4",
         "talent.acolyte1DemonBane.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "acolyte.1.holy_dmg": {
@@ -3751,6 +3990,9 @@
       "descriptionKeys": [
         "talent.acolyte1Judgement.description.1",
         "talent.acolyte1Judgement.description.2"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "acolyte.1.faith": {
@@ -3771,6 +4013,9 @@
         "talent.acolyte1Faith.description.3",
         "talent.acolyte1Faith.description.4",
         "talent.acolyte1Faith.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "acolyte.1.crucis_dur": {
@@ -3816,6 +4061,9 @@
         "talent.acolyte1Suffragium.description.1",
         "talent.acolyte1Suffragium.description.2",
         "talent.acolyte1Suffragium.description.3"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "acolyte.1.purify": {
@@ -3833,6 +4081,9 @@
       "descriptionKeys": [
         "talent.acolyte1Purify.description.1",
         "talent.acolyte1Purify.description.2"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "acolyte.1.zeal": {
@@ -3851,6 +4102,9 @@
       "descriptionKeys": [
         "talent.acolyte1Zeal.description.1",
         "talent.acolyte1Zeal.description.2"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "acolyte.1.divine_judgement": {
@@ -3971,6 +4225,9 @@
         "talent.acolyte2IncreaseAgi.description.3",
         "talent.acolyte2IncreaseAgi.description.4",
         "talent.acolyte2IncreaseAgi.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "acolyte.2.fervor": {
@@ -4158,6 +4415,9 @@
         "talent.acolyte2Investigate.description.1",
         "talent.acolyte2Investigate.description.2",
         "talent.acolyte2Investigate.description.3"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "acolyte.2.holy_rhythm": {
@@ -4303,6 +4563,9 @@
         "talent.thief0Toxicology.description.3",
         "talent.thief0Toxicology.description.4",
         "talent.thief0Toxicology.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.0.edp": {
@@ -4323,6 +4586,9 @@
         "talent.thief0Edp.description.3",
         "talent.thief0Edp.description.4",
         "talent.thief0Edp.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.0.venom_mix": {
@@ -4340,6 +4606,9 @@
       "nameKey": "talent.thief0VenomMix.name",
       "descriptionKeys": [
         "talent.thief0VenomMix.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.0.poison": {
@@ -4422,6 +4691,9 @@
         "talent.thief0PoisonReact.description.1",
         "talent.thief0PoisonReact.description.2",
         "talent.thief0PoisonReact.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.0.venom_splasher": {
@@ -4439,6 +4711,9 @@
       "nameKey": "talent.thief0VenomSplasher.name",
       "descriptionKeys": [
         "talent.thief0VenomSplasher.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.0.bomb_area": {
@@ -4546,6 +4821,9 @@
         "talent.thief0EnvenomDmg.description.1",
         "talent.thief0EnvenomDmg.description.2",
         "talent.thief0EnvenomDmg.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.0.potent": {
@@ -4564,6 +4842,9 @@
         "talent.thief0Potent.description.1",
         "talent.thief0Potent.description.2",
         "talent.thief0Potent.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.0.fumes": {
@@ -4584,6 +4865,9 @@
         "talent.thief0Fumes.description.3",
         "talent.thief0Fumes.description.4",
         "talent.thief0Fumes.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.1.double_attack": {
@@ -4604,6 +4888,10 @@
         "talent.thief1DoubleAttack.description.3",
         "talent.thief1DoubleAttack.description.4",
         "talent.thief1DoubleAttack.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "thief.1.dagger": {
@@ -4808,6 +5096,10 @@
         "talent.thief1ThiefEye.description.3",
         "talent.thief1ThiefEye.description.4",
         "talent.thief1ThiefEye.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "thief.1.stone_stun": {
@@ -4923,6 +5215,10 @@
         "talent.thief1Reflexes.description.1",
         "talent.thief1Reflexes.description.2",
         "talent.thief1Reflexes.description.3"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "thief.1.crit_blow": {
@@ -4940,6 +5236,10 @@
       "descriptionKeys": [
         "talent.thief1CritBlow.description.1",
         "talent.thief1CritBlow.description.2"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "thief.1.gangster": {
@@ -4957,6 +5257,10 @@
       "descriptionKeys": [
         "talent.thief1Gangster.description.1",
         "talent.thief1Gangster.description.2"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "thief.1.sonic_blow": {
@@ -4974,6 +5278,10 @@
       "nameKey": "talent.thief1SonicBlow.name",
       "descriptionKeys": [
         "talent.thief1SonicBlow.description.1"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "thief.2.improve_dodge": {
@@ -4994,6 +5302,9 @@
         "talent.thief2ImproveDodge.description.3",
         "talent.thief2ImproveDodge.description.4",
         "talent.thief2ImproveDodge.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.stealth": {
@@ -5014,6 +5325,9 @@
         "talent.thief2Stealth.description.3",
         "talent.thief2Stealth.description.4",
         "talent.thief2Stealth.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.hiding_cd": {
@@ -5052,6 +5366,9 @@
       "descriptionKeys": [
         "talent.thief2Breath.description.1",
         "talent.thief2Breath.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.hiding_dur": {
@@ -5113,6 +5430,9 @@
         "talent.thief2Backslide.description.1",
         "talent.thief2Backslide.description.2",
         "talent.thief2Backslide.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.reject": {
@@ -5130,6 +5450,9 @@
       "descriptionKeys": [
         "talent.thief2Reject.description.1",
         "talent.thief2Reject.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.step_cd": {
@@ -5170,6 +5493,9 @@
         "talent.thief2Tough.description.1",
         "talent.thief2Tough.description.2",
         "talent.thief2Tough.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.preserve": {
@@ -5188,6 +5514,9 @@
         "talent.thief2Preserve.description.1",
         "talent.thief2Preserve.description.2",
         "talent.thief2Preserve.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.opportunist": {
@@ -5206,6 +5535,9 @@
         "talent.thief2Opportunist.description.1",
         "talent.thief2Opportunist.description.2",
         "talent.thief2Opportunist.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.step_dur": {
@@ -5267,6 +5599,9 @@
         "talent.thief2Instinct.description.1",
         "talent.thief2Instinct.description.2",
         "talent.thief2Instinct.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.caltrop_dur": {
@@ -5305,6 +5640,9 @@
       "nameKey": "talent.thief2Ambush.name",
       "descriptionKeys": [
         "talent.thief2Ambush.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.dimension_door": {
@@ -5338,6 +5676,9 @@
         "talent.thief2DimensionDoor.description.1",
         "talent.thief2DimensionDoor.description.2",
         "talent.thief2DimensionDoor.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "thief.2.cloaking": {
@@ -5379,6 +5720,9 @@
         "talent.merchant0Overcharge.description.3",
         "talent.merchant0Overcharge.description.4",
         "talent.merchant0Overcharge.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.0.haggle": {
@@ -5399,6 +5743,9 @@
         "talent.merchant0Haggle.description.3",
         "talent.merchant0Haggle.description.4",
         "talent.merchant0Haggle.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.0.discount": {
@@ -5419,6 +5766,9 @@
         "talent.merchant0Discount.description.3",
         "talent.merchant0Discount.description.4",
         "talent.merchant0Discount.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.0.zeny_count": {
@@ -5457,6 +5807,9 @@
         "talent.merchant0VendCd.description.1",
         "talent.merchant0VendCd.description.2",
         "talent.merchant0VendCd.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.0.good_eye": {
@@ -5475,6 +5828,9 @@
         "talent.merchant0GoodEye.description.1",
         "talent.merchant0GoodEye.description.2",
         "talent.merchant0GoodEye.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.0.zeny_slow": {
@@ -5492,6 +5848,9 @@
       "nameKey": "talent.merchant0ZenySlow.name",
       "descriptionKeys": [
         "talent.merchant0ZenySlow.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.0.zeny_self": {
@@ -5580,6 +5939,9 @@
       "nameKey": "talent.merchant0VendDouble.name",
       "descriptionKeys": [
         "talent.merchant0VendDouble.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.0.vend_efficient": {
@@ -5644,6 +6006,9 @@
         "talent.merchant0ZenyCd.description.1",
         "talent.merchant0ZenyCd.description.2",
         "talent.merchant0ZenyCd.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.0.zeny_pierce": {
@@ -5682,6 +6047,9 @@
         "talent.merchant0Investment.description.1",
         "talent.merchant0Investment.description.2",
         "talent.merchant0Investment.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.0.vending": {
@@ -5723,6 +6091,9 @@
         "talent.merchant1Pushcart.description.3",
         "talent.merchant1Pushcart.description.4",
         "talent.merchant1Pushcart.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.1.cart_dmg": {
@@ -5785,6 +6156,9 @@
         "talent.merchant1Reinforced.description.1",
         "talent.merchant1Reinforced.description.2",
         "talent.merchant1Reinforced.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.1.cart_cd": {
@@ -5869,6 +6243,9 @@
         "talent.merchant1Brute.description.1",
         "talent.merchant1Brute.description.2",
         "talent.merchant1Brute.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.1.enlarge_cd": {
@@ -5980,6 +6357,9 @@
         "talent.merchant1RushKnock.description.1",
         "talent.merchant1RushKnock.description.2",
         "talent.merchant1RushKnock.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.1.axe_mastery": {
@@ -6018,6 +6398,9 @@
         "talent.merchant1Momentum.description.1",
         "talent.merchant1Momentum.description.2",
         "talent.merchant1Momentum.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.1.cart_termination": {
@@ -6065,6 +6448,9 @@
         "talent.merchant2Strength.description.3",
         "talent.merchant2Strength.description.4",
         "talent.merchant2Strength.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.2.mammo_dmg": {
@@ -6212,6 +6598,9 @@
         "talent.merchant2Aim.description.3",
         "talent.merchant2Aim.description.4",
         "talent.merchant2Aim.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.2.hilt": {
@@ -6277,6 +6666,9 @@
         "talent.merchant2ArmorBreak.description.1",
         "talent.merchant2ArmorBreak.description.2",
         "talent.merchant2ArmorBreak.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.2.crit_hit": {
@@ -6294,6 +6686,9 @@
       "descriptionKeys": [
         "talent.merchant2CritHit.description.1",
         "talent.merchant2CritHit.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.2.adrenaline": {
@@ -6333,6 +6728,9 @@
         "talent.merchant2Overthrust.description.1",
         "talent.merchant2Overthrust.description.2",
         "talent.merchant2Overthrust.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.2.melt": {
@@ -6350,6 +6748,9 @@
       "descriptionKeys": [
         "talent.merchant2Melt.description.1",
         "talent.merchant2Melt.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "merchant.2.maximize": {
@@ -6395,6 +6796,9 @@
         "talent.taekwon0MildWind.description.3",
         "talent.taekwon0MildWind.description.4",
         "talent.taekwon0MildWind.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.0.tornado_dmg": {
@@ -6436,6 +6840,9 @@
         "talent.taekwon0Wind.description.1",
         "talent.taekwon0Wind.description.2",
         "talent.taekwon0Wind.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.0.tornado_cd": {
@@ -6539,6 +6946,9 @@
         "talent.taekwon0Lightness.description.1",
         "talent.taekwon0Lightness.description.2",
         "talent.taekwon0Lightness.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.0.whirl": {
@@ -6601,6 +7011,9 @@
         "talent.taekwon0StormEye.description.1",
         "talent.taekwon0StormEye.description.2",
         "talent.taekwon0StormEye.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.0.gale": {
@@ -6618,6 +7031,9 @@
       "descriptionKeys": [
         "talent.taekwon0Gale.description.1",
         "talent.taekwon0Gale.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.0.warm": {
@@ -6636,6 +7052,9 @@
       "descriptionKeys": [
         "talent.taekwon0Warm.description.1",
         "talent.taekwon0Warm.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.0.cyclone": {
@@ -6698,6 +7117,9 @@
         "talent.taekwon1Kihop.description.3",
         "talent.taekwon1Kihop.description.4",
         "talent.taekwon1Kihop.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.1.heel_dmg": {
@@ -6802,6 +7224,9 @@
         "talent.taekwon1Precision.description.1",
         "talent.taekwon1Precision.description.2",
         "talent.taekwon1Precision.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.1.concussion": {
@@ -6863,6 +7288,9 @@
       "descriptionKeys": [
         "talent.taekwon1Vital.description.1",
         "talent.taekwon1Vital.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.1.counter_area": {
@@ -6944,6 +7372,9 @@
         "talent.taekwon1Combo.description.1",
         "talent.taekwon1Combo.description.2",
         "talent.taekwon1Combo.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.1.feeling": {
@@ -6962,6 +7393,9 @@
       "descriptionKeys": [
         "talent.taekwon1Feeling.description.1",
         "talent.taekwon1Feeling.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.1.devil": {
@@ -6981,6 +7415,9 @@
       "descriptionKeys": [
         "talent.taekwon1Devil.description.1",
         "talent.taekwon1Devil.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.1.celestial": {
@@ -7022,6 +7459,9 @@
         "talent.taekwon2PeacefulBreak.description.3",
         "talent.taekwon2PeacefulBreak.description.4",
         "talent.taekwon2PeacefulBreak.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.tempered": {
@@ -7042,6 +7482,9 @@
         "talent.taekwon2Tempered.description.3",
         "talent.taekwon2Tempered.description.4",
         "talent.taekwon2Tempered.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.breathing": {
@@ -7060,6 +7503,9 @@
         "talent.taekwon2Breathing.description.1",
         "talent.taekwon2Breathing.description.2",
         "talent.taekwon2Breathing.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.sprint_cd": {
@@ -7099,6 +7545,9 @@
         "talent.taekwon2Guard.description.1",
         "talent.taekwon2Guard.description.2",
         "talent.taekwon2Guard.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.sprint_dur": {
@@ -7139,6 +7588,9 @@
         "talent.taekwon2Temper.description.1",
         "talent.taekwon2Temper.description.2",
         "talent.taekwon2Temper.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.dodge": {
@@ -7157,6 +7609,9 @@
         "talent.taekwon2Dodge.description.1",
         "talent.taekwon2Dodge.description.2",
         "talent.taekwon2Dodge.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.meditation": {
@@ -7174,6 +7629,9 @@
       "descriptionKeys": [
         "talent.taekwon2Meditation.description.1",
         "talent.taekwon2Meditation.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.mission": {
@@ -7191,6 +7649,9 @@
       "descriptionKeys": [
         "talent.taekwon2Mission.description.1",
         "talent.taekwon2Mission.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.stride": {
@@ -7209,6 +7670,9 @@
       "descriptionKeys": [
         "talent.taekwon2Stride.description.1",
         "talent.taekwon2Stride.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.iron_body": {
@@ -7227,6 +7691,9 @@
       "descriptionKeys": [
         "talent.taekwon2IronBody.description.1",
         "talent.taekwon2IronBody.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.comfort": {
@@ -7245,6 +7712,9 @@
       "descriptionKeys": [
         "talent.taekwon2Comfort.description.1",
         "talent.taekwon2Comfort.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.knowledge": {
@@ -7264,6 +7734,9 @@
       "descriptionKeys": [
         "talent.taekwon2Knowledge.description.1",
         "talent.taekwon2Knowledge.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "taekwon.2.soul_link": {
@@ -7281,6 +7754,9 @@
       "nameKey": "talent.taekwon2SoulLink.name",
       "descriptionKeys": [
         "talent.taekwon2SoulLink.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.0.dagger_throwing": {
@@ -7302,6 +7778,9 @@
         "talent.ninja0DaggerThrowing.description.3",
         "talent.ninja0DaggerThrowing.description.4",
         "talent.ninja0DaggerThrowing.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.0.shuriken_dmg": {
@@ -7343,6 +7822,9 @@
         "talent.ninja0Wrist.description.1",
         "talent.ninja0Wrist.description.2",
         "talent.ninja0Wrist.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.0.shuriken_cd": {
@@ -7446,6 +7928,9 @@
         "talent.ninja0ZenyThrow.description.1",
         "talent.ninja0ZenyThrow.description.2",
         "talent.ninja0ZenyThrow.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.0.pierce": {
@@ -7506,6 +7991,9 @@
         "talent.ninja0Barrage.description.1",
         "talent.ninja0Barrage.description.2",
         "talent.ninja0Barrage.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.0.huuma_basic": {
@@ -7607,6 +8095,10 @@
         "talent.ninja1NinjaSoul.description.3",
         "talent.ninja1NinjaSoul.description.4",
         "talent.ninja1NinjaSoul.description.5"
+      ],
+      "tags": [
+        "fire",
+        "wind"
       ]
     },
     "ninja.1.petals_dmg": {
@@ -7671,6 +8163,10 @@
         "talent.ninja1Chakra.description.1",
         "talent.ninja1Chakra.description.2",
         "talent.ninja1Chakra.description.3"
+      ],
+      "tags": [
+        "fire",
+        "wind"
       ]
     },
     "ninja.1.petals_count": {
@@ -7774,6 +8270,10 @@
         "talent.ninja1Expansion.description.1",
         "talent.ninja1Expansion.description.2",
         "talent.ninja1Expansion.description.3"
+      ],
+      "tags": [
+        "fire",
+        "wind"
       ]
     },
     "ninja.1.casting": {
@@ -7792,6 +8292,10 @@
         "talent.ninja1Casting.description.1",
         "talent.ninja1Casting.description.2",
         "talent.ninja1Casting.description.3"
+      ],
+      "tags": [
+        "fire",
+        "wind"
       ]
     },
     "ninja.1.ice": {
@@ -7851,6 +8355,10 @@
         "talent.ninja1Exorcism.description.1",
         "talent.ninja1Exorcism.description.2",
         "talent.ninja1Exorcism.description.3"
+      ],
+      "tags": [
+        "fire",
+        "wind"
       ]
     },
     "ninja.1.izayoi": {
@@ -7869,6 +8377,10 @@
       "descriptionKeys": [
         "talent.ninja1Izayoi.description.1",
         "talent.ninja1Izayoi.description.2"
+      ],
+      "tags": [
+        "fire",
+        "wind"
       ]
     },
     "ninja.1.elements": {
@@ -7888,6 +8400,10 @@
       "descriptionKeys": [
         "talent.ninja1Elements.description.1",
         "talent.ninja1Elements.description.2"
+      ],
+      "tags": [
+        "fire",
+        "wind"
       ]
     },
     "ninja.1.raigeki": {
@@ -7929,6 +8445,9 @@
         "talent.ninja2Cicada.description.3",
         "talent.ninja2Cicada.description.4",
         "talent.ninja2Cicada.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.2.kunai_dmg": {
@@ -7970,6 +8489,9 @@
         "talent.ninja2WindFeet.description.1",
         "talent.ninja2WindFeet.description.2",
         "talent.ninja2WindFeet.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.2.kunai_cd": {
@@ -8009,6 +8531,9 @@
         "talent.ninja2VitalPoint.description.1",
         "talent.ninja2VitalPoint.description.2",
         "talent.ninja2VitalPoint.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.2.kunai_count": {
@@ -8048,6 +8573,9 @@
       "descriptionKeys": [
         "talent.ninja2Lethal.description.1",
         "talent.ninja2Lethal.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.2.mirror": {
@@ -8124,6 +8652,9 @@
         "talent.ninja2Illusion.description.1",
         "talent.ninja2Illusion.description.2",
         "talent.ninja2Illusion.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.2.shadow": {
@@ -8141,6 +8672,9 @@
       "descriptionKeys": [
         "talent.ninja2Shadow.description.1",
         "talent.ninja2Shadow.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.2.mist": {
@@ -8201,6 +8735,9 @@
         "talent.ninja2Tatami.description.1",
         "talent.ninja2Tatami.description.2",
         "talent.ninja2Tatami.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.2.issen": {
@@ -8219,6 +8756,9 @@
       "descriptionKeys": [
         "talent.ninja2Issen.description.1",
         "talent.ninja2Issen.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.2.yamikumo": {
@@ -8238,6 +8778,9 @@
       "descriptionKeys": [
         "talent.ninja2Yamikumo.description.1",
         "talent.ninja2Yamikumo.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "ninja.2.kunai_storm": {
@@ -8279,6 +8822,9 @@
         "talent.gunslinger0ChainAction.description.3",
         "talent.gunslinger0ChainAction.description.4",
         "talent.gunslinger0ChainAction.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.0.triple_dmg": {
@@ -8487,6 +9033,9 @@
         "talent.gunslinger0Gatling.description.1",
         "talent.gunslinger0Gatling.description.2",
         "talent.gunslinger0Gatling.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.0.adjustment": {
@@ -8504,6 +9053,9 @@
       "descriptionKeys": [
         "talent.gunslinger0Adjustment.description.1",
         "talent.gunslinger0Adjustment.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.0.heat_barrel": {
@@ -8522,6 +9074,9 @@
       "descriptionKeys": [
         "talent.gunslinger0HeatBarrel.description.1",
         "talent.gunslinger0HeatBarrel.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.0.fire_dance": {
@@ -8584,6 +9139,9 @@
         "talent.gunslinger1Madness.description.3",
         "talent.gunslinger1Madness.description.4",
         "talent.gunslinger1Madness.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.1.spread_dmg": {
@@ -8646,6 +9204,9 @@
         "talent.gunslinger1Vest.description.1",
         "talent.gunslinger1Vest.description.2",
         "talent.gunslinger1Vest.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.1.spread_area": {
@@ -8749,6 +9310,9 @@
         "talent.gunslinger1Tough.description.1",
         "talent.gunslinger1Tough.description.2",
         "talent.gunslinger1Tough.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.1.knockback": {
@@ -8828,6 +9392,9 @@
       "descriptionKeys": [
         "talent.gunslinger1PAlter.description.1",
         "talent.gunslinger1PAlter.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.1.mass_spiral": {
@@ -8846,6 +9413,9 @@
       "descriptionKeys": [
         "talent.gunslinger1MassSpiral.description.1",
         "talent.gunslinger1MassSpiral.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.1.banishing": {
@@ -8865,6 +9435,9 @@
       "descriptionKeys": [
         "talent.gunslinger1Banishing.description.1",
         "talent.gunslinger1Banishing.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.1.last_stand": {
@@ -8907,6 +9480,9 @@
         "talent.gunslinger2SingleAction.description.3",
         "talent.gunslinger2SingleAction.description.4",
         "talent.gunslinger2SingleAction.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.2.tracking_dmg": {
@@ -8951,6 +9527,9 @@
         "talent.gunslinger2SnakeEye.description.3",
         "talent.gunslinger2SnakeEye.description.4",
         "talent.gunslinger2SnakeEye.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.2.tracking_cd": {
@@ -9011,6 +9590,9 @@
         "talent.gunslinger2Sight.description.1",
         "talent.gunslinger2Sight.description.2",
         "talent.gunslinger2Sight.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.2.headshot": {
@@ -9029,6 +9611,9 @@
       "descriptionKeys": [
         "talent.gunslinger2Headshot.description.1",
         "talent.gunslinger2Headshot.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.2.drift_area": {
@@ -9068,6 +9653,9 @@
         "talent.gunslinger2Calm.description.1",
         "talent.gunslinger2Calm.description.2",
         "talent.gunslinger2Calm.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.2.drift_cd": {
@@ -9127,6 +9715,9 @@
         "talent.gunslinger2Bullseye.description.1",
         "talent.gunslinger2Bullseye.description.2",
         "talent.gunslinger2Bullseye.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.2.drift_stun": {
@@ -9165,6 +9756,9 @@
       "descriptionKeys": [
         "talent.gunslinger2MagicalBullet.description.1",
         "talent.gunslinger2MagicalBullet.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.2.fallen_angel": {
@@ -9184,6 +9778,9 @@
       "descriptionKeys": [
         "talent.gunslinger2FallenAngel.description.1",
         "talent.gunslinger2FallenAngel.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "gunslinger.2.hammer_of_god": {
@@ -9252,6 +9849,9 @@
       "nameKey": "talent.knight0P0.name",
       "descriptionKeys": [
         "talent.knight0P0.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.0.p1": {
@@ -9272,6 +9872,9 @@
         "talent.knight0P1.description.3",
         "talent.knight0P1.description.4",
         "talent.knight0P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.0.p2": {
@@ -9292,6 +9895,9 @@
         "talent.knight0P2.description.3",
         "talent.knight0P2.description.4",
         "talent.knight0P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.0.p3": {
@@ -9312,6 +9918,9 @@
         "talent.knight0P3.description.3",
         "talent.knight0P3.description.4",
         "talent.knight0P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.0.p4": {
@@ -9332,6 +9941,9 @@
         "talent.knight0P4.description.3",
         "talent.knight0P4.description.4",
         "talent.knight0P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.0.p5": {
@@ -9352,6 +9964,9 @@
         "talent.knight0P5.description.3",
         "talent.knight0P5.description.4",
         "talent.knight0P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.0.p6": {
@@ -9372,6 +9987,9 @@
         "talent.knight0P6.description.3",
         "talent.knight0P6.description.4",
         "talent.knight0P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.0.s1a1": {
@@ -9629,6 +10247,9 @@
       "nameKey": "talent.knight0S2af.name",
       "descriptionKeys": [
         "talent.knight0S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.0.s2b1": {
@@ -9712,6 +10333,9 @@
       "nameKey": "talent.knight0S2bf.name",
       "descriptionKeys": [
         "talent.knight0S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.1.s1": {
@@ -9784,6 +10408,9 @@
         "talent.knight1P1.description.3",
         "talent.knight1P1.description.4",
         "talent.knight1P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.1.p2": {
@@ -9804,6 +10431,9 @@
         "talent.knight1P2.description.3",
         "talent.knight1P2.description.4",
         "talent.knight1P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.1.p3": {
@@ -9824,6 +10454,9 @@
         "talent.knight1P3.description.3",
         "talent.knight1P3.description.4",
         "talent.knight1P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.1.p4": {
@@ -9844,6 +10477,9 @@
         "talent.knight1P4.description.3",
         "talent.knight1P4.description.4",
         "talent.knight1P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.1.p5": {
@@ -9891,6 +10527,9 @@
         "talent.knight1P6.description.3",
         "talent.knight1P6.description.4",
         "talent.knight1P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.1.s1a1": {
@@ -9974,6 +10613,9 @@
       "nameKey": "talent.knight1S1af.name",
       "descriptionKeys": [
         "talent.knight1S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.1.s1b1": {
@@ -10057,6 +10699,9 @@
       "nameKey": "talent.knight1S1bf.name",
       "descriptionKeys": [
         "talent.knight1S1bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.1.s2a1": {
@@ -10141,6 +10786,9 @@
       "nameKey": "talent.knight1S2af.name",
       "descriptionKeys": [
         "talent.knight1S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.1.s2b1": {
@@ -10299,6 +10947,9 @@
         "talent.knight2P1.description.3",
         "talent.knight2P1.description.4",
         "talent.knight2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.2.p2": {
@@ -10319,6 +10970,9 @@
         "talent.knight2P2.description.3",
         "talent.knight2P2.description.4",
         "talent.knight2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.2.p3": {
@@ -10339,6 +10993,9 @@
         "talent.knight2P3.description.3",
         "talent.knight2P3.description.4",
         "talent.knight2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.2.p4": {
@@ -10359,6 +11016,9 @@
         "talent.knight2P4.description.3",
         "talent.knight2P4.description.4",
         "talent.knight2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.2.p5": {
@@ -10379,6 +11039,9 @@
         "talent.knight2P5.description.3",
         "talent.knight2P5.description.4",
         "talent.knight2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.2.p6": {
@@ -10399,6 +11062,9 @@
         "talent.knight2P6.description.3",
         "talent.knight2P6.description.4",
         "talent.knight2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.2.s1a1": {
@@ -10482,6 +11148,9 @@
       "nameKey": "talent.knight2S1af.name",
       "descriptionKeys": [
         "talent.knight2S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.2.s1b1": {
@@ -10524,6 +11193,9 @@
         "talent.knight2S1b2.description.1",
         "talent.knight2S1b2.description.2",
         "talent.knight2S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.2.s1b3": {
@@ -10649,6 +11321,9 @@
       "nameKey": "talent.knight2S2af.name",
       "descriptionKeys": [
         "talent.knight2S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "knight.2.s2b1": {
@@ -10732,6 +11407,9 @@
       "nameKey": "talent.knight2S2bf.name",
       "descriptionKeys": [
         "talent.knight2S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.s1": {
@@ -10779,6 +11457,9 @@
       "nameKey": "talent.crusader0P0.name",
       "descriptionKeys": [
         "talent.crusader0P0.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.p1": {
@@ -10799,6 +11480,9 @@
         "talent.crusader0P1.description.3",
         "talent.crusader0P1.description.4",
         "talent.crusader0P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.p2": {
@@ -10819,6 +11503,9 @@
         "talent.crusader0P2.description.3",
         "talent.crusader0P2.description.4",
         "talent.crusader0P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.p3": {
@@ -10839,6 +11526,9 @@
         "talent.crusader0P3.description.3",
         "talent.crusader0P3.description.4",
         "talent.crusader0P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.p4": {
@@ -10883,6 +11573,9 @@
         "talent.crusader0P5.description.3",
         "talent.crusader0P5.description.4",
         "talent.crusader0P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.p6": {
@@ -10903,6 +11596,9 @@
         "talent.crusader0P6.description.3",
         "talent.crusader0P6.description.4",
         "talent.crusader0P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.s1a1": {
@@ -10966,6 +11662,9 @@
       "descriptionKeys": [
         "talent.crusader0S1a3.description.1",
         "talent.crusader0S1a3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.s1af": {
@@ -11006,6 +11705,9 @@
         "talent.crusader0S1b1.description.1",
         "talent.crusader0S1b1.description.2",
         "talent.crusader0S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.s1b2": {
@@ -11025,6 +11727,9 @@
         "talent.crusader0S1b2.description.1",
         "talent.crusader0S1b2.description.2",
         "talent.crusader0S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.s1b3": {
@@ -11043,6 +11748,9 @@
       "descriptionKeys": [
         "talent.crusader0S1b3.description.1",
         "talent.crusader0S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.s1bf": {
@@ -11060,6 +11768,9 @@
       "nameKey": "talent.crusader0S1bf.name",
       "descriptionKeys": [
         "talent.crusader0S1bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.0.s2a1": {
@@ -11236,6 +11947,9 @@
       "nameKey": "talent.crusader0S2bf.name",
       "descriptionKeys": [
         "talent.crusader0S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.1.s1": {
@@ -11284,6 +11998,9 @@
         "talent.crusader1P0.description.3",
         "talent.crusader1P0.description.4",
         "talent.crusader1P0.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "crusader.1.p1": {
@@ -11304,6 +12021,9 @@
         "talent.crusader1P1.description.3",
         "talent.crusader1P1.description.4",
         "talent.crusader1P1.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "crusader.1.p2": {
@@ -11324,6 +12044,9 @@
         "talent.crusader1P2.description.3",
         "talent.crusader1P2.description.4",
         "talent.crusader1P2.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "crusader.1.p3": {
@@ -11367,6 +12090,9 @@
         "talent.crusader1P4.description.3",
         "talent.crusader1P4.description.4",
         "talent.crusader1P4.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "crusader.1.p5": {
@@ -11387,6 +12113,9 @@
         "talent.crusader1P5.description.3",
         "talent.crusader1P5.description.4",
         "talent.crusader1P5.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "crusader.1.p6": {
@@ -11407,6 +12136,9 @@
         "talent.crusader1P6.description.3",
         "talent.crusader1P6.description.4",
         "talent.crusader1P6.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "crusader.1.s1a1": {
@@ -11490,6 +12222,9 @@
       "nameKey": "talent.crusader1S1af.name",
       "descriptionKeys": [
         "talent.crusader1S1af.description.1"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "crusader.1.s1b1": {
@@ -11640,6 +12375,9 @@
       "descriptionKeys": [
         "talent.crusader1S2a3.description.1",
         "talent.crusader1S2a3.description.2"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "crusader.1.s2af": {
@@ -11657,6 +12395,9 @@
       "nameKey": "talent.crusader1S2af.name",
       "descriptionKeys": [
         "talent.crusader1S2af.description.1"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "crusader.1.s2b1": {
@@ -11796,6 +12537,9 @@
         "talent.crusader2P0.description.3",
         "talent.crusader2P0.description.4",
         "talent.crusader2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.p1": {
@@ -11816,6 +12560,9 @@
         "talent.crusader2P1.description.3",
         "talent.crusader2P1.description.4",
         "talent.crusader2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.p2": {
@@ -11836,6 +12583,9 @@
         "talent.crusader2P2.description.3",
         "talent.crusader2P2.description.4",
         "talent.crusader2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.p3": {
@@ -11856,6 +12606,9 @@
         "talent.crusader2P3.description.3",
         "talent.crusader2P3.description.4",
         "talent.crusader2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.p4": {
@@ -11876,6 +12629,9 @@
         "talent.crusader2P4.description.3",
         "talent.crusader2P4.description.4",
         "talent.crusader2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.p5": {
@@ -11896,6 +12652,9 @@
         "talent.crusader2P5.description.3",
         "talent.crusader2P5.description.4",
         "talent.crusader2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.p6": {
@@ -11916,6 +12675,9 @@
         "talent.crusader2P6.description.3",
         "talent.crusader2P6.description.4",
         "talent.crusader2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.s1a1": {
@@ -12003,6 +12765,9 @@
       "nameKey": "talent.crusader2S1af.name",
       "descriptionKeys": [
         "talent.crusader2S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.s1b1": {
@@ -12136,6 +12901,9 @@
         "talent.crusader2S2a2.description.1",
         "talent.crusader2S2a2.description.2",
         "talent.crusader2S2a2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.s2a3": {
@@ -12154,6 +12922,9 @@
       "descriptionKeys": [
         "talent.crusader2S2a3.description.1",
         "talent.crusader2S2a3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.s2af": {
@@ -12194,6 +12965,9 @@
         "talent.crusader2S2b1.description.1",
         "talent.crusader2S2b1.description.2",
         "talent.crusader2S2b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.s2b2": {
@@ -12234,6 +13008,9 @@
       "descriptionKeys": [
         "talent.crusader2S2b3.description.1",
         "talent.crusader2S2b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "crusader.2.s2bf": {
@@ -12302,6 +13079,9 @@
         "talent.wizard0P0.description.3",
         "talent.wizard0P0.description.4",
         "talent.wizard0P0.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "wizard.0.p1": {
@@ -12322,6 +13102,9 @@
         "talent.wizard0P1.description.3",
         "talent.wizard0P1.description.4",
         "talent.wizard0P1.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "wizard.0.p2": {
@@ -12342,6 +13125,9 @@
         "talent.wizard0P2.description.3",
         "talent.wizard0P2.description.4",
         "talent.wizard0P2.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "wizard.0.p3": {
@@ -12362,6 +13148,9 @@
         "talent.wizard0P3.description.3",
         "talent.wizard0P3.description.4",
         "talent.wizard0P3.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "wizard.0.p4": {
@@ -12382,6 +13171,9 @@
         "talent.wizard0P4.description.3",
         "talent.wizard0P4.description.4",
         "talent.wizard0P4.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "wizard.0.p5": {
@@ -12402,6 +13194,9 @@
         "talent.wizard0P5.description.3",
         "talent.wizard0P5.description.4",
         "talent.wizard0P5.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "wizard.0.p6": {
@@ -12422,6 +13217,9 @@
         "talent.wizard0P6.description.3",
         "talent.wizard0P6.description.4",
         "talent.wizard0P6.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "wizard.0.s1a1": {
@@ -12678,6 +13476,9 @@
       "nameKey": "talent.wizard0S2af.name",
       "descriptionKeys": [
         "talent.wizard0S2af.description.1"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "wizard.0.s2b1": {
@@ -12761,6 +13562,9 @@
       "nameKey": "talent.wizard0S2bf.name",
       "descriptionKeys": [
         "talent.wizard0S2bf.description.1"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "wizard.1.s1": {
@@ -12809,6 +13613,9 @@
         "talent.wizard1P0.description.3",
         "talent.wizard1P0.description.4",
         "talent.wizard1P0.description.5"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "wizard.1.p1": {
@@ -12829,6 +13636,9 @@
         "talent.wizard1P1.description.3",
         "talent.wizard1P1.description.4",
         "talent.wizard1P1.description.5"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "wizard.1.p2": {
@@ -12849,6 +13659,9 @@
         "talent.wizard1P2.description.3",
         "talent.wizard1P2.description.4",
         "talent.wizard1P2.description.5"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "wizard.1.p3": {
@@ -12869,6 +13682,9 @@
         "talent.wizard1P3.description.3",
         "talent.wizard1P3.description.4",
         "talent.wizard1P3.description.5"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "wizard.1.p4": {
@@ -12889,6 +13705,9 @@
         "talent.wizard1P4.description.3",
         "talent.wizard1P4.description.4",
         "talent.wizard1P4.description.5"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "wizard.1.p5": {
@@ -12909,6 +13728,9 @@
         "talent.wizard1P5.description.3",
         "talent.wizard1P5.description.4",
         "talent.wizard1P5.description.5"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "wizard.1.p6": {
@@ -12929,6 +13751,9 @@
         "talent.wizard1P6.description.3",
         "talent.wizard1P6.description.4",
         "talent.wizard1P6.description.5"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "wizard.1.s1a1": {
@@ -13012,6 +13837,9 @@
       "nameKey": "talent.wizard1S1af.name",
       "descriptionKeys": [
         "talent.wizard1S1af.description.1"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "wizard.1.s1b1": {
@@ -13075,6 +13903,9 @@
       "descriptionKeys": [
         "talent.wizard1S1b3.description.1",
         "talent.wizard1S1b3.description.2"
+      ],
+      "tags": [
+        "water"
       ]
     },
     "wizard.1.s1bf": {
@@ -13316,6 +14147,9 @@
         "talent.wizard2P0.description.3",
         "talent.wizard2P0.description.4",
         "talent.wizard2P0.description.5"
+      ],
+      "tags": [
+        "wind"
       ]
     },
     "wizard.2.p1": {
@@ -13336,6 +14170,9 @@
         "talent.wizard2P1.description.3",
         "talent.wizard2P1.description.4",
         "talent.wizard2P1.description.5"
+      ],
+      "tags": [
+        "wind"
       ]
     },
     "wizard.2.p2": {
@@ -13356,6 +14193,9 @@
         "talent.wizard2P2.description.3",
         "talent.wizard2P2.description.4",
         "talent.wizard2P2.description.5"
+      ],
+      "tags": [
+        "wind"
       ]
     },
     "wizard.2.p3": {
@@ -13376,6 +14216,9 @@
         "talent.wizard2P3.description.3",
         "talent.wizard2P3.description.4",
         "talent.wizard2P3.description.5"
+      ],
+      "tags": [
+        "wind"
       ]
     },
     "wizard.2.p4": {
@@ -13396,6 +14239,9 @@
         "talent.wizard2P4.description.3",
         "talent.wizard2P4.description.4",
         "talent.wizard2P4.description.5"
+      ],
+      "tags": [
+        "wind"
       ]
     },
     "wizard.2.p5": {
@@ -13416,6 +14262,9 @@
         "talent.wizard2P5.description.3",
         "talent.wizard2P5.description.4",
         "talent.wizard2P5.description.5"
+      ],
+      "tags": [
+        "wind"
       ]
     },
     "wizard.2.p6": {
@@ -13436,6 +14285,9 @@
         "talent.wizard2P6.description.3",
         "talent.wizard2P6.description.4",
         "talent.wizard2P6.description.5"
+      ],
+      "tags": [
+        "wind"
       ]
     },
     "wizard.2.s1a1": {
@@ -13519,6 +14371,9 @@
       "nameKey": "talent.wizard2S1af.name",
       "descriptionKeys": [
         "talent.wizard2S1af.description.1"
+      ],
+      "tags": [
+        "wind"
       ]
     },
     "wizard.2.s1b1": {
@@ -13775,6 +14630,9 @@
       "nameKey": "talent.wizard2S2bf.name",
       "descriptionKeys": [
         "talent.wizard2S2bf.description.1"
+      ],
+      "tags": [
+        "wind"
       ]
     },
     "sage.0.s1": {
@@ -13846,6 +14704,10 @@
         "talent.sage0P1.description.3",
         "talent.sage0P1.description.4",
         "talent.sage0P1.description.5"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.p2": {
@@ -13866,6 +14728,10 @@
         "talent.sage0P2.description.3",
         "talent.sage0P2.description.4",
         "talent.sage0P2.description.5"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.p3": {
@@ -13886,6 +14752,10 @@
         "talent.sage0P3.description.3",
         "talent.sage0P3.description.4",
         "talent.sage0P3.description.5"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.p4": {
@@ -13906,6 +14776,10 @@
         "talent.sage0P4.description.3",
         "talent.sage0P4.description.4",
         "talent.sage0P4.description.5"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.p5": {
@@ -13926,6 +14800,10 @@
         "talent.sage0P5.description.3",
         "talent.sage0P5.description.4",
         "talent.sage0P5.description.5"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.p6": {
@@ -13946,6 +14824,10 @@
         "talent.sage0P6.description.3",
         "talent.sage0P6.description.4",
         "talent.sage0P6.description.5"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.s1a1": {
@@ -14009,6 +14891,10 @@
       "descriptionKeys": [
         "talent.sage0S1a3.description.1",
         "talent.sage0S1a3.description.2"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.s1af": {
@@ -14071,6 +14957,10 @@
         "talent.sage0S1b2.description.1",
         "talent.sage0S1b2.description.2",
         "talent.sage0S1b2.description.3"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.s1b3": {
@@ -14133,6 +15023,10 @@
         "talent.sage0S2a1.description.1",
         "talent.sage0S2a1.description.2",
         "talent.sage0S2a1.description.3"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.s2a2": {
@@ -14259,6 +15153,10 @@
       "descriptionKeys": [
         "talent.sage0S2b3.description.1",
         "talent.sage0S2b3.description.2"
+      ],
+      "tags": [
+        "fire",
+        "water"
       ]
     },
     "sage.0.s2bf": {
@@ -14327,6 +15225,9 @@
         "talent.sage1P0.description.3",
         "talent.sage1P0.description.4",
         "talent.sage1P0.description.5"
+      ],
+      "tags": [
+        "earth"
       ]
     },
     "sage.1.p1": {
@@ -14347,6 +15248,9 @@
         "talent.sage1P1.description.3",
         "talent.sage1P1.description.4",
         "talent.sage1P1.description.5"
+      ],
+      "tags": [
+        "earth"
       ]
     },
     "sage.1.p2": {
@@ -14367,6 +15271,9 @@
         "talent.sage1P2.description.3",
         "talent.sage1P2.description.4",
         "talent.sage1P2.description.5"
+      ],
+      "tags": [
+        "earth"
       ]
     },
     "sage.1.p3": {
@@ -14387,6 +15294,9 @@
         "talent.sage1P3.description.3",
         "talent.sage1P3.description.4",
         "talent.sage1P3.description.5"
+      ],
+      "tags": [
+        "earth"
       ]
     },
     "sage.1.p4": {
@@ -14407,6 +15317,9 @@
         "talent.sage1P4.description.3",
         "talent.sage1P4.description.4",
         "talent.sage1P4.description.5"
+      ],
+      "tags": [
+        "earth"
       ]
     },
     "sage.1.p5": {
@@ -14427,6 +15340,9 @@
         "talent.sage1P5.description.3",
         "talent.sage1P5.description.4",
         "talent.sage1P5.description.5"
+      ],
+      "tags": [
+        "earth"
       ]
     },
     "sage.1.p6": {
@@ -14447,6 +15363,9 @@
         "talent.sage1P6.description.3",
         "talent.sage1P6.description.4",
         "talent.sage1P6.description.5"
+      ],
+      "tags": [
+        "earth"
       ]
     },
     "sage.1.s1a1": {
@@ -14530,6 +15449,9 @@
       "nameKey": "talent.sage1S1af.name",
       "descriptionKeys": [
         "talent.sage1S1af.description.1"
+      ],
+      "tags": [
+        "earth"
       ]
     },
     "sage.1.s1b1": {
@@ -14700,6 +15622,9 @@
       "nameKey": "talent.sage1S2af.name",
       "descriptionKeys": [
         "talent.sage1S2af.description.1"
+      ],
+      "tags": [
+        "earth"
       ]
     },
     "sage.1.s2b1": {
@@ -14835,6 +15760,9 @@
         "talent.sage2P0.description.3",
         "talent.sage2P0.description.4",
         "talent.sage2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.p1": {
@@ -14855,6 +15783,9 @@
         "talent.sage2P1.description.3",
         "talent.sage2P1.description.4",
         "talent.sage2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.p2": {
@@ -14875,6 +15806,9 @@
         "talent.sage2P2.description.3",
         "talent.sage2P2.description.4",
         "talent.sage2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.p3": {
@@ -14895,6 +15829,9 @@
         "talent.sage2P3.description.3",
         "talent.sage2P3.description.4",
         "talent.sage2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.p4": {
@@ -14915,6 +15852,9 @@
         "talent.sage2P4.description.3",
         "talent.sage2P4.description.4",
         "talent.sage2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.p5": {
@@ -14935,6 +15875,9 @@
         "talent.sage2P5.description.3",
         "talent.sage2P5.description.4",
         "talent.sage2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.p6": {
@@ -14955,6 +15898,9 @@
         "talent.sage2P6.description.3",
         "talent.sage2P6.description.4",
         "talent.sage2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s1a1": {
@@ -14975,6 +15921,9 @@
         "talent.sage2S1a1.description.1",
         "talent.sage2S1a1.description.2",
         "talent.sage2S1a1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s1a2": {
@@ -15014,6 +15963,9 @@
       "nameKey": "talent.sage2S1a3.name",
       "descriptionKeys": [
         "talent.sage2S1a3.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s1af": {
@@ -15031,6 +15983,9 @@
       "nameKey": "talent.sage2S1af.name",
       "descriptionKeys": [
         "talent.sage2S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s1b1": {
@@ -15051,6 +16006,9 @@
         "talent.sage2S1b1.description.1",
         "talent.sage2S1b1.description.2",
         "talent.sage2S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s1b2": {
@@ -15091,6 +16049,9 @@
       "descriptionKeys": [
         "talent.sage2S1b3.description.1",
         "talent.sage2S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s1bf": {
@@ -15152,6 +16113,9 @@
       "descriptionKeys": [
         "talent.sage2S2a2.description.1",
         "talent.sage2S2a2.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s2a3": {
@@ -15171,6 +16135,9 @@
         "talent.sage2S2a3.description.1",
         "talent.sage2S2a3.description.2",
         "talent.sage2S2a3.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s2af": {
@@ -15233,6 +16200,9 @@
         "talent.sage2S2b2.description.1",
         "talent.sage2S2b2.description.2",
         "talent.sage2S2b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s2b3": {
@@ -15251,6 +16221,9 @@
       "descriptionKeys": [
         "talent.sage2S2b3.description.1",
         "talent.sage2S2b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "sage.2.s2bf": {
@@ -15268,6 +16241,9 @@
       "nameKey": "talent.sage2S2bf.name",
       "descriptionKeys": [
         "talent.sage2S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.blitz": {
@@ -15365,6 +16341,9 @@
       "nameKey": "talent.hunter0AutoBlitz.name",
       "descriptionKeys": [
         "talent.hunter0AutoBlitz.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.blitz_dmg": {
@@ -15448,6 +16427,9 @@
       "nameKey": "talent.hunter0DeadlyDive.name",
       "descriptionKeys": [
         "talent.hunter0DeadlyDive.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.hawk_eye": {
@@ -15468,6 +16450,9 @@
         "talent.hunter0HawkEye.description.3",
         "talent.hunter0HawkEye.description.4",
         "talent.hunter0HawkEye.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.plumage": {
@@ -15488,6 +16473,9 @@
         "talent.hunter0Plumage.description.3",
         "talent.hunter0Plumage.description.4",
         "talent.hunter0Plumage.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.keen_eye": {
@@ -15508,6 +16496,9 @@
         "talent.hunter0KeenEye.description.3",
         "talent.hunter0KeenEye.description.4",
         "talent.hunter0KeenEye.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.raptor": {
@@ -15528,6 +16519,9 @@
         "talent.hunter0Raptor.description.3",
         "talent.hunter0Raptor.description.4",
         "talent.hunter0Raptor.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.patient": {
@@ -15548,6 +16542,9 @@
         "talent.hunter0Patient.description.3",
         "talent.hunter0Patient.description.4",
         "talent.hunter0Patient.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.wind_sign": {
@@ -15568,6 +16565,9 @@
         "talent.hunter0WindSign.description.3",
         "talent.hunter0WindSign.description.4",
         "talent.hunter0WindSign.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.wingbeat": {
@@ -15588,6 +16588,9 @@
         "talent.hunter0Wingbeat.description.3",
         "talent.hunter0Wingbeat.description.4",
         "talent.hunter0Wingbeat.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.detecting": {
@@ -15643,6 +16646,9 @@
         "talent.hunter0DetectMark.description.1",
         "talent.hunter0DetectMark.description.2",
         "talent.hunter0DetectMark.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.detect_cd": {
@@ -15682,6 +16688,9 @@
       "nameKey": "talent.hunter0PreyChain.name",
       "descriptionKeys": [
         "talent.hunter0PreyChain.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.hunt_focus": {
@@ -15702,6 +16711,9 @@
         "talent.hunter0HuntFocus.description.1",
         "talent.hunter0HuntFocus.description.2",
         "talent.hunter0HuntFocus.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.hunt_crit": {
@@ -15720,6 +16732,9 @@
       "descriptionKeys": [
         "talent.hunter0HuntCrit.description.1",
         "talent.hunter0HuntCrit.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.hunt_speed": {
@@ -15739,6 +16754,9 @@
         "talent.hunter0HuntSpeed.description.1",
         "talent.hunter0HuntSpeed.description.2",
         "talent.hunter0HuntSpeed.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.0.kill_order": {
@@ -15756,6 +16774,9 @@
       "nameKey": "talent.hunter0KillOrder.name",
       "descriptionKeys": [
         "talent.hunter0KillOrder.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.claymore": {
@@ -15853,6 +16874,9 @@
       "nameKey": "talent.hunter1Rearm.name",
       "descriptionKeys": [
         "talent.hunter1Rearm.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.trap_research": {
@@ -15936,6 +16960,9 @@
       "nameKey": "talent.hunter1BigCharge.name",
       "descriptionKeys": [
         "talent.hunter1BigCharge.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.camouflage": {
@@ -15956,6 +16983,9 @@
         "talent.hunter1Camouflage.description.3",
         "talent.hunter1Camouflage.description.4",
         "talent.hunter1Camouflage.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.silent_step": {
@@ -15976,6 +17006,9 @@
         "talent.hunter1SilentStep.description.3",
         "talent.hunter1SilentStep.description.4",
         "talent.hunter1SilentStep.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.trapper": {
@@ -15996,6 +17029,9 @@
         "talent.hunter1Trapper.description.3",
         "talent.hunter1Trapper.description.4",
         "talent.hunter1Trapper.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.ambush": {
@@ -16016,6 +17052,9 @@
         "talent.hunter1Ambush.description.3",
         "talent.hunter1Ambush.description.4",
         "talent.hunter1Ambush.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.survival": {
@@ -16036,6 +17075,9 @@
         "talent.hunter1Survival.description.3",
         "talent.hunter1Survival.description.4",
         "talent.hunter1Survival.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.ambusher": {
@@ -16056,6 +17098,9 @@
         "talent.hunter1Ambusher.description.3",
         "talent.hunter1Ambusher.description.4",
         "talent.hunter1Ambusher.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.steady_hand": {
@@ -16076,6 +17121,9 @@
         "talent.hunter1SteadyHand.description.3",
         "talent.hunter1SteadyHand.description.4",
         "talent.hunter1SteadyHand.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.sandman": {
@@ -16110,6 +17158,9 @@
         "talent.hunter1SleepExtra.description.1",
         "talent.hunter1SleepExtra.description.2",
         "talent.hunter1SleepExtra.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.nightmare": {
@@ -16129,6 +17180,9 @@
         "talent.hunter1Nightmare.description.1",
         "talent.hunter1Nightmare.description.2",
         "talent.hunter1Nightmare.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.sand_cd": {
@@ -16167,6 +17221,9 @@
       "nameKey": "talent.hunter1SleepSpread.name",
       "descriptionKeys": [
         "talent.hunter1SleepSpread.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.sand_area": {
@@ -16209,6 +17266,9 @@
         "talent.hunter1SandWeaken.description.1",
         "talent.hunter1SandWeaken.description.2",
         "talent.hunter1SandWeaken.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.sand_slow": {
@@ -16228,6 +17288,9 @@
         "talent.hunter1SandSlow.description.1",
         "talent.hunter1SandSlow.description.2",
         "talent.hunter1SandSlow.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.1.sand_field": {
@@ -16245,6 +17308,9 @@
       "nameKey": "talent.hunter1SandField.name",
       "descriptionKeys": [
         "talent.hunter1SandField.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "hunter.2.beast_strafing": {
@@ -16428,6 +17494,10 @@
       "nameKey": "talent.hunter2HeavyShot.name",
       "descriptionKeys": [
         "talent.hunter2HeavyShot.description.1"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "hunter.2.beast_bane": {
@@ -16448,6 +17518,10 @@
         "talent.hunter2BeastBane.description.3",
         "talent.hunter2BeastBane.description.4",
         "talent.hunter2BeastBane.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "hunter.2.bite": {
@@ -16468,6 +17542,10 @@
         "talent.hunter2Bite.description.3",
         "talent.hunter2Bite.description.4",
         "talent.hunter2Bite.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "hunter.2.longbow": {
@@ -16514,6 +17592,10 @@
         "talent.hunter2Tailwind.description.3",
         "talent.hunter2Tailwind.description.4",
         "talent.hunter2Tailwind.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "hunter.2.tension": {
@@ -16534,6 +17616,10 @@
         "talent.hunter2Tension.description.3",
         "talent.hunter2Tension.description.4",
         "talent.hunter2Tension.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "hunter.2.instinct": {
@@ -16554,6 +17640,10 @@
         "talent.hunter2Instinct.description.3",
         "talent.hunter2Instinct.description.4",
         "talent.hunter2Instinct.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "hunter.2.beast_hunter": {
@@ -16574,6 +17664,10 @@
         "talent.hunter2BeastHunter.description.3",
         "talent.hunter2BeastHunter.description.4",
         "talent.hunter2BeastHunter.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "hunter.2.phantasmic": {
@@ -16671,6 +17765,10 @@
       "nameKey": "talent.hunter2GhostTrail.name",
       "descriptionKeys": [
         "talent.hunter2GhostTrail.description.1"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "hunter.2.phantasm_dmg": {
@@ -16713,6 +17811,10 @@
         "talent.hunter2Execute.description.1",
         "talent.hunter2Execute.description.2",
         "talent.hunter2Execute.description.3"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "hunter.2.mortal_aim": {
@@ -16752,6 +17854,10 @@
       "nameKey": "talent.hunter2CoupDeGrace.name",
       "descriptionKeys": [
         "talent.hunter2CoupDeGrace.description.1"
+      ],
+      "tags": [
+        "ghost",
+        "neutral"
       ]
     },
     "bard.0.s1": {
@@ -16824,6 +17930,9 @@
         "talent.bard0P1.description.3",
         "talent.bard0P1.description.4",
         "talent.bard0P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.0.p2": {
@@ -16844,6 +17953,9 @@
         "talent.bard0P2.description.3",
         "talent.bard0P2.description.4",
         "talent.bard0P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.0.p3": {
@@ -16864,6 +17976,9 @@
         "talent.bard0P3.description.3",
         "talent.bard0P3.description.4",
         "talent.bard0P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.0.p4": {
@@ -16884,6 +17999,9 @@
         "talent.bard0P4.description.3",
         "talent.bard0P4.description.4",
         "talent.bard0P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.0.p5": {
@@ -16904,6 +18022,9 @@
         "talent.bard0P5.description.3",
         "talent.bard0P5.description.4",
         "talent.bard0P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.0.p6": {
@@ -16924,6 +18045,9 @@
         "talent.bard0P6.description.3",
         "talent.bard0P6.description.4",
         "talent.bard0P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.0.s1a1": {
@@ -17007,6 +18131,9 @@
       "nameKey": "talent.bard0S1af.name",
       "descriptionKeys": [
         "talent.bard0S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.0.s1b1": {
@@ -17177,6 +18304,9 @@
       "nameKey": "talent.bard0S2af.name",
       "descriptionKeys": [
         "talent.bard0S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.0.s2b1": {
@@ -17312,6 +18442,9 @@
         "talent.bard1P0.description.3",
         "talent.bard1P0.description.4",
         "talent.bard1P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.p1": {
@@ -17332,6 +18465,9 @@
         "talent.bard1P1.description.3",
         "talent.bard1P1.description.4",
         "talent.bard1P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.p2": {
@@ -17352,6 +18488,9 @@
         "talent.bard1P2.description.3",
         "talent.bard1P2.description.4",
         "talent.bard1P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.p3": {
@@ -17372,6 +18511,9 @@
         "talent.bard1P3.description.3",
         "talent.bard1P3.description.4",
         "talent.bard1P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.p4": {
@@ -17392,6 +18534,9 @@
         "talent.bard1P4.description.3",
         "talent.bard1P4.description.4",
         "talent.bard1P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.p5": {
@@ -17412,6 +18557,9 @@
         "talent.bard1P5.description.3",
         "talent.bard1P5.description.4",
         "talent.bard1P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.p6": {
@@ -17432,6 +18580,9 @@
         "talent.bard1P6.description.3",
         "talent.bard1P6.description.4",
         "talent.bard1P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.s1a1": {
@@ -17452,6 +18603,9 @@
         "talent.bard1S1a1.description.1",
         "talent.bard1S1a1.description.2",
         "talent.bard1S1a1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.s1a2": {
@@ -17536,6 +18690,9 @@
         "talent.bard1S1b1.description.1",
         "talent.bard1S1b1.description.2",
         "talent.bard1S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.s1b2": {
@@ -17555,6 +18712,9 @@
         "talent.bard1S1b2.description.1",
         "talent.bard1S1b2.description.2",
         "talent.bard1S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.s1b3": {
@@ -17573,6 +18733,9 @@
       "descriptionKeys": [
         "talent.bard1S1b3.description.1",
         "talent.bard1S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.s1bf": {
@@ -17699,6 +18862,9 @@
         "talent.bard1S2b1.description.1",
         "talent.bard1S2b1.description.2",
         "talent.bard1S2b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.s2b2": {
@@ -17718,6 +18884,9 @@
         "talent.bard1S2b2.description.1",
         "talent.bard1S2b2.description.2",
         "talent.bard1S2b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.s2b3": {
@@ -17736,6 +18905,9 @@
       "descriptionKeys": [
         "talent.bard1S2b3.description.1",
         "talent.bard1S2b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.1.s2bf": {
@@ -17753,6 +18925,9 @@
       "nameKey": "talent.bard1S2bf.name",
       "descriptionKeys": [
         "talent.bard1S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s1": {
@@ -17801,6 +18976,9 @@
         "talent.bard2P0.description.3",
         "talent.bard2P0.description.4",
         "talent.bard2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.p1": {
@@ -17821,6 +18999,9 @@
         "talent.bard2P1.description.3",
         "talent.bard2P1.description.4",
         "talent.bard2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.p2": {
@@ -17841,6 +19022,9 @@
         "talent.bard2P2.description.3",
         "talent.bard2P2.description.4",
         "talent.bard2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.p3": {
@@ -17861,6 +19045,9 @@
         "talent.bard2P3.description.3",
         "talent.bard2P3.description.4",
         "talent.bard2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.p4": {
@@ -17881,6 +19068,9 @@
         "talent.bard2P4.description.3",
         "talent.bard2P4.description.4",
         "talent.bard2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.p5": {
@@ -17901,6 +19091,9 @@
         "talent.bard2P5.description.3",
         "talent.bard2P5.description.4",
         "talent.bard2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.p6": {
@@ -17921,6 +19114,9 @@
         "talent.bard2P6.description.3",
         "talent.bard2P6.description.4",
         "talent.bard2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s1a1": {
@@ -17984,6 +19180,9 @@
       "descriptionKeys": [
         "talent.bard2S1a3.description.1",
         "talent.bard2S1a3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s1af": {
@@ -18024,6 +19223,9 @@
         "talent.bard2S1b1.description.1",
         "talent.bard2S1b1.description.2",
         "talent.bard2S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s1b2": {
@@ -18043,6 +19245,9 @@
         "talent.bard2S1b2.description.1",
         "talent.bard2S1b2.description.2",
         "talent.bard2S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s1b3": {
@@ -18061,6 +19266,9 @@
       "descriptionKeys": [
         "talent.bard2S1b3.description.1",
         "talent.bard2S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s1bf": {
@@ -18078,6 +19286,9 @@
       "nameKey": "talent.bard2S1bf.name",
       "descriptionKeys": [
         "talent.bard2S1bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s2a1": {
@@ -18120,6 +19331,9 @@
         "talent.bard2S2a2.description.1",
         "talent.bard2S2a2.description.2",
         "talent.bard2S2a2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s2a3": {
@@ -18181,6 +19395,9 @@
         "talent.bard2S2b1.description.1",
         "talent.bard2S2b1.description.2",
         "talent.bard2S2b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s2b2": {
@@ -18200,6 +19417,9 @@
         "talent.bard2S2b2.description.1",
         "talent.bard2S2b2.description.2",
         "talent.bard2S2b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s2b3": {
@@ -18218,6 +19438,9 @@
       "descriptionKeys": [
         "talent.bard2S2b3.description.1",
         "talent.bard2S2b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "bard.2.s2bf": {
@@ -18235,6 +19458,9 @@
       "nameKey": "talent.bard2S2bf.name",
       "descriptionKeys": [
         "talent.bard2S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.0.s1": {
@@ -18283,6 +19509,10 @@
         "talent.priest0P0.description.3",
         "talent.priest0P0.description.4",
         "talent.priest0P0.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.p1": {
@@ -18303,6 +19533,10 @@
         "talent.priest0P1.description.3",
         "talent.priest0P1.description.4",
         "talent.priest0P1.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.p2": {
@@ -18323,6 +19557,10 @@
         "talent.priest0P2.description.3",
         "talent.priest0P2.description.4",
         "talent.priest0P2.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.p3": {
@@ -18343,6 +19581,10 @@
         "talent.priest0P3.description.3",
         "talent.priest0P3.description.4",
         "talent.priest0P3.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.p4": {
@@ -18363,6 +19605,10 @@
         "talent.priest0P4.description.3",
         "talent.priest0P4.description.4",
         "talent.priest0P4.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.p5": {
@@ -18383,6 +19629,10 @@
         "talent.priest0P5.description.3",
         "talent.priest0P5.description.4",
         "talent.priest0P5.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.p6": {
@@ -18403,6 +19653,10 @@
         "talent.priest0P6.description.3",
         "talent.priest0P6.description.4",
         "talent.priest0P6.description.5"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.s1a1": {
@@ -18466,6 +19720,10 @@
       "descriptionKeys": [
         "talent.priest0S1a3.description.1",
         "talent.priest0S1a3.description.2"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.s1af": {
@@ -18596,6 +19854,10 @@
         "talent.priest0S2a1.description.1",
         "talent.priest0S2a1.description.2",
         "talent.priest0S2a1.description.3"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.s2a2": {
@@ -18636,6 +19898,10 @@
       "descriptionKeys": [
         "talent.priest0S2a3.description.1",
         "talent.priest0S2a3.description.2"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.s2af": {
@@ -18676,6 +19942,10 @@
         "talent.priest0S2b1.description.1",
         "talent.priest0S2b1.description.2",
         "talent.priest0S2b1.description.3"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.s2b2": {
@@ -18695,6 +19965,10 @@
         "talent.priest0S2b2.description.1",
         "talent.priest0S2b2.description.2",
         "talent.priest0S2b2.description.3"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.s2b3": {
@@ -18713,6 +19987,10 @@
       "descriptionKeys": [
         "talent.priest0S2b3.description.1",
         "talent.priest0S2b3.description.2"
+      ],
+      "tags": [
+        "holy",
+        "neutral"
       ]
     },
     "priest.0.s2bf": {
@@ -18781,6 +20059,9 @@
         "talent.priest1P0.description.3",
         "talent.priest1P0.description.4",
         "talent.priest1P0.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "priest.1.p1": {
@@ -18801,6 +20082,9 @@
         "talent.priest1P1.description.3",
         "talent.priest1P1.description.4",
         "talent.priest1P1.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "priest.1.p2": {
@@ -18847,6 +20131,9 @@
         "talent.priest1P3.description.3",
         "talent.priest1P3.description.4",
         "talent.priest1P3.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "priest.1.p4": {
@@ -18867,6 +20154,9 @@
         "talent.priest1P4.description.3",
         "talent.priest1P4.description.4",
         "talent.priest1P4.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "priest.1.p5": {
@@ -18887,6 +20177,9 @@
         "talent.priest1P5.description.3",
         "talent.priest1P5.description.4",
         "talent.priest1P5.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "priest.1.p6": {
@@ -18907,6 +20200,9 @@
         "talent.priest1P6.description.3",
         "talent.priest1P6.description.4",
         "talent.priest1P6.description.5"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "priest.1.s1a1": {
@@ -18990,6 +20286,9 @@
       "nameKey": "talent.priest1S1af.name",
       "descriptionKeys": [
         "talent.priest1S1af.description.1"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "priest.1.s1b1": {
@@ -19247,6 +20546,9 @@
       "nameKey": "talent.priest1S2bf.name",
       "descriptionKeys": [
         "talent.priest1S2bf.description.1"
+      ],
+      "tags": [
+        "holy"
       ]
     },
     "priest.2.s1": {
@@ -19295,6 +20597,9 @@
         "talent.priest2P0.description.3",
         "talent.priest2P0.description.4",
         "talent.priest2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.p1": {
@@ -19315,6 +20620,9 @@
         "talent.priest2P1.description.3",
         "talent.priest2P1.description.4",
         "talent.priest2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.p2": {
@@ -19335,6 +20643,9 @@
         "talent.priest2P2.description.3",
         "talent.priest2P2.description.4",
         "talent.priest2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.p3": {
@@ -19378,6 +20689,9 @@
         "talent.priest2P4.description.3",
         "talent.priest2P4.description.4",
         "talent.priest2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.p5": {
@@ -19398,6 +20712,9 @@
         "talent.priest2P5.description.3",
         "talent.priest2P5.description.4",
         "talent.priest2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.p6": {
@@ -19418,6 +20735,9 @@
         "talent.priest2P6.description.3",
         "talent.priest2P6.description.4",
         "talent.priest2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.s1a1": {
@@ -19438,6 +20758,9 @@
         "talent.priest2S1a1.description.1",
         "talent.priest2S1a1.description.2",
         "talent.priest2S1a1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.s1a2": {
@@ -19521,6 +20844,9 @@
         "talent.priest2S1b1.description.1",
         "talent.priest2S1b1.description.2",
         "talent.priest2S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.s1b2": {
@@ -19540,6 +20866,9 @@
         "talent.priest2S1b2.description.1",
         "talent.priest2S1b2.description.2",
         "talent.priest2S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.s1b3": {
@@ -19558,6 +20887,9 @@
       "descriptionKeys": [
         "talent.priest2S1b3.description.1",
         "talent.priest2S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.s1bf": {
@@ -19598,6 +20930,9 @@
         "talent.priest2S2a1.description.1",
         "talent.priest2S2a1.description.2",
         "talent.priest2S2a1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.s2a2": {
@@ -19681,6 +21016,9 @@
         "talent.priest2S2b1.description.1",
         "talent.priest2S2b1.description.2",
         "talent.priest2S2b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.s2b2": {
@@ -19700,6 +21038,9 @@
         "talent.priest2S2b2.description.1",
         "talent.priest2S2b2.description.2",
         "talent.priest2S2b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.s2b3": {
@@ -19718,6 +21059,9 @@
       "descriptionKeys": [
         "talent.priest2S2b3.description.1",
         "talent.priest2S2b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "priest.2.s2bf": {
@@ -19735,6 +21079,9 @@
       "nameKey": "talent.priest2S2bf.name",
       "descriptionKeys": [
         "talent.priest2S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.0.s1": {
@@ -19806,6 +21153,9 @@
         "talent.monk0P1.description.3",
         "talent.monk0P1.description.4",
         "talent.monk0P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.0.p2": {
@@ -19826,6 +21176,9 @@
         "talent.monk0P2.description.3",
         "talent.monk0P2.description.4",
         "talent.monk0P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.0.p3": {
@@ -19846,6 +21199,9 @@
         "talent.monk0P3.description.3",
         "talent.monk0P3.description.4",
         "talent.monk0P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.0.p4": {
@@ -19866,6 +21222,9 @@
         "talent.monk0P4.description.3",
         "talent.monk0P4.description.4",
         "talent.monk0P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.0.p5": {
@@ -19886,6 +21245,9 @@
         "talent.monk0P5.description.3",
         "talent.monk0P5.description.4",
         "talent.monk0P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.0.p6": {
@@ -19906,6 +21268,9 @@
         "talent.monk0P6.description.3",
         "talent.monk0P6.description.4",
         "talent.monk0P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.0.s1a1": {
@@ -20077,6 +21442,9 @@
       "nameKey": "talent.monk0S1bf.name",
       "descriptionKeys": [
         "talent.monk0S1bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.0.s2a1": {
@@ -20160,6 +21528,9 @@
       "nameKey": "talent.monk0S2af.name",
       "descriptionKeys": [
         "talent.monk0S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.0.s2b1": {
@@ -20295,6 +21666,9 @@
         "talent.monk1P0.description.3",
         "talent.monk1P0.description.4",
         "talent.monk1P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.1.p1": {
@@ -20315,6 +21689,9 @@
         "talent.monk1P1.description.3",
         "talent.monk1P1.description.4",
         "talent.monk1P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.1.p2": {
@@ -20335,6 +21712,9 @@
         "talent.monk1P2.description.3",
         "talent.monk1P2.description.4",
         "talent.monk1P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.1.p3": {
@@ -20355,6 +21735,9 @@
         "talent.monk1P3.description.3",
         "talent.monk1P3.description.4",
         "talent.monk1P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.1.p4": {
@@ -20398,6 +21781,9 @@
         "talent.monk1P5.description.3",
         "talent.monk1P5.description.4",
         "talent.monk1P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.1.p6": {
@@ -20418,6 +21804,9 @@
         "talent.monk1P6.description.3",
         "talent.monk1P6.description.4",
         "talent.monk1P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.1.s1a1": {
@@ -20501,6 +21890,9 @@
       "nameKey": "talent.monk1S1af.name",
       "descriptionKeys": [
         "talent.monk1S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.1.s1b1": {
@@ -20543,6 +21935,9 @@
         "talent.monk1S1b2.description.1",
         "talent.monk1S1b2.description.2",
         "talent.monk1S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.1.s1b3": {
@@ -20754,6 +22149,9 @@
       "nameKey": "talent.monk1S2bf.name",
       "descriptionKeys": [
         "talent.monk1S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.s1": {
@@ -20802,6 +22200,9 @@
         "talent.monk2P0.description.3",
         "talent.monk2P0.description.4",
         "talent.monk2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.p1": {
@@ -20822,6 +22223,9 @@
         "talent.monk2P1.description.3",
         "talent.monk2P1.description.4",
         "talent.monk2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.p2": {
@@ -20842,6 +22246,9 @@
         "talent.monk2P2.description.3",
         "talent.monk2P2.description.4",
         "talent.monk2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.p3": {
@@ -20862,6 +22269,9 @@
         "talent.monk2P3.description.3",
         "talent.monk2P3.description.4",
         "talent.monk2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.p4": {
@@ -20882,6 +22292,9 @@
         "talent.monk2P4.description.3",
         "talent.monk2P4.description.4",
         "talent.monk2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.p5": {
@@ -20902,6 +22315,9 @@
         "talent.monk2P5.description.3",
         "talent.monk2P5.description.4",
         "talent.monk2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.p6": {
@@ -20922,6 +22338,9 @@
         "talent.monk2P6.description.3",
         "talent.monk2P6.description.4",
         "talent.monk2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.s1a1": {
@@ -20985,6 +22404,9 @@
       "descriptionKeys": [
         "talent.monk2S1a3.description.1",
         "talent.monk2S1a3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.s1af": {
@@ -21025,6 +22447,9 @@
         "talent.monk2S1b1.description.1",
         "talent.monk2S1b1.description.2",
         "talent.monk2S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.s1b2": {
@@ -21044,6 +22469,9 @@
         "talent.monk2S1b2.description.1",
         "talent.monk2S1b2.description.2",
         "talent.monk2S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.s1b3": {
@@ -21062,6 +22490,9 @@
       "descriptionKeys": [
         "talent.monk2S1b3.description.1",
         "talent.monk2S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.s1bf": {
@@ -21166,6 +22597,9 @@
       "nameKey": "talent.monk2S2af.name",
       "descriptionKeys": [
         "talent.monk2S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "monk.2.s2b1": {
@@ -21323,6 +22757,9 @@
         "talent.assassin0P1.description.3",
         "talent.assassin0P1.description.4",
         "talent.assassin0P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.0.p2": {
@@ -21366,6 +22803,9 @@
         "talent.assassin0P3.description.3",
         "talent.assassin0P3.description.4",
         "talent.assassin0P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.0.p4": {
@@ -21386,6 +22826,9 @@
         "talent.assassin0P4.description.3",
         "talent.assassin0P4.description.4",
         "talent.assassin0P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.0.p5": {
@@ -21406,6 +22849,9 @@
         "talent.assassin0P5.description.3",
         "talent.assassin0P5.description.4",
         "talent.assassin0P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.0.p6": {
@@ -21426,6 +22872,9 @@
         "talent.assassin0P6.description.3",
         "talent.assassin0P6.description.4",
         "talent.assassin0P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.0.s1a1": {
@@ -21509,6 +22958,9 @@
       "nameKey": "talent.assassin0S1af.name",
       "descriptionKeys": [
         "talent.assassin0S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.0.s1b1": {
@@ -21592,6 +23044,9 @@
       "nameKey": "talent.assassin0S1bf.name",
       "descriptionKeys": [
         "talent.assassin0S1bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.0.s2a1": {
@@ -21675,6 +23130,9 @@
       "nameKey": "talent.assassin0S2af.name",
       "descriptionKeys": [
         "talent.assassin0S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.0.s2b1": {
@@ -21810,6 +23268,9 @@
         "talent.assassin1P0.description.3",
         "talent.assassin1P0.description.4",
         "talent.assassin1P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.p1": {
@@ -21830,6 +23291,9 @@
         "talent.assassin1P1.description.3",
         "talent.assassin1P1.description.4",
         "talent.assassin1P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.p2": {
@@ -21850,6 +23314,9 @@
         "talent.assassin1P2.description.3",
         "talent.assassin1P2.description.4",
         "talent.assassin1P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.p3": {
@@ -21870,6 +23337,9 @@
         "talent.assassin1P3.description.3",
         "talent.assassin1P3.description.4",
         "talent.assassin1P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.p4": {
@@ -21890,6 +23360,9 @@
         "talent.assassin1P4.description.3",
         "talent.assassin1P4.description.4",
         "talent.assassin1P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.p5": {
@@ -21910,6 +23383,9 @@
         "talent.assassin1P5.description.3",
         "talent.assassin1P5.description.4",
         "talent.assassin1P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.p6": {
@@ -21930,6 +23406,9 @@
         "talent.assassin1P6.description.3",
         "talent.assassin1P6.description.4",
         "talent.assassin1P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.s1a1": {
@@ -21972,6 +23451,9 @@
         "talent.assassin1S1a2.description.1",
         "talent.assassin1S1a2.description.2",
         "talent.assassin1S1a2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.s1a3": {
@@ -22033,6 +23515,9 @@
         "talent.assassin1S1b1.description.1",
         "talent.assassin1S1b1.description.2",
         "talent.assassin1S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.s1b2": {
@@ -22052,6 +23537,9 @@
         "talent.assassin1S1b2.description.1",
         "talent.assassin1S1b2.description.2",
         "talent.assassin1S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.s1b3": {
@@ -22070,6 +23558,9 @@
       "descriptionKeys": [
         "talent.assassin1S1b3.description.1",
         "talent.assassin1S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.1.s1bf": {
@@ -22311,6 +23802,9 @@
         "talent.assassin2P0.description.3",
         "talent.assassin2P0.description.4",
         "talent.assassin2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.p1": {
@@ -22331,6 +23825,9 @@
         "talent.assassin2P1.description.3",
         "talent.assassin2P1.description.4",
         "talent.assassin2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.p2": {
@@ -22351,6 +23848,9 @@
         "talent.assassin2P2.description.3",
         "talent.assassin2P2.description.4",
         "talent.assassin2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.p3": {
@@ -22371,6 +23871,9 @@
         "talent.assassin2P3.description.3",
         "talent.assassin2P3.description.4",
         "talent.assassin2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.p4": {
@@ -22391,6 +23894,9 @@
         "talent.assassin2P4.description.3",
         "talent.assassin2P4.description.4",
         "talent.assassin2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.p5": {
@@ -22411,6 +23917,9 @@
         "talent.assassin2P5.description.3",
         "talent.assassin2P5.description.4",
         "talent.assassin2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.p6": {
@@ -22431,6 +23940,9 @@
         "talent.assassin2P6.description.3",
         "talent.assassin2P6.description.4",
         "talent.assassin2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.s1a1": {
@@ -22493,6 +24005,9 @@
       "nameKey": "talent.assassin2S1a3.name",
       "descriptionKeys": [
         "talent.assassin2S1a3.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.s1af": {
@@ -22533,6 +24048,9 @@
         "talent.assassin2S1b1.description.1",
         "talent.assassin2S1b1.description.2",
         "talent.assassin2S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.s1b2": {
@@ -22552,6 +24070,9 @@
         "talent.assassin2S1b2.description.1",
         "talent.assassin2S1b2.description.2",
         "talent.assassin2S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.s1b3": {
@@ -22570,6 +24091,9 @@
       "descriptionKeys": [
         "talent.assassin2S1b3.description.1",
         "talent.assassin2S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.s1bf": {
@@ -22587,6 +24111,9 @@
       "nameKey": "talent.assassin2S1bf.name",
       "descriptionKeys": [
         "talent.assassin2S1bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.s2a1": {
@@ -22670,6 +24197,9 @@
       "nameKey": "talent.assassin2S2af.name",
       "descriptionKeys": [
         "talent.assassin2S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "assassin.2.s2b1": {
@@ -22829,6 +24359,9 @@
         "talent.rogue0P1.description.3",
         "talent.rogue0P1.description.4",
         "talent.rogue0P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.0.p2": {
@@ -22849,6 +24382,9 @@
         "talent.rogue0P2.description.3",
         "talent.rogue0P2.description.4",
         "talent.rogue0P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.0.p3": {
@@ -22869,6 +24405,9 @@
         "talent.rogue0P3.description.3",
         "talent.rogue0P3.description.4",
         "talent.rogue0P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.0.p4": {
@@ -22889,6 +24428,9 @@
         "talent.rogue0P4.description.3",
         "talent.rogue0P4.description.4",
         "talent.rogue0P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.0.p5": {
@@ -22909,6 +24451,9 @@
         "talent.rogue0P5.description.3",
         "talent.rogue0P5.description.4",
         "talent.rogue0P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.0.p6": {
@@ -22929,6 +24474,9 @@
         "talent.rogue0P6.description.3",
         "talent.rogue0P6.description.4",
         "talent.rogue0P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.0.s1a1": {
@@ -23012,6 +24560,9 @@
       "nameKey": "talent.rogue0S1af.name",
       "descriptionKeys": [
         "talent.rogue0S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.0.s1b1": {
@@ -23269,6 +24820,9 @@
       "nameKey": "talent.rogue0S2bf.name",
       "descriptionKeys": [
         "talent.rogue0S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.s1": {
@@ -23317,6 +24871,9 @@
         "talent.rogue1P0.description.3",
         "talent.rogue1P0.description.4",
         "talent.rogue1P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.p1": {
@@ -23337,6 +24894,9 @@
         "talent.rogue1P1.description.3",
         "talent.rogue1P1.description.4",
         "talent.rogue1P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.p2": {
@@ -23357,6 +24917,9 @@
         "talent.rogue1P2.description.3",
         "talent.rogue1P2.description.4",
         "talent.rogue1P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.p3": {
@@ -23377,6 +24940,9 @@
         "talent.rogue1P3.description.3",
         "talent.rogue1P3.description.4",
         "talent.rogue1P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.p4": {
@@ -23397,6 +24963,9 @@
         "talent.rogue1P4.description.3",
         "talent.rogue1P4.description.4",
         "talent.rogue1P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.p5": {
@@ -23417,6 +24986,9 @@
         "talent.rogue1P5.description.3",
         "talent.rogue1P5.description.4",
         "talent.rogue1P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.p6": {
@@ -23437,6 +25009,9 @@
         "talent.rogue1P6.description.3",
         "talent.rogue1P6.description.4",
         "talent.rogue1P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.s1a1": {
@@ -23478,6 +25053,9 @@
         "talent.rogue1S1a2.description.1",
         "talent.rogue1S1a2.description.2",
         "talent.rogue1S1a2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.s1a3": {
@@ -23540,6 +25118,9 @@
         "talent.rogue1S1b1.description.1",
         "talent.rogue1S1b1.description.2",
         "talent.rogue1S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.s1b2": {
@@ -23559,6 +25140,9 @@
         "talent.rogue1S1b2.description.1",
         "talent.rogue1S1b2.description.2",
         "talent.rogue1S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.s1b3": {
@@ -23577,6 +25161,9 @@
       "descriptionKeys": [
         "talent.rogue1S1b3.description.1",
         "talent.rogue1S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.s1bf": {
@@ -23594,6 +25181,9 @@
       "nameKey": "talent.rogue1S1bf.name",
       "descriptionKeys": [
         "talent.rogue1S1bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.s2a1": {
@@ -23677,6 +25267,9 @@
       "nameKey": "talent.rogue1S2af.name",
       "descriptionKeys": [
         "talent.rogue1S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.1.s2b1": {
@@ -23760,6 +25353,9 @@
       "nameKey": "talent.rogue1S2bf.name",
       "descriptionKeys": [
         "talent.rogue1S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.s1": {
@@ -23808,6 +25404,9 @@
         "talent.rogue2P0.description.3",
         "talent.rogue2P0.description.4",
         "talent.rogue2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.p1": {
@@ -23828,6 +25427,9 @@
         "talent.rogue2P1.description.3",
         "talent.rogue2P1.description.4",
         "talent.rogue2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.p2": {
@@ -23848,6 +25450,9 @@
         "talent.rogue2P2.description.3",
         "talent.rogue2P2.description.4",
         "talent.rogue2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.p3": {
@@ -23868,6 +25473,9 @@
         "talent.rogue2P3.description.3",
         "talent.rogue2P3.description.4",
         "talent.rogue2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.p4": {
@@ -23888,6 +25496,9 @@
         "talent.rogue2P4.description.3",
         "talent.rogue2P4.description.4",
         "talent.rogue2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.p5": {
@@ -23908,6 +25519,9 @@
         "talent.rogue2P5.description.3",
         "talent.rogue2P5.description.4",
         "talent.rogue2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.p6": {
@@ -23928,6 +25542,9 @@
         "talent.rogue2P6.description.3",
         "talent.rogue2P6.description.4",
         "talent.rogue2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.s1a1": {
@@ -23991,6 +25608,9 @@
         "talent.rogue2S1a3.description.1",
         "talent.rogue2S1a3.description.2",
         "talent.rogue2S1a3.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.s1af": {
@@ -24008,6 +25628,9 @@
       "nameKey": "talent.rogue2S1af.name",
       "descriptionKeys": [
         "talent.rogue2S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "rogue.2.s1b1": {
@@ -24340,6 +25963,9 @@
         "talent.blacksmith0P1.description.3",
         "talent.blacksmith0P1.description.4",
         "talent.blacksmith0P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "blacksmith.0.p2": {
@@ -24383,6 +26009,9 @@
         "talent.blacksmith0P3.description.3",
         "talent.blacksmith0P3.description.4",
         "talent.blacksmith0P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "blacksmith.0.p4": {
@@ -24403,6 +26032,9 @@
         "talent.blacksmith0P4.description.3",
         "talent.blacksmith0P4.description.4",
         "talent.blacksmith0P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "blacksmith.0.p5": {
@@ -24423,6 +26055,9 @@
         "talent.blacksmith0P5.description.3",
         "talent.blacksmith0P5.description.4",
         "talent.blacksmith0P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "blacksmith.0.p6": {
@@ -24443,6 +26078,9 @@
         "talent.blacksmith0P6.description.3",
         "talent.blacksmith0P6.description.4",
         "talent.blacksmith0P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "blacksmith.0.s1a1": {
@@ -24526,6 +26164,9 @@
       "nameKey": "talent.blacksmith0S1af.name",
       "descriptionKeys": [
         "talent.blacksmith0S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "blacksmith.0.s1b1": {
@@ -24698,6 +26339,9 @@
       "nameKey": "talent.blacksmith0S2af.name",
       "descriptionKeys": [
         "talent.blacksmith0S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "blacksmith.0.s2b1": {
@@ -24833,6 +26477,10 @@
         "talent.blacksmith1P0.description.3",
         "talent.blacksmith1P0.description.4",
         "talent.blacksmith1P0.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.p1": {
@@ -24853,6 +26501,10 @@
         "talent.blacksmith1P1.description.3",
         "talent.blacksmith1P1.description.4",
         "talent.blacksmith1P1.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.p2": {
@@ -24873,6 +26525,10 @@
         "talent.blacksmith1P2.description.3",
         "talent.blacksmith1P2.description.4",
         "talent.blacksmith1P2.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.p3": {
@@ -24893,6 +26549,10 @@
         "talent.blacksmith1P3.description.3",
         "talent.blacksmith1P3.description.4",
         "talent.blacksmith1P3.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.p4": {
@@ -24913,6 +26573,10 @@
         "talent.blacksmith1P4.description.3",
         "talent.blacksmith1P4.description.4",
         "talent.blacksmith1P4.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.p5": {
@@ -24933,6 +26597,10 @@
         "talent.blacksmith1P5.description.3",
         "talent.blacksmith1P5.description.4",
         "talent.blacksmith1P5.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.p6": {
@@ -24953,6 +26621,10 @@
         "talent.blacksmith1P6.description.3",
         "talent.blacksmith1P6.description.4",
         "talent.blacksmith1P6.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.s1a1": {
@@ -25016,6 +26688,10 @@
       "descriptionKeys": [
         "talent.blacksmith1S1a3.description.1",
         "talent.blacksmith1S1a3.description.2"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.s1af": {
@@ -25056,6 +26732,10 @@
         "talent.blacksmith1S1b1.description.1",
         "talent.blacksmith1S1b1.description.2",
         "talent.blacksmith1S1b1.description.3"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.s1b2": {
@@ -25075,6 +26755,10 @@
         "talent.blacksmith1S1b2.description.1",
         "talent.blacksmith1S1b2.description.2",
         "talent.blacksmith1S1b2.description.3"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.s1b3": {
@@ -25093,6 +26777,10 @@
       "descriptionKeys": [
         "talent.blacksmith1S1b3.description.1",
         "talent.blacksmith1S1b3.description.2"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.s1bf": {
@@ -25110,6 +26798,10 @@
       "nameKey": "talent.blacksmith1S1bf.name",
       "descriptionKeys": [
         "talent.blacksmith1S1bf.description.1"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.s2a1": {
@@ -25193,6 +26885,10 @@
       "nameKey": "talent.blacksmith1S2af.name",
       "descriptionKeys": [
         "talent.blacksmith1S2af.description.1"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.1.s2b1": {
@@ -25328,6 +27024,10 @@
         "talent.blacksmith2P0.description.3",
         "talent.blacksmith2P0.description.4",
         "talent.blacksmith2P0.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.p1": {
@@ -25348,6 +27048,10 @@
         "talent.blacksmith2P1.description.3",
         "talent.blacksmith2P1.description.4",
         "talent.blacksmith2P1.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.p2": {
@@ -25368,6 +27072,10 @@
         "talent.blacksmith2P2.description.3",
         "talent.blacksmith2P2.description.4",
         "talent.blacksmith2P2.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.p3": {
@@ -25388,6 +27096,10 @@
         "talent.blacksmith2P3.description.3",
         "talent.blacksmith2P3.description.4",
         "talent.blacksmith2P3.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.p4": {
@@ -25408,6 +27120,10 @@
         "talent.blacksmith2P4.description.3",
         "talent.blacksmith2P4.description.4",
         "talent.blacksmith2P4.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.p5": {
@@ -25428,6 +27144,10 @@
         "talent.blacksmith2P5.description.3",
         "talent.blacksmith2P5.description.4",
         "talent.blacksmith2P5.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.p6": {
@@ -25448,6 +27168,10 @@
         "talent.blacksmith2P6.description.3",
         "talent.blacksmith2P6.description.4",
         "talent.blacksmith2P6.description.5"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.s1a1": {
@@ -25531,6 +27255,10 @@
       "nameKey": "talent.blacksmith2S1af.name",
       "descriptionKeys": [
         "talent.blacksmith2S1af.description.1"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.s1b1": {
@@ -25573,6 +27301,10 @@
         "talent.blacksmith2S1b2.description.1",
         "talent.blacksmith2S1b2.description.2",
         "talent.blacksmith2S1b2.description.3"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.s1b3": {
@@ -25611,6 +27343,10 @@
       "nameKey": "talent.blacksmith2S1bf.name",
       "descriptionKeys": [
         "talent.blacksmith2S1bf.description.1"
+      ],
+      "tags": [
+        "earth",
+        "neutral"
       ]
     },
     "blacksmith.2.s2a1": {
@@ -25833,6 +27569,10 @@
         "talent.alchemist0P0.description.3",
         "talent.alchemist0P0.description.4",
         "talent.alchemist0P0.description.5"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "alchemist.0.p1": {
@@ -25853,6 +27593,10 @@
         "talent.alchemist0P1.description.3",
         "talent.alchemist0P1.description.4",
         "talent.alchemist0P1.description.5"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "alchemist.0.p2": {
@@ -25873,6 +27617,10 @@
         "talent.alchemist0P2.description.3",
         "talent.alchemist0P2.description.4",
         "talent.alchemist0P2.description.5"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "alchemist.0.p3": {
@@ -25893,6 +27641,10 @@
         "talent.alchemist0P3.description.3",
         "talent.alchemist0P3.description.4",
         "talent.alchemist0P3.description.5"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "alchemist.0.p4": {
@@ -25913,6 +27665,10 @@
         "talent.alchemist0P4.description.3",
         "talent.alchemist0P4.description.4",
         "talent.alchemist0P4.description.5"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "alchemist.0.p5": {
@@ -25933,6 +27689,10 @@
         "talent.alchemist0P5.description.3",
         "talent.alchemist0P5.description.4",
         "talent.alchemist0P5.description.5"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "alchemist.0.p6": {
@@ -25953,6 +27713,10 @@
         "talent.alchemist0P6.description.3",
         "talent.alchemist0P6.description.4",
         "talent.alchemist0P6.description.5"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "alchemist.0.s1a1": {
@@ -26037,6 +27801,10 @@
       "nameKey": "talent.alchemist0S1af.name",
       "descriptionKeys": [
         "talent.alchemist0S1af.description.1"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "alchemist.0.s1b1": {
@@ -26293,6 +28061,10 @@
       "nameKey": "talent.alchemist0S2bf.name",
       "descriptionKeys": [
         "talent.alchemist0S2bf.description.1"
+      ],
+      "tags": [
+        "fire",
+        "neutral"
       ]
     },
     "alchemist.1.s1": {
@@ -26341,6 +28113,9 @@
         "talent.alchemist1P0.description.3",
         "talent.alchemist1P0.description.4",
         "talent.alchemist1P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.1.p1": {
@@ -26361,6 +28136,9 @@
         "talent.alchemist1P1.description.3",
         "talent.alchemist1P1.description.4",
         "talent.alchemist1P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.1.p2": {
@@ -26381,6 +28159,9 @@
         "talent.alchemist1P2.description.3",
         "talent.alchemist1P2.description.4",
         "talent.alchemist1P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.1.p3": {
@@ -26401,6 +28182,9 @@
         "talent.alchemist1P3.description.3",
         "talent.alchemist1P3.description.4",
         "talent.alchemist1P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.1.p4": {
@@ -26421,6 +28205,9 @@
         "talent.alchemist1P4.description.3",
         "talent.alchemist1P4.description.4",
         "talent.alchemist1P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.1.p5": {
@@ -26441,6 +28228,9 @@
         "talent.alchemist1P5.description.3",
         "talent.alchemist1P5.description.4",
         "talent.alchemist1P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.1.p6": {
@@ -26461,6 +28251,9 @@
         "talent.alchemist1P6.description.3",
         "talent.alchemist1P6.description.4",
         "talent.alchemist1P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.1.s1a1": {
@@ -26503,6 +28296,9 @@
         "talent.alchemist1S1a2.description.1",
         "talent.alchemist1S1a2.description.2",
         "talent.alchemist1S1a2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.1.s1a3": {
@@ -26800,6 +28596,9 @@
       "nameKey": "talent.alchemist1S2bf.name",
       "descriptionKeys": [
         "talent.alchemist1S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s1": {
@@ -26848,6 +28647,9 @@
         "talent.alchemist2P0.description.3",
         "talent.alchemist2P0.description.4",
         "talent.alchemist2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.p1": {
@@ -26868,6 +28670,9 @@
         "talent.alchemist2P1.description.3",
         "talent.alchemist2P1.description.4",
         "talent.alchemist2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.p2": {
@@ -26888,6 +28693,9 @@
         "talent.alchemist2P2.description.3",
         "talent.alchemist2P2.description.4",
         "talent.alchemist2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.p3": {
@@ -26908,6 +28716,9 @@
         "talent.alchemist2P3.description.3",
         "talent.alchemist2P3.description.4",
         "talent.alchemist2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.p4": {
@@ -26928,6 +28739,9 @@
         "talent.alchemist2P4.description.3",
         "talent.alchemist2P4.description.4",
         "talent.alchemist2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.p5": {
@@ -26948,6 +28762,9 @@
         "talent.alchemist2P5.description.3",
         "talent.alchemist2P5.description.4",
         "talent.alchemist2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.p6": {
@@ -26968,6 +28785,9 @@
         "talent.alchemist2P6.description.3",
         "talent.alchemist2P6.description.4",
         "talent.alchemist2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s1a1": {
@@ -26988,6 +28808,9 @@
         "talent.alchemist2S1a1.description.1",
         "talent.alchemist2S1a1.description.2",
         "talent.alchemist2S1a1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s1a2": {
@@ -27028,6 +28851,9 @@
       "descriptionKeys": [
         "talent.alchemist2S1a3.description.1",
         "talent.alchemist2S1a3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s1af": {
@@ -27068,6 +28894,9 @@
         "talent.alchemist2S1b1.description.1",
         "talent.alchemist2S1b1.description.2",
         "talent.alchemist2S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s1b2": {
@@ -27087,6 +28916,9 @@
         "talent.alchemist2S1b2.description.1",
         "talent.alchemist2S1b2.description.2",
         "talent.alchemist2S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s1b3": {
@@ -27105,6 +28937,9 @@
       "descriptionKeys": [
         "talent.alchemist2S1b3.description.1",
         "talent.alchemist2S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s1bf": {
@@ -27122,6 +28957,9 @@
       "nameKey": "talent.alchemist2S1bf.name",
       "descriptionKeys": [
         "talent.alchemist2S1bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s2a1": {
@@ -27164,6 +29002,9 @@
         "talent.alchemist2S2a2.description.1",
         "talent.alchemist2S2a2.description.2",
         "talent.alchemist2S2a2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s2a3": {
@@ -27228,6 +29069,9 @@
         "talent.alchemist2S2b1.description.1",
         "talent.alchemist2S2b1.description.2",
         "talent.alchemist2S2b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s2b2": {
@@ -27247,6 +29091,9 @@
         "talent.alchemist2S2b2.description.1",
         "talent.alchemist2S2b2.description.2",
         "talent.alchemist2S2b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s2b3": {
@@ -27265,6 +29112,9 @@
       "descriptionKeys": [
         "talent.alchemist2S2b3.description.1",
         "talent.alchemist2S2b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "alchemist.2.s2bf": {
@@ -27333,6 +29183,9 @@
         "talent.starGladiator0P0.description.3",
         "talent.starGladiator0P0.description.4",
         "talent.starGladiator0P0.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "star_gladiator.0.p1": {
@@ -27353,6 +29206,9 @@
         "talent.starGladiator0P1.description.3",
         "talent.starGladiator0P1.description.4",
         "talent.starGladiator0P1.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "star_gladiator.0.p2": {
@@ -27373,6 +29229,9 @@
         "talent.starGladiator0P2.description.3",
         "talent.starGladiator0P2.description.4",
         "talent.starGladiator0P2.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "star_gladiator.0.p3": {
@@ -27393,6 +29252,9 @@
         "talent.starGladiator0P3.description.3",
         "talent.starGladiator0P3.description.4",
         "talent.starGladiator0P3.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "star_gladiator.0.p4": {
@@ -27413,6 +29275,9 @@
         "talent.starGladiator0P4.description.3",
         "talent.starGladiator0P4.description.4",
         "talent.starGladiator0P4.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "star_gladiator.0.p5": {
@@ -27433,6 +29298,9 @@
         "talent.starGladiator0P5.description.3",
         "talent.starGladiator0P5.description.4",
         "talent.starGladiator0P5.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "star_gladiator.0.p6": {
@@ -27453,6 +29321,9 @@
         "talent.starGladiator0P6.description.3",
         "talent.starGladiator0P6.description.4",
         "talent.starGladiator0P6.description.5"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "star_gladiator.0.s1a1": {
@@ -27709,6 +29580,9 @@
       "nameKey": "talent.starGladiator0S2af.name",
       "descriptionKeys": [
         "talent.starGladiator0S2af.description.1"
+      ],
+      "tags": [
+        "fire"
       ]
     },
     "star_gladiator.0.s2b1": {
@@ -27844,6 +29718,9 @@
         "talent.starGladiator1P0.description.3",
         "talent.starGladiator1P0.description.4",
         "talent.starGladiator1P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.1.p1": {
@@ -27864,6 +29741,9 @@
         "talent.starGladiator1P1.description.3",
         "talent.starGladiator1P1.description.4",
         "talent.starGladiator1P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.1.p2": {
@@ -27907,6 +29787,9 @@
         "talent.starGladiator1P3.description.3",
         "talent.starGladiator1P3.description.4",
         "talent.starGladiator1P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.1.p4": {
@@ -27927,6 +29810,9 @@
         "talent.starGladiator1P4.description.3",
         "talent.starGladiator1P4.description.4",
         "talent.starGladiator1P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.1.p5": {
@@ -27947,6 +29833,9 @@
         "talent.starGladiator1P5.description.3",
         "talent.starGladiator1P5.description.4",
         "talent.starGladiator1P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.1.p6": {
@@ -27967,6 +29856,9 @@
         "talent.starGladiator1P6.description.3",
         "talent.starGladiator1P6.description.4",
         "talent.starGladiator1P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.1.s1a1": {
@@ -28050,6 +29942,9 @@
       "nameKey": "talent.starGladiator1S1af.name",
       "descriptionKeys": [
         "talent.starGladiator1S1af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.1.s1b1": {
@@ -28220,6 +30115,9 @@
       "nameKey": "talent.starGladiator1S2af.name",
       "descriptionKeys": [
         "talent.starGladiator1S2af.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.1.s2b1": {
@@ -28355,6 +30253,9 @@
         "talent.starGladiator2P0.description.3",
         "talent.starGladiator2P0.description.4",
         "talent.starGladiator2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.p1": {
@@ -28375,6 +30276,9 @@
         "talent.starGladiator2P1.description.3",
         "talent.starGladiator2P1.description.4",
         "talent.starGladiator2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.p2": {
@@ -28395,6 +30299,9 @@
         "talent.starGladiator2P2.description.3",
         "talent.starGladiator2P2.description.4",
         "talent.starGladiator2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.p3": {
@@ -28415,6 +30322,9 @@
         "talent.starGladiator2P3.description.3",
         "talent.starGladiator2P3.description.4",
         "talent.starGladiator2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.p4": {
@@ -28435,6 +30345,9 @@
         "talent.starGladiator2P4.description.3",
         "talent.starGladiator2P4.description.4",
         "talent.starGladiator2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.p5": {
@@ -28455,6 +30368,9 @@
         "talent.starGladiator2P5.description.3",
         "talent.starGladiator2P5.description.4",
         "talent.starGladiator2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.p6": {
@@ -28475,6 +30391,9 @@
         "talent.starGladiator2P6.description.3",
         "talent.starGladiator2P6.description.4",
         "talent.starGladiator2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.s1a1": {
@@ -28712,6 +30631,9 @@
       "descriptionKeys": [
         "talent.starGladiator2S2a3.description.1",
         "talent.starGladiator2S2a3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.s2af": {
@@ -28752,6 +30674,9 @@
         "talent.starGladiator2S2b1.description.1",
         "talent.starGladiator2S2b1.description.2",
         "talent.starGladiator2S2b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.s2b2": {
@@ -28771,6 +30696,9 @@
         "talent.starGladiator2S2b2.description.1",
         "talent.starGladiator2S2b2.description.2",
         "talent.starGladiator2S2b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.s2b3": {
@@ -28789,6 +30717,9 @@
       "descriptionKeys": [
         "talent.starGladiator2S2b3.description.1",
         "talent.starGladiator2S2b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "star_gladiator.2.s2bf": {
@@ -28857,6 +30788,10 @@
         "talent.soulLinker0P0.description.3",
         "talent.soulLinker0P0.description.4",
         "talent.soulLinker0P0.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.0.p1": {
@@ -28877,6 +30812,10 @@
         "talent.soulLinker0P1.description.3",
         "talent.soulLinker0P1.description.4",
         "talent.soulLinker0P1.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.0.p2": {
@@ -28897,6 +30836,10 @@
         "talent.soulLinker0P2.description.3",
         "talent.soulLinker0P2.description.4",
         "talent.soulLinker0P2.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.0.p3": {
@@ -28917,6 +30860,10 @@
         "talent.soulLinker0P3.description.3",
         "talent.soulLinker0P3.description.4",
         "talent.soulLinker0P3.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.0.p4": {
@@ -28937,6 +30884,10 @@
         "talent.soulLinker0P4.description.3",
         "talent.soulLinker0P4.description.4",
         "talent.soulLinker0P4.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.0.p5": {
@@ -28957,6 +30908,10 @@
         "talent.soulLinker0P5.description.3",
         "talent.soulLinker0P5.description.4",
         "talent.soulLinker0P5.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.0.p6": {
@@ -28977,6 +30932,10 @@
         "talent.soulLinker0P6.description.3",
         "talent.soulLinker0P6.description.4",
         "talent.soulLinker0P6.description.5"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.0.s1a1": {
@@ -29060,6 +31019,10 @@
       "nameKey": "talent.soulLinker0S1af.name",
       "descriptionKeys": [
         "talent.soulLinker0S1af.description.1"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.0.s1b1": {
@@ -29230,6 +31193,10 @@
       "nameKey": "talent.soulLinker0S2af.name",
       "descriptionKeys": [
         "talent.soulLinker0S2af.description.1"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.0.s2b1": {
@@ -29313,6 +31280,10 @@
       "nameKey": "talent.soulLinker0S2bf.name",
       "descriptionKeys": [
         "talent.soulLinker0S2bf.description.1"
+      ],
+      "tags": [
+        "ghost",
+        "wind"
       ]
     },
     "soul_linker.1.s1": {
@@ -29361,6 +31332,9 @@
         "talent.soulLinker1P0.description.3",
         "talent.soulLinker1P0.description.4",
         "talent.soulLinker1P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.p1": {
@@ -29381,6 +31355,9 @@
         "talent.soulLinker1P1.description.3",
         "talent.soulLinker1P1.description.4",
         "talent.soulLinker1P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.p2": {
@@ -29401,6 +31378,9 @@
         "talent.soulLinker1P2.description.3",
         "talent.soulLinker1P2.description.4",
         "talent.soulLinker1P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.p3": {
@@ -29421,6 +31401,9 @@
         "talent.soulLinker1P3.description.3",
         "talent.soulLinker1P3.description.4",
         "talent.soulLinker1P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.p4": {
@@ -29441,6 +31424,9 @@
         "talent.soulLinker1P4.description.3",
         "talent.soulLinker1P4.description.4",
         "talent.soulLinker1P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.p5": {
@@ -29461,6 +31447,9 @@
         "talent.soulLinker1P5.description.3",
         "talent.soulLinker1P5.description.4",
         "talent.soulLinker1P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.p6": {
@@ -29481,6 +31470,9 @@
         "talent.soulLinker1P6.description.3",
         "talent.soulLinker1P6.description.4",
         "talent.soulLinker1P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.s1a1": {
@@ -29674,6 +31666,9 @@
         "talent.soulLinker1S2a1.description.1",
         "talent.soulLinker1S2a1.description.2",
         "talent.soulLinker1S2a1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.s2a2": {
@@ -29714,6 +31709,9 @@
       "descriptionKeys": [
         "talent.soulLinker1S2a3.description.1",
         "talent.soulLinker1S2a3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.s2af": {
@@ -29754,6 +31752,9 @@
         "talent.soulLinker1S2b1.description.1",
         "talent.soulLinker1S2b1.description.2",
         "talent.soulLinker1S2b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.s2b2": {
@@ -29773,6 +31774,9 @@
         "talent.soulLinker1S2b2.description.1",
         "talent.soulLinker1S2b2.description.2",
         "talent.soulLinker1S2b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.s2b3": {
@@ -29791,6 +31795,9 @@
       "descriptionKeys": [
         "talent.soulLinker1S2b3.description.1",
         "talent.soulLinker1S2b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.1.s2bf": {
@@ -29810,6 +31817,9 @@
       "nameKey": "talent.soulLinker1S2bf.name",
       "descriptionKeys": [
         "talent.soulLinker1S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s1": {
@@ -29858,6 +31868,9 @@
         "talent.soulLinker2P0.description.3",
         "talent.soulLinker2P0.description.4",
         "talent.soulLinker2P0.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.p1": {
@@ -29878,6 +31891,9 @@
         "talent.soulLinker2P1.description.3",
         "talent.soulLinker2P1.description.4",
         "talent.soulLinker2P1.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.p2": {
@@ -29898,6 +31914,9 @@
         "talent.soulLinker2P2.description.3",
         "talent.soulLinker2P2.description.4",
         "talent.soulLinker2P2.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.p3": {
@@ -29918,6 +31937,9 @@
         "talent.soulLinker2P3.description.3",
         "talent.soulLinker2P3.description.4",
         "talent.soulLinker2P3.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.p4": {
@@ -29938,6 +31960,9 @@
         "talent.soulLinker2P4.description.3",
         "talent.soulLinker2P4.description.4",
         "talent.soulLinker2P4.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.p5": {
@@ -29958,6 +31983,9 @@
         "talent.soulLinker2P5.description.3",
         "talent.soulLinker2P5.description.4",
         "talent.soulLinker2P5.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.p6": {
@@ -29978,6 +32006,9 @@
         "talent.soulLinker2P6.description.3",
         "talent.soulLinker2P6.description.4",
         "talent.soulLinker2P6.description.5"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s1a1": {
@@ -29998,6 +32029,9 @@
         "talent.soulLinker2S1a1.description.1",
         "talent.soulLinker2S1a1.description.2",
         "talent.soulLinker2S1a1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s1a2": {
@@ -30081,6 +32115,9 @@
         "talent.soulLinker2S1b1.description.1",
         "talent.soulLinker2S1b1.description.2",
         "talent.soulLinker2S1b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s1b2": {
@@ -30100,6 +32137,9 @@
         "talent.soulLinker2S1b2.description.1",
         "talent.soulLinker2S1b2.description.2",
         "talent.soulLinker2S1b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s1b3": {
@@ -30118,6 +32158,9 @@
       "descriptionKeys": [
         "talent.soulLinker2S1b3.description.1",
         "talent.soulLinker2S1b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s1bf": {
@@ -30135,6 +32178,9 @@
       "nameKey": "talent.soulLinker2S1bf.name",
       "descriptionKeys": [
         "talent.soulLinker2S1bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s2a1": {
@@ -30155,6 +32201,9 @@
         "talent.soulLinker2S2a1.description.1",
         "talent.soulLinker2S2a1.description.2",
         "talent.soulLinker2S2a1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s2a2": {
@@ -30195,6 +32244,9 @@
       "descriptionKeys": [
         "talent.soulLinker2S2a3.description.1",
         "talent.soulLinker2S2a3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s2af": {
@@ -30235,6 +32287,9 @@
         "talent.soulLinker2S2b1.description.1",
         "talent.soulLinker2S2b1.description.2",
         "talent.soulLinker2S2b1.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s2b2": {
@@ -30254,6 +32309,9 @@
         "talent.soulLinker2S2b2.description.1",
         "talent.soulLinker2S2b2.description.2",
         "talent.soulLinker2S2b2.description.3"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s2b3": {
@@ -30272,6 +32330,9 @@
       "descriptionKeys": [
         "talent.soulLinker2S2b3.description.1",
         "talent.soulLinker2S2b3.description.2"
+      ],
+      "tags": [
+        "neutral"
       ]
     },
     "soul_linker.2.s2bf": {
@@ -30289,6 +32350,9 @@
       "nameKey": "talent.soulLinker2S2bf.name",
       "descriptionKeys": [
         "talent.soulLinker2S2bf.description.1"
+      ],
+      "tags": [
+        "neutral"
       ]
     }
   }

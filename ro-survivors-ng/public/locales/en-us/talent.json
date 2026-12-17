@@ -22,6 +22,7 @@
     "title": "Talent pool",
     "hint": "Spend Job points to unlock cards. Effects start when you pick the card during a run.",
     "card": "Talent card",
+    "appliesTo": "Works with",
     "cost": "{n} pt",
     "ready": "Unlocked",
     "level": "Matching skill level +1",
@@ -5588,13 +5589,13 @@
   "mage1Slow": {
     "name": "Lingering Frost",
     "description": {
-      "1": "Fire Bolt and Lightning Bolt become Cold Bolt: they are still separate skills, but all three share the run upgrades (each one casts the bolts of all of them), the talents and the Cold Bolt Deity. Bolts deal 40% less damage."
+      "1": "Fire Bolt and Lightning Bolt become Cold Bolt. All three share skill upgrades. The two converted skills keep their run bonuses but gain no effects from other talents."
     }
   },
   "mage1WaterConduit": {
     "name": "Ice Conduit",
     "description": {
-      "1": "Cold Bolt also gets the upgrades of Fire Bolt and Lightning Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity. With Lingering Frost, the Fire Bolt and Lightning Bolt turned into Cold Bolt get all of this too."
+      "1": "Cold Bolt also gets the upgrades of Fire Bolt and Lightning Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity."
     }
   },
   "mage1WaterInfusion": {

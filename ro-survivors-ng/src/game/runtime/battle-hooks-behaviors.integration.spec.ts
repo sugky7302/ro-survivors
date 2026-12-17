@@ -6,7 +6,8 @@ import { initialStats } from '../characters/character-growth.rules';
 import type { CharacterJobId } from '../characters/character.types';
 import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 
-import { createBattleSimulator } from './battle-simulator';
+import { executeActiveSkill, createRuntimeSkillSlot } from '../skills/skill-executor';
+import { createBattleSimulator, DefaultBattleSimulator } from './battle-simulator';
 import type { BattleInitConfig } from './battle-init';
 
 function createSeededRng(seed: number): () => number {
@@ -112,6 +113,20 @@ describe('模擬器整合測試：天賦鉤子（cast / damageMult / kill / burn
     const boostedDmg = run({ 'acolyte.1.lex_aeterna': 1 });
     expect(baseDmg).toBeGreaterThan(0);
     expect(boostedDmg).toBeGreaterThan(baseDmg);
+  });
+
+  it.each(['firebolt', 'lightning', 'coldbolt'])('%s 的延遲命中只讓原生冰箭觸發擊殺天賦', skill => {
+    const sim = new DefaultBattleSimulator();
+    sim.init(makeConfig({ job: 'mage', talents: { 'mage.1.slow': 1, 'mage.1.eternal_winter': 1 } }));
+    sim.skills.length = 0;
+    const id = sim.spawnTestMonster({ defId: 'poring', x: 1235, y: 1200, hp: 1, statuses: { freezeMs: 10_000 } })!;
+    sim.spawnTestMonster({ defId: 'lunatic', x: 1265, y: 1200, hp: 50_000 });
+    const host = sim.buildSkillHost(sim.getBuffSnapshot());
+    expect(executeActiveSkill(createRuntimeSkillSlot(skill, false), host, undefined, host.findEnemyById!(id)!)).toBe(true);
+    for (let i = 0; i < 15; i++) sim.step(50, { moveX: 0, moveY: 0 });
+    const events = sim.drainEvents();
+    expect(events.some(e => e.type === 'damage' && e.skillId === 'coldbolt')).toBe(true);
+    expect(events.some(e => e.type === 'fx' && e.fx === 'fx_ice_burst')).toBe(skill === 'coldbolt');
   });
 
   it('kill 天賦鉤子（iceBurst）：擊殺凍結目標時對鄰近敵人觸發冰爆傷害與特效', () => {

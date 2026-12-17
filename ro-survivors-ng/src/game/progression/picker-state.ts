@@ -67,6 +67,8 @@ export interface BattlePickerChoice {
   /** 這張被動卡已擲出的各項屬性加成。 */
   readonly passiveBonuses?: Readonly<Record<string, number>>;
   readonly focused?: boolean;
+  /** 天賦卡：目前可使用此天賦的已學技能名稱 key，卡片底下以標籤顯示。 */
+  readonly appliesToKeys?: readonly string[];
   /** 徽章 key（原作卡片欄位 `badge`，如「Habilidad」或稀有度名）。 */
   readonly badgeKey?: string;
   /** 新鮮標記 key（原作卡片欄位 `fresh`，如「¡NUEVA!」）。 */

@@ -25,6 +25,8 @@ export interface PickerChoiceView {
   /** 稀有度（0 為普通）。 */
   readonly rarity?: number;
   readonly focused?: boolean;
+  /** 天賦卡可使用的技能名稱 key，卡片底下以標籤顯示。 */
+  readonly appliesToKeys?: readonly string[];
   /** 戰鬥頁提供單卡重抽的資格。 */
   readonly canReroll?: boolean;
   /** 戰鬥頁提供單項強化放逐的資格。 */

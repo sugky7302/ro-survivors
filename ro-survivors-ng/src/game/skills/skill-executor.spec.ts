@@ -298,6 +298,32 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
     expect(damage[0]).toBeGreaterThan(0);
   });
 
+  it.each(['firebolt', 'lightning'])('%s 轉為水屬性冰箭並保留局內強化，冰箭天賦只影響原生冰箭', id => {
+    const { host } = createMockHost(false, 0, { allColdBolt: 1 });
+    const mod = { ...createEmptySkillMod(), dmg: 2, effect: 1 };
+    const hit = vi.fn<SkillExecutionHost['dealDirectDamage']>();
+    const augmented = {
+      ...host, convertedBoltPower: { stats: host.stats, derived: host.derived },
+      stats: { ...host.stats, skillMods: { [id]: mod, coldbolt: mod } },
+      derived: { ...host.derived, skillHitMods: { coldbolt: { freeze: 7 } } },
+      dealDirectDamage: hit, scheduleAction: (_ms: number, action: () => void) => action(),
+    };
+    const slot = createRuntimeSkillSlot(id, false);
+    expect(executeActiveSkill(slot, augmented)).toBe(true);
+    expect(hit).toHaveBeenCalledTimes(1);
+    const converted = hit.mock.calls[0]![0];
+    expect(converted).toMatchObject({ skillId: 'coldbolt', element: 'water', hitContext: { convertedBolt: true } });
+    expect(converted.hitFlags?.freeze).not.toBe(7);
+    hit.mockClear();
+    applySkillUpgrade(slot, { aspect: 'dmg', amount: 0.25, rarity: 0 });
+    executeActiveSkill(slot, augmented);
+    expect(hit.mock.calls[0]![0].rawDamage).toBeGreaterThan(converted.rawDamage);
+    hit.mockClear();
+    executeActiveSkill(createRuntimeSkillSlot('coldbolt', false), augmented);
+    expect(hit.mock.calls[0]![0].hitFlags?.freeze).toBe(7);
+    expect(hit.mock.calls[0]![0].hitContext?.convertedBolt).toBeUndefined();
+  });
+
   it('進階路線的 73 種招式都能施放並產生戰鬥效果', () => {
     expect(ADVANCED_SKILLS.size).toBe(73);
     for (const id of ADVANCED_SKILLS.keys()) {

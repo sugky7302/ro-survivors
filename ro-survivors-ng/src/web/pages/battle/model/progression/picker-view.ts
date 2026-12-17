@@ -84,6 +84,7 @@ export function pickerView(context: BattleViewContext, p: BattlePickerState | nu
       ...(actualValues.length && { actualValues }),
       rarity: choice.rarity,
       focused: choice.focused,
+      ...(choice.appliesToKeys?.length && { appliesToKeys: choice.appliesToKeys }),
       ...flags,
     };
   });

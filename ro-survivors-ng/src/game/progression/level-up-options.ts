@@ -21,7 +21,7 @@ import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
 import { getJobLineage } from '../talents/talent.rules';
 import { rollExpeditionQuality } from './expedition-quality';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
-import { commonTalentChoice, commonTalents, talentCards } from './talent-cards';
+import { acceptsSkillTalents, commonTalentChoice, commonTalents, talentCards } from './talent-cards';
 import { rollGenericUpgrade, rollTalentCard, rollThresholdEntry, skillCardKind } from './skill-card-draw';
 
 /** 橘卡強化改出施放類機制卡的機率。 */
@@ -240,9 +240,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
     // 新版抽卡：1 選技能 → 2 依下一級定卡種 → 3 抽稀有度 → 4 依卡池抽詞綴。
     if (ctx.expedition?.talentDraws !== undefined) {
       const kind = skillCardKind(slot.level + 1);
-      if (kind === 'talent' && talentPicked) {
-        // 每輪最多一張天賦卡，其餘改抽強化卡。
-      } else if (kind === 'talent') {
+      if (kind === 'talent' && !talentPicked && acceptsSkillTalents(ctx.expedition, slot.id)) {
         // 該招天賦池抽完或未解鎖時，改發通用天賦卡，確保每 3 級一定有天賦卡。
         const rolled = rollTalentCard(slot, ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield, ctx.rng)
           ?? commonTalentChoice(commonTalents[Math.min(commonTalents.length - 1, Math.floor(ctx.rng() * commonTalents.length))]!);

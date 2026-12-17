@@ -9,7 +9,7 @@ import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
-import { talentCards } from './talent-cards';
+import { acceptsSkillTalents, talentBranchFits, talentCards } from './talent-cards';
 import type { BattlePickerChoice } from './picker-state';
 
 /** 每幾級抽一次天賦卡。 */
@@ -28,12 +28,6 @@ export function skillCardKind(nextLevel: number): SkillCardKind {
   return 'upgrade';
 }
 
-/** 天賦節點作用的技能；沒有指定技能的通用節點回傳 undefined（任何技能的天賦輪都能抽到）。 */
-function talentTarget(talentId: string): string | undefined {
-  const node = TALENT_CATALOG[talentId];
-  return node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
-}
-
 /**
  * 步驟 4.1（天賦）：從角色符文池（本局已解鎖的天賦）抽出作用於這一招的天賦卡。
  * 沒有可用天賦時回傳 undefined，呼叫端改抽強化卡。
@@ -42,12 +36,10 @@ export function rollTalentCard(
   slot: RuntimeSkillSlot, plan: ExpeditionPlan, skills: readonly RuntimeSkillSlot[],
   weapon: WeaponType | undefined, shield: boolean, rng: () => number,
 ): BattlePickerChoice | undefined {
-  const element = ACTIVE_SKILL_SPECS[slot.id]?.element;
-  const pool = talentCards(plan, skills, weapon, shield).filter(card => {
-    const target = talentTarget(card.targetId);
-    // 沒有指定技能的通用節點（如縱火狂、殘留冰霜）可出現在任何一招的天賦輪。
-    return target === undefined || target === slot.id || (element !== undefined && target === 'elem:' + element);
-  });
+  if (!acceptsSkillTalents(plan, slot.id)) return undefined;
+  const pool = talentCards(plan, skills, weapon, shield).filter(card =>
+    // 武器類天賦沒有專屬技能，可出現在任何一招的天賦輪。
+    TALENT_CATALOG[card.targetId]?.weapons?.length || talentBranchFits(card.targetId, slot.id));
   return pool.length ? pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))] : undefined;
 }
 

@@ -3,6 +3,7 @@ import { integerAspectGain } from '../combat/battle-constants';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
 import type { ExpeditionPlan } from '../equipment/loadouts/expedition';
 import type { JobId } from '../jobs/job.constants';
+import { talentBranchFits } from './talent-cards';
 import { rollLevelUpChoices, type LevelPickerRollContext } from './level-up-options';
 import { rollGenericUpgrade, rollTalentCard, skillCardKind } from './skill-card-draw';
 
@@ -57,6 +58,23 @@ describe('天賦池抽完時的後備', () => {
     expect(talent?.effectArgs?.['skill']).toBe('firebolt');
   });
 
+  it.each(['firebolt', 'lightning'])('%s 轉換後的天賦輪改抽技能強化', id => {
+    const slot = createRuntimeSkillSlot(id, false);
+    slot.level = 2;
+    const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
+      talentPool: { 'mage.0.meteor': 1 }, pickedTalents: { 'mage.1.slow': 1 } } as unknown as ExpeditionPlan;
+    const ctx = {
+      jobId: 'mage' as JobId, maxSkills: 4, learnedTalentSkills: [], hasShield: false, slots: [slot.id],
+      activeSkills: [slot], passiveRanks: {}, discovery: 0, easyMode: false, banishedIds: new Set<string>(),
+      focusedIds: new Set<string>(), rng: () => 0.5, expedition: plan,
+    } as LevelPickerRollContext;
+    expect(rollTalentCard(slot, plan, [slot], undefined, false, ctx.rng)).toBeUndefined();
+    expect(rollLevelUpChoices(ctx)).toContainEqual(expect.objectContaining({ kind: 'upgrade_skill', targetId: id }));
+    const meteor = createRuntimeSkillSlot('meteor_storm', false);
+    const card = rollTalentCard(meteor, plan, [slot, meteor], undefined, false, ctx.rng);
+    expect(card?.appliesToKeys).toEqual(['skill.meteorStorm.name']);
+  });
+
   it('沒有指定技能的通用節點也能在任何一招的天賦輪抽到', () => {
     const slot = createRuntimeSkillSlot('firebolt', false);
     slot.level = 2;
@@ -64,5 +82,32 @@ describe('天賦池抽完時的後備', () => {
       talentPool: { 'mage.0.pyromaniac': 1 }, pickedTalents: {} } as unknown as ExpeditionPlan;
     const card = rollTalentCard(slot, plan, [slot], undefined, false, () => 0.5);
     expect(card?.targetId).toBe('mage.0.pyromaniac');
+  });
+
+  it('通用節點只出現在同分支技能的天賦輪（殘留冰霜不進雷擊術）', () => {
+    const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
+      talentPool: { 'mage.1.slow': 1 }, pickedTalents: {} } as unknown as ExpeditionPlan;
+    const lightning = createRuntimeSkillSlot('lightning', false);
+    const cold = createRuntimeSkillSlot('coldbolt', false);
+    expect(rollTalentCard(lightning, plan, [lightning, cold], undefined, false, () => 0.5)).toBeUndefined();
+    expect(rollTalentCard(cold, plan, [lightning, cold], undefined, false, () => 0.5)?.targetId).toBe('mage.1.slow');
+  });
+
+  it('通用天賦依標籤比對：雙生之火（火）顯示在火箭術，不顯示在冰箭術', () => {
+    expect(talentBranchFits('mage.0.meteor', 'firebolt')).toBe(true);
+    expect(talentBranchFits('mage.0.meteor', 'coldbolt')).toBe(false);
+    expect(talentBranchFits('mage.1.slow', 'coldbolt')).toBe(true);
+    expect(talentBranchFits('mage.1.slow', 'lightning')).toBe(false);
+    expect(talentBranchFits('mage.0.firebolt_dmg', 'firebolt')).toBe(true);
+    expect(talentBranchFits('mage.0.firebolt_dmg', 'coldbolt')).toBe(false);
+  });
+
+  it('天賦卡列出可使用此天賦的已學技能（雙生之火：火箭術，不含冰箭術）', () => {
+    const fire = createRuntimeSkillSlot('firebolt', false);
+    const cold = createRuntimeSkillSlot('coldbolt', false);
+    const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
+      talentPool: { 'mage.0.meteor': 1 }, pickedTalents: {} } as unknown as ExpeditionPlan;
+    const card = rollTalentCard(fire, plan, [fire, cold], undefined, false, () => 0.5);
+    expect(card?.appliesToKeys).toEqual(['skill.firebolt.name']);
   });
 });

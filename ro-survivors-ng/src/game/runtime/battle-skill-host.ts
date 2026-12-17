@@ -12,6 +12,7 @@ import { sharedSkillUpgrades } from '../skills/skill-modifiers';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { type ProjectileCarry, type RuntimeProjectile, SKILL_EFFECT_SHAKES } from './battle-runtime-state';
 import { artisanStrike } from '../equipment/gear-effects/gear-effect-runtime';
+import { convertedBoltStats } from './battle-stat-projection';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -214,6 +215,7 @@ export function skillProjection(host: Pick<BattleSkillHost, 'stats' | 'derived'>
 /** 建立技能的數值快照與即時命令，保留同局亂數、事件佇列及實體順序。 */
 export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot): SkillExecutionHost {
   const { stats, derived } = skillProjection(this);
+  const converted = convertedBoltStats(this.derived);
   return {
     playerX: this.playerX,
     playerY: this.playerY,
@@ -226,6 +228,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     ownedSkills: this.skills,
     stats,
     derived,
+    ...(converted && { convertedBoltPower: skillProjection(converted) }),
     buffs: projectSkillBuffs(buffs),
     easyMode: this.difficulty.easy === 1,
     overflowRules: this.overflowRules,
@@ -368,8 +371,8 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     applyVendMark: (targetId, durationSec) => {
       this.applyMonsterVendMark(targetId, durationSec);
     },
-    onSkillCastComplete: (skillId) => {
-      runCastHooks(this.buildTalentHookHost(this.getBuffSnapshot()), skillId);
+    onSkillCastComplete: (skillId, convertedBolt) => {
+      if (!convertedBolt) runCastHooks(this.buildTalentHookHost(this.getBuffSnapshot()), skillId);
       applyCastCards(this.skills, skillId, this.rng);
     },
   };
