@@ -192,6 +192,7 @@
     "towerSkills": "タワースキル",
     "towerUpgrades": "タワー強化"
   },
+  "minimap": { "close": "ミニマップを閉じる", "open": "ミニマップを開く" },
   "damage": {
     "title": "ランのダメージ",
     "empty": "まだダメージを与えていません。",

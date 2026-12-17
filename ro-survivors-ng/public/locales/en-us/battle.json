@@ -192,6 +192,7 @@
     "towerSkills": "Tower skills",
     "towerUpgrades": "Tower upgrades"
   },
+  "minimap": { "close": "Close minimap", "open": "Open minimap" },
   "damage": {
     "title": "Run damage",
     "empty": "No damage dealt yet.",
