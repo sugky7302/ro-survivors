@@ -293,7 +293,7 @@
       "elapsedMs": 40000
     },
     "mvp_arena": {
-      "eventSha256": "576a88242026abb1850c76bc36b1e8195dbd8ebd550d0a404a0843383fce3ad0",
+      "eventSha256": "056457db319b0911bfc7d40273f79f0c878c2777649d4a21c6c63e4bd94d0ca7",
       "snapshotSha256": "1072242459d9c573bdf29b24d327d48ec1a9103864af75b81e5b95e2cd2cefdd",
       "eventTypes": {
         "monster_spawn": 368,
@@ -301,7 +301,7 @@
         "sfx": 878,
         "damage": 866,
         "monster_die": 267,
-        "fx": 278,
+        "fx": 299,
         "pickup": 253,
         "level_up": 20,
         "shake": 77,
@@ -355,14 +355,14 @@
       "elapsedMs": 20000
     },
     "resume": {
-      "eventSha256": "3ebe4248245ecf823fa31314a045a17f47cc46c4a83f2451ca114c658282e20d",
+      "eventSha256": "4dc634c02ea968cf55b9c03ea4d32a9c4d8240b53167dcc9a7fa8e4985fe9b9c",
       "snapshotSha256": "cabf2ffd9003cd8a17db2227d7e86cb11655c11772900f73911cc84054f42130",
       "eventTypes": {
         "monster_spawn": 5,
         "skill_cast": 6,
         "sfx": 13,
         "damage": 8,
-        "fx": 8,
+        "fx": 9,
         "player_avoid": 1,
         "monster_die": 2,
         "pickup": 2,
