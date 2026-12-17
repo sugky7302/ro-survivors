@@ -69,7 +69,7 @@ export function settleField(input: {
     affixShards[key] = 1;
   }
   const stone = table === 1 ? 2 : 3;
-  const ores = table === 1 ? [984, 985] : [1011];
+  const ores = table === 1 ? [984, 985] : [7620, 7619, 1011];
   for (let i = 0; i < Math.floor(input.kills / 100); i++) {
     const key = shardKeys[Math.floor(rng() * shardKeys.length)]!;
     affixShards[key] = (affixShards[key] ?? 0) + 1;

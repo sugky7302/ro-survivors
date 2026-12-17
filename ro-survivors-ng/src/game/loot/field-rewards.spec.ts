@@ -94,10 +94,13 @@ it('各圖首領的固定傳奇組合彼此不同且不提供分裂', () => {
   expect(sets.join('/')).not.toContain('skyrend');
 });
 
-it('已停用的技能等級碎片與已不使用的濃縮礦石不再掉落', () => {
+it('已停用的技能等級碎片不再掉落，濃縮礦石仍會掉落', () => {
+  const dropped = new Set<number>();
   for (let seed = 0; seed < 200; seed++) {
     const { rewards } = settleField({ ...field, kills: 3000, seed })!;
     expect(Object.keys(rewards.affixShards).some(key => key.startsWith('skillLevel.'))).toBe(false);
-    expect(Object.keys(rewards.materials).map(Number).filter(id => id === 7619 || id === 7620)).toEqual([]);
+    Object.keys(rewards.materials).map(Number).forEach(id => dropped.add(id));
   }
+  expect(dropped.has(7619)).toBe(true);
+  expect(dropped.has(7620)).toBe(true);
 });
