@@ -1,5 +1,5 @@
-import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,WAR_MONSTERS} from "./standalone-guild-war-catalog.js";
-export {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,WAR_MONSTERS};
+import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,WAR_MONSTERS,WAR_VISUALS,WAR_WEAPONS} from "./standalone-guild-war-catalog.js";
+export {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,WAR_MONSTERS,WAR_WEAPONS};
 
 export const HOUR = 3600000;
 // prt_throne uses two 32-unit walk cells per terrain tile. Keep the
@@ -9,7 +9,6 @@ export const WAR_MAP = "prt_throne";
 export const CELL = 32;
 export const CENTER = Object.freeze({id:0,x:70*CELL,y:50*CELL});
 export const HALL = Object.freeze({x0:50*CELL,x1:90*CELL-1,y0:15*CELL,y1:100*CELL-1});
-export const WAR_WEAPONS = [1101,1701,1601];
 export const WAR_PROTOCOL = 2;
 export const targetNid = id => id<0 ? -2*id : id*2+1;
 export const METAL_HP = 18000;
@@ -33,6 +32,27 @@ export const STANDARD = {
   shoes:[["鋼鐵戰靴","護甲 +5",{armor:5}],["追擊短靴","移速 +7%",{speedMult:.07}]],
   accessory:[["雙獅徽章","暴擊 +8%",{critChance:.08}],["星紋指環","範圍 +12%",{areaMult:.12}]],
 };
+// This display equipment is only used to load sprite sheets. Never pass it
+// to the combat loadout or grant the talents shown by a mount or falcon.
+export function warAppearance(job, look, weaponIndex) {
+  const {gender,hair,hairColor,cloth}=look;
+  const source=look.equip ?? {};
+  const equip={
+    weapon:WAR_VISUALS.weapon[weaponIndex].includes(source.weapon) ? source.weapon : WAR_WEAPONS[weaponIndex],
+    shield:WAR_VISUALS.shield.includes(source.shield) ? source.shield : 2101,
+  };
+  for(const slot of ["headTop","headMid","headLow"]) {
+    if(WAR_VISUALS.headgear.includes(source[slot]))equip[slot]=source[slot];
+  }
+  if(WAR_VISUALS.cartJobs.includes(job) && Number.isInteger(source.cart) &&
+      source.cart>=0 && source.cart<WAR_VISUALS.cartCount) equip.cart=source.cart;
+  if(job==="hunter" && source.falcon===true)equip.falcon=true;
+  const result={job,gender,hair,hairColor,cloth,equip};
+  if(look.advancedOutfit===true)result.advancedOutfit=true;
+  if((job==="knight" || job==="crusader") && look.peco===true)result.peco=true;
+  return result;
+}
+
 export function freshBuild(job) {
   return {skills:[WAR_JOBS[job].start],gear:Object.fromEntries(Object.keys(SLOTS).map(k=>[k,0])),cards:[]};
 }

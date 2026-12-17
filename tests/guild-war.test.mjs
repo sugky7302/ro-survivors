@@ -13,6 +13,46 @@ const user=(id,guild=id)=>({seat:id,guild,name:guild,emblem:1});
 const build=()=>({...freshBuild("swordsman"),skills:["bash","magnum","sword_dance","shield_bash"]});
 const team=(id,captures,kills=0,reached=0)=>({id,name:id,emblem:1,captures,kills,reached});
 
+test("castle sprites carry the same visible layers for self and peers without importing personal gear",()=>{
+  const arena=createGuildWar({now:()=>1000});
+  const job="hunter";
+  const kit=freshBuild(job);
+  kit.gear.weapon=1;
+  kit.skills=WAR_JOBS[job].skills.slice(0,5);
+  const look={job:"archer",promotion:job,gender:"m",hair:5,hairColor:7,cloth:2,advancedOutfit:true,
+    peco:true,pet:"poring",equip:{headTop:5528,headMid:2201,headLow:2262,weapon:1718,shield:2102,
+      offhand:1201,cart:2,falcon:true,armor:2303,cards:[4147]}};
+  const visitor={name:"測試獵人",look,inventory:[{itemId:2303,refine:10}],talents:{},stats:{dex:99}};
+  const joined=arena.join(user("seat"),visitor,kit,0);
+  const expected={job,gender:"m",hair:5,hairColor:7,cloth:2,advancedOutfit:true,
+    equip:{headTop:5528,headMid:2201,headLow:2262,weapon:1718,shield:2102,falcon:true}};
+  assert.deepEqual(joined.profile.look,expected);
+  assert.deepEqual(arena.roster()[0].look,expected);
+  assert.equal(joined.spawn[3],warStats(job,kit).mhp);
+  assert.deepEqual(kit.cards,[]);
+
+  // Re-entering during the same hour can change a costume, not a locked build.
+  arena.leave(joined.id);
+  const changed=arena.join(user("seat"),{...visitor,look:{...look,equip:{headTop:99999,weapon:1104,shield:99999}}},kit,0);
+  assert.equal(changed.id,joined.id);
+  assert.equal(changed.spawn[3],joined.spawn[3]);
+  assert.deepEqual(changed.profile.look.equip,{weapon:1701,shield:2101});
+  assert.deepEqual(arena.roster()[0].look,changed.profile.look);
+  assert.equal(arena.join(user("seat"),visitor,{...kit,gear:{...kit.gear,weapon:0}},0).error,"locked");
+});
+
+test("riding and carts are display-only and restricted to their jobs",()=>{
+  const arena=createGuildWar({now:()=>1000});
+  for (const job of ["knight","crusader","merchant","blacksmith","alchemist","mage"]){
+    const kit={...freshBuild(job),skills:WAR_JOBS[job].skills.slice(0,WAR_JOBS[job].limit)};
+    const {profile,spawn}=arena.join(user(job),{name:"測試",look:{job,gender:"f",peco:true,equip:{cart:0,falcon:true}}},kit,0);
+    assert.equal(!!profile.look.peco,["knight","crusader"].includes(job));
+    assert.equal(profile.look.equip.cart,["merchant","blacksmith","alchemist"].includes(job)?0:undefined);
+    assert.equal(profile.look.equip.falcon,undefined);
+    assert.equal(spawn[3],warStats(job,kit).mhp);
+  }
+});
+
 test("guild war uses the current Tower pools and all distinct monster cards, including MVPs",()=>{
   execFileSync(process.execPath,["scripts/build-guild-war-catalog.mjs","--check"]);
   for(const [job,def] of Object.entries(WAR_JOBS)){

@@ -189,6 +189,8 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   await click(b,"建立公會");
   await click(b,"確認創立");
   await guild(b).getByText("新月軍團",{exact:true}).waitFor();
+  assert.equal(await a.evaluate(()=>window.__warDress(5528)),5528);
+  assert.equal(await b.evaluate(()=>window.__warDress(2206)),2206);
   const frameErrors=[];
   for(const page of [a,b])page.on("console",msg=>{
     if(msg.text().startsWith("[frame]")||msg.text().includes("[guild war]"))frameErrors.push(msg.text());
@@ -244,6 +246,11 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     assert.equal(await page.locator("#battle-controls [data-battle-control]").count(),3);
     assert.ok(await page.evaluate(()=>window.__warGame().stats.ext.mayaCounter>0));
     assert.equal(details.weapon,"atk_bow");
+    const equip=await page.evaluate(()=>window.__warGame().look.equip);
+    assert.equal(equip.headTop,size==="desktop"?5528:2206);
+    assert.equal(equip.weapon,1718);
+    assert.equal(await page.evaluate(()=>window.__warGame().player.sprite.sheets.headgear.length),1);
+    assert.ok(await page.evaluate(()=>window.__warPortraitMatches()));
     assert.equal(await page.locator("#guild-war canvas").count(),0);
     await page.waitForFunction(()=>window.__warGame()?.enemies.some(e=>e.warId<0&&e.sprite)&&
       window.__warGame().weapons.some(w=>w.casts>0),null,{timeout:25000});
@@ -260,6 +267,12 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   });
   await prepare(a,"desktop");
   await prepare(b,"mobile");
+  for(const [observer,hat] of [[a,2206],[b,5528]]){
+    await observer.waitForFunction(expected=>[...window.__warPeers.values()].some(peer=>
+      peer.look.equip.headTop===expected && peer.player?.sprite.sheets.headgear.length===1 &&
+      peer.player.sprite.sprites.get("hg0")?.visible),hat,{timeout:15000});
+  }
+  console.log("Both players retained their town headgear in the HUD portrait, local and remote sprites.");
   for(const page of [a,b]){
 
     await page.locator(".war-ranks").click();

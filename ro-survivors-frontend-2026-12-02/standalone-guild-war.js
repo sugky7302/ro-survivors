@@ -1,5 +1,5 @@
 import {partyServerURL} from "./standalone-party-client.js";
-import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,SLOTS,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,freshBuild,warBuild,warStats} from "./standalone-guild-war-rules.js";
+import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,SLOTS,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,freshBuild,warBuild,warStats,warAppearance} from "./standalone-guild-war-rules.js";
 import {mountNativeWar} from "./standalone-guild-war-view.js";
 
 const labels={
@@ -317,7 +317,8 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       url.pathname+="/socket";
       const ws=socket=new WebSocket(url);
       timeout=setTimeout(()=>{if(ws===socket)ws.close();},9000);
-      ws.onopen=()=>ws.send(JSON.stringify({t:"join",v:WAR_PROTOCOL,start:round.start,token:pass,profile,build}));
+      const display={name:profile.name,look:warAppearance(job,profile.look,build.gear.weapon)};
+      ws.onopen=()=>ws.send(JSON.stringify({t:"join",v:WAR_PROTOCOL,start:round.start,token:pass,profile:display,build}));
       ws.onmessage=event=>{
         if(disposed||socket!==ws)return;
         const packet=JSON.parse(event.data);
@@ -333,6 +334,8 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
           clearTimeout(timeout);
           connecting=false;retries=0;locked=true;
           recent={member,job,start:packet.start,build:structuredClone(build)};
+          // Older v2 battle nodes omit the cosmetic layers in their welcome.
+          if(!packet.profile.look.equip)packet.profile.look=display.look;
           try{launch(packet);}catch(error){
             console.warn("[guild war] Scene unavailable",error);
             return fail("無法切換戰場，請返回選角畫面再試。");

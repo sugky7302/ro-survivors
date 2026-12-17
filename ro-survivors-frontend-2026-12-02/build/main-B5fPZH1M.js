@@ -8562,8 +8562,8 @@ function launchGuildWar({session,build,create,quit,active}) {
   const origin=friendScene(), characterId=origin.read()?.id;
   if(!characterId||W||standalonePartyLaunch||X0)throw Error("Scene busy");
   const back=ce?.guildWarBack;
-  const {name,look}=session.profile;
-  const job=look.job;
+  const {name,look:appearance}=session.profile;
+  const {job,equip,peco,...look}=appearance;
   const hero=pvpCharacter({id:"dev",name,slot:0,look},{
     job,stats:{str:30,vit:30,agi:30,int:30,dex:30,luk:30},
     talents:{},spec:null,weapon:build.weaponId,shield:true,
@@ -8584,7 +8584,7 @@ function launchGuildWar({session,build,create,quit,active}) {
     for(const id of ["fx_angelwing","fx_angelfeather","fx_angel",...build.pool])sheets.add(id);
     void collisionLoader.preload();
     const [parts]=await Promise.all([
-      Ta(job,look,Qs(hero)),re.loadMap(stage.map),requireSheets(re,[...sheets]),re.loadBattle(),
+      Ta(peco ? job+"_peco" : job,look,equip),re.loadMap(stage.map),requireSheets(re,[...sheets]),re.loadBattle(),
     ]);
     if(closed||!active())return;
     const base=yg(hero);
@@ -8599,7 +8599,7 @@ function launchGuildWar({session,build,create,quit,active}) {
       onBosses:bosses=>yt?.bosses(bosses),onLoot:(message,value)=>yt?.toast(message,value),onAnnounce:message=>yt?.announce(message)};
     Ht=hero;Js=false;sw(Gk());
     const game=instance=W=new Is(Es,Oc(hero),parts,loadout,events,build.stage,script);
-    game.look={look,equip:Qs(hero),awakened:false};
+    game.look={look,equip,awakened:false};
     game.charExp=new Iw(hero,{jobCap:Wi(job),jobRank:stageJobRank(build.stage),count:1});
     game.jobLabel=Ju(hero);
     game.setDifficulty({...An,pace:1});
@@ -8682,6 +8682,15 @@ async function LV(){var c;const offline=isStandaloneGame();if(offline)installPar
       friendGame: {
         scene:friendScene, appearance:friendAppearance, profile:WA, inspect:inspectFriend,
         war: {
+          appearance(character) {
+            // Keep the visible town layers, including hidden/covered head slots.
+            // Only wardrobe skins can replace the visuals of issued weapons.
+            const {pet,equip,job,...look}=Yf(character);
+            const {headTop,headMid,headLow,cart,falcon}=equip;
+            const {weapon,shield}=og(character.id);
+            return {...look,job:job==="novice"?"swordsman":job,
+              equip:{headTop,headMid,headLow,cart,falcon,weapon,shield}};
+          },
           jobName:job=>La(_e(job),"m"),
           skill:id=>({name:we[id].name,icon:re.icons.get(we[id].icon)}),
           card:id=>({name:jt(id),icon:menuCard(id),effects:Zt[id].bonuses.map(b=>b.text(1)).join("、").replace(/<[^>]*>/g,"")}),

@@ -1,7 +1,7 @@
 // The native engine reports movement and hits, as in cooperative battles.
 // Only this ledger resolves HP, eliminations, ownership and the hourly winner.
 import {existsSync,readFileSync,writeFileSync,renameSync} from "node:fs";
-import {CENTER,HOUR,METAL_HP,PVP_RATIO,RESPAWN,CELL,HALL,WAR_MAP,WAR_PROTOCOL,WAR_MONSTERS,WAR_WEAPONS,warBuild,warStats}
+import {CENTER,HOUR,METAL_HP,PVP_RATIO,RESPAWN,CELL,HALL,WAR_MAP,WAR_PROTOCOL,WAR_MONSTERS,warAppearance,warBuild,warStats}
   from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import {validatePartyProfile} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
@@ -155,8 +155,8 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     const job=clean?.look.promotion??clean?.look.job;
     const build=clean&&warBuild(job,loadout);
     if(!build)return {error:"build"};
-    const {gender,hair,hairColor,cloth,advancedOutfit}=clean.look;
-    const look={job,gender,hair,hairColor,cloth,advancedOutfit};
+    if(rawProfile.look.equip?.falcon===true)clean.look.equip.falcon=true;
+    const look=warAppearance(job,clean.look,build.gear.weapon);
     const old=seats.get(user.seat);
     if(old&&old.guild!==user.guild)return {error:"switched"};
     if(old&&(old.look.job!==job||JSON.stringify(old.build)!==JSON.stringify(build)))return {error:"locked",build:old.build,job:old.look.job};
@@ -168,11 +168,13 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     let p=old;
     if(!p) {
       const stats=warStats(job,build);
-      p={id:++serial,name:clean.name,look,guild:user.guild,build,stats,mhp:stats.mhp,
+      p={id:++serial,name:clean.name,guild:user.guild,build,stats,mhp:stats.mhp,
         revive:stats.revives||0};
       place(p,at);
       seats.set(user.seat,p);
     }
+    // A visit can refresh the display without resetting the locked kit or HP.
+    p.look=look;
     p.offline=0;p.ready=false;p.seq=0;p.lastPacket=at;p.lastMove=at;
     p.moveCredit=48;
     if(p.respawn && at>=p.respawn)place(p,at);
@@ -370,7 +372,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
   }
   function roster(){
     return [...players.values(),...monsters.values()].map(p=>p.id>0?
-      {id:p.id,name:p.name,guild:p.guild,look:{...p.look,equip:{weapon:WAR_WEAPONS[p.build.gear.weapon],shield:2101}},mhp:p.mhp}:{id:p.id,kind:p.kind,mhp:p.mhp,elite:p.elite});
+      {id:p.id,name:p.name,guild:p.guild,look:p.look,mhp:p.mhp}:{id:p.id,kind:p.kind,mhp:p.mhp,elite:p.elite});
   }
   return {join,leave,control,status,tick,save,roster,rank,subscribe,get start(){return round.start;}};
 }

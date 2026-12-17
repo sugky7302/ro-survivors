@@ -235,7 +235,15 @@ export function mountNativeWar({game:g,session,build,native,emblem,send,quit}){
     for(const row of packet.entities){
       present.add(row.id);
       if(row.id===me){myGuild=row.guild;continue;}
-      if(people.has(row.id))continue;
+      const current=people.get(row.id);
+      if(current){
+        // A short leave keeps the same seat, even after a wardrobe change.
+        if(current.avatar && JSON.stringify(current.look)!==JSON.stringify(row.look)){
+          current.look=row.look;
+          current.avatar.setLook(row.look);
+        }
+        continue;
+      }
       const other={...row};
       if(row.id>0){
         const label=document.createElement("div");
