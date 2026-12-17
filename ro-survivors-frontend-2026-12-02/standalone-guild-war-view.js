@@ -288,7 +288,9 @@ export function mountNativeWar({game:g,session,build,native,emblem,send,quit}){
       resetPos(own);
     }
     if(!own[3]&&!g.player.dead){
-      g.player.die();g.releaseKeys();g.movePath=null;
+      // Resolve any movement still in flight before displaying the countdown.
+      resetPos(own);
+      g.player.die();
       casts=[];support=[];hits.clear();healing=0;selected=null;
     }
     if(Math.hypot(g.player.x-own[1],g.player.y-own[2])>170)resetPos(own);

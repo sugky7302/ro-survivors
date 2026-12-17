@@ -93,7 +93,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     for(const p of seats.values()){
       if(p.build.talents===undefined)migrateSeat(p);
       p.ready=false;
-      if(!allowedPoint(p.x,p.y))place(p,now());
+      if(!allowedPoint(p.x,p.y))assignSpawnPoint(p);
     }
   }
   function save() {
@@ -160,11 +160,16 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     return {protocol:WAR_PROTOCOL,now:at,start:round.start,end:round.end,owner:round.owner,holder:round.holder,
       epoch:round.sequence,metal:round.hp,maxMetal:METAL_HP,rows:rank(),previous:round.previous,paused:failed};
   }
-  function place(p,at) {
+  function assignSpawnPoint(p) {
     const index=(Math.floor(random()*spawnPoints.length)+p.id)%spawnPoints.length;
     Object.assign(p,spawnPoints[index]);
+  }
+  // A downed seat cannot move. Its last accepted position is also its
+  // revival position, even if the player reconnects after the countdown.
+  function beginLife(p,at) {
     p.hp=p.mhp;p.face=0;p.respawn=0;p.protect=at+2200;p.life=(p.life||0)+1;
     p.attack=0;p.lastMove=at;
+    dirty=true;
   }
   function join(user,rawProfile,loadout,start) {
     const at=now();boundary(at);
@@ -189,14 +194,15 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
       const stats=warStats(job,build);
       p={id:++serial,name:clean.name,guild:user.guild,build,stats,mhp:stats.mhp,
         revive:stats.revives||0};
-      place(p,at);
+      assignSpawnPoint(p);
+      beginLife(p,at);
       seats.set(user.seat,p);
     }
     // A visit can refresh the display without resetting the locked kit or HP.
     p.look=look;
     p.offline=0;p.ready=false;p.seq=0;p.lastPacket=at;p.lastMove=at;
     p.moveCredit=48;
-    if(p.respawn && at>=p.respawn)place(p,at);
+    if(p.respawn && at>=p.respawn)beginLife(p,at);
     players.set(p.id,p);revision++;
     dirty=true;
     return {id:p.id,spawn:pose(p),profile:{name:p.name,look:p.look}};
@@ -375,7 +381,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
       settle(at);
       for(const p of players.values()){
         if(p.offline&&p.offline<=at){players.delete(p.id);revision++;continue;}
-        if(p.respawn&&at>=p.respawn)place(p,at);
+        if(p.respawn&&at>=p.respawn)beginLife(p,at);
       }
       if(!eligible(players.get(host)))host=[...players.values()].find(eligible)?.id??null;
       if(host)spawn(at);

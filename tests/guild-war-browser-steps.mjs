@@ -411,7 +411,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   const peer=await b.evaluate(()=>window.__warGame().guildWar.me);
   const downState=await a.evaluate(id=>{
     const g=window.__warGame(), target=g.enemies.find(e=>e.warId===id);
-    return {id,time:g.time,x:target.x,y:target.y};
+    return {id,time:g.time,x:target.x,y:target.y,position:[g.player.x,g.player.y]};
   },peer);
   await b.keyboard.down("ArrowLeft");
   try {
@@ -425,6 +425,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   await countdown.waitFor({state:"hidden",timeout:10000});
   assert.ok(await a.evaluate(()=>!window.__warGame().player.dead && window.__warGame().hp>0));
   const pos=await a.evaluate(()=>[window.__warGame().player.x,window.__warGame().player.y]);
+  assert.deepEqual(pos,downState.position,"the player revives where the countdown began");
   await a.keyboard.down("ArrowRight");
   await a.waitForFunction(([x,y])=>Math.hypot(window.__warGame().player.x-x,window.__warGame().player.y-y)>8,pos);
   await a.keyboard.up("ArrowRight");

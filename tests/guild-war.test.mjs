@@ -329,6 +329,61 @@ test("combat is server timed, enemy players take 10%, no ally damage, no kills f
   assert.equal(arena.status().metal,METAL_HP);
 });
 
+for(const mode of ["online","rejoin during countdown","rejoin after countdown","Osiris card"]){
+  test("revive at the exact death position: "+mode,()=>{
+    let at=0;
+    const arena=createGuildWar({now:()=>at,random:()=>0});
+    const kit=build(),instant=mode==="Osiris card";
+    if(instant)kit.cards.push(4144);
+    const attacker=arena.join(user("a"),hero,build(),0);
+    const join=()=>arena.join(user("b"),hero,kit,0);
+    const {id,spawn}=join();
+    const position=[spawn[1]+7.25,spawn[2]-4.5];
+    const row=()=>arena.tick().entities.find(e=>e[0]===id);
+    const move=(seq,x,y)=>arena.control(id,{t:"native",life:1,seq,x,y});
+    move(1,...position);
+    assert.deepEqual(row().slice(1,3),position);
+    at=2300;
+    for(let seq=1;seq<=5;seq++){
+      arena.control(attacker.id,{t:"native",life:1,seq,hits:[[id,3000,1]]});
+      at+=900;
+      const target=row();
+      if(!target[3]||target[6]!==1)break;
+      at+=1100;
+    }
+    const checkAlive=target=>{
+      assert.deepEqual(target.slice(1,4),[...position,spawn[3]]);
+      assert.equal(target[5],0);
+      assert.equal(target[6],2);
+    };
+    if(instant){
+      checkAlive(row());
+      assert.equal(arena.rank().find(r=>r.id==="a").kills,0);
+      return;
+    }
+    const due=at+7000;
+    assert.equal(row()[5],due);
+    move(2,spawn[1],spawn[2]);
+    if(mode!=="online"){
+      arena.leave(id);
+      at+=5001;
+      assert.equal(row(),undefined);
+      if(mode==="rejoin after countdown"){
+        at=due+100;
+        checkAlive(join().spawn);
+        return;
+      }
+      assert.equal(join().spawn[5],due);
+    }
+    at=due-1;
+    assert.deepEqual(row().slice(1,4),[...position,0]);
+    at=due;
+    checkAlive(row());
+    move(3,spawn[1],spawn[2]);
+    checkAlive(row());
+  });
+}
+
 test("one player gets the confirmed monster kill even in a full event frame",()=>{
   let now=1;
   const arena=createGuildWar({now:()=>now,random:()=>0});
