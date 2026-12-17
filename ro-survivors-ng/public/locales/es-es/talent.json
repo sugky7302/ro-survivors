@@ -22,6 +22,7 @@
     "title": "Reserva de talentos",
     "hint": "Gasta puntos de oficio para desbloquear cartas. El efecto se activa al elegir la carta en la partida.",
     "card": "Talento",
+    "appliesTo": "Compatible con",
     "cost": "{n} pt",
     "ready": "Desbloqueado",
     "level": "Nivel de habilidad +1",

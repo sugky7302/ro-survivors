@@ -22,6 +22,7 @@
     "title": "Talent pool",
     "hint": "Spend Job points to unlock cards. Effects start when you pick the card during a run.",
     "card": "Talent card",
+    "appliesTo": "Works with",
     "cost": "{n} pt",
     "ready": "Unlocked",
     "level": "Matching skill level +1",

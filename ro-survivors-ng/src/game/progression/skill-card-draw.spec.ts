@@ -84,4 +84,13 @@ describe('天賦池抽完時的後備', () => {
     expect(talentBranchFits('mage.0.firebolt_dmg', 'firebolt')).toBe(true);
     expect(talentBranchFits('mage.0.firebolt_dmg', 'coldbolt')).toBe(false);
   });
+
+  it('天賦卡列出可使用此天賦的已學技能（雙生之火：火箭術，不含冰箭術）', () => {
+    const fire = createRuntimeSkillSlot('firebolt', false);
+    const cold = createRuntimeSkillSlot('coldbolt', false);
+    const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
+      talentPool: { 'mage.0.meteor': 1 }, pickedTalents: {} } as unknown as ExpeditionPlan;
+    const card = rollTalentCard(fire, plan, [fire, cold], undefined, false, () => 0.5);
+    expect(card?.appliesToKeys).toEqual(['skill.firebolt.name']);
+  });
 });

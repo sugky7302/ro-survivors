@@ -55,11 +55,15 @@ export function talentCards(
     if (id === 'mage.1.eternal_winter' && !elements.has('water')) continue;
     const boost = !node.mod && node.learn;
     if (boost && !learned.has(boost)) continue;
+    const appliesToKeys = skills
+      .filter(s => !s.isBasic && ACTIVE_SKILL_SPECS[s.id] && talentBranchFits(id, s.id))
+      .map(s => ACTIVE_SKILL_SPECS[s.id]!.name);
     cards.push({
       id: 'talent:' + id, kind: 'talent', targetId: id, rarity: 0,
       titleKey: node.nameKey, icon: node.icon,
       descriptionKey: talentCardText(node),
       badgeKey: 'talent.pool.card', subKey: 'talent.pool.card',
+      ...(appliesToKeys.length && { appliesToKeys }),
     });
   }
   return cards;

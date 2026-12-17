@@ -22,6 +22,7 @@
     "title": "Talentos da classe",
     "hint": "Use pontos de classe para liberar cartas. O efeito começa ao escolher a carta na partida.",
     "card": "Talento",
+    "appliesTo": "Funciona com",
     "cost": "{n} pt",
     "ready": "Liberado",
     "level": "Nível da habilidade +1",

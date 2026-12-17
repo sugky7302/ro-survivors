@@ -134,6 +134,13 @@
                     }
                   </span>
                 }
+                @if (card.appliesToKeys?.length) {
+                  <span class="pk-tags" [attr.aria-label]="'talent.pool.appliesTo' | translate">
+                    @for (key of card.appliesToKeys; track key) {
+                      <span class="pk-tag">{{ key | translate }}</span>
+                    }
+                  </span>
+                }
                 @if (card.focused) {
                   <span class="pk-mark">★ {{ 'skill.picker.focus' | translate }}</span>
                 }
