@@ -206,6 +206,9 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
       const common = commonTalents.find(key => key === id);
       if (plan?.talentDraws !== undefined && common && choice.id === 'talent:' + common) {
         this.config = { ...this.config, expeditionPlan: { ...plan, [common]: (plan[common] ?? 0) + 1 } };
+        // 後備天賦卡也算該技能升一級，下一級才會輪到其他卡種。
+        const owner = this.skills.find(skill => !skill.isBasic && skill.id === choice.effectArgs?.['skill']);
+        if (owner) applySkillUpgrade(owner, { rarity: 0, aspect: 'dmg', amount: 0 });
         this.recomputeStats(false);
         break;
       }
@@ -217,7 +220,7 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
       if (slot) applySkillUpgrade(slot, { rarity: 0, aspect: 'dmg', amount: 0 });
       else if (plan.talentDraws !== undefined) {
         // 新版抽卡：天賦卡也算作該技能升一級，下一級才會輪到其他卡種。
-        const target = node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
+        const target = choice.effectArgs?.['skill'] ?? node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
         const owner = this.skills.find(skill => !skill.isBasic && skill.id === target);
         if (owner) applySkillUpgrade(owner, { rarity: 0, aspect: 'dmg', amount: 0 });
       }
