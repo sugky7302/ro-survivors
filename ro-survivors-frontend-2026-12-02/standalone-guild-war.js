@@ -1,4 +1,5 @@
 import { warRanking } from "./standalone-guild-war-ranking.js";
+import { mountWarHistory } from "./standalone-guild-war-history.js";
 import {partyServerURL} from "./standalone-party-client.js";
 import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,PVP_RATIO,freshBuild,warBuild,warStats,
   warAppearance,gearOptions,warSlots,skillFits,equipWeapon,validWarTalents} from "./standalone-guild-war-rules.js";
@@ -55,6 +56,27 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
   const remember=()=>memory.save(build,locked?round?.start:null);
   const selectedCount=slot=>build.cards.filter(id=>WAR_CARDS[id].slot===slot).length;
   function notify(copy){status.textContent=copy;}
+  let records;
+  function historyButton(back){
+    return button("歷史戰績",()=>{
+      if(!endpoint)return notify("公會戰服務尚未連線。");
+      const host=text("div");
+      const link=text("a","開啟獨立戰績頁 ↗","war-public-link");
+      link.href=endpoint.href+"/records";
+      link.target="_blank";
+      link.rel="noopener noreferrer";
+      head.replaceChildren(text("b","公會戰歷史戰績"));
+      nav.replaceChildren();
+      content.replaceChildren(host);
+      content.scrollTop=0;
+      tools.replaceChildren(link,button("返回",()=>{
+        records.destroy();
+        records=null;
+        back();
+      },true));
+      records=mountWarHistory(host,endpoint.href+"/history");
+    });
+  }
   function header(){
     head.replaceChildren(
       text("b",guild+"　·　"+profile.name+"（"+native.jobName(job,gender)+"）"),
@@ -141,7 +163,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       renderRecords();
     }else{
       content.append(text("p",`每小時一場。擊破華麗金屬的最後一擊記 1 次，金屬回滿，攻佔者改為防守。來自敵方玩家的傷害降至原本的 ${PVP_RATIO*100}%，同公會免傷。`),
-        text("p","👑 原城主開場已有 1 次攻佔。攻佔最多者獲勝，並列時原城主優先。其餘先比擊殺數，再比誰先達到該次數。"));
+        text("p","👑 原城主開場已有 1 次攻佔。攻佔最多者獲勝。若原城主只靠開場 1 次並列第一，最後守住城池的公會獲勝。其他並列先看原城主，再比擊殺數和先達成者。"));
       if(round){
         const defense=text("h3",null,"war-defense");
         defense.append(text("span","本場防守　"+(round.rows.find(r=>r.id===round.holder)?.name??"尚無")),
@@ -152,7 +174,8 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
           content.append(text("h3","上一場城主　"+(round.previous.winner?.name??"無人攻佔")),warRanking(round.previous.rows,emblem));
         }
       }
-      tools.append(button("更新戰況",()=>loadStatus(true)),button("返回準備",()=>step(readyPage()),true));
+      tools.append(historyButton(()=>{header();step("score");void loadStatus(true);}),
+        button("更新戰況",()=>loadStatus(true)),button("返回準備",()=>step(readyPage()),true));
     }
   }
   function enterButton(){
@@ -492,6 +515,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       if((round?.start??saved?.start)!==next.start)locked=false;
       round=next;
       validUntil=began+Math.min(5000,next.end-next.now-1000);
+      if(records)return next;
       header();
       if(!connecting){
         if(page===3||wasLocked!==locked)step(page);
@@ -513,6 +537,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     else notify(message);
   }
   function dispose(){
+    records?.destroy();
     if(disposed)return;
     disposed=true;closeTalents?.();stop();root.remove();onClose();
   }
@@ -644,9 +669,9 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     nav.replaceChildren();
     head.replaceChildren(text("b","整點結算　·　"+(result?.winner ? result.winner.name+" 取得城池" : "本場無人取得城池")));
     content.replaceChildren(warRanking(result?.rows??[],emblem));
-    if(content.querySelector(".war-crown"))content.append(text("p","👑 原城主開場已計入 1 次攻佔，並列第一時優先獲勝。"));
+    if(content.querySelector(".war-crown"))content.append(text("p","👑 原城主開場已計入 1 次攻佔。若只靠這 1 次並列第一，最後守住城池的公會獲勝。"));
     content.scrollTop=0;
-    tools.replaceChildren(button("下一場",()=>{locked=false;round=null;header();step(readyPage());void loadStatus();},true));
+    tools.replaceChildren(historyButton(()=>finish(result)),button("下一場",()=>{locked=false;round=null;header();step(readyPage());void loadStatus();},true));
   }
   root.addEventListener("close",()=>{
     if(!scene&&!root.open)dispose();

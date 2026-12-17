@@ -103,10 +103,10 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
     }
   },100);
   tick.unref();
-  return {upgrade,status:arena.status,close(){
+  return {upgrade,status:arena.status,history:arena.history,close(){
     clearInterval(tick);
     for(const ws of sockets.clients){detach(ws);ws.terminate();}
     sockets.close();
-    arena.save();
+    arena.close();
   }};
 }

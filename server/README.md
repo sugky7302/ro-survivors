@@ -244,3 +244,23 @@ PVP 整合新版背景主機交接時，主機只可交給同隊的前景隊員�
 `npm run test:guild-war` 在本機執行天賦、選技、裝備和卡池比對，並在隔離的 PostgreSQL 和兩個瀏覽器中實測同場戰鬥。一般 `npm test` 包含伺服器計分、換場、重啟和 WebSocket 測試。調整原生職業、天賦、武器、技能或卡片資料後執行 `node scripts/build-guild-war-catalog.mjs` 更新共用目錄。
 
 南門公會戰公告沿用 `GET /town/stream` 的 SSE 連線。每次攻佔與整點結算會送出 `guild-war` 事件，內容包含場次、攻佔順序、公會名稱、會徽、原城主標記、攻佔次數及擊殺數，不包含參戰憑證、帳號或角色名稱。結算無城主時 `guild` 為 `null`。只通知當下連線的訪客，重連時不重播。先更新戰鬥服務再發布前端，舊服務會拒絕移除起始技能的配置。既有資料庫和本場已鎖定的配置可繼續使用。
+
+### 公會戰歷史戰績
+
+戰鬥節點使用 Node.js 24 內建的 SQLite。啟用公會戰後，歷史資料庫與現行快照同目錄，檔名為 `<GUILD_WAR_FILE>.history.sqlite`。Compose 預設位置是 `/data/guild-war.json.history.sqlite`。掛載既有持久磁碟即可，無須變更帳號資料庫。備份時請連同戰場快照一起保存，線上備份請使用 SQLite 備份機制。
+
+公開唯讀網址接在既有的戰鬥服務前綴後，反向代理需轉送 `/guild-war/*`。所有時間欄位都使用 Unix 毫秒，頁面以台灣時間顯示。
+
+| 路徑 | 用途 |
+|---|---|
+| `GET /guild-war/records` | 繁體中文戰績頁，包含場次列表與公會排名 |
+| `GET /guild-war/history?limit=24&offset=0` | 依開戰時間由新到舊列出已結束場次，包含 `start`、`end`、`guilds` 及 `winner` |
+| `GET /guild-war/history/{start}?limit=50&offset=0` | 單場排名、會名與會徽、攻佔、擊殺、原城主和最終城主。無城主時 `winner` 為 `null` |
+
+`limit` 為 1 至 100，`offset` 從 0 起算。結算會先保存戰場快照，再以場次開始時間為主鍵寫入歷史。首次啟用和重啟時自動補登快照內的上一場，重複讀取不會覆蓋原判決。
+
+若保留更早的備份，可在有 Node.js 24 的主機上執行以下指令。第一個參數是現行快照的路徑，後續參數是備份快照或先前保存的公開戰況 JSON。工具只讀取已結算的 `round.previous` 或 `previous`，只寫入歷史資料庫。沒有完整結算資料的場次不能還原。
+
+```sh
+node scripts/import-guild-war-history.mjs /data/guild-war.json /backup/war-1.json /backup/war-2.json
+```

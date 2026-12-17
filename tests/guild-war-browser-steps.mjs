@@ -60,6 +60,14 @@ async function verifyProgression(a,b){
     g.updateRunWeapons=()=>{};
     g.updatePickups=()=>{};
   })));
+  // Stopping the weapon loop leaves existing projectiles in flight. Suppress
+  // their monster hits and drain already submitted frames before measuring.
+  const stoppedAt=await a.evaluate(()=>{
+    const g=window.__warGame(), strike=g.guildWar.strike;
+    g.guildWar.strike=(target,amount)=>{if(target.warId>0)strike(target,amount);};
+    return g.time;
+  });
+  await a.waitForFunction(t=>window.__warGame().time>t+.5,stoppedAt);
   const baseline=await a.evaluate(()=>window.__warGame().kills);
   await b.evaluate(()=>{
     const g=window.__warGame();
@@ -353,11 +361,11 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人");
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/capture.png"});
   war.nextHour();
-  await b.locator('.town-war-news[data-kind="result"]').getByText("守城旅團 佔領普隆德拉").waitFor({timeout:10000});
-  assert.equal(await b.locator(".town-war-news strong").textContent(),"👑 守城旅團 佔領普隆德拉");
+  await b.locator('.town-war-news[data-kind="result"]').getByText("遠征騎士團 佔領普隆德拉").waitFor({timeout:10000});
+  assert.equal(await b.locator(".town-war-news strong").textContent(),"遠征騎士團 佔領普隆德拉");
   assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人");
   assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 攻佔華麗金屬/).count(),1);
-  assert.equal(await b.locator("#chat-log").getByText(/守城旅團 佔領普隆德拉/).count(),1);
+  assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 佔領普隆德拉/).count(),1);
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/result.png"});
   console.log("A guildless visitor received the capture and final owner on the public town stream.");
   const pass=guildDB.rpc("ro_guild_war_pass",alice);
@@ -389,6 +397,16 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     assert.match(await dialog.innerText(),/來自敵方玩家的傷害降至原本的 5%/);
     assert.equal(await dialog.getByText(/總分|原城主加分/).count(),0);
     if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/standings-"+size+".png"});
+    await dialog.getByRole("button",{name:"歷史戰績"}).click();
+    await dialog.locator(".gh-choice").first().click();
+    await dialog.locator(".gh-victor").getByText("遠征騎士團").waitFor();
+    assert.equal(await dialog.locator(".gh-first").count(),1);
+    assert.equal(await dialog.locator(".gh-original").count(),1);
+    assert.match(await dialog.locator(".gh-first").innerText(),/遠征騎士團/);
+    assert.equal(await dialog.locator(".gh-table tbody tr").count(),2);
+    assert.ok(await dialog.locator(".gh-records").evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/history-"+size+".png"});
+    await dialog.getByRole("button",{name:"返回",exact:true}).click();
     await dialog.locator('[data-war-tab="talents"]').click();
     const desktop=size==="desktop";
     const talent=desktop?"swordsman.0.tempered":"mage.0.inner_heat";
@@ -596,6 +614,10 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await page.locator("#guild-war").getByText(/整點結算/).waitFor({timeout:50000});
     await checkRanking(page.locator("#guild-war .war-ranking"),war.arena.status().previous.rows);
     if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/settled-"+(page===a?"desktop":"mobile")+".png"});
+    await page.locator("#guild-war").getByRole("button",{name:"歷史戰績"}).click();
+    await page.locator("#guild-war .gh-choice").nth(1).click();
+    await page.locator("#guild-war .gh-victor").getByText("遠征騎士團").waitFor();
+    await page.locator("#guild-war").getByRole("button",{name:"返回",exact:true}).click();
     await page.locator("#guild-war").getByRole("button",{name:"下一場"}).click();
     await page.locator("#guild-war .war-summary").waitFor();
     await checkSockets(page.locator("#guild-war"),[4146,4147]);

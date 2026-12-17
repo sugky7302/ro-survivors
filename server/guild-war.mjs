@@ -7,6 +7,7 @@ import {CENTER,HOUR,METAL_HP,PVP_RATIO,RESPAWN,CELL,HALL,WAR_MAP,WAR_PROTOCOL,WA
 import {validatePartyProfile} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
 import {validDuelCast} from "../ro-survivors-frontend-2026-12-02/standalone-duel-protocol.js";
+import {createGuildWarHistory} from "./guild-war-history.mjs";
 
 // Same mask as the native map. The server never accepts a location in the
 // disconnected city portion of the castle story or inside an obstacle.
@@ -58,9 +59,13 @@ function captureFields(captures, openingOwner) {
   return {captures, openingOwner, score:captures};
 }
 
-export function standings(rows,original) {
+export function standings(rows,original,holder) {
+  // If the incumbent has only the opening credit, the last guild to take
+  // the castle wins a tie at one. Ties at higher counts keep the old rules.
+  const tiePriority=holder && rows.some(r=>r.id===original && r.captures===1 && r.reached===0)
+    && rows.every(r=>r.captures<=1) ? holder : original;
   return rows.map(row=>({...row,...captureFields(row.captures,row.id===original)}))
-    .sort((a,b)=>b.captures-a.captures || Number(b.openingOwner)-Number(a.openingOwner) ||
+    .sort((a,b)=>b.captures-a.captures || Number(b.id===tiePriority)-Number(a.id===tiePriority) ||
       b.kills-a.kills || a.reached-b.reached);
 }
 
@@ -120,16 +125,28 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
       if(!allowedPoint(p.x,p.y))assignSpawnPoint(p);
     }
   }
+  const history=createGuildWarHistory(file);
+  let archivedStart;
+  // Publish the journal first. A crash between the two writes is repaired
+  // on startup using the exact settled result, never a re-ranked replay.
+  function archivePrevious() {
+    if(round.previous && archivedStart!==round.previous.start){
+      history.archive(round.previous);
+      archivedStart=round.previous.start;
+    }
+  }
+  try { archivePrevious(); } catch(error) { history.close(); throw error; }
   function save() {
-    if(!file)return;
-    const body=JSON.stringify({v:2,round,seats:[...seats],serial});
-    writeFileSync(file+".tmp",body,{mode:0o600,flush:true});
-    renameSync(file+".tmp",file);
+    if(file) {
+      const body=JSON.stringify({v:2,round,seats:[...seats],serial});
+      writeFileSync(file+".tmp",body,{mode:0o600,flush:true});
+      renameSync(file+".tmp",file);
+    }
+    archivePrevious();
     lastSave=now();
     dirty=failed=false;
   }
   function persist(){
-    if(!file)return;
     try{save();}catch(error){
       if(!failed)log("Guild war paused: "+error.message);
       failed=true;
@@ -140,7 +157,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     if(events.length>=256&&!["capture","kill","revive","slain"].includes(kind))return;
     events.push({kind,...detail});
   }
-  const rank=()=>standings(round.rows,round.owner?.id);
+  const rank=()=>standings(round.rows,round.owner?.id,round.holder);
   // Publish at the scoring boundary. A status read can roll the round over
   // before the next socket tick, even with no fighters left in the room.
   const town = new Set();
@@ -422,5 +439,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     return [...players.values(),...monsters.values()].map(p=>p.id>0?
       {id:p.id,name:p.name,guild:p.guild,look:p.look,mhp:p.mhp}:{id:p.id,kind:p.kind,mhp:p.mhp,elite:p.elite});
   }
-  return {join,leave,control,status,tick,save,roster,rank,subscribe,get start(){return round.start;}};
+  return {join,leave,control,status,tick,save,roster,rank,subscribe,history,
+    close(){try{save();}finally{history.close();}},
+    get start(){return round.start;}};
 }

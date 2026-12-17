@@ -282,10 +282,10 @@ test("public town notices distinguish a capture from the final owner and exclude
   arena.status();arena.tick();arena.status();
   assert.deepEqual(posted,[
     {kind:"capture",start:0,sequence:1,guild:"挑戰者",emblem:1,openingOwner:false,score:1,captures:1,kills:0},
-    {kind:"result",start:0,sequence:1,guild:"城主",emblem:1,openingOwner:true,score:1,captures:1,kills:0},
+    {kind:"result",start:0,sequence:1,guild:"挑戰者",emblem:1,openingOwner:false,score:1,captures:1,kills:0},
   ]);
   assert.match(warNoticeText(posted[0]).title,/挑戰者 攻佔/);
-  assert.deepEqual(warNoticeText(posted[1]),{title:"👑 城主 佔領普隆德拉",detail:"攻佔 1 次 · 擊殺 0 人"});
+  assert.deepEqual(warNoticeText(posted[1]),{title:"挑戰者 佔領普隆德拉",detail:"攻佔 1 次 · 擊殺 0 人"});
   assert.equal(warNoticeText(posted[0]).detail,warNoticeText(posted[1]).detail);
   assert.equal(warNoticeText({...posted[0],emblem:-1}),null);
   stop();
