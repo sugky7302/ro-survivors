@@ -27,6 +27,8 @@ import {
   meetsRowRequirement,
   resetJobTalents,
   sanitizeTalentAllocations,
+  talentCost,
+  talentRarity,
   talentDescriptionKey,
   talentRowRequirement
 } from './index';
@@ -97,6 +99,21 @@ describe('game/talents 血統點數預算與基本加退點規則', () => {
     'advanced_spiral.mastery', 'mage.0.orbit_flames', 'mage.2.echo', 'thief.1.dagger',
   ])('保留技能解鎖、混合加成與特殊機制 %s', id => {
     expect(isPoolTalent(TALENT_CATALOG[id]!)).toBe(true);
+  });
+
+  it.each([
+    ['mage.1.glaciation', 1], ['mage.0.warmth', 2], ['mage.2.echo', 3],
+    ['mage.1.slow', 4], ['mage.0.meteor', 5],
+  ] as const)('%s 依稀有度一次扣除 %i 點，退點後恢復全額', (id, cost) => {
+    const node = TALENT_CATALOG[id]!;
+    expect(talentRarity(node)).toBe(cost - 1);
+    expect(talentCost(node)).toBe(cost);
+    expect(allocateTalent(id, 'mage', cost - 1, {}).changed).toBe(false);
+    const paid = allocateTalent(id, 'mage', cost, {}).talents;
+    expect(paid).toEqual({ [id]: cost });
+    expect(getRemainingTalentPoints('mage', cost, paid)).toBe(0);
+    expect(getRemainingTalentPoints('mage', cost, deallocateTalent(id, paid).talents)).toBe(cost);
+    expect(sanitizeTalentAllocations([[id, cost - 1]], 'mage', 50)).toEqual({});
   });
 
   it('一轉與二轉血統的預算計算正確', () => {

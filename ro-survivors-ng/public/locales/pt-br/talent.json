@@ -12,6 +12,20 @@
     }
   },
   "pool": {
+    "filter": {
+      "sort": "Ordenar por",
+      "default": "Padrão",
+      "name": "Nome",
+      "rarity": "Raridade",
+      "status": "Estado",
+      "all": "Todos",
+      "empty": "Nenhum talento corresponde aos filtros.",
+      "common": "Comum",
+      "uncommon": "Incomum",
+      "rare": "Raro",
+      "epic": "Épico",
+      "legendary": "Lendário"
+    },
     "locked": "Bloqueado",
     "general": "Geral",
     "choose": "Escolha um talento",

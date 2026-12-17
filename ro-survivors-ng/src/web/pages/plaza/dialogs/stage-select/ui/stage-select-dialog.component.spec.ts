@@ -776,3 +776,25 @@ it('吉芬原野和密穴共用地標，各自顯示門檻、魔物及可出發�
   click('[data-entry="hunt_geffen"]');
   expect(root.querySelector('.banner-box img')?.getAttribute('src')).toBe('assets/stages/geffen.jpg');
 });
+
+it('遠征難度選單只列可用配置，切換保留核心與放逐，也能改回目前配點', () => {
+  const expedition = { core: 'bash', banished: ['provoke'], talentLoadout: '甲' };
+  const { fixture, root, click } = setup({ expedition, talentLoadouts: [
+    { name: '甲', talents: {} }, { name: '乙', talents: {} },
+    { name: '異職', talents: { 'mage.1.glaciation': 1 } },
+  ] });
+  fixture.componentInstance.loadoutChanged.subscribe(hero => fixture.componentRef.setInput('character', hero));
+  click('[data-action="depart"]');
+  const choice = root.querySelector<HTMLSelectElement>('.talent-choice select')!;
+  expect(Array.from(choice.options, option => option.value)).toEqual(['', '甲', '乙']);
+  expect(choice.value).toBe('甲');
+  for (const name of ['乙', '']) {
+    choice.value = name;
+    choice.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.character().expedition).toEqual({
+      core: 'bash', banished: ['provoke'], ...(name && { talentLoadout: name }),
+    });
+    expect(root.querySelector('[data-action="confirm"]')).toBeTruthy();
+  }
+});

@@ -104,7 +104,7 @@ function needsStandaloneBackup(source: SaveV1): boolean {
   )) return true;
   const characters = source.data[SAVE_CHARACTERS_KEY];
   if (isCharacterRosterV1(characters) && characters.some((character) =>
-    character.expedition || character.forgeStageEligibility?.length || character.legacyStageGearAccess?.length || character.promotionTrialClaimed ||
+    character.talentLoadouts?.length || character.expedition || character.forgeStageEligibility?.length || character.legacyStageGearAccess?.length || character.promotionTrialClaimed ||
     character.inventory?.some((gear) => gear['forge'] !== undefined || gear['affixPoolRules'] !== undefined || gear['refinement'] !== undefined || gear['qualityUpgrade'] !== undefined))) return true;
   return Object.entries(source.data).some(([key, run]) =>
     key.startsWith('ro-survivors.run.v1.') && (!isRunSnapshotV1(run) || run.hunt !== undefined || run.runId !== undefined ||

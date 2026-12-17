@@ -291,6 +291,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       : (isNewSkill || effectRows.length === 0) && descriptionKey && descriptionKey !== 'skill.picker.newSkill' && descriptionKey !== typeKey
           ? [this.label(descriptionKey, choice.descriptionArgs)] : [];
 
+    const hideTalentBadge = kind === 'talent' && choice.badgeKey === 'talent.pool.card' && typeKey === choice.badgeKey;
     const rarity = this.cardRarity(choice.rarity);
     const quality = rarity.index;
     const tooltip = this.picker().isTower ? {
@@ -306,7 +307,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       ...choice,
       isNewSkill,
       qualityKey: rarity.qualityKey,
-      badgeKey: choice.badgeKey === rarity.name || choice.badgeKey === rarity.qualityKey ? undefined
+      badgeKey: hideTalentBadge || choice.badgeKey === rarity.name || choice.badgeKey === rarity.qualityKey ? undefined
         : choice.badgeKey ?? (isNewSkill ? 'skill.picker.skill' : undefined),
       freshKey: choice.freshKey ?? (isNewSkill ? 'skill.picker.newSkill' : undefined),
       title, subtitle, lines: tooltip?.body?.lines ?? lines, effectRows, tooltip,

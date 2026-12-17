@@ -3,7 +3,7 @@ import type { ExpeditionPlan } from '../equipment/loadouts/expedition';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
 import { talentCardText } from '../talents/talent-text-keys';
-import { isPoolTalent, talentCost } from '../talents/talent.rules';
+import { isPoolTalent, talentCost, talentRarity } from '../talents/talent.rules';
 import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import type { WeaponType } from '../items/item-identifiers';
 import type { BattlePickerChoice } from './picker-state';
@@ -65,7 +65,7 @@ export function talentCards(
       .filter(s => !s.isBasic && ACTIVE_SKILL_SPECS[s.id] && talentBranchFits(id, s.id))
       .map(s => ACTIVE_SKILL_SPECS[s.id]!.name);
     cards.push({
-      id: 'talent:' + id, kind: 'talent', targetId: id, rarity: 0,
+      id: 'talent:' + id, kind: 'talent', targetId: id, rarity: talentRarity(node),
       titleKey: node.nameKey, icon: node.icon,
       descriptionKey: talentCardText(node),
       badgeKey: 'talent.pool.card', subKey: 'talent.pool.card',

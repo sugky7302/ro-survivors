@@ -1,4 +1,16 @@
 {
+  "talentLoadout": {
+    "title": "Talent loadout",
+    "current": "Current talents",
+    "name": "Loadout name",
+    "save": "Save",
+    "overwrite": "Overwrite",
+    "apply": "Apply",
+    "delete": "Delete",
+    "invalid": "Invalid job or points",
+    "confirmApply": "Replace your current talents with this loadout?",
+    "confirmDelete": "Delete this talent loadout?"
+  },
   "bulk": {
     "jewels": "Socketed jewels",
     "sell": "Sell in bulk",

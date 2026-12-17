@@ -1,4 +1,4 @@
-import { activeAdvancement, advancedJobNameKey } from '@game/characters';
+import { validTalentLoadout, activeAdvancement, advancedJobNameKey } from '@game/characters';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,6 +28,28 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
   imports: [TalentTreeBoardComponent, RoButtonDirective, TranslatePipe],
   template: `
     <div class="cp-tab-scroll">
+      <div class="job-switch loadouts">
+        <input #name maxlength="32" [placeholder]="'character.talentLoadout.name' | translate"
+          [attr.aria-label]="'character.talentLoadout.name' | translate" (input)="draftName.set(name.value.trim())" />
+        <button type="button" roButton size="small" [disabled]="!draftName()"
+          (click)="saveLoadout.emit(draftName()); selected.set(draftName()); name.value = ''; draftName.set('')">
+          {{ (exists() ? 'character.talentLoadout.overwrite' : 'character.talentLoadout.save') | translate }}
+        </button>
+        @if (character().talentLoadouts?.length) {
+          <select #choice [attr.aria-label]="'character.talentLoadout.title' | translate"
+            [value]="selected()" (change)="selected.set(choice.value)">
+            <option value="">{{ 'character.talentLoadout.title' | translate }}</option>
+            @for (item of character().talentLoadouts; track item.name) {
+              <option [value]="item.name" [selected]="item.name === selected()">{{ item.name }}</option>
+            }
+          </select>
+          <button type="button" roButton size="small" [disabled]="!usable()"
+            (click)="applyLoadout.emit(selected())">{{ 'character.talentLoadout.apply' | translate }}</button>
+          <button type="button" roButton size="small" [disabled]="!selection()"
+            (click)="deleteLoadout.emit(selected())">{{ 'character.talentLoadout.delete' | translate }}</button>
+          @if (selection() && !usable()) { <span>{{ 'character.talentLoadout.invalid' | translate }}</span> }
+        }
+      </div>
       <div class="job-switch tree-jobs">
         @for (jobId of lineageJobs(); track jobId) {
           <button
@@ -89,6 +111,17 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
       margin-bottom: 10px;
     }
 
+    .loadouts input, .loadouts select {
+      flex: 1 1 130px;
+      min-width: 0;
+      padding: 6px;
+      font: inherit;
+      color: var(--ro-text);
+      background: var(--ro-surface);
+      border: 1px solid var(--ro-line);
+      border-radius: var(--radius-btn-sm);
+    }
+
     .pill-btn {
       display: inline-flex;
       align-items: center;
@@ -135,6 +168,18 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 export class TalentsTabComponent {
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
+
+  readonly saveLoadout = output<string>();
+  readonly applyLoadout = output<string>();
+  readonly deleteLoadout = output<string>();
+  readonly draftName = signal('');
+  readonly selected = signal('');
+  readonly exists = computed(() => this.character().talentLoadouts?.some(item => item.name === this.draftName()));
+  readonly selection = computed(() => this.character().talentLoadouts?.find(item => item.name === this.selected()));
+  readonly usable = computed(() => {
+    const item = this.selection();
+    return !!item && validTalentLoadout(this.character(), item);
+  });
 
   readonly allocateTalent = output<string>();
   readonly deallocateTalent = output<string>();

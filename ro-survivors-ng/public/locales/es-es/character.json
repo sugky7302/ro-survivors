@@ -1,4 +1,16 @@
 {
+  "talentLoadout": {
+    "title": "Talentos",
+    "current": "Talentos actuales",
+    "name": "Nombre del conjunto",
+    "save": "Guardar",
+    "overwrite": "Sobrescribir",
+    "apply": "Aplicar",
+    "delete": "Eliminar",
+    "invalid": "Clase o puntos incompatibles",
+    "confirmApply": "¿Reemplazar los talentos actuales por este conjunto?",
+    "confirmDelete": "¿Eliminar este conjunto de talentos?"
+  },
   "bulk": {
     "jewels": "Joyas engastadas",
     "sell": "Venta por lotes",

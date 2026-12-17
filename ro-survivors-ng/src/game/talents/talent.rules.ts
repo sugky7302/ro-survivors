@@ -296,10 +296,18 @@ export function canAllocateTalent(
   );
 }
 
-/** 一般卡花一點，指定連動卡一次支付全額。 */
+/** 依原天賦樹的深度固定分級。一轉與二轉的最深列分別為 6 和 9。 */
+export function talentRarity(node: TalentNodeDefinition): number {
+  // 保留原有四張特殊連動卡的定價。
+  if (node.id === 'mage.2.resonance' || node.id === 'mage.2.echo') return 2;
+  if (node.id === 'mage.0.firebolt_bolts' || node.id === 'mage.1.eternal_winter') return 1;
+  if (TALENT_JOB_META[node.job]?.rank === 2) return Math.min(4, Math.floor(node.row / 2));
+  return Math.min(4, Math.max(0, node.row - 2));
+}
+
+/** 一次支付整張卡的解鎖費用，稀有度不影響戰鬥中的效果等級。 */
 export function talentCost(node: TalentNodeDefinition): number {
-  if (node.id === 'mage.2.resonance' || node.id === 'mage.2.echo') return 3;
-  return node.id === 'mage.0.firebolt_bolts' || node.id === 'mage.1.eternal_winter' ? 2 : 1;
+  return talentRarity(node) + 1;
 }
 
 /** 退回整張卡並全額退點。 */

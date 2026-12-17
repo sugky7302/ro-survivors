@@ -23,6 +23,19 @@ it('舊檔退還純數值卡點數，新局與舊局後續抽卡均排除已移�
     .map(card => card.targetId)).toEqual([kept]);
 });
 
+it('傳說天賦花五點解鎖，選取後只套用一級效果，續玩保留兩者', () => {
+  const { setup, first } = legacyExpedition();
+  const id = 'mage.0.meteor';
+  const character = { ...first, job: 'mage' as const, jobLevel: 5, talents: { [id]: 5 } };
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...setup, character, stageId: 'prontera', testInitialSkills: ['firebolt'] });
+  const card = talentCards(sim.config.expeditionPlan!, sim.skills, undefined, false)[0]!;
+  expect(card.rarity).toBe(4);
+  sim.applyPickerChoice(card);
+  const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!;
+  expect(saved.expeditionPlan).toMatchObject({ talentPool: { [id]: 5 }, pickedTalents: { [id]: 1 } });
+});
+
 it('冰河化只在習得冰凍術後入池，選取一次才延長冰凍，續玩保留且下一局清除', () => {
   const { setup, first } = legacyExpedition();
   const id = 'mage.1.glaciation';

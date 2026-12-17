@@ -118,3 +118,21 @@
 
 /* 選擇難度時，節奏與選卡時間放在頁尾中央。 */
 .footer-options { flex: 1; min-width: 0; }
+
+.talent-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+.talent-choice select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--ro-line);
+  border-radius: 8px;
+  background: var(--ro-surface);
+  color: inherit;
+  font: inherit;
+}

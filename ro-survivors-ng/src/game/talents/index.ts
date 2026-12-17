@@ -30,7 +30,7 @@ export {
   meetsPrerequisites,
   meetsRowRequirement,
   resetJobTalents,
-  sanitizeTalentAllocations, talentCost, talentRowRequirement
+  sanitizeTalentAllocations, talentCost, talentRarity, talentRowRequirement
 } from './talent.rules';
 
 export {

@@ -1,15 +1,27 @@
 @let current = plan();
 <div class="summary">
+  @if (options().length) {
+    <label>{{ 'character.talentLoadout.title' | translate }}
+      <select #choice [value]="selected() ?? ''" (change)="selectLoadout(choice.value)">
+        <option value="">{{ 'character.talentLoadout.current' | translate }}</option>
+        @for (item of options(); track item.name) {
+          <option [value]="item.name" [disabled]="!item.valid" [selected]="item.name === selected()">
+            {{ item.name }}{{ item.valid ? '' : ' · ' + ('character.talentLoadout.invalid' | translate) }}
+          </option>
+        }
+      </select>
+    </label>
+  }
   <span>{{ 'character.expedition.basic' | translate }} <b>{{ preview().basic | translate }}</b></span>
   <span>{{ 'character.expedition.activeSlots' | translate }} <b>{{ preview().activeSlots }}</b></span>
-  <span>{{ 'character.expedition.points' | translate }} {{ preview().spent }} / {{ remaining() }}</span>
+  <span>{{ 'character.expedition.points' | translate }} {{ preview().spent }} / {{ pointsLeft() }}</span>
   <button type="button" roButton size="small" (click)="presets.emit()">{{ 'character.expedition.presets' | translate }}</button>
 </div>
 <div class="summary" aria-live="polite">
   <b>{{ 'character.expedition.left' | translate }} {{ current.pool.length - current.banished.length }}</b>
   <span>{{ 'character.expedition.banned' | translate }} {{ current.banished.length }} / {{ current.limit }}</span>
   <button type="button" roButton size="small" [disabled]="!unlocked() || !current.banished.length"
-    (click)="draft.set({core: current.core, banished: []})">{{ 'character.expedition.reset' | translate }}</button>
+    (click)="draft.set({...source(), core: current.core, banished: []})">{{ 'character.expedition.reset' | translate }}</button>
 </div>
 <p role="status">{{ (!unlocked() ? 'character.expedition.lock' : current.banished.length >= current.limit ?
   'character.expedition.full' : 'character.expedition.hint') | translate }}</p>

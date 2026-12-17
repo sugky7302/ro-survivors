@@ -86,6 +86,21 @@ describe('LevelUpPickerComponent', () => {
     vi.restoreAllMocks();
   });
 
+  it('天賦卡僅保留名稱下方的類別，舊卡缺少副標時保留名稱旁的類別', async () => {
+    const talent = {
+      id: 'talent:mastery', titleKey: 'talent.pool.mastery', icon: 'sm_bash',
+      descriptionKey: 'talent.pool.masteryEffect', badgeKey: 'talent.pool.card',
+    };
+    const { root } = await openPicker({ ...picker(), choices: [
+      { ...talent, subKey: 'talent.pool.card' },
+      { ...talent, id: 'talent:precision', titleKey: 'talent.pool.precision' },
+    ] });
+    const cards = root.querySelectorAll('.pk-card');
+    expect(cards[0]!.querySelector('.pk-card-kind')).toBeNull();
+    expect(cards[0]!.querySelector('.pk-sub')?.textContent).toBe('天賦卡');
+    expect(cards[1]!.querySelector('.pk-card-kind')?.textContent).toBe('天賦卡');
+  });
+
   it('獨立天賦手牌不重複顯示升級收益與技能槽', async () => {
     const choices = ['mastery', 'precision', 'ferocity'].map(id => ({
       id: 'talent:' + id, titleKey: 'talent.pool.' + id, descriptionKey: 'talent.pool.' + id + 'Effect', icon: 'sm_bash',
