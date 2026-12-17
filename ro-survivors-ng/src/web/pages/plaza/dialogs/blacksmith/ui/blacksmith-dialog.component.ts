@@ -43,6 +43,7 @@ import {
   RoQualityTooltipDirective, RoTabsComponent, RoWindowComponent, type QualityTooltipContent,
 } from '@web/ui/controls';
 import { BlacksmithUpgradePanelComponent } from './blacksmith-upgrade-panel.component';
+import { BlacksmithForgeBoardComponent } from './blacksmith-forge-board.component';
 
 /** 保存一次精煉所更新的角色與庫存。 */
 export interface BlacksmithChangeEvent {
@@ -106,7 +107,7 @@ interface SmithTab {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent],
+  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent],
   templateUrl: './blacksmith-dialog.component.html',
   styleUrls: ['../../../../../shared/styles/ro-workshop.css', './blacksmith-dialog.component.css'],
 })

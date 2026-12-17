@@ -1,0 +1,105 @@
+<div class="board" data-fp-workshop>
+  <div class="fp-pill">{{ 'npc.fp.board.fp' | translate: { count: fp(), max: limits().fp } }}</div>
+  <div class="stage">
+    <div class="col left">
+      @for (slot of leftSlots(); track slot.index) {
+        <ng-container *ngTemplateOutlet="node; context: { $implicit: slot }" />
+      }
+    </div>
+    <div class="item">
+      <b>{{ itemName() }}</b>
+      <small>{{ 'npc.fp.board.slots' | translate: { count: filled(), max: limits().affixes } }}</small>
+      <span class="trunk" aria-hidden="true"></span>
+    </div>
+    <div class="col right">
+      @for (slot of rightSlots(); track slot.index) {
+        <ng-container *ngTemplateOutlet="node; context: { $implicit: slot }" />
+      }
+    </div>
+  </div>
+  <div class="core" aria-hidden="true">{{ 'npc.fp.board.core' | translate }}</div>
+
+  <div class="ops" data-forge-ops>
+    @if (current(); as slot) {
+      @if (slot.kind === 'affix') {
+        <h4>{{ 'npc.fp.board.detail' | translate: { name: text(slot.affix!), tier: slot.tier } }}</h4>
+        <p class="work-muted">{{ 'npc.fp.cost' | translate: { count: fp() } }}</p>
+        <div class="op-row">
+          @if (slot.upgrade; as up) {
+            <div class="op-card">
+              <strong>{{ 'npc.fp.board.upTo' | translate: { tier: up.affix.tier } }}</strong>
+              <span class="work-muted">{{ 'npc.fp.board.upRange' | translate: { range: range(up) } }}</span>
+              <span class="work-muted">{{ 'npc.fp.board.stock' | translate: { count: up.owned } }}</span>
+              <button type="button" roButton size="small" data-fp-action="upgrade" [attr.data-shard]="up.shard"
+                [disabled]="!canPay(up)" (click)="apply.emit(up)">{{ 'npc.fp.upgrade' | translate }}</button>
+            </div>
+          }
+          @if (slot.reroll; as re) {
+            <div class="op-card">
+              <strong>{{ 'npc.fp.reroll' | translate }}</strong>
+              <span class="work-muted">{{ 'npc.fp.board.rerollRange' | translate: { tier: re.affix.tier, range: range(re) } }}</span>
+              <span class="work-muted">{{ 'npc.fp.board.stock' | translate: { count: re.owned } }}</span>
+              <button type="button" roButton size="small" data-fp-action="reroll" [attr.data-shard]="re.shard"
+                [disabled]="!canPay(re)" (click)="apply.emit(re)">{{ 'npc.fp.reroll' | translate }}</button>
+            </div>
+          }
+          @if (!slot.upgrade && !slot.reroll) {
+            <p>{{ 'npc.fp.none' | translate }}</p>
+          }
+        </div>
+      } @else {
+        <h4>{{ 'npc.fp.board.addTitle' | translate }}</h4>
+        <p class="work-muted">{{ 'npc.fp.cost' | translate: { count: fp() } }}</p>
+        <div class="op-row">
+          @for (add of slot.adds; track add.shard) {
+            <div class="op-card">
+              <strong>{{ name(add) }}</strong>
+              <span class="work-muted">{{ 'npc.fp.board.addRange' | translate: { tier: add.affix.tier, range: range(add) } }}</span>
+              <span class="work-muted">{{ 'npc.fp.board.stock' | translate: { count: add.owned } }}</span>
+              <button type="button" roButton size="small" data-fp-action="add" [attr.data-shard]="add.shard"
+                [disabled]="!canPay(add)" (click)="apply.emit(add)">{{ 'npc.fp.add' | translate }}</button>
+            </div>
+          } @empty {
+            <p>{{ 'npc.fp.none' | translate }}</p>
+          }
+        </div>
+      }
+    } @else {
+      <h4>{{ 'npc.fp.board.pick' | translate }}</h4>
+      <p class="work-muted">{{ 'npc.fp.board.pickHint' | translate }}</p>
+    }
+  </div>
+</div>
+
+<ng-template #node let-slot>
+  <button type="button" class="node" [class.sel]="selected() === slot.index" [class.empty]="slot.kind !== 'affix'"
+    [attr.data-slot]="slot.index" [attr.aria-pressed]="selected() === slot.index"
+    [disabled]="slot.kind === 'wait'" (click)="select(slot)">
+    <span class="orb" [attr.aria-label]="'npc.fp.board.aria' | translate">
+      @if (slot.kind === 'affix') {
+        T{{ slot.tier }}
+        @if (status(slot) === 'can') { <i class="up" aria-hidden="true">↑</i> }
+      } @else { ＋ }
+    </span>
+    <span class="txt">
+      @if (slot.kind === 'affix') {
+        <b class="nm">{{ text(slot.affix) }}</b>
+        @if (slot.reroll; as re) {
+          <small>{{ 'npc.fp.board.range' | translate: { tier: slot.tier, range: range(re) } }}</small>
+        }
+        @switch (status(slot)) {
+          @case ('can') { <span class="tag">{{ 'npc.fp.board.canUp' | translate: { tier: slot.upgrade!.affix.tier } }}</span> }
+          @case ('noShard') { <span class="tag warn">{{ 'npc.fp.board.noShard' | translate }}</span> }
+          @case ('noFp') { <span class="tag warn">{{ 'npc.fp.board.noFp' | translate }}</span> }
+        }
+      } @else {
+        <b class="nm">{{ 'npc.fp.board.empty' | translate }}</b>
+        @if (slot.kind === 'add') {
+          <small>{{ 'npc.fp.board.emptyHint' | translate }}</small>
+        } @else {
+          <small>{{ 'npc.fp.board.wait' | translate }}</small>
+        }
+      }
+    </span>
+  </button>
+</ng-template>

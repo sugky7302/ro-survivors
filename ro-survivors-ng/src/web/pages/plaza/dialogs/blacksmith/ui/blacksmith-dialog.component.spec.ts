@@ -539,6 +539,9 @@ it('顯示碎片不足並一次提交 FP 與對應碎片', async () => {
   const root: HTMLElement = fixture.nativeElement;
   root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
   fixture.detectChanges();
+  expect(root.querySelector('[data-shard="int"]')).toBeNull();
+  root.querySelector<HTMLButtonElement>('[data-slot="0"]')!.click();
+  fixture.detectChanges();
   expect(root.querySelector<HTMLButtonElement>('[data-shard="int"]')!.disabled).toBe(true);
   const changes: AccountStash[] = [];
   fixture.componentInstance.stashChanged.subscribe(event => changes.push(event.stash));
@@ -582,4 +585,26 @@ it('先預覽 MVP 萃取與覆蓋，確認才一次提交印記與 FP', async ()
   expect(changes[1]).toMatchObject({ imprints: [{ id: 'boss:1' }], cards: { 4004: 1 }, inventory: [{
     uid: 'w1', baseProgress: { fp: 1 }, affixes: [{ stat: 'str', tier: 6, value: 15, graft: 'boss:0' }],
   }] });
+});
+
+it('鑄造版面依順序交錯左右，並在選取詞綴後顯示升級與洗煉', async () => {
+  const { fixture, stash } = await setup();
+  const weapon: GearInstance = {
+    ...stash.inventory[0]!, cards: [4001], baseProgress: { tier: 2, fp: 3, branch: 'speed' },
+    affixes: [{ stat: 'str', tier: 1, value: 1 }, { stat: 'int', tier: 1, value: 1 }],
+  };
+  fixture.componentRef.setInput('stash', { ...stash, affixShards: { str: 2 }, inventory: [weapon] });
+  fixture.componentInstance.selectTab('forge');
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  const side = (index: number) => root.querySelector(`[data-slot="${index}"]`)!.closest('.col')!.className;
+  expect([0, 1, 2, 3].map(side).map(name => name.includes('left') ? 'L' : 'R').join('')).toBe('LRLR');
+  expect(root.querySelector<HTMLButtonElement>('[data-slot="3"]')!.disabled).toBe(true);
+  expect(root.querySelector('[data-fp-action]')).toBeNull();
+  root.querySelector<HTMLButtonElement>('[data-slot="0"]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelector('[data-fp-action="upgrade"]')).not.toBeNull();
+  expect(root.querySelector('[data-fp-action="reroll"]')).not.toBeNull();
 });

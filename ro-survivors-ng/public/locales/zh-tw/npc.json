@@ -15,7 +15,30 @@
     "add": "新增",
     "upgrade": "升級",
     "reroll": "同階洗煉",
-    "none": "沒有可用的鑄造操作。"
+    "none": "沒有可用的鑄造操作。",
+    "board": {
+      "fp": "鍛造點數 FP {count}／{max}",
+      "slots": "詞綴 {count}/{max}",
+      "empty": "空詞綴槽",
+      "emptyHint": "點選後新增詞綴",
+      "wait": "先填滿前面的槽",
+      "range": "T{tier} 範圍 {range}",
+      "canUp": "可升 T{tier}",
+      "noShard": "碎片不足",
+      "noFp": "FP 不足",
+      "core": "鑄造",
+      "pick": "選擇詞綴",
+      "pickHint": "點選節點，查看可做的操作、結果範圍和所需碎片。每次操作消耗 1 FP 和 1 枚對應碎片。",
+      "detail": "{name}（T{tier}）",
+      "stock": "持有碎片 ×{count}",
+      "left": "剩餘 FP {count}",
+      "upTo": "升級 → T{tier}",
+      "upRange": "結果範圍 {range}",
+      "rerollRange": "保持 T{tier}，重擲 {range}",
+      "addTitle": "新增詞綴",
+      "addRange": "T{tier} {range}",
+      "aria": "詞綴節點"
+    }
   },
   "baseTier": {
     "stone": "升階石 T{tier}：持有 {count} 個，升階需 1 個",

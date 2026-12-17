@@ -15,7 +15,30 @@
     "add": "追加",
     "upgrade": "強化",
     "reroll": "同ランクで再抽選",
-    "none": "鍛造できる項目がありません。"
+    "none": "鍛造できる項目がありません。",
+    "board": {
+      "fp": "鍛造ポイント FP {count}/{max}",
+      "slots": "アフィックス {count}/{max}",
+      "empty": "空きスロット",
+      "emptyHint": "選ぶとアフィックスを追加",
+      "wait": "先に前のスロットを埋めてください",
+      "range": "T{tier} 範囲 {range}",
+      "canUp": "T{tier} に強化可",
+      "noShard": "欠片が不足",
+      "noFp": "FP が不足",
+      "core": "鍛造",
+      "pick": "アフィックスを選択",
+      "pickHint": "ノードを選ぶと、操作・結果範囲・必要な欠片を表示します。1回につき FP 1 と対応する欠片 1 枚を消費します。",
+      "detail": "{name}（T{tier}）",
+      "stock": "所持欠片 ×{count}",
+      "left": "残り FP {count}",
+      "upTo": "強化 → T{tier}",
+      "upRange": "結果範囲 {range}",
+      "rerollRange": "T{tier} のまま {range} を振り直し",
+      "addTitle": "アフィックスを追加",
+      "addRange": "T{tier} {range}",
+      "aria": "アフィックスノード"
+    }
   },
   "baseTier": {
     "stone": "昇級石 T{tier}：所持 {count} 個、昇級に 1 個必要",

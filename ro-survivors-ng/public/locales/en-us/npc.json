@@ -15,7 +15,30 @@
     "add": "Add",
     "upgrade": "Upgrade",
     "reroll": "Reroll value",
-    "none": "No crafting options available."
+    "none": "No crafting options available.",
+    "board": {
+      "fp": "Forge points FP {count}/{max}",
+      "slots": "Affixes {count}/{max}",
+      "empty": "Empty affix slot",
+      "emptyHint": "Select to add an affix",
+      "wait": "Fill the earlier slot first",
+      "range": "T{tier} range {range}",
+      "canUp": "Can reach T{tier}",
+      "noShard": "Not enough shards",
+      "noFp": "Not enough FP",
+      "core": "Forge",
+      "pick": "Select an affix",
+      "pickHint": "Select a node to see its actions, result ranges and shard cost. Each action costs 1 FP and 1 matching shard.",
+      "detail": "{name} (T{tier})",
+      "stock": "Shards owned ×{count}",
+      "left": "FP left {count}",
+      "upTo": "Upgrade → T{tier}",
+      "upRange": "Result range {range}",
+      "rerollRange": "Stay at T{tier}, reroll {range}",
+      "addTitle": "Add an affix",
+      "addRange": "T{tier} {range}",
+      "aria": "Affix node"
+    }
   },
   "baseTier": {
     "stone": "Promotion stone T{tier}: you have {count}, promoting needs 1",
