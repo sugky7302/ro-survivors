@@ -202,7 +202,7 @@ it('新基底精煉失敗保留原物，舊寶石不影響戰鬥，武器分支�
   const { character, stash } = makeCharacter();
   const weapon = { ...stash.inventory[0]!, refine: 9,
     baseProgress: { tier: 3, branch: 'speed', fp: 0 } } as const;
-  const stock = { ...stash, inventory: [weapon], kafra: 999999 };
+  const stock = { ...stash, inventory: [weapon], kafra: 999999, materials: { ...stash.materials, 984: 5 } };
   const failed = performLocalRefine(character, stock, weapon.uid, [], () => 0.9999);
   expect(failed).toMatchObject({ attempted: true, success: false, destroyed: false, newRefine: 9 });
   expect(failed.stash.inventory[0]).toMatchObject(weapon);

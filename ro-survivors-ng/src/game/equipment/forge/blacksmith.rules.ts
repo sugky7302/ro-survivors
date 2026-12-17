@@ -12,7 +12,7 @@ import { ForgeQuality } from '../forge.constants';
 import {
   beginForgeReroll, finishForgeReroll, forgeRerollCost, toggleForgeLock, FORGE_REROLL_ORE,
   FORGE_LOCK_COST, type ForgeState, attemptForge, readForgeState, forgeChance, forgeQualityForState,
-  forgeStepAt, selectForgeAffix,
+  forgeStepAt, selectForgeAffix, forgeOre,
 } from '../forge.rules';
 import { getRefineKind, getBaseRefinement } from '../refine.rules';
 import {
@@ -31,6 +31,10 @@ export interface BlacksmithRefinePreview {
   readonly successRate: number;
   readonly failures: number;
   readonly kafra: number;
+  /** 本次精煉消耗的礦石編號、數量與目前持有量。 */
+  readonly ore: number;
+  readonly oreCount: number;
+  readonly oreOwned: number;
   readonly canRefine: boolean;
   readonly forge?: { readonly state: ForgeState; readonly quality: ForgeQuality };
 }
@@ -72,11 +76,13 @@ export function getBlacksmithRefinePreview(
   if (gear.forge !== undefined && !state) return null;
   const kafra = zenyToKafra(step.zeny);
   const failures = state?.failures ?? gear.refinement?.failures ?? 0;
+  const ore = forgeOre(step, getRefineKind(getEquipmentById(gear.itemId))!);
+  const oreOwned = stash.materials[ore] ?? 0;
   return {
-    currentLevel, nextLevel, maxLevel, failures, kafra,
+    currentLevel, nextLevel, maxLevel, failures, kafra, ore, oreCount: step.count, oreOwned,
     successRate: currentLevel < maxLevel ? forgeChance(step, failures) : 0,
     canRefine: !state?.pending && !state?.reroll && !gear.qualityUpgrade?.craft?.pending &&
-      currentLevel < maxLevel && stash.kafra >= kafra,
+      currentLevel < maxLevel && stash.kafra >= kafra && oreOwned >= step.count,
     ...(state && { forge: { state, quality: forgeQualityForState(state, currentLevel) } }),
   };
 }
@@ -109,6 +115,10 @@ export function performLocalRefine(
     ...gear, refine: newRefine,
     refinement: { ...getBaseRefinement(gear), failures: success ? 0 : preview.failures + 1 },
   };
+  // 無論成敗都消耗礦石與卡普拉點數。
+  const materials = { ...stock.materials };
+  materials[preview.ore] = (materials[preview.ore] ?? 0) - preview.oreCount;
+  if (materials[preview.ore]! <= 0) delete materials[preview.ore];
   return {
     attempted: true, success, destroyed: false,
     itemName: formatItemDisplayName({
@@ -116,7 +126,7 @@ export function performLocalRefine(
     }),
     previousRefine: preview.currentLevel, newRefine, destroyedCards: [], character,
     stash: {
-      ...stock, kafra: stock.kafra - preview.kafra,
+      ...stock, kafra: stock.kafra - preview.kafra, materials,
       inventory: stock.inventory.map((entry) => entry.uid === uid ? updated : entry),
     },
   };

@@ -419,7 +419,7 @@ export class BlacksmithDialogComponent {
     const upgrade = this.upgrade();
     if (upgrade) return stash.kafra < upgrade.kafra || (stash.forgeDust ?? 0) < upgrade.dust;
     const quote = this.activeTab() === 'refine' ? this.preview() : null;
-    return !!quote && stash.kafra < quote.kafra;
+    return !!quote && (stash.kafra < quote.kafra || quote.oreOwned < quote.oreCount);
   }
 
   /** 預覽重擲所缺的資源。已付費的選詞視窗不呼叫此方法。 */

@@ -31,22 +31,23 @@ function makeChar() {
 }
 
 describe('widgets/blacksmith 精煉純規則', () => {
-  it('排除不可精煉的部位，報價只判斷卡普拉點數', () => {
+  it('排除不可精煉的部位，報價判斷礦石與卡普拉點數', () => {
     const gear = { uid: 'w', itemId: 1104, refine: 4, cards: [] };
     expect(isRefinableGear({ uid: 's', itemId: 1101, cards: [] }, 'c1')).toBe(false);
     expect(isRefinableGear({ uid: 'a', itemId: 2629, cards: [] }, 'c1')).toBe(false);
     expect(isRefinableGear(gear, 'c1')).toBe(true);
     const stash = normalizeAccountStash({ kafra: 13 });
     expect(getBlacksmithRefinePreview(gear, stash)).toMatchObject({
-      maxLevel: 15, nextLevel: 5, successRate: 90, kafra: 14, canRefine: false,
+      maxLevel: 15, nextLevel: 5, successRate: 90, kafra: 14, ore: 1011, oreCount: 1, canRefine: false,
     });
-    expect(getBlacksmithRefinePreview(gear, { ...stash, kafra: 14 })?.canRefine).toBe(true);
+    expect(getBlacksmithRefinePreview(gear, { ...stash, kafra: 14 })?.canRefine).toBe(false);
+    expect(getBlacksmithRefinePreview(gear, { ...stash, kafra: 14, materials: { 1011: 1 } })?.canRefine).toBe(true);
   });
 
   it('一般裝備沿用方案 C。失敗保留穿戴與插卡，成功只提升基礎攻擊', () => {
     const char = { ...makeChar(), equipped: { weapon: 'w1' } };
     const gear = { uid: 'w1', itemId: 1104, refine: 4, quality: 2, cards: [4001], affixes: [{ stat: 'str', value: 10 }] };
-    let stash = normalizeAccountStash({ inventory: [gear], materials: { 1011: 2 }, kafra: 5000 });
+    let stash = normalizeAccountStash({ inventory: [gear], materials: { 1011: 10, 984: 10, 7620: 20 }, kafra: 5000 });
     const effects = getGearStatEffects(gear);
     const failed = performLocalRefine(char, stash, gear.uid, [], () => 0.99);
     expect(failed).toMatchObject({ attempted: true, success: false, destroyed: false, character: char });
@@ -62,10 +63,22 @@ describe('widgets/blacksmith 精煉純規則', () => {
       expect(upgraded).toMatchObject({ ...gear, refine: level });
       expect(getGearStatEffects(upgraded)).toEqual(effects);
       expect(computeRefinedBaseStats(upgraded).atk).toBeGreaterThanOrEqual(computeRefinedBaseStats(stash.inventory[0]!).atk);
-      expect(result.stash.materials).toEqual({ 1011: 2 });
+      const used = result.stash.materials;
+      expect(Object.values(used).reduce((a, b) => a + b, 0)).toBeLessThan(Object.values(stash.materials).reduce((a, b) => a + b, 0));
       stash = result.stash;
     }
     expect(performLocalRefine(char, stash, gear.uid, [], () => 0).stash).toBe(stash);
+  });
+
+  it('精煉成敗都扣礦石，缺礦石時不執行', () => {
+    const char = makeChar();
+    const gear = { uid: 'w', itemId: 1104, refine: 7, cards: [] };
+    const none = normalizeAccountStash({ inventory: [gear], kafra: 5000 });
+    expect(performLocalRefine(char, none, gear.uid, [], () => 0).stash).toBe(none);
+    const stash = normalizeAccountStash({ inventory: [gear], materials: { 984: 2 }, kafra: 5000 });
+    const failed = performLocalRefine(char, stash, gear.uid, [], () => 0.99);
+    expect(failed).toMatchObject({ attempted: true, success: false });
+    expect(failed.stash.materials).toEqual({ 984: 1 });
   });
 });
 
@@ -89,7 +102,7 @@ describe('方案 C 鐵匠結算', () => {
       expect(result).toMatchObject({ attempted: true, success: false, destroyed: false, character: char });
       expect(result.stash.inventory[0]).toMatchObject({ refine: 14, cards: gear.cards, jewels: gear.jewels });
       expect(readForgeState(result.stash.inventory[0]!)?.failures).toBe(attempt + 1);
-      expect(result.stash.materials[7619]).toBe(40);
+      expect(result.stash.materials[7619]).toBe(40 - (attempt + 1) * 4);
       expect(result.stash.kafra).toBe(5000 - (attempt + 1) * 500);
       stash = result.stash;
     }
@@ -101,7 +114,7 @@ describe('方案 C 鐵匠結算', () => {
     expect(preview.forge?.state.pending).toBeUndefined();
     expect(reopened.inventory[0]).toMatchObject({ cards: gear.cards, jewels: gear.jewels, quality: ForgeQuality.Artifact });
     expect(reopened.kafra).toBe(1000);
-    expect(reopened.materials).toEqual({ 7619: 40 });
+    expect(reopened.materials).toEqual({ 7619: 8 });
     expect(settleForgeAffix(reopened, gear.uid, 15, 1)).toBeUndefined();
   });
 
