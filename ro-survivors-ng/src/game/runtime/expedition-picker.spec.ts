@@ -161,3 +161,20 @@ it('藍色元素箭同時增加目標與每個目標的發數，只升一級，�
   expect(expeditionUpgrade(repel, 4, () => 0, new Set()).effect).not.toBe('battle.splitOnHit');
   expect(expeditionUpgrade(repel, 4, () => 0.8, new Set()).extraCd).toBe(0.1);
 });
+
+it('出征生命藥水保留舊加成，續玩後依新基值逐張取整', () => {
+  const { setup } = legacyExpedition();
+  const sim = new DefaultBattleSimulator();
+  sim.init(setup);
+  const item = EXPEDITION_ITEM_BY_ID.get('p_hp')!;
+  sim.chooseRunItem('bag1', item.id, 0.1, 0);
+  sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!, setup);
+  expect(sim.playerRunCardBonuses()['maxHpPct']).toBeCloseTo(0.1);
+
+  const rarities = [0, 1, 2, 3, 4, 4];
+  const draws = rarities.map((rarity, i) => itemIncrement(item, rarity, () => i === 5 ? 0.5 : 0));
+  expect(draws).toEqual([0.05, 0.075, 0.1, 0.125, 0.175, 0.2]);
+  draws.forEach((value, i) => sim.chooseRunItem('bag1', item.id, value, rarities[i]!));
+  expect(sim.runItemSlots.get('bag1')?.vals).toEqual([0.1, ...draws]);
+  expect(sim.playerRunCardBonuses()['maxHpPct']).toBeCloseTo((10 + 5 + 8 + 10 + 13 + 18 + 20) / 100);
+});

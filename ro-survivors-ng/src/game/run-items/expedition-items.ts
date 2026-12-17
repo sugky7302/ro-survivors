@@ -48,9 +48,15 @@ export function bagDestination(
   return BAG_SLOTS.find(key => !slots.has(key));
 }
 
+// 出征只在抽取新卡時套用此基值，舊局的抽取範圍與已儲存的增量保持原值。
+const expeditionPotionBases = new Map([
+  ['p_dmg', 0.1],
+  ['p_hp', 0.05],
+]);
+
 /** 單次道具增量依品質決定。傳說只消耗一次二選一亂數。 */
 export function itemIncrement(spec: RunItemSpec, rarity: number, rng: () => number): number {
-  const base = spec.id === 'p_dmg' ? 0.1 : spec.range[0];
+  const base = expeditionPotionBases.get(spec.id) ?? spec.range[0];
   const multiplier = rarity === 4 ? (rng() < 0.5 ? 3.5 : 4) : 1 + rarity * 0.5;
   return Number((base * multiplier).toFixed(8));
 }
