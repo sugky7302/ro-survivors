@@ -10,6 +10,7 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   input,
   output,
   signal,
@@ -82,6 +83,25 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
         </div>
 
         @if (category() !== 'mats') {
+          <div class="bulk-controls">
+            @if (!bulkMode()) {
+              @for (mode of bulkModes; track mode) {
+                <button type="button" roButton size="small" [attr.data-bulk-mode]="mode" (click)="startBulk(mode)">
+                  {{ ('character.bulk.' + mode) | translate }}
+                </button>
+              }
+            } @else {
+              <button type="button" roButton size="small" data-bulk-all (click)="selectAllBulk()">{{ 'character.bulk.all' | translate }}</button>
+              <button type="button" roButton size="small" data-bulk-clear (click)="bulkIds.set([])">{{ 'character.bulk.clear' | translate }}</button>
+              <button type="button" roButton size="small" data-bulk-exit (click)="startBulk(null)">{{ 'character.bulk.exit' | translate }}</button>
+              <span>{{ 'character.bulk.selected' | translate }} {{ picked().length }}
+                @if (bulkMode() === 'sell') { · {{ 'character.bulk.price' | translate }} {{ bulkPrice() }} }
+              </span>
+              <button type="button" roButton size="small" data-bulk-review [disabled]="!picked().length" (click)="reviewBulk()">
+                {{ ('character.bulk.' + bulkMode()) | translate }}
+              </button>
+            }
+          </div>
           <div class="inv-controls">
             <div class="inv-sort">
               @for (opt of sortOptions; track opt.id) {
@@ -164,12 +184,14 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
                 <button
                   type="button"
                   class="grid-cell gear-cell"
-                  [class.sel]="selectedUid() === gear.uid"
+                  [class.sel]="bulkMode() ? pickedIds().has(gear.uid) : selectedUid() === gear.uid"
+                  [attr.aria-pressed]="bulkMode() ? pickedIds().has(gear.uid) : null"
+                  [disabled]="!!bulkMode() && !eligibleIds().has(gear.uid)"
                   [class.equipped]="isEquippedByCurrent(gear.uid)"
                   [attr.data-uid]="gear.uid"
                   [attr.aria-label]="displayName(gear)"
                   [roQualityTooltip]="gearTooltip(gear)"
-                  (click)="selectedUid.set(gear.uid); readGear.emit(gear.uid)"
+                  (click)="chooseGear(gear)"
                 >
                   <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality"
                     [equipped]="isEquippedByCurrent(gear.uid)" [refine]="gear.refine ?? 0"
@@ -184,7 +206,12 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
       </div>
 
       <div class="inv-box browse-detail quality-card">
-        @if (socketPanel(); as panel) {
+        @if (bulkMode()) {
+          @if (picked().length) {
+            <b>{{ 'character.bulk.selected' | translate }} {{ picked().length }}</b>
+            <ng-container [ngTemplateOutlet]="bulkList" [ngTemplateOutletContext]="{ $implicit: picked() }" />
+          } @else { <div class="empty-note">{{ 'character.bulk.hint' | translate }}</div> }
+        } @else if (socketPanel(); as panel) {
           <ng-container [ngTemplateOutlet]="panel" />
         } @else if (selectedGear(); as gear) {
           <div class="detail-head">
@@ -300,6 +327,37 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
         }
       </div>
     </div>
+    <ng-template #bulkList let-items>
+      <ul class="bulk-list">
+        @for (item of items; track item.uid) {
+          <li><b [class]="rarityCls(item)">{{ displayName(item) }}</b> · {{ qualityLabel(item) | translate }}
+            · {{ 'equipment.discard.refine' | translate }} +{{ item.refine ?? 0 }}
+            · {{ 'equipment.discard.sockets' | translate }} {{ filledCards(item) }}/{{ maxCards(item) }}
+            · {{ 'character.bulk.jewels' | translate }} {{ item.jewels?.length ?? 0 }}</li>
+        }
+      </ul>
+    </ng-template>
+    <dialog #bulkDialog class="bulk-dialog" aria-labelledby="bulk-heading" (cancel)="closeBulkReview()" (close)="review.set(null)">
+      @if (review(); as items) {
+        <ro-window [windowTitle]="('character.bulk.' + bulkMode()) | translate" [closable]="true"
+          [closeLabel]="'equipment.discard.cancel' | translate" (closed)="closeBulkReview()">
+          <h2 id="bulk-heading">{{ ('character.bulk.' + bulkMode()) | translate }} · {{ items.length }}</h2>
+          @if (bulkMode() === 'sell') { <p>{{ 'character.bulk.price' | translate }} {{ bulkPrice() }}</p> }
+          <p>{{ 'character.bulk.irreversible' | translate }}</p>
+          <p>{{ 'equipment.discard.socketNote' | translate }}</p>
+          <ng-container [ngTemplateOutlet]="bulkList" [ngTemplateOutletContext]="{ $implicit: items }" />
+          @if (reviewValuable()) {
+            <label><input type="checkbox" data-bulk-arm [checked]="bulkArmed()" (change)="bulkArmed.set(!bulkArmed())" />
+              {{ 'character.bulk.valuable' | translate }}</label>
+          }
+          <div class="conversion-actions">
+            <button type="button" roButton (click)="closeBulkReview()">{{ 'equipment.discard.cancel' | translate }}</button>
+            <button type="button" roButton variant="danger" data-bulk-confirm [disabled]="reviewValuable() && !bulkArmed()"
+              (click)="confirmBulk()">{{ ('character.bulk.' + bulkMode()) | translate }}</button>
+          </div>
+        </ro-window>
+      }
+    </dialog>
     <dialog #discardDialog class="discard-dialog" aria-labelledby="discard-heading" (close)="closeDiscard()">
       @if (discardTarget(); as gear) {
         <ro-window [windowTitle]="'equipment.discard.title' | translate" [closable]="true"
@@ -389,7 +447,7 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
   `,
   styles: `
     .conversion-dialog,
-    .discard-dialog {
+    :is(.bulk-dialog, .discard-dialog) {
       width: min(570px, calc(100vw - 24px));
       padding: 0;
       border: 0;
@@ -398,19 +456,19 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
     }
 
     .conversion-dialog:modal,
-    .discard-dialog:modal {
+    :is(.bulk-dialog, .discard-dialog):modal {
       overscroll-behavior: contain;
     }
 
     .conversion-dialog::backdrop,
-    .discard-dialog::backdrop {
+    :is(.bulk-dialog, .discard-dialog)::backdrop {
       overflow: hidden;
       overscroll-behavior: contain;
       background: rgb(15 20 40 / 0.56);
     }
 
     .conversion-dialog h1,
-    .discard-dialog h1 {
+    :is(.bulk-dialog, .discard-dialog) h1 {
       margin: 0 0 6px;
       font-size: 1.25rem;
     }
@@ -536,6 +594,10 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
     }
 
     .gear-cell ro-gear-icon { --gear-icon-size: 100%; }
+    .bulk-controls { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .bulk-list { max-height: 24vh; overflow: auto; }
+    .gear-cell:disabled { opacity: .55; }
+    .gear-cell[aria-pressed=true]::after { content: '✓'; position: absolute; top: 0; left: 0; background: #245896; color: white; }
     .gear-cell.sel { outline: 2px solid var(--ro-blue-2); }
     .gear-cell.equipped:not(.sel) { outline: 1px solid var(--ro-green); }
 
@@ -788,6 +850,7 @@ export class InvTabComponent {
   /** 離開頭飾時清除部位條件。階級與排序沿用玩家目前的選擇。 */
   selectCategory(category: InventoryCategory): void {
     if (this.category() !== category) this.headSlot.set(undefined);
+    if (category === 'mats') this.startBulk(null);
     this.category.set(category);
   }
 
@@ -838,6 +901,79 @@ export class InvTabComponent {
   readonly queryResult = computed(() =>
     this.query(this.category(), this.effectiveTier(), this.filterNewGear(), this.sortBy(), this.headSlot()),
   );
+
+  readonly bulkModes = ['sell', 'discard'] as const;
+  readonly bulkMode = signal<'sell' | 'discard' | null>(null);
+  readonly review = signal<readonly GearInstance[] | null>(null);
+  readonly bulkArmed = signal(false);
+  readonly reviewValuable = computed(() => this.review()?.some(item => this.discardCheck(item).valuable));
+  readonly bulkDialogRef = viewChild.required<ElementRef<HTMLDialogElement>>('bulkDialog');
+  readonly bulkAction = output<{ mode: 'sell' | 'discard'; items: readonly GearInstance[] }>();
+  readonly eligibleIds = computed(() => {
+    const result = this.queryResult();
+    return new Set(result.kind === 'gear' && this.bulkMode() ? result.items.filter(item => this.canDiscard(item)
+      && !readForgeState(item)?.pending && (this.bulkMode() !== 'sell' || !this.isStarter(item.itemId))).map(item => item.uid) : []);
+  });
+  readonly bulkIds = linkedSignal<ReadonlySet<string>, string[]>({
+    source: this.eligibleIds,
+    computation: (eligible, previous) => previous?.value.filter(uid => eligible.has(uid)) ?? [],
+  });
+  readonly pickedIds = computed(() => new Set(this.bulkIds().filter(uid => this.eligibleIds().has(uid))));
+  readonly picked = computed(() => this.stash().inventory.filter(item => this.pickedIds().has(item.uid)));
+  readonly bulkPrice = computed(() => this.picked().reduce((total, item) => total + this.sellPrice(item), 0));
+
+  /** 切換批量操作時清空原先的選取。 */
+  startBulk(mode: 'sell' | 'discard' | null): void {
+    this.bulkMode.set(mode);
+    this.bulkIds.set([]);
+  }
+
+  /** 選取目前篩選結果中所有可操作的裝備，包含其他頁。 */
+  selectAllBulk(): void {
+    this.bulkIds.set([...this.eligibleIds()]);
+  }
+
+  /** 批量模式切換勾選，一般模式顯示詳情並標記已讀。 */
+  chooseGear(gear: GearInstance): void {
+    if (!this.bulkMode()) {
+      this.selectedUid.set(gear.uid);
+      this.readGear.emit(gear.uid);
+    } else if (this.eligibleIds().has(gear.uid)) {
+      const ids = new Set(this.pickedIds());
+      if (!ids.delete(gear.uid)) ids.add(gear.uid);
+      this.bulkIds.set([...ids]);
+    }
+  }
+
+  /** 固定待確認清單，讓玩家核對數量、售價與貴重裝備。 */
+  reviewBulk(): void {
+    if (!this.picked().length) return;
+    this.review.set(this.picked());
+    this.bulkArmed.set(false);
+    const dialog = this.bulkDialogRef().nativeElement;
+    if (dialog.showModal) dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  /** 關閉確認視窗並清空快照，讓取消後可繼續調整選取。 */
+  closeBulkReview(): void {
+    const dialog = this.bulkDialogRef().nativeElement;
+    if (dialog.close) dialog.close();
+    else dialog.removeAttribute('open');
+    this.review.set(null);
+  }
+
+  /** 確認後再次比對清單，裝備或篩選結果改變時取消本次操作。 */
+  confirmBulk(): void {
+    const items = this.review();
+    const mode = this.bulkMode();
+    if (!items || !mode || (this.reviewValuable() && !this.bulkArmed())) return;
+    if (items.length === this.picked().length && items.every((item, index) => item === this.picked()[index])) {
+      this.bulkAction.emit({ mode, items });
+      this.startBulk(null);
+    }
+    this.closeBulkReview();
+  }
 
   readonly pager = itemPages(48, () => this.queryResult().items.length, () => [
     this.character().id, this.category(), this.headSlot(), this.effectiveTier(), this.filterNewGear(),

@@ -1,4 +1,17 @@
 {
+  "bulk": {
+    "jewels": "Joyas engastadas",
+    "sell": "Venta por lotes",
+    "discard": "Descarte por lotes",
+    "all": "Seleccionar todos los filtrados",
+    "clear": "Borrar selección",
+    "exit": "Salir",
+    "selected": "Seleccionados",
+    "price": "Precio total",
+    "hint": "Selecciona el equipo.",
+    "irreversible": "Esta acción es permanente.",
+    "valuable": "Confirmo la eliminación del equipo valioso de la lista."
+  },
   "buildChange": {
     "hit": "Golpe estimado",
     "interval": "Intervalo (ms)",

@@ -1,4 +1,17 @@
 {
+  "bulk": {
+    "jewels": "装着中の宝石",
+    "sell": "一括売却",
+    "discard": "一括廃棄",
+    "all": "絞り込み結果を全選択",
+    "clear": "選択解除",
+    "exit": "終了",
+    "selected": "選択数",
+    "price": "売却総額",
+    "hint": "対象の装備を選んでください。",
+    "irreversible": "この操作は取り消せません。",
+    "valuable": "一覧の貴重な装備を手放すことを確認しました。"
+  },
   "buildChange": {
     "hit": "通常攻撃の推定値",
     "interval": "攻撃間隔 (ms)",

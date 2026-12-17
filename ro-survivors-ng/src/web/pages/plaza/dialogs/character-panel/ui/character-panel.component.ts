@@ -30,7 +30,7 @@ import {
   computeCharacterGearScore,
   equipGearItem,
   getEquipmentById,
-  hasNewEquipmentForCharacter, markEquipmentRead, moveEquippedCards, sellGearItem,
+  hasNewEquipmentForCharacter, markEquipmentRead, moveEquippedCards, readForgeState, sellGearItem,
   stripAllEquippedGear, stripEquippedCards, unequipGearSlot,
   type ApplyPresetContext, type ApplyPresetResult,
   type ExpeditionSelection,
@@ -39,7 +39,7 @@ import {
   ACHIEVEMENT_STORAGE_KEY,
   canEquipPet,
   COSMETICS_STORAGE_KEY,
-  discardGear,
+  checkGearDiscard, discardGear, type GearInstance,
   expeditionBanishAccess,
   wornCosmetics as getWornCosmetics,
   normalizeAchievements,
@@ -194,6 +194,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               (toggleProtect)="onToggleProtect($event.uid, $event.safe)"
               (stripCards)="onStripCardsFromGear($event)"
               (openSocketCards)="openSocketPanel($event)"
+              (bulkAction)="onBulkAction($event)"
               (sellItem)="onSellItem($event)"
               (discardItem)="onDiscardItem($event)"
               (converted)="stateChanged.emit($event)"
@@ -399,7 +400,7 @@ export class CharacterPanelComponent {
   onNestedEscape(event: Event): void {
     if (event.defaultPrevented || this.overlay.activeDialog()) return;
     if (event instanceof KeyboardEvent && event.repeat) return;
-    if (event.target instanceof Element && event.target.closest('.conversion-dialog[open], .socket-confirmation[open]')) return;
+    if (event.target instanceof Element && event.target.closest('.conversion-dialog[open], .socket-confirmation[open], .bulk-dialog[open]')) return;
     if (this.presetsOpen()) {
       event.preventDefault();
       this.presetsOpen.set(false);
@@ -542,6 +543,29 @@ export class CharacterPanelComponent {
       ),
     };
     this.stateChanged.emit({ character: this.character(), stash: nextStash });
+  }
+
+  /** 使用最新角色與倉庫逐件驗證，只在整批成功後寫入一次。 */
+  onBulkAction(event: { mode: 'sell' | 'discard'; items: readonly GearInstance[] }): void {
+    let character = this.character();
+    let stash = this.stash();
+    const refs = [character, ...this.otherCharacters()];
+    if (!event.items.length) return;
+    for (const item of event.items) {
+      if (stash.inventory.find(gear => gear.uid === item.uid) !== item ||
+        !checkGearDiscard(stash, item.uid, character, refs).canDiscard || readForgeState(item)?.pending) return;
+      if (event.mode === 'sell') {
+        const result = sellGearItem(character, stash, item.uid, refs);
+        if (!result.ok) return;
+        character = result.character;
+        stash = result.stash;
+      } else {
+        const result = discardGear(stash, item.uid, character, refs);
+        if (!result.ok) return;
+        stash = result.stash;
+      }
+    }
+    this.stateChanged.emit({ character, stash });
   }
 
   /** 丟棄裝備：卡片退回卡片冊、裝備消失，立刻寫入存檔（使用者 2026-12-08）。 */
