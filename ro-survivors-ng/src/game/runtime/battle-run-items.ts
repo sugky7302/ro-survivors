@@ -75,8 +75,8 @@ export function playerRunCardBonuses(this: BattleRunItems): Readonly<Record<stri
   }
   for (const [slot, { item, vals }] of this.runItemSlots) {
     if ((slot as string) === 'deity' || slot === 'skill') continue;
-    // 崇高祕藥只在結算套用原始權重。選卡沿用道具提示逐張取整的百分點。
-    if (item === 'elixir_exalted') {
+    // 貪婪與崇高祕藥的收益獨立計算。選卡沿用道具提示逐張取整的百分點。
+    if (item === 'elixir_greed' || item === 'elixir_exalted') {
       totals[item] = sumRunItemPoints(vals, 100);
       continue;
     }
