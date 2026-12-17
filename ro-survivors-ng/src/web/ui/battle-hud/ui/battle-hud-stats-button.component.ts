@@ -1,13 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@web/adapters/locale';
 
-/**
- * 戰鬥 HUD 左上角「角色資訊」小按鈕（使用者 2026-12-08）。
- *
- * 按鈕原本寫在 `battle-hud.component` 的樣式裡，會讓該元件的樣式預算超標；
- * 獨立成元件後樣式各自計算，畫面完全不變（host 用 `display: contents`，
- * 按鈕仍然是 `.basic-info` 這個直向 flex 容器的直接排版項目）。
- */
+/** 提供戰鬥 HUD 右下角的角色資訊開關。快捷鍵由戰鬥頁處理。 */
 @Component({
   selector: 'battle-hud-stats-button',
   imports: [TranslatePipe],
@@ -19,25 +13,36 @@ import { TranslatePipe } from '@web/adapters/locale';
       id="hud-stats-btn"
       class="hud-stats-btn"
       data-testid="hud-stats-button"
+      aria-keyshortcuts="C"
+      [attr.aria-label]="'battle.stats.button' | translate"
+      [title]="'battle.stats.button' | translate"
       [attr.aria-expanded]="open()"
       (click)="toggle.emit()"
     >
-      {{ 'battle.stats.button' | translate }} <kbd>C</kbd>
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="7" r="5" />
+        <path d="M3 21v-1a9 7 0 0 1 18 0v1z" />
+      </svg>
+      <kbd aria-hidden="true">C</kbd>
     </button>
   `,
   styles: `
-    /* host 不產生盒子，按鈕維持原本在 .basic-info 裡的排版位置。 */
     :host {
       display: contents;
     }
 
     .hud-stats-btn {
-      display: inline-flex;
+      position: absolute;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
       align-items: center;
-      gap: 5px;
-      padding: 2px 8px;
+      padding: 0;
       border: 1px solid var(--ro-border);
-      border-radius: 999px;
+      border-radius: 10px;
       background: var(--hud-panel);
       box-shadow: var(--hud-shadow);
       color: var(--ro-blue-3);
@@ -48,9 +53,19 @@ import { TranslatePipe } from '@web/adapters/locale';
       pointer-events: auto;
     }
 
+    /* 窄螢幕的技能列與道具列可能占滿整行。 */
+    @media (max-width: 540px) {
+      .hud-stats-btn { bottom: max(108px, env(safe-area-inset-bottom)); }
+    }
+
+    .hud-stats-btn:focus-visible { outline: 2px solid var(--ro-blue-3); outline-offset: 2px; }
+    .hud-stats-btn[aria-expanded="true"],
     .hud-stats-btn:hover { background: var(--ro-surface); }
     .hud-stats-btn kbd {
-      padding: 0 4px;
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      padding: 0 3px;
       border: 1px solid var(--ro-line);
       border-radius: 5px;
       background: var(--ro-surface);

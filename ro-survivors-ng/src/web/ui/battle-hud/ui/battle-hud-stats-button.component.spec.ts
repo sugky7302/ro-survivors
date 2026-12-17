@@ -17,6 +17,8 @@ describe('戰鬥 HUD 角色資訊按鈕', () => {
   it('顯示角色資訊字樣與 C 鍵提示，aria-expanded 反映視窗狀態', async () => {
     const { fixture, root } = await open(true);
     const button = root.querySelector<HTMLButtonElement>('[data-testid="hud-stats-button"]')!;
+    expect(button.getAttribute('aria-label')).toBe(TestBed.inject(TranslateService).t('battle.stats.button'));
+    expect(button.getAttribute('aria-keyshortcuts')).toBe('C');
     expect(button.id).toBe('hud-stats-btn');
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(button.querySelector('kbd')?.textContent?.trim()).toBe('C');

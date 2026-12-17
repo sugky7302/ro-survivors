@@ -69,7 +69,6 @@ const MAX_BOSS_ROWS = 6;
                 </div>
               </div>
             </div>
-            <battle-hud-stats-button [open]="view().statsOpen === true" (toggle)="toggleStats.emit()" />
             <ng-content select="[battleHudQuest]" />
             @if (view().playerStatuses?.length) {
               <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
@@ -212,6 +211,7 @@ const MAX_BOSS_ROWS = 6;
         </div>
       }
 
+      <battle-hud-stats-button [open]="view().statsOpen === true" (toggle)="toggleStats.emit()" />
       <battle-hud-bottom-bar
         [skills]="view().skills"
         [maxSkills]="view().maxSkills ?? 4"
@@ -229,7 +229,7 @@ export class BattleHudComponent {
   readonly bank = output<void>();
   /** 點擊小地圖左下 DPS 切換鈕（原作 `#dps-toggle`）。 */
   readonly toggleDps = output<void>();
-  /** 點左上角的小按鈕開關角色資訊視窗（快捷鍵 C 由戰鬥頁處理）。 */
+  /** 點右下角的按鈕開關角色資訊視窗（快捷鍵 C 由戰鬥頁處理）。 */
   readonly toggleStats = output<void>();
 
   private readonly preferences = inject(PlayerPreferencesRepository);

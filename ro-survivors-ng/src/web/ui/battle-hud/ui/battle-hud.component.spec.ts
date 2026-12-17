@@ -398,7 +398,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     const statusBar = root.querySelector('[data-testid="hud-player-statuses"]');
     expect(statusBar).toBeTruthy();
     expect(statusBar?.parentElement?.id).toBe('basic-info');
-    expect(statusBar?.previousElementSibling?.matches('battle-hud-stats-button')).toBe(true);
+    expect(root.querySelector('.hud > battle-hud-stats-button')).toBeTruthy();
     expect(root.querySelector<HTMLElement>('[data-status="poison"] .status-sweep')?.style
       .getPropertyValue('--status-remaining')).toBe('0.5');
     expect(root.querySelector('[data-status="poison"] .status-stacks')).toBeNull();
