@@ -5575,6 +5575,12 @@
       "5": "ヘイスト+20。"
     }
   },
+  "mage1FrozenBolt": {
+    "name": "氷結の矢",
+    "description": {
+      "1": "コールドボルトが命中するたびに、20%の確率で対象を1秒間凍結させる。"
+    }
+  },
   "mage1Glaciation": {
     "name": "氷河化",
     "description": {

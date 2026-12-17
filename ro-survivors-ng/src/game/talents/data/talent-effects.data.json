@@ -227,6 +227,14 @@
         }
       ]
     },
+    "mage.1.frozen_bolt": {
+      "modHitSkill": "coldbolt",
+      "modHitByRank": [
+        {
+          "coldBoltFreezeChance": 0.2
+        }
+      ]
+    },
     "mage.1.glaciation": {
       "modHitSkill": "frost_diver",
       "modHitByRank": [

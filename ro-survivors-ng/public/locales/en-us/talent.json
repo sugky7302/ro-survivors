@@ -5575,6 +5575,12 @@
       "5": "+20 Haste."
     }
   },
+  "mage1FrozenBolt": {
+    "name": "Freezing Bolt",
+    "description": {
+      "1": "Each Cold Bolt hit has a 20% chance to freeze the target for 1 second."
+    }
+  },
   "mage1Glaciation": {
     "name": "Glaciation",
     "description": {

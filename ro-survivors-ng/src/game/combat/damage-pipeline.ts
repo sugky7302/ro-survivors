@@ -721,8 +721,12 @@ export function applyHitStatuses(params: {
       statuses.stunMs = Math.max(statuses.stunMs, derived.critStun * 1000);
     }
 
-    if (hitFlags?.freeze && hitFlags.freeze > 0) {
-      statuses.freezeMs = Math.max(statuses.freezeMs, hitFlags.freeze * 1000);
+    // 冰封之箭只在原生冰箭造成傷害時逐發判定。轉換箭不帶天賦命中標記。
+    const chance = hitFlags?.['coldBoltFreezeChance'];
+    const frozenBolt = skillId === 'coldbolt' && hitDamage > 0 && typeof chance === 'number' && params.rng() < chance;
+    const freeze = Math.max(hitFlags?.freeze ?? 0, frozenBolt ? 1 : 0);
+    if (freeze > 0) {
+      statuses.freezeMs = Math.max(statuses.freezeMs, freeze * 1000);
       statuses.petrifyMs = 0;
     }
 

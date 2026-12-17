@@ -5575,6 +5575,12 @@
       "5": "+20 冷卻縮減."
     }
   },
+  "mage1FrozenBolt": {
+    "name": "冰封之箭",
+    "description": {
+      "1": "冰箭術每次命中有 20% 機率使目標冰凍 1 秒。"
+    }
+  },
   "mage1Glaciation": {
     "name": "冰河化",
     "description": {

@@ -76,8 +76,8 @@
     "source": "src/game/talents/data/talents.data.json",
     "field": "nodes",
     "mode": "numbers",
-    "count": 7144,
-    "sha256": "5dbb68417f6d7a07ca0144055b3c01e0e1f899e2e4343a2c923ea65354889f9b"
+    "count": 7148,
+    "sha256": "3b74466b3909c4f1467d9d19f2c86553d6621ffa85b1c81dcab7e545662fe143"
   },
   {
     "id": "stage.catalog",
@@ -156,8 +156,8 @@
     "source": "src/game/talents/data/talent-effects.data.json",
     "field": "details",
     "mode": "numbers",
-    "count": 1202,
-    "sha256": "08fb8107b2d7b66e251a221aa52e912444a04e99f1e664fab6399ad8a01b49de"
+    "count": 1203,
+    "sha256": "8c179e70cc63517aa0efee2905c1c10aa2f08342c1014cb228ecaad1f71aa2be"
   },
   {
     "id": "monster.deathSounds",

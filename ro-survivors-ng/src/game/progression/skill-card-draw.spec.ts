@@ -83,6 +83,16 @@ describe('天賦池抽完時的後備', () => {
     expect(card?.targetId).toBe('mage.0.pyromaniac');
   });
 
+  it('冰封之箭只供原生冰箭術選取，其他水系技能不適用', () => {
+    const id = 'mage.1.frozen_bolt';
+    const plan = { talentPool: { [id]: 3 }, pickedTalents: { 'mage.1.slow': 1 } } as unknown as ExpeditionPlan;
+    const cold = createRuntimeSkillSlot('coldbolt', false);
+    const frost = createRuntimeSkillSlot('frost_diver', false);
+    expect(rollTalentCard(frost, plan, [cold, frost], undefined, false, () => 0.5)).toBeUndefined();
+    expect(rollTalentCard(cold, plan, [cold, frost], undefined, false, () => 0.5))
+      .toMatchObject({ targetId: id, rarity: 2, appliesToKeys: ['skill.coldbolt.name'] });
+  });
+
   it('通用節點只出現在同分支技能的天賦輪（殘留冰霜不進雷擊術）', () => {
     const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
       talentPool: { 'mage.1.slow': 4 }, pickedTalents: {} } as unknown as ExpeditionPlan;
