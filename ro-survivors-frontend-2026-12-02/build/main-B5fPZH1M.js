@@ -2990,7 +2990,7 @@ function EG(a,e,t){
     const num = page + 1;
     button.type = "button";
     button.className = "ro-btn";
-    button.textContent = S(`Pág. ${num}`, `Page ${num}`, `第 ${num} 頁`, `Pág. ${num}`, `${num}頁`);
+    button.textContent = S(`Cap. ${num}`, `Ch. ${num}`, `第 ${num} 章`, `Cap. ${num}`, `第${num}章`);
     button.title = indices.length === 1 ? We[indices[0]].name : `${We[indices[0]].name} – ${We[indices.at(-1)].name}`;
     button.setAttribute("aria-controls", "stg-list");
     button.onclick = () => selectStage(selections[page]);

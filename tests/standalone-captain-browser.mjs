@@ -63,7 +63,7 @@ async function checkPages(page){
   const stages=await page.evaluate(()=>window.__captainTest.stages());
   const ids=()=>visible.evaluateAll((cards,stages)=>cards.map(card=>stages[card.dataset.i].id),stages);
   const current=async()=>stages[await selected.getAttribute('data-i')].id;
-  assert.equal(await tabs.count(),3);
+  assert.deepEqual(await tabs.allTextContents(),['第 1 章','第 2 章','第 3 章']);
   await page.locator('#stages .stages-window').evaluate(win=>Promise.all(win.getAnimations().map(a=>a.finished)));
   for(const tab of await tabs.all()){
     const box=await tab.boundingBox();
