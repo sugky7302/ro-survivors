@@ -223,7 +223,7 @@ it('舊裝備轉換取消或預覽過期時保留庫存，確認才更新分數�
 it('轉換降低實際裝備分數時，保留原先達成的分數門檻與頭目前置', () => {
   const gear = {
     uid: 'legacy-buckler', itemId: 2104, tier: 3, quality: 0, refine: 0, cards: [],
-    affixes: [{ stat: 'str', value: 12 }, { stat: 'dex', value: 12 }],
+    affixes: [{ stat: 'str', value: 40 }, { stat: 'dex', value: 40 }],
   };
   const weapon = { uid: 'weapon', itemId: 1104, tier: 2, quality: 1, cards: [] };
   const character = {
@@ -231,12 +231,12 @@ it('轉換降低實際裝備分數時，保留原先達成的分數門檻與頭�
   };
   const stash = normalizeAccountStash({ inventory: [gear, weapon] });
   const before = computeCharacterGearScore(character, stash);
-  expect(before).toBe(55);
+  expect(before).toBe(57);
   expect(evaluateStageUnlockById({ ...character, gearScore: before }, 'sunken')?.unlocked).toBe(true);
 
   const converted = convertCharacterGear(character, stash, gear, new Set([0]), () => 0.5)!;
   const after = computeCharacterGearScore(converted.character, converted.stash);
-  expect(after).toBe(53);
+  expect(after).toBe(55);
   const progress = { ...converted.character, gearScore: after };
   expect(evaluateStageUnlockById(progress, 'sunken')).toMatchObject({ gsOk: true, unlocked: true });
   expect(evaluateStageUnlockById({ ...progress, mvpsDefeated: [] }, 'sunken')).toMatchObject({
