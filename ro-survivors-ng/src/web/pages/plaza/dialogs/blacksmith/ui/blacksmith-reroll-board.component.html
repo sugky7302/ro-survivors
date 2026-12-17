@@ -17,16 +17,24 @@
       </fieldset>
     } @else if (selected(); as slot) {
       @let locked = isLocked(slot.index);
-      <h2>{{ slot.text }}</h2>
-      @if (slot.range) { <div class="sub">{{ slot.range }}</div> }
+      <h2>{{ slot.text }} @if (locked) { <span class="chip lock">{{ 'npc.blacksmith.rerollBoard.lockedChip' | translate }}</span> }</h2>
+      <p class="sub">{{ 'npc.blacksmith.rerollBoard.lockHint' | translate }}</p>
+      @if (slot.range) {
+        <div class="box">
+          <div class="k">{{ 'npc.blacksmith.rerollBoard.rangeTitle' | translate }}</div>
+          <div class="v">{{ slot.range }}</div>
+        </div>
+      }
       <div class="cost">
         <div class="box" [class.short]="!locked && model().kafra < model().lockCost">
           <div class="k">{{ 'npc.blacksmith.layout.lock' | translate }}</div>
-          <b>{{ 'npc.workshop.kafra' | translate: { count: locked ? 0 : model().lockCost } }}</b>
+          <b>{{ locked ? 0 : model().lockCost }}</b>
+          <div class="u">{{ 'npc.currency.kafra' | translate }}</div>
         </div>
         <div class="box" [class.short]="model().kafra < model().rerollCost">
           <div class="k">{{ 'npc.blacksmith.rerollBoard.rerollCost' | translate }}</div>
-          <b>{{ 'npc.workshop.kafra' | translate: { count: model().rerollCost } }}</b>
+          <b>{{ model().rerollCost }}</b>
+          <div class="u">{{ 'npc.currency.kafra' | translate }}{{ 'npc.blacksmith.rerollBoard.metalCost' | translate }}</div>
         </div>
       </div>
     } @else {
@@ -42,7 +50,7 @@
       <button type="button" roButton class="sec-btn" [attr.data-lock-affix]="slot.index" [attr.aria-pressed]="locked"
         [disabled]="saving() || (!locked && (model().locks.length >= 2 || model().kafra < model().lockCost))"
         (click)="toggleLock.emit(slot.index)">
-        {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.layout.lock') | translate }}
+        {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.rerollBoard.lockThis') | translate }}
       </button>
     }
     <button type="button" roButton variant="primary" class="big-btn" [attr.data-pay-reroll]="model().primaryAttr === 'data-pay-reroll' ? '' : null"

@@ -81,6 +81,12 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rangeTitle": "Faixa do sorteio",
+      "lockedChip": "Fixo",
+      "lockHint": "Afixos travados não mudam no sorteio (máx. 2)",
+      "lockThis": "Travar este afixo",
+      "metalCost": "+ 1 metal de nível 2",
+      "rerollBtn": "Sortear ({count} sem trava)",
       "rerollCost": "Custo de rerrolar",
       "hint": "Após rerrolar você pode manter o afixo antigo ou o novo",
       "pick": "Selecione um afixo",

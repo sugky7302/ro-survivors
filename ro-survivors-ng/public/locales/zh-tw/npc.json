@@ -81,6 +81,12 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rangeTitle": "重擲範圍",
+      "lockedChip": "固定",
+      "lockHint": "鎖定的詞綴重擲時不會改變（最多 2 條）",
+      "lockThis": "鎖定此詞綴",
+      "metalCost": "＋1 個級數二金屬",
+      "rerollBtn": "重擲（未鎖定 {count} 條）",
       "rerollCost": "重擲費用",
       "hint": "重擲後可選擇保留原詞綴或採用新結果",
       "pick": "選擇詞綴",

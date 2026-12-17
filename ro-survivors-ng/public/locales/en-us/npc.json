@@ -81,6 +81,12 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rangeTitle": "Reroll range",
+      "lockedChip": "Locked",
+      "lockHint": "Locked affixes stay the same on reroll (max 2)",
+      "lockThis": "Lock this affix",
+      "metalCost": "+ 1 Lv. 2 metal",
+      "rerollBtn": "Reroll ({count} unlocked)",
       "rerollCost": "Reroll cost",
       "hint": "After rerolling you can keep the old affix or take the new one",
       "pick": "Select an affix",

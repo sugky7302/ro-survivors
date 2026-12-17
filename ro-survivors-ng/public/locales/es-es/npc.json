@@ -81,6 +81,12 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rangeTitle": "Rango del cambio",
+      "lockedChip": "Fijo",
+      "lockHint": "Los afijos bloqueados no cambian (máx. 2)",
+      "lockThis": "Bloquear este afijo",
+      "metalCost": "+ 1 metal de nivel 2",
+      "rerollBtn": "Cambiar ({count} sin bloquear)",
       "rerollCost": "Coste de repetir",
       "hint": "Tras repetir puedes conservar el afijo anterior o el nuevo",
       "pick": "Elige un afijo",

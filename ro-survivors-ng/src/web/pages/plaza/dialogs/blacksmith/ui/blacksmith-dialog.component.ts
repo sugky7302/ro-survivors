@@ -391,7 +391,7 @@ export class BlacksmithDialogComponent {
       ? craft.slots.map(slot => ({
         index: slot.index, kind: 'affix' as const, tier: slot.affix.tier,
         name: this.tieredForgeAffixText(slot.affix), text: this.tieredForgeAffixText(slot.affix),
-        range: t('equipment.forge.currentRange', { range: this.tieredForgeRange(slot.affix, slot.min, slot.max) }),
+        range: this.tieredForgeRange(slot.affix, slot.min, slot.max),
         badge: locks.includes(slot.index) ? undefined : { tone: 'lock' as const, text: t('npc.blacksmith.layout.lock') },
       }))
       : forge!.state.rolls.map((roll, index) => ({
@@ -450,7 +450,7 @@ export class BlacksmithDialogComponent {
     const index = this.rerollIndex();
     const locks: readonly number[] = craft ? craft.state.locks : forge?.state.locks ?? [];
     return {
-      primaryLabel: t('equipment.forge.rerollFor', { kafra: this.rerollCost(quality) }),
+      primaryLabel: t('npc.blacksmith.rerollBoard.rerollBtn', { count: Math.max(0, (craft ? craft.slots.length : forge?.state.rolls.length ?? 0) - locks.length) }),
       primaryDisabled: index === null || locks.includes(index) || !this.canPayReroll(quality, used),
       primaryAttr: 'data-pay-reroll',
     };

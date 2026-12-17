@@ -81,6 +81,12 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rangeTitle": "再抽選の範囲",
+      "lockedChip": "固定",
+      "lockHint": "ロックした詞綴は再抽選で変わりません（最大 2 つ）",
+      "lockThis": "この詞綴をロック",
+      "metalCost": "＋レベル2の金属 1 個",
+      "rerollBtn": "再抽選（未ロック {count} 個）",
       "rerollCost": "再抽選の費用",
       "hint": "再抽選後に元のアフィックスか新しい結果を選べます",
       "pick": "アフィックスを選択",
