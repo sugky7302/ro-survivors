@@ -11,7 +11,7 @@ import type {
   ExpeditionClock, RuntimeSkillSlot, SkillExecutionHost, SkillGroundCast, SkillHitContext, SkillTargetRef,
 } from './skill-execution-host';
 import {
-  phasedActive, allowsExpeditionEcho, echoChance,
+  boltCastId, phasedActive, allowsExpeditionEcho, echoChance,
   computeEffectiveSkillMod,
   skillBaseCastTime,
   readAttackSpeed,
@@ -25,6 +25,7 @@ export type { RuntimeSkillSlot, SkillExecutionHost, SkillTargetRef } from './ski
 export { getSkillCountUnit } from './skill-count-unit';
 export { getActiveSkillSpec, isPassiveSkill, createRuntimeSkillSlot, toPublicSkillSlot } from './skill-slots';
 export {
+  boltCastId,
   sharedSkillUpgrades,
   phasedActive, allowsExpeditionEcho,
   computeEffectiveSkillMod,
@@ -52,8 +53,9 @@ export function tickSkillSlot(
   dtMs: number,
   host: SkillExecutionHost,
 ): void {
-  const spec = ACTIVE_SKILL_SPECS[slot.id];
+  const spec = ACTIVE_SKILL_SPECS[boltCastId(slot.id, host.derived)];
   if (!spec) return;
+  if (spec.id !== slot.id && host.convertedBoltPower) host = { ...host, ...host.convertedBoltPower };
   if (lookupCast(spec.id)?.onPlayerHit) {
     slot.cooldownMs = Math.max(0, slot.cooldownMs - dtMs);
     return;
@@ -184,7 +186,7 @@ function releaseSkill(
 
   if (charged) host.spendBuff?.('targets');
   slot.casts += 1;
-  host.onSkillCastComplete?.(spec.id);
+  host.onSkillCastComplete?.(slot.id, slot.id !== spec.id);
 
   startSkillCooldown(slot, spec, host, attack);
 
@@ -194,8 +196,8 @@ function releaseSkill(
   const windWalk = !slot.isBasic && host.spendBuff?.('windWalk');
   const excess = host.expeditionAgi !== undefined && !slot.isBasic && host.derived.ext['echoResonance']
     ? phasedActive(spec, host.stats, host.buffs, 0,
-      (host.readBuff?.('castHaste') ?? 0) + (host.derived.ext['cast:' + spec.id] ?? 0)).excessCast : 0;
-  const chance = echoChance(host.stats.doubleChance, host.derived, spec.id, excess);
+      (host.readBuff?.('castHaste') ?? 0) + (slot.id === spec.id ? host.derived.ext['cast:' + spec.id] ?? 0 : 0)).excessCast : 0;
+  const chance = slot.id !== spec.id ? host.stats.doubleChance : echoChance(host.stats.doubleChance, host.derived, spec.id, excess);
   if (host.overflowRules) {
     const count = windWalk && chance <= 1 ? 1 : Math.max(windWalk ? 1 : 0, rollOverflow(chance, host.rng(), 3));
     scheduleSkillEchoes(slot, host, count, groundCast);
@@ -350,7 +352,7 @@ function beginPhases(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillE
   const up = host.sharedSkillUpgrades?.(slot).up;
   const mod = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up);
   const timing = phasedActive(spec, host.stats, host.buffs, mod.cdBonus,
-    (host.readBuff?.('castHaste') ?? 0) + (host.derived.ext['cast:' + spec.id] ?? 0));
+    (host.readBuff?.('castHaste') ?? 0) + (slot.id === spec.id ? host.derived.ext['cast:' + spec.id] ?? 0 : 0));
   const clock = slot.phases ??= { id: slot.id, castMs: 0, actionMs: 0, cooldownMs: 0 };
   resetExpeditionClock(clock, timing);
   clock.cooldownMs += host.extraSkillCooldownMs?.(spec.id) ?? 0;

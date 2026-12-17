@@ -35,7 +35,7 @@ import {
   type SkillGroundCast,
   type SkillTargetRef,
 } from './skill-execution-host';
-import { computeEffectiveSkillMod, mergeSkillHitFlags, effectiveProjectileCounts, getEffectVal } from './skill-modifiers';
+import { boltCastId, computeEffectiveSkillMod, mergeSkillHitFlags, effectiveProjectileCounts, getEffectVal } from './skill-modifiers';
 import { usesMarketCry, scaledSkillArea, planSkillArea, planSkillZone, skillZoneCenter } from './skill-area-plans';
 import { executeDedicatedSkill } from './dedicated-skill-casts';
 import { executeArrowShower, executeDoubleStrafe } from './skill-projectile-casts';
@@ -108,12 +108,18 @@ export function executeActiveSkill(
   targetOverride?: SkillTargetRef,
   groundCast?: SkillGroundCast,
 ): boolean {
-  const spec = ACTIVE_SKILL_SPECS[slot.id];
+  const spec = ACTIVE_SKILL_SPECS[boltCastId(slot.id, host.derived)];
   if (!spec) return false;
+  const converted = spec.id !== slot.id;
+  if (converted) {
+    const source = host;
+    host = { ...source, ...source.convertedBoltPower,
+      dealDirectDamage: hit => source.dealDirectDamage({ ...hit, hitContext: { ...hit.hitContext, convertedBolt: true } }) };
+  }
   const handler = lookupCast(spec.id);
   if (handler?.onPlayerHit) return false;
 
-  const reg = SKILL_REGISTRY[slot.id];
+  const reg = SKILL_REGISTRY[spec.id];
   if (reg?.lowHpThreshold && host.playerHp > host.playerMaxHp * reg.lowHpThreshold) {
     return false;
   }
@@ -137,7 +143,7 @@ export function executeActiveSkill(
   const zeroDamage = host.zeroDamageSkillRules !== false && ZERO_DAMAGE_SKILL_IDS.has(spec.id);
   const baseDmg = spec.dmgBase > 0 ? spec.dmgBase : zeroDamage ? 0 : 14;
   const rawDamage = baseDmg * eff.dmgFactor;
-  const hitFlags = mergeSkillHitFlags(spec.hit, host.derived.skillHitMods[spec.id]);
+  const hitFlags = mergeSkillHitFlags(spec.hit, converted ? undefined : host.derived.skillHitMods[spec.id]);
 
   const advanced = ADVANCED_SKILLS.get(spec.id);
   if (advanced) {

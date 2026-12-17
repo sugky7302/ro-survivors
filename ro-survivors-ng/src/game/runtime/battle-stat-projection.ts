@@ -12,6 +12,7 @@ import { projectBattleStats, adjustedHp } from '../characters/stats/battle-stat-
 import { buildBattleStatBreakdown, computeStatStages } from '../characters/stats/battle-stat-breakdown';
 import {
   applySkillUpgrade,
+  boltCastId,
   basicAttackOverflowForStats,
   getActiveSkillSpec,
   computeEffectiveSkillMod,
@@ -35,12 +36,20 @@ type BattleStatProjection = Pick<BattleSimulationContext,
   | 'skillLevelAffixRules' | 'skills' | 'stats' | 'toItemKeyedRunItems'
 >;
 
+const convertedProjections = new WeakMap<ComputedBattleStats['derived'], ComputedBattleStats>();
+
+/** 取得這次屬性重算保存的無天賦數值，供冰霜轉換施放與延遲命中使用。 */
+export function convertedBoltStats(derived: ComputedBattleStats['derived']): ComputedBattleStats | undefined {
+  return convertedProjections.get(derived);
+}
+
 /** 讀取目前技能、角色數值和增益。查詢不推進模擬。 */
 export function getSkillTooltipStats(this: BattleStatProjection, id: string): ReturnType<typeof skillTooltipStats> {
   const slot = this.skills.find((skill) => skill.id === id);
+  const { stats, derived } = boltCastId(id, this.derived) !== id ? convertedBoltStats(this.derived) ?? this : this;
   const info = slot && skillTooltipStats(
-    slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1,
-    { expeditionAgi: this.config.phasedSkills ? this.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules },
+    slot, this.skills, stats, derived, this.getBuffSnapshot(), this.difficulty.easy === 1,
+    { expeditionAgi: this.config.phasedSkills ? stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules },
   );
   if (!info || id !== 'psi_mantle') return info;
   // 能量外套的「持續時間成長」實際放大的是護盾量，持續時間本身固定；改列實際數值，不顯示百分比加成。
@@ -91,9 +100,9 @@ export function previewPickerChoice(this: BattleStatProjection, choice: BattlePi
       applySkillUpgrade(projected, { aspect, amount, rarity, extraTargets: choice.extraTargets, extraCd: choice.extraCd, levels: choice.levels, effect: choice.effect });
     }
     const skills = slot ? this.skills.map((skill) => skill === slot ? projected : skill) : [...this.skills, projected];
-    const after = before;
+    const after = boltCastId(targetId, this.derived) !== targetId ? convertedBoltStats(this.derived) ?? before : before;
     const modified = skillTooltipStats(projected, skills, after.stats, after.derived, this.getBuffSnapshot(),
-      this.difficulty.easy === 1, { expeditionAgi: this.config.phasedSkills ? this.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules });
+      this.difficulty.easy === 1, { expeditionAgi: this.config.phasedSkills ? after.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules });
     if (modified) {
       const skill = { before: this.getSkillTooltipStats(targetId), after: modified };
       return { skill };
@@ -152,6 +161,16 @@ export function recomputeStats(this: BattleStatProjection, initial: boolean): vo
   this.stats = computed.stats;
   this.derived = computed.derived;
   this.loadout = computed.loadout;
+  if (computed.derived.ext['allColdBolt']) {
+    const input = statInputs(this);
+    const clean = projectBattleStats({ ...input, character: { ...input.character, talents: {} } },
+      this.endless?.towerUps, this.cheat);
+    const { agi, vit, luk } = clean.stats;
+    convertedProjections.set(computed.derived, { ...clean, derived: { ...clean.derived,
+      ...(this.config.talentGrowthRules && { scalingStats: { agi, vit, luk } }),
+      ext: { ...clean.derived.ext, allColdBolt: 1 },
+    } });
+  }
 
   if (!initial) this.hp = adjustedHp(this.hp, prevMaxHp, this.stats.maxHp);
 }
@@ -277,10 +296,14 @@ export function getSkillTalents(this: BattleStatProjection, skillId: string): Sk
   const picked = plan?.pickedTalents;
   const result: SkillTalentInfo[] = [];
   const isBasic = skillId === this.loadout.basicSkillId;
-  const element = ACTIVE_SKILL_SPECS[skillId]?.element;
+  const converted = boltCastId(skillId, this.derived) !== skillId;
   for (const id of Object.keys(picked ?? {})) {
     const node = TALENT_CATALOG[id];
     if (!node) continue;
+    if (converted) {
+      if (node.statPerRank?.['allColdBolt']) result.push({ id, nameKey: node.nameKey, descriptionKey: talentCardText(node) });
+      continue;
+    }
     const target = node.mod?.skill ?? node.learn ?? node.start?.skill;
     // 依名稱（指定單一技能）或標籤比對；沒指定技能的通用天賦也列在普攻。
     const known = !target || target.startsWith('elem:') || !!ACTIVE_SKILL_SPECS[target];

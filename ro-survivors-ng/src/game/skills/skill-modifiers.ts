@@ -36,6 +36,11 @@ export { getEffectVal, mergeSkillHitFlags, skillBaseCastTime } from './rules/ski
 
 const ELEMENT_BOLTS = ['firebolt', 'coldbolt', 'lightning'] as const;
 
+/** 解析實際施放的技能，原槽位仍獨立保存等級與冷卻。 */
+export function boltCastId(id: string, derived: Pick<SkillDerivedPower, 'ext'>): string {
+  return (id === 'firebolt' || id === 'lightning') && derived.ext['allColdBolt'] ? 'coldbolt' : id;
+}
+
 /** 火箭術、冰箭術、雷擊術每幾級多 1 發（Arvin 2026-12-16 定為 2 級）。 */
 export const BOLT_COUNT_LEVEL_STEP = 2;
 
@@ -256,12 +261,12 @@ export function skillTooltipStats(
   options: { readonly expeditionAgi?: number; readonly overflowRules?: boolean; readonly multiTargetRules?: boolean } = {},
 ): BattleSkillTooltipStats | undefined {
   const { overflowRules = false, multiTargetRules = true } = options;
-  const spec = getActiveSkillSpec(slot.id);
+  const spec = getActiveSkillSpec(boltCastId(slot.id, derived));
   if (!spec) return undefined;
   const { up, gearLevel } = sharedSkillUpgrades(slot, skills, derived);
   const mods = computeEffectiveSkillMod(slot, spec, stats, derived, easyMode, up);
   const timing = options.expeditionAgi !== undefined && !slot.isBasic
-    ? phasedActive(spec, stats, buffs, mods.cdBonus, derived.ext['cast:' + spec.id]) : undefined;
+    ? phasedActive(spec, stats, buffs, mods.cdBonus, slot.id === spec.id ? derived.ext['cast:' + spec.id] : 0) : undefined;
   const attack = options.expeditionAgi !== undefined && slot.isBasic
     ? expeditionAttack(options.expeditionAgi, stats, buffs, mods.cdBonus, true)
     : overflowRules && slot.isBasic
@@ -282,11 +287,11 @@ export function skillTooltipStats(
     ...(overflowRules && {
       overflow: {
         critChance: stats.critChance + buffs.crit + (spec.hit?.critBonus ?? 0)
-          + (derived.skillHitMods[spec.id]?.critBonus ?? 0)
+          + (slot.id === spec.id ? derived.skillHitMods[spec.id]?.critBonus ?? 0 : 0)
           + (slot.isBasic && buffs.blessing > 0 ? (derived.ext['blessCrit'] ?? 0) : 0),
         critMultiplier: stats.critMult + buffs.trueSight + (spec.hit?.critDmg ?? 0)
-          + (derived.skillHitMods[spec.id]?.critDmg ?? 0),
-        doubleChance: canEcho(spec) && (options.expeditionAgi === undefined || slot.isBasic || allowsExpeditionEcho(spec.id)) ? echoChance(stats.doubleChance, derived, spec.id, timing?.excessCast) : undefined,
+          + (slot.id === spec.id ? derived.skillHitMods[spec.id]?.critDmg ?? 0 : 0),
+        doubleChance: canEcho(spec) && (options.expeditionAgi === undefined || slot.isBasic || allowsExpeditionEcho(spec.id)) ? (slot.id === spec.id ? echoChance(stats.doubleChance, derived, spec.id, timing?.excessCast) : stats.doubleChance) : undefined,
         attack,
       },
     }),

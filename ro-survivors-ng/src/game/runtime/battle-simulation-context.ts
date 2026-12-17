@@ -118,10 +118,12 @@ interface BattleSimulationOperations extends BattleSimulator {
   emitHitFeedback(fn: () => void, delayMs?: number): void;
   emitSkillHitSound(event: Extract<SkillAtomTask, { kind: 'playSound' }>['event'], skillId: string, delayMs?: number, skillAtom?: true): void;
   presentMonsterHit(monster: RuntimeMonster | undefined, event: Extract<BattleEvent, { type: 'damage' }>, hurtSound?: string): void;
-  applyRawDamageToMonster(monster: RuntimeMonster, amount: number, crit: boolean, skillId: string, element?: string, status?: 'poison' | 'burn' | 'bleed', part?: string, feedbackDelayMs?: number, critTier?: number, suppressProcs?: boolean, numberSeries?: DamageNumberSeries, numberElementMult?: number, hitSound?: Extract<BattleEvent, { type: 'sfx' }>, skillAtom?: true): void;
+  /** 結算最終傷害，致死時傳遞來源以決定可觸發的效果。 */
+  applyRawDamageToMonster(monster: RuntimeMonster, amount: number, crit: boolean, skillId: string, element?: string, status?: 'poison' | 'burn' | 'bleed', part?: string, feedbackDelayMs?: number, critTier?: number, suppressProcs?: boolean, numberSeries?: DamageNumberSeries, numberElementMult?: number, hitSound?: Extract<BattleEvent, { type: 'sfx' }>, skillAtom?: true, convertedBolt?: boolean): void;
   recordSkillDamage(skillId: string, part: string, effectiveDamage: number, hitAmount: number, killed: boolean): void;
   emitPetSpeech(speech: PetSpeechEvent): void;
-  killMonster(monster: RuntimeMonster, suppressProcs?: boolean): void;
+  /** 發放獎勵並處理擊殺效果。轉換冰箭仍可觸發裝備。 */
+  killMonster(monster: RuntimeMonster, suppressProcs?: boolean, convertedBolt?: boolean): void;
   advanceCharacterJob(gain: number): void;
   updateProjectiles(dtSec: number, dtMs: number, firstNewProjectileId: number): void;
   emitShieldEnd(projectile: RuntimeProjectile): void;

@@ -113,6 +113,8 @@ export interface SkillExecutionHost {
   readonly facingY: number;
   readonly aimX: number;
   readonly aimY: number;
+  /** 轉換箭術專用的無天賦數值，同一輪屬性更新共用。 */
+  readonly convertedBoltPower?: { readonly stats: SkillStats; readonly derived: SkillDerivedPower };
   readonly stats: SkillStats;
   readonly derived: SkillDerivedPower;
   readonly buffs: SkillBuffs;
@@ -228,7 +230,8 @@ export interface SkillExecutionHost {
   applySignum?(targetId: number, value: number, durationSec: number, burst: number): void;
   applyDetectMark?(targetId: number, value: number, durationSec: number): void;
   applyVendMark?(targetId: number, durationSec: number): void;
-  onSkillCastComplete?(skillId: string): void;
+  /** 依來源槽結算局內卡片。冰霜轉換跳過施放天賦。 */
+  onSkillCastComplete?(skillId: string, convertedBolt?: boolean): void;
   sharedSkillUpgrades?(slot: RuntimeSkillSlot): SkillUpgrades;
   readPlayerPosition?(): { readonly x: number; readonly y: number };
   readBuff?(id: string): number;

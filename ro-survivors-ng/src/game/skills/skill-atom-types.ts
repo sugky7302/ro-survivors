@@ -28,6 +28,8 @@ export interface SkillHitContext {
   readonly triggerOrigin?: 'card' | 'talent';
   /** 增發命中可傷害怪物，但不增加裝備觸發次數。 */
   readonly suppressEquipmentProcs?: true;
+  /** 殘留冰霜轉換的箭只套用局內與裝備效果。 */
+  readonly convertedBolt?: true;
   /** 一次自然普攻的首個命中或主投射物可觸發匠擊。 */
   readonly artisanStrikeRadiusFactor?: number;
 }
