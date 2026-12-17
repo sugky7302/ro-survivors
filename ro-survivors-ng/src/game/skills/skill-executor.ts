@@ -372,12 +372,18 @@ function tickPhasedSkill(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: Sk
   // 受擊或天賦只能縮短獨立冷卻，不能跳過固定動作。
   if (!slot.retrying) clock.cooldownMs = Math.min(clock.cooldownMs, Math.max(0, slot.cooldownMs - clock.actionMs));
   const waiting = clock.actionMs + clock.cooldownMs > 1e-7;
+  let idle = false;
   // 動作與冷卻走完後，周圍沒有敵人就不開始詠唱（剛選完技能也一樣）。讀條一旦開始，結束就出手並進冷卻。
-  if (!waiting && !slot.isBasic && !slot.retrying && !clock.retryMs && spec.type !== SkillType.Buff
+  if (!slot.isBasic && !slot.retrying && !clock.retryMs && spec.type !== SkillType.Buff
     && clock.castMs >= slot.castingTotalMs - 1e-7 && !host.findNearestEnemy(castCheckReach(slot, spec, host))) {
-    slot.castingMs = 0;
-    slot.cooldownMs = 0;
-    return;
+    if (!waiting) {
+      slot.castingMs = 0;
+      slot.cooldownMs = 0;
+      return;
+    }
+    // 一個步長跨過冷卻終點時，餘量不能偷跑進詠唱條：此步只走到冷卻終點。
+    dtMs = Math.min(dtMs, clock.actionMs + clock.cooldownMs);
+    idle = true;
   }
   const rest = advanceExpeditionClock(clock, dtMs);
   // 詠唱條剛開始跑的那一步播放起手聲，與舊版 beginCast 一致。
@@ -393,6 +399,6 @@ function tickPhasedSkill(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: Sk
     if (slot.retrying) clock.retryMs = 150;
     if (rest > 0) advanceExpeditionClock(clock, rest);
   }
-  slot.castingMs = activeCastMs(clock);
+  slot.castingMs = idle && clock.actionMs + clock.cooldownMs <= 1e-7 ? 0 : activeCastMs(clock);
   slot.cooldownMs = (clock.retryMs ?? 0) + clock.actionMs + clock.cooldownMs;
 }
