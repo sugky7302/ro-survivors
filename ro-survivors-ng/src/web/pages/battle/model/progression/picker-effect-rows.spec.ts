@@ -284,3 +284,20 @@ it.each([
   const copy = pickerSkillEffects(choice, (key) => key, 'zh-TW', sim.previewPickerChoice(choice));
   expect(copy.effectRows[0]).toMatchObject({ amount: display, current, after });
 });
+
+it.each([
+  { vals: [], current: '+0%', after: '+8%' },
+  { vals: [.05], current: '+5%', after: '+13%' },
+  { vals: [.075, .075], current: '+16%', after: '+24%' },
+])('崇高祕藥從 $current 預覽本局卡片累計至 $after', ({ vals, current, after }) => {
+  const item = 'elixir_exalted';
+  const choice: BattlePickerChoice = {
+    ...upgradeChoice(undefined), id: `run_item:${item}:1`, kind: 'run_item', targetId: item,
+    descriptionKey: 'bag1', amount: .075, rarity: 1,
+  };
+  const sim = battleWithHand(choice, 'chest', undefined, JobId.Mage, () => ({
+    runItems: vals.length ? [['bag1', { item, vals, quality: 1 }]] : [],
+  }));
+  const copy = pickerSkillEffects(choice, (key) => key, 'zh-TW', sim.previewPickerChoice(choice));
+  expect(copy.effectRows[0]).toMatchObject({ amount: '+8%', current, after });
+});

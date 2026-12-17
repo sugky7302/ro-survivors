@@ -75,6 +75,7 @@ const PASSIVE_STATS: Readonly<Record<string, string>> = {
 
 /** 寶箱效果對應的局內屬性。倍率轉成卡片顯示單位。 */
 const CHEST_STATS: Readonly<Record<string, readonly [key: string, scale: number]>> = {
+  exalted: ['elixir_exalted', 1],
   regen: ['regen5', 1], haste: ['haste', 100], maxHp: ['maxHpPct', 100], armor: ['armor', 1],
   area: ['areaMult', 100], pickup: ['pickupRadius', 1 / 32], zeny: ['zenyMult', 100],
   discovery: ['discovery', 100], moveSpeed: ['speedMult', 100], castSpeed: ['castHaste', 100],
