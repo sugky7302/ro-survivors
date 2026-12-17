@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { localeFixtureTranslator } from '@web/adapters/locale/testing';
-import { buildGearAffixLines } from '@web/ui/item';
+import { buildGearAffixLines, gearAffixOrder, formatGearStatEffect } from '@web/ui/item';
 import {
   formatItemDisplayName, getGearStatEffects, getRareImplicitEffects, RARE_IMPLICIT_MAP, ForgeQuality,
   FORGE_QUALITIES, FORGE_RANDOM_STATS, materializeForge,
@@ -90,9 +90,9 @@ describe('裝備名稱、色票與詞綴顯示', () => {
       affixes: [{ stat: 'armor', value: 0.4 }, { stat: 'regen', value: 0.1 }, { stat: 'crit', value: 0.012 }],
     };
     expect(buildGearAffixLines(gear, (key) => key)).toEqual([
-      { text: '+0.4 equipment.affix.armor', source: 'random' },
-      { text: '+0.1 equipment.affix.regen', source: 'random' },
       { text: '+1.2% equipment.affix.crit', source: 'random' },
+      { text: '+0.1 equipment.affix.regen', source: 'random' },
+      { text: '+0.4 equipment.affix.armor', source: 'random' },
     ]);
   });
 
@@ -127,10 +127,15 @@ describe('裝備名稱、色票與詞綴顯示', () => {
       const effects = getRareImplicitEffects(itemId, tier);
       expect(effects.length).toBeGreaterThan(0);
       expect(effects.every(({ value }) => value > 0)).toBe(true);
-      const lines = buildGearAffixLines({ itemId, tier }, (key) => key).slice(-effects.length);
-      expect(lines).toHaveLength(effects.length);
-      expect(lines.every(({ source }) => source === 'fixed')).toBe(true);
-      expect(lines.every(({ text }) => Number(text.match(/^\+([\d.]+)/)?.[1]) > 0)).toBe(true);
+      const lines = buildGearAffixLines({ itemId, tier }, (key) => key);
+      // 內建詞條會和目錄詞條一起排序，逐筆核對以涵蓋重複效果。
+      for (const { stat, value } of effects) {
+        const expected = formatGearStatEffect(stat, value, key => key);
+        const index = lines.findIndex(line => line.source === 'fixed' && line.text === expected);
+        expect(index).toBeGreaterThanOrEqual(0);
+        expect(Number(expected.match(/^\+([\d.]+)/)?.[1])).toBeGreaterThan(0);
+        lines.splice(index, 1);
+      }
     }
   });
 
@@ -164,4 +169,31 @@ it('指定技能的裝備詞條顯示技能名稱和等級加值', () => {
   expect(buildGearAffixLines(gear, (key, args) =>
     key === 'equipment.affix.skillLevel' ? String(args?.['skill']) + ' +1' : key))
     .toContainEqual({ source: 'random', text: 'skill.lightning.name +1' });
+});
+
+it('固定與隨機分別穩定排序，保留同順位數值與原始欄位', () => {
+  const affixes = Object.freeze([
+    { stat: 'armor', value: 4 }, { stat: 'hp', value: 30 },
+    { stat: 'crit', value: 0.02 }, { stat: 'str', value: 1 },
+    { stat: 'crit', value: 0.03 }, { stat: 'crit', value: 0.01 },
+  ]);
+  const qualityUpgrade = { version: 1, fixedCount: 2, randomCount: 4, socketQuality: 0 } as const;
+  expect(buildGearAffixLines({ itemId: 2301, affixes, qualityUpgrade }, key => key)).toEqual([
+    { source: 'fixed', text: '+30 equipment.affix.hp' },
+    { source: 'fixed', text: '+4 equipment.affix.armor' },
+    { source: 'random', text: '+1 attribute.stat.str' },
+    { source: 'random', text: '+2% equipment.affix.crit' },
+    { source: 'random', text: '+3% equipment.affix.crit' },
+    { source: 'random', text: '+1% equipment.affix.crit' },
+  ]);
+});
+
+it('元素傷害與抗性各按元素排列，別名同順位，未知鍵排最後', () => {
+  expect(gearAffixOrder('skillElement', 'water')).toBe(gearAffixOrder('damage_water'));
+  expect(gearAffixOrder('dodge')).toBe(gearAffixOrder('flee'));
+  const stats = ['str', 'attackRate', 'critChance', 'echoRate', 'pierce', 'shape_magic',
+    'damage_fire', 'damage_water', 'shape_area', 'skillLevel', 'skill', 'more_area',
+    'maxHp', 'armor', 'resist_fire', 'resist_water', 'spd', 'discovery', 'unknown'];
+  const ranks = stats.map(stat => gearAffixOrder(stat));
+  expect(ranks.every((rank, i) => i === 0 || rank > ranks[i - 1])).toBe(true);
 });

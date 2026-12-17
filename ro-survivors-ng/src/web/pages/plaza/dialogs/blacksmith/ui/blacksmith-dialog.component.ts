@@ -1,3 +1,4 @@
+import { displayRows, indexedAffixes } from '../model/affix-display';
 import { baseStatsText, gainRows, rateOf } from '../model/refinement-preview';
 /**
  * 鐵匠忽克連視窗（#smith / Herrero Hollgrehenn）。
@@ -111,6 +112,7 @@ interface SmithTab {
 })
 /** 以同一個庫存更新提交扣款或選擇已保存的詞條。 */
 export class BlacksmithDialogComponent {
+  protected readonly indexedAffixes = indexedAffixes;
   readonly limits = BASE_LIMITS;
   readonly branches = promotionBranches;
 
@@ -266,12 +268,12 @@ export class BlacksmithDialogComponent {
   readonly chosenImprint = computed(() => this.stash().imprints?.find(mark => mark.id === this.imprintId()));
   readonly sources = computed(() => {
     const gear = this.selectedGear();
-    return gear ? previewImprints(this.workshop(), gear) : [];
+    return gear ? displayRows(previewImprints(this.workshop(), gear), mark => mark.affix) : [];
   });
   readonly grafts = computed(() => {
     const gear = this.selectedGear();
     const mark = this.chosenImprint();
-    return gear && mark ? graftChoices(this.workshop(), gear, mark) : [];
+    return gear && mark ? displayRows(graftChoices(this.workshop(), gear, mark), row => row.before) : [];
   });
 
   /** 使用預覽對應的來源實例，成功後一次提交退庫與印記。 */
@@ -294,7 +296,7 @@ export class BlacksmithDialogComponent {
   /** 只在選取裝備或庫存變更時重算鑄造候選。 */
   readonly fpOptions = computed(() => {
     const gear = this.selectedGear();
-    return gear && this.activeTab() === 'forge' ? fpOffers(this.stash(), gear) : [];
+    return gear && this.activeTab() === 'forge' ? displayRows(fpOffers(this.stash(), gear), offer => offer.affix) : [];
   });
 
   /** 將詞綴、FP 與碎片變更一次交給廣場保存。 */
@@ -312,7 +314,8 @@ export class BlacksmithDialogComponent {
   /** 在鑄造頁預覽已升階裝備的逐條重擲與已付費候選。 */
   readonly tieredForge = computed(() => {
     const gear = this.selectedGear();
-    return this.activeTab() === 'forge' && gear ? quoteTieredForgeCraft(gear) : undefined;
+    const quote = this.activeTab() === 'forge' && gear ? quoteTieredForgeCraft(gear) : undefined;
+    return quote && { ...quote, slots: displayRows(quote.slots, slot => slot.affix) };
   });
 
   /** 只為選取的可升階裝備預覽候選。 */

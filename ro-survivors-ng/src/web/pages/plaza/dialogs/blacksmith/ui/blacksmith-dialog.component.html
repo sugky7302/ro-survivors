@@ -294,11 +294,11 @@
                             {{ 'equipment.forge.keepOriginal' | translate:
                               { affix: forgeAffixText(rule, forge.state.rolls[reroll.index]!) } }}
                           </label>
-                          @for (choice of reroll.choices; track $index) {
+                          @for (entry of indexedAffixes(reroll.choices); track entry.index) {
                             <label class="card">
-                              <input type="radio" name="reroll-choice" [checked]="selectedChoice() === $index"
-                                (change)="selectedChoice.set($index)" />
-                              {{ forgeAffixText(rule, choice) }}
+                              <input type="radio" name="reroll-choice" [checked]="selectedChoice() === entry.index"
+                                (change)="selectedChoice.set(entry.index)" />
+                              {{ forgeAffixText(rule, entry.value) }}
                             </label>
                           }
                         </div>
@@ -308,26 +308,27 @@
                         <legend>{{ 'equipment.forge.chooseTitle' | translate }}</legend>
                         <p>{{ (pending.conversion ? 'equipment.forge.conversionChoice' : 'equipment.forge.chooseHint') | translate }}</p>
                         <div class="forge-choices">
-                          @for (choice of pending.choices; track $index) {
+                          @for (entry of indexedAffixes(pending.choices); track entry.index) {
                             <label class="card">
-                              <input type="radio" name="forge-affix" [checked]="selectedChoice() === $index"
-                                (change)="selectedChoice.set($index)" />
-                              {{ forgeAffixText(rule, choice) }}
+                              <input type="radio" name="forge-affix" [checked]="selectedChoice() === entry.index"
+                                (change)="selectedChoice.set(entry.index)" />
+                              {{ forgeAffixText(rule, entry.value) }}
                             </label>
                           }
                         </div>
                       </fieldset>
                     } @else {
                       <div class="forge-workshop">
-                        @for (roll of forge.state.rolls; track $index) {
-                          @let locked = forge.state.locks?.includes($index) ?? false;
+                        @for (entry of indexedAffixes(forge.state.rolls); track entry.index) {
+                          @let roll = entry.value;
+                          @let locked = forge.state.locks?.includes(entry.index) ?? false;
                           <div class="forge-workshop-row">
                             <strong>{{ forgeAffixText(rule, roll) }}</strong>
                             <span class="forge-action">
-                              <button type="button" roButton size="small" [attr.data-lock-affix]="$index"
+                              <button type="button" roButton size="small" [attr.data-lock-affix]="entry.index"
                                 [attr.aria-pressed]="locked"
                                 [disabled]="saving() || (!locked && ((forge.state.locks?.length ?? 0) >= 2 || stash().kafra < lockCost))"
-                                (click)="onForgeLock($index)">
+                                (click)="onForgeLock(entry.index)">
                                 {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.layout.lock') | translate }}
                               </button>
                               <small class="work-muted">
@@ -337,10 +338,10 @@
                               </small>
                             </span>
                             <span class="forge-action">
-                              <button type="button" roButton size="small" [attr.data-reroll-affix]="$index"
-                                [attr.aria-pressed]="rerollIndex() === $index"
+                              <button type="button" roButton size="small" [attr.data-reroll-affix]="entry.index"
+                                [attr.aria-pressed]="rerollIndex() === entry.index"
                                 [disabled]="saving() || locked || !canPayReroll(forge.quality, forge.state.rerollsUsed)"
-                                (click)="rerollIndex.set($index)">
+                                (click)="rerollIndex.set(entry.index)">
                                 {{ 'npc.blacksmith.layout.rerollSelect' | translate }}
                               </button>
                               <small class="work-muted">
