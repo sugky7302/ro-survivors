@@ -3,4 +3,10 @@
  * 倍率乘在等級曲線換算結果之後，血量與傷害各自一欄；沒列的關卡為 1。
  * 數值由 scripts/calibrate-monster-level.mjs 量測產生。
  */
-export const MONSTER_LEVEL_CALIBRATION: Readonly<Record<string, { readonly hp: number; readonly damage: number }>> = {};
+export const MONSTER_LEVEL_CALIBRATION: Readonly<Record<string, { readonly hp: number; readonly damage: number }>> = {
+  prontera: { hp: 0.42, damage: 0.42 },
+  sewer: { hp: 0.32, damage: 0.32 },
+  sunken: { hp: 0.06, damage: 0.06 },
+  byalan: { hp: 0.04, damage: 0.04 },
+  payon: { hp: 0.02, damage: 0.02 },
+};

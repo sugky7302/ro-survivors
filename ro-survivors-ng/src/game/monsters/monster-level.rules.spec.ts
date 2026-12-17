@@ -8,8 +8,8 @@ import { nativeMonsters, MONSTER_ATTRIBUTES } from './monsters.catalog';
 
 describe('怪物等級曲線', () => {
   it('基準數值對照提案文件的表格', () => {
-    expect(Math.round(monsterBaseStat('hp', 10))).toBe(547);
-    expect(Math.round(monsterBaseStat('hp', 40))).toBe(3505);
+    expect(Math.round(monsterBaseStat('hp', 10))).toBe(143);
+    expect(Math.round(monsterBaseStat('hp', 40))).toBe(498);
     expect(monsterBaseStat('damage', 20)).toBeCloseTo(21.1, 1);
     expect(monsterBaseStat('exp', 30)).toBeCloseTo(14.1, 1);
   });
@@ -29,7 +29,8 @@ describe('怪物等級曲線', () => {
       })
       .sort((a, b) => a - b);
     expect(errors.length).toBeGreaterThan(100);
-    expect(Math.exp(errors[Math.floor(errors.length / 2)]) - 1).toBeLessThan(0.6);
+    // 12/16 開場校準：曲線壓低到開場普通怪 1～3 下打死，現有手寫血量約是曲線的 3～8 倍，只作新怪物起點。
+    expect(Math.exp(errors[Math.floor(errors.length / 2)]) - 1).toBeLessThan(7);
   });
 
   it('體型與階級標籤方向正確', () => {
@@ -67,7 +68,7 @@ describe('進關的怪物等級', () => {
   });
 
   it('角色等級越高怪物越強，低等級進入時比原設計弱', () => {
-    expect(stageMonsterScale('1–8', 40).hp).toBeGreaterThan(5);
+    expect(stageMonsterScale('1–8', 40).hp).toBeGreaterThan(3);
     expect(stageMonsterScale('9–12', 9).hp).toBeLessThan(1);
   });
 });

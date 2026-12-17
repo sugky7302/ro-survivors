@@ -10,7 +10,7 @@ import { getMonsterAttributes } from './monsters.rules';
 
 /** 基準曲線：值 = a × 等級^k。 */
 export const MONSTER_LEVEL_CURVE = {
-  hp: { a: 25, k: 1.34 },
+  hp: { a: 18, k: 0.9 },
   damage: { a: 3.4, k: 0.61 },
   exp: { a: 1.3, k: 0.7 },
 } as const;
