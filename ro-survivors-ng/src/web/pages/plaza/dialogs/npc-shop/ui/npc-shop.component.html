@@ -116,10 +116,12 @@
               [class.safe]="row.safe"
               [attr.aria-pressed]="selectedGear().has(row.gear.uid)"
               [roQualityTooltip]="row.tooltip"
+              [attr.aria-description]="row.tooltip.body?.restriction ?? null"
               [attr.aria-label]="(row.item.name | translate) + ' · ' + points(itemPrice(row.gear))"
               (click)="toggleGear(row.gear.uid)"
             >
               <ro-gear-icon [itemId]="row.item.id" [quality]="row.quality" size="small"
+                [blocked]="!!row.tooltip.body?.restriction"
                 [equipped]="!!row.wornBy" [refine]="row.gear.refine ?? 0" [locked]="row.safe" />
               <span class="price">{{ formatNum(itemPrice(row.gear)) }}</span>
             </button>

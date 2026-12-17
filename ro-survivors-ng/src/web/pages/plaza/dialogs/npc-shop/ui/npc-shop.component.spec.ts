@@ -31,7 +31,7 @@ describe('NpcShopComponent', () => {
         kafra: 256,
         inventory: [
           { uid: 'eq-1', itemId: 1104, tier: 1, quality: 2, refine: 3, cards: [] },
-          { uid: 'bag-1', itemId: 1101, tier: 1, quality: 0, refine: 0, cards: [] },
+          { uid: 'bag-1', itemId: 1210, tier: 1, quality: 0, refine: 0, cards: [] },
         ],
         cards: { 4001: 2 },
       }),
@@ -48,6 +48,9 @@ describe('NpcShopComponent', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
+    // 劍士不能穿戴的短劍仍可出售。已穿戴的劍不可出售，但不應標示職業限制。
+    expect(el.querySelector('.shop-cell:not(.worn) ro-gear-icon .blocked')).not.toBeNull();
+    expect(el.querySelector('.shop-cell.worn ro-gear-icon .blocked')).toBeNull();
     const filters = Array.from(el.querySelectorAll('#shop-filters .inv-chip')).map((b) =>
       b.textContent?.replace(/\s+/g, ' ').trim(),
     );

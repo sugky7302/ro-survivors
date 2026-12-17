@@ -50,6 +50,21 @@ async function setup() {
 }
 
 describe('ro-blacksmith-dialog 原作版面', () => {
+  it('職業限制只標示不能穿戴的裝備，仍可選取加工', async () => {
+    const { fixture, stash } = await setup();
+    fixture.componentRef.setInput('stash', {
+      ...stash, inventory: [...stash.inventory, { uid: 'dagger', itemId: 1210, cards: [] }],
+    });
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const dagger = root.querySelector<HTMLButtonElement>('.cand[data-uid="dagger"]')!;
+    expect(dagger.querySelector('.blocked')).not.toBeNull();
+    expect(root.querySelector('.cand[data-uid="w1"] .blocked')).toBeNull();
+    dagger.click();
+    fixture.detectChanges();
+    expect(dagger.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('分頁標籤帶數量（全部/武器/防具），依完整可精煉清單計數', async () => {
     const { fixture } = await setup();
     const component = fixture.componentInstance;
