@@ -1,0 +1,84 @@
+import type * as THREE from 'three';
+import type { BattlePlayerState } from '@game/presentation';
+import type { PaperdollLayer } from '../resources/paperdoll.types';
+import { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
+import { SpriteBillboard } from './sprite-billboard';
+
+const SAMPLE_MS = 85;
+const LIFETIME_MS = 3 * SAMPLE_MS;
+
+/** 護盾破裂與增益清除可能落在不同影格，兩者都有效才顯示外套。 */
+export function hasPsiMantle(player: Pick<BattlePlayerState, 'dead' | 'shield' | 'buffs'>): boolean {
+  return !player.dead && player.shield > 0 && player.buffs.some(b => b.id === 'psiMantle' && b.remainingMs > 0);
+}
+
+/** 以三組獨立影格保留走動時的姿勢，借用角色圖集至外觀更換或離場。 */
+export class PsiMantleTrail {
+  private readonly samples = Array.from({ length: 3 }, () => ({
+    time: -Infinity, x: 0, y: 0, ground: 0, layers: [] as SpriteBillboard[],
+  }));
+  private next = 0;
+
+  /** 隱藏所有舊姿勢，供護盾失效或戰鬥倒轉時使用。 */
+  clear(): void {
+    for (const sample of this.samples) {
+      sample.time = -Infinity;
+      for (const layer of sample.layers) layer.object3d.visible = false;
+    }
+  }
+
+  /** 依戰鬥時鐘取樣並淡出，停步時只更新既有殘影。 */
+  render(scene: THREE.Scene, camera: THREE.Camera, player: Pick<BattlePlayerState, 'x' | 'y' | 'moving'>,
+    ground: number, time: number, layers: readonly PaperdollLayer[], sources: ReadonlyMap<string, SpriteBillboard>,
+    opacity: number): void {
+    const last = this.samples[(this.next + 2) % 3]!;
+    if (player.moving && time - last.time >= SAMPLE_MS &&
+        (last.time === -Infinity || player.x !== last.x || player.y !== last.y)) {
+      const sample = this.samples[this.next]!;
+      this.next = (this.next + 1) % this.samples.length;
+      Object.assign(sample, { x: player.x, y: player.y, ground, time });
+      let count = 0;
+      for (const { role, asset, entry, dx, dy } of layers) {
+        if (role === 'falcon' || role === 'cart') continue;
+        const source = sources.get(role);
+        const map = (source?.object3d.material as THREE.MeshBasicMaterial | undefined)?.map;
+        const frame = asset.data.frames[entry[0]];
+        if (!map || !frame) continue;
+        let ghost = sample.layers[count++];
+        if (!ghost) {
+          ghost = new SpriteBillboard(asset.image, 1);
+          sample.layers.push(ghost);
+          scene.add(ghost.object3d);
+          const material = ghost.object3d.material as THREE.MeshBasicMaterial;
+          material.alphaTest = 0.005;
+          material.color.setHex(0x9dbaff);
+        }
+        ghost.setTexture(asset.image, map);
+        ghost.setFrame(paperdollFrameRect(frame, dx, dy));
+        ghost.object3d.visible = true;
+      }
+      for (let i = count; i < sample.layers.length; i++) sample.layers[i]!.object3d.visible = false;
+    }
+    for (let i = 0; i < this.samples.length; i++) {
+      const sample = this.samples[(this.next + i) % this.samples.length]!;
+      const fade = 1 - (time - sample.time) / LIFETIME_MS;
+      for (const [index, layer] of sample.layers.entries()) {
+        const mesh = layer.object3d;
+        if (fade <= 0) mesh.visible = false;
+        if (!mesh.visible) continue;
+        mesh.renderOrder = 2 + (i + index / sample.layers.length) / this.samples.length;
+        (mesh.material as THREE.MeshBasicMaterial).opacity = opacity * 0.31 * fade;
+        placePaperdollBillboard(mesh, camera, sample.x, sample.ground, sample.y, index);
+      }
+    }
+  }
+
+  /** 在角色圖集釋放前移除殘影，保留圖集的所有權給角色。 */
+  dispose(): void {
+    this.clear();
+    for (const sample of this.samples) {
+      for (const layer of sample.layers) layer.dispose();
+      sample.layers.length = 0;
+    }
+  }
+}

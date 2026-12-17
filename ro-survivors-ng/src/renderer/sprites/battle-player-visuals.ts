@@ -1,3 +1,4 @@
+import { hasPsiMantle, PsiMantleTrail } from './psi-mantle-trail';
 import { spriteFrame } from './sprite-frame';
 import { composePaperdollLayers } from './paperdoll-layers';
 import {
@@ -111,6 +112,8 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     private playerCloakUntilMs = 0;
     private playerImpactAtMs = Number.NEGATIVE_INFINITY;
     private disposed = false;
+    private readonly mantleLight = { value: 0 };
+    private readonly mantleTrail = new PsiMantleTrail();
     private shieldRing?: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
     private shieldDome?: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
 
@@ -146,6 +149,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
           this.playerCloakUntilMs = elapsedMs + (event.durationMs ?? 0);
         }
       }
+      if (rewound) this.mantleTrail.clear();
       if (rewound) this.falconFlights?.clear();
     }
 
@@ -166,6 +170,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       try {
         const loaded = await loadBattlePaperdollAppearance(this.manifest, look, parts, petId, undefined, falcon);
         if (!this.disposed && revision === this.lookRevision && loaded) {
+          this.mantleTrail.dispose();
           this.appearance = loaded;
         }
       } catch {
@@ -218,6 +223,8 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         player.dead || (this.reducedMotion()),
       );
 
+      const mantle = hasPsiMantle(player);
+      this.mantleLight.value = mantle && pose.tint === 0xffffff ? 1 : 0;
       const opacity = !player.dead && (state.wave?.elapsedMs ?? 0) < this.playerCloakUntilMs ? 0.35 : 1;
       for (const billboard of this.playerLayers.values()) billboard.object3d.visible = false;
       for (let i = 0; i < layers.length; i++) {
@@ -229,6 +236,17 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
           billboard = new SpriteBillboard(document.createElement('canvas'), 1);
           this.scene.add(billboard.object3d);
           this.playerLayers.set(role, billboard);
+          if (role !== 'falcon' && role !== 'cart') {
+            // 乘色無法染亮深色衣料。在圖集取樣後補少量藍光，保留透明邊緣與原圖明暗。
+            const material = billboard.object3d.material as THREE.MeshBasicMaterial;
+            material.onBeforeCompile = shader => {
+              shader.uniforms['mantleLight'] = this.mantleLight;
+              shader.fragmentShader = 'uniform float mantleLight;\n' + shader.fragmentShader.replace(
+                '#include <color_fragment>',
+                '#include <color_fragment>\ndiffuseColor.rgb += mantleLight * vec3(0.018, 0.031, 0.105);',
+              );
+            };
+          }
         }
         billboard.object3d.renderOrder = 3 + i;
         billboard.object3d.name = role;
@@ -240,11 +258,18 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         billboard.object3d.rotateZ(pose.roll);
         billboard.object3d.visible = true;
         const material = billboard.object3d.material as THREE.MeshBasicMaterial;
-        material.color.setHex(pose.tint);
+        const coated = mantle && role !== 'falcon' && role !== 'cart';
+        material.color.setHex(coated && pose.tint === 0xffffff ? 0xa9bcff : pose.tint);
         material.opacity = opacity;
       }
 
-      this.renderShield(player, ground);
+      if (mantle && !reducedMotion && !cinematic) {
+        this.mantleTrail.render(this.scene, this.camera, player, ground, state.wave?.elapsedMs ?? now,
+          layers, this.playerLayers, opacity);
+      } else {
+        this.mantleTrail.clear();
+      }
+      this.renderShield(player, ground, mantle);
       this.renderMirror(state, now, cinematic);
       this.petBillboard.object3d.visible = false;
       const petPose = state.pet;
@@ -265,9 +290,9 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       }
     }
 
-    /** 護盾存在時，在角色腳下顯示發光環並以半透明球罩住角色；護盾消失即收起。 */
-    private renderShield(player: BattlePlayerState, ground: number): void {
-      const active = player.shield > 0 && !player.dead;
+    /** 只有一般護盾顯示腳環與球罩。 */
+    private renderShield(player: BattlePlayerState, ground: number, mantle: boolean): void {
+      const active = !mantle && player.shield > 0 && !player.dead;
       if (!active) {
         if (this.shieldRing) this.shieldRing.visible = false;
         if (this.shieldDome) this.shieldDome.visible = false;
@@ -356,6 +381,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     dispose(): void {
       if (this.disposed) return;
       this.disposed = true;
+      this.mantleTrail.dispose();
       for (const billboard of this.playerLayers.values()) billboard.dispose();
       this.playerLayers.clear();
       for (const layer of this.mirrorLayers.values()) layer.dispose();
