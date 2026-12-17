@@ -3015,11 +3015,9 @@
     }
   },
   "sockets": {
-    "openTitle": "Abrir encaixes",
     "card": "Encaixe de carta",
     "jewel": "Encaixe de gema",
     "openFor": "Abrir · {count} × {material} + {kafra} pontos Kafra",
-    "owned": "Em estoque: {count}",
     "gear": "Equipamentos com encaixes",
     "empty": "Vazio",
     "markRemoval": "Remover por {kafra} pontos Kafra",

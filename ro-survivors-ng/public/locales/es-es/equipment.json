@@ -3348,11 +3348,9 @@
     }
   },
   "sockets": {
-    "openTitle": "Abrir ranuras",
     "card": "Ranura de carta",
     "jewel": "Ranura de gema",
     "openFor": "Abrir · {count} × {material} + {kafra} puntos Kafra",
-    "owned": "En reserva: {count}",
     "gear": "Equipo con ranuras",
     "empty": "Vacía",
     "markRemoval": "Extraer por {kafra} puntos Kafra",

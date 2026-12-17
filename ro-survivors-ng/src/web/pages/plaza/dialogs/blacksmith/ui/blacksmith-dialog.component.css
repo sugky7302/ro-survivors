@@ -1,5 +1,5 @@
 .inv-filters { display: flex; gap: 4px; flex-wrap: wrap; }
-.inv-chip, .smith-action {
+.inv-chip {
   flex: 1 0 auto;
   border: 1px solid var(--ro-line);
   border-radius: 99px;
@@ -11,11 +11,10 @@
   cursor: pointer;
 }
 
-.inv-chip.active, .smith-action.active { background: var(--ro-title); color: #fff; border-color: var(--ro-blue-2); }
-.inv-chip:disabled, .smith-action:disabled { opacity: .5; cursor: default; }
-.inv-chip small, .smith-action small { font-size: inherit; }
+.inv-chip.active { background: var(--ro-title); color: #fff; border-color: var(--ro-blue-2); }
+.inv-chip:disabled { opacity: .5; cursor: default; }
+.inv-chip small { font-size: inherit; }
 .smith-tabs { display: block; min-width: 0; }
-.smith-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .smith-panel { padding-top: 12px; min-width: 0; }
 .work-pair { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 20px; }
 .work-box p { margin: 5px 0 0; }
@@ -39,16 +38,12 @@
 .upgrade-candidate-meta { white-space: normal; overflow-wrap: anywhere; }
 .ref-ladder .risk { color: light-dark(#a33325, var(--danger)); }
 
-.socket-scroll { overflow-x: auto; border: 1px solid var(--ro-line); border-radius: 9px; }
 table { width: 100%; min-width: 480px; border-collapse: separate; border-spacing: 0; background: light-dark(#fdfdff, var(--ro-surface)); }
 th, td { padding: 12px; text-align: start; }
 thead { color: var(--ro-muted); background: var(--ro-panel-2); }
 tbody th { position: sticky; inset-inline-start: 0; background: light-dark(#fdfdff, var(--ro-surface)); }
 tbody :is(th, td) { border-top: 1px solid var(--ro-line); }
 td small { display: block; margin-top: 2px; color: var(--ro-muted); }
-.socket-action { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.socket-action .ro-btn { margin: 0; white-space: nowrap; }
-.socket-full { color: light-dark(#21733e, var(--success)); white-space: nowrap; }
 
 .forge-workshop { display: grid; gap: 6px; }
 .forge-workshop-row {

@@ -186,7 +186,7 @@ describe('CharacterPanelComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.stash().inventory[0]?.cards).toEqual([4001]);
     expect(fixture.componentInstance.stash().cards[4001]).toBe(2);
-    expect(root.querySelector('.sock.filled')?.textContent).toContain(cardName);
+    expect(root.querySelector('ro-gear-socket-row [data-state="socketed"]')?.textContent).toContain(cardName);
     expect(row?.textContent).toContain('×2');
     expect(root.querySelector('.sock-overlay')).toBeNull();
     expect(root.querySelector('ro-card-socket-panel')?.closest(tab === 2 ? 'ro-inv-tab' : 'ro-cards-tab')).toBeTruthy();
@@ -205,14 +205,8 @@ describe('CharacterPanelComponent', () => {
     click(fixture, '[data-uid="armor"]');
     click(fixture, '[data-open-card-socket="armor"]');
 
-    expect(root.querySelector('.sock.sel')?.textContent?.trim()).toBe('#2');
-    const incompatible = root.querySelector<HTMLButtonElement>('.sock-cand[data-card-id="4004"]')!;
-    expect(incompatible.getAttribute('aria-disabled')).toBe('true');
-    expect(incompatible.textContent).toContain(i18n.t('card.socket.incompatibleSlot', { slot: i18n.t('card.filter.accessory') }));
-    incompatible.click();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.stash().inventory[0]?.cards).toEqual([4001]);
-    expect(fixture.componentInstance.stash().cards[4004]).toBe(2);
+    expect(root.querySelector('ro-gear-socket-row [aria-pressed="true"]')?.getAttribute('data-state')).toBe('empty');
+    expect(root.querySelector('.sock-cand[data-card-id="4004"]')).toBeNull();
 
     const row = root.querySelector<HTMLButtonElement>('.sock-cand[data-card-id="4001"]')!;
     const expectedEffect = i18n.t('card.4001.effect.1');
@@ -220,7 +214,7 @@ describe('CharacterPanelComponent', () => {
     fixture.detectChanges();
     expect(overlay.tooltip()?.body?.lines).toContain(expectedEffect);
     row.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
-    const occupied = root.querySelector<HTMLButtonElement>('.sock.filled')!;
+    const occupied = root.querySelector<HTMLButtonElement>('ro-gear-socket-row button[data-state="socketed"]')!;
     occupied.focus();
     fixture.detectChanges();
     expect(overlay.tooltip()?.body?.lines).toContain(expectedEffect);
@@ -229,7 +223,7 @@ describe('CharacterPanelComponent', () => {
     click(fixture, '.sock-cand[data-card-id="4001"]');
     expect(fixture.componentInstance.stash().inventory[0]?.cards).toEqual([4001, 4001]);
     expect(fixture.componentInstance.stash().cards[4001]).toBe(2);
-    click(fixture, '.sock:first-child');
+    click(fixture, 'ro-gear-socket-row:first-child button');
     click(fixture, '.sock-cand[data-card-id="4003"]');
     expect(fixture.componentInstance.stash().inventory[0]?.cards).toEqual([4003, 4001]);
     expect(fixture.componentInstance.stash().cards[4001]).toBe(3);

@@ -10,20 +10,20 @@ import {
 import type { Character } from '@game/characters';
 import { formatKeyedGearName } from '@web/ui/item';
 import { getEquipmentById } from '@game/equipment';
-import { buildGearTooltip } from '@web/ui/inspect-gear';
+import { buildGearTooltip, cardSlotRow } from '@web/ui/inspect-gear';
 import { ExpandedContentSetting } from '@web/adapters/settings';
 import { AssetManifestService } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import {
-  RoGearIconComponent, RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent,
+  RoGearIconComponent, RoGearSocketRowComponent, RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent,
 } from '@web/ui/controls';
-import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-panel-details';
+import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
 
 /** 供角色視窗各分頁嵌入的插卡詳情，共用庫存、選擇與卡片提示。 */
 @Component({
   selector: 'ro-card-socket-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoGearIconComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
+  imports: [RoGearIconComponent, RoGearSocketRowComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
   template: `
     <header class="sock-heading">
       <h2 #heading tabindex="-1">{{ 'card.socket.title' | translate }}</h2>
@@ -36,25 +36,12 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
     </div>
 
     <div class="sock-row">
-      @for (slotCardId of slots(); track $index) {
-        <button
-          type="button"
-          class="sock"
-          [class.filled]="slotCardId !== null"
-          [class.sel]="activeIndex() === $index"
-          [attr.aria-pressed]="activeIndex() === $index"
-          [roQualityTooltip]="slotCardId === null ? null : tooltip(slotCardId)"
-          (click)="selectedIndex.set($index)"
-        >
-          @if (slotCardId !== null) {
-            @if (cardImage(slotCardId); as img) {
-              <img [src]="img" alt="" />
-            }
-            <span>{{ cardName(slotCardId) }}</span>
-          } @else {
-            <span class="muted-small">#{{ $index + 1 }}</span>
-          }
-        </button>
+      @for (row of slotRows(); track $index) {
+        <ro-gear-socket-row
+          [row]="row" [selectable]="true" [selected]="activeIndex() === $index"
+          [tooltip]="slots()[$index] === null ? null : tooltip(slots()[$index]!)"
+          (activated)="selectedIndex.set($index)"
+        />
       }
     </div>
 
@@ -71,15 +58,11 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
           type="button"
           class="sock-cand"
           [attr.data-card-id]="entry.card.id"
-          [attr.aria-disabled]="entry.blocked ? 'true' : null"
           [roQualityTooltip]="tooltip(entry.card.id)"
-          (click)="insert(entry.card.id, entry.blocked)"
+          (click)="insert(entry.card.id)"
         >
           <span class="quality-name" [attr.data-quality]="entry.card.tier - 1">{{ cardName(entry.card.id) }}</span>
           <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
-          @if (entry.blocked; as reason) {
-            <small class="sock-reason">{{ reason }}</small>
-          }
         </button>
       } @empty {
         <div class="muted-small">{{ 'character.cards.emptySocket' | translate }}</div>
@@ -90,6 +73,7 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
     :host {
       display: block;
       min-width: 0;
+      max-width: 300px;
     }
     .sock-heading {
       display: flex;
@@ -116,45 +100,9 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
 
 
     .sock-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      display: grid;
+      gap: 3px;
       margin: 8px 0;
-    }
-
-    .sock {
-      width: 96px;
-      min-height: 76px;
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      font: inherit;
-      font-size: var(--fs-xs);
-      color: var(--ro-text);
-      background: light-dark(#faf6fc, var(--ro-magic-panel));
-      border: 1px dashed #b8a0c8;
-      border-radius: 10px;
-    }
-
-    .sock.filled {
-      border-style: solid;
-      background: var(--ro-surface);
-    }
-
-    .sock.sel {
-      border-color: var(--ro-blue-2);
-      box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.35);
-    }
-
-    .sock img {
-      width: 40px;
-      height: 52px;
-      border-radius: 4px;
-      object-fit: cover;
     }
 
     .sock-remove-bar {
@@ -165,7 +113,7 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
       display: flex;
       flex-direction: column;
       gap: 4px;
-      max-height: 200px;
+      max-height: 240px;
       overflow-y: auto;
     }
 
@@ -192,17 +140,7 @@ import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-p
       background: light-dark(#edf3ff, var(--ro-surface));
     }
 
-    .sock-cand[aria-disabled="true"] {
-      cursor: default;
-      background: var(--ro-surface);
-    }
-
-    .sock-reason {
-      flex-basis: 100%;
-      color: var(--ro-muted);
-    }
-
-    :is(.sock, .sock-cand):focus-visible {
+    .sock-cand:focus-visible {
       outline: 2px solid var(--ro-blue-2);
       outline-offset: -2px;
     }
@@ -222,6 +160,9 @@ export class CardSocketPanelComponent {
   readonly removed = output<number>();
 
   protected readonly slots = computed(() => gearCardSlots(this.gear()));
+  protected readonly slotRows = computed(() => this.slots().map(
+    (id) => cardSlotRow(id, this.manifest.manifest(), (key, args) => this.i18n.t(key, args)),
+  ));
   protected readonly selectedIndex = signal<number | null>(null);
   protected readonly activeIndex = computed(() => {
     const selected = this.selectedIndex();
@@ -245,15 +186,11 @@ export class CardSocketPanelComponent {
     const cards = expanded ? [...listCardsByFilter('all'), ...listExpandedCards()] : listCardsByFilter('all');
     const stock = this.stock();
     const job = this.job();
-    const activeCard = this.activeCard();
 
-    return cards.filter(({ id }) => (stock[id] ?? 0) > 0).map((card) => {
-      const compatible = canCardFitGearSlot(card, def.slot);
-      const blocked = compatible
-        ? (card.id === activeCard ? this.i18n.t('card.socket.alreadyInSlot') : null)
-        : this.i18n.t('card.socket.incompatibleSlot', { slot: this.slotName(card) });
-      return { card, count: stock[card.id] ?? 0, score: scoreCard(card, job), blocked };
-    }).sort((a, b) => Number(!!a.blocked) - Number(!!b.blocked) || b.score - a.score);
+    return cards
+      .filter((card) => (stock[card.id] ?? 0) > 0 && canCardFitGearSlot(card, def.slot))
+      .map((card) => ({ card, count: stock[card.id] ?? 0, score: scoreCard(card, job) }))
+      .sort((a, b) => b.score - a.score);
   });
 
   /** 面板取代原詳情後，讓鍵盤從插卡標題繼續操作。 */
@@ -262,8 +199,8 @@ export class CardSocketPanelComponent {
   }
 
   /** 只送出仍可選取的卡片，並保留實際選取的欄位。 */
-  protected insert(cardId: number, blocked: string | null): void {
-    if (!blocked) this.inserted.emit({ slotIndex: this.activeIndex(), cardId });
+  protected insert(cardId: number): void {
+    this.inserted.emit({ slotIndex: this.activeIndex(), cardId });
   }
 
   /** 已插入的舊卡片仍能以 ID 識別。 */
@@ -290,10 +227,5 @@ export class CardSocketPanelComponent {
   /** 顯示卡片所適用的裝備部位。 */
   private slotName(card: CardDefinition): string {
     return this.i18n.t(`card.filter.${card.compound}`);
-  }
-
-  /** 提供已插卡的卡片立繪。 */
-  protected cardImage(cardId: number): string | null {
-    return cardPanelImage(cardId, this.manifest.manifest());
   }
 }

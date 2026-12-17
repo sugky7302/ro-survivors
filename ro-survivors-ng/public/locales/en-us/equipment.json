@@ -3016,11 +3016,9 @@
     }
   },
   "sockets": {
-    "openTitle": "Open sockets",
     "card": "Card socket",
     "jewel": "Jewel socket",
     "openFor": "Open · {count} × {material} + {kafra} Kafra Points",
-    "owned": "Owned: {count}",
     "gear": "Socketed equipment",
     "empty": "Empty",
     "markRemoval": "Remove for {kafra} Kafra Points",

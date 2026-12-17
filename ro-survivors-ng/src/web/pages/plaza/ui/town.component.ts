@@ -156,7 +156,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
       <dialog #dialog class="town-dialog" (cancel)="closeWindow($event)">
         @switch (activeWindow()) {
           @case ('smith') {
-            <ro-blacksmith-dialog [socketUid]="smithUid()" (socketChanged)="saveChange($event)"
+            <ro-blacksmith-dialog
               [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               (refined)="saveChange($event)" (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
@@ -387,7 +387,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     return id ? bestTowerRecordForCharacter(this.allTowerReplays(), id) : undefined;
   });
   protected readonly skipStoryId = signal<string | null>(null);
-  protected readonly smithUid = signal<string | null>(null);
   protected readonly activeWindow = signal<TownWindow | null>(null);
   protected readonly sceneVisible = signal(false);
   protected readonly suspended = signal<ReturnType<RunProgress['read']>>(null);
@@ -655,7 +654,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   /** 清除當次捷徑，避免下次找鐵匠時覆蓋已保存的分頁。 */
   protected closeWindow(event?: Event): void {
-    this.smithUid.set(null);
     event?.preventDefault();
     this.dialogRef?.nativeElement.close();
     this.activeWindow.set(null);

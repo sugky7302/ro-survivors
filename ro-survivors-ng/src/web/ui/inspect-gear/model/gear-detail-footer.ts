@@ -15,7 +15,7 @@ function gearCardContents(gear: GearInstance): readonly (number | null)[] {
 }
 
 /** 依已鑲入的卡片選擇原作卡面或擴充卡面。未知卡片可依編號辨識。 */
-function cardRow(id: number | null, manifest: AssetManifest | null, t: Translator): DetailIconRow {
+export function cardSlotRow(id: number | null, manifest: AssetManifest | null, t: Translator): DetailIconRow {
   if (id === null) return { label: t('equipment.tooltip.emptyCardSlot'), shape: 'card', filled: false };
   const expanded = getExpandedCardById(id);
   const card = expanded ?? getCardById(id);
@@ -36,7 +36,7 @@ export function buildGearDetailFooter(
 ): DetailFooter {
   return {
     rows: [
-      ...gearCardContents(gear).map((id) => cardRow(id, manifest, t)),
+      ...gearCardContents(gear).map((id) => cardSlotRow(id, manifest, t)),
     ],
     badge: t('equipment.tooltip.gsBadge', { score }),
   };

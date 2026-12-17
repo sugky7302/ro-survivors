@@ -64,15 +64,6 @@
       </div>
       <ro-tabs class="smith-tabs" appearance="underline" [tabs]="workTabs()" [activeId]="service().id"
         [ariaLabel]="'npc.names.smith' | translate" (activeIdChange)="selectTab($event)" />
-      @if (service().operations.length > 1) {
-        <div class="smith-actions">
-          @for (action of service().operations; track action) {
-            <button type="button" class="smith-action" [attr.data-operation]="action"
-              [attr.aria-pressed]="activeTab() === action" [class.active]="activeTab() === action"
-              (click)="selectTab(action)">{{ operationLabels[action] | translate }}</button>
-          }
-        </div>
-      }
 
       <div class="smith-panel" role="tabpanel" [attr.aria-label]="activeLabel()" [attr.data-work-tab]="activeTab()">
         @if (activeTab() === 'upgrade' && upgrade(); as draft) {
@@ -215,9 +206,10 @@
           @switch (activeTab()) {
             @case ('refine') {
               @if (gear.baseProgress; as base) {
-                <div class="work-box">
-                  <strong>T{{ base.tier }} · FP {{ base.fp }}/{{ limits[base.tier].fp }} · +{{ gear.refine ?? 0 }}/{{ info.maxLevel }}</strong>
-                  @if (base.branch) { <span>{{ ('npc.baseTier.' + base.branch) | translate }}</span> }
+                <section class="work-box base-tier" data-base-tier>
+                  <h3 class="work-heading">{{ (base.tier === 3 ? 'npc.baseTier.heading' : 'npc.baseTier.headingNext') | translate: { tier: base.tier, next: base.tier + 1 } }}
+                    @if (base.branch) { · {{ ('npc.baseTier.' + base.branch) | translate }} }</h3>
+                  <div class="work-muted">{{ 'npc.baseTier.progress' | translate: { level: gear.refine ?? 0, max: info.maxLevel, fp: base.fp, fpMax: limits[base.tier].fp } }}</div>
                   @if (base.tier !== 3) {
                     @let target = base.tier === 1 ? 2 : 3;
                     @let stones = stash().baseStones?.[target] ?? 0;
@@ -226,8 +218,10 @@
                       <button type="button" roButton [attr.data-promote]="branch" [disabled]="saving() || !stones"
                         (click)="promote(gear, branch)">{{ 'npc.baseTier.promote' | translate: { tier: target, branch: (('npc.baseTier.' + branch) | translate) } }}</button>
                     }
+                  } @else {
+                    <div>{{ 'npc.baseTier.top' | translate }}</div>
                   }
-                </div>
+                </section>
               }
               <div class="work-pair">
                 <div>
@@ -273,69 +267,6 @@
                   }
                 </div>
               </details>
-            }
-            @case ('sockets') {
-              <h3 class="work-heading">{{ 'npc.blacksmith.layout.socketTitle' | translate }}</h3>
-              <div class="socket-scroll" tabindex="0" role="region" [attr.aria-label]="'npc.blacksmith.layout.socketTitle' | translate">
-                <table data-forge-sockets>
-                  <thead>
-                    <tr>
-                      <th scope="col">{{ 'npc.blacksmith.layout.socketKind' | translate }}</th>
-                      <th scope="col">{{ 'npc.blacksmith.layout.socketCount' | translate }}</th>
-                      <th scope="col">{{ 'npc.blacksmith.layout.socketMaterial' | translate }}</th>
-                      <th scope="col">{{ 'npc.workshop.cost' | translate }}</th>
-                      <th scope="col">{{ 'npc.blacksmith.layout.socketAction' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (offer of socketOffers(); track offer.kind) {
-                      @let hasRoom = offer.opened < offer.limit;
-                      <tr>
-                        <th scope="row">{{ ('equipment.sockets.' + offer.kind) | translate }}</th>
-                        <td>{{ offer.opened }} / {{ offer.limit }}</td>
-                        <td>
-                          @if (hasRoom) {
-                            <strong>{{ socketMaterial(offer) }} ×{{ offer.count }}</strong>
-                            <small>
-                              <span [class.ro-shortage]="offer.owned < offer.count">
-                                {{ 'equipment.sockets.owned' | translate: { count: offer.owned } }}
-                              </span>
-                            </small>
-                          }
-                        </td>
-                        <td>
-                          @if (hasRoom) {
-                            <span [class.ro-shortage]="stash().kafra < offer.kafra">
-                              {{ 'npc.workshop.kafra' | translate: { count: offer.kafra } }}
-                            </span>
-                          }
-                        </td>
-                        <td>
-                          <div class="socket-action">
-                            @if (hasRoom) {
-                              @if (socketShortage(offer); as shortage) {
-                                <small><span class="ro-shortage">{{ shortage | translate }}</span></small>
-                              }
-                              <button type="button" roButton size="small"
-                                [attr.data-open-socket]="offer.kind" [disabled]="!offer.available || saving()"
-                                (click)="onOpenSocket(offer.kind)">{{ 'equipment.sockets.openTitle' | translate }}</button>
-                            } @else if (offer.limit > 0) {
-                              <span class="socket-full"><span aria-hidden="true">✓</span> {{ 'npc.blacksmith.layout.socketFull' | translate }}</span>
-                            } @else {
-                              <span class="work-muted">{{ 'npc.blacksmith.layout.socketLocked' | translate }}</span>
-                            }
-                          </div>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-              @for (target of [gear]; track target.uid) {
-                <ro-gear-socket-panel [gear]="target" [character]="character()" [stash]="stash()"
-                  [otherCharacters]="otherCharacters()" (stateChanged)="socketChanged.emit($event)"
-                  (closed)="closed.emit()" />
-              }
             }
             @case ('forge') {
               @if (info.forge; as forge) {
@@ -463,8 +394,6 @@
           } @else {
             {{ (sectionKey() + '.description') | translate }}
           }
-        } @else if (activeTab() === 'sockets') {
-          {{ 'npc.blacksmith.layout.socketNote' | translate }}
         } @else {
           {{ (sectionKey() + '.description') | translate }}
         }

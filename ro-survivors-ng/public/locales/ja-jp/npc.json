@@ -18,11 +18,15 @@
     "none": "鍛造できる項目がありません。"
   },
   "baseTier": {
-    "stone": "昇級石 T{tier} · {count}/1",
-    "promote": "T{tier} · {branch}",
+    "stone": "昇級石 T{tier}：所持 {count} 個、昇級に 1 個必要",
+    "promote": "T{tier}へ昇級 · {branch}",
     "power": "威力",
     "speed": "迅速",
-    "defense": "防御"
+    "defense": "防御",
+    "heading": "基礎ティア T{tier}",
+    "headingNext": "基礎ティア T{tier}（T{next}へ昇級可能）",
+    "progress": "精錬 +{level}/{max}　鍛造ポイント {fp}/{fpMax}",
+    "top": "最高ティアです"
   },
   "armory": {
     "collectionEquipment": "コレクション装備",
@@ -48,11 +52,6 @@
     "shortDust": "宝石の粉が不足"
   },
   "blacksmith": {
-    "services": {
-      "refine": "強化",
-      "forge": "鍛造",
-      "sockets": "装着"
-    },
     "upgrade": {
       "forgeDust": "鍛造の粉",
       "balance": "必要 {cost} · 所持 {owned}",
@@ -91,14 +90,6 @@
       "forgeDust": "鍛造の粉 {count}",
       "rates": "精錬成功率一覧",
       "missingMaterial": "{name}があと{count}個必要です",
-      "socketTitle": "現在のスロット",
-      "socketKind": "スロット",
-      "socketCount": "開放済み／上限",
-      "socketMaterial": "必要な素材",
-      "socketAction": "状態と操作",
-      "socketFull": "上限に到達",
-      "socketLocked": "未解放",
-      "socketNote": "スロットを開けてカードを装着できます。",
       "forgePreview": "鋳造プレビュー",
       "lock": "固定",
       "unlock": "固定を解除",
