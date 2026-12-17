@@ -15,7 +15,7 @@ type CardLevel = (typeof HUNT_LEVELS)[number];
 /** 只有地獄 6 提供誓約。 */
 const OATH_LEVEL: CardLevel = 'hell6';
 
-/** 垂直排列的難度卡片，選擇結果直接寫回難度設定。 */
+/** 垂直排列的難度卡片，選擇結果直接寫回難度設定。點卡片任意區域都會選取；標題按鈕保留給鍵盤與讀屏，其點擊冒泡到卡片。 */
 @Component({
   selector: 'ro-difficulty-cards',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,9 +24,9 @@ const OATH_LEVEL: CardLevel = 'hell6';
     <h3 class="dc-title">{{ 'stage.difficulty.choose' | translate }}</h3>
     <div class="dc-list" role="radiogroup" [attr.aria-label]="'stage.difficulty.title' | translate">
       @for (card of cards(); track card.level) {
-        <div class="dc-card" [class.on]="card.selected" [attr.data-card]="card.level">
+        <div class="dc-card" [class.on]="card.selected" [attr.data-card]="card.level" (click)="select(card.level)">
           <button type="button" class="dc-pick" role="radio" [attr.aria-checked]="card.selected"
-            [attr.data-level]="card.level" (click)="select(card.level)">
+            [attr.data-level]="card.level">
             <span class="dc-name">{{ ('stage.hunt.' + card.level) | translate }}</span>
             @if (card.selected) { <span class="dc-chosen">✔ {{ 'stage.difficulty.chosen' | translate }}</span> }
             @if (card.capped) { <span class="dc-capped" data-capped>{{ 'stage.hunt.capped' | translate }}</span> }
@@ -36,7 +36,7 @@ const OATH_LEVEL: CardLevel = 'hell6';
             <span>{{ 'stage.hunt.treasure' | translate }}<b data-stat="gear">×{{ card.gear.toFixed(2) }}</b></span>
           </div>
           @if (card.selected && card.level === oathLevel) {
-            <div class="dc-oath">
+            <div class="dc-oath" (click)="$event.stopPropagation()">
               <b>{{ 'stage.hunt.oath' | translate }}</b>
               <small>{{ 'stage.hunt.perRule' | translate: { n: stepText } }}</small>
               @for (mod of modifiers; track mod.key) {
@@ -64,7 +64,7 @@ const OATH_LEVEL: CardLevel = 'hell6';
     .dc-list { display: flex; flex-direction: column; gap: 7px; }
     .dc-card {
       width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 10px;
-      background: var(--ro-surface); border: 1px solid var(--ro-line);
+      background: var(--ro-surface); border: 1px solid var(--ro-line); cursor: pointer;
     }
     .dc-card.on { border-color: #24488c; background: light-dark(#eef3ff, var(--ro-panel)); box-shadow: 0 0 0 2px #24488c55; }
     .dc-pick {
