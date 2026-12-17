@@ -29,7 +29,6 @@ export function castPsiMantle(
   host.grantShield(shield);
   host.applyBuff(PSI_MANTLE_BUFF_ID, shield, PSI_MANTLE_DURATION_MS);
   host.emitSkillCast(skillId, host.facingX, host.facingY, true);
-  host.emitFx(host.playerX, host.playerY, 70, 'fx_blessing', 600);
   host.emitSfx('ef_beginspell', skillCastVolume('ef_beginspell'));
   return true;
 }
