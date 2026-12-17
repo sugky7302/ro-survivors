@@ -75,6 +75,12 @@
     "shortDust": "Falta polvo de gema"
   },
   "blacksmith": {
+    "rerollBoard": {
+      "pick": "Elige un afijo",
+      "pickHint": "Elige un nodo para bloquearlo o usarlo como objetivo del botón de repetir de abajo.",
+      "rerollHint": "Usa el botón de repetir de abajo",
+      "locked": "Bloqueado"
+    },
     "blocked": {
       "owner": "Lo tiene o lleva otro personaje",
       "unid": "Sin identificar",

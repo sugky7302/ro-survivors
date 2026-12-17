@@ -75,6 +75,12 @@
     "shortDust": "宝石の粉が不足"
   },
   "blacksmith": {
+    "rerollBoard": {
+      "pick": "アフィックスを選択",
+      "pickHint": "ノードを選ぶと固定できます。下の「再抽選」の対象にもなります。",
+      "rerollHint": "下の再抽選ボタンで実行します",
+      "locked": "固定中"
+    },
     "blocked": {
       "owner": "他のキャラクターが所持・装備中",
       "unid": "未鑑定",

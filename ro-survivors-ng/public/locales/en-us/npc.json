@@ -75,6 +75,12 @@
     "shortDust": "Not enough gem dust"
   },
   "blacksmith": {
+    "rerollBoard": {
+      "pick": "Select an affix",
+      "pickHint": "Select a node to lock it, or make it the target of the Reroll button below.",
+      "rerollHint": "Use the Reroll button below",
+      "locked": "Locked"
+    },
     "blocked": {
       "owner": "Held or worn by another character",
       "unid": "Unidentified",

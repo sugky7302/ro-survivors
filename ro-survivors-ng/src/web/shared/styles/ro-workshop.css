@@ -251,3 +251,10 @@
   .work-foot { padding-inline: var(--work-pad); flex-wrap: wrap; gap: 6px; }
   .work-foot .ro-btn { margin-inline-start: auto; max-width: 100%; }
 }
+
+/* 鑄造頁使用接近全螢幕的工坊。 */
+.work-window.forge-full {
+  width: min(1560px, calc((100vw - 24px) / var(--ui)));
+  height: min(940px, calc((100dvh - 24px) / var(--ui)));
+}
+.work-window.forge-full { --work-side: 21%; }

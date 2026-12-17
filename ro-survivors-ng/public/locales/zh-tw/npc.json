@@ -75,6 +75,12 @@
     "shortDust": "寶石粉不足"
   },
   "blacksmith": {
+    "rerollBoard": {
+      "pick": "選擇詞綴",
+      "pickHint": "點選節點，可鎖定該詞綴，或把它當成下方「重擲」的目標。",
+      "rerollHint": "按下方「重擲」按鈕執行",
+      "locked": "已鎖定"
+    },
     "blocked": {
       "owner": "其他角色持有或穿著",
       "unid": "尚未鑑定",

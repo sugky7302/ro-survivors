@@ -43,6 +43,8 @@ import {
   RoQualityTooltipDirective, RoTabsComponent, RoWindowComponent, type QualityTooltipContent,
 } from '@web/ui/controls';
 import { BlacksmithUpgradePanelComponent } from './blacksmith-upgrade-panel.component';
+import { compactRange } from './forge-range';
+import { BlacksmithRerollBoardComponent, type RerollModel } from './blacksmith-reroll-board.component';
 import { BlacksmithForgeBoardComponent } from './blacksmith-forge-board.component';
 
 /** 保存一次精煉所更新的角色與庫存。 */
@@ -122,7 +124,7 @@ interface SmithTab {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent],
+  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent],
   templateUrl: './blacksmith-dialog.component.html',
   styleUrls: ['../../../../../shared/styles/ro-workshop.css', './blacksmith-dialog.component.css'],
 })
@@ -372,6 +374,65 @@ export class BlacksmithDialogComponent {
     return quote && { ...quote, slots: displayRows(quote.slots, slot => slot.affix) };
   });
 
+  /** 傳說與升階裝備共用的鎖定與重擲版面資料。 */
+  readonly rerollModel = computed<RerollModel | null>(() => {
+    const gear = this.selectedGear();
+    if (this.activeTab() !== 'forge' || !gear) return null;
+    const t = (key: string, args?: Readonly<Record<string, string | number>>) => this.i18n.t(key, args);
+    const craft = this.tieredForge();
+    const forge = craft ? undefined : this.preview()?.forge;
+    if (!craft && !forge) return null;
+    const quality = craft ? craft.quality : forge!.quality;
+    const used = craft ? craft.state.used : forge!.state.rerollsUsed;
+    const locks: readonly number[] = craft ? craft.state.locks : forge!.state.locks ?? [];
+    const rule = forge ? forgeRuleAt(forge.state, this.preview()!.currentLevel) : undefined;
+    const slots = craft
+      ? craft.slots.map(slot => ({
+        index: slot.index, kind: 'affix' as const, tier: slot.affix.tier,
+        name: this.tieredForgeAffixText(slot.affix), text: this.tieredForgeAffixText(slot.affix),
+        range: t('equipment.forge.currentRange', { range: this.tieredForgeRange(slot.affix, slot.min, slot.max) }),
+        badge: locks.includes(slot.index) ? undefined : { tone: 'lock' as const, text: t('npc.blacksmith.layout.lock') },
+      }))
+      : forge!.state.rolls.map((roll, index) => ({
+        index, kind: 'affix' as const, name: this.forgeAffixText(rule!, roll), text: this.forgeAffixText(rule!, roll),
+        badge: undefined,
+      }));
+    let choice: RerollModel['choice'];
+    if (craft?.pending) {
+      choice = {
+        legend: t('equipment.forge.reroll'), hint: t('equipment.forge.rerollPaid'),
+        options: [
+          { id: -1, text: t('equipment.forge.keepOriginal', { affix: this.tieredForgeAffixText(craft.pending.before) }) },
+          { id: 0, text: this.tieredForgeAffixText(craft.pending.after) },
+        ],
+      };
+    } else if (forge?.state.reroll) {
+      const { reroll } = forge.state;
+      choice = {
+        legend: t('equipment.forge.reroll'), hint: t('equipment.forge.rerollPaid'),
+        options: [
+          { id: -1, text: t('equipment.forge.keepOriginal', { affix: this.forgeAffixText(rule!, forge.state.rolls[reroll.index]!) }) },
+          ...reroll.choices.map((value, id) => ({ id, text: this.forgeAffixText(rule!, value) })),
+        ],
+      };
+    } else if (forge?.state.pending) {
+      const { pending } = forge.state;
+      choice = {
+        legend: t('equipment.forge.chooseTitle'),
+        hint: t(pending.conversion ? 'equipment.forge.conversionChoice' : 'equipment.forge.chooseHint'),
+        options: pending.choices.map((value, id) => ({ id, text: this.forgeAffixText(rule!, value) })),
+      };
+    }
+    const shortageKey = choice ? undefined : this.forgeShortage(quality);
+    return {
+      itemId: gear.itemId, quality: gear.quality ?? 0, name: this.displayName(gear), meta: this.gearMeta(gear),
+      quota: t('equipment.forge.craftQuota', { rerolls: this.rerollsLeft(used), locks: locks.length }),
+      slots, locks, lockCost: this.lockCost, rerollCost: this.rerollCost(quality), kafra: this.stash().kafra,
+      canReroll: this.canPayReroll(quality, used), lockedText: t('npc.blacksmith.rerollBoard.locked'),
+      shortage: shortageKey ? t(shortageKey) : undefined, choice,
+    };
+  });
+
   /** 只為選取的可升階裝備預覽候選。 */
   readonly upgrade = computed(() => {
     const gear = this.selectedGear();
@@ -587,7 +648,7 @@ export class BlacksmithDialogComponent {
   protected tieredForgeRange(affix: GearAffix, min: number, max: number): string {
     const low = this.tieredForgeAffixText({ ...affix, value: min });
     const high = this.tieredForgeAffixText({ ...affix, value: max });
-    return low === high ? low : this.i18n.t('npc.blacksmith.upgrade.range', { min: low, max: high });
+    return compactRange(low, high, (min, max) => this.i18n.t('npc.blacksmith.upgrade.range', { min, max }));
   }
 
   /** 取得同一套鑄造費用所用的礦石名稱。 */

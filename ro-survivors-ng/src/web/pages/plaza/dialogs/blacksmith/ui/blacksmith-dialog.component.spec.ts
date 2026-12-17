@@ -245,16 +245,15 @@ describe('鐵匠工作頁籤', () => {
       dialog.selectGear(gear.uid);
       fixture.detectChanges();
       const root: HTMLElement = fixture.nativeElement;
-      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-reroll-affix]');
-      expect(Array.from(buttons, button => button.dataset['rerollAffix'])).toEqual(['1', '0']);
-      const range = root.querySelector('[data-reroll-range="1"]')?.textContent;
+      const nodes = root.querySelectorAll<HTMLButtonElement>('ro-blacksmith-forge-stage [data-slot]');
+      expect(Array.from(nodes, node => node.dataset['slot']).sort()).toEqual(['0', '1']);
+      const range = root.querySelector('[data-slot="1"]')?.textContent;
       expect(range).toContain('+5 AGI');
       expect(range).toContain('+6 AGI');
-      expect(range).not.toContain('T3');
-      const pickup = root.querySelector('[data-reroll-range="0"]')?.textContent;
+      const pickup = root.querySelector('[data-slot="0"]')?.textContent;
       expect(pickup).toContain('+8% Radio de recogida');
       expect(pickup).toContain('+10% Radio de recogida');
-      buttons[0].click();
+      root.querySelector<HTMLButtonElement>('[data-slot="1"]')!.click();
       fixture.detectChanges();
       root.querySelector<HTMLButtonElement>('[data-pay-reroll]')!.click();
       await fixture.whenStable();
@@ -423,7 +422,7 @@ describe('鐵匠工作頁籤', () => {
     fixture.detectChanges();
     expect(visibleUids()).toEqual(['work-shield']);
     expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
-    expect(root.querySelector('[data-reroll-affix]')).toBeTruthy();
+    expect(root.querySelector('[data-slot]')).toBeTruthy();
     expect(root.querySelector<HTMLButtonElement>('[data-pay-reroll]')?.disabled).toBe(true);
     expect(root.querySelector('[data-refine]')).toBeNull();
 
@@ -498,7 +497,7 @@ it('透過底部主按鈕提交重擲，選擇詞綴時不扣款', async () => {
   const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
   tabs[2]!.click();
   fixture.detectChanges();
-  root.querySelector<HTMLButtonElement>('[data-reroll-affix]')!.click();
+  root.querySelector<HTMLButtonElement>('[data-slot="0"]')!.click();
   fixture.detectChanges();
   expect(component.stash().kafra).toBe(125);
   root.querySelector<HTMLButtonElement>('[data-pay-reroll]')!.click();
@@ -600,7 +599,7 @@ it('鑄造版面依順序交錯左右，並在選取詞綴後顯示升級與洗�
   const root: HTMLElement = fixture.nativeElement;
   root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
   fixture.detectChanges();
-  const side = (index: number) => root.querySelector(`[data-slot="${index}"]`)!.closest('.col')!.className;
+  const side = (index: number) => root.querySelector(`[data-slot="${index}"]`)!.className;
   expect([0, 1, 2, 3].map(side).map(name => name.includes('left') ? 'L' : 'R').join('')).toBe('LRLR');
   expect(root.querySelector<HTMLButtonElement>('[data-slot="3"]')!.disabled).toBe(true);
   expect(root.querySelector('[data-fp-action]')).toBeNull();

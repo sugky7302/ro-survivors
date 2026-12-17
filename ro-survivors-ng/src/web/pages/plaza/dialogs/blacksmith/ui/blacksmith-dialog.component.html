@@ -1,5 +1,6 @@
 <ro-window
   class="work-window"
+  [class.forge-full]="activeTab() === 'forge'"
   [padded]="false"
   [windowTitle]="'npc.names.smith' | translate"
   [closable]="true"
@@ -137,71 +138,10 @@
             </details>
           }
           <ro-blacksmith-forge-board [gear]="gear" [offers]="fpOptions()" [saving]="saving()"
-            [itemName]="displayName(gear)" (apply)="applyFp(gear, $event)" />
-        } @else if (tieredForge(); as craft) {
-          <section class="work-box upgrade-panel" data-tiered-forge>
-            <h3 class="work-heading">{{ 'equipment.forge.workshop' | translate }}</h3>
-            @if (craft.pending; as pending) {
-              <fieldset class="forge-options forge-choices tiered-forge-choices" data-reroll-choices>
-                <legend>{{ 'equipment.forge.reroll' | translate }}</legend>
-                <p>{{ 'equipment.forge.rerollPaid' | translate }}</p>
-                <label>
-                  <input type="radio" name="tiered-reroll-choice" [checked]="selectedChoice() === -1"
-                    (change)="selectedChoice.set(-1)" />
-                  {{ 'equipment.forge.keepOriginal' | translate: { affix: tieredForgeAffixText(pending.before) } }}
-                </label>
-                <label>
-                  <input type="radio" name="tiered-reroll-choice" [checked]="selectedChoice() === 0"
-                    (change)="selectedChoice.set(0)" />
-                  {{ tieredForgeAffixText(pending.after) }}
-                </label>
-              </fieldset>
-            } @else {
-              <p [class.ro-shortage]="rerollsLeft(craft.state.used) === 0">
-                {{ 'equipment.forge.craftQuota' | translate:
-                  { rerolls: rerollsLeft(craft.state.used), locks: craft.state.locks.length } }}
-              </p>
-              <p>
-                {{ 'npc.workshop.needCount' | translate: { count: 1 } }} {{ tieredForgeOreName() }}
-                <span aria-hidden="true"> · </span>
-                {{ 'npc.workshop.kafra' | translate: { count: rerollCost(craft.quality) } }}
-              </p>
-              <div class="forge-workshop">
-                @for (slot of craft.slots; track slot.index) {
-                  @let locked = craft.state.locks.includes(slot.index);
-                  <div class="forge-workshop-row">
-                    <div>
-                      <strong>{{ tieredForgeAffixText(slot.affix) }}</strong>
-                      <div class="work-muted" [attr.data-reroll-range]="slot.index">
-                        {{ 'equipment.forge.currentRange' | translate:
-                          { range: tieredForgeRange(slot.affix, slot.min, slot.max) } }}
-                      </div>
-                    </div>
-                    <span class="forge-action">
-                      <button type="button" roButton size="small" [attr.data-lock-affix]="slot.index"
-                        [attr.aria-pressed]="locked"
-                        [disabled]="saving() || (!locked && (craft.state.locks.length >= 2 || stash().kafra < lockCost))"
-                        (click)="onForgeLock(slot.index)">
-                        {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.layout.lock') | translate }}
-                      </button>
-                      <small [class.ro-shortage]="!locked && stash().kafra < lockCost">
-                        {{ 'npc.workshop.kafra' | translate: { count: locked ? 0 : lockCost } }}
-                      </small>
-                    </span>
-                    <button type="button" roButton size="small" [attr.data-reroll-affix]="slot.index"
-                      [attr.aria-pressed]="rerollIndex() === slot.index"
-                      [disabled]="saving() || locked || !canPayReroll(craft.quality, craft.state.used)"
-                      (click)="rerollIndex.set(slot.index)">
-                      {{ 'npc.blacksmith.layout.rerollSelect' | translate }}
-                    </button>
-                  </div>
-                }
-              </div>
-              @if (forgeShortage(craft.quality); as shortage) {
-                <p class="ro-shortage" role="status">{{ shortage | translate }}</p>
-              }
-            }
-          </section>
+            [itemName]="displayName(gear)" [itemId]="gear.itemId" (apply)="applyFp(gear, $event)" />
+        } @else if (rerollModel(); as model) {
+          <ro-blacksmith-reroll-board [model]="model" [target]="rerollIndex()" [choice]="selectedChoice()" [saving]="saving()"
+            (setTarget)="rerollIndex.set($event)" (toggleLock)="onForgeLock($event)" (setChoice)="selectedChoice.set($event)" />
         } @else if (gear && info) {
           @switch (activeTab()) {
             @case ('refine') {
@@ -273,98 +213,6 @@
                   }
                 </div>
               </details>
-            }
-            @case ('forge') {
-              @if (info.forge; as forge) {
-                @let rule = forgeRuleAt(forge.state, info.currentLevel);
-                <div class="work-pair forge-pair">
-                  <section>
-                    <h3 class="work-heading">{{ 'equipment.forge.workshop' | translate }}</h3>
-                    @if (forge.state.reroll; as reroll) {
-                      <fieldset class="forge-options" data-reroll-choices>
-                        <legend>{{ 'equipment.forge.reroll' | translate }}</legend>
-                        <p>{{ 'equipment.forge.rerollPaid' | translate }}</p>
-                        <div class="forge-choices forge-reroll-choices">
-                          <label class="card">
-                            <input type="radio" name="reroll-choice" [checked]="selectedChoice() === -1"
-                              (change)="selectedChoice.set(-1)" />
-                            {{ 'equipment.forge.keepOriginal' | translate:
-                              { affix: forgeAffixText(rule, forge.state.rolls[reroll.index]!) } }}
-                          </label>
-                          @for (entry of indexedAffixes(reroll.choices); track entry.index) {
-                            <label class="card">
-                              <input type="radio" name="reroll-choice" [checked]="selectedChoice() === entry.index"
-                                (change)="selectedChoice.set(entry.index)" />
-                              {{ forgeAffixText(rule, entry.value) }}
-                            </label>
-                          }
-                        </div>
-                      </fieldset>
-                    } @else if (forge.state.pending; as pending) {
-                      <fieldset class="forge-options" data-forge-options>
-                        <legend>{{ 'equipment.forge.chooseTitle' | translate }}</legend>
-                        <p>{{ (pending.conversion ? 'equipment.forge.conversionChoice' : 'equipment.forge.chooseHint') | translate }}</p>
-                        <div class="forge-choices">
-                          @for (entry of indexedAffixes(pending.choices); track entry.index) {
-                            <label class="card">
-                              <input type="radio" name="forge-affix" [checked]="selectedChoice() === entry.index"
-                                (change)="selectedChoice.set(entry.index)" />
-                              {{ forgeAffixText(rule, entry.value) }}
-                            </label>
-                          }
-                        </div>
-                      </fieldset>
-                    } @else {
-                      <div class="forge-workshop">
-                        @for (entry of indexedAffixes(forge.state.rolls); track entry.index) {
-                          @let roll = entry.value;
-                          @let locked = forge.state.locks?.includes(entry.index) ?? false;
-                          <div class="forge-workshop-row">
-                            <strong>{{ forgeAffixText(rule, roll) }}</strong>
-                            <span class="forge-action">
-                              <button type="button" roButton size="small" [attr.data-lock-affix]="entry.index"
-                                [attr.aria-pressed]="locked"
-                                [disabled]="saving() || (!locked && ((forge.state.locks?.length ?? 0) >= 2 || stash().kafra < lockCost))"
-                                (click)="onForgeLock(entry.index)">
-                                {{ (locked ? 'npc.blacksmith.layout.unlock' : 'npc.blacksmith.layout.lock') | translate }}
-                              </button>
-                              <small class="work-muted">
-                                <span [class.ro-shortage]="!locked && stash().kafra < lockCost">
-                                  {{ 'npc.workshop.kafra' | translate: { count: locked ? 0 : lockCost } }}
-                                </span>
-                              </small>
-                            </span>
-                            <span class="forge-action">
-                              <button type="button" roButton size="small" [attr.data-reroll-affix]="entry.index"
-                                [attr.aria-pressed]="rerollIndex() === entry.index"
-                                [disabled]="saving() || locked || !canPayReroll(forge.quality, forge.state.rerollsUsed)"
-                                (click)="rerollIndex.set(entry.index)">
-                                {{ 'npc.blacksmith.layout.rerollSelect' | translate }}
-                              </button>
-                              <small class="work-muted">
-                                <span [class.ro-shortage]="stash().kafra < rerollCost(forge.quality)">
-                                  {{ 'npc.workshop.kafra' | translate: { count: rerollCost(forge.quality) } }}
-                                </span>
-                              </small>
-                            </span>
-                          </div>
-                        }
-                      </div>
-                    }
-                  </section>
-                  <section class="work-box">
-                    <h3 class="work-heading">{{ 'npc.blacksmith.layout.forgePreview' | translate }}</h3>
-                    <p>{{ (sectionKey() + '.description') | translate }}</p>
-                    @if (!forge.state.pending && !forge.state.reroll) {
-                      <p [class.ro-shortage]="rerollsLeft(forge.state.rerollsUsed) === 0">{{ 'equipment.forge.craftQuota' | translate:
-                        { rerolls: rerollsLeft(forge.state.rerollsUsed), locks: forge.state.locks?.length ?? 0 } }}</p>
-                      @if (forgeShortage(forge.quality); as shortage) {
-                        <p class="ro-shortage" role="status">{{ shortage | translate }}</p>
-                      }
-                    }
-                  </section>
-                </div>
-              }
             }
           }
         } @else if (candidates().length) {

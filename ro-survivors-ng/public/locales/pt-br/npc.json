@@ -75,6 +75,12 @@
     "shortDust": "Pó de gema insuficiente"
   },
   "blacksmith": {
+    "rerollBoard": {
+      "pick": "Selecione um afixo",
+      "pickHint": "Selecione um nó para bloqueá-lo ou usá-lo como alvo do botão de rerrolar abaixo.",
+      "rerollHint": "Use o botão de rerrolar abaixo",
+      "locked": "Bloqueado"
+    },
     "blocked": {
       "owner": "Em posse ou equipado por outro personagem",
       "unid": "Não identificado",
