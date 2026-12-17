@@ -29,7 +29,7 @@ export function guildDatabase(accounts,channels) {
     pg("","-f","tests/guilds.sql");
     for(const a of accounts) {
       sessions.set(a,{sub:a.id,session_id:randomUUID()});
-      pg("insert into auth.users values (:'id');insert into public.ro_player_profiles values(:'id',:'handle');",
+      pg("insert into auth.users(id) values (:'id');insert into public.ro_player_profiles(owner_id,handle) values(:'id',:'handle');",
         "-v","id="+a.id,"-v","handle="+a.handle);
     }
   } catch(error) { close(); throw error; }
@@ -65,7 +65,7 @@ export function guildDatabase(accounts,channels) {
       "-v","id="+guild);
     const jobs=[];
     for (const [i,id] of players.entries()) {
-      pg("insert into auth.users values(:'id'); insert into public.ro_player_profiles values(:'id',:'handle');",
+      pg("insert into auth.users(id) values(:'id'); insert into public.ro_player_profiles(owner_id,handle) values(:'id',:'handle');",
         "-v","id="+id,"-v","handle=racer_"+i);
       if (i<11) {
         pg("insert into ro_guard.guild_members(owner_id,guild_id,rank) values(:'id',:'guild',:rank);",

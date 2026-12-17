@@ -19,8 +19,8 @@ declare
   req jsonb;
   target jsonb;
 begin
-  insert into auth.users values(a),(b),(c);
-  insert into public.ro_player_profiles values(a,'leader_a'),(b,'guest_b'),(c,'guest_c');
+  insert into auth.users(id) values(a),(b),(c);
+  insert into public.ro_player_profiles(owner_id,handle) values(a,'leader_a'),(b,'guest_b'),(c,'guest_c');
   set local role authenticated;
   assert not has_function_privilege('anon','public.ro_guild_action(text,jsonb)','execute');
   assert not has_function_privilege('anon','public.ro_guild_snapshot()','execute');
