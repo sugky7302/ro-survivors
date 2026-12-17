@@ -2938,6 +2938,21 @@ function rememberExpeditionStage(character, stageId) {
   character.lastExpeditionStage = saved.lastExpeditionStage = stage.id;
   sd(characters);
 }
+// Split the display order before filtering. A party may omit some stages,
+// but Goblin Throne and Glast Heim still end their respective chapters.
+function expeditionPages(only) {
+  const pages = [[]];
+  for (const stage of stageMenu) {
+    if (only ? only.has(stage.id) : !stage.season) pages.at(-1).push(We.indexOf(stage));
+    if (stage.id === "goblin_throne" || stage.id === "glast_heim") pages.push([]);
+  }
+  return pages.filter(page => page.length);
+}
+// Rotation switches the list between horizontal and vertical scrolling.
+function revealExpeditionSelection() {
+  document.querySelector("#stages:not(.hidden) #stg-list .sel")?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+window.addEventListener("resize", revealExpeditionSelection);
 function EG(a,e,t){
   const s=hl(a), solo=!t?.party, n=DA(a,s,solo), open=Ff(a,s,solo);
   const isGlastStory = stage => isStandaloneGame() && !t?.party && stage.id === "glast_heim";
@@ -2949,18 +2964,69 @@ function EG(a,e,t){
   const available = open.filter(index => !t?.only || t.only.has(We[index].id));
   const lastId = a.lastExpeditionStage ?? Ah(a.id)?.stage;
   const last = available.find(index => We[index].id === lastId && !expeditionStageRequirements(a,index,s,solo).closed);
-  let o = last ?? Math.max(0, ...available);
-  const i=p=>{const b=We[p],v=expeditionStageRequirements(a,p,s,solo);return b.map?v.unlocked?v.cleared?{cls:"cleared",text:`✓ ${d("Superado")}`}:{cls:"open",text:d("Disponible")}:{cls:"locked",text:d("Bloqueado")}:{cls:"soon",text:d("Próximamente")}},r=()=>{va("stg-list").innerHTML=stageMenu.map(p=>{const b=We.indexOf(p);if(t&&t.only?!t.only.has(p.id):p.season)return"";const v=i(b),{minis,mvp}=labChapter(p)??p,x=Tt(mvp.id);return`<button class="stg-card ${v.cls}${b===o?" sel":""}${p.season?" season":""}" data-i="${b}">
+  const pages = expeditionPages(t?.only);
+  const list = va("stg-list"), pager = va("stg-pages");
+  const initial = last ?? (available.length ? Math.max(...available) : pages[0]?.[0]);
+  const selections = pages.map(page => page[0]);
+  let o, currentPage = -1;
+  const i=p=>{const b=We[p],v=expeditionStageRequirements(a,p,s,solo);return b.map?v.unlocked?v.cleared?{cls:"cleared",text:`✓ ${d("Superado")}`}:{cls:"open",text:d("Disponible")}:{cls:"locked",text:d("Bloqueado")}:{cls:"soon",text:d("Próximamente")}};
+  function renderCard(b, page) {
+    const p=We[b],v=i(b),{minis,mvp}=labChapter(p)??p,x=Tt(mvp.id);
+    return `<button class="stg-card ${v.cls}${p.season?" season":""}" data-i="${b}" data-page="${page}">
         <span class="stg-face" data-mvp="${mvp.id}">${x?`<img src="${x}" alt="">`:"?"}</span>
         <span class="stg-card-info"><b>${p.name}</b><small>MVP ${p.id===BIOLAB_ID?"×"+(minis.length+1):jo(uu(p.mvp.id))}</small></span>
         <span class="stg-lv">${stageLevelLabel(p)}</span>
         <span class="stg-state">${v.text}</span>
         ${QM(p).badge}
         ${n.has(b)?`<span class="stg-new">${d("¡Nuevo!")}</span>`:""}
-      </button>`}).join(""),va("stg-list").querySelectorAll(".stg-card").forEach(p=>{p.onclick=()=>{o=Number(p.dataset.i),u()}})},l=(p,b,v)=>{const x=Tt(p);return`<div class="stg-boss${v?" mvp":""}" data-mob="${p}">
+      </button>`;
+  }
+  list.innerHTML = pages.flatMap((indices, page) => indices.map(index => renderCard(index, page))).join("");
+  for (const card of list.children) card.onclick = () => selectStage(Number(card.dataset.i));
+  pager.hidden = pages.length < 2;
+  pager.setAttribute("aria-label", d("Expediciones"));
+  pager.replaceChildren(...pages.map((indices, page) => {
+    const button = document.createElement("button");
+    const num = page + 1;
+    button.type = "button";
+    button.className = "ro-btn";
+    button.textContent = S(`Pág. ${num}`, `Page ${num}`, `第 ${num} 頁`, `Pág. ${num}`, `${num}頁`);
+    button.title = indices.length === 1 ? We[indices[0]].name : `${We[indices[0]].name} – ${We[indices.at(-1)].name}`;
+    button.setAttribute("aria-controls", "stg-list");
+    button.onclick = () => selectStage(selections[page]);
+    return button;
+  }));
+  function selectStage(index) {
+    const page = pages.findIndex(indices => indices.includes(index));
+    if (page < 0 || (currentPage === page && o === index)) return;
+    selections[page] = index;
+    o = index;
+    for (const card of list.children) {
+      card.classList.toggle("hidden", Number(card.dataset.page) !== page);
+      const selected = Number(card.dataset.i) === index;
+      card.classList.toggle("sel", selected);
+      card.setAttribute("aria-current", String(selected));
+    }
+    hideTips();
+    renderDetail();
+    if (page !== currentPage) {
+      currentPage = page;
+      for (const button of pager.children) {
+        const active = button === pager.children[page];
+        button.classList.toggle("primary", active);
+        button.setAttribute("aria-current", active ? "page" : "false");
+      }
+      list.scrollTo(0, 0);
+      va("stg-detail").scrollTop = 0;
+      revealExpeditionSelection();
+    }
+  }
+  const l=(p,b,v)=>{const x=Tt(p);return`<div class="stg-boss${v?" mvp":""}" data-mob="${p}">
       <span class="stg-boss-face">${x?`<img src="${x}" alt="">`:"?"}</span>
       <b>${jo(uu(p))}</b><small>${v?"MVP":"Mini"}${b!==void 0?` · ${d("min")} ${kG(b)}`:""}</small>
-    </div>`},c=()=>{const p=We[o],b=expeditionStageRequirements(a,o,s,solo),v=i(o),x=new URL(`assets/stages/${p.id}.jpg`,document.baseURI).href,k=xG(p),M=(j,N)=>`<span class="stg-req ${j?"ok":"no"}">${j?"✓":"✗"} ${N}</span>`,E=[b.needMvp?M(b.mvpOk,d("Vence a {mvp}",{mvp:jo(uu(b.needMvp.mvp.id))})):"",b.gsMin?M(b.gsOk,d("Gearscore {min} (tienes {gs})",{min:b.gsMin,gs:s})):"",b.jobLvMin?M(b.jobOk,d("Job Lv {n} (tienes {lv})",{n:b.jobLvMin,lv:a.jobLevel})):"",p.story||!b.storyOk?M(b.storyOk,d("Supera la historia")):""].filter(Boolean);
+    </div>`};
+  function renderDetail() {
+    const p=We[o],b=expeditionStageRequirements(a,o,s,solo),v=i(o),x=menuBanner(p.id),k=xG(p),M=(j,N)=>`<span class="stg-req ${j?"ok":"no"}">${j?"✓":"✗"} ${N}</span>`,E=[b.needMvp?M(b.mvpOk,d("Vence a {mvp}",{mvp:jo(uu(b.needMvp.mvp.id))})):"",b.gsMin?M(b.gsOk,d("Gearscore {min} (tienes {gs})",{min:b.gsMin,gs:s})):"",b.jobLvMin?M(b.jobOk,d("Job Lv {n} (tienes {lv})",{n:b.jobLvMin,lv:a.jobLevel})):"",p.story||!b.storyOk?M(b.storyOk,d("Supera la historia")):""].filter(Boolean);
     const labStory = labChapter(p);
     const preview = labStory ?? p;
     const gear = k.gear.map(id => `<span class="stg-loot" data-gear="${id}"><img src="${Ee(id)}" alt="${jo(to(id,""))}"></span>`);
@@ -3003,10 +3069,38 @@ function EG(a,e,t){
     q.classList.toggle("hidden", !T || L.disabled || t?.party || !t?.canSkip(T));
     q.textContent = d("Saltar historia");
     q.title = d("Ya la ha superado otro personaje de tu cuenta: te llevas su recompensa sin jugarla (sin EXP)");
-  },u=()=>{hideTips();r();c()};
+  }
   const hideTips = bindStageTips(va("stg-detail"), target => stageLootTip(target, We[o].tier), () => pt[We[o].id]);
-  va("stg-gs").innerHTML=`${d("Tu gearscore")}: <b>${s}</b>`,va("stg-close").onclick=()=>{ve("stages"),t&&t.onClose&&t.onClose()},va("stg-go").onclick=()=>{va("stg-go").disabled||(ve("stages"),e(We[o].id))},va("stg-skip").onclick=()=>{const p=storyStage(We[o]);va("stg-skip").classList.contains("hidden")||!p||!t||(ve("stages"),t.onSkip(p))},va("stg-story").onclick=()=>{const p=storyStage(We[o]);va("stg-story").disabled||!p||(ve("stages"),e(p))};const g=()=>document.querySelector("#stg-list .stg-card.sel"),y=()=>[va("stg-skip"),va("stg-story"),va("stg-go")].filter(p=>!p.classList.contains("hidden")&&!p.disabled);ro("stages",p=>{const b=p.focused;if(b!=null&&b.classList.contains("stg-card")){if(p.kind==="move"){const v=Un([...document.querySelectorAll("#stg-list .stg-card")],b,p.dx,p.dy);return v&&(v.click(),Ct(g())),!0}if(p.kind==="A"){const v=y(),x=v.find(k=>k.classList.contains("primary"))??v[0];return x&&Ct(x),!0}return!1}return b&&y().includes(b)?p.kind==="move"?(p.dx&&Ct(Un(y(),b,p.dx,0)??b),!0):p.kind==="B"?(Ct(g()),!0):!1:p.kind==="move"||p.kind==="enter"?(Ct(g()),!0):!1},p=>p&&y().includes(p)?[["A",p.textContent??""],...y().length>1?[["←/→","Historia / Partir"]]:[],["B","Volver"]]:[["A","Elegir"],["B","Cerrar"]]),u(),gt("stages");
-  g()?.scrollIntoView({block:"nearest",inline:"nearest"});
+  va("stg-gs").innerHTML=`${d("Tu gearscore")}: <b>${s}</b>`,va("stg-close").onclick=()=>{ve("stages"),t&&t.onClose&&t.onClose()},va("stg-go").onclick=()=>{va("stg-go").disabled||(ve("stages"),e(We[o].id))},va("stg-skip").onclick=()=>{const p=storyStage(We[o]);va("stg-skip").classList.contains("hidden")||!p||!t||(ve("stages"),t.onSkip(p))},va("stg-story").onclick=()=>{const p=storyStage(We[o]);va("stg-story").disabled||!p||(ve("stages"),e(p))};
+  const actions = () => [va("stg-skip"), va("stg-story"), va("stg-go")].filter(button => !button.classList.contains("hidden") && !button.disabled);
+  ro("stages", ({focused, kind, dx, dy}) => {
+    if (focused?.classList.contains("stg-card")) {
+      if (kind === "move") {
+        // The next sibling may be on the adjacent page. Reveal it before focusing.
+        const step = getComputedStyle(list).flexDirection === "row" ? dx : dy;
+        const next = step > 0 ? focused.nextElementSibling : step < 0 ? focused.previousElementSibling : null;
+        if (next) { next.click(); Ct(next); }
+        return true;
+      }
+      if (kind !== "A") return false;
+      const options = actions();
+      Ct(options.find(button => button.classList.contains("primary")) ?? options[0]);
+      return true;
+    }
+    if (focused && actions().includes(focused)) {
+      if (kind === "move") {
+        if (dx) Ct(Un(actions(), focused, dx, 0) ?? focused);
+        return true;
+      }
+      if (kind !== "B") return false;
+    } else if (kind !== "move" && kind !== "enter") return false;
+    Ct(list.querySelector(".sel"));
+    return true;
+  }, focused => focused && actions().includes(focused)
+    ? [["A",focused.textContent??""], ...actions().length>1?[["←/→","Historia / Partir"]]:[], ["B","Volver"]]
+    : [["A","Elegir"],["B","Cerrar"]]);
+  gt("stages");
+  selectStage(initial);
 }
 const Se=a=>document.getElementById(a),ot=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),ma=a=>`${Math.round(a*100)}%`,k0=[{id:"all",name:"Todo",slots:null},{id:"weapon",name:"Armas",slots:["weapon"]},{id:"head",name:"Cabeza",slots:["head_top","head_mid","head_low"]},{id:"armor",name:"Armadura",slots:["armor"]},{id:"shield",name:"Escudo",slots:["shield"]},{id:"garment",name:"Capa",slots:["garment"]},{id:"shoes",name:"Calzado",slots:["shoes"]},{id:"acc",name:"Accesorios",slots:["acc"]}],ZM="mats",CG=[Ut.phracon,Ut.emveretarcon,Ut.oridecon,Ut.elunium,Ut.enrichedOridecon,Ut.enrichedElunium],x0=[{id:"all",name:"Todo",slot:null},{id:"weapon",name:"Arma",slot:"weapon"},{id:"headgear",name:"Casco",slot:"headgear"},{id:"armor",name:"Armadura",slot:"armor"},{id:"shield",name:"Escudo",slot:"shield"},{id:"garment",name:"Capa",slot:"garment"},{id:"shoes",name:"Calzado",slot:"shoes"},{id:"accessory",name:"Accesorio",slot:"accessory"}];let S0="all",e$="all",M0=!1,t$=!1;const TG=[{id:"gs",name:"Puntuación"},{id:"quality",name:"Calidad"},{id:"tier",name:"Tier"},{id:"new",name:"Llegada"}];let zd="gs",pi=0,Da="weapon";function AG(a,e){const s=Math.max(...da.map(({id:h})=>e[h])),n=Math.min(ul,Math.max(20,Math.ceil(s/10)*10)),o=(h,m)=>{const f=(h*60-90)*Math.PI/180;return[Math.cos(f)*m,Math.sin(f)*m]},i=h=>da.map((m,f)=>o(f,h(f)).map(g=>g.toFixed(1)).join(",")).join(" "),r=[1,2/3,1/3].map(h=>`<polygon class="ring${h===1?" outer":""}" points="${i(()=>78*h)}"/>`).join(""),l=da.map((h,m)=>{const[f,g]=o(m,78);return`<line class="spoke" x1="0" y1="0" x2="${f.toFixed(1)}" y2="${g.toFixed(1)}"/>`}).join(""),c=h=>m=>78*Math.min(h[da[m].id],n)/n,u=da.map(({id:h,name:m},f)=>{const[g,y]=o(f,100),p=e[h]-a[h];return`<text x="${g.toFixed(1)}" y="${(y-3).toFixed(1)}"><tspan class="lbl">${m}</tspan><tspan class="num" x="${g.toFixed(1)}" dy="13">${a[h]}${p?`<tspan class="bon"> +${p}</tspan>`:""}</tspan></text>`}).join("");return`<svg viewBox="-135 -112 270 228" role="img" aria-label="${d("Estadísticas")}">${r}${l}<polygon class="total" points="${i(c(e))}"/><polygon class="base" points="${i(c(a))}"/>${u}<text class="scale" x="133" y="112">${d("escala")} 0–${n}</text></svg>`}let Hd=null;function LG(a,e){document.getElementById("cp-pvp-build").onclick=()=>openStandalonePvpBuild(a);
   const inventoryPages = createItemPages(Se("cp-inventory"), S);
@@ -8638,7 +8732,7 @@ function expeditionSpace(event) {
   // The same button ends the run while a revive is offered.
   if (front.id === "gameover" && document.getElementById("btn-revive")) return;
   const control = event.target?.closest?.("button, a[href]");
-  if (control && control !== button && front.contains(control)) return;
+  if (control && control !== button && front.contains(control) && !control.matches("#stg-list .stg-card.sel")) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   if (!event.repeat) {

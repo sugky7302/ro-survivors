@@ -19,12 +19,15 @@ window.__captainTest={lobby:()=>ce,world:()=>W,character:()=>st(window.__captain
   stages:()=>We.map((stage,index)=>({id:stage.id,story:stage.story,storyOnly:stage.storyOnly,index})),
   make(name,job='swordsman'){const c={...OI(job),id:crypto.randomUUID(),name,slot:0,job,look:{gender:'m',hair:1,hairColor:0,cloth:0},record:II(),createdAt:Date.now(),level:1,jobLevel:1};io(c);window.__captainCharacter=c.id;window.dispatchEvent(new Event('ro-local-save-imported'));},
   originalSelector(){OV(window.__captainCharacter);},
+  soloOrder:()=>stageMenu.filter(s=>!s.season).map(s=>s.id),
+  move(dx,dy){Af.get("stages")({kind:"move",dx,dy,focused:document.querySelector("#stg-list .sel")});},
   selectAfterReload(slot,mode){
     Gt.hide();
     const character=js().find(entry=>entry.slot===slot);
     window.__captainSkipChar=character.id;
     if(mode==='quick')return chooseStandaloneQuickTrip(character.id,()=>{},()=>{});
     if(mode==='locked')character.mvpsDefeated=[];
+    if(mode==='late')character.lastExpeditionStage='pyramid';
     EG(character,()=>{});
   },
   near(){const npc=ce.npcs.find(value=>value.id==='captain');ce.player.x=npc.x+40;ce.player.y=npc.y+40;ce.movePath=null;},
@@ -53,6 +56,54 @@ async function talk(person){
 }
 async function backToTown(person){await person.page.locator('#south-gate-town[data-connection="online"]').waitFor({timeout:60000});await person.page.locator('#loading').waitFor({state:'hidden'});}
 async function selectProntera(person){await person.page.locator('#stages:not(.hidden)').waitFor();await person.page.locator('.stg-card[data-i="0"]').click();await person.page.locator('#stg-go').click();}
+async function checkPages(page){
+  const tabs=page.locator('#stg-pages button');
+  const visible=page.locator('#stg-list .stg-card:visible');
+  const selected=page.locator('#stg-list .sel:visible');
+  const stages=await page.evaluate(()=>window.__captainTest.stages());
+  const ids=()=>visible.evaluateAll((cards,stages)=>cards.map(card=>stages[card.dataset.i].id),stages);
+  const current=async()=>stages[await selected.getAttribute('data-i')].id;
+  assert.equal(await tabs.count(),3);
+  await page.locator('#stages .stages-window').evaluate(win=>Promise.all(win.getAnimations().map(a=>a.finished)));
+  for(const tab of await tabs.all()){
+    const box=await tab.boundingBox();
+    assert.ok(box.width>=44&&box.height>=44&&box.x>=0&&box.x+box.width<=page.viewportSize().width,JSON.stringify(box));
+  }
+  const first=await ids();
+  assert.equal(first.at(-1),'goblin_throne');
+  await page.locator('#stg-list').evaluate(list=>list.scrollLeft=list.scrollWidth);
+  await tabs.nth(1).tap();
+  assert.equal(await tabs.nth(1).getAttribute('aria-current'),'page');
+  assert.equal(await current(),'pyramid');
+  assert.equal(await page.locator('#stg-list').evaluate(list=>list.scrollLeft),0);
+  assert.equal(await page.locator('#stg-go').isDisabled(),true);
+  assert.match(await page.locator('#stg-detail .stg-banner-text').innerText(),/金字塔/);
+  const second=await ids();
+  assert.deepEqual(second,['pyramid','orc_village','labyrinth','glast_heim']);
+  await visible.nth(1).tap();
+  await tabs.nth(2).tap();
+  const third=await ids();
+  assert.equal(third[0],'geffen_dungeon');
+  assert.equal(await current(),third[0]);
+  assert.deepEqual([...first,...second,...third],await page.evaluate(()=>window.__captainTest.soloOrder()));
+  await tabs.nth(1).tap();
+  assert.equal(await current(),'orc_village','remember the selection within each page');
+  await visible.first().tap();
+  await page.evaluate(()=>window.__captainTest.move(-1,0));
+  assert.equal(await current(),'goblin_throne');
+  await page.setViewportSize({width:568,height:320});
+  assert.ok((await page.locator('#stg-detail').boundingBox()).height>=150);
+  await page.waitForFunction(()=>{
+    const list=document.getElementById('stg-list');
+    const card=list.querySelector('.sel').getBoundingClientRect();
+    const bounds=list.getBoundingClientRect();
+    return card.top>=bounds.top&&card.bottom<=bounds.bottom;
+  });
+  await page.evaluate(()=>window.__captainTest.move(0,1));
+  assert.equal(await current(),'pyramid');
+  assert.equal(await selected.evaluate(card=>document.activeElement===card),true);
+  await page.setViewportSize({width:390,height:844});
+}
 try{
   const chrome=process.env.CHROME_PATH??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   browser=await chromium.launch({...(existsSync(chrome)?{executablePath:chrome}:{}),headless:true,args:['--enable-unsafe-swiftshader','--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
@@ -104,12 +155,16 @@ try{
   await b.page.screenshot({path:fileURLToPath(new URL('captain-menu-mobile.png',results)),animations:'disabled'});
   await b.page.setViewportSize({width:844,height:390});await b.page.screenshot({path:fileURLToPath(new URL('captain-menu-landscape.png',results)),animations:'disabled'});
   const dialog=await b.page.locator('#npc-dialog .ro-window').boundingBox();assert.ok(dialog.x>=0&&dialog.y>=0&&dialog.x+dialog.width<=844&&dialog.y+dialog.height<=390);report.touchAndSpaceInteraction=true;
-  await b.page.locator('[data-captain-action="close"]').click();
+  await b.page.setViewportSize({width:320,height:568});
+  await b.page.locator('[data-captain-action="solo"]').tap();
+  await checkPages(b.page);
+  await b.page.locator('#stg-close').tap();
+  report.mobileExpeditionPages=true;
   const story=await a.page.evaluate(()=>window.__captainTest.stages().find(stage=>stage.story||stage.storyOnly));
   const storyId=story.storyOnly?story.id:story.story;await a.page.evaluate(stage=>window.__captainTest.skipPrerequisite(stage),storyId);
   assert.equal(await a.page.evaluate(stage=>window.__captainTest.canSkip(stage),storyId),true);
   const before=await a.page.evaluate(()=>window.__captainTest.character());await talk(a);await a.page.locator('[data-captain-action="solo"]').click();
-  const selected=a.page.locator('#stg-list .stg-card.sel');
+  const selected=a.page.locator('#stg-list .stg-card.sel:visible');
   assert.equal(await selected.getAttribute('data-i'),'0','new unlocks do not displace the last expedition');
   await a.page.locator(`.stg-card[data-i="${story.index}"]`).click();
   await a.page.keyboard.press('Space');
@@ -121,7 +176,9 @@ try{
   assert.equal(await a.page.evaluate(()=>!!document.querySelector('#south-gate-town')),true);const after=await a.page.evaluate(()=>window.__captainTest.character());
   assert.equal(after.level,before.level);assert.equal(after.exp,before.exp);report.storySkipSameRewardsNoExperience=true;
   await b.page.evaluate(stage=>window.__captainTest.skipPrerequisite(stage),storyId);await b.page.setViewportSize({width:390,height:844});
-  await talk(b);await b.page.locator('[data-captain-action="solo"]').click();await b.page.locator(`.stg-card[data-i="${story.index}"]`).click();
+  await talk(b);await b.page.locator('[data-captain-action="solo"]').click();
+  await b.page.locator('#stg-pages button').first().tap();
+  await b.page.locator(`.stg-card[data-i="${story.index}"]`).click();
   await b.page.locator('#stg-story').click();await b.page.waitForFunction(()=>window.__captainTest.world()?.story&&window.__captainTest.world()?.southGateReturn,null,{timeout:60000});
   await b.page.evaluate(()=>window.__captainTest.end(false));await b.page.locator('#gameover:not(.hidden)').waitFor();await b.page.locator('#btn-restart').click();await backToTown(b);report.storyLaunchAndReturn=true;
   await a.page.locator('#town-exit').click();
@@ -159,6 +216,7 @@ try{
     await a.page.locator('#stg-close').click();
     return index;
   };
+  assert.equal(await reopen(0,'late'),'10','open the page containing the last played expedition');
   assert.equal(await reopen(0),'1','remember the played stage after reload');
   assert.equal(await reopen(1),'0','another character keeps its own default');
   assert.equal(await reopen(0,'locked'),'0','ignore a stage locked again');
