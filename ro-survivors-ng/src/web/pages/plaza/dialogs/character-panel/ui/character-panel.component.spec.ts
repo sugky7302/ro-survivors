@@ -135,6 +135,36 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelector('ro-card-socket-panel')?.closest(tab === 2 ? 'ro-inv-tab' : 'ro-cards-tab')).toBeTruthy();
   });
 
+  it('裝備頁開關插卡時保留比較與候選欄，並可在插卡時比較裝備', async () => {
+    const { fixture } = await createFixture({ equipped: { armor: 'worn' } }, {
+      inventory: [
+        { uid: 'worn', itemId: 2355, quality: 2, cards: [] },
+        { uid: 'spare', itemId: 2357, quality: 3, cards: [] },
+      ],
+      cards: { 4001: 1 },
+    });
+    bindChanges(fixture);
+    click(fixture, '[data-slot="armor"]');
+    const root: HTMLElement = fixture.nativeElement;
+    const columns = root.querySelector('.eq-work')!.children;
+    const [details, comparison, candidates] = Array.from(columns);
+    const candidate = candidates.querySelector<HTMLElement>('[data-uid="spare"]')!;
+    click(fixture, '[data-open-card-socket="worn"]');
+    expect(details.querySelector('ro-card-socket-panel')).toBeTruthy();
+    expect(columns[1]).toBe(comparison);
+    expect(columns[2]).toBe(candidates);
+    candidate.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(comparison.querySelector('.cmp-head .diff-pill')).toBeTruthy();
+    click(fixture, '.sock-cand[data-card-id="4001"]');
+    expect(fixture.componentInstance.stash().inventory[0]?.cards).toEqual([4001]);
+    click(fixture, '.sock-heading button');
+    expect(details.querySelector('ro-card-socket-panel')).toBeNull();
+    expect(columns[1]).toBe(comparison);
+    expect(columns[2]).toBe(candidates);
+    expect(comparison.querySelector('.cmp-head .diff-pill')).toBeTruthy();
+  });
+
   it('插卡面板預選第一個空槽，並可選第 1 槽免費替換與退回舊卡', async () => {
     const { fixture } = await createFixture({ equipped: { armor: 'armor' } }, {
       inventory: [{ uid: 'armor', itemId: 2355, quality: 4, cards: [4001] }],
