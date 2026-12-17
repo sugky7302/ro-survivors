@@ -10,7 +10,7 @@ import { emitProjectileVolley, type ProjectileVolleyCast } from './skill-project
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
 
-import { SCATTER_AREA_FX, SCATTER_AREA_TAIL_MS, hitAreaPulse, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
+import { HIT_AREA_MS, SCATTER_AREA_FX, SCATTER_AREA_TAIL_MS, hitAreaPulse, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
 
 /** 由現有技能曲線及修飾計算得出的一次施放參數。 */
 export interface SkillAtomCast {
@@ -160,6 +160,7 @@ export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost)
         x += Math.cos(angle) * distance;
         y += Math.sin(angle) * distance * 0.7;
       }
+      if (scatter === undefined) host.emitFx(x, y, task.radius, SCATTER_AREA_FX, HIT_AREA_MS);
       host.damageArea(source, x, y, task.radius, {
         thunderstormWave: task.sound ? task.wave : undefined,
       });

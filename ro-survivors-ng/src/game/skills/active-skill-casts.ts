@@ -3,7 +3,7 @@ import { castAdvancedSkill } from './advanced-casts';
 import { lookupCast, lookupSecondJobCast } from './casts/registry';
 import { getSkillProgram } from './skill-programs.catalog';
 import { executeSkillAtoms } from './skill-atom-executor';
-import { SCATTER_AREA_FX, SCATTER_AREA_TAIL_MS } from './skill-area-atoms';
+import { HIT_AREA_MS, SCATTER_AREA_FX, SCATTER_AREA_TAIL_MS } from './skill-area-atoms';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
 import { SKILL_REGISTRY } from './skill-registry.catalog';
@@ -512,6 +512,7 @@ function castAoe({
       waveY += Math.sin(angle) * distance * 0.7;
     }
     const waveRadius = waveBaseRadius * (1 + (spec.grow ?? 0) * waveIdx);
+    if (area === undefined && !arrowRain && !zenyRain) host.emitFx(waveX, waveY, waveRadius, SCATTER_AREA_FX, HIT_AREA_MS);
     const enemies = host.findEnemiesInRadius(waveX, waveY, waveRadius);
     if (thunderstorm && enemies.length > 0) {
       const { sound, volume, limit } = thunderstormImpactSound(waveIdx);

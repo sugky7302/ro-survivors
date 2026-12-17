@@ -7,6 +7,8 @@ import { createDamageNumberSeries, type SkillExecutionHost } from './skill-execu
 /** 散布型範圍技在落擊期間的地面範圍提示特效。 */
 export const SCATTER_AREA_FX = 'fx_scatter_area';
 export const SCATTER_AREA_TAIL_MS = 300;
+/** 瞬發範圍技命中時，在落點多留一圈範圍提示的時間。 */
+export const HIT_AREA_MS = 350;
 
 /** 範圍波次在施放時固定中心及倍率，在到期時取得各波目標。 */
 export interface SkillAreaPlan {
@@ -63,6 +65,7 @@ export function hitAreaPulse(task: Extract<SkillAtomTask, { kind: 'areaHit' }>, 
     x += Math.cos(angle) * distance;
     y += Math.sin(angle) * distance * 0.7;
   }
+  if (task.scatter === undefined) host.emitFx(x, y, task.radius, SCATTER_AREA_FX, HIT_AREA_MS);
   host.emitFx(x, y, task.radius, task.fx, task.durationMs);
   host.damageArea(task.source, x, y, task.radius);
 }
