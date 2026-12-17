@@ -5,7 +5,7 @@ import { timingRows, formatSkillTooltipStats, type SkillTooltipData, type SkillT
 import { getSkill, getSkillCountUnit, SkillType } from '@game/skills';
 import { formatLocale } from '@web/adapters/locale';
 import { formatSkillTooltipUpgrades } from '../progression/upgrade-text';
-import { buildOverflowRows, attackSpeedTotalText } from '../stats/attack-speed';
+import { buildOverflowRows } from '../stats/attack-speed';
 import type { BattleViewContext } from '../battle-view-context';
 
 /** 讓戰鬥技能欄與升級選單顯示相同的本局數值及強化。 */
@@ -16,7 +16,9 @@ export function buildSkillTooltipDetails(context: BattleViewContext,
   return {
     rows: [
       ...buildSkillTooltipRows(context, slot.id),
-      ...(context.state ? timingRows(slot.id, slot.isBasic, context.state.player.stats, (key, args) => context.label(key, args)) : []),
+      // 戰鬥提示已列出實際冷卻，出征預覽的攻速資料只保留溢出轉傷。
+      ...(context.state ? timingRows(slot.id, slot.isBasic, context.state.player.stats, (key, args) => context.label(key, args))
+        .filter(row => !slot.isBasic || (row.label !== 'skill.timing.attack' && row.label !== 'skill.timing.speed')) : []),
     ],
     talents: (context.simulator?.getSkillTalents(slot.id) ?? [])
       .map(({ nameKey, descriptionKey, count }) => ({ name: nameKey, description: descriptionKey, ...(count && count > 1 && { count }) })),
@@ -61,11 +63,9 @@ function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillToo
     rows.push({ label: effect.label, value });
   }
   if (info.overflow && dealsDamage) {
-    // 普攻提示沿用角色資訊的 ASPD 格式（有溢出才補普攻倍率）。
     const basic = id.startsWith('atk_');
     rows.push(...buildOverflowRows(context,
       info.overflow, locale, basic ? 'battle.overflow.basicCritical' : 'battle.overflow.criticalYield',
-      basic && info.overflow.attack ? attackSpeedTotalText(context, info.cooldownMs, info.overflow.attack.damageMultiplier) : undefined,
     ));
   }
   return rows;
