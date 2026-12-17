@@ -297,7 +297,6 @@
     },
     "firebolt": {
       "id": "firebolt",
-      "damageNumbers": { "sumHits": true },
       "icon": "mg_firebolt",
       "type": "multi",
       "tags": [
@@ -336,7 +335,6 @@
     },
     "coldbolt": {
       "id": "coldbolt",
-      "damageNumbers": { "sumHits": true },
       "icon": "mg_coldbolt",
       "type": "multi",
       "tags": [
@@ -375,7 +373,6 @@
     },
     "lightning": {
       "id": "lightning",
-      "damageNumbers": { "sumHits": true },
       "icon": "mg_lightningbolt",
       "type": "multi",
       "tags": [
@@ -411,7 +408,6 @@
     },
     "soul_strike": {
       "id": "soul_strike",
-      "damageNumbers": { "sumHits": true },
       "icon": "mg_soulstrike",
       "type": "multi",
       "tags": [
@@ -3115,7 +3111,6 @@
     },
     "pierce": {
       "id": "pierce",
-      "damageNumbers": { "sumHits": true },
       "icon": "kn_pierce",
       "type": "single",
       "tags": [
@@ -3319,7 +3314,6 @@
     },
     "holy_cross": {
       "id": "holy_cross",
-      "damageNumbers": { "sumHits": true },
       "icon": "cr_holycross",
       "type": "single",
       "tags": [
@@ -4550,7 +4544,6 @@
     },
     "chain_combo": {
       "id": "chain_combo",
-      "damageNumbers": { "sumHits": true },
       "icon": "mo_chaincombo",
       "type": "single",
       "tags": [

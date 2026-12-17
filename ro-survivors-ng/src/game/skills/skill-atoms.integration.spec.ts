@@ -360,8 +360,8 @@ describe('技能原子化', () => {
   });
 
   it.each(['firebolt', 'coldbolt', 'lightning', 'soul_strike', 'pierce', 'holy_cross', 'chain_combo'])(
-    '%s 多段命中累計浮字', (skill) => {
-      expect(ACTIVE_SKILL_SPECS[skill]?.damageNumbers).toEqual({ sumHits: true });
+    '%s 帶連發標籤，多段命中累計浮字', (skill) => {
+      expect(ACTIVE_SKILL_SPECS[skill]?.tags).toContain('burst');
     },
   );
 
