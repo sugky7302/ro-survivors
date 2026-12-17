@@ -10,7 +10,7 @@ import { emitProjectileVolley, type ProjectileVolleyCast } from './skill-project
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
 
-import { hitAreaPulse, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
+import { SCATTER_AREA_FX, SCATTER_AREA_TAIL_MS, hitAreaPulse, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
 
 /** 由現有技能曲線及修飾計算得出的一次施放參數。 */
 export interface SkillAtomCast {
@@ -172,7 +172,12 @@ function pulse(atom: Extract<SkillAtom, { type: 'Pulse' }>, cast: SkillAtomCast)
   const area = cast.area;
   if (!area) return false;
   const { x, y, hits, waveBaseRadius, scatterRadius } = area;
-  const series = hits > 1 ? createDamageNumberSeries(cast.host, atom.firstMs + (hits - 1) * atom.gapMs) : undefined;
+  const lastMs = atom.firstMs + (hits - 1) * atom.gapMs;
+  if (scatterRadius !== undefined) {
+    // 落雷位置在範圍內隨機散布，整組落雷期間保留地面範圍提示。
+    cast.host.emitFx(x, y, waveBaseRadius + scatterRadius, SCATTER_AREA_FX, lastMs + SCATTER_AREA_TAIL_MS);
+  }
+  const series = hits > 1 ? createDamageNumberSeries(cast.host, lastMs) : undefined;
   const source = { ...damageSource(cast, series), fromX: x, fromY: y, rawDamage: cast.rawDamage * atom.area.damage.scale };
   for (let wave = 0; wave < hits; wave++) {
     cast.impacts.schedule(atom.firstMs + atom.gapMs * wave, { kind: 'pulse', source, wave,

@@ -3,6 +3,7 @@ import { castAdvancedSkill } from './advanced-casts';
 import { lookupCast, lookupSecondJobCast } from './casts/registry';
 import { getSkillProgram } from './skill-programs.catalog';
 import { executeSkillAtoms } from './skill-atom-executor';
+import { SCATTER_AREA_FX, SCATTER_AREA_TAIL_MS } from './skill-area-atoms';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
 import { SKILL_REGISTRY } from './skill-registry.catalog';
@@ -483,6 +484,11 @@ function castAoe({
     firstHitMs = 300;
     host.emitFx(centerX, centerY, waveBaseRadius, 'fx_zeny_rain_cast',
       firstHitMs + hits * hitDelayMs);
+  }
+  if (scatterRadius !== undefined && !arrowRain) {
+    // 隨機散布的範圍技：整組落擊期間保留地面範圍提示（箭雨有自己的圓圈）。
+    host.emitFx(centerX, centerY, waveBaseRadius + scatterRadius, SCATTER_AREA_FX,
+      firstHitMs + (hits - 1) * hitDelayMs + SCATTER_AREA_TAIL_MS);
   }
   const numberSeries = hits > 1
     ? createDamageNumberSeries(host, firstHitMs + (hits - 1) * hitDelayMs)

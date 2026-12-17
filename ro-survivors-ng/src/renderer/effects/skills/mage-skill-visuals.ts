@@ -255,6 +255,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
           this.addSoul({ x: player.x, y: player.y }, event, this.soulIndex++);
           break;
         case 'fx_soul_strike_hit': this.addLens(event); break;
+        case 'fx_scatter_area': break; // 地面範圍提示由 BattleCastVisuals 繪製
         case 'fx_thunderstorm': this.addStr('str_thunderstorm', event, 0.84); break;
         case 'fx_meteor_storm': this.addStr(`str_meteor${this.meteorIndex++ % 4 + 1}`, event, event.radius / 70); break;
         case 'fx_sightrasher': this.addFireHit(event, 0.6 * event.radius / 48); break;

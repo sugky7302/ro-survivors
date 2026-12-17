@@ -538,7 +538,7 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
   });
 });
 
-it('雷爆術只在中心發出一次特效，保留七段傷害判定', () => {
+it('雷爆術只在中心發出一次雷暴特效與一次地面範圍提示，保留七段傷害判定', () => {
   const { host, flushScheduled, counts } = createMockHost();
   const emitFx = vi.fn();
   const emitSfx = vi.fn();
@@ -546,10 +546,30 @@ it('雷爆術只在中心發出一次特效，保留七段傷害判定', () => {
   expect(executeActiveSkill(slot, { ...host, emitFx, emitSfx })).toBe(true);
   flushScheduled();
   expect(counts().directHits).toBe(7);
-  expect(emitFx).toHaveBeenCalledExactlyOnceWith(1060, 1000, expect.any(Number), 'fx_thunderstorm', 1000);
+  const fxCalls = emitFx.mock.calls;
+  expect(fxCalls.filter(([, , , fx]) => fx === 'fx_thunderstorm'))
+    .toEqual([[1060, 1000, expect.any(Number), 'fx_thunderstorm', 1000]]);
+  const hints = fxCalls.filter(([, , , fx]) => fx === 'fx_scatter_area');
+  expect(hints).toEqual([[1060, 1000, expect.any(Number), 'fx_scatter_area', expect.any(Number)]]);
+  const stormRadius = fxCalls.find(([, , , fx]) => fx === 'fx_thunderstorm')![2] as number;
+  expect(hints[0]![2]).toBeGreaterThan(stormRadius);
+  expect(fxCalls).toHaveLength(2);
   const castSounds = emitSfx.mock.calls.filter(([sound]) => sound === 'magician_thunderstorm');
   expect(castSounds).toEqual([['magician_thunderstorm', skillCastVolume('magician_thunderstorm', 0.45), 2]]);
 });
+
+it.each(['meteor_storm', 'storm_gust', 'lord_of_vermilion', 'heavens_drive', 'flaming_petals'])(
+  '%s 隨機散布落擊期間發出一次涵蓋散布範圍的地面提示', (id) => {
+    const { host, flushScheduled } = createMockHost();
+    const emitFx = vi.fn();
+    const slot = createRuntimeSkillSlot(id, false);
+    expect(executeActiveSkill(slot, { ...host, emitFx })).toBe(true);
+    flushScheduled();
+    const hints = emitFx.mock.calls.filter(([, , , fx]) => fx === 'fx_scatter_area');
+    expect(hints).toHaveLength(1);
+    expect(hints[0]![2]).toBeGreaterThan(0);
+    expect(hints[0]![4]).toBeGreaterThan(300);
+  });
 
 it.each(['firebolt', 'coldbolt', 'lightning'])('%s 各目標依序落下且不讀取戰鬥亂數', (id) => {
   /** 隔離目標選擇，讓測試直接觀察排程、傷害與亂數呼叫。 */

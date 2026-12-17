@@ -766,7 +766,7 @@ export function bindBattleScene(services: BattleRenderServices,
         } else if (event.type === 'damage_number_echo') {
           this.damageNumbers.addEcho(event.series, event.targetId, state.wave?.elapsedMs ?? 0);
         } else if (event.type === 'fx') {
-          if (event.fx === 'fx_arrow_rain_circle' && event.durationMs) {
+          if ((event.fx === 'fx_arrow_rain_circle' || event.fx === 'fx_scatter_area') && event.durationMs) {
             this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
           }
           this.mageVisuals.add(event, state.player, this.playerVisuals.cart);
