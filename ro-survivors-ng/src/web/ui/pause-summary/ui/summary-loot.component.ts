@@ -66,24 +66,9 @@ let nextTooltipId = 0;
       }
     </div>
     @if (active(); as tip) {
-      <div #panel [id]="tooltipId" class="loot-tip" [class.tooltip]="tip.item.gearTooltip" [class.quality-tooltip]="tip.item.gearTooltip" popover="manual" role="tooltip" [attr.data-quality]="tip.item.quality"
+      <div #panel [id]="tooltipId" class="loot-tip tooltip quality-tooltip" popover="manual" role="tooltip" [attr.data-quality]="tip.item.quality"
         (pointerenter)="enterTip()" (pointerleave)="leave()">
-        @if (tip.item.gearTooltip; as gearTooltip) {
-          <ro-tooltip-content [content]="gearTooltip" />
-        } @else {
-          <header class="loot-tip-heading" [class.quality-on-dark]="mode() === 'row'">
-            @if (tip.item.icon) { <img [src]="tip.item.icon" alt="" /> }
-            <div>
-              <strong class="quality-dark-name">{{ tip.item.title }}</strong>
-              @if (tip.item.subtitle) { <small>{{ tip.item.subtitle }}</small> }
-            </div>
-          </header>
-          @if (tip.item.details?.length) {
-            <ul>
-              @for (detail of tip.item.details; track $index) { <li>{{ detail }}</li> }
-            </ul>
-          }
-        }
+        <ro-tooltip-content [content]="tip.item.gearTooltip ?? tooltipContent(tip.item)" />
       </div>
     }
   `,
@@ -111,21 +96,9 @@ let nextTooltipId = 0;
     .loot-tip { inset: auto; margin: 0; box-sizing: border-box; overflow: auto;
       overscroll-behavior: contain; pointer-events: auto; text-align: start; }
     .loot-tip.tooltip { inline-size: max-content; }
-    .loot-tip:not(.tooltip) { position: fixed; z-index: 100; inset: auto; margin: 0; width: 290px; padding: 0;
-      overflow: auto; overscroll-behavior: contain; box-sizing: border-box;
-      color: var(--item-card-text); background: var(--item-card-surface); border: 1px solid var(--ro-border);
-      border-radius: 10px; box-shadow: 0 6px 22px #12265644; text-align: start; font: inherit; font-size: var(--fs-md); }
-    .loot-tip-heading { display: flex; align-items: center; gap: 8px; padding: 8px 10px;
-      color: #fff; background: var(--ro-title); text-shadow: 1px 1px #1d2d57; }
-    .loot-tip-heading img { width: 32px; height: 42px; object-fit: contain; image-rendering: pixelated; }
-    .loot-tip-heading small { display: block; }
-    .loot-tip ul { margin: 0; padding: 7px 10px; list-style: none; display: grid; gap: 3px; }
     @media (max-width: 720px) { .go-loot { grid-template-columns: minmax(0, 1fr); } }
     /* 格子模式：格子尺寸固定，欄數由容器寬度決定，只允許垂直捲動。 */
     :host([data-mode='grid']) { display: flex; flex-direction: column; min-height: 0; }
-    :host([data-mode='grid']) .loot-tip-heading .quality-dark-name {
-      text-shadow: 0 1px 2px #101c39, 0 0 3px #101c39, 0 0 10px var(--quality-glow);
-    }
     :host([data-mode='grid']) .loot-gear-icon { --gear-icon-size: 44px; }
     :host([data-mode='grid']) .go-loot { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
     :host([data-mode='grid']) .go-box { display: flex; flex-direction: column; min-height: 0; padding-bottom: 8px; }
@@ -158,6 +131,11 @@ export class SummaryLootComponent {
   private readonly document = inject(DOCUMENT);
   private hovered = false;
   private closeTimer?: ReturnType<typeof setTimeout>;
+
+  /** 非裝備戰利品也用裝備提示的樣式：白底、品質色外框與標題。 */
+  protected tooltipContent(item: SummaryLootItemView): QualityTooltipContent {
+    return { title: item.title, quality: item.quality, body: { icon: item.icon, subtitle: item.subtitle, lines: item.details } };
+  }
 
   /** 隨面板掛載監聽關閉與定位，並在卸載時清除。 */
   constructor() {

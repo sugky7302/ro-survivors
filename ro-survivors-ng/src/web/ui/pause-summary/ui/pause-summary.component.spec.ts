@@ -179,7 +179,7 @@ describe('PauseSummaryComponent', () => {
     await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'monster', 'equipment']);
     const gear = {
       icon: 'assets/items/1104.png', title: '+3 圓月刀', quality: 3,
-      subtitle: '稀有 · 武器', details: ['+19 ATK', '精煉 +3', '卡片 · 波利卡片'],
+      subtitle: '稀有 · 武器', details: ['+19 ATK', '精煉 +3', '卡片 · 波利卡片', '到[[鐵匠]]處消耗 **1** 枚'],
     };
     const card = {
       icon: 'assets/cards/4001.png', title: '波利卡片', quality: 3,
@@ -195,7 +195,10 @@ describe('PauseSummaryComponent', () => {
     const tooltip = () => root.querySelector<HTMLElement>('[role="tooltip"]');
     gearButton.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }));
     fixture.detectChanges();
-    expect(tooltip()?.querySelector('.loot-tip-heading.quality-on-dark')).toBeTruthy();
+    expect(tooltip()?.classList.contains('quality-tooltip')).toBe(true);
+    expect(tooltip()?.querySelector('a.npc-link')?.textContent).toBe('鐵匠');
+    expect(tooltip()?.querySelector('b.num')?.textContent).toBe('1');
+    expect(tooltip()?.textContent).toContain('到鐵匠處消耗 1 枚');
     expect(tooltip()?.textContent).toContain('+19 ATK');
     expect(tooltip()?.textContent).toContain('精煉 +3');
     expect(tooltip()?.textContent).toContain('波利卡片');
@@ -216,13 +219,13 @@ describe('PauseSummaryComponent', () => {
     fixture.detectChanges();
     root.querySelector<HTMLButtonElement>('.go-items button')!.dispatchEvent(new FocusEvent('focus'));
     fixture.detectChanges();
-    expect(tooltip()?.querySelector('.loot-tip-heading:not(.quality-on-dark)')?.textContent).toContain(gear.title);
+    expect(tooltip()?.querySelector('.tooltip-title')?.textContent).toContain(gear.title);
     const cardButton = root.querySelector<HTMLButtonElement>('.go-cards button')!;
     cardButton.dispatchEvent(new FocusEvent('focus'));
     fixture.detectChanges();
     expect(tooltip()?.textContent).toContain('LUK +2');
     expect(tooltip()?.getAttribute('data-quality')).toBe('3');
-    expect(tooltip()?.querySelector('.loot-tip-heading:not(.quality-on-dark) .quality-dark-name')?.textContent).toBe('波利卡片');
+    expect(tooltip()?.querySelector('.tooltip-title.quality-name')?.textContent).toBe('波利卡片');
     expect(TestBed.inject(OverlayService).tooltip()).toBeNull();
     expect(cardButton.getAttribute('aria-expanded')).toBe('true');
     expect(cardButton.getAttribute('aria-controls')).toBe(tooltip()?.id);

@@ -283,11 +283,11 @@
   "lootInfo": {
     "stone": {
       "name": "Base stone T{tier}",
-      "purpose": "Use at the blacksmith to promote a refinable T{from} base item to T{tier}. Consumes 1 per promotion."
+      "purpose": "Use at the [[blacksmith]] to promote a refinable **T{from}** base item to **T{tier}**. Consumes **1** per promotion."
     },
     "shard": {
       "name": "{stat} shard",
-      "purpose": "Spend 1 FP and 1 shard at the blacksmith to add, upgrade or reroll the \"{stat}\" affix.",
+      "purpose": "Spend **1** FP and **1** shard at the [[blacksmith]] to add, upgrade or reroll the \"{stat}\" affix.",
       "skillLevelName": "{skill} level shard",
       "skillLevelPurpose": "The matching skill-level affix is currently disabled.",
       "damage": "{tag} damage",
