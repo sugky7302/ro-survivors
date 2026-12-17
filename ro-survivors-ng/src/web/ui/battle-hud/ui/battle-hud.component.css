@@ -575,3 +575,45 @@
   color: #ffd97a;
   font-weight: 700;
 }
+
+/* 頭目屬性標籤（沿用 .mvp-tag 樣式，依屬性換色） */
+.mini .element-tag[data-element='neutral'],
+.element-tag[data-element='neutral'] {
+  background: linear-gradient(#b8b8b8, #6b6b6b);
+}
+.mini .element-tag[data-element='water'],
+.element-tag[data-element='water'] {
+  background: linear-gradient(#5aa9ff, #1a55b3);
+}
+.mini .element-tag[data-element='earth'],
+.element-tag[data-element='earth'] {
+  background: linear-gradient(#c79a5a, #7a4e1a);
+}
+.mini .element-tag[data-element='fire'],
+.element-tag[data-element='fire'] {
+  background: linear-gradient(#ff7a4a, #b32a0a);
+}
+.mini .element-tag[data-element='wind'],
+.element-tag[data-element='wind'] {
+  background: linear-gradient(#7be08a, #2a8a3a);
+}
+.mini .element-tag[data-element='poison'],
+.element-tag[data-element='poison'] {
+  background: linear-gradient(#b36aff, #5e1ab3);
+}
+.mini .element-tag[data-element='holy'],
+.element-tag[data-element='holy'] {
+  background: linear-gradient(#ffe98a, #b38a1a);
+}
+.mini .element-tag[data-element='shadow'],
+.element-tag[data-element='shadow'] {
+  background: linear-gradient(#8a7aa8, #2e2540);
+}
+.mini .element-tag[data-element='ghost'],
+.element-tag[data-element='ghost'] {
+  background: linear-gradient(#c8b8ff, #52428a);
+}
+.mini .element-tag[data-element='undead'],
+.element-tag[data-element='undead'] {
+  background: linear-gradient(#9aa88a, #3e4a32);
+}

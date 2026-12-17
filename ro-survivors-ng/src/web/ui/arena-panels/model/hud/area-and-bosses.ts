@@ -1,4 +1,4 @@
-import { MonsterTier } from '@game/monsters';
+import { ELEMENT_LABEL_KEYS, getMonsterAttributes, MonsterTier } from '@game/monsters';
 import { getSpecialStageById, getStageById } from '@game/stages';
 import type { Translator } from '@web/adapters/locale';
 import type { BossHudView } from '@web/ui/battle-hud';
@@ -28,10 +28,16 @@ export function buildHudBosses(
   for (const id of activeBossIds) {
     const monster = byId.get(id);
     if (!monster || (monster.tier !== MonsterTier.Mini && monster.tier !== MonsterTier.Mvp)) continue;
+    const attrs = getMonsterAttributes(monster.defId);
     bosses.push({
       id: monster.id,
       nameKey: monster.name,
       ...(monster.frenzyRate && { frenzyRate: monster.frenzyRate }),
+      ...(attrs && {
+        elementKey: ELEMENT_LABEL_KEYS[attrs.element],
+        element: attrs.element,
+        elementLevel: attrs.elementLevel,
+      }),
       tier: monster.tier,
       hp: monster.hp,
       maxHp: monster.maxHp,
