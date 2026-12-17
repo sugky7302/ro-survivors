@@ -99,7 +99,7 @@ async function player(name) {
 }
 async function card(page,id){
   const index=await page.evaluate(id=>window.expedition.index(id),id);
-  await page.locator("#stg-pages button").nth(id==="glast_heim"?1:2).click();
+  await page.locator("#stg-pages button").nth(1).click();
   return page.locator(`#stg-list .stg-card[data-i="${index}"]`);
 }
 async function townReady(page){

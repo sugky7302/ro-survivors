@@ -63,13 +63,14 @@ async function checkPages(page){
   const stages=await page.evaluate(()=>window.__captainTest.stages());
   const ids=()=>visible.evaluateAll((cards,stages)=>cards.map(card=>stages[card.dataset.i].id),stages);
   const current=async()=>stages[await selected.getAttribute('data-i')].id;
-  assert.deepEqual(await tabs.allTextContents(),['第 1 章','第 2 章','第 3 章']);
+  assert.deepEqual(await tabs.allTextContents(),['第 1 章','第 2 章']);
   await page.locator('#stages .stages-window').evaluate(win=>Promise.all(win.getAnimations().map(a=>a.finished)));
   for(const tab of await tabs.all()){
     const box=await tab.boundingBox();
     assert.ok(box.width>=44&&box.height>=44&&box.x>=0&&box.x+box.width<=page.viewportSize().width,JSON.stringify(box));
   }
   const first=await ids();
+  assert.equal(first.length,10);
   assert.equal(first.at(-1),'goblin_throne');
   await page.locator('#stg-list').evaluate(list=>list.scrollLeft=list.scrollWidth);
   await tabs.nth(1).tap();
@@ -79,15 +80,14 @@ async function checkPages(page){
   assert.equal(await page.locator('#stg-go').isDisabled(),true);
   assert.match(await page.locator('#stg-detail .stg-banner-text').innerText(),/金字塔/);
   const second=await ids();
-  assert.deepEqual(second,['pyramid','orc_village','labyrinth','glast_heim']);
-  await visible.nth(1).tap();
-  await tabs.nth(2).tap();
-  const third=await ids();
-  assert.equal(third[0],'geffen_dungeon');
-  assert.equal(await current(),third[0]);
-  assert.deepEqual([...first,...second,...third],await page.evaluate(()=>window.__captainTest.soloOrder()));
+  assert.deepEqual(second,['pyramid','orc_village','labyrinth','glast_heim','geffen_dungeon','clock_tower','biolab_b1']);
+  assert.deepEqual([...first,...second],await page.evaluate(()=>window.__captainTest.soloOrder()));
+  await visible.last().tap();
+  assert.equal(await current(),'biolab_b1');
+  await tabs.first().tap();
+  assert.equal(await current(),'prontera');
   await tabs.nth(1).tap();
-  assert.equal(await current(),'orc_village','remember the selection within each page');
+  assert.equal(await current(),'biolab_b1','remember the last card in the combined chapter');
   await visible.first().tap();
   await page.evaluate(()=>window.__captainTest.move(-1,0));
   assert.equal(await current(),'goblin_throne');

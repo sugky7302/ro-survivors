@@ -2938,13 +2938,13 @@ function rememberExpeditionStage(character, stageId) {
   character.lastExpeditionStage = saved.lastExpeditionStage = stage.id;
   sd(characters);
 }
-// Split the display order before filtering. A party may omit some stages,
-// but Goblin Throne and Glast Heim still end their respective chapters.
+// Keep the chapter boundary after Goblin Throne even when a party filter
+// omits stages from the display order.
 function expeditionPages(only) {
   const pages = [[]];
   for (const stage of stageMenu) {
     if (only ? only.has(stage.id) : !stage.season) pages.at(-1).push(We.indexOf(stage));
-    if (stage.id === "goblin_throne" || stage.id === "glast_heim") pages.push([]);
+    if (stage.id === "goblin_throne") pages.push([]);
   }
   return pages.filter(page => page.length);
 }
