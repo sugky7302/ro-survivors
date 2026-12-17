@@ -7,6 +7,7 @@ import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 import { CURSED_CHEST_GUARDS } from '../combat/battle-constants';
 import { rollChestChoices } from '../progression/picker-system';
 import type { RunSnapshotV1 } from '../saves/run-session/run-snapshot';
+import { getMonster } from '../monsters/monsters.rules';
 import { createBattleSimulator } from './battle-simulator';
 import type { BattleInitConfig } from './battle-init';
 import type { BattleSimulator } from './simulator';
@@ -71,6 +72,15 @@ describe('詛咒寶箱', () => {
     defeated.step(50, idle);
     expect(defeated.drainEvents().some(event => event.type === 'chest_open')).toBe(true);
     expect(defeated.getState().phase).toBe('picker');
+  });
+
+  it('場上只有蛹或蛋時，守衛仍用會移動且有傷害的怪物', () => {
+    const sim = restore({ pickups: [{ kind: 'chest', x: center, y: center, value: 0, cursed: 1 }] });
+    sim.spawnTestMonster({ defId: 'pupa', x: center + 400, y: center } as never);
+    sim.step(50, idle);
+    const guards = sim.getState().monsters.filter(monster => monster.elite);
+    expect(guards).toHaveLength(CURSED_CHEST_GUARDS);
+    expect(guards.every(monster => monster.defId !== 'pupa' && (getMonster(monster.defId)?.speed ?? 0) > 0)).toBe(true);
   });
 
   it('一般寶箱不受影響，直接開箱', () => {
