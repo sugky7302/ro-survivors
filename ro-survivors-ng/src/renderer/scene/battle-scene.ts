@@ -633,8 +633,8 @@ export function bindBattleScene(services: BattleRenderServices,
     private renderZones(state: BattleState): void {
       const seen = new Set<number>();
       for (const zone of state.zones) {
-        if (this.mageVisuals.hasWall(zone.id) || this.mageVisuals.hasSightOrb(zone.id)
-          || this.mageVisuals.hasSkillZone(zone.id)) continue;
+        // 火焰之壁的火焰格只有火焰動畫，沒有地面範圍，所以仍畫出每格的地面圈。
+        if (this.mageVisuals.hasSightOrb(zone.id) || this.mageVisuals.hasSkillZone(zone.id)) continue;
         seen.add(zone.id);
         let mesh = this.zoneMeshes.get(zone.id);
         if (!mesh) {
