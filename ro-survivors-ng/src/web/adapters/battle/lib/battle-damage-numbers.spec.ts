@@ -97,21 +97,23 @@ describe('暴擊浮字', () => {
     visible().forEach((sprite, i) => expect(sprite.scale.y).toBeCloseTo(heights[i]! * 1.5));
   });
 
-  it.each([2, 5, 8, 12])('單次攻擊分 %i 段，整數餘數守恆，黃字與最後一段同時出現', count => {
+  it.each([2, 5, 8, 12])('單次攻擊分 %i 段，下一段出場才移除前段，末段與總傷同時出現', count => {
     const { numbers, update, visible, labels } = setup();
     numbers.add({ ...HIT, crit: true, amount: 101, hitCount: count }, '#fff', 0);
     update(0);
     expect(labels()).toHaveLength(1);
     const gap = count > 6 ? 50 : 70;
-    update((count - 1) * gap - 1);
-    expect(labels()).toHaveLength(count - 1);
-    update(1);
-    expect(labels()).toHaveLength(count + 1);
-    expect(labels().slice(0, count).reduce((sum, v) => sum + Number(v), 0)).toBe(101);
-    expect(labels().at(-1)).toBe('101');
-    const top = visible()[count - 1]!.position.y;
-    expect(top).toBeCloseTo(60 + (count - 1) * (count > 6 ? 18 : 24) * 1.2);
-    expect(visible().at(-1)!.position.y).toBeCloseTo(top + 36 * 1.2);
+    for (let i = 0; i < count - 1; i++) {
+      const expected = String(Math.floor(101 / count) + Number(i < 101 % count));
+      expect(labels()).toEqual([expected]);
+      update(gap - 1);
+      expect(labels()).toEqual([expected]);
+      update(1);
+    }
+    expect(labels()).toEqual([String(Math.floor(101 / count)), '101']);
+    const top = 60 + (count - 1) * (count > 6 ? 18 : 24) * 1.2;
+    expect(visible()[0]!.position.y).toBeCloseTo(top);
+    expect(visible()[1]!.position.y).toBeCloseTo(top + 36 * 1.2);
     update(650);
     expect(labels()).toEqual(['101']);
     expect(visible()[0]!.position.x).toBe(HIT.x);
@@ -141,10 +143,22 @@ describe('暴擊浮字', () => {
     numbers.add({ ...hit, amount: 25 }, '#fff', 50);
     numbers.addEcho(numberSeries, 1, 150);
     update(159, 159);
-    expect([...labels()].sort()).toEqual(['14', '14', '14', '25', '25', '39']);
+    expect([...labels()].sort()).toEqual(['14', '14', '25', '39']);
     update(1, 160);
     expect(labels().filter((label) => label === '39')).toHaveLength(1);
-    expect(labels()).toHaveLength(6);
+    expect(labels()).toHaveLength(4);
+    numbers.dispose();
+  });
+
+  it('疊圖上的下一段會移除上一段暴擊與星芒，保留最新累計黃字', () => {
+    const { numbers, draw, update } = setup(true);
+    const hit = { ...HIT, sumHits: true as const, numberSeries: { endsAtMs: 300 }, numberTargetId: 1 };
+    numbers.add({ ...hit, crit: true }, '#fff', 0);
+    update(0);
+    expect(draw()).toEqual(['burst', '14']);
+    numbers.add({ ...hit, amount: 25 }, '#fff', 0);
+    update(50);
+    expect(draw()).toEqual(['25', '39']);
     numbers.dispose();
   });
 
@@ -157,10 +171,10 @@ describe('暴擊浮字', () => {
     expect(labels()).toEqual(['14']);
     numbers.add({ ...hit, amount: 25 }, '#fff', 0);
     update(0, 100);
-    expect(labels()).toContain('39');
+    expect(labels().sort()).toEqual(['25', '39']);
     numbers.add({ ...hit, amount: 10 }, '#fff', 0);
     update(0, 200);
-    expect(labels()).toContain('49');
+    expect(labels().sort()).toEqual(['10', '49']);
     expect(labels()).not.toContain('39');
     update(100, 300);
     expect(labels().filter((label) => label === '49')).toHaveLength(1);
@@ -173,7 +187,7 @@ describe('暴擊浮字', () => {
     numbers.add({ ...HIT, crit: true, amount: 70 }, '#fff', 0);
     numbers.add(HIT, '#fff', 0);
     update(80);
-    expect(draw()).toEqual(['14', '50', '50', 'burst', '70', '100']);
+    expect(draw()).toEqual(['14', '50', 'burst', '70', '100']);
     numbers.add({ ...HIT, crit: true, amount: 80 }, '#fff', 80);
     update(20);
     expect(draw().slice(-3)).toEqual(['70', '100', '80']);

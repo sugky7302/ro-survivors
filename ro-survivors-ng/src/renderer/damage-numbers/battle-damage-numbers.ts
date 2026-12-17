@@ -42,6 +42,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     key: string;
     kind: NumberKind;
     at: number;
+    replacedAt?: number;
     x: number;
     y: number;
     z: number;
@@ -65,6 +66,8 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     end: number;
     /** 目前顯示的累計黃字。每打一段就換成新的總數。 */
     total?: Floating;
+    hit?: Floating | undefined;
+    burst?: Floating | undefined;
   }
 
   const LIMIT = { high: 120, mid: 60, low: 25 } as const;
@@ -125,16 +128,17 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       const direct = isDirectMonsterHit(event);
       const direction = Math.sign(event.x - playerX) || (this.serial % 2 ? -1 : 1);
       const amount = Math.max(1, Math.round(event.amount));
+      let sequence: Sequence | undefined;
       if (direct && event.numberSeries && event.numberTargetId !== undefined &&
           (event.sumHits || event.numberSeries.echoesOnDeadTarget)) {
         const series = event.numberSeries;
         let targets = this.sequences.get(series);
         if (!targets) this.sequences.set(series, targets = new Map());
         const previous = targets.get(event.numberTargetId);
-        const sequence: Sequence = {
+        sequence = {
+          ...previous,
           event, count: (previous?.count ?? 0) + 1, sum: (previous?.sum ?? 0) + event.amount,
           end: event.numberFinishedAtMs ?? Math.max(elapsedMs, series.endsAtMs),
-          ...(previous?.total && { total: previous.total }),
         };
         targets.set(event.numberTargetId, sequence);
         // 每打一段就以最新總數取代黃字，不等整組打完。
@@ -154,31 +158,51 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         const top = (count - 1) * step;
         const limit = LIMIT[this.preferences.fxQuality];
         // 先保留黃字。擁擠時僅省略單段演出，永遠不改變總傷。
+        let previous: Floating | undefined;
         if (!this.preferences.comboSummaryOnly && this.numbers.length + count + 1 <= limit) {
           const base = Math.floor(amount / count);
+          // 所有段數在同一幀排程，前段必須保留到下一段的預定出場時間。
           for (let i = 0; i < count; i++) {
-            this.spawn(event, NumberKind.Hit, base + Number(i < amount % count), '#ffffff',
+            const hit = this.spawn(event, NumberKind.Hit, base + Number(i < amount % count), '#ffffff',
               direction, i * gap, i * step, top + TOTAL_GAP);
+            if (!hit) continue;
+            if (previous) previous.replacedAt = hit.at;
+            previous = hit;
           }
         }
         this.spawn(event, NumberKind.Total, amount, TOTAL_COLOR, 0, (count - 1) * gap, top + TOTAL_GAP, top + TOTAL_GAP);
         return;
       }
+      let burst: Floating | undefined;
+      let hit: Floating | undefined;
       const tier = criticalMonsterHitTier(event);
       if (tier) {
         const vx = direction * (110 + Math.random() * 50);
-        this.spawn(event, NumberKind.Burst, amount, '#fff', direction, 0, 0, 0, vx);
-        this.spawn(event, NumberKind.Critical, amount, criticalNumberStyle(tier).color, direction, 0, 0, 0, vx);
+        burst = this.spawn(event, NumberKind.Burst, amount, '#fff', direction, 0, 0, 0, vx);
+        hit = this.spawn(event, NumberKind.Critical, amount, criticalNumberStyle(tier).color, direction, 0, 0, 0, vx);
       } else {
-        this.spawn(event, NumberKind.Normal, amount, color, direction);
+        hit = this.spawn(event, NumberKind.Normal, amount, color, direction);
       }
+      if (sequence) this.replaceHit(sequence, hit, burst);
+    }
+
+    /** 新段成功建立後才回收同一目標上一段的數字與星芒，累計黃字獨立更新。 */
+    private replaceHit(sequence: Sequence, hit?: Floating, burst?: Floating): void {
+      if (!hit) {
+        if (burst) this.discard(burst);
+        return;
+      }
+      if (sequence.hit) this.discard(sequence.hit);
+      if (sequence.burst) this.discard(sequence.burst);
+      sequence.hit = hit;
+      sequence.burst = burst;
     }
 
     /** 失去目標的視覺回音沒有新傷害，不能改變黃字的實際總和。 */
     addEcho(series: DamageNumberSeries, targetId: number, elapsedMs: number): void {
       const last = this.sequences.get(series)?.get(targetId);
       if (!last || this.preferences.comboSummaryOnly || elapsedMs > series.endsAtMs + 100) return;
-      this.spawn(last.event, NumberKind.Normal, last.event.amount, '#ffffff', 1);
+      this.replaceHit(last, this.spawn(last.event, NumberKind.Normal, last.event.amount, '#ffffff', 1));
     }
 
     /** 依圖層與預定出場時間穩定插入，池中精靈的原始建立順序不參與排序。 */
@@ -268,7 +292,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       for (const item of this.numbers) {
         const age = this.clock - item.at;
         const { kind, sprite, pose, x, y, z } = item;
-        if (age >= NUMBER_MOTION[kind].life) {
+        if (age >= NUMBER_MOTION[kind].life || (item.replacedAt !== undefined && this.clock >= item.replacedAt)) {
           this.remove(item);
           continue;
         }
@@ -455,7 +479,6 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       context.fillText(amount, width / 2, height / 2, width - 4);
     }
 
-    /** 歸還精靈與紋理參照，排程尚未出場也必須回收。 */
     /** 從顯示清單移除一個浮字並釋放精靈。 */
     private discard(item: Floating): void {
       const index = this.numbers.indexOf(item);
@@ -464,6 +487,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       this.remove(item);
     }
 
+    /** 歸還精靈與紋理參照，排程尚未出場也必須回收。 */
     private remove(item: Floating): void {
       this.batches?.remove(item.sprite);
       this.sprites.release(item.sprite);
