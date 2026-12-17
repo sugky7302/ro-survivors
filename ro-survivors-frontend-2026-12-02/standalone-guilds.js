@@ -129,8 +129,13 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
   let tab = "info", proposed = "", unread = false, timer;
   const guild = () => data?.guild;
   const rights = () => guild()?.roles[guild().rank];
-  // Existing accounts may still have display=false. Membership alone controls the nameplate.
-  const badge = () => guild() ? {name:guild().name, emblem:guild().emblem, title:rights().title} : undefined;
+  // Only the public nameplate can outlive a play lease, and only during
+  // this account's current visit. Chat, permissions and invites use live data.
+  let idleBadge;
+  const badge = () => {
+    if (guild()) return {name:guild().name, emblem:guild().emblem, title:rights().title};
+    if (town && idleBadge && idleBadge.owner === getOwner()) return idleBadge.value;
+  };
   // Wait for confirmed non-membership before accepting invitations.
   const canReceiveInvites = () => data?.guild === null && ready();
 
@@ -143,7 +148,9 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
     for (const node of document.querySelectorAll("[data-open-guild]")) node.toggleAttribute("data-unread", attention);
     nav.querySelector('[data-page="members"]')?.toggleAttribute("data-unread", !!data?.requests.some(r => r.application));
   }
-  function reset() {
+  function reset({keepTownBadge = false} = {}) {
+    const visible = keepTownBadge && town && getOwner() && badge();
+    idleBadge = visible ? {owner:getOwner(), value:visible} : undefined;
     war?.close();
     version++;
     reading++;
@@ -189,6 +196,8 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
         unread = false;
       }
       data = next;
+      // A confirmed snapshot, including no membership, supersedes the badge.
+      idleBadge = undefined;
       if (town) {
         town.syncGuild(guild(), data.player_id, unread);
         unread = false;
@@ -203,7 +212,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       indicators();
     } catch (error) {
       if (reading !== read) return;
-      if (error?.code === "42501") reset();
+      if (error?.code === "42501") reset({keepTownBadge:true});
       else if (dialog.open) {
         if (!data) content.replaceChildren();
         message(failure(error), true);
@@ -536,13 +545,13 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
         if (["ok","changed","denied"].includes(result)) await load();
         return result === "ok" ? null : errors[result] ?? "公會訊息未送出。";
       } catch (error) {
-        if (started === version && error?.code === "42501") reset();
+        if (started === version && error?.code === "42501") reset({keepTownBadge:true});
         return failure(error);
       }
     },
     reset, receive, badge, canReceiveInvites,
     leaseChanged() {
-      if (!ready()) reset();
+      if (!ready()) reset({keepTownBadge:true});
       else { message(); void load(true); }
     },
     canInvite:()=>!!rights()?.invite && ready(),
@@ -560,6 +569,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       return true;
     },
     attachTown(options) {
+      idleBadge = undefined;
       town = options;
       town.syncGuild(guild(), data?.player_id, unread);
       if (unread) void load();
@@ -573,6 +583,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       return ()=>{
         if (town === options) {
           town = undefined;
+          idleBadge = undefined;
           watch();
         }
       };
