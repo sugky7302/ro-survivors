@@ -1,5 +1,5 @@
 // Guild data lives in the signed-in account service, never the local save.
-// Town advertises invite availability separately from the optional cosmetic badge.
+// Town advertises invite availability separately from the guild nameplate.
 export let guildService;
 
 const shapes = [
@@ -110,8 +110,9 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
   let tab = "info", proposed = "", unread = false, timer;
   const guild = () => data?.guild;
   const rights = () => guild()?.roles[guild().rank];
-  const badge = () => guild()?.display ? {name:guild().name, emblem:guild().emblem, title:rights().title} : undefined;
-  // A missing badge can also mean hidden membership or a pending snapshot.
+  // Existing accounts may still have display=false. Membership alone controls the nameplate.
+  const badge = () => guild() ? {name:guild().name, emblem:guild().emblem, title:rights().title} : undefined;
+  // Wait for confirmed non-membership before accepting invitations.
   const canReceiveInvites = () => data?.guild === null && ready();
 
   function message(text = "", error = false) {
@@ -220,10 +221,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       writing = false;
       await load(true);
     } catch (error) {
-      if (started === version) {
-        if (action==="display") render();
-        message(failure(error), true);
-      }
+      if (started === version) message(failure(error), true);
     } finally {
       if (started === version) {
         writing = false;
@@ -342,16 +340,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       el("small","我的職位　"+rights().title+"　·　在線 "+g.members.filter(m => m.online).length+" 人"));
     const heading = row(emblem(g.emblem),info);
     heading.classList.add("guild-heading");
-    const display = el("input");
-    display.type = "checkbox";
-    display.checked = g.display;
-    display.onchange = () => {
-      const show = display.checked;
-      void act("display",{display:show},show ? "南門已顯示會徽、公會名與職位。" : "已隱藏會徽、公會名與職位。");
-    };
-    const label = el("label");
-    label.append(display,"在南門名牌顯示會徽、公會名與職位");
-    content.append(heading,label);
+    content.append(heading);
     if (g.rank===0) {
       const change = el("details");
       change.append(el("summary","更換會徽"),picker(g.emblem, selected => button("儲存會徽",

@@ -104,6 +104,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
   try {
     await b.setViewportSize({width:390,height:740});
     await a.locator(".town-player-name").click();
+    assert.equal(await a.locator(".guild-tag").count(),0,"guildless players have no guild line");
     assert.equal(await invite(a).count(),0,"a guildless player cannot recruit");
     await closeMenu(a);
     assert.equal(await a.locator("#town-guild-chat").count(),0);
@@ -131,12 +132,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await click(a,"確認創立");
     await guild(a).getByText("星光旅團",{exact:true}).waitFor();
     await screen(a,"guild");
-    if(war) {
-      const {verifyWar}=await import("./guild-war-browser-steps.mjs");
-      return await verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen});
-    }
-    await guild(a).getByRole("checkbox").check();
-    await guild(a).getByText("南門已顯示會徽、公會名與職位。").waitFor();
+    assert.equal(await guild(a).locator('input[type="checkbox"]').count(),0,"no nameplate toggle for leaders");
     await click(a,"關閉");
     for (const label of [a.locator(".lobby-name.self"), b.locator(".town-player-name")]) {
       await label.getByText("星光旅團 [會長]",{exact:true}).waitFor();
@@ -177,11 +173,11 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await screen(b,"member");
     await invite(a).waitFor({state:"detached"});
     assert.ok(await a.locator("#player-menu").isVisible(),"joining updates an open menu");
-    assert.equal(await a.locator(".town-player-name .guild-tag").count(),0,"membership is hidden by default");
-    if(process.env.GUILD_SCREENSHOTS) await a.locator("#player-menu").screenshot({animations:"disabled",path:process.env.GUILD_SCREENSHOTS+"/member-menu.png"});
-    await guild(b).getByRole("checkbox").check();
+    assert.equal(await guild(b).locator('input[type="checkbox"]').count(),0,"no nameplate toggle for members");
+    await b.locator(".lobby-name.self .guild-tag").filter({hasText:"星光旅團 [會員]"}).waitFor();
     await a.locator(".town-player-name .guild-tag").filter({hasText:"星光旅團 [會員]"}).waitFor();
     await a.locator("#player-menu").getByText("星光旅團 [會員]",{exact:true}).waitFor();
+    if(process.env.GUILD_SCREENSHOTS) await a.locator("#player-menu").screenshot({animations:"disabled",path:process.env.GUILD_SCREENSHOTS+"/member-menu.png"});
     await closeMenu(a);
     await a.locator("#town-guild").click();
     await click(b,"關閉");
@@ -284,6 +280,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await click(b,"申請加入");
     await click(a,"接受");
     await guild(b).getByText("星光旅團",{exact:true}).waitFor();
+    await a.locator(".town-player-name .guild-tag").filter({hasText:"星光旅團 [會員]"}).waitFor();
     await click(b,"關閉");
     await tab(b).click();
     assert.equal(await b.locator("#chat-log .guild").count(),0,"rejoining clears all earlier messages");
@@ -292,15 +289,19 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await person.locator("summary").click();
     await person.getByText("移交會長",{exact:true}).click();
     await click(a,"確認移交");
+    await a.locator(".town-player-name .guild-tag").filter({hasText:"星光旅團 [會長]"}).waitFor();
     await click(a,"情報");
     await click(a,"退出公會");
     await click(a,"確認退出");
+    await b.locator(".town-player-name .guild-tag").waitFor({state:"detached"});
     await click(b,"情報");
     await guild(b).locator("summary").filter({hasText:"解散公會"}).click();
     await guild(b).getByPlaceholder("輸入完整公會名稱").fill("星光旅團");
     await click(b,"解散");
     await click(b,"確認解散");
     await guild(b).getByText("華麗金屬 × 0").waitFor();
+    await a.locator(".town-player-name .guild-tag").waitFor({state:"detached"});
+    assert.equal(await b.locator(".lobby-name.self .guild-tag").count(),0);
     console.log("Guild creation, town crest, invite, rank change, private chat, revocation, application, transfer and dissolution passed.");
   } catch (error) {
     for(const p of [a,b]) {
