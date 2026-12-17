@@ -2,6 +2,7 @@
 @let state = slot.filled ? 'socketed' : 'empty';
 @if (selectable()) {
   <button type="button" class="slot-row" [attr.data-state]="state" [attr.aria-pressed]="selected()"
+    [roQualityTooltip]="tooltip()"
     (click)="activated.emit()">
     <ng-container [ngTemplateOutlet]="contents" />
   </button>

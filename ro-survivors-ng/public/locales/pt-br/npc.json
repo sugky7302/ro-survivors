@@ -18,11 +18,15 @@
     "none": "Nenhuma opção de forja disponível."
   },
   "baseTier": {
-    "stone": "Pedra de promoção T{tier} · {count}/1",
-    "promote": "T{tier} · {branch}",
+    "stone": "Pedra de promoção T{tier}: você tem {count}, promover exige 1",
+    "promote": "Promover para T{tier} · {branch}",
     "power": "Poder",
     "speed": "Velocidade",
-    "defense": "Defesa"
+    "defense": "Defesa",
+    "heading": "Nível base T{tier}",
+    "headingNext": "Nível base T{tier}, pode subir para T{next}",
+    "progress": "Refino +{level}/{max}  Pontos de forja {fp}/{fpMax}",
+    "top": "Nível máximo atingido"
   },
   "armory": {
     "collectionEquipment": "Equipamentos da coleção",
@@ -48,11 +52,6 @@
     "shortDust": "Pó de gema insuficiente"
   },
   "blacksmith": {
-    "services": {
-      "refine": "Melhorar",
-      "forge": "Forjar",
-      "sockets": "Encaixar"
-    },
     "upgrade": {
       "forgeDust": "Pó de forja",
       "balance": "Custo {cost} · Você tem {owned}",
@@ -91,14 +90,6 @@
       "forgeDust": "Pó de forja {count}",
       "rates": "Chances de refino",
       "missingMaterial": "Faltam {count} × {name}",
-      "socketTitle": "Encaixes atuais",
-      "socketKind": "Encaixe",
-      "socketCount": "Abertos / Limite",
-      "socketMaterial": "Materiais",
-      "socketAction": "Estado e ação",
-      "socketFull": "Todos abertos",
-      "socketLocked": "Indisponível",
-      "socketNote": "Abra um espaço aqui para encaixar uma carta.",
       "forgePreview": "Prévia da forja",
       "lock": "Bloquear",
       "unlock": "Desbloquear",

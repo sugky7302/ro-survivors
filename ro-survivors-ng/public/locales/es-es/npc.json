@@ -18,11 +18,15 @@
     "none": "No hay opciones de forja."
   },
   "baseTier": {
-    "stone": "Piedra de ascenso T{tier} · {count}/1",
-    "promote": "T{tier} · {branch}",
+    "stone": "Piedra de ascenso T{tier}: tienes {count}, subir necesita 1",
+    "promote": "Subir a T{tier} · {branch}",
     "power": "Poder",
     "speed": "Velocidad",
-    "defense": "Defensa"
+    "defense": "Defensa",
+    "heading": "Nivel base T{tier}",
+    "headingNext": "Nivel base T{tier}, puede subir a T{next}",
+    "progress": "Refinado +{level}/{max}  Puntos de forja {fp}/{fpMax}",
+    "top": "Nivel máximo alcanzado"
   },
   "armory": {
     "collectionEquipment": "Equipo de colección",
@@ -48,11 +52,6 @@
     "shortDust": "Falta polvo de gema"
   },
   "blacksmith": {
-    "services": {
-      "refine": "Mejorar",
-      "forge": "Forjar",
-      "sockets": "Engarzar"
-    },
     "upgrade": {
       "forgeDust": "Polvo de forja",
       "balance": "Coste {cost} · Tienes {owned}",
@@ -91,14 +90,6 @@
       "forgeDust": "Polvo de forja {count}",
       "rates": "Probabilidades de refinado",
       "missingMaterial": "Faltan {count} × {name}",
-      "socketTitle": "Ranuras actuales",
-      "socketKind": "Ranura",
-      "socketCount": "Abiertas / Límite",
-      "socketMaterial": "Materiales",
-      "socketAction": "Estado y acción",
-      "socketFull": "Todas abiertas",
-      "socketLocked": "No disponible",
-      "socketNote": "Abre una ranura aquí para insertar una carta.",
       "forgePreview": "Vista previa de la forja",
       "lock": "Bloquear",
       "unlock": "Desbloquear",

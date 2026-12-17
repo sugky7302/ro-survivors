@@ -3016,11 +3016,9 @@
     }
   },
   "sockets": {
-    "openTitle": "開孔",
     "card": "卡片孔",
     "jewel": "寶石孔",
     "openFor": "開孔 · {material} ×{count} ＋ {kafra} 卡普拉點數",
-    "owned": "持有 {count} 個",
     "gear": "有孔裝備",
     "empty": "空孔",
     "markRemoval": "拆卸需 {kafra} 卡普拉點數",

@@ -3015,11 +3015,9 @@
     }
   },
   "sockets": {
-    "openTitle": "スロットを開ける",
     "card": "カードスロット",
     "jewel": "宝石スロット",
     "openFor": "開放 · {material} ×{count} ＋ {kafra} カプラポイント",
-    "owned": "所持数 {count}",
     "gear": "スロット付き装備",
     "empty": "空き",
     "markRemoval": "{kafra} カプラポイント で取り外す",

@@ -17,7 +17,6 @@ import {
   signal,
   viewChildren,
 } from '@angular/core';
-import { GearSocketPanelComponent, type CharacterPanelChangeEvent } from '../../character-panel';
 import { zenyToKafra, type AccountStash, type EquipmentReference, type GearInstance } from '@game/inventory';
 import type { Character } from '@game/characters';
 import {
@@ -26,8 +25,8 @@ import {
   type Imprint, previewImprints, extractImprints, graftChoices, graftImprint,
   craftWithFp, fpOffers, type FpOffer, BASE_LIMITS, promotionBranches, promoteBase, type BaseProgress,
   formatItemDisplayName, getEquipmentById, getRefineKind,
-  type GearAffix, type ForgeSocketQuote, quoteForgeSocket, quoteTieredForgeCraft,
-  canManageGearSockets, ForgeSocketKind, getBlacksmithRefinePreview, getBlacksmithSocketOffer, openBlacksmithSocket,
+  type GearAffix, quoteTieredForgeCraft,
+  getBlacksmithRefinePreview, 
   settleForgeAffix, payForgeLock, payForgeReroll, settleForgeReroll, isRefinableGear, performLocalRefine,
   type BlacksmithRefineOutcome, FORGE_LOCK_KAFRA_COST, forgeRerollKafraCost, blacksmithDismantleDust,
   blacksmithUpgradeDraft, canDismantleGear, dismantleBlacksmithGear, performBlacksmithUpgrade,
@@ -62,23 +61,22 @@ type SmithFilter = (typeof SmithFilter)[keyof typeof SmithFilter];
 const DEFAULT_FILTER: SmithFilter = 'all';
 
 /** 鐵匠工作頁籤及其顯示順序。 */
-const WORK_TABS = ['refine', 'sockets', 'forge', 'upgrade', 'dismantle'] as const;
+const WORK_TABS = ['refine', 'forge', 'upgrade', 'dismantle'] as const;
 /** 每項服務下的實際操作，沿用現有儲存值。 */
 type WorkTab = typeof WORK_TABS[number];
 
 const SERVICES = [
-  { id: 'refine', operations: ['refine', 'upgrade', 'dismantle'] },
+  { id: 'refine', operations: ['refine'] },
+  { id: 'upgrade', operations: ['upgrade'] },
   { id: 'forge', operations: ['forge'] },
-  { id: 'sockets', operations: ['sockets'] },
+  { id: 'dismantle', operations: ['dismantle'] },
 ] satisfies { id: WorkTab; operations: WorkTab[] }[];
 
-const SOCKET_TAB: WorkTab = 'sockets';
 const TAB_SETTING = 'ro-survivors:blacksmith-tab';
 
 const TAB_LABELS: Readonly<Record<WorkTab, string>> = {
   refine: 'npc.blacksmith.refine',
   forge: 'equipment.forge.workshop',
-  sockets: 'equipment.sockets.openTitle',
   upgrade: 'npc.blacksmith.upgrade.title',
   dismantle: 'npc.blacksmith.upgrade.dismantle',
 };
@@ -107,7 +105,7 @@ interface SmithTab {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [GearSocketPanelComponent, RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent],
+  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent],
   templateUrl: './blacksmith-dialog.component.html',
   styleUrls: ['../../../../../shared/styles/ro-workshop.css', './blacksmith-dialog.component.css'],
 })
@@ -138,13 +136,11 @@ export class BlacksmithDialogComponent {
   readonly closed = output<void>();
   readonly stashChanged = output<{ readonly stash: AccountStash }>();
 
-  readonly socketUid = input<string | null>(null);
-  readonly socketChanged = output<CharacterPanelChangeEvent>();
   protected readonly operationLabels = TAB_LABELS;
   readonly activeTab = signal<WorkTab>(this.initialTab());
   readonly service = computed(() => SERVICES.find(group => group.operations.some(id => id === this.activeTab()))!);
   readonly workTabs = computed(() => SERVICES.map(({ id }) => ({
-    id, label: this.i18n.t('npc.blacksmith.services.' + id),
+    id, label: this.i18n.t(TAB_LABELS[id]),
   })));
   readonly activeLabel = computed(() => this.i18n.t(TAB_LABELS[this.activeTab()]));
   readonly sectionKey = computed(() => 'npc.blacksmith.work.' + this.activeTab());
@@ -167,13 +163,6 @@ export class BlacksmithDialogComponent {
   constructor() {
     void this.i18n.preloadDomains(['npc', 'equipment', 'skill', 'attribute', 'card']);
     void this.manifestService.load().catch(() => undefined);
-    effect(() => {
-      const uid = this.socketUid();
-      if (uid) {
-        this.activeTab.set(SOCKET_TAB);
-        this.selectedUid.set(uid);
-      }
-    });
     effect(() => {
       const charId = this.character().id;
       if (this.filterTabs().some((filter) => filter.id === this.filter() && filter.disabled)) {
@@ -225,12 +214,6 @@ export class BlacksmithDialogComponent {
             !!quoteTieredForgeCraft(gear);
         }
         if (!isRefinableGear(gear, char.id) || otherEquipped.has(gear.uid)) return false;
-        if (tab === 'sockets') {
-          const quote = quoteForgeSocket(gear, ForgeSocketKind.Card);
-          return canManageGearSockets(gear, char.id, this.otherCharacters()) ||
-            (quote !== undefined && quote.opened < quote.limit);
-        }
-
         if (tab === 'forge') {
           const state = readForgeState(gear);
           return !!(state?.pending || state?.reroll || forgeCraftState(gear)?.rolls.length);
@@ -390,29 +373,6 @@ export class BlacksmithDialogComponent {
     if (stash) this.emitStash(stash);
   }
 
-  /** 顯示卡片孔位庫存、價格及開孔資格。 */
-  readonly socketOffers = computed(() => {
-    const gear = this.selectedGear();
-    if (!gear) return [];
-    const offer = getBlacksmithSocketOffer(gear, this.stash(), ForgeSocketKind.Card);
-    return offer ? [offer] : [];
-  });
-
-  /** 依資源種類翻譯開孔材料。 */
-  socketMaterial(offer: Pick<ForgeSocketQuote, 'material'>): string {
-    return offer.material === undefined ? '' : this.oreName(offer.material);
-  }
-
-  /** 依開孔報價指出材料、卡普拉點數或兩者不足。 */
-  socketShortage(offer: { readonly kafra: number; readonly count: number; readonly owned: number }): string | undefined {
-    const materials = offer.owned < offer.count;
-    const kafra = this.stash().kafra < offer.kafra;
-    if (materials && kafra) return 'npc.workshop.shortBoth';
-    if (materials) return 'npc.workshop.shortMaterial';
-    if (kafra) return 'npc.workshop.shortKafra';
-    return undefined;
-  }
-
   /** 只在底部提示描述精煉或合成所缺的資源時標紅。 */
   protected footerHasShortage(): boolean {
     const stash = this.stash();
@@ -431,15 +391,6 @@ export class BlacksmithDialogComponent {
     if (oreMissing) return 'npc.workshop.shortMaterial';
     if (kafraMissing) return 'npc.workshop.shortKafra';
     return undefined;
-  }
-
-  /** 把開孔及費用一起交給廣場保存。 */
-  onOpenSocket(kind: ForgeSocketKind): void {
-    const gear = this.selectedGear();
-    if (!gear || this.saving()) return;
-    if (kind === ForgeSocketKind.Jewel) return;
-    const stash = openBlacksmithSocket(this.stash(), gear, kind, this.character().id, this.otherCharacters());
-    if (stash) this.emitStash(stash);
   }
 
   /** 切換作業並保留仍可操作的裝備。 */

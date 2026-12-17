@@ -1,12 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-import { RoGearSocketRowComponent, type DetailIconRow } from './gear-socket-row/gear-socket-row.component';
+import type { DetailFooter } from './detail-footer.types';
+import { RoGearSocketRowComponent } from './gear-socket-row/gear-socket-row.component';
 
-/** 詳情底部的圖示列與標籤。沒有列時只顯示標籤。 */
-export interface DetailFooter {
-  readonly rows: readonly DetailIconRow[];
-  readonly badge?: string;
-}
+export type { DetailFooter } from './detail-footer.types';
 
 /** 以相同版型顯示詳情底部。傳入選取範圍時，前幾列可用按鈕切換。 */
 @Component({

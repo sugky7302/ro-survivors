@@ -396,34 +396,22 @@ describe('鐵匠工作頁籤', () => {
     };
     const visibleUids = () => [...root.querySelectorAll<HTMLElement>('.cand')].map((gear) => gear.dataset['uid']);
 
-    expect(tabs).toHaveLength(3);
+    expect(tabs).toHaveLength(4);
     expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
     expect(visibleUids()).toHaveLength(4);
     expect(root.querySelector('[data-craft-rune]')).toBeNull();
     click('[data-uid="work-shield"]');
 
-    tabs[1]!.click();
+    tabs[2]!.click();
     fixture.detectChanges();
     expect(visibleUids()).toEqual(['work-shield']);
     expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
     expect(root.querySelector('[data-reroll-affix]')).toBeTruthy();
     expect(root.querySelector<HTMLButtonElement>('[data-pay-reroll]')?.disabled).toBe(true);
     expect(root.querySelector('[data-refine]')).toBeNull();
-    expect(root.querySelector('[data-open-socket]')).toBeNull();
-
-    tabs[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    fixture.detectChanges();
-    expect(tabs[2]?.getAttribute('aria-selected')).toBe('true');
-    expect(fixture.componentInstance.filterTabs().map(({ count }) => count)).toEqual([1, 0, 1]);
-    expect(root.querySelector('.cand.sel')?.getAttribute('data-uid')).toBe('work-shield');
-    expect(root.querySelector<HTMLButtonElement>('[data-open-socket]')?.disabled).toBe(true);
-    expect(root.querySelector('[data-open-socket="jewel"]')).toBeNull();
-    expect(root.querySelectorAll('[data-forge-sockets] th[scope="col"]')).toHaveLength(5);
-    expect(root.querySelector('[data-forge-sockets] .socket-action .ro-shortage')?.textContent).toBeTruthy();
-    expect(root.querySelector('[data-reroll-affix]')).toBeNull();
 
     expect(root.querySelector('[data-operation="runes"]')).toBeNull();
-    expect(storage.read('ro-survivors:blacksmith-tab')).toBe('sockets');
+    expect(storage.read('ro-survivors:blacksmith-tab')).toBe('forge');
     expect(storage.read('ro-survivors.account.v1')).toBeNull();
     fixture.destroy();
 
@@ -431,7 +419,7 @@ describe('鐵匠工作頁籤', () => {
     reopened.componentRef.setInput('character', character);
     reopened.componentRef.setInput('stash', stock);
     reopened.detectChanges();
-    expect(reopened.nativeElement.querySelector('[role="tabpanel"]')?.dataset.workTab).toBe('sockets');
+    expect(reopened.nativeElement.querySelector('[role="tabpanel"]')?.dataset.workTab).toBe('forge');
     reopened.destroy();
     storage.remove('ro-survivors:blacksmith-tab');
   });
@@ -491,7 +479,7 @@ it('透過底部主按鈕提交重擲，選擇詞綴時不扣款', async () => {
   root.querySelector<HTMLButtonElement>('.cand')!.click();
   fixture.detectChanges();
   const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-  tabs[1]!.click();
+  tabs[2]!.click();
   fixture.detectChanges();
   root.querySelector<HTMLButtonElement>('[data-reroll-affix]')!.click();
   fixture.detectChanges();

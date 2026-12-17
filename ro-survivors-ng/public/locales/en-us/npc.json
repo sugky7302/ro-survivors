@@ -18,11 +18,15 @@
     "none": "No crafting options available."
   },
   "baseTier": {
-    "stone": "Promotion stone T{tier} · {count}/1",
-    "promote": "T{tier} · {branch}",
+    "stone": "Promotion stone T{tier}: you have {count}, promoting needs 1",
+    "promote": "Promote to T{tier} · {branch}",
     "power": "Power",
     "speed": "Speed",
-    "defense": "Defense"
+    "defense": "Defense",
+    "heading": "Base tier T{tier}",
+    "headingNext": "Base tier T{tier}, can promote to T{next}",
+    "progress": "Refine +{level}/{max}  Forge points {fp}/{fpMax}",
+    "top": "Highest tier reached"
   },
   "armory": {
     "collectionEquipment": "Collection gear",
@@ -48,11 +52,6 @@
     "shortDust": "Not enough gem dust"
   },
   "blacksmith": {
-    "services": {
-      "refine": "Enhance",
-      "forge": "Forge",
-      "sockets": "Socket"
-    },
     "upgrade": {
       "forgeDust": "Forge Dust",
       "balance": "Cost {cost} · Owned {owned}",
@@ -91,14 +90,6 @@
       "forgeDust": "Forge Dust {count}",
       "rates": "Refinement rates",
       "missingMaterial": "Missing {count} × {name}",
-      "socketTitle": "Current sockets",
-      "socketKind": "Socket",
-      "socketCount": "Open / Limit",
-      "socketMaterial": "Materials",
-      "socketAction": "Status and action",
-      "socketFull": "Fully opened",
-      "socketLocked": "Unavailable",
-      "socketNote": "Open a socket here to insert a card.",
       "forgePreview": "Forge preview",
       "lock": "Lock",
       "unlock": "Unlock",

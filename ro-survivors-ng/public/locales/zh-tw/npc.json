@@ -18,11 +18,15 @@
     "none": "沒有可用的鑄造操作。"
   },
   "baseTier": {
-    "stone": "升階石 T{tier} · {count}/1",
-    "promote": "T{tier} · {branch}",
+    "stone": "升階石 T{tier}：持有 {count} 個，升階需 1 個",
+    "promote": "升階為 T{tier}・{branch}",
     "power": "威力",
     "speed": "疾速",
-    "defense": "防禦"
+    "defense": "防禦",
+    "heading": "基礎階級 T{tier}",
+    "headingNext": "基礎階級 T{tier}，可升階為 T{next}",
+    "progress": "精煉 +{level}/{max}　鍛造點 {fp}/{fpMax}",
+    "top": "已是最高階級"
   },
   "armory": {
     "collectionEquipment": "收藏裝備",
@@ -48,11 +52,6 @@
     "shortDust": "寶石粉不足"
   },
   "blacksmith": {
-    "services": {
-      "refine": "強化",
-      "forge": "鑄造",
-      "sockets": "鑲嵌"
-    },
     "upgrade": {
       "forgeDust": "鑄造粉塵",
       "balance": "需 {cost} · 持有 {owned}",
@@ -91,14 +90,6 @@
       "forgeDust": "鑄造粉塵 {count}",
       "rates": "精煉機率一覽",
       "missingMaterial": "材料不足，還差 {count} 個{name}",
-      "socketTitle": "目前孔位",
-      "socketKind": "孔位",
-      "socketCount": "已開／上限",
-      "socketMaterial": "所需材料",
-      "socketAction": "狀態與操作",
-      "socketFull": "已開滿",
-      "socketLocked": "尚未開放",
-      "socketNote": "開孔後可在此鑲入卡片。",
       "forgePreview": "鑄造預覽",
       "lock": "鎖定",
       "unlock": "解除鎖定",
