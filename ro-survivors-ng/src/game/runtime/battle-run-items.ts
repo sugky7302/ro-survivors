@@ -1,7 +1,7 @@
 import { bagDestination, EXPEDITION_ITEM_BY_ID } from '../run-items/expedition-items';
 import { isSecondJobSkill } from '../skills/second-job-skills.catalog';
 import { EXPANDED_RUN_ITEM_SPECS } from '../run-items/expanded-run-items.catalog';
-import { runItemStatBonus } from '../run-items/run-item-bonuses.rules';
+import { runItemStatBonus, sumRunItemPoints } from '../run-items/run-item-bonuses.rules';
 import type { BattleRunItemSlotEntry, BattleRunItemSlotId } from '../characters/player-state';
 import { RUN_ITEM_SPECS } from '../run-items/run-item-specs.catalog';
 import { PASSIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
@@ -75,6 +75,11 @@ export function playerRunCardBonuses(this: BattleRunItems): Readonly<Record<stri
   }
   for (const [slot, { item, vals }] of this.runItemSlots) {
     if ((slot as string) === 'deity' || slot === 'skill') continue;
+    // 崇高祕藥只在結算套用原始權重。選卡沿用道具提示逐張取整的百分點。
+    if (item === 'elixir_exalted') {
+      totals[item] = sumRunItemPoints(vals, 100);
+      continue;
+    }
     const spec = RUN_ITEM_SPECS[item] ?? (this.expandedContent ? EXPANDED_RUN_ITEM_SPECS[item] : undefined);
     for (const effect of spec?.effects ?? []) {
       totals[effect.key] = (totals[effect.key] ?? 0) + runItemStatBonus(vals, effect);
