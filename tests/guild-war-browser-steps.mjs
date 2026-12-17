@@ -44,9 +44,9 @@ async function checkRanking(table, rows) {
 
 // Drive the real damage ledger through the same native input as a third player.
 // Advance only the disposable arena clock between hits, never the browser's.
-function attack(war, target, epoch, hits) {
+function attack(war, target, epoch, hits, guild="other") {
   const {id} = war.arena.join(
-    {seat:"attacker", guild:"other", name:"遠征騎士團", emblem:5},
+    {seat:"attacker", guild, name:guild==="other"?"遠征騎士團":"攻城旅團", emblem:5},
     {name:"騎士", look:{job:"swordsman", gender:"m"}},
     {...freshBuild("swordsman"), skills:["magnum","sword_dance","shield_bash","endure"]},
     war.arena.start);
@@ -617,6 +617,38 @@ async function verifyWarParty({a,b,alice,bob,guildDB,war,click,guild,screen}){
   assert.ok((x<56*CELL||x>84*CELL)&&(y<21*CELL||y>75*CELL&&y<77*CELL));
   assert.equal(Math.hypot(x-u,y-v),CELL);
   if(process.env.GUILD_SCREENSHOTS)await a.screenshot({path:process.env.GUILD_SCREENSHOTS+"/party-entered.png"});
+  // Break the metal while both players have leveling UI open. The same
+  // party must be able to enter the fresh battle without a page reload.
+  farmTo(war,5);
+  for(const p of [a,b])await p.locator("#picker:not(.hidden)").waitFor();
+  attack(war,0,0,Math.ceil(METAL_HP/3000),"challenger");
+  const restart=war.arena.status();
+  assert.equal(restart.epoch,1);
+  assert.equal(restart.holder,"challenger");
+  assert.equal(restart.level,1);
+  assert.equal(restart.metal,142000);
+  for(const p of [a,b]){
+    await p.locator("#guild-war[open] .war-bottom").getByText(/戰場已重開/).waitFor({timeout:50000});
+    assert.ok(await p.locator("#picker").isHidden());
+    await p.locator("#war-enter").filter({hasText:"組隊進場"}).waitFor();
+  }
+  await screen(a,"metal-restart");
+  await a.locator("#war-enter").click();
+  await b.locator("#war-enter").click();
+  for(const p of [a,b]){
+    await p.locator(".war-focus:disabled").filter({hasText:/無敵 \d+ 秒/}).waitFor({timeout:30000});
+    assert.deepEqual(await p.evaluate(()=>{
+      const g=window.__warGame();
+      return [g.level,g.zeny,g.chestsOpened,g.runItems.slots.size,g.enemies.some(e=>e.warId===0&&!e.dead)];
+    }),[1,0,0,0,false]);
+  }
+  if(process.env.GUILD_SCREENSHOTS)for(const p of [a,b]){
+    await p.mouse.move(10,10);
+    await p.screenshot({path:process.env.GUILD_SCREENSHOTS+"/metal-protected-"+(p===a?"desktop":"mobile")+".png"});
+  }
+  war.advance(30000);
+  for(const p of [a,b])await p.locator(".war-focus:enabled").filter({hasText:"鎖定金屬"}).waitFor();
+  console.log("Capture returned the party to preparation, reset growth and protected the new Emperium.");
   for(const p of [a,b]){
     await p.locator(".war-leave").click();
     await p.locator("#guild-war-open").waitFor({timeout:50000});
@@ -682,7 +714,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     const tables=dialog.locator(".war-ranking");
     const status=war.arena.status();
     await checkRanking(tables.nth(0),status.rows);
-    assert.equal(status.maxMetal,36000);
+    assert.equal(status.maxMetal,142000);
     assert.ok((await dialog.locator(".war-defense").innerText()).includes("/ "+METAL_HP));
     await checkRanking(tables.nth(1),status.previous.rows);
     assert.match(await dialog.innerText(),/整點時的守方另得 5 分/);
@@ -843,7 +875,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     // Narrow screens use the status button in place of the boss bar.
     const health=desktop ? await page.locator("#boss-bar").textContent()
       : await page.locator(".war-ranks").getAttribute("title");
-    assert.match(health,/華麗金屬.*\/ 36000/);
+    assert.match(health,/華麗金屬.*\/ 142000/);
     assert.deepEqual(details.slots,skills);
     assert.equal(await page.locator("#battle-controls [data-battle-control=speed]:visible").count(),0);
     assert.equal(await page.locator("#battle-controls [data-battle-control]").count(),3);

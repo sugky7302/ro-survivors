@@ -269,6 +269,10 @@
   max-width:min(395px,80vw);pointer-events:auto;z-index:5;
 }
 #guild-war-hud button { margin:0;min-height:31px;padding:3px 9px;font-size:13px; }
+#guild-war-hud .war-focus:disabled {
+  opacity:1;filter:none;background:#203557;color:#ffedb3;border-color:#9baed0;
+  box-shadow:none;text-shadow:none;font-variant-numeric:tabular-nums;
+}
 #guild-war-hud .war-progress {
   flex-basis:100%;width:fit-content;max-width:fit-content;
   color:#fff;background:#102448de;border:1px solid #a6bce7;border-radius:5px;

@@ -27,6 +27,7 @@ function room(file){
     assert.fail("expected a confirmed kill");
   }
   return {get arena(){return arena;},killer,kill,enter,
+    advance(ms){now+=ms;},
     restart(){arena=make();seq=0;return enter("a");},
     nextHour(){now=HOUR;arena.tick();}};
 }
@@ -48,6 +49,45 @@ test("one physical gem advances the shared bar once, only on its killer's pickup
   assert.equal(arena.status().exp,state.exp);
   assert.equal(arena.status().level,state.level);
   assert.ok(!JSON.stringify([arena.status(),arena.roster(),arena.tick()]).match(/picks|rollSeed|gems|boxes/));
+});
+
+test("capture resets shared growth, unclaimed drops and all chest choices but retains hourly locks",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"war-break-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const sim=room(join(dir,"round.json")),a=sim.killer;
+  const arena=sim.arena;
+  const spare=sim.kill();
+  arena.collect(a.id,[sim.kill(),sim.kill(),sim.kill()]);
+  assert.equal(arena.status().level,5);
+  const b=sim.enter("b"),absent=sim.enter("gone");
+  assert.equal(arena.pickChest(a.id,0,1),1);
+  assert.equal(arena.pickChest(absent.id,0,2),2);
+  arena.leave(absent.id);
+  for(let seq=1;seq<=48;seq++){
+    sim.advance(2000);
+    arena.control(b.id,{t:"native",life:b.spawn[6],seq,hits:[[0,3000,0]]});
+  }
+  assert.equal(arena.status().epoch,1);
+  assert.deepEqual(arena.roster(),[]);
+  assert.equal(arena.collect(a.id,[spare]),false);
+  assert.equal(arena.status().level,1);
+  assert.equal(arena.status().exp,0);
+  assert.equal(arena.status().previous,null);
+  assert.equal(arena.rank().find(row=>row.id==="b").captures,1);
+  assert.equal(arena.join(user("b"),hero,{...kit,skills:[...kit.skills].reverse()},0).error,"locked");
+  assert.equal(arena.join({...user("a"),guild:"b"},hero,kit,0).error,"switched");
+  arena.close();
+  const back=sim.restart(),again=sim.arena;
+  assert.equal(again.status().holder,"b");
+  for(const p of [back,sim.enter("gone"),sim.enter("b")]){
+    assert.deepEqual(p.picks,[]);
+    assert.equal(again.pickChest(p.id,0,1,spare),null);
+    assert.equal(p.spawn[5],0);
+  }
+  assert.ok(again.collect(back.id,[spare]));
+  assert.equal(again.status().exp,0);
+  assert.equal(again.status().level,1);
+  again.close();
 });
 
 test("every fifth shared level raises the guarantee and paid ceiling, never personal level",()=>{

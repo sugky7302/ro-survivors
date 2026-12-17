@@ -540,12 +540,12 @@ test("ranking never adds another capture and uses owner, kills, then earliest ca
   assert.equal(r.holder,"a");
   assert.equal(r.rows[0].captures,1);
   assert.equal(r.sequence,0);
-  assert.equal(creditCapture(r,r.rows[0]),false);
+  assert.equal(creditCapture(r,r.rows[0],HOUR+500),false);
   r.rows.push(team("b",0));
-  assert.equal(creditCapture(r,r.rows[1]),true);
-  assert.equal(creditCapture(r,r.rows[1]),false);
-  assert.equal(creditCapture(r,r.rows[0]),true);
-  assert.equal(creditCapture(r,r.rows[1]),true);
+  assert.equal(creditCapture(r,r.rows[1],HOUR+500),true);
+  assert.equal(creditCapture(r,r.rows[1],HOUR+30500),false);
+  assert.equal(creditCapture(r,r.rows[0],HOUR+30500),true);
+  assert.equal(creditCapture(r,r.rows[1],HOUR+60500),true);
   assert.deepEqual(r.rows.map(x=>[x.captures,x.reached]),[[2,2],[2,3]]);
   assert.equal(standings(r.rows,"a")[0].id,"a");
 });
@@ -555,8 +555,8 @@ test("opening credit, eleven alternating breaks and the hourly result all use on
   const arena=createGuildWar({now:()=>at,owner:team("home",0)});
   const notices=[];
   arena.subscribe(notice=>notices.push(notice));
-  const defenders=arena.join(user("home"),hero,build(),0);
-  const visitors=arena.join(user("away"),hero,build(),0);
+  arena.join(user("home"),hero,build(),0);
+  arena.join(user("away"),hero,build(),0);
   const counts=rows=>Object.fromEntries(rows.map(row=>[row.id,row.captures]));
   assert.deepEqual(counts(arena.status().rows),{home:1,away:0});
   assert.equal(arena.status().epoch,0);
@@ -564,10 +564,11 @@ test("opening credit, eleven alternating breaks and the hourly result all use on
   assert.deepEqual(notices,[]);
   let seq=0;
   for(let epoch=0;epoch<11;epoch++){
-    const {id}=epoch%2===0?visitors:defenders;
+    const {id,spawn}=arena.join(user(epoch%2===0?"away":"home"),hero,build(),0);
+    if(epoch)at+=30000;
     for(let hit=0;hit<Math.ceil(METAL_HP/3000);hit++){
       at+=2000;
-      arena.control(id,{t:"native",seq:++seq,life:1,hits:[[0,3000,epoch]]});
+      arena.control(id,{t:"native",seq:++seq,life:spawn[6],hits:[[0,3000,epoch]]});
     }
     const captures=1+Math.ceil(epoch/2);
     const event=arena.tick().events.find(e=>e.kind==="capture");
@@ -611,7 +612,7 @@ test("a legacy journal credits the original guild once, including when the prior
     assert.deepEqual(status.rows.map(r=>[r.id,r.captures,r.openingOwner]),[["home",6,true],["away",6,false]]);
     assert.deepEqual(status.previous.rows.map(r=>[r.id,r.captures,r.openingOwner]),[["home",3,false],["prior",2,true]]);
     assert.equal(status.holder,"away");
-    assert.equal(status.metal,24690);
+    assert.equal(status.metal,12345/18000*METAL_HP);
     assert.equal(status.epoch,11);
     assert.deepEqual(arena.tick().events,[]);
     arena.save();
@@ -624,28 +625,78 @@ test("a legacy journal credits the original guild once, including when the prior
   assert.equal(next.rows[0].captures,1);
 });
 
-test("v2 siege health converts once and the next capture restores the new maximum",t=>{
+for(const v of [2,3])test("v"+v+" siege health converts once and the next capture restores the new maximum",t=>{
   const dir=mkdtempSync(join(tmpdir(),"war-metal-"));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const file=join(dir,"war.json");
   let at=1;
   const opts={file,now:()=>at};
-  const round={...newRound(at),hp:9000};
-  writeFileSync(file,JSON.stringify({v:2,round,seats:[],serial:0}));
+  const round={...newRound(at),hp:v===2?9000:18000};
+  delete round.metalProtectedUntil;
+  writeFileSync(file,JSON.stringify({v,...v===3?{maxMetal:36000}:{},round,seats:[],serial:0}));
   const migrated=createGuildWar(opts);
-  assert.equal(migrated.status().metal,18000);
-  assert.equal(migrated.status().maxMetal,36000);
+  assert.equal(migrated.status().metal,71000);
+  assert.equal(migrated.status().maxMetal,142000);
+  assert.equal(migrated.status().metalProtectedUntil,0);
   migrated.save();
   const arena=createGuildWar(opts);
-  assert.equal(arena.status().metal,18000);
+  assert.equal(arena.status().metal,71000);
   const {id}=arena.join(user("away"),hero,build(),0);
-  for(let seq=1;seq<=6;seq++){
+  for(let seq=1;seq<=Math.ceil(71000/3000);seq++){
     at+=2000;
     arena.control(id,{t:"native",seq,life:1,hits:[[0,3000,0]]});
   }
   assert.equal(arena.status().holder,"away");
-  assert.equal(arena.status().metal,36000);
-  assert.equal(createGuildWar(opts).status().metal,36000);
+  assert.equal(arena.status().metal,142000);
+  assert.equal(createGuildWar(opts).status().metal,142000);
+});
+
+test("only a break starts the global 30s protection, including across restart and late entry",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"war-protection-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  let at=100;
+  const options={file:join(dir,"war.json"),now:()=>at,random:()=>.2};
+  let arena=createGuildWar(options);
+  const enter=(id,reconnect=false)=>arena.join(user(id),hero,build(),0,reconnect);
+  const hit=(seat,seq,epoch,damage=3000)=>arena.control(seat.id,{
+    t:"native",seq,life:seat.spawn[6],hits:[[0,damage,epoch]],
+  });
+  const a=enter("a");
+  assert.equal(arena.status().metalProtectedUntil,0);
+  hit(a,1,0);
+  assert.equal(arena.status().metal,139000,"no delay on first entry");
+  for(let i=2;i<=48;i++){
+    at+=2000;hit(a,i,0);
+  }
+  const brokenAt=at;
+  const deadline=at+30000;
+  assert.equal(arena.status().metalProtectedUntil,deadline);
+  assert.equal(arena.tick().metalProtectedUntil,deadline);
+  assert.equal(arena.status().holder,"a");
+  assert.equal(arena.status().metal,142000);
+  assert.equal(enter("a",true).error,"restarted");
+  const early=enter("b");
+  hit(early,1,1);
+  assert.equal(arena.status().metal,142000);
+  arena.close();
+  at=brokenAt+20000;
+  arena=createGuildWar(options);
+  const b=enter("b",true),late=enter("late"),defender=enter("a");
+  assert.equal(arena.status().metalProtectedUntil-at,10000);
+  hit(b,1,1);hit(late,1,1);
+  at=deadline-1;
+  hit(late,2,1);
+  assert.equal(arena.status().metal,142000);
+  at=deadline;
+  hit(defender,1,1);hit(b,2,0);
+  assert.equal(arena.status().metal,142000,"holder and old hits still rejected");
+  hit(late,3,1);hit(b,3,1);
+  assert.equal(arena.status().metal,136000,"both attackers unlock on the same millisecond");
+  hit(enter("new"),1,1);
+  assert.equal(arena.status().metal,133000,"a later join has no private wait");
+  at=HOUR;
+  assert.equal(arena.status().metalProtectedUntil,0);
+  arena.close();
 });
 
 test("old and updated services give identical rankings and notices during rollout",()=>{
@@ -851,7 +902,7 @@ test("castle walk grid, host migration, stale captures and native monster report
   const b=arena.join(user("b"),hero,build(),0);
   assert.ok(allowedPoint(CENTER.x,CENTER.y));
   assert.ok(!allowedPoint(0,0));
-  const send=(p,seq,fields={})=>arena.control(p.id,{t:"native",seq,life:1,...fields});
+  const send=(p,seq,fields={})=>arena.control(p.id,{t:"native",seq,life:p.spawn[6],...fields});
   send(a,1,{x:0,y:0});send(b,1);
   const start=arena.tick(),m=start.entities.find(e=>e[0]<0);
   assert.equal(start.host,a.id);
@@ -867,11 +918,14 @@ test("castle walk grid, host migration, stale captures and native monster report
     now+=2000;send(a,++seq,{hits:[[0,3000,0]]});send(b,seq);
   }
   assert.equal(arena.status().holder,"a");
-  send(b,++seq,{hits:[[0,1000,0]]});
+  assert.equal(arena.roster().length,0);
+  assert.equal(arena.tick().host,null);
+  now+=30000;
+  const returned=arena.join(user("b"),hero,build(),0);
+  send(returned,++seq,{hits:[[0,1000,0]]});
   assert.equal(arena.status().metal,METAL_HP);
-  send(b,++seq,{hits:[[0,1000,1]]});
+  send(returned,++seq,{hits:[[0,1000,1]]});
   assert.equal(arena.status().metal,METAL_HP-1000);
-  arena.leave(a.id);
   assert.equal(arena.tick().host,b.id);
 });
 
@@ -960,6 +1014,63 @@ test("party sockets bind each live slot and reject mixed, incomplete or stale gr
   at=HOUR;
   assert.equal((await waiting.read()).error,"ended");
   assert.equal(arena.roster().length,0);
+});
+
+test("both sides including the last hitter return to preparation, with stale reconnects fenced out",{timeout:10000},async t=>{
+  const {createPartyServer}=await import("../server/party-server.mjs");
+  const {WebSocket}=await import("ws");
+  const {randomUUID}=await import("node:crypto");
+  const {on,once}=await import("node:events");
+  let at=1;
+  const arena=createGuildWar({now:()=>at,owner:team("home",0)});
+  const users=new Map();
+  const app=createPartyServer({guildWar:{arena,redeem:token=>users.get(token)}});
+  const url=(await app.listen()).replace("http:","ws:")+"/guild-war/socket";
+  t.after(()=>app.close());
+  async function open(name,extra={}){
+    const token=randomUUID(),ws=new WebSocket(url,{origin:"http://localhost:8214"});
+    users.set(token,user(name));
+    const stream=on(ws,"message",{signal:t.signal});
+    const send=packet=>ws.send(JSON.stringify(packet));
+    const read=async type=>{
+      for(;;){
+        const packet=JSON.parse((await stream.next()).value[0].toString());
+        if(packet.t===type||packet.t==="error")return packet;
+      }
+    };
+    await once(ws,"open");
+    send({t:"join",v:WAR_PROTOCOL,start:0,profile:hero,build:build(),token,...extra});
+    return {send,read,info:await read("welcome")};
+  }
+  const home=await open("home"),away=await open("away");
+  assert.equal(home.info.t,"welcome");
+  assert.equal(away.info.t,"welcome");
+  for(let seq=1;seq<=47;seq++){
+    at+=2000;
+    arena.control(away.info.me,{t:"native",seq,life:1,hits:[[0,3000,0]]});
+  }
+  assert.equal(arena.status().metal,1000);
+  at+=2000;
+  away.send({t:"native",seq:48,life:1,hits:[[0,1000,0],[0,3000,1]]});
+  for(const peer of [home,away]){
+    const reset=await peer.read("restart");
+    assert.equal(reset.t,"restart");
+    assert.equal(reset.metalProtectedUntil,at+30000);
+    assert.equal(reset.holder,"away");
+    assert.equal(reset.epoch,1);
+    assert.equal(reset.metal,METAL_HP);
+    assert.ok(!("rollSeed" in reset||"picks" in reset));
+  }
+  assert.deepEqual(arena.roster(),[]);
+  const stale=await open("home",{reconnect:true,epoch:0});
+  assert.equal(stale.info.error,"restarted");
+  assert.deepEqual(arena.roster(),[]);
+  at+=20000;
+  const again=await open("home");
+  assert.equal(again.info.metalProtectedUntil-at,10000);
+  assert.equal(again.info.level,1);
+  assert.deepEqual(again.info.picks,[]);
+  assert.equal((await again.read("frame")).metalProtectedUntil,at+10000);
 });
 
 test("live socket uses redeemed membership, rejects forged damage and closes with the old round's winner",async t=>{

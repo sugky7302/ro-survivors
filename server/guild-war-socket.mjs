@@ -40,7 +40,7 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
   }
   function welcome(ws,user,start,joined,status){
     const old=connections.get(user.seat);
-    ws.seat=user.seat;ws.guild=user.guild;ws.round=start;ws.id=joined.id;
+    ws.seat=user.seat;ws.guild=user.guild;ws.round=start;ws.epoch=status.epoch;ws.id=joined.id;
     connections.set(user.seat,ws);
     if(old)dismiss(old,"replaced");
     ws.send(JSON.stringify({t:"welcome",me:ws.id,spawn:joined.spawn,profile:joined.profile,...status}));
@@ -74,7 +74,7 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
     let group=waiting.get(room);
     if(group&&!validGroup(group)){cancel(group,"party");return dismiss(ws,"party");}
     if(!group){
-      group={room,start:msg.start,peers:new Map(),until:rateNow()+120000};
+      group={room,start:msg.start,epoch:arena.epoch,peers:new Map(),until:rateNow()+120000};
       waiting.set(room,group);
       warWaiting(room,true);
     }
@@ -90,6 +90,7 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
     for(const peer of group.peers.values())peer.send(notice);
   }
   function admitParty(group){
+    if(group.epoch!==arena.epoch)return cancel(group,"restarted");
     const peers=[...group.peers.values()];
     if(peers.some(p=>!p.entry))return;
     if(!validGroup(group))return cancel(group,"party");
@@ -104,7 +105,7 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
     if(ws.group)cancel(ws.group,"party_cancelled");
     if(ws.id && connections.get(ws.seat)===ws){
       connections.delete(ws.seat);
-      if(arena.start===ws.round)arena.leave(ws.id);
+      if(arena.start===ws.round&&arena.epoch===ws.epoch)arena.leave(ws.id);
     }
   }
   sockets.on("connection",ws=>{
@@ -113,17 +114,17 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
     ws.on("close",()=>detach(ws));
     ws.on("message",async(raw,binary)=>{
       if(ws.readyState!==WebSocket.OPEN)return;
+      if(ws.id&&(ws.round!==arena.start||ws.epoch!==arena.epoch||connections.get(ws.seat)!==ws))return;
       let msg;
       try{if(binary)throw Error();msg=JSON.parse(raw.toString());}catch{return dismiss(ws,"invalid");}
       if(!msg||typeof msg!=="object")return dismiss(ws,"invalid");
       if(ws.id&&msg.t==="native"){
         if(limited("war:move:"+ws.seat,1,50,1000))return dismiss(ws,"rate");
-        if(ws.round===arena.start && connections.get(ws.seat)===ws)arena.control(ws.id,msg);
+        arena.control(ws.id,msg);
         return;
       }
 <<<<<<< HEAD
       if(ws.id&&(msg.t==="gems"||msg.t==="chest")){
-        if(ws.round!==arena.start||connections.get(ws.seat)!==ws)return;
         if(limited("war:loot:"+ws.seat,1,30,1000))return dismiss(ws,"rate");
         if(msg.t==="gems"){
           if(arena.collect(ws.id,msg.ids))ws.send(JSON.stringify({t:"gems",ids:msg.ids}));
@@ -148,9 +149,11 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
           (ws.group&&(!ws.group.authorizing||msg.start!==ws.group.start))||
           (ws.id && rateNow()-ws.checked<5000))return dismiss(ws,"invalid");
       ws.pending=true;
+      const epoch=arena.epoch;
       try{
         const user=await redeem(msg.token);
         if(ws.readyState!==WebSocket.OPEN)return;
+        if(epoch!==arena.epoch)return dismiss(ws,"restarted");
         if(ws.group&&(!user?.guild||!user.seat))return cancel(ws.group,"party_guild");
         if(!user?.guild||!user.seat || (ws.id&&(user.seat!==ws.seat||user.guild!==ws.guild)))
           return dismiss(ws,"membership");
@@ -161,6 +164,7 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
           ws.entry={user,profile:msg.profile,build:msg.build};
           return admitParty(ws.group);
         }
+        if(msg.reconnect&&(msg.epoch??0)!==arena.epoch)return dismiss(ws,"restarted");
         const joined=arena.join(user,msg.profile,msg.build,msg.start,msg.reconnect===true);
         if(joined.error)return dismiss(ws,joined.error,{job:joined.job,build:joined.build});
 <<<<<<< HEAD
@@ -183,6 +187,7 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
     if(!sockets.clients.size)return;
     for(const group of waiting.values()){
       if(group.start!==state.start)cancel(group,"ended");
+      else if(group.epoch!==state.epoch)cancel(group,"restarted");
       else if(group.until<=rateNow())cancel(group,"party_timeout");
       else if(!validGroup(group))cancel(group,"party");
     }
@@ -192,10 +197,15 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
       lastRevision=state.revision;
       for(const ws of connections.values())ws.updated=false;
     }
+    let restart;
     for(const ws of sockets.clients){
       if(ws.readyState!==WebSocket.OPEN||ws.group)continue;
       if(ws.id&&state.start!==ws.round){
         ws.send(JSON.stringify({t:"result",...arena.status().previous}));ws.close(1000,"ended");continue;
+      }
+      if(ws.id&&state.epoch!==ws.epoch){
+        restart??=JSON.stringify({t:"restart",...arena.status()});
+        ws.send(restart);ws.close(1000,"restarted");continue;
       }
       if(ws.until<=rateNow()){dismiss(ws,"expired");continue;}
       if(!ws.id)continue;

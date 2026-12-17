@@ -69,7 +69,7 @@ function makeHud(game,session,emblem,quit){
       }
       if(cost.textContent!==price)cost.textContent=price;
     },
-    status(packet,defense,locked,respawnMs){
+    status(packet,defense,locked,respawnMs,metalWait){
       objective.hp=packet.hp;
       game.events.onBosses([objective]);
       const title=bar.querySelector(".boss-name span:last-child");
@@ -84,8 +84,9 @@ function makeHud(game,session,emblem,quit){
         if(seconds.textContent!==left)seconds.textContent=left;
         countdown.style.setProperty("--remaining",Math.min(1,respawnMs/RESPAWN));
       }
-      focus.disabled=defense||respawnMs>0;
-      focus.textContent=defense?"防守金屬":locked?"解除鎖定":"鎖定金屬";
+      focus.disabled=defense||respawnMs>0||metalWait>0;
+      focus.textContent=metalWait>0?"金屬無敵 "+metalWait+" 秒":defense?"防守金屬":locked?"解除鎖定":"鎖定金屬";
+      focus.title=metalWait>0?"華麗金屬無敵中，剩餘 "+metalWait+" 秒":defense?"守方不能攻擊華麗金屬":"";
     },
     destroy(){game.events.onBosses([]);group.remove();countdown.remove();},
   };
@@ -306,7 +307,9 @@ export function mountNativeWar({game:g,session,build,native,emblem,send,quit}){
     host=packet.host===me;
     const defense=packet.holder===myGuild;
     if(epoch!==packet.epoch){epoch=packet.epoch;remove(0);native.capture(g,CENTER);}
-    if(defense)remove(0);
+    // Keep the scenery visible without exposing an auto-attack or AoE target.
+    const metalWait=Math.max(0,Math.ceil(((packet.metalProtectedUntil??0)-packet.at)/1000));
+    if(defense||metalWait)remove(0);
     else ensure(0,null,CENTER.x,CENTER.y,packet.hp,session.maxMetal);
     for(const [id,x,y,hp,face,,spawn,attack,ready] of packet.entities){
       if(id===me)continue;
@@ -363,7 +366,7 @@ export function mountNativeWar({game:g,session,build,native,emblem,send,quit}){
     }
     if(packet.hp<oldHp)metal.hit();
     oldHp=packet.hp;
-    hud.status(packet,defense,selected===0,Math.max(0,own[5]-packet.at));
+    hud.status(packet,defense,selected===0,Math.max(0,own[5]-packet.at),metalWait);
     g.guildWar.waiting=packet.paused;
     g.state=picking?"levelup":packet.paused?"partywait":"playing";
     growth.sync(packet);

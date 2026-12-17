@@ -1,7 +1,7 @@
 import { warRanking } from "./standalone-guild-war-ranking.js";
 import { mountWarHistory } from "./standalone-guild-war-history.js";
 import {partyServerURL} from "./standalone-party-client.js";
-import {WAR_JOBS,WAR_CARDS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,PVP_RATIO,freshBuild,warBuild,warStats,
+import {WAR_JOBS,WAR_CARDS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,METAL_PROTECTION_MS,PVP_RATIO,freshBuild,warBuild,warStats,
   warAppearance,gearOptions,warSlots,warSkillSelection,equipWeapon,validWarTalents,guaranteedChests,chestLimit} from "./standalone-guild-war-rules.js";
 import {mountNativeWar} from "./standalone-guild-war-view.js";
 import {warLoadout,WAR_RECORD_SLOTS} from "./standalone-guild-war-loadout.js";
@@ -14,6 +14,7 @@ const labels={
   membership:"會籍已變更，請重新確認。",unavailable:"戰鬥服務暫時無法驗證會籍。",
   build:"請確認職業天賦、技能、裝備與插槽。", ended:"上一場已結束，請重新開啟公會戰。",
   switched:"本場已代表另一公會參戰。",replaced:"已在其他視窗出戰。",
+  restarted:"華麗金屬已被擊破，戰場已重開，請重新進場。",
   party:"隊伍或連線已變更，請全員確認隊伍後重新進場。",
   party_guild:"組隊進場須全員加入同一個公會，隊伍尚未進場。",
   party_cancelled:"隊友取消或未通過檢查，請全員重新按「組隊進場」。",
@@ -58,8 +59,13 @@ export function openGuildWar({profile,guild,member,native,current,emblem,ticket,
   const close=()=>scene?void leave("close"):root.close();
   get(".ro-title button").onclick=close;
   document.body.append(root);
+<<<<<<< HEAD
   const memory=warLoadout(member,job),saved=memory.read();
   let build=saved?.build??freshBuild(job),page=0,endpoint,round,arena,socket,renew,retry,timeout,disposed=false;
+=======
+  const memory=warLoadout(member,job,undefined,gender),saved=memory.read();
+  let build=saved?.build??freshBuild(job),page="talents",endpoint,round,arena,socket,renew,retry,timeout,entryEpoch,disposed=false;
+>>>>>>> 5defc424 (Restart the siege after every Emperium break and protect its 142,000 HP for 30 seconds)
   let locked=saved?.start!=null,connecting=false,retries=0,pendingStatus,validUntil=0,scene,returning=false;
 <<<<<<< HEAD
   let cards;
@@ -237,13 +243,13 @@ export function openGuildWar({profile,guild,member,native,current,emblem,ticket,
     }else if(page==="records"){
       renderRecords();
     }else{
-      content.append(text("p",`每小時一場。擊破華麗金屬的最後一擊記 1 次，金屬回滿，攻佔者改為防守。來自敵方玩家的傷害降至原本的 ${PVP_RATIO*100}%，同公會免傷。`),
+      content.append(text("p",`華麗金屬被擊破後，全員回戰前準備，最後一擊的公會改為防守。金屬重生時回滿血，全場共用 ${METAL_PROTECTION_MS/1000} 秒無敵時間。來自敵方玩家的傷害降至原本的 ${PVP_RATIO*100}%，同公會免傷。`),
         text("p",round?.holdPoints
           ? `👑 原城主開場已有 1 次攻佔。每次攻佔得 1 分，整點時的守方另得 ${round.holdPoints} 分。最高分獲勝，同分依序看原城主、擊殺數、先達成者。`
           : "👑 原城主開場已有 1 次攻佔。攻佔最多者獲勝，並列時原城主優先，其餘先比擊殺數，再比達成順序。"));
       if(round){
         content.append(text("h3","戰場 Lv."+round.level+"　保底 "+guaranteedChests(round.level)+" 箱，最多 "+chestLimit(round.level)+" 箱"),
-          text("p","全場共享經驗，個人打怪最多領先 5 級。每 5 級補足一次免費開箱，另可花 Zeny 提前開 2 箱。同場重進沿用已選的寶箱獎勵。"));
+          text("p","全場共享經驗，個人打怪最多領先 5 級。每 5 級補足一次免費開箱，另可花 Zeny 提前開 2 箱。每次攻佔後，戰場從 Lv.1 開始，寶箱和場內成長重算。"));
         const defense=text("h3",null,"war-defense");
         defense.append(text("span","本場防守　"+(round.rows.find(r=>r.id===round.holder)?.name??"尚無")),
           text("span","華麗金屬 "+Math.ceil(round.metal)+" / "+round.maxMetal));
@@ -823,7 +829,8 @@ export function openGuildWar({profile,guild,member,native,current,emblem,ticket,
       const ws=socket=new WebSocket(url);
       timeout=setTimeout(()=>{if(ws===socket)ws.close();},9000);
       const display={name:profile.name,look:warAppearance(job,profile.look,build.gear.weapon)};
-      const join=token=>ws.send(JSON.stringify({t:"join",v:WAR_PROTOCOL,start:round.start,token,profile:display,build,reconnect:rejoin}));
+      const join=token=>ws.send(JSON.stringify({t:"join",v:WAR_PROTOCOL,start:round.start,token,profile:display,build,
+        reconnect:rejoin,...rejoin?{epoch:entryEpoch}:{}}));
       ws.onopen=()=>grouped?ws.send(JSON.stringify({t:"party",v:WAR_PROTOCOL,start:round.start,party})):join(pass);
       ws.onmessage=async event=>{
         if(disposed||socket!==ws)return;
@@ -857,9 +864,14 @@ export function openGuildWar({profile,guild,member,native,current,emblem,ticket,
           return fail(packet.error==="locked"?"請換回本場原職業。":labels[packet.error]??"無法加入公會戰。");
         }
         if(packet.t==="result")return leave("finish",packet);
+        if(packet.t==="restart"){
+          round=packet;validUntil=0;entryEpoch=undefined;
+          const holder=packet.rows.find(row=>row.id===packet.holder)?.name;
+          return leave("restart",(holder?holder+" 攻佔城池。":"")+"戰場已重開，等級和寶箱已重算。");
+        }
         if(packet.t==="welcome"){
           clearTimeout(timeout);
-          connecting=false;retries=0;locked=true;
+          connecting=false;retries=0;locked=true;entryEpoch=packet.epoch;
           memory.save(build,packet.start);
           try{launch(packet);}catch(error){
             console.warn("[guild war] Scene unavailable",error);
