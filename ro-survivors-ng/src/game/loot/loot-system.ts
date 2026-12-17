@@ -387,6 +387,8 @@ export interface MonsterDropInput {
   readonly difficulty: DifficultyConfig;
   readonly stageTier: StageTier;
   readonly isStory: boolean;
+  /** 詛咒寶箱守衛：死亡不再掉寶箱，避免守衛→寶箱→守衛無限循環。 */
+  readonly noChest?: boolean;
   readonly isSeason: boolean;
   /** 裝備效果提供的額外尋寶倍率（例如獵人的直覺）。 */
   readonly lootBonus?: number;
@@ -628,7 +630,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     }
 
     if (monster.elite) {
-      pushPickup('chest', 0, 6, 0);
+      if (!input.noChest) pushPickup('chest', 0, 6, 0);
       pushPickup('meat', -14, 4, MEAT_BASE_HEAL);
       droppedMeat = true;
       const eliteZeny = Math.max(1, Math.round((15 + monster.exp * 3) * input.zenyMult));
@@ -638,7 +640,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
         const mobZeny = Math.max(1, Math.round((1 + Math.ceil(monster.exp / 2)) * input.zenyMult));
         pushPickup('zeny', -8, 4, mobZeny);
       }
-      if (!input.isStory && rng() < MOB_CHEST_DROP_CHANCE * (1 + (input.exploration ?? 0))) {
+      if (!input.isStory && !input.noChest && rng() < MOB_CHEST_DROP_CHANCE * (1 + (input.exploration ?? 0))) {
         pushPickup('chest', 0, 6, 0);
       }
       const pityInterval = input.isStory ? MEAT_STORY_PITY_INTERVAL_SEC : MEAT_PITY_INTERVAL_SEC;

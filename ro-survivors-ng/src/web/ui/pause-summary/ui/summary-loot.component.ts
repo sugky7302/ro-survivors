@@ -39,6 +39,7 @@ let nextTooltipId = 0;
   selector: 'ro-summary-loot',
   imports: [RoGearIconComponent, TranslatePipe, RoQualityTooltipDirective, RoTooltipContentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.data-mode]': 'mode()' },
   template: `
     <div class="go-loot" data-testid="summary-loot">
       @for (group of groups(); track group.label) {
@@ -120,9 +121,25 @@ let nextTooltipId = 0;
     .loot-tip-heading small { display: block; }
     .loot-tip ul { margin: 0; padding: 7px 10px; list-style: none; display: grid; gap: 3px; }
     @media (max-width: 720px) { .go-loot { grid-template-columns: minmax(0, 1fr); } }
+    /* 格子模式：格子尺寸固定，欄數由容器寬度決定，只允許垂直捲動。 */
+    :host([data-mode='grid']) { display: flex; flex-direction: column; min-height: 0; }
+    :host([data-mode='grid']) .loot-gear-icon { --gear-icon-size: 44px; }
+    :host([data-mode='grid']) .go-loot { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
+    :host([data-mode='grid']) .go-box { display: flex; flex-direction: column; min-height: 0; padding-bottom: 8px; }
+    :host([data-mode='grid']) .go-box:first-child { flex: 3 1 0; }
+    :host([data-mode='grid']) .go-box:not(:first-child) { flex: 2 1 0; }
+    :host([data-mode='grid']) .go-items, :host([data-mode='grid']) .go-cards { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto;
+      display: grid; grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: max-content;
+      justify-content: start; align-content: start; gap: 6px; }
+    :host([data-mode='grid']) .go-items { grid-template-columns: repeat(auto-fill, 44px); }
+    :host([data-mode='grid']) .go-cards { grid-template-columns: repeat(auto-fill, 96px); }
+    :host([data-mode='grid']) .go-items img { width: 44px; height: 44px; }
+    :host([data-mode='grid']) .go-cards img { width: 96px; height: 128px; }
   `,
 })
 export class SummaryLootComponent {
+  /** row：單列橫向捲動（暫停畫面）。grid：固定格子換行、只垂直捲動（結算畫面）。 */
+  readonly mode = input<'row' | 'grid'>('row');
   readonly items = input.required<readonly SummaryLootItemView[]>();
   readonly cards = input.required<readonly SummaryLootItemView[]>();
 

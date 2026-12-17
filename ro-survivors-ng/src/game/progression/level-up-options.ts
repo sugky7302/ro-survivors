@@ -11,7 +11,7 @@ import { getStartSkill } from '../jobs/jobs.rules';
 import { rollQualityIndex } from '../loot/loot-system';
 import { getJobSkillPool } from '../skills/job-skill-pool.catalog';
 import {
-  eligibleCastCards, eligibleEvolution, eligibleThresholdCards, EVOLVE_EFFECT, EVOLVE_RARITY,
+  eligibleCastCards, eligibleEvolution, eligibleThresholdCards, EVOLVE_EFFECT, EVOLVE_PAIR_WEIGHT, EVOLVE_RARITY, evolutionTrackedSkills,
 } from '../skills/mechanic-cards.catalog';
 import { getSkillAspectRemaining, rollSkillUpgrade } from '../skills/rules/skill-upgrade-roll';
 import { PROJECTILE_CAP_SKILLS } from '../skills/skill-count-unit';
@@ -73,9 +73,11 @@ function takeWeightedChoice(
   focusedIds: ReadonlySet<string>,
   rng: () => number,
   expedition?: LevelPickerRollContext['expedition'],
+  boost?: ReadonlySet<string>,
 ): BattlePickerChoice {
   const weightOf = (c: BattlePickerChoice): number =>
     (focusedIds.has(c.targetId) ? FOCUS_WEIGHT_MULTIPLIER : 1) *
+    (boost?.has(c.targetId) ? EVOLVE_PAIR_WEIGHT : 1) *
     (c.kind === 'new_skill' ? (expedition?.pool.find(skill => skill.id === c.targetId)?.weight ?? 100) / 100 : 1);
   const total = pool.reduce((sum, c) => sum + weightOf(c), 0);
   let r = rng() * total;
@@ -377,13 +379,15 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
     if (core >= 0) picked.push(fresh.splice(core, 1)[0]!);
     // 進化卡與門檻卡保底先於天賦候選，遠征升級達標時必定出現。
     const integrated = ctx.expedition.talentDraws !== undefined;
-    // 新版（天賦成長規則）改由逐技能抽卡流程決定卡種，不再另外保底。
-    for (const guaranteed of integrated ? [] : [buildEvolutionChoice(ctx), buildThresholdChoice(ctx)]) {
+    // 新版（天賦成長規則）由逐技能抽卡決定門檻卡；進化卡仍保底，兩招達標後下一次升級必定出現。
+    for (const guaranteed of integrated ? [buildEvolutionChoice(ctx)] : [buildEvolutionChoice(ctx), buildThresholdChoice(ctx)]) {
       if (!guaranteed || picked.some(c => c.targetId === guaranteed.targetId)) continue;
       picked.push(guaranteed);
       const dup = upgrades.findIndex(c => c.targetId === guaranteed.targetId);
       if (dup >= 0) upgrades.splice(dup, 1);
     }
+    // 進化配對偏好：已持有配對中一招時，另一招的新技能卡與配對招的強化卡權重提高。
+    const tracked = integrated ? evolutionTrackedSkills(ctx.activeSkills, ctx.banishedIds) : undefined;
     // 每輪只抽一個天賦候選，避免大池擠掉一般強化與核心保底。
     if (!integrated && ctx.expedition.talentPool && learned) {
       const cards = talentCards(ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield)
@@ -394,7 +398,7 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
     while (picked.length < RUN_LEVEL_CARD_CHOICES && (fresh.length || upgrades.length)) {
       const learn = fresh.length && (!upgrades.length || !learned || picked.length === 0 ||
         (picked.length === 2 && ctx.rng() < 0.5));
-      picked.push(takeWeightedChoice(learn ? fresh : upgrades, ctx.focusedIds, ctx.rng, ctx.expedition));
+      picked.push(takeWeightedChoice(learn ? fresh : upgrades, ctx.focusedIds, ctx.rng, ctx.expedition, tracked));
     }
     // 技能卡全數用盡時，用通用天賦補位，避免整手空白。
     if (integrated && !picked.length) {

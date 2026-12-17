@@ -538,7 +538,7 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
   });
 });
 
-it('雷爆術只在中心發出一次特效，保留七段傷害判定', () => {
+it('雷爆術只在中心發出一次雷暴特效與一次地面範圍提示，保留七段傷害判定', () => {
   const { host, flushScheduled, counts } = createMockHost();
   const emitFx = vi.fn();
   const emitSfx = vi.fn();
@@ -546,10 +546,30 @@ it('雷爆術只在中心發出一次特效，保留七段傷害判定', () => {
   expect(executeActiveSkill(slot, { ...host, emitFx, emitSfx })).toBe(true);
   flushScheduled();
   expect(counts().directHits).toBe(7);
-  expect(emitFx).toHaveBeenCalledExactlyOnceWith(1060, 1000, expect.any(Number), 'fx_thunderstorm', 1000);
+  const fxCalls = emitFx.mock.calls;
+  expect(fxCalls.filter(([, , , fx]) => fx === 'fx_thunderstorm'))
+    .toEqual([[1060, 1000, expect.any(Number), 'fx_thunderstorm', 1000]]);
+  const hints = fxCalls.filter(([, , , fx]) => fx === 'fx_scatter_area');
+  expect(hints).toEqual([[1060, 1000, expect.any(Number), 'fx_scatter_area', expect.any(Number)]]);
+  const stormRadius = fxCalls.find(([, , , fx]) => fx === 'fx_thunderstorm')![2] as number;
+  expect(hints[0]![2]).toBeGreaterThan(stormRadius);
+  expect(fxCalls).toHaveLength(2);
   const castSounds = emitSfx.mock.calls.filter(([sound]) => sound === 'magician_thunderstorm');
   expect(castSounds).toEqual([['magician_thunderstorm', skillCastVolume('magician_thunderstorm', 0.45), 2]]);
 });
+
+it.each(['meteor_storm', 'storm_gust', 'lord_of_vermilion', 'heavens_drive', 'flaming_petals'])(
+  '%s 隨機散布落擊期間發出一次涵蓋散布範圍的地面提示', (id) => {
+    const { host, flushScheduled } = createMockHost();
+    const emitFx = vi.fn();
+    const slot = createRuntimeSkillSlot(id, false);
+    expect(executeActiveSkill(slot, { ...host, emitFx })).toBe(true);
+    flushScheduled();
+    const hints = emitFx.mock.calls.filter(([, , , fx]) => fx === 'fx_scatter_area');
+    expect(hints).toHaveLength(1);
+    expect(hints[0]![2]).toBeGreaterThan(0);
+    expect(hints[0]![4]).toBeGreaterThan(300);
+  });
 
 it.each(['firebolt', 'coldbolt', 'lightning'])('%s 各目標依序落下且不讀取戰鬥亂數', (id) => {
   /** 隔離目標選擇，讓測試直接觀察排程、傷害與亂數呼叫。 */
@@ -913,4 +933,32 @@ it('周圍沒有敵人時不開始詠唱，敵人出現才讀條；讀條開始�
   // 讀條結束時敵人已離開：不出手，但一定進冷卻。
   expect(hits).toHaveLength(0);
   expect(slot.cooldownMs).toBeGreaterThan(500);
+});
+
+it.each(['coldbolt', 'firebolt'])('%s 冷卻結束的那一步沒有敵人時，餘量不能偷跑進詠唱條', (id) => {
+  const { host } = createMockHost();
+  const target = host.findNearestEnemy(500)!;
+  let present = true;
+  const battle = {
+    ...host, expeditionAgi: 15,
+    findNearestEnemy: () => (present ? target : undefined),
+    findRandomEnemies: (count: number) => (present ? Array.from({ length: count }, () => target) : []),
+    dealDirectDamage: () => undefined,
+    scheduleAction: (_: number, fn: () => void) => fn(),
+  } as typeof host;
+  const slot = createRuntimeSkillSlot(id, false);
+  slot.readyOnLearn = true;
+  // 先正常施放一次，進入冷卻。
+  for (let t = 0; t < 3000 && slot.casts === 0; t += 16) tickSkillSlot(slot, 16, battle);
+  expect(slot.casts).toBe(1);
+  present = false;
+  let casting = 0;
+  for (let t = 0; t < 20000; t += 16) {
+    tickSkillSlot(slot, 16, battle);
+    if (slot.castingMs > 0 && slot.cooldownMs <= 0) casting++;
+  }
+  // 沒有敵人時不能出現詠唱條，也不能播起手聲。
+  expect(casting).toBe(0);
+  expect(slot.casts).toBe(1);
+  expect(slot.castingMs).toBe(0);
 });

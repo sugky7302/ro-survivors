@@ -150,6 +150,7 @@ export interface PauseSummaryView {
       <div class="overlay">
         <ro-window class="summary-window" [windowTitle]="titleKey(s.outcome) | translate">
           <div class="go-stats">
+           <div class="go-left">
             @if (s.boss; as boss) {
               <section class="go-box" data-testid="summary-boss">
                 <div class="go-box-title"><span>{{ 'battle.summary.bossTitle' | translate }}</span></div>
@@ -207,10 +208,6 @@ export interface PauseSummaryView {
             @if (s.hasExp && !s.cheatCommands?.length) {
               <section class="go-box">
                 <div class="go-box-title"><span>{{ 'battle.summary.harvestTitle' | translate }}</span></div>
-                <p class="level-change" data-testid="summary-level-change">
-                  <span>{{ 'battle.summary.levelChange' | translate: { label: 'Base', from: s.oldBaseLevel, to: s.newBaseLevel } }}</span>
-                  <span>{{ 'battle.summary.levelChange' | translate: { label: 'Job', from: s.oldJobLevel, to: s.newJobLevel } }}</span>
-                </p>
                 <div class="go-exp">
                   <span>{{ 'battle.summary.baseExp' | translate }}: <b>+{{ s.baseExpGained }}</b> · Base Lv <b>{{ s.newBaseLevel }}</b></span>
                   @if (s.baseLevelsGained > 0) {
@@ -226,17 +223,6 @@ export interface PauseSummaryView {
                   }
                   <div class="bar exp job" [class.full]="s.isJobMaxLevel"><div [style.width.%]="expPct(s.jobExpRatio)"></div></div>
                 </div>
-              </section>
-            }
-
-            @if (s.lootItems.length || s.lootCards.length) {
-              <ro-summary-loot [items]="s.lootItems" [cards]="s.lootCards" />
-            }
-
-            @if (s.goalLines?.length) {
-              <section class="go-box adventure-goal" aria-labelledby="adventure-goal-title">
-                <h3 id="adventure-goal-title" class="go-box-title">{{ 'stage.goal.summaryTitle' | translate }}</h3>
-                @for (line of s.goalLines; track $index) { <p class="goal-line">{{ line }}</p> }
               </section>
             }
 
@@ -289,6 +275,19 @@ export interface PauseSummaryView {
                 }
               </div>
             </section>
+           </div>
+           <div class="go-right">
+            @if (s.lootItems.length || s.lootCards.length) {
+              <ro-summary-loot class="go-right-loot" mode="grid" [items]="s.lootItems" [cards]="s.lootCards" />
+            }
+
+            @if (s.goalLines?.length) {
+              <section class="go-box adventure-goal" aria-labelledby="adventure-goal-title">
+                <h3 id="adventure-goal-title" class="go-box-title">{{ 'stage.goal.summaryTitle' | translate }}</h3>
+                @for (line of s.goalLines; track $index) { <p class="goal-line">{{ line }}</p> }
+              </section>
+            }
+           </div>
           </div>
           <div roWindowFooter class="btn-row pad">
             @if (canRerun() && !s.cheatCommands?.length) {
@@ -311,8 +310,20 @@ export interface PauseSummaryView {
       .overlay > ro-window { --ro-tooltip-zoom: 1; }
       .small-window { width: 290px; }
       .pause-btns { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; }
-      .summary-window { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); max-height: calc((100dvh - 24px) / var(--ui, 1)); }
-      .go-stats { margin: 2px 0 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+      /* 結算視窗占 90% 視窗，雙欄：左欄大綱／經驗／傷害，右欄固定寬度放戰利品與卡片。 */
+      .summary-window { width: calc(90vw / var(--ui, 1)); height: calc(90dvh / var(--ui, 1)); max-height: calc(90dvh / var(--ui, 1)); }
+      :host ::ng-deep .summary-window > .ro-body { flex: 1; overflow: hidden; }
+      .go-stats { display: grid; grid-template-columns: minmax(0, 1fr) var(--summary-right-width); gap: 12px; height: 100%; min-height: 0; text-align: left; --summary-right-width: 600px; }
+      .go-left, .go-right { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+      .go-left { overflow-y: auto; }
+      .go-right-loot { flex: 1; min-height: 0; }
+      @media (max-width: 960px) {
+        .summary-window { height: auto; }
+        :host ::ng-deep .summary-window > .ro-body { overflow-y: auto; }
+        .go-stats { display: flex; flex-direction: column; height: auto; }
+        .go-left { overflow: visible; }
+        .go-right-loot { flex: none; max-height: 360px; }
+      }
       .go-box { padding: 8px 10px; border-radius: 12px; background: var(--ro-surface); border: 1px solid var(--ro-line, light-dark(#c5d3ee, var(--ro-border))); box-shadow: 0 1px 2px #24304f14; }
       .go-box-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px;
         font-weight: 900; font-size: var(--fs-sm); letter-spacing: 0.6px; text-transform: uppercase; color: var(--ro-blue-2, #3a5bb4); }
@@ -334,7 +345,6 @@ export interface PauseSummaryView {
       .boss-dps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: var(--fs-sm); color: var(--ro-muted); }
       .boss-dps b { color: var(--ro-text, #24304f); }
       .bar.boss > div { background: linear-gradient(90deg, #c23b3b, #e86a5a); }
-      .level-change { margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 800; font-size: var(--fs-md); }
       .paused-loot { margin: 0 10px 10px; }
       .goal-line { margin: 2px 0 6px; font-size: var(--fs-sm); }
       .small-window:has(.paused-loot) { width: min(520px, calc((100vw - 32px) / var(--ui, 1))); }

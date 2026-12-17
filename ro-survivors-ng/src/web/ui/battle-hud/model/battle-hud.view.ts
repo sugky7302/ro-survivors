@@ -81,6 +81,10 @@ export interface BossHudView {
   readonly id: number;
   readonly nameKey: string;
   readonly tier: 'mvp' | 'mini';
+  /** 屬性標籤：語系鍵、識別碼（決定顏色）與屬性等級。 */
+  readonly elementKey?: string;
+  readonly element?: string;
+  readonly elementLevel?: number;
   readonly hp: number;
   readonly maxHp: number;
 }

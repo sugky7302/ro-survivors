@@ -4,6 +4,10 @@ import type { AtomDamageSource, SkillAtomImpactHost, SkillAtomTask } from './ski
 import { selectSkillConeAngle } from './skill-cone-targets';
 import { createDamageNumberSeries, type SkillExecutionHost } from './skill-execution-host';
 
+/** 散布型範圍技在落擊期間的地面範圍提示特效。 */
+export const SCATTER_AREA_FX = 'fx_scatter_area';
+export const SCATTER_AREA_TAIL_MS = 300;
+
 /** 範圍波次在施放時固定中心及倍率，在到期時取得各波目標。 */
 export interface SkillAreaPlan {
   readonly x: number;
@@ -27,6 +31,10 @@ export function scheduleAreaPulses(
   const interval = area.scatterRadius === undefined ? undefined : spec.tick;
   const gapMs = Math.round((interval ?? spec.burstGap ?? 0.25) * 1000);
   const firstMs = interval === undefined ? 0 : Math.round((spec.burstGap ?? 0) * 1000);
+  if (area.scatterRadius !== undefined) {
+    // 隨機散布的範圍技：整組落擊期間保留地面範圍提示。
+    host.emitFx(x, y, waveBaseRadius + area.scatterRadius, SCATTER_AREA_FX, firstMs + (hits - 1) * gapMs + SCATTER_AREA_TAIL_MS);
+  }
   const series = hits > 1 ? createDamageNumberSeries(host, firstMs + (hits - 1) * gapMs) : undefined;
   const scatter = scatterArea === undefined ? undefined : { area: scatterArea, factor: areaFactor };
   const fx = atom.fx ?? `fx_${spec.id}`;

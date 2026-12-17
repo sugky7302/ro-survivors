@@ -189,6 +189,9 @@ const MAX_BOSS_ROWS = 6;
               <div class="boss-name">
                 <span class="mvp-tag">{{ (boss.tier === 'mvp' ? 'hud.display.mvp' : 'hud.display.boss') | translate }}</span>
                 <span>{{ bossName }}</span>
+                @if (boss.elementKey) {
+                  <span class="mvp-tag element-tag" [attr.data-element]="boss.element">{{ boss.elementKey | translate }}@if (boss.elementLevel) { {{ boss.elementLevel }}}</span>
+                }
                 @if (boss.frenzyRate) {
                   <span>{{ 'battle.bossAttack.spectralFrenzy' | translate }} ×{{ boss.frenzyRate }}</span>
                 }

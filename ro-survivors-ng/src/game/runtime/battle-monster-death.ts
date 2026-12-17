@@ -241,6 +241,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     difficulty: this.difficulty,
     stageTier: this.waveState.script.stageTier,
     isStory: Boolean(this.config.isStory),
+    noChest: this.pickups.some(p => !p.dead && p.cursed && p.guardIds?.includes(monster.id)),
     isSeason: this.waveState.script.isSeason,
     isArena: this.waveState.script.isArena,
     hasAliveGroupSibling,

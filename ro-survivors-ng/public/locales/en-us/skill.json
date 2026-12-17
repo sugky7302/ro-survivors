@@ -4,8 +4,6 @@
     "attack": "Attack interval",
     "speed": "ASPD",
     "bonus": "Overflow damage",
-    "interval": "Cast interval",
-    "everySeconds": "{seconds} s",
     "cast": "Variable cast",
     "action": "Fixed action",
     "cooldown": "Base cooldown"

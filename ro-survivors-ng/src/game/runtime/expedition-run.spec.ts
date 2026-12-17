@@ -93,8 +93,8 @@ it('固定裝備完整跑到首領結算，續玩保留選卡歷史與獎勵', {
     .toEqual({ ...original, summary: { ...original.summary, baseExpGained: 0 } });
   expect(original.summary?.lootGear.every(item => item.baseProgress?.tier === 1)).toBe(true);
   expect({ threshold: original.threshold, boss: original.boss, damage: original.damage, cards: original.choices.length }).toEqual({
-    threshold: 130500, boss: 812900, cards: 33,
-    damage: [['atk_sword', 22090], ['sword_dance', 10305], ['bash', 3930], ['magnum', 2168]],
+    threshold: 130500, boss: 812700, cards: 33,
+    damage: [['atk_sword', 21476], ['sword_dance', 10664], ['bash', 4078], ['magnum', 1519]],
   });
 });
 
