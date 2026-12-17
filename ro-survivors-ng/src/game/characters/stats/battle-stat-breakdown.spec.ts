@@ -238,3 +238,18 @@ it('死靈卡只加固定攻速，卸下時失效，兩件尋寶、三件金幣�
   expect(sets.zenyMult - two.zenyMult).toBeCloseTo(0.1);
   expect(sets.luckDiscoveryBonus).toBe(two.luckDiscoveryBonus);
 });
+
+it('角色資訊保留道具與逐級乘算的實際倍率，局內一級沒有成長', () => {
+  const input = { ...makeCharacter(), runLevel: 3, passives: {}, runItems: RUN_ITEMS,
+    agiDexBuff: 0, easyMode: false, expandedContent: false };
+  const initial = computeBattleStats({ ...input, runLevel: 1 });
+  const current = computeBattleStats(input);
+  expect(initial.loadout.damageSources.levelFactor).toBe(1);
+  const source = current.loadout.damageSources;
+  expect(source.levelSteps).toBe(2);
+  expect(source.levelFactor).toBeCloseTo(1.0609);
+  expect(source.items).toBeCloseTo(0.18);
+  const additive = 1 + source.gear + source.cards + source.talents + source.items + source.passives;
+  expect(additive * (1 + source.refine) * source.levelFactor).toBeCloseTo(current.stats.damageMult, 10);
+  expect(source.beforeTower).toBe(current.stats.damageMult);
+});

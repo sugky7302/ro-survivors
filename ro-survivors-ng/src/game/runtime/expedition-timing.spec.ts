@@ -6,7 +6,7 @@ import type { ExpeditionRecord } from '../saves/run-session';
 import { createEmptyMonsterStatuses, tickMonsterStatuses } from '../combat/damage-pipeline';
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
-import { createRuntimeSkillSlot, tickSkillSlot, expeditionTiming, advanceExpeditionClock } from '../skills/skill-executor';
+import { applySkillUpgrade, createRuntimeSkillSlot, tickSkillSlot, expeditionTiming, advanceExpeditionClock } from '../skills/skill-executor';
 import { activeCastMs } from '../skills/skill-slots';
 import { expeditionClocks, stepExpeditionClocks } from './expedition-timing';
 
@@ -224,4 +224,17 @@ it('暴擊率 100% 時，普通中毒和流血仍各自跳一次非暴擊傷害'
   const hits = tickMonsterStatuses({ statuses, stats: { ...sim.stats, critChance: 1 }, derived: sim.derived,
     buffs: sim.getBuffSnapshot(), dtMs: 500, monsterIsBoss: false, easyMode: false, rng: () => 0 });
   expect(hits).toMatchObject([{ status: 'poison', crit: false, amount: 10 }, { status: 'bleed', crit: false, amount: 20 }]);
+});
+
+it('角色資訊只列主動技能，三段秒數依實戰時鐘取樣且不推進技能', () => {
+  const { setup } = legacyExpedition();
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...setup, stageId: 'prontera', phasedSkills: true, seed: 42 });
+  const slot = createRuntimeSkillSlot('firebolt', false);
+  applySkillUpgrade(slot, { aspect: 'cd', rarity: 0, amount: 0.2 });
+  sim.skills.push(slot);
+  const timings = sim.statWindowBreakdown().timings;
+  expect(slot.phases).toBeUndefined();
+  tickSkillSlot(slot, 0, sim.buildSkillHost(sim.getBuffSnapshot()));
+  expect(timings).toEqual([{ id: slot.id, castMs: slot.castingTotalMs, actionMs: 300, cooldownMs: slot.maxCooldownMs - 300 }]);
 });

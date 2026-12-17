@@ -64,6 +64,17 @@
     "armor": "護甲",
     "critChance": "暴擊率",
     "critMult": "暴擊傷害",
+    "damageSources": {
+      "gear": "裝備詞綴",
+      "cards": "鑲嵌卡片",
+      "talents": "天賦",
+      "items": "局內道具",
+      "passives": "被動技能",
+      "refine": "精煉（乘算）",
+      "level": "局內升級（每級 {rate}，連乘 {count} 次）",
+      "tower": "塔強化（乘算）",
+      "total": "全域傷害加成（取整前）"
+    },
     "damageMult": "傷害加成",
     "damageReduction": "傷害減免",
     "haste": "冷卻縮減",
@@ -75,6 +86,10 @@
     "attackSpeed": "ASPD",
     "attackSpeedValue": "{aspd}（{rate} 次/s）",
     "attackSpeedOverflow": "{value} | 普攻 {multiplier}x",
+    "skillSeconds": "技能（秒）",
+    "cast": "詠唱",
+    "action": "固定動作",
+    "cooldown": "冷卻",
     "attackSpeedHint": "角色自帶的 ASPD 是武器基礎攻速加上自身 AGI。"
   },
   "overflow": {

@@ -46,6 +46,15 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
                 <td [class.positive]="row.run > 0" [class.negative]="row.run < 0">{{ format(row.run, row.unit) }}</td>
                 <td class="total" [class.negative]="row.total < 0">{{ format(row.total, row.unit) }}</td>
               </tr>
+              @if (row.key === 'damageMult' && view().damageSources?.length) {
+                <tr class="damage-sources">
+                  <td colspan="5">
+                    @for (source of view().damageSources; track $index) {
+                      <div><span>{{ source.label }}</span><b>{{ source.value }}</b></div>
+                    }
+                  </td>
+                </tr>
+              }
             }
             @if (view().attackSpeed; as speed) {
               <tr class="stat-attack-speed" data-stat="attackSpeed">
@@ -64,6 +73,26 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
             }
           </tbody>
         </table>
+        @if (view().timings?.length) {
+          <table class="stat-table skill-times">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'battle.stats.skillSeconds' | translate }}</th>
+                <th scope="col">{{ 'battle.stats.cast' | translate }}</th>
+                <th scope="col">{{ 'battle.stats.action' | translate }}</th>
+                <th scope="col">{{ 'battle.stats.cooldown' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (skill of view().timings; track $index) {
+                <tr>
+                  <th scope="row">{{ skill.name | translate }}</th>
+                  @for (seconds of skill.seconds; track $index) { <td>{{ seconds }}</td> }
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
       </div>
       <p class="stat-hint">
         {{ 'battle.stats.hint' | translate }}
@@ -109,6 +138,9 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
       white-space: nowrap;
     }
 
+    .skill-times { margin-top: 8px; }
+    .stat-table.skill-times th { white-space: normal; overflow-wrap: anywhere; }
+
     .stat-table thead th {
       position: sticky;
       top: 0;
@@ -146,6 +178,17 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
     .stat-table .stat-attack-speed td {
       white-space: normal;
     }
+
+    .stat-table .damage-sources td {
+      background: var(--ro-surface);
+      white-space: normal;
+      font-size: var(--fs-xs);
+      text-align: left;
+      padding-inline-start: 1.5em;
+    }
+    .damage-sources div { display: flex; justify-content: space-between; gap: 12px; padding-block: 2px; }
+    .damage-sources b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .damage-sources div:last-child { color: var(--ro-blue-3); font-weight: 800; }
 
     .stat-table td.positive {
       color: light-dark(#1d7a45, var(--success));

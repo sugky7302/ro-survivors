@@ -347,12 +347,35 @@ export function advanceExpeditionClock(clock: ExpeditionClock, dtMs: number): nu
   return dtMs - cast;
 }
 
-/** 用本輪的屬性建立主動技能計時，保留已消耗的固定步零頭。 */
-function beginPhases(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): void {
+/** 取下一輪完整時長，不扣除本輪已走時間或剛學會技能的首次減免。 */
+export function activeSkillTiming(slot: RuntimeSkillSlot, source: SkillExecutionHost): CastPhases | undefined {
+  const spec = ACTIVE_SKILL_SPECS[boltCastId(slot.id, source.derived)];
+  if (!spec || slot.isBasic) return undefined;
+  const host = spec.id !== slot.id && source.convertedBoltPower ? { ...source, ...source.convertedBoltPower } : source;
+  const counter = lookupCast(spec.id)?.onPlayerHit;
+  const extra = host.extraSkillCooldownMs?.(spec.id) ?? 0;
+  if (host.expeditionAgi !== undefined && !counter) {
+    const timing = phasedDuration(slot, spec, host);
+    return { castMs: timing.castMs, actionMs: timing.actionMs, cooldownMs: timing.cooldownMs + extra };
+  }
+  const cast = counter ? 0 : castTimeSeconds(skillBaseCastTime(spec), spec.castKind,
+    host.stats.dex + host.stats.int / 2, host.stats.castHaste + (host.readBuff?.('castHaste') ?? 0));
+  const cooldownMs = computeSkillCooldownMs(slot, spec, host.stats, host.derived, host.buffs,
+    host.easyMode, host.sharedSkillUpgrades?.(slot).up) + extra;
+  return { castMs: cast > 0.02 ? cast * 1000 : 0, actionMs: 0, cooldownMs };
+}
+
+/** 依轉換後的施放屬性計算三段時長，額外冷卻由呼叫端另計。 */
+function phasedDuration(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost) {
   const up = host.sharedSkillUpgrades?.(slot).up;
   const mod = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up);
-  const timing = phasedActive(spec, host.stats, host.buffs, mod.cdBonus,
+  return phasedActive(spec, host.stats, host.buffs, mod.cdBonus,
     (host.readBuff?.('castHaste') ?? 0) + (slot.id === spec.id ? host.derived.ext['cast:' + spec.id] ?? 0 : 0));
+}
+
+/** 用本輪的屬性建立主動技能計時，保留已消耗的固定步零頭。 */
+function beginPhases(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost): void {
+  const timing = phasedDuration(slot, spec, host);
   const clock = slot.phases ??= { id: slot.id, castMs: 0, actionMs: 0, cooldownMs: 0 };
   resetExpeditionClock(clock, timing);
   clock.cooldownMs += host.extraSkillCooldownMs?.(spec.id) ?? 0;

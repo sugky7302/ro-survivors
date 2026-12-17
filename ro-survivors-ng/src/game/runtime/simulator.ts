@@ -31,6 +31,10 @@ export interface BattleSimulator {
   /** 使用同一份基準值建立面板與普攻分項。 */
   statWindowBreakdown(): {
     rows: readonly BattleStatBreakdownRow[];
+    damage: import('../characters/stats/compute-battle-stats').BattleLoadoutSummary['damageSources'] & {
+      readonly total: number;
+    };
+    timings: readonly ({ readonly id: string } & import('../combat/cast-time').CastPhases)[];
     speed: ReturnType<BattleSimulator['attackSpeedBreakdown']>;
   };
   /** 角色資訊視窗的攻擊速度（ASPD）分項；沒有普攻槽或未啟用溢出規則時回傳 null。 */

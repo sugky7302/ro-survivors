@@ -12,6 +12,7 @@ import type { ComputedBattleStats, ComputeStatsInput } from '../characters/stats
 import { projectBattleStats, adjustedHp } from '../characters/stats/battle-stat-projection';
 import { buildBattleStatBreakdown, computeStatStages } from '../characters/stats/battle-stat-breakdown';
 import {
+  activeSkillTiming,
   applySkillUpgrade,
   boltCastId,
   basicAttackOverflowForStats,
@@ -30,7 +31,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStatProjection = Pick<BattleSimulationContext,
-  | 'calculateStats' | 'cheat' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'endless'
+  | 'buildSkillHost' | 'calculateStats' | 'cheat' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'endless'
   | 'expandedContent' | 'getBuffSnapshot' | 'getSkillTooltipStats' | 'hp'
   | 'level' | 'loadout' | 'multiTargetRules' | 'nextPassiveBonuses' | 'overflowRules' | 'passives'
   | 'playerRunCardBonuses' | 'resolveRunItemSlot' | 'runItemSlots' | 'secondJobSkillRules'
@@ -245,8 +246,14 @@ export function attackSpeedBreakdown(this: BattleStatProjection, stages?: Return
 export function statWindowBreakdown(this: BattleStatProjection) {
   const input = statInputs(this);
   const stages = computeStatStages(input);
+  const host = this.buildSkillHost(this.getBuffSnapshot());
   return {
+    damage: { ...this.loadout.damageSources, total: this.stats.damageMult },
     rows: buildBattleStatBreakdown({ ...input, battleStats: this.stats }, stages),
+    timings: this.skills.flatMap(slot => {
+      const timing = activeSkillTiming(slot, host);
+      return timing ? [{ id: slot.id, ...timing }] : [];
+    }),
     speed: attackSpeedBreakdown.call(this, stages),
   };
 }

@@ -64,6 +64,17 @@
     "armor": "Armor",
     "critChance": "Crit chance",
     "critMult": "Crit damage",
+    "damageSources": {
+      "gear": "Equipment stats",
+      "cards": "Socketed cards",
+      "talents": "Talents",
+      "items": "Run items",
+      "passives": "Passive skills",
+      "refine": "Refinement (multiplicative)",
+      "level": "Run levels ({rate} per level, compounded {count} times)",
+      "tower": "Tower upgrades (multiplicative)",
+      "total": "Global damage bonus before rounding"
+    },
     "damageMult": "Damage bonus",
     "damageReduction": "Damage reduction",
     "haste": "Cooldown reduction",
@@ -75,6 +86,10 @@
     "attackSpeed": "ASPD",
     "attackSpeedValue": "{aspd} ({rate}/s)",
     "attackSpeedOverflow": "{value} | basic {multiplier}x",
+    "skillSeconds": "Skill (s)",
+    "cast": "Cast",
+    "action": "Fixed action",
+    "cooldown": "Cooldown",
     "attackSpeedHint": "The base ASPD is the weapon’s attack speed plus your own AGI."
   },
   "overflow": {
