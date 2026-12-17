@@ -75,6 +75,19 @@
     "shortDust": "宝石の粉が不足"
   },
   "blacksmith": {
+    "blocked": {
+      "owner": "他のキャラクターが所持・装備中",
+      "unid": "未鑑定",
+      "starter": "初期装備は使用できません",
+      "base": "基底装備は鍛造または精錬タブへ",
+      "maxQuality": "すでに最高品質",
+      "noDismantle": "基底・MVP装備は分解できません",
+      "dismantleQuality": "分解できるのはエピック以上のみ",
+      "legacy": "旧式装備は先に昇格してください",
+      "slot": "この部位は精錬できません",
+      "maxRefine": "精錬上限に到達",
+      "generic": "現在このタブでは操作できません"
+    },
     "upgrade": {
       "forgeDust": "鍛造の粉",
       "balance": "必要 {cost} · 所持 {owned}",

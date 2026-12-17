@@ -75,6 +75,19 @@
     "shortDust": "寶石粉不足"
   },
   "blacksmith": {
+    "blocked": {
+      "owner": "其他角色持有或穿著",
+      "unid": "尚未鑑定",
+      "starter": "初始裝備不可使用",
+      "base": "基底裝備請到鑄造或精煉分頁",
+      "maxQuality": "已是最高品質",
+      "noDismantle": "基底或 MVP 裝備不可分解",
+      "dismantleQuality": "只有史詩以上品質可分解",
+      "legacy": "舊式裝備請先到升階分頁",
+      "slot": "此部位不可精煉",
+      "maxRefine": "已達精煉上限",
+      "generic": "目前無法在此分頁操作"
+    },
     "upgrade": {
       "forgeDust": "鑄造粉塵",
       "balance": "需 {cost} · 持有 {owned}",

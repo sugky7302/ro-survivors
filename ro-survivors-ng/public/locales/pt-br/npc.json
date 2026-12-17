@@ -75,6 +75,19 @@
     "shortDust": "Pó de gema insuficiente"
   },
   "blacksmith": {
+    "blocked": {
+      "owner": "Em posse ou equipado por outro personagem",
+      "unid": "Não identificado",
+      "starter": "Equipamento inicial não pode ser usado",
+      "base": "Equipamento base: use a aba Forja ou Refino",
+      "maxQuality": "Já está na qualidade máxima",
+      "noDismantle": "Equipamento base e de MVP não pode ser desmontado",
+      "dismantleQuality": "Só qualidade épica ou superior pode ser desmontada",
+      "legacy": "Equipamento antigo: melhore-o primeiro",
+      "slot": "Este espaço não pode ser refinado",
+      "maxRefine": "Limite de refino atingido",
+      "generic": "Indisponível nesta aba agora"
+    },
     "upgrade": {
       "forgeDust": "Pó de forja",
       "balance": "Custo {cost} · Você tem {owned}",

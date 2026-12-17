@@ -63,6 +63,21 @@ type SmithFilter = (typeof SmithFilter)[keyof typeof SmithFilter];
 const DEFAULT_FILTER: SmithFilter = 'all';
 
 /** 鐵匠工作頁籤及其顯示順序。 */
+/** 不可用原因對應的翻譯鍵。 */
+const BLOCKED = {
+  owner: 'npc.blacksmith.blocked.owner',
+  unid: 'npc.blacksmith.blocked.unid',
+  starter: 'npc.blacksmith.blocked.starter',
+  base: 'npc.blacksmith.blocked.base',
+  maxQuality: 'npc.blacksmith.blocked.maxQuality',
+  noDismantle: 'npc.blacksmith.blocked.noDismantle',
+  dismantleQuality: 'npc.blacksmith.blocked.dismantleQuality',
+  legacy: 'npc.blacksmith.blocked.legacy',
+  slot: 'npc.blacksmith.blocked.slot',
+  maxRefine: 'npc.blacksmith.blocked.maxRefine',
+  generic: 'npc.blacksmith.blocked.generic',
+} as const;
+
 const WORK_TABS = ['refine', 'forge', 'upgrade', 'dismantle'] as const;
 /** 每項服務下的實際操作，沿用現有儲存值。 */
 type WorkTab = typeof WORK_TABS[number];
@@ -195,42 +210,80 @@ export class BlacksmithDialogComponent {
 
   readonly ladderSteps = Array.from({ length: FORGE_MAX_REFINE }, (_, i) => i + 1);
 
-  /** 列出可進行這項作業的裝備。材料與卡普拉點數只限制提交。 */
-  readonly candidates = computed<readonly GearInstance[]>(() => {
+  /** 目前分頁可操作的判斷依據。清單與不可用原因共用。 */
+  private readonly eligibility = computed(() => {
     const tab = this.activeTab();
     const char = this.character();
     const stash = this.stash();
-    const equippedSet = new Set(Object.values(char.equipped));
     const otherEquipped = new Set(this.otherCharacters()
       .filter(({ id }) => id !== char.id)
       .flatMap(({ equipped }) => Object.values(equipped)));
-
-    return stash.inventory
-      .filter((gear) => {
-        if (tab === 'upgrade') return !!blacksmithUpgradeDraft(gear, char.id, this.otherCharacters());
-        if (tab === 'dismantle') return blacksmithDismantleDust(gear) > 0 && (!gear.owner || gear.owner === char.id);
-        if (tab === 'forge' && gear.baseProgress) {
-          return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid);
-        }
-        if (tab === 'forge' && gear.qualityUpgrade) {
-          return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid) &&
-            !!quoteTieredForgeCraft(gear);
-        }
-        if (!isRefinableGear(gear, char.id) || otherEquipped.has(gear.uid)) return false;
-        if (tab === 'forge') {
-          const state = readForgeState(gear);
-          return !!(state?.pending || state?.reroll || forgeCraftState(gear)?.rolls.length);
-        }
-
-        const preview = getBlacksmithRefinePreview(gear, stash);
-        return !!preview && (preview.currentLevel < preview.maxLevel || promotionBranches(gear).length > 0) &&
-          !preview.forge?.state.pending && !preview.forge?.state.reroll && !gear.qualityUpgrade?.craft?.pending;
-      })
-      .sort((a, b) => {
-        const eqDiff = Number(equippedSet.has(b.uid)) - Number(equippedSet.has(a.uid));
-        return eqDiff || (b.refine ?? 0) - (a.refine ?? 0) || (b.quality ?? 0) - (a.quality ?? 0);
-      });
+    return (gear: GearInstance): boolean => {
+      if (tab === 'upgrade') return !!blacksmithUpgradeDraft(gear, char.id, this.otherCharacters());
+      if (tab === 'dismantle') return blacksmithDismantleDust(gear) > 0 && (!gear.owner || gear.owner === char.id);
+      if (tab === 'forge' && gear.baseProgress) {
+        return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid);
+      }
+      if (tab === 'forge' && gear.qualityUpgrade) {
+        return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid) &&
+          !!quoteTieredForgeCraft(gear);
+      }
+      if (!isRefinableGear(gear, char.id) || otherEquipped.has(gear.uid)) return false;
+      if (tab === 'forge') {
+        const state = readForgeState(gear);
+        return !!(state?.pending || state?.reroll || forgeCraftState(gear)?.rolls.length);
+      }
+      const preview = getBlacksmithRefinePreview(gear, stash);
+      return !!preview && (preview.currentLevel < preview.maxLevel || promotionBranches(gear).length > 0) &&
+        !preview.forge?.state.pending && !preview.forge?.state.reroll && !gear.qualityUpgrade?.craft?.pending;
+    };
   });
+
+  private sortGear(list: readonly GearInstance[]): GearInstance[] {
+    const equippedSet = new Set(Object.values(this.character().equipped));
+    return [...list].sort((a, b) => {
+      const eqDiff = Number(equippedSet.has(b.uid)) - Number(equippedSet.has(a.uid));
+      return eqDiff || (b.refine ?? 0) - (a.refine ?? 0) || (b.quality ?? 0) - (a.quality ?? 0);
+    });
+  }
+
+  /** 列出可進行這項作業的裝備。材料與卡普拉點數只限制提交。 */
+  readonly candidates = computed<readonly GearInstance[]>(() =>
+    this.sortGear(this.stash().inventory.filter(this.eligibility())));
+
+  /** 目前分頁不能操作的裝備，列在可用裝備之後並附原因。 */
+  readonly blockedGear = computed<readonly GearInstance[]>(() => {
+    const ok = this.eligibility();
+    const flt = this.filter();
+    return this.sortGear(this.stash().inventory.filter(gear => !ok(gear) &&
+      (flt === SmithFilter.All || getRefineKind(getEquipmentById(gear.itemId)) === flt)));
+  });
+
+  /** 說明裝備為何不能在目前分頁操作。 */
+  blockedReasonKey(gear: GearInstance): string {
+    const char = this.character();
+    const tab = this.activeTab();
+    const def = getEquipmentById(gear.itemId);
+    const others = this.otherCharacters();
+    if ((gear.owner && gear.owner !== char.id) ||
+        others.some(c => c.id !== char.id && Object.values(c.equipped).includes(gear.uid))) return BLOCKED.owner;
+    if (gear.unid) return BLOCKED.unid;
+    if (def?.starter) return BLOCKED.starter;
+    if (tab === 'upgrade') {
+      if (gear.baseProgress) return BLOCKED.base;
+      if ((gear.quality ?? 0) >= ForgeQuality.Artifact) return BLOCKED.maxQuality;
+    } else if (tab === 'dismantle') {
+      if (gear.baseProgress || gear.mvpOrigin) return BLOCKED.noDismantle;
+      return BLOCKED.dismantleQuality;
+    } else if (tab === 'forge') {
+      if (!gear.baseProgress && !gear.qualityUpgrade) return BLOCKED.legacy;
+    } else if (tab === 'refine') {
+      if (!isRefinableGear(gear, char.id)) return BLOCKED.slot;
+      const preview = getBlacksmithRefinePreview(gear, this.stash());
+      if (preview && preview.currentLevel >= preview.maxLevel) return BLOCKED.maxRefine;
+    }
+    return BLOCKED.generic;
+  }
 
   readonly candidateItems = computed<readonly GearInstance[]>(() => {
     const flt = this.filter();
@@ -239,7 +292,7 @@ export class BlacksmithDialogComponent {
   });
 
   readonly filterTabs = computed<readonly SmithTab[]>(() => {
-    const list = this.candidates();
+    const list = this.stash().inventory;
     const counts: Record<SmithFilter, number> = { all: list.length, weapon: 0, armor: 0 };
     for (const gear of list) {
       const kind = getRefineKind(getEquipmentById(gear.itemId));

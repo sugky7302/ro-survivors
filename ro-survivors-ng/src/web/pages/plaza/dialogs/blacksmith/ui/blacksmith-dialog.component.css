@@ -77,3 +77,5 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
   .smith-panel { padding-top: 12px; }
   .forge-workshop-row { grid-template-columns: minmax(0, 1fr) repeat(2, 88px); }
 }
+
+.cand.blocked { opacity: .55; filter: grayscale(.7); cursor: default; }

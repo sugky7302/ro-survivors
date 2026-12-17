@@ -75,6 +75,19 @@
     "shortDust": "Falta polvo de gema"
   },
   "blacksmith": {
+    "blocked": {
+      "owner": "Lo tiene o lleva otro personaje",
+      "unid": "Sin identificar",
+      "starter": "El equipo inicial no se puede usar",
+      "base": "Equipo base: usa la pestaña Forja o Refinar",
+      "maxQuality": "Ya tiene la calidad máxima",
+      "noDismantle": "El equipo base y de MVP no se desmonta",
+      "dismantleQuality": "Solo se desmonta calidad épica o superior",
+      "legacy": "Equipo antiguo: mejóralo primero",
+      "slot": "Esta ranura no se puede refinar",
+      "maxRefine": "Límite de refinado alcanzado",
+      "generic": "No disponible en esta pestaña ahora"
+    },
     "upgrade": {
       "forgeDust": "Polvo de forja",
       "balance": "Coste {cost} · Tienes {owned}",

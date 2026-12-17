@@ -216,8 +216,9 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(root.querySelector('.success-rate.risky')).toBeTruthy();
     expect(root.querySelector<HTMLButtonElement>('[roWindowFooter] button.primary')?.disabled).toBe(false);
 
-    expect(root.querySelector('.cand[data-uid="w-max"]')).toBeNull();
-    expect(fixture.componentInstance.filterTabs()[0]?.count).toBe(1);
+    expect(root.querySelector('.cand:not(.blocked)[data-uid="w-max"]')).toBeNull();
+    expect(root.querySelector('.cand.blocked[data-uid="w-max"]')?.textContent).toContain('精煉上限');
+    expect(fixture.componentInstance.candidates()).toHaveLength(1);
     fixture.destroy();
   });
 
@@ -410,7 +411,7 @@ describe('鐵匠工作頁籤', () => {
       root.querySelector<HTMLButtonElement>(selector)!.click();
       fixture.detectChanges();
     };
-    const visibleUids = () => [...root.querySelectorAll<HTMLElement>('.cand')].map((gear) => gear.dataset['uid']);
+    const visibleUids = () => [...root.querySelectorAll<HTMLElement>('.cand:not(.blocked)')].map((gear) => gear.dataset['uid']);
 
     expect(tabs).toHaveLength(4);
     expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
@@ -462,7 +463,7 @@ describe('鐵匠工作頁籤', () => {
     component.refined.subscribe((event) => fixture.componentRef.setInput('stash', event.stash));
     component.stashChanged.subscribe(({ stash: saved }) => fixture.componentRef.setInput('stash', saved));
     const root: HTMLElement = fixture.nativeElement;
-    root.querySelector<HTMLButtonElement>('.cand')!.click();
+    root.querySelector<HTMLButtonElement>('.cand:not(.blocked)')!.click();
     fixture.detectChanges();
     root.querySelector<HTMLButtonElement>('[data-refine]')!.click();
     await fixture.whenStable();

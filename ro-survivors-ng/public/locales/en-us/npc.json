@@ -75,6 +75,19 @@
     "shortDust": "Not enough gem dust"
   },
   "blacksmith": {
+    "blocked": {
+      "owner": "Held or worn by another character",
+      "unid": "Unidentified",
+      "starter": "Starter gear cannot be used",
+      "base": "Base-tier gear: use the Forge or Refine tab",
+      "maxQuality": "Already at top quality",
+      "noDismantle": "Base-tier and MVP gear cannot be dismantled",
+      "dismantleQuality": "Only Epic quality or higher can be dismantled",
+      "legacy": "Legacy gear: upgrade it first",
+      "slot": "This slot cannot be refined",
+      "maxRefine": "Refine limit reached",
+      "generic": "Not available on this tab right now"
+    },
     "upgrade": {
       "forgeDust": "Forge Dust",
       "balance": "Cost {cost} · Owned {owned}",

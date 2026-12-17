@@ -48,6 +48,17 @@
           } @empty {
             <p class="work-muted">{{ (sectionKey() + '.empty') | translate }}</p>
           }
+          @for (gear of blockedGear(); track gear.uid) {
+            <div class="cand work-gear quality-name blocked" aria-disabled="true"
+              [attr.data-uid]="gear.uid" [attr.data-quality]="gear.quality ?? 0" data-blocked>
+              <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" [blocked]="true" />
+              <span class="work-card-copy">
+                <b class="work-card-name">{{ displayName(gear) }}</b>
+                <small class="work-card-meta">{{ blockedReasonKey(gear) | translate }}</small>
+                <span class="gs work-card-score">GS {{ gearScore(gear) }}</span>
+              </span>
+            </div>
+          }
         </div>
     </aside>
 
