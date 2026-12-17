@@ -30,16 +30,41 @@ export class GameAudio {
     if (!view) return;
     const options = { signal: this.browserEvents.signal };
     /** 頁面不可見或視窗失焦時套用背景靜音偏好。 */
-    const visibility = () => this.setHidden(view.document.hidden || !view.document.hasFocus());
+    const visibility = () => {
+      this.setHidden(view.document.hidden || !view.document.hasFocus());
+      this.resumeEffects();
+    };
     view.document.addEventListener('visibilitychange', visibility, options);
+    view.addEventListener('pageshow', visibility, options);
     view.addEventListener('blur', () => this.setHidden(true), options);
     view.addEventListener('focus', visibility, options);
     /** 只在瀏覽器尚未允許播放時再次利用使用者手勢解鎖。 */
     const unlock = () => {
-      if (!this.ctx || this.ctx.state === 'suspended' || this.bgm?.paused) this.unlock();
+      if (!this.ctx || this.isStalled() || this.bgm?.paused) this.unlock();
     };
     view.addEventListener('pointerdown', unlock, options);
     view.addEventListener('keydown', unlock, options);
+    // Safari 被來電或其他 App 打斷後，需要新的手勢才能恢復。
+    // 用捕獲階段，避免被按鈕的事件攔截而收不到。
+    for (const type of ['touchend', 'click', 'keydown']) {
+      view.document.addEventListener(type, () => this.resumeEffects(), { ...options, capture: true, passive: true });
+    }
+  }
+
+  /** 音效環境被瀏覽器暫停或被系統中斷（Safari 的 `interrupted`）。 */
+  private isStalled(): boolean {
+    const state: string | undefined = this.ctx?.state;
+    return state === 'suspended' || state === 'interrupted';
+  }
+
+  /** 回到前景或收到新手勢時，嘗試恢復被暫停或中斷的音效環境。失敗時等下一次手勢。 */
+  private resumeEffects(): void {
+    const ctx = this.ctx;
+    if (!ctx || this.disposed || this.resumePending || !this.isStalled()) return;
+    if (globalThis.document?.hidden) return;
+    this.resumePending = ctx.resume().catch(() => undefined).finally(() => {
+      this.resumePending = null;
+    });
   }
 
   /** 合併手動靜音與背景靜音的即時狀態。 */
@@ -76,11 +101,7 @@ export class GameAudio {
         this.gains.set(group, gain);
       }
     }
-    if (this.ctx.state === 'suspended' && !this.resumePending) {
-      this.resumePending = this.ctx.resume().catch(() => undefined).finally(() => {
-        this.resumePending = null;
-      });
-    }
+    this.resumeEffects();
     this.applyVolumes();
   }
 

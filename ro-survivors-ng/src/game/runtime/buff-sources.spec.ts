@@ -40,4 +40,19 @@ describe('刺客增益來源', () => {
     tickBuffs.call(h, 2100);
     expect(getBuffSnapshot.call(h, 'direct').crit).toBeCloseTo(0.08);
   });
+
+  it('武器完美與極限衝擊的傷害增益各自計時，先後施放都一樣', () => {
+    for (const order of [['weapon_perfection', 'advanced_overthrust_max'], ['advanced_overthrust_max', 'weapon_perfection']] as const) {
+      const h = host();
+      const cast = (skill: string) => addOrRefreshBuff.call(
+        h, sourcedBuffId('damage', skill), skill === 'weapon_perfection' ? 0.12 : 0.3, skill === 'weapon_perfection' ? 14000 : 6000);
+      cast(order[0]);
+      cast(order[1]);
+      expect(getBuffSnapshot.call(h, 'direct').damage).toBeCloseTo(0.3);
+      tickBuffs.call(h, 6100);
+      expect(getBuffSnapshot.call(h, 'direct').damage).toBeCloseTo(0.12);
+      tickBuffs.call(h, 8000);
+      expect(getBuffSnapshot.call(h, 'direct').damage).toBeCloseTo(0);
+    }
+  });
 });
