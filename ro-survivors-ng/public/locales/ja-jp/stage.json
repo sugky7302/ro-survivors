@@ -104,6 +104,7 @@
     "defeatMvp": "{mvp}を倒す",
     "gearscoreMinYouHaveGs": "ギアスコア{min}（現在{gs}）",
     "jobLvNYouHaveLv": "ジョブLv {n}（現在{lv}）",
+    "baseLvNYouHaveLv": "ベースLv {n}（現在{lv}）",
     "clearTheStory": "ストーリーをクリア",
     "skipStory": "ストーリーをスキップ",
     "story": "ストーリー",

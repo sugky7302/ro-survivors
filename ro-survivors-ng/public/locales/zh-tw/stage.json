@@ -104,6 +104,7 @@
     "defeatMvp": "擊敗 {mvp}",
     "gearscoreMinYouHaveGs": "裝備分數 {min}（你有 {gs}）",
     "jobLvNYouHaveLv": "職業等級 {n}（你有 {lv}）",
+    "baseLvNYouHaveLv": "角色等級 {n}（你有 {lv}）",
     "clearTheStory": "通關劇情",
     "skipStory": "跳過劇情",
     "story": "劇情",

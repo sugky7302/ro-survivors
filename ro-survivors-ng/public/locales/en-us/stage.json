@@ -104,6 +104,7 @@
     "defeatMvp": "Defeat {mvp}",
     "gearscoreMinYouHaveGs": "Gearscore {min} (you have {gs})",
     "jobLvNYouHaveLv": "Job Lv {n} (you have {lv})",
+    "baseLvNYouHaveLv": "Base Lv {n} (you have {lv})",
     "clearTheStory": "Clear the story",
     "skipStory": "Skip story",
     "story": "Story",

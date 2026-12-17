@@ -104,6 +104,7 @@
     "defeatMvp": "Vence a {mvp}",
     "gearscoreMinYouHaveGs": "Gearscore {min} (tienes {gs})",
     "jobLvNYouHaveLv": "Job Lv {n} (tienes {lv})",
+    "baseLvNYouHaveLv": "Nv Base {n} (tienes {lv})",
     "clearTheStory": "Supera la historia",
     "skipStory": "Saltar historia",
     "story": "Historia",

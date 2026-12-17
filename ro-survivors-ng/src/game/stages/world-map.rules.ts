@@ -83,6 +83,7 @@ export function evaluateEntryRequirements(
     return {
       needMvpStage: previous ?? null, mvpOk: defeatedMvp && clearOk, gsOk, jobOk,
       ...(stage.requiresPromotion || entry.anyMilestone ? { promotionOk } : {}),
+      levelMin: minimum, levelOk: !levelMissing.length,
       unlocked: !levelMissing.length, closed: false, storyOk: true, missing: levelMissing, canEnter: !levelMissing.length,
       cleared: hasDefeatedMvp(defeated, stage.mvp.id),
     };

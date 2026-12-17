@@ -106,8 +106,7 @@ export function applyCastCards(slots: readonly RuntimeSkillSlot[], castSkillId: 
   if (hasMechanicCard(caster, 'battle.card.chainSpell') && others.length > 0 && rng() < CHAIN_SPELL_CHANCE) {
     others[Math.min(others.length - 1, Math.floor(rng() * others.length))]!.cooldownMs = 0;
   }
-  const partner = evolvedPartner(caster);
-  if (partner) {
+  for (const partner of evolvedPartners(caster)) {
     const linked = slots.find(slot => slot.id === partner && !slot.isBasic);
     if (linked) linked.cooldownMs *= EVOLVE_PARTNER_COOLDOWN;
   }
@@ -138,15 +137,24 @@ export function evolvedPartner(slot: Pick<RuntimeSkillSlot, 'history'>): string 
   return typeof partner === 'string' ? partner : undefined;
 }
 
-/** 目前可進化的配對：兩招都已學、等級足夠、未進化，且本局次數未滿。 */
+/** 此技能已融合的全部搭檔招。詩人、跆拳的兩組配對共用一招，所以可能不只一個。 */
+export function evolvedPartners(slot: Pick<RuntimeSkillSlot, 'history'>): readonly string[] {
+  return slot.history.flatMap(item => {
+    const partner = item.effect === EVOLVE_EFFECT ? item.effectArgs?.['partner'] : undefined;
+    return typeof partner === 'string' ? [partner] : [];
+  });
+}
+
+/** 目前可進化的配對：兩招都已學、等級足夠、這一組尚未進化，且本局次數未滿。共用招可再與另一個搭檔進化。 */
 export function eligibleEvolution(slots: readonly RuntimeSkillSlot[]): { readonly pair: EvolutionPair; readonly slots: readonly [RuntimeSkillSlot, RuntimeSkillSlot] } | undefined {
-  const evolved = slots.filter(slot => evolvedPartner(slot) !== undefined).length;
+  // 每次進化讓兩招各多一筆紀錄，所以紀錄總數的一半就是已進化的配對數。
+  const evolved = slots.reduce((sum, slot) => sum + evolvedPartners(slot).length, 0);
   if (evolved >= EVOLVE_MAX_PER_RUN * 2) return undefined;
   for (const pair of EVOLUTION_PAIRS) {
     const [a, b] = pair.skills.map(id => slots.find(slot => slot.id === id && !slot.isBasic)) as [RuntimeSkillSlot?, RuntimeSkillSlot?];
     if (!a || !b) continue;
     if (a.level < EVOLVE_MIN_LEVEL || b.level < EVOLVE_MIN_LEVEL) continue;
-    if (evolvedPartner(a) !== undefined || evolvedPartner(b) !== undefined) continue;
+    if (evolvedPartners(a).includes(b.id) || evolvedPartners(b).includes(a.id)) continue;
     return { pair, slots: [a, b] };
   }
   return undefined;

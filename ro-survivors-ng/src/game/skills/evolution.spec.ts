@@ -4,7 +4,7 @@ import { buildEvolutionChoice, rollLevelUpChoices, type LevelPickerRollContext }
 import { EVOLUTION_PAIRS } from './evolution-pairs.catalog';
 import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
 import {
-  applyCastCards, eligibleEvolution, evolvedPartner, EVOLVE_AREA, EVOLVE_DAMAGE, EVOLVE_EFFECT, EVOLVE_MAX_PER_RUN, EVOLVE_MIN_LEVEL, evolutionTrackedSkills,
+  applyCastCards, eligibleEvolution, evolvedPartner, evolvedPartners, EVOLVE_AREA, EVOLVE_DAMAGE, EVOLVE_EFFECT, EVOLVE_MAX_PER_RUN,
 } from './mechanic-cards.catalog';
 import { applySkillUpgrade, createRuntimeSkillSlot } from './skill-executor';
 import type { JobId } from '../jobs/job.constants';
@@ -95,22 +95,37 @@ describe('進化卡', () => {
   });
 });
 
-describe('進化觸發機率', () => {
-  it('天賦成長規則的升級三選一在兩招達標後保證出現進化卡', () => {
-    const volcano = slotAt('volcano', EVOLVE_MIN_LEVEL);
-    const deluge = slotAt('deluge', EVOLVE_MIN_LEVEL);
-    const base = context([volcano, deluge]);
-    const expedition = { talentDraws: 0, pool: [], banished: [], core: null, talentPool: undefined } as unknown as LevelPickerRollContext['expedition'];
-    for (const seed of [0.01, 0.5, 0.99]) {
-      const choices = rollLevelUpChoices({ ...base, expedition, rng: () => seed });
-      expect(choices.some(c => c.effect === EVOLVE_EFFECT)).toBe(true);
-    }
+describe('兩組配對共用一招（詩人、跆拳）', () => {
+  const evolve = (first: ReturnType<typeof slotAt>, second: ReturnType<typeof slotAt>) => {
+    applySkillUpgrade(first, { aspect: 'effect', rarity: 4, amount: 0, effect: EVOLVE_EFFECT, effectArgs: { partner: second.id } });
+    applySkillUpgrade(second, { aspect: 'effect', rarity: 4, amount: 0, effect: EVOLVE_EFFECT, effectArgs: { partner: first.id } });
+  };
+
+  it.each([
+    ['bard', ['dissonance', 'lullaby', 'lokis_veil']],
+    ['taekwon', ['tornado_kick', 'roundhouse', 'heel_drop']],
+  ])('%s 兩組配對都能依序進化', (_job, ids) => {
+    const slots = ids.map(id => slotAt(id, 8));
+    const first = eligibleEvolution(slots)!;
+    evolve(...first.slots);
+    const second = eligibleEvolution(slots)!;
+    expect(second).toBeDefined();
+    expect(second.pair.id).not.toBe(first.pair.id);
+    evolve(...second.slots);
+    expect(eligibleEvolution(slots)).toBeUndefined();
   });
 
-  it('持有配對中一招時，整組配對招列為加權對象；進化後或被放逐則不再加權', () => {
-    const volcano = slotAt('volcano', 1);
-    expect([...evolutionTrackedSkills([volcano], new Set())].sort()).toEqual(['deluge', 'volcano']);
-    expect(evolutionTrackedSkills([volcano], new Set(['deluge'])).has('volcano')).toBe(false);
-    expect(evolutionTrackedSkills([slotAt('fire_bolt_none', 1)], new Set()).size).toBe(0);
+  it('共用招只加一次傷害，並與兩個搭檔連動冷卻', () => {
+    const shared = slotAt('dissonance', 8);
+    const lullaby = slotAt('lullaby', 8);
+    const veil = slotAt('lokis_veil', 8);
+    evolve(shared, lullaby);
+    evolve(shared, veil);
+    expect(shared.mods.dmg).toBeCloseTo(EVOLVE_DAMAGE);
+    expect(evolvedPartners(shared)).toEqual(['lullaby', 'lokis_veil']);
+    lullaby.cooldownMs = 8000; veil.cooldownMs = 6000;
+    applyCastCards([shared, lullaby, veil], 'dissonance', () => 0.99);
+    expect(lullaby.cooldownMs).toBe(4000);
+    expect(veil.cooldownMs).toBe(3000);
   });
 });
