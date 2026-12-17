@@ -629,17 +629,24 @@ export function computeMonsterDamageToPlayer(params: ComputePlayerHurtParams): P
   return resolveLandedHit(params);
 }
 
-/** 命中後依序計入減傷與護盾，略過先前已消耗亂數的迴避判定。 */
+/** 命中後先由護盾吸收原始傷害，剩餘再計入減傷，略過先前已消耗亂數的迴避判定。 */
 function resolveLandedHit(params: ComputePlayerHurtParams): PlayerHurtResult {
   let dmg = params.rawDamage;
   if (params.attackerWeakFactor && params.attackerWeakFactor > 0) {
     dmg *= Math.max(0.1, 1 - params.attackerWeakFactor);
   }
 
-  let finalDmg: number;
+  // 護盾直接扣減傷前的原始傷害（視為真實傷害）。只有護盾吸收不完的剩餘傷害才套用護甲與減傷。
+  const shieldAbsorbed = Math.min(params.shield, dmg);
+  const overflow = dmg - shieldAbsorbed;
+  if (overflow <= 0 && shieldAbsorbed > 0) {
+    return { dodged: false, blocked: false, shieldAbsorbed, hpDamage: 0, consumedKaupe: false };
+  }
+
+  let hpDamage: number;
   let factors: DamageFactors | undefined;
   if (params.trueDamage) {
-    finalDmg = Math.max(1, Math.round(dmg));
+    hpDamage = Math.max(1, Math.round(overflow));
   } else {
     const brace = params.buffs.brace;
     const drCap = Math.max(MAX_TOTAL_COMBAT_REDUCTION, brace);
@@ -647,7 +654,7 @@ function resolveLandedHit(params: ComputePlayerHurtParams): PlayerHurtResult {
       drCap,
       params.stats.damageReduction + params.buffs.reduction + params.buffs.soulWard + brace,
     );
-    const afterArmor = dmg - params.stats.armor - params.buffs.armor;
+    const afterArmor = overflow - params.stats.armor - params.buffs.armor;
     const mods = params.modifiers;
     const attacker = params.expandedContent && params.attackerDefId
       ? getMonsterAttributes(params.attackerDefId) ?? getOriginalMonsterAttributes(params.attackerDefId)
@@ -670,14 +677,11 @@ function resolveLandedHit(params: ComputePlayerHurtParams): PlayerHurtResult {
     const additive = 1 + (mods?.increased ?? 0);
     const independent = mods?.independent ?? 1;
     const specialized = 1 + (mods?.specialized ?? 0);
-    finalDmg = Math.max(1, Math.round(afterArmor * additive * independent * elemental * specialized * defense));
+    hpDamage = Math.max(1, Math.round(afterArmor * additive * independent * elemental * specialized * defense));
     if (mods?.details) factors = {
       base: afterArmor, additive, independent, critical: 1, elemental, specialized, mitigation: defense,
     };
   }
-
-  const shieldAbsorbed = Math.min(params.shield, finalDmg);
-  const hpDamage = finalDmg - shieldAbsorbed;
 
   return {
     dodged: false,
