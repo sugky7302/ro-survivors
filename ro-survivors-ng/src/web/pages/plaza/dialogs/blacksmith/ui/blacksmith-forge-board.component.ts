@@ -6,11 +6,12 @@ import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters
 import { RoButtonDirective } from '@web/ui/controls';
 import { formatAffix, formatSlotGearAffix } from '@web/ui/item';
 
-export type ForgeSide = 'left' | 'right';
+export const FORGE_SIDES = ['left', 'right'] as const;
+export type ForgeSide = typeof FORGE_SIDES[number];
 
 /** 依詞綴順序交錯放左右。左右只是排版，沒有前綴或後綴的意義。 */
 export function forgeSide(index: number): ForgeSide {
-  return index % 2 === 0 ? 'left' : 'right';
+  return index % 2 === 0 ? FORGE_SIDES[0] : FORGE_SIDES[1];
 }
 
 /** 單一節點。有詞綴、可新增的空槽，或需先填前面槽位的空槽。 */
