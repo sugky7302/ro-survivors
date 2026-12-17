@@ -1,3 +1,4 @@
+import { compareGearStats } from './gear-comparison';
 /**
  * 角色面板 — 裝備分頁（#cp-tab-equip）。
  * 對齊原作 main-B5fPZH1M.js 的 `z()` / `D()` / `R()`：
@@ -20,11 +21,11 @@ import { NgTemplateOutlet } from '@angular/common';
 import type { AccountStash, GearInstance, WornCosmetics } from '@game/inventory';
 import type { Character } from '@game/characters';
 import {
-  canEquipInSlot, computeRefinedBaseStats, getCardSlotCount,
-  getEquipmentById, getGearStatEffects, canJobEquipItem, findOtherHolderName, canManageGearSockets,
+  canEquipInSlot, getCardSlotCount,
+  getEquipmentById, canJobEquipItem, findOtherHolderName, canManageGearSockets,
 } from '@game/equipment';
 import {
-  buildKeyedGearAffixLines, formatGearAffixLine, formatGearStatEffect, formatKeyedGearName,
+  buildKeyedGearAffixLines, formatGearAffixLine, formatKeyedGearName,
   gearBaseStatsSummary, gearMetaText, gearSlotId, GEAR_SLOT_LABEL_KEYS,
 } from '@web/ui/item';
 import { getRarityByIndex } from '@web/shared/rarity';
@@ -227,37 +228,7 @@ export class EquipTabComponent {
     const cand = this.comparedCandidate();
     if (!cand) return null;
     const cur = this.currentEquippedGear();
-    /** 逐項加總相同屬性，保留完整精度直到比較結果顯示。 */
-    const toMap = (gear: GearInstance | null): Map<string, number> => {
-      const map = new Map<string, number>();
-      if (!gear) return map;
-      const base = computeRefinedBaseStats(gear);
-      if (base.atk) map.set('ATK', base.atk);
-      if (base.matk) map.set('MATK', base.matk);
-      if (base.def) map.set('DEF', base.def);
-      for (const { stat, value } of getGearStatEffects(gear)) {
-        if (Number.isFinite(value) && value !== 0) {
-          map.set(stat, (map.get(stat) ?? 0) + value);
-        }
-      }
-      return map;
-    };
-    /** 基礎攻防沿用整數格式，詞綴差值以實際效果的單位顯示。 */
-    const formatDelta = (key: string, absVal: number): string => key.toUpperCase() === key
-      ? `+${Math.round(absVal)} ${key}`
-      : formatGearStatEffect(key, absVal, (label) => this.i18n.t(label));
-    const curMap = toMap(cur);
-    const nextMap = toMap(cand.gear);
-    const keys = new Set([...curMap.keys(), ...nextMap.keys()]);
-    const gain: string[] = [];
-    const lose: string[] = [];
-    for (const key of keys) {
-      const diff = (nextMap.get(key) ?? 0) - (curMap.get(key) ?? 0);
-      if (Math.abs(diff) < 1e-6) continue;
-      if (diff > 0) gain.push(formatDelta(key, diff));
-      else lose.push(formatDelta(key, -diff));
-    }
-    return { gain, lose };
+    return compareGearStats(cur, cand.gear, (key) => this.i18n.t(key));
   });
 
   /** 清除上一欄位的詳情。重選同欄位時保留目前鑲嵌。 */
