@@ -2,7 +2,7 @@ import { warRanking } from "./standalone-guild-war-ranking.js";
 import { mountWarHistory } from "./standalone-guild-war-history.js";
 import {partyServerURL} from "./standalone-party-client.js";
 import {WAR_JOBS,WAR_CARDS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,PVP_RATIO,freshBuild,warBuild,warStats,
-  warAppearance,gearOptions,warSlots,warSkillSelection,equipWeapon,validWarTalents} from "./standalone-guild-war-rules.js";
+  warAppearance,gearOptions,warSlots,warSkillSelection,equipWeapon,validWarTalents,guaranteedChests,chestLimit} from "./standalone-guild-war-rules.js";
 import {mountNativeWar} from "./standalone-guild-war-view.js";
 import {warLoadout,WAR_RECORD_SLOTS} from "./standalone-guild-war-loadout.js";
 
@@ -86,7 +86,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
   function header(){
     head.replaceChildren(
       text("b",guild+"　·　"+profile.name+"（"+native.jobName(job,gender)+"）"),
-      text("span",round?timeOf(round.start)+"–"+timeOf(round.end)+"　原城主　"+(round.owner?.name??"無"):"每個整點開戰"));
+      text("span",round?timeOf(round.start)+"–"+timeOf(round.end)+"　戰場 Lv."+round.level+"　原城主　"+(round.owner?.name??"無"):"每個整點開戰"));
   }
   function restoreLocked(kit){
     build=structuredClone(kit);
@@ -209,6 +209,8 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
           ? `👑 原城主開場已有 1 次攻佔。每次攻佔得 1 分，整點時的守方另得 ${round.holdPoints} 分。最高分獲勝，同分依序看原城主、擊殺數、先達成者。`
           : "👑 原城主開場已有 1 次攻佔。攻佔最多者獲勝，並列時原城主優先，其餘先比擊殺數，再比達成順序。"));
       if(round){
+        content.append(text("h3","戰場 Lv."+round.level+"　保底 "+guaranteedChests(round.level)+" 箱，最多 "+chestLimit(round.level)+" 箱"),
+          text("p","全場共享經驗，個人打怪最多領先 5 級。每 5 級補足一次免費開箱，另可花 Zeny 提前開 2 箱。同場重進沿用已選的寶箱獎勵。"));
         const defense=text("h3",null,"war-defense");
         defense.append(text("span","本場防守　"+(round.rows.find(r=>r.id===round.holder)?.name??"尚無")),
           text("span","華麗金屬 "+Math.ceil(round.metal)+" / "+round.maxMetal));

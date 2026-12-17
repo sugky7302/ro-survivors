@@ -269,11 +269,18 @@
   max-width:min(395px,80vw);pointer-events:auto;z-index:5;
 }
 #guild-war-hud button { margin:0;min-height:31px;padding:3px 9px;font-size:13px; }
+#guild-war-hud .war-progress {
+  flex-basis:100%;width:fit-content;max-width:fit-content;
+  color:#fff;background:#102448de;border:1px solid #a6bce7;border-radius:5px;
+  font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  padding:3px 8px;pointer-events:none;
+}
 #guild-war-hud .war-list {
   flex-basis:100%;max-height:40vh;overflow-y:auto;background:#eff4ff;
   color:#193762;padding:6px 10px;font-size:14px;
 }
 #guild-war-hud .war-list[hidden] { display:none; }
+#guild-war-hud .war-progress-details { white-space:pre-line;font-size:13px;line-height:1.6; }
 #guild-war-hud .war-ranking { margin:0; }
 .war-ranking :is(td,th):not(:first-child) { white-space:nowrap; font-variant-numeric:tabular-nums; }
 .war-ranking .war-crown { margin-right:4px; vertical-align:middle; }
@@ -290,7 +297,14 @@
 @media(max-width:700px),(max-height:500px) {
   #guild-war-hud { left:max(7px,env(safe-area-inset-left));top:99px;max-width:92vw; }
   #guild-war-hud button { font-size:12px;padding:4px 6px; }
+  #guild-war-hud .war-progress { font-size:12px;padding:3px 6px; }
 }
+html.phone-ui #hud #guild-war-hud {
+  top:calc(var(--ph-top) + 106px);left:var(--ph-left);
+  max-width:calc(100vw - var(--ph-left) - var(--ph-right) - var(--ph-map) - 5px);
+}
+html.phone-ui #hud:has(#guild-war-hud) #buffs { top:calc(var(--ph-top) + 200px); }
+html.phone-ui #hud #guild-war-hud .war-list { max-height:32dvh; }
 
 /* The arena stays visible and interactive while the server counts down. */
 #guild-war-respawn {

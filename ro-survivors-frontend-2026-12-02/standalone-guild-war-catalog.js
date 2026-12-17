@@ -1996,7 +1996,7 @@ export const WAR_CARDS = {
   "300297": {"slot":"shoes","mvp":true,"stats":{"damageMult":0.1}},
 };
 export const WAR_MONSTERS = {
-  "orc_warrior": {"hp":3900,"damage":36,"speed":86,"radius":20},
-  "orc_lady": {"hp":3500,"damage":34,"speed":108,"radius":17},
-  "skel_soldier": {"hp":3385,"damage":31,"speed":100,"radius":17},
+  "orc_warrior": {"hp":3900,"damage":36,"speed":86,"radius":20,"exp":20},
+  "orc_lady": {"hp":3500,"damage":34,"speed":108,"radius":17,"exp":20},
+  "skel_soldier": {"hp":3385,"damage":31,"speed":100,"radius":17,"exp":17},
 };

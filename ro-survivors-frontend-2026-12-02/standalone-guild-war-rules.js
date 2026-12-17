@@ -15,11 +15,21 @@ export const WAR_MAP = "prt_throne";
 export const CELL = 32;
 export const CENTER = Object.freeze({id:0,x:70*CELL,y:50*CELL});
 export const HALL = Object.freeze({x0:50*CELL,x1:90*CELL-1,y0:15*CELL,y1:100*CELL-1});
-export const WAR_PROTOCOL = 4;
+export const WAR_PROTOCOL = 5;
 export const targetNid = id => id<0 ? -2*id : id*2+1;
 export const METAL_HP = 36000;
 export const PVP_RATIO = 0.05;
 export const RESPAWN = 7000;
+export const MAX_PERSONAL_LEVELS=5;
+export const MAX_EXTRA_CHESTS=2;
+export const guaranteedChests=level=>Math.floor(level/5);
+export const chestLimit=level=>guaranteedChests(level)+MAX_EXTRA_CHESTS;
+// Same requirements as expedition gems. The catalog check compares the
+// server-side curve with the native engine without importing it on the server.
+export function warXpNext(level){
+  const xp=6+level*7+level*level*.8;
+  return Math.max(4,Math.ceil(xp*Math.min(1,.35+.65*(level-1)/24)));
+}
 export const SLOTS = {
   weapon:["武器",2],headgear:["頭飾",1],shield:["盾牌",1],armor:["鎧甲",1],
   garment:["披肩",1],shoes:["鞋子",1],accessory:["飾品",2],

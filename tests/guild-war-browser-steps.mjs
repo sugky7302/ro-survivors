@@ -54,7 +54,28 @@ function attack(war, target, epoch, hits) {
   war.arena.leave(id);
 }
 
-async function verifyProgression(a,b){
+// Speed up a third player's farming on the isolated test server. Every XP
+// credit still requires a real kill and an accepted pickup ID.
+function farmTo(war,target){
+  const arena=war.arena;
+  const player=arena.join({seat:"farmer",guild:"other",name:"遠征騎士團",emblem:5},
+    {name:"農夫",look:{job:"swordsman",gender:"m"}},
+    {...freshBuild("swordsman"),skills:["magnum","sword_dance","shield_bash","endure"]},arena.start);
+  assert.ok(player.id);
+  for(let seq=1;arena.status().level<target;seq++){
+    assert.ok(seq<500,"expected shared XP from the fixture's monster kills");
+    war.advance(2000);
+    const hits=arena.roster().filter(r=>r.id<0).map(r=>[r.id,3000,0]);
+    arena.control(player.id,{t:"native",seq,life:player.spawn[6],hits});
+    const credits=arena.tick().events.filter(e=>e.kind==="slain"&&e.by===player.id).map(e=>e.id);
+    if(credits.length)assert.ok(arena.collect(player.id,credits));
+  }
+  arena.leave(player.id);
+  war.advance(5100);
+  arena.tick();
+}
+
+async function verifyProgression(a,b,war){
   // Keep the shared room live. Isolate a single player's kills from incidental
   // attacks, and collect their drops only once the first elite has died.
   await Promise.all([a,b].map(page=>page.evaluate(()=>{
@@ -72,6 +93,10 @@ async function verifyProgression(a,b){
   });
   await a.waitForFunction(t=>window.__warGame().time>t+.5,stoppedAt);
   const baseline=await a.evaluate(()=>window.__warGame().kills);
+  await a.evaluate(()=>{
+    const g=window.__warGame();
+    g.autoPick=g.autoDeity=g.autoChest=true;
+  });
   await b.evaluate(()=>{
     const g=window.__warGame();
     window.__warHits=setInterval(()=>{
@@ -95,6 +120,7 @@ async function verifyProgression(a,b){
     const g=window.__warGame();
     g.autoPick=false;
     // Make the first picker deterministic regardless of the drop locations.
+    window.__tryChest=g.tryOpenChest;
     g.tryOpenChest=()=>{};
     delete g.updatePickups;
     g.vacuum(true);
@@ -120,10 +146,30 @@ async function verifyProgression(a,b){
   },picked);
   await b.evaluate(()=>{
     const g=window.__warGame();
-    delete g.tryOpenChest;
     if(g.hand?.level)document.querySelector("#pk-bar .pk-act").click();
     else g.autoPick=true;
   });
+  await offer("chest");
+  const base=war.arena.status().level;
+  assert.ok(base>=5);
+  await a.waitForFunction(level=>{
+    const g=window.__warGame();
+    return g.level===level&&g.chestsOpened===Math.floor(level/5)&&g.zeny===0;
+  },base);
+  assert.ok(await b.evaluate(level=>{
+    const g=window.__warGame();
+    return g.level===level+5&&g.openingCost===0&&g.openingChest.guaranteed;
+  },base));
+  // Accept all free draws, then collect a real personal chest with Zeny.
+  const coins=await b.evaluate(()=>window.__warGame().zeny);
+  for(let i=1;i<=Math.floor(base/5);i++){
+    await b.waitForFunction(n=>window.__warGame().chestsOpened===n&&window.__warGame().hand?.chest,i);
+    await b.waitForTimeout(950);
+    await b.keyboard.press("1");
+    await b.waitForFunction(n=>[...window.__warGame().runItems.slots.values()].reduce((s,r)=>s+r.vals.length,0)>=n,i);
+  }
+  assert.equal(await b.evaluate(()=>window.__warGame().zeny),coins);
+  await b.evaluate(()=>{window.__warGame().tryOpenChest=window.__tryChest;});
   await offer("chest");
   const paid=await b.evaluate(()=>{
     const g=window.__warGame();
@@ -142,11 +188,12 @@ async function verifyProgression(a,b){
   const item=await b.evaluate(()=>{
     const g=window.__warGame(),choice=g.hand.chest[0];
     if(!g.chestsOpened||!(g.openingCost>0))throw Error("Expected a paid chest");
-    // Cross the deity threshold while another picker owns the UI.
-    for(let i=0;i<20&&g.level<20;i++)g.gainExp(g.expNext);
-    if(g.hand?.chest?.[0]!==choice)throw Error("XP replaced a chest picker");
     return {slot:choice.slot,item:choice.item};
   });
+  farmTo(war,20);
+  await b.waitForFunction(()=>window.__warGame().level===25);
+  assert.ok(await b.evaluate(()=>window.__warGame().hand===window.__originalWarHand));
+  await b.evaluate(()=>{window.__warGame().autoChest=true;});
   await b.keyboard.press("1");
   await b.waitForFunction(({slot,item})=>{
     const g=window.__warGame();
@@ -163,14 +210,23 @@ async function verifyProgression(a,b){
     const g=window.__warGame();
     return g.level>=20&&g.runItems.skillDeity().vals.length>0&&!g.pendingLevelUps;
   }));
-  await b.evaluate(()=>{
-    const g=window.__warGame();
-    for(let i=0;i<10&&g.level<30;i++)g.gainExp(g.expNext);
-  });
+  farmTo(war,30);
   await b.waitForFunction(()=>{
     const g=window.__warGame();
-    return g.runItems.skillDeity()?.vals.length===2&&!g.pendingLevelUps;
+    return g.level===35&&g.chestsOpened===6&&g.state==="playing"&&
+      g.runItems.skillDeity()?.vals.length===2&&!g.pendingLevelUps;
   });
+  await a.waitForFunction(()=>window.__warGame().level===30&&window.__warGame().chestsOpened===6);
+  for(const [page,bonus,label] of [[a,0,"desktop"],[b,5,"mobile"]]){
+    await page.locator(".war-progress").filter({hasText:"戰場 Lv.30　個人 +"+bonus+"　寶箱 6/8"}).waitFor();
+    assert.ok(await page.evaluate(()=>{
+      const rect=id=>document.getElementById(id).getBoundingClientRect();
+      const war=rect("guild-war-hud"),timer=rect("timer-box");
+      return war.bottom<innerHeight&&war.right<=innerWidth&&
+        (war.top>=timer.bottom||war.right<=timer.left||war.left>=timer.right);
+    }),"battle progress does not cover time or Zeny");
+    if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/balance-"+label+".png"});
+  }
   console.log("Expedition upgrade, paid treasure, simultaneous XP and skill deity passed.");
 
   const progress=()=>b.evaluate(()=>{
@@ -194,6 +250,7 @@ async function verifyProgression(a,b){
   await b.waitForFunction(()=>!window.__warGame().player.dead,null,{timeout:15000});
   assert.deepEqual(await progress(),beforeDeath);
   console.log("Respawn preserved skill ranks, deity, treasure and unspent currency.");
+  return b.evaluate(()=>[...window.__warGame().runItems.slots].filter(([slot])=>slot!=="skill"));
 }
 
 async function verifyHunter(page,screen){
@@ -765,7 +822,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   await a.keyboard.down("ArrowRight");
   await a.waitForFunction(([x,y])=>Math.hypot(window.__warGame().player.x-x,window.__warGame().player.y-y)>8,pos);
   await a.keyboard.up("ArrowRight");
-  await verifyProgression(a,b);
+  const rolls=await verifyProgression(a,b,war);
   await b.keyboard.press("Escape");
   await b.locator("#pause:not(.hidden) #btn-quit").click();
   await b.locator("#guild-war-open").waitFor({timeout:50000});
@@ -786,11 +843,25 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   await b.unroute("**/guild-war",slowStatus);
   assert.equal(requests,1,"opening and joining share the same pending status lookup");
   assert.equal(war.arena.roster().filter(r=>r.id>0).length,2);
+  await b.locator("#picker:not(.hidden)").waitFor();
   assert.deepEqual(await b.evaluate(()=>{
     const g=window.__warGame();
-    return [g.level,g.exp,g.zeny,g.chestsOpened,g.runItems.slots.size,g.slots.map(id=>g.skillLevel(id))];
-  }),[1,0,0,0,0,[1,1,1,1]]);
-  await b.evaluate(()=>{const g=window.__warGame();g.gainExp(g.expNext);});
+    g.god=true;g.updateRunWeapons=()=>{};g.updatePickups=()=>{};
+    return [g.level,g.guildWar.growth.bonus,g.zeny,g.pendingLevelUps];
+  }),[30,0,0,29]);
+  await b.evaluate(()=>{
+    const g=window.__warGame();
+    g.autoDeity=true;
+    document.querySelector("#pk-bar .pk-act").click();
+  });
+  await b.waitForFunction(()=>window.__warGame().chestsOpened===6&&window.__warGame().state==="playing");
+  assert.deepEqual(await b.evaluate(()=>[...window.__warGame().runItems.slots].filter(([slot])=>slot!=="skill")),rolls);
+  await b.locator(".war-ranks").click();
+  await b.locator(".war-progress-details").filter({hasText:"保底 6 箱"}).waitFor();
+  if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/catch-up.png"});
+  await b.locator(".war-ranks").click();
+  console.log("Late player caught up to Lv.30, no bonus or Zeny carried over, six chest results replayed exactly.");
+  await b.evaluate(()=>{const g=window.__warGame();g.autoPick=false;g.gainExp(g.expNext);});
   await b.locator("#picker:not(.hidden)").waitFor();
   war.nextHour();
   for(const page of [a,b]){

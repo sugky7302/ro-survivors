@@ -769,7 +769,7 @@ test("one player gets the confirmed monster kill even in a full event frame",()=
   for(let i=0;i<32;i++)send(a,i+3,{casts:Array(8).fill(["bash",1,null])});
   send(b,2,{hits});send(b,2,{hits});send(a,35,{hits});
   const frame=arena.tick();
-  assert.deepEqual(frame.events.filter(e=>e.kind==="slain"),[{kind:"slain",by:b.id,id:monster}]);
+  assert.deepEqual(frame.events.filter(e=>e.kind==="slain"),[{kind:"slain",by:b.id,id:monster,chest:true}]);
   assert.ok(!arena.roster().some(row=>row.id===monster));
   assert.ok(arena.rank().every(row=>!row.kills&&!row.captures));
   assert.ok(!arena.tick().events.length);

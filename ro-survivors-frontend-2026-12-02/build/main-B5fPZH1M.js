@@ -8783,12 +8783,21 @@ function launchGuildWar({session,build,create,quit,active}) {
     document.body.classList.add("in-standalone-party-battle");
     yt=new J6(game,name,parts);
     const war=create(game,{
-      rewardMonster(g,enemy){
+      rollChest(g,seed,index,options){
+        const active=Sk();
+        try{
+          hm(lq());
+          sw((seed+Math.imul(index,0x9e3779b9))>>>0);
+          return g.runItems.roll([],options);
+        }finally{hm(active);}
+      },
+      rewardMonster(g,enemy,dropChest){
         // No character XP, permanent equipment, achievements or account rolls.
         if(!(g.timeStopUntil>g.time))for(const effect of ns.kill)effect(g,enemy);
         g.deathEffects(enemy,false);
         const first=g.pickups.length;
         g.dropMonsterPickups(enemy);
+        dropChest();
         if(enemy.elite)g.spreadAroundChest(first);
       },
       emperium,

@@ -9,7 +9,7 @@ globalThis.document={createElement:()=>({relList:{supports:()=>true},getContext:
 globalThis.window={addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}})};
 globalThis.localStorage={getItem(){},setItem(){}};
 globalThis.location=new URL("http://localhost/");
-const {c5:stages, cH:tile, bG:cards, bw:monsters, J:first,c:second, g:skills, d:talents, f2:pool, eI:slots,
+const {c5:stages, cH:tile, bG:cards, bw:monsters, J:first,c:second, g:skills, d:talents, f2:pool, eI:slots,eJ:xpNext,
   bg:items, bS:costumes, bM:cartJobs, bV:itemJobs, bf:twoHanded, eM:basic, ct:starter, cy:caps, talentRowRequirement} =
   await import(new URL("build/soul_linker-JI7_ZzFw.js",root));
 
@@ -79,8 +79,12 @@ for(const t of Object.values(talents)){
 const poolIds=new Set(stages.prt_castle.waves.flatMap(wave=>wave.pool));
 poolIds.add("skel_soldier");
 for (const id of poolIds) {
-  const {hp,damage,speed,radius}=monsters[id];
-  mobs[id]={hp,damage,speed,radius};
+  const {hp,damage,speed,radius,exp}=monsters[id];
+  mobs[id]={hp,damage,speed,radius,exp};
+}
+if(process.argv.includes("--check")){
+  const {warXpNext}=await import(new URL("standalone-guild-war-rules.js",root));
+  for(let level=1;level<=200;level++)if(warXpNext(level)!==xpNext(level))throw Error("Update the guild war XP curve");
 }
 if(tile!==64)throw Error("Update the throne-room walk grid for the new tile size.");
 for(const job of [...first,...second]) {

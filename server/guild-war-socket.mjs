@@ -57,6 +57,22 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
         if(ws.round===arena.start && connections.get(ws.seat)===ws)arena.control(ws.id,msg);
         return;
       }
+      if(ws.id&&(msg.t==="gems"||msg.t==="chest")){
+        if(ws.round!==arena.start||connections.get(ws.seat)!==ws)return;
+        if(limited("war:loot:"+ws.seat,1,30,1000))return dismiss(ws,"rate");
+        if(msg.t==="gems"){
+          if(arena.collect(ws.id,msg.ids))ws.send(JSON.stringify({t:"gems",ids:msg.ids}));
+        }else{
+          const choice=arena.pickChest(ws.id,msg.index,msg.choice,msg.box);
+          if(choice===null){
+            const status=arena.status();
+            if(status.paused||status.start!==ws.round)return;
+            return dismiss(ws,"build");
+          }
+          ws.send(JSON.stringify({t:"chest",index:msg.index,choice}));
+        }
+        return;
+      }
       if(ws.pending || msg.t!==(ws.id?"renew":"join") || !tokenPattern.test(msg.token) ||
           (ws.id && rateNow()-ws.checked<5000))return dismiss(ws,"invalid");
       if(!ws.id&&msg.v!==WAR_PROTOCOL)return dismiss(ws,"upgrade");
@@ -75,7 +91,8 @@ export function mountGuildWar({arena,redeem},{allowedOrigin,limited,clientAddres
         ws.seat=user.seat;ws.guild=user.guild;ws.round=msg.start;ws.id=joined.id;
         connections.set(user.seat,ws);
         if(old)dismiss(old,"replaced");
-        ws.send(JSON.stringify({t:"welcome",me:ws.id,spawn:joined.spawn,profile:joined.profile,...arena.status()}));
+        ws.send(JSON.stringify({t:"welcome",me:ws.id,spawn:joined.spawn,profile:joined.profile,
+          rollSeed:joined.rollSeed,picks:joined.picks,...arena.status()}));
       }catch{dismiss(ws,"unavailable");}
       finally{ws.pending=false;}
     });
