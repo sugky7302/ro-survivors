@@ -13,6 +13,7 @@ import type { BattlePickerChoice } from '../progression/picker-state';
 import { type RuntimePickup, rollDroppedGearInstance } from '../loot/loot-system';
 import { CURSED_CHEST_GUARDS, CURSED_CHEST_QUALITY_BONUS } from '../combat/battle-constants';
 import { createRuntimeMonster } from '../spawning/wave-spawner';
+import { getMonster } from '../monsters/monsters.rules';
 import { createPickerState } from '../progression/picker-system';
 import { coinMagnetExtraZeny, hoardGemMultiplier } from '../equipment/gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -93,12 +94,19 @@ export function getChestCost(this: BattlePickupCollection): number {
   return battleChestCost(this.waveState.script.stageId, this.chestsOpened, this.stats.chestDiscount);
 }
 
+/** 守衛要能追擊玩家並造成近戰傷害。 */
+function canGuardChest(def: { readonly speed: number; readonly damage: number; readonly ranged?: unknown }): boolean {
+  return def.speed > 0 && def.damage > 0;
+}
+
 /** 詛咒寶箱第一次被碰到時，在寶箱周圍召喚守衛精英，並記下他們的 ID。 */
 function summonCursedGuards(this: BattlePickupCollection, chest: RuntimePickup): void {
   const script = this.waveState.script;
-  // 優先沿用場上的怪物種類，沒有時用關卡的精英種類。
-  const source = this.monsters.find(m => !m.dead && !m.elite && m.tier === 'normal');
-  const defId = source?.defId ?? script.eliteMonsterId ?? 'poring';
+  // 優先沿用場上會移動且有傷害的怪物種類，沒有時用關卡的精英種類。
+  // 蛹、蛋、圖騰、植物等不會動或傷害為零，守衛不能用它們。
+  const source = this.monsters.find(m => !m.dead && !m.elite && m.tier === 'normal' && canGuardChest(m.def));
+  const eliteDef = script.eliteMonsterId ? getMonster(script.eliteMonsterId) : undefined;
+  const defId = source?.defId ?? (eliteDef && canGuardChest(eliteDef) ? eliteDef.id : 'poring');
   chest.guardIds = [];
   for (let i = 0; i < CURSED_CHEST_GUARDS; i++) {
     const angle = (Math.PI * 2 * i) / CURSED_CHEST_GUARDS;
