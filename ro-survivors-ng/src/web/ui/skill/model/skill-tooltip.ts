@@ -1,4 +1,4 @@
-import { expeditionTiming, weaponTiming } from '@game';
+import { weaponTiming } from '@game';
 import { formatLocale, type Locale, type TranslationArgs, type Translator } from '@web/adapters/locale';
 import {
   ACTIVE_SKILL_SPECS, skillTooltipStatsRows, type SkillTag, type SkillType, type SkillTooltipStat,
@@ -98,11 +98,6 @@ export function timingRows(
       { label: 'skill.timing.bonus', value: '+' + Number((attack.bonus * 100).toFixed(2)) + '%' },
     ];
   }
-  const phases = expeditionTiming(id, { dex: stats.dex, int: stats.int, castReduction: stats.castHaste });
-  // 施放間隔 = 詠唱 + 動作 + 冷卻加總；用「每 N 秒施放一次」表示，不再附每秒次數。
-  const everyN = Number((phases.intervalMs / 1000).toFixed(3));
-  return [{
-    label: 'skill.timing.interval',
-    value: translate ? translate('skill.timing.everySeconds', { seconds: everyN }) : everyN + ' s',
-  }];
+  // 施放間隔已由冷卻與詠唱涵蓋，不再另列。
+  return [];
 }
