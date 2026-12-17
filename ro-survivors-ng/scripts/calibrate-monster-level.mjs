@@ -1,7 +1,7 @@
 /**
  * 量測普通狩獵及節慶關卡。角色取建議等級上緣，優先選核心技能與防禦道具。
  * node scripts/calibrate-monster-level.mjs <stageId|all> [種子數] [逗號分隔的職業] [search|current|倍率] [起始種子]
- * 預設搜尋接近七成的倍率。用 current 驗證正式表，或指定倍率重跑單一候選值。
+ * 預設搜尋接近七成的倍率。用 current 驗證正式表，指定倍率時可用「血量/傷害」分別試算。
  */
 import { resolve } from 'node:path';
 import { createStaticModuleLoader } from './load-static-module.mjs';
@@ -24,12 +24,15 @@ if (new Set(jobs).size !== jobs.length || jobs.some(job => !Object.hasOwn(WEAPON
 if (!Number.isInteger(seeds) || seeds < 1 || !Number.isInteger(first) || first < 1 || first + seeds > 2 ** 32) {
   throw Error('請指定有效的種子數與起始種子。');
 }
-if (!['current', 'search'].includes(mode) && !(Number.isFinite(Number(mode)) && Number(mode) > 0)) {
+const factors = mode.split('/').map(Number);
+if (!['current', 'search'].includes(mode) &&
+    (factors.length > 2 || factors.some(value => !Number.isFinite(value) || value <= 0))) {
   throw Error('倍率必須是正數。');
 }
 
 /** 逐職保留未結算場次。程式錯誤直接中止，避免以假敗場壓低倍率。 */
 function measure(entry, level, tier, m) {
+  const [hp, damage = hp] = m === undefined ? [] : String(m).split('/').map(Number);
   const byJob = {};
   let wins = 0;
   for (const job of jobs) {
@@ -37,7 +40,7 @@ function measure(entry, level, tier, m) {
     for (let seed = first; seed < first + seeds; seed++) {
       const result = run({
         stageId: entry.stageId, job, tier, level, seed, monsterLevel: true, stageCalibration: true,
-        calibration: m === undefined ? undefined : { hp: m, damage: m },
+        calibration: m === undefined ? undefined : { hp, damage },
         strategy: 'defense', targetGs: entry.gate.gsMin || undefined,
       });
       counts[result.outcome]++;
@@ -66,7 +69,7 @@ for (const entry of entries) {
       else lo = m;
     }
   } else {
-    trace.push(measure(entry, level, tier, mode === 'current' ? undefined : Number(mode)));
+    trace.push(measure(entry, level, tier, mode === 'current' ? undefined : mode));
   }
   const best = trace.reduce((a, b) => Math.abs(a.rate - target) <= Math.abs(b.rate - target) ? a : b);
   console.log(JSON.stringify({ stageId, level, tier, first, seeds, ...best, trace }));
