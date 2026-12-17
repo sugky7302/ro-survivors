@@ -132,7 +132,7 @@ test("backfill uses only previous, supports both old score and new capture count
 test("public history routes expose completed results only, including on a boundary read",async t=>{
   let at=0;
   const arena=createGuildWar({owner:home,now:()=>at});
-  const app=createPartyServer({guildWar:{arena,redeem:()=>null}});
+  const app=createPartyServer({guildWar:{arena,redeem:()=>null},allowLocal:false,origins:["https://game.example"]});
   const url=await app.listen()+"/guild-war/";
   t.after(()=>app.close());
   const get=path=>fetch(url+path);
@@ -152,5 +152,13 @@ test("public history routes expose completed results only, including on a bounda
   const page=await get("records");
   assert.match(page.headers.get("content-security-policy"),/frame-ancestors 'none'/);
   assert.match(await page.text(),/公會戰歷史戰績/);
-  for(const path of ["history.js","history.css","emblem.js"])assert.equal((await get("standalone-guild-war-"+path)).status,200);
+  const origin="https://"+new URL(url).host;
+  for(const path of ["history.js","history.css","emblem.js"]){
+    const asset=url+"standalone-guild-war-"+path;
+    assert.equal((await fetch(asset,{headers:{origin}})).status,200);
+    assert.equal((await fetch(asset,{headers:{origin:origin+".other.example"}})).status,403);
+  }
+  assert.equal((await fetch(url+"history",{headers:{origin}})).status,200);
+  assert.equal((await fetch(new URL("/health",url),{headers:{origin}})).status,403);
+  assert.equal((await fetch(url+"history",{method:"POST",headers:{origin}})).status,403);
 });

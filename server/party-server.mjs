@@ -204,13 +204,17 @@ export function createPartyServer({guildWar=null,worldBoss=null,worldBossIdentit
   const war=guildWar && mountGuildWar(guildWar,{allowedOrigin,limited,clientAddress,rateNow});
   const server=http.createServer(async(request,response)=>{
     const origin=request.headers.origin;
-    if(origin && !allowedOrigin(origin)){response.writeHead(403);response.end();return;}
+    const {pathname:path,searchParams:params}=new URL(request.url,"http://localhost");
+    // The public page lives on the battle host, not a game origin. Browsers
+    // send Origin even when its module scripts are loaded from that same host.
+    const localRecordRead=request.method==="GET" && path.startsWith("/guild-war/") &&
+      origin==="https://"+request.headers.host;
+    if(origin && !localRecordRead && !allowedOrigin(origin)){response.writeHead(403);response.end();return;}
     if(origin)response.setHeader("Access-Control-Allow-Origin",origin);
     response.setHeader("Vary","Origin");response.setHeader("Cache-Control","no-store");
     response.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");response.setHeader("Access-Control-Allow-Headers","content-type");
     if(request.method==="OPTIONS"){response.writeHead(204);response.end();return;}
     const json=(status,value)=>{response.writeHead(status,{"content-type":"application/json; charset=utf-8"});response.end(JSON.stringify(value));};
-    const {pathname:path,searchParams:params}=new URL(request.url,"http://localhost");
     if(request.method==="GET" && path==="/guild-war"){
       if(!war)return json(404,{error:"disabled"});
       if(limited("war:status:"+clientAddress(request),1,120,60000))return json(429,{error:"rate"});
