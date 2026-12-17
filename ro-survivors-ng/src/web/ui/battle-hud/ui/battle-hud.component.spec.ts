@@ -386,6 +386,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
 
     const fixture = await render({
       playerStatuses: [
+        { id: 'silence', labelKey: 'hud.status.silence', iconUrl: 'assets/icons/pr_lexdivina.png' },
         { id: 'poison', labelKey: 'hud.status.poison', iconUrl: 'assets/icons/tf_poison.png',
           countdown: { ratio: .5, expiring: false } },
         { id: 'curse', labelKey: 'hud.status.curse', iconUrl: 'assets/icons/curse_breathless.png',
@@ -407,6 +408,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     // 驗證四語系（zh-TW / en / es / ja）皆正確翻譯
     await translate.setLocale('zh-TW');
     fixture.detectChanges();
+    expect(root.querySelector('.silence-label')?.textContent).toBe('沉默');
     expect(root.querySelector('[data-status="poison"]')?.getAttribute('aria-label')).toBe('中毒');
     expect(root.querySelector('[data-status="curse"]')?.getAttribute('aria-label')).toBe('詛咒');
 

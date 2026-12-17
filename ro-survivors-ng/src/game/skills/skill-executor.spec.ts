@@ -882,6 +882,32 @@ describe('新制裝備技能結算', () => {
   });
 });
 
+it.each([undefined, 15])('沉默只推進等待時間，解除後續唱一次（AGI %s）', expeditionAgi => {
+  const { host } = createMockHost(false, 0);
+  const battle = { ...host, expeditionAgi };
+  const slot = createRuntimeSkillSlot('soul_strike', false);
+  slot.cooldownMs = 500;
+  if (expeditionAgi !== undefined) {
+    slot.castingTotalMs = 300;
+    slot.phases = { id: slot.id, actionMs: 200, cooldownMs: 300, castMs: 300 };
+  }
+  tickSkillSlot(slot, 250, battle, 'silenced');
+  expect(slot.cooldownMs).toBe(250);
+  tickSkillSlot(slot, 1000, battle, 'silenced');
+  expect(slot.cooldownMs).toBe(0);
+  expect(slot.castingMs).toBe(0);
+  expect(slot.casts).toBe(0);
+  tickSkillSlot(slot, 1, battle);
+  const remaining = slot.castingMs;
+  expect(remaining).toBeGreaterThan(0);
+  expect(remaining).toBeCloseTo(slot.castingTotalMs - (expeditionAgi === undefined ? 0 : 1));
+  tickSkillSlot(slot, remaining + 100, battle, 'silenced');
+  expect(slot.castingMs).toBe(remaining);
+  expect(slot.casts).toBe(0);
+  tickSkillSlot(slot, remaining, battle);
+  expect(slot.casts).toBe(1);
+});
+
 describe('遠征技能施放', () => {
   it('遠征聖靈召喚在詠唱完成才發射，下一輪冷卻期間不顯示詠唱', () => {
     const { host } = createMockHost(false, 0);
