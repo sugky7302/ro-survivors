@@ -1,5 +1,5 @@
 // Guild data lives in the signed-in account service, never the local save.
-// Town sees only an optional cosmetic badge and an opaque contact for invites.
+// Town advertises invite availability separately from the optional cosmetic badge.
 export let guildService;
 
 const shapes = [
@@ -100,6 +100,8 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
   const guild = () => data?.guild;
   const rights = () => guild()?.roles[guild().rank];
   const badge = () => guild()?.display ? {name:guild().name, emblem:guild().emblem} : undefined;
+  // A missing badge can also mean hidden membership or a pending snapshot.
+  const canReceiveInvites = () => data?.guild === null && ready();
 
   function message(text = "", error = false) {
     status.textContent = text;
@@ -150,6 +152,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       if (reading !== read || !ready()) return;
       const switched = guild()?.member_id !== next.guild?.member_id;
       const oldBadge = badge();
+      const wasRecruitable = canReceiveInvites(), couldInvite = rights()?.invite;
       const changed = JSON.stringify(data) !== JSON.stringify(next);
       if (switched) {
         war?.close();
@@ -158,7 +161,8 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
         unread = false;
       }
       data = next;
-      if (JSON.stringify(oldBadge) !== JSON.stringify(badge())) town?.refresh();
+      if (wasRecruitable !== canReceiveInvites() || couldInvite !== rights()?.invite ||
+          JSON.stringify(oldBadge) !== JSON.stringify(badge())) town?.refresh();
       if (dialog.open && (force || switched || changed)) {
         if (!switched && content.querySelector(".guild-confirm") && !force) return;
         if (!force && !switched && tab === "chat" && content.querySelector("#guild-log")) {
@@ -524,7 +528,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
     open();
   },true);
   guildService = {
-    reset, receive, badge,
+    reset, receive, badge, canReceiveInvites,
     leaseChanged() {
       if (!ready()) reset();
       else { message(); void load(true); }

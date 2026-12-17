@@ -58,6 +58,31 @@ export async function mountStandaloneParty({actions,profile,showDialog,hideDialo
     if(room.members.length===1)leaveParty();else client?.cancelQuick();
     closeDialog();
   }
+  function chooseChallenge({id,name},challenge){
+    if(destroyed||starting)return;
+    opened=false;
+    // Check before showing the blocking dialog. request() checks again after it closes.
+    const modes=[1,2].map(size=>({size,reason:challenge.eligibility(id,size)}));
+    showDialog("選擇對戰模式",`<div class="town-pvp-modes"><p>邀請 <b>${escape(name)}</b> 對戰</p></div>`,[{label:"取消"}]);
+    const body=dialogRoot().querySelector(".town-pvp-modes");
+    for(const {size,reason} of modes){
+      const action=document.createElement("button");
+      action.type="button";
+      action.className="ro-btn";
+      action.dataset.challengeSize=String(size);
+      action.textContent=`${size}v${size} 送怪戰`;
+      action.disabled=!!reason;
+      action.onclick=()=>{hideDialog();void challenge.request(id,size);};
+      body.append(action);
+      if(reason||size===2){
+        const hint=document.createElement("small");
+        hint.id=`town-challenge-note-${size}`;
+        hint.textContent=reason??"將邀請對方整支隊伍，由對方隊長接受。";
+        action.setAttribute("aria-describedby",hint.id);
+        body.append(hint);
+      }
+    }
+  }
   function chooseQuickPvp(){
     if(destroyed||starting||busy||challengeLocked)return;
     if(room?.quickQueue){opened=true;render();return;}
@@ -371,6 +396,7 @@ export async function mountStandaloneParty({actions,profile,showDialog,hideDialo
     toggleReady,
     configurePvp:editPvpBuild,
     quickPvp:chooseQuickPvp,
+    chooseChallenge,
     // The party window's 退出: leaves and, if the menu is open, shows it without a party.
     quit(){if(challengeLocked||busy||starting||destroyed||!client)return false;leaveParty();return true;},
     hide(){opened=false;},

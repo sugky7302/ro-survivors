@@ -121,13 +121,15 @@ export async function createTownNetwork({ config, id, metadata, area, jobs, equi
         receiveLook(peerId, { look: peer.look, seq: peer.lookSeq });
         // Quick-party seeking changes through Presence only.
         const current = peers.get(peerId);
-        if (current.guild?.name !== peer.guild?.name || current.guild?.emblem !== peer.guild?.emblem) {
-          current.guild = peer.guild;
-          onGuild(peerId, peer.guild);
-        }
         if (current.friendContact !== peer.friendContact) {
           current.friendContact = peer.friendContact;
           onContact(peerId);
+        }
+        if (current.guild?.name !== peer.guild?.name || current.guild?.emblem !== peer.guild?.emblem ||
+            current.guildInvites !== peer.guildInvites) {
+          current.guild = peer.guild;
+          current.guildInvites = peer.guildInvites;
+          onGuild(peerId, peer.guild);
         }
         if (peer.quick) current.quick = peer.quick; else delete current.quick;
         if(peer.pvpChallenges){current.pvpChallenges=true;current.pvpDuels=peer.pvpDuels===true;current.pvpBusy=peer.pvpBusy;if(peer.pvpParty)current.pvpParty=peer.pvpParty;else delete current.pvpParty;}

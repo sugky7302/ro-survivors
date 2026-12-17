@@ -74,7 +74,7 @@ async function verifyGuildConflict(url,device,account) {
   console.log("Plaza guild login preserved the save conflict and returned after explicit restore.");
 }
 
-export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,room,war,guildDB}) {
+export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit,town,room}) {
   await verifyFirstLogin(url,device,novice);
   await verifyGuildConflict(url,device,newcomer);
   const enter = async account => {
@@ -85,8 +85,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,ro
     await p.getByText("華麗金屬 × 0").waitFor();
     await p.locator("#guild-close").click();
     await p.locator("#btn-create").click();
-    if(war&&account===bob)await p.locator("#cc-jobs .job-btn").nth(1).click();
-    await p.locator("#cc-name").fill("SameHero");
+    await p.locator("#cc-name").fill(account===recruit?"FreeHero":"SameHero");
     await p.locator("#cc-ok").click();
     await p.locator("#btn-town").click();
     await p.locator('#south-gate-town[data-connection="online"]').waitFor({timeout:60000});
@@ -95,6 +94,8 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,ro
   };
   const [a,b]=await Promise.all([enter(alice),enter(bob)]);
   const guild=p=>p.locator("#game-guild");
+  const invite=p=>p.locator('#player-menu [data-town-party="guild"]');
+  const closeMenu=p=>p.locator('[data-town-party="close"]').click();
   const click=(p,label)=>guild(p).getByRole("button",{name:label,exact:true}).click();
   const screen=async(p,name)=>{
     assert.ok(await guild(p).evaluate(n=>n.scrollWidth<=n.clientWidth+1));
@@ -102,6 +103,9 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,ro
   };
   try {
     await b.setViewportSize({width:390,height:740});
+    await a.locator(".town-player-name").click();
+    assert.equal(await invite(a).count(),0,"a guildless player cannot recruit");
+    await closeMenu(a);
     await a.keyboard.press("Alt+g");
     await click(a,"創會教學");
     await click(a,"完成並領取");
@@ -127,14 +131,30 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,ro
     await click(a,"關閉");
     await b.locator(".town-player-name .guild-tag").waitFor();
     await a.locator(".town-player-name").click();
-    await a.locator('[data-town-party="guild"]').click();
+    assert.equal(await invite(a).textContent(),"邀請入會");
+    if(process.env.GUILD_SCREENSHOTS) await a.locator("#player-menu").screenshot({animations:"disabled",path:process.env.GUILD_SCREENSHOTS+"/player-menu.png"});
+    await invite(a).click();
     await click(a,"送出邀請");
     await b.locator("#town-guild[data-unread]").waitFor();
     await b.locator("#town-guild").click();
     await screen(b,"invite");
+    await click(a,"關閉");
+    await a.locator(".town-player-name").click();
+    await invite(a).waitFor();
     await click(b,"接受");
     await guild(b).getByText("星光旅團",{exact:true}).waitFor();
     await screen(b,"member");
+    await invite(a).waitFor({state:"detached"});
+    assert.ok(await a.locator("#player-menu").isVisible(),"joining updates an open menu");
+    assert.equal(await a.locator(".town-player-name .guild-tag").count(),0,"membership is hidden by default");
+    if(process.env.GUILD_SCREENSHOTS) await a.locator("#player-menu").screenshot({animations:"disabled",path:process.env.GUILD_SCREENSHOTS+"/member-menu.png"});
+    await closeMenu(a);
+    await a.locator("#town-guild").click();
+    await click(b,"關閉");
+    const c=await enter(recruit);
+    await b.locator(".town-player-name").filter({hasText:"FreeHero"}).press("Enter");
+    await b.locator("#player-menu").waitFor();
+    assert.equal(await invite(b).count(),0,"a regular member cannot recruit a guildless player");
     await click(a,"職位");
     const officer = guild(a).locator(".guild-role").nth(1);
     await officer.getByRole("textbox").fill("新人教官");
@@ -145,6 +165,10 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,ro
     await person.locator("summary").click();
     await person.locator("select").selectOption("1");
     await person.getByText("指派").click();
+    await invite(b).waitFor();
+    await closeMenu(b);
+    await c.context().close();
+    await b.locator("#town-guild").click();
     await guild(b).getByText(/我的職位.*新人教官/).waitFor();
     await click(a,"公會頻道");
     await click(b,"關閉");

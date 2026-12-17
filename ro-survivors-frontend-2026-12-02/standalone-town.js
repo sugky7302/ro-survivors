@@ -198,6 +198,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
     busy: () => !!(partyUI?.room || partyUI?.working || quickParty?.seeking || pvpChallenges?.busy),
     refresh() {
       paintGuildBadge(lobby.nameLabel, guildService.badge());
+      lobby.menu?.updateGuild?.();
       void network?.refresh?.();
     },
     stop() { lobby.keys.clear(); lobby.movePath = null; },
@@ -242,7 +243,10 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   };
   const metadata = () => {
     const seeking = quickParty?.presence();
-    return { v: TOWN_VERSION, map: TOWN_MAP, id, name, friendContact: townFriends.presence(), guild: guildService?.badge(), look: currentLook, lookSeq, motion: makeMotion(), ...(pvpChallenges&&partyUI?{pvpChallenges:1,...DUEL_UI_ENABLED?{pvpDuels:1}:{},pvpBusy:pvpChallenges.busy?1:0,pvpParty:pvpChallenges.presence()}:{}), ...(seeking ? { quick: seeking } : {}) };
+    const friendContact = townFriends.presence();
+    return { v: TOWN_VERSION, map: TOWN_MAP, id, name, friendContact, guild: guildService?.badge(),
+      ...(friendContact && guildService?.canReceiveInvites() ? {guildInvites: 1} : {}),
+      look: currentLook, lookSeq, motion: makeMotion(), ...(pvpChallenges&&partyUI?{pvpChallenges:1,...DUEL_UI_ENABLED?{pvpDuels:1}:{},pvpBusy:pvpChallenges.busy?1:0,pvpParty:pvpChallenges.presence()}:{}), ...(seeking ? { quick: seeking } : {}) };
   };
   const nativeSetAvatar = lobby.setAvatar;
   lobby.setAvatar = (parts, nextLook, profile) => {
@@ -315,7 +319,10 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
       chatUI.source(config.room);
       const next = await createTownNetwork({ config, id, metadata, area, jobs, equipment, whisperIdentity, partyInvites: !!partyUI, onParty: message => {if(message.data?.type?.startsWith("pvp-"))void pvpChallenges?.receive(message);else partyInvites?.receive(message);}, onInspect: message => inspector?.receive(message), onRelayStatus:chatUI.relayStatus, onPeer: addPeer, onMotion: setMotion, onLeave: leave,
         onContact: townFriends.updateMenu,
-        onGuild: (peerId, badge) => paintGuildBadge(lobby.others.get(peerId)?.label, badge),
+        onGuild: (peerId, badge) => {
+          paintGuildBadge(lobby.others.get(peerId)?.label, badge);
+          if (lobby.menu?.id === peerId) lobby.menu.updateGuild?.();
+        },
         onLook: (peerId, nextLook) => { if (!disposed) lobby.others.get(peerId)?.setLook(nextLook); },
         onStatus: value => { if (!disposed && generation === bootGeneration) ui.status(value); },
         onCount: number => { if (!disposed && generation === bootGeneration) ui.count(number); },
