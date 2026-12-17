@@ -1,0 +1,1 @@
+developer_instructions="請針對一個功能，使用一個subagent處理，模型是 GPT-6.2 astra low。然後提交 PR，不改分支。"
