@@ -231,7 +231,6 @@
     "youDoNotHaveEnoughKafra": "Você não tem Pontos Kafra suficientes."
   },
   "stats": {
-    "previewPoint": "Prévia do próximo ponto",
     "allocationHint": "+: aumentar · clique direito em +: aumentar 10 · −: diminuir",
     "cooldownSuffix": "de recarga",
     "cost": "custo",

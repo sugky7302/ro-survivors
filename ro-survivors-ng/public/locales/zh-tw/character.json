@@ -236,7 +236,6 @@
     "youDoNotHaveEnoughKafra": "你的卡普拉點數不足。"
   },
   "stats": {
-    "previewPoint": "預覽下一點",
     "allocationHint": "+：提升 · 在 + 上按右鍵：提升 10 · −：降低",
     "cooldownSuffix": "冷卻",
     "cost": "費用",
