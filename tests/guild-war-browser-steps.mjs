@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { SLOTS, WAR_CARDS, freshBuild } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import { PVP_RATIO, SLOTS, WAR_CARDS, freshBuild } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 const save=page=>page.evaluate(()=>[localStorage.getItem("ro-survivors.characters.v1"),localStorage.getItem("ro-survivors.account.v1")]);
 // Deliberately interleave the equipment types. Both weapon cards come last.
 const fullSet=[4004,4021,4123,4006,4002,4075,4010,4625,4291];
@@ -386,6 +386,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     const status=war.arena.status();
     await checkRanking(tables.nth(0),status.rows);
     await checkRanking(tables.nth(1),status.previous.rows);
+    assert.match(await dialog.innerText(),/來自敵方玩家的傷害降至原本的 5%/);
     assert.equal(await dialog.getByText(/總分|原城主加分/).count(),0);
     if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/standings-"+size+".png"});
     await dialog.locator('[data-war-tab="talents"]').click();
@@ -535,8 +536,9 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/native-"+label+".png"});
   }
   const me=await a.evaluate(()=>window.__warGame().guildWar.me);
-  attack(war,me,1,5);
-  // Settle the final hit like the first four so random evasion cannot
+  const maxHp=war.arena.roster().find(p=>p.id===me).mhp;
+  attack(war,me,1,Math.ceil(maxHp/(3000*PVP_RATIO)));
+  // Settle the final hit like the others so random evasion cannot
   // prevent the test from reaching the real seven-second countdown.
   war.advance(1000);
   const countdown=a.locator("#guild-war-respawn");

@@ -12,7 +12,7 @@ export const HALL = Object.freeze({x0:50*CELL,x1:90*CELL-1,y0:15*CELL,y1:100*CEL
 export const WAR_PROTOCOL = 3;
 export const targetNid = id => id<0 ? -2*id : id*2+1;
 export const METAL_HP = 18000;
-export const PVP_RATIO = 0.1;
+export const PVP_RATIO = 0.05;
 export const RESPAWN = 7000;
 export const SLOTS = {
   weapon:["武器",2],headgear:["頭飾",1],shield:["盾牌",1],armor:["鎧甲",1],

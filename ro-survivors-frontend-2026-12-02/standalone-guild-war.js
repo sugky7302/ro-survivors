@@ -1,6 +1,6 @@
 import { warRanking } from "./standalone-guild-war-ranking.js";
 import {partyServerURL} from "./standalone-party-client.js";
-import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,freshBuild,warBuild,warStats,
+import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,PVP_RATIO,freshBuild,warBuild,warStats,
   warAppearance,gearOptions,warSlots,skillFits,equipWeapon,validWarTalents} from "./standalone-guild-war-rules.js";
 import {mountNativeWar} from "./standalone-guild-war-view.js";
 import {warLoadout,WAR_RECORD_SLOTS} from "./standalone-guild-war-loadout.js";
@@ -140,7 +140,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     }else if(page==="records"){
       renderRecords();
     }else{
-      content.append(text("p","每小時一場。擊破華麗金屬的最後一擊記 1 次，金屬回滿，攻佔者改為防守。打敵方玩家為 10% 傷害，同會免傷。"),
+      content.append(text("p",`每小時一場。擊破華麗金屬的最後一擊記 1 次，金屬回滿，攻佔者改為防守。來自敵方玩家的傷害降至原本的 ${PVP_RATIO*100}%，同公會免傷。`),
         text("p","👑 原城主開場已有 1 次攻佔。攻佔最多者獲勝，並列時原城主優先。其餘先比擊殺數，再比誰先達到該次數。"));
       if(round){
         const defense=text("h3",null,"war-defense");

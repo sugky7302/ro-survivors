@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { warLoadout } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-loadout.js";
 import { warStanding } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-ranking.js";
-import { CENTER, HOUR, METAL_HP, WAR_CARDS, WAR_JOBS, WAR_PROTOCOL, WAR_WEAPONS, equipWeapon, freshBuild, gearOptions, skillFits, validWarTalents, warBuild, warSlots, warStats } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import { CENTER, HOUR, METAL_HP, WAR_CARDS, WAR_JOBS, WAR_MONSTERS, WAR_PROTOCOL, WAR_WEAPONS, equipWeapon, freshBuild, gearOptions, skillFits, validWarTalents, warBuild, warSlots, warStats } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import { warNoticeText } from "../ro-survivors-frontend-2026-12-02/standalone-town-war-news.js";
 import { allowedPoint, createGuildWar, creditCapture, newRound, standings } from "../server/guild-war.mjs";
 
@@ -458,7 +458,7 @@ test("one shared metal, respawning monsters, rejoin, disk recovery and exact hou
   assert.equal(createGuildWar(options).status().previous.winner.id,"a");
 });
 
-test("combat is server timed, enemy players take 10%, no ally damage, no kills for monsters",()=>{
+test("enemy players take 5% before defenses, allies are immune and only one kill is credited",()=>{
   let at=0;
   const arena=createGuildWar({now:()=>at,random:()=>.25});
   const b=build(); b.gear.shield=1;b.gear.armor=0;b.gear.shoes=1;
@@ -473,23 +473,42 @@ test("combat is server timed, enemy players take 10%, no ally damage, no kills f
   const first=arena.tick().events.filter(e=>e.kind==="hurt");
   assert.equal(first.length,1);
   assert.equal(first[0].to,enemy);
-  assert.equal(first[0].amount,10);
-  const ack={receipts:[[first[0].id,8]]};
+  assert.equal(first[0].amount,5);
+  const ack={receipts:[[first[0].id,4]]};
   send(ally,2,ack);
   send(enemy,2,ack);
   send(enemy,3,ack);
   const hp=()=>arena.tick().entities.find(e=>e[0]===enemy)[3];
-  assert.equal(hp(),warStats("swordsman",b).mhp-8);
-  for(let i=0;i<6;i++){
+  const remaining=warStats("swordsman",b).mhp-4;
+  assert.equal(hp(),remaining);
+  for(let i=0;i<Math.ceil(remaining/150);i++){
     at+=2000;send(a,3+i,{hits:[[enemy,3000,1]]});
-    at+=950;arena.tick();
-    if(hp()===0)break;
+    at+=950;
+    assert.equal(hp(),Math.max(0,remaining-(i+1)*150),"unanswered hits still deal 5%");
   }
-  assert.equal(hp(),0);
   assert.equal(arena.rank().find(r=>r.id==="a").kills,1);
   at+=7000;
   assert.equal(hp(),warStats("swordsman",b).mhp);
   assert.equal(arena.status().metal,METAL_HP);
+});
+
+test("monster attacks and hits against monsters and the Emperium keep full damage",()=>{
+  let at=0;
+  // Spawn the player and the first monster on the same path near the south gate.
+  const arena=createGuildWar({now:()=>at,random:()=>at===0 ? .5 : 0});
+  const {id,spawn}=arena.join(user("a"),hero,build(),0);
+  const send=(seq,data={})=>arena.control(id,{t:"native",seq,life:1,...data});
+  send(1);
+  at=1;
+  const [mob,x,y,hp]=arena.tick().entities.find(e=>e[0]<0);
+  const {kind}=arena.roster().find(p=>p.id===mob);
+  at=2300;
+  send(2,{mobs:[[mob,x,(y+spawn[2])/2,0,id]],hits:[[mob,100,0],[0,100,0]]});
+  const frame=arena.tick();
+  const hit=frame.events.find(e=>e.kind==="hurt"&&e.from===mob&&e.to===id);
+  assert.equal(hit.amount,WAR_MONSTERS[kind].damage);
+  assert.equal(frame.entities.find(e=>e[0]===mob)[3],hp-100);
+  assert.equal(frame.hp,METAL_HP-100);
 });
 
 for(const mode of ["online","rejoin during countdown","rejoin after countdown","Osiris card"]){
@@ -507,7 +526,7 @@ for(const mode of ["online","rejoin during countdown","rejoin after countdown","
     move(1,...position);
     assert.deepEqual(row().slice(1,3),position);
     at=2300;
-    for(let seq=1;seq<=5;seq++){
+    for(let seq=1;seq<=Math.ceil(spawn[3]/150);seq++){
       arena.control(attacker.id,{t:"native",life:1,seq,hits:[[id,3000,1]]});
       at+=900;
       const target=row();
