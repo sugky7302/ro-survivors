@@ -1,4 +1,17 @@
 {
+  "bulk": {
+    "jewels": "鑲嵌寶石",
+    "sell": "批量出售",
+    "discard": "批量丟棄",
+    "all": "全選篩選結果",
+    "clear": "清除選取",
+    "exit": "退出",
+    "selected": "已選件數",
+    "price": "總售價",
+    "hint": "勾選要處理的裝備。",
+    "irreversible": "確認後無法復原。",
+    "valuable": "我確認要處理清單中的貴重裝備。"
+  },
   "buildChange": {
     "hit": "普攻單擊估值",
     "interval": "普攻間隔 (ms)",

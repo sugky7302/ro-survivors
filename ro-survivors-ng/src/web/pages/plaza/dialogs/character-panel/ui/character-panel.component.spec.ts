@@ -761,3 +761,27 @@ it('事蹟記錄者確認購買後重新開啟角色頁即可放逐，卸盾後�
   expect(root.querySelector('[data-core][aria-pressed=true]')).toBeNull();
   expect(root.querySelector('ro-expedition-tab [role=alert]')).toBeTruthy();
 });
+
+it.each(['sell', 'discard'] as const)('批量 %s 只更新一次倉庫，歸還卡片並依操作結算售價', async mode => {
+  const { fixture } = await createFixture({ equipped: {} }, {
+    inventory: [
+      { uid: 'first', itemId: 1104, tier: 1, quality: 0, cards: [4001] },
+      { uid: 'second', itemId: 1104, tier: 1, quality: 0, cards: [] },
+      { uid: 'safe', itemId: 1104, safe: true, cards: [] },
+    ],
+    kafra: 500, cards: { 4001: 1 },
+  });
+  selectTab(fixture, 2);
+  const events = bindChanges(fixture);
+  click(fixture, '[data-bulk-mode="' + mode + '"]');
+  click(fixture, '[data-bulk-all]');
+  click(fixture, '[data-bulk-review]');
+  expect(events).toHaveLength(0);
+  click(fixture, '[data-bulk-arm]');
+  click(fixture, '[data-bulk-confirm]');
+  expect(events).toHaveLength(1);
+  const stash = fixture.componentInstance.stash();
+  expect(stash.inventory.map(gear => gear.uid)).toEqual(['safe']);
+  expect(stash.cards[4001]).toBe(2);
+  expect(stash.kafra).toBe(mode === 'sell' ? 520 : 500);
+});

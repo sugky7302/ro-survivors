@@ -292,3 +292,36 @@ it('目前職業不能穿的裝備：格子蓋禁止圖示，提示最下方有�
   expect(fixture.componentInstance.gearTooltip(gear('thief-only')).body?.restriction).toBeTruthy();
   expect(fixture.componentInstance.gearTooltip(gear('anyone')).body?.restriction).toBeUndefined();
 });
+
+it('批量出售可跨頁全選，排除受保護與穿戴裝備，貴重裝備須再次確認', async () => {
+  const itemId = Object.values(EQUIPMENT_CATALOG).find(def => !def.starter && def.slot === 'weapon')!.id;
+  const inventory = Array.from({ length: 52 }, (_, index) => ({
+    itemId, uid: 'bulk-' + index, safe: index === 0, refine: index === 2 ? 1 : 0, cards: [],
+  }));
+  const { fixture, root, click } = await setup({ inventory }, { weapon: 'bulk-1' });
+  click('[data-bulk-mode="sell"]');
+  click('[data-bulk-all]');
+  expect(fixture.componentInstance.picked()).toHaveLength(50);
+  click('[data-bulk-review]');
+  expect(root.querySelector<HTMLButtonElement>('[data-bulk-confirm]')!.disabled).toBe(true);
+  click('[data-bulk-arm]');
+  let count = 0;
+  fixture.componentInstance.bulkAction.subscribe(event => { count = event.items.length; });
+  click('[data-bulk-confirm]');
+  expect(count).toBe(50);
+});
+
+it('批量丟棄確認期間鎖定裝備會取消整批操作', async () => {
+  const { fixture, click } = await setup({ inventory: [{ uid: 'test', itemId: 1104, cards: [] }] });
+  click('[data-bulk-mode="discard"]');
+  click('[data-bulk-all]');
+  click('[data-bulk-review]');
+  fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: [
+    { uid: 'test', itemId: 1104, cards: [], safe: true },
+  ] }));
+  fixture.detectChanges();
+  let emitted = false;
+  fixture.componentInstance.bulkAction.subscribe(() => { emitted = true; });
+  click('[data-bulk-confirm]');
+  expect(emitted).toBe(false);
+});

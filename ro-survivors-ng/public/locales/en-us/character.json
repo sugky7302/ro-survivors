@@ -1,4 +1,17 @@
 {
+  "bulk": {
+    "jewels": "Socketed jewels",
+    "sell": "Sell in bulk",
+    "discard": "Discard in bulk",
+    "all": "Select all filtered",
+    "clear": "Clear selection",
+    "exit": "Exit",
+    "selected": "Selected",
+    "price": "Total sale price",
+    "hint": "Select the equipment to process.",
+    "irreversible": "This action is permanent.",
+    "valuable": "I approve removing the valuable equipment listed."
+  },
   "buildChange": {
     "hit": "Basic hit estimate",
     "interval": "Attack interval (ms)",

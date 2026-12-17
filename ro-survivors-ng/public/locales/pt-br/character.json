@@ -1,4 +1,17 @@
 {
+  "bulk": {
+    "jewels": "Joias inseridas",
+    "sell": "Vender em lote",
+    "discard": "Descartar em lote",
+    "all": "Selecionar todos os filtrados",
+    "clear": "Limpar seleção",
+    "exit": "Sair",
+    "selected": "Selecionados",
+    "price": "Preço total",
+    "hint": "Selecione os equipamentos.",
+    "irreversible": "Esta ação é permanente.",
+    "valuable": "Confirmo a remoção dos equipamentos valiosos da lista."
+  },
   "buildChange": {
     "hit": "Golpe estimado",
     "interval": "Intervalo (ms)",
