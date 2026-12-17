@@ -28,7 +28,7 @@ export function skillCardKind(nextLevel: number): SkillCardKind {
   return 'upgrade';
 }
 
-/** 天賦節點作用的技能；沒有指定技能的通用節點回傳 undefined。 */
+/** 天賦節點作用的技能；沒有指定技能的通用節點回傳 undefined（任何技能的天賦輪都能抽到）。 */
 function talentTarget(talentId: string): string | undefined {
   const node = TALENT_CATALOG[talentId];
   return node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
@@ -45,7 +45,8 @@ export function rollTalentCard(
   const element = ACTIVE_SKILL_SPECS[slot.id]?.element;
   const pool = talentCards(plan, skills, weapon, shield).filter(card => {
     const target = talentTarget(card.targetId);
-    return target === slot.id || (element !== undefined && target === 'elem:' + element);
+    // 沒有指定技能的通用節點（如縱火狂、殘留冰霜）可出現在任何一招的天賦輪。
+    return target === undefined || target === slot.id || (element !== undefined && target === 'elem:' + element);
   });
   return pool.length ? pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))] : undefined;
 }

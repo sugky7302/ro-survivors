@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { integerAspectGain } from '../combat/battle-constants';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
-import { rollGenericUpgrade, skillCardKind } from './skill-card-draw';
+import type { ExpeditionPlan } from '../equipment/loadouts/expedition';
+import type { JobId } from '../jobs/job.constants';
+import { rollLevelUpChoices, type LevelPickerRollContext } from './level-up-options';
+import { rollGenericUpgrade, rollTalentCard, skillCardKind } from './skill-card-draw';
 
 describe('抽卡流程步驟 2：依技能下一級決定卡種', () => {
   it.each([
@@ -35,5 +38,31 @@ describe('抽卡流程步驟 4：強化卡抽通用詞綴', () => {
     for (let i = 0; i < 100; i++) {
       expect(rollGenericUpgrade(slot, 2, Math.random, new Set(['firebolt:cd'])).aspect).not.toBe('cd');
     }
+  });
+});
+
+describe('天賦池抽完時的後備', () => {
+  it('Lv.9→Lv.10 的天賦輪池子為空時，仍發通用天賦卡並指向該技能', () => {
+    const slot = createRuntimeSkillSlot('firebolt', false);
+    slot.level = 2;
+    const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0, talentPool: {}, pickedTalents: {} } as unknown as ExpeditionPlan;
+    const ctx = {
+      jobId: 'mage' as JobId, maxSkills: 4, learnedTalentSkills: [], hasShield: false, slots: [slot.id],
+      activeSkills: [slot], passiveRanks: {}, discovery: 0, easyMode: false, banishedIds: new Set<string>(),
+      focusedIds: new Set<string>(), rng: () => 0.5, expedition: plan,
+    } as LevelPickerRollContext;
+    const choices = rollLevelUpChoices(ctx);
+    const talent = choices.find(c => c.kind === 'talent');
+    expect(talent?.targetId).toBe('precision');
+    expect(talent?.effectArgs?.['skill']).toBe('firebolt');
+  });
+
+  it('沒有指定技能的通用節點也能在任何一招的天賦輪抽到', () => {
+    const slot = createRuntimeSkillSlot('firebolt', false);
+    slot.level = 2;
+    const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
+      talentPool: { 'mage.0.pyromaniac': 1 }, pickedTalents: {} } as unknown as ExpeditionPlan;
+    const card = rollTalentCard(slot, plan, [slot], undefined, false, () => 0.5);
+    expect(card?.targetId).toBe('mage.0.pyromaniac');
   });
 });
