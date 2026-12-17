@@ -220,7 +220,7 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
       if (slot) applySkillUpgrade(slot, { rarity: 0, aspect: 'dmg', amount: 0 });
       else if (plan.talentDraws !== undefined) {
         // 新版抽卡：天賦卡也算作該技能升一級，下一級才會輪到其他卡種。
-        const target = node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
+        const target = choice.effectArgs?.['skill'] ?? node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
         const owner = this.skills.find(skill => !skill.isBasic && skill.id === target);
         if (owner) applySkillUpgrade(owner, { rarity: 0, aspect: 'dmg', amount: 0 });
       }
