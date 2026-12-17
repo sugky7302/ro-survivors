@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { warBuild, warDraft } from "./standalone-guild-war-rules.js";
+=======
+import {warDraft,warSkillSelection,WAR_JOBS} from "./standalone-guild-war-rules.js";
+>>>>>>> beb22271 (Use Endless Tower skill slots and unlocked advanced talents in guild wars)
 
 // A membership UUID identifies one account's current guild seat. Never store
 // passes, profiles, live combat stats or rewards with these local preferences.
@@ -6,15 +10,40 @@ const fallback=new Map();
 export const WAR_RECORD_SLOTS=5;
 export function warLoadout(member,job,storage=()=>globalThis.localStorage,gender){
   const key="ro-survivors.guild-war-kit.v1."+member+"."+job;
+  // Normalize old quick-entry drafts and the five named presets the same way.
+  function restore(draft){
+    // Older local drafts have no talent fields. Still check all gear and cards.
+    let build=warDraft(job,{talents:{},spec:null,...draft},gender);
+    const unchanged=!!build;
+    if(!build){
+      // Old drafts could select unlearned skills. Keep the valid choices
+      // without granting any free points or treating a partial kit as locked.
+      const ids=draft?.skills,def=WAR_JOBS[job];
+      if(!Array.isArray(ids)||ids.length>def.limit||new Set(ids).size!==ids.length||
+          ids.some(id=>!def.skills.includes(id)))return null;
+      build=warDraft(job,{talents:{},spec:null,...draft,skills:[]},gender);
+      if(!build)return null;
+      build.skills=warSkillSelection(job,{...build,skills:ids},gender).chosen;
+    }
+    return {build,unchanged};
+  }
   function read(){
     let raw=fallback.get(key);
     if(!raw)try{raw=storage().getItem(key);}catch{return null;}
     if(!raw)return null;
     try{
       const saved=JSON.parse(raw);
+<<<<<<< HEAD
       const build=warDraft(job,saved?.build);
       if(!build)return null;
       const start=Number.isSafeInteger(saved.start)&&warBuild(job,build)?saved.start:null;
+=======
+      const draft=saved?.build;
+      const result=restore(draft);
+      if(!result)return null;
+      const {build,unchanged}=result;
+      const start=unchanged&&Number.isSafeInteger(saved.start)?saved.start:null;
+>>>>>>> beb22271 (Use Endless Tower skill slots and unlocked advanced talents in guild wars)
       return {build,start};
     }catch{return null;}
   }
@@ -43,7 +72,7 @@ export function warLoadout(member,job,storage=()=>globalThis.localStorage,gender
     if(raw==null)return null;
     try{
       const {name,build,at}=JSON.parse(raw);
-      const kit=warDraft(job,build,gender);
+      const kit=restore(build)?.build;
       if(kit&&typeof name==="string"&&name.length<=16&&Number.isFinite(at)){
         return {name,build:kit,at};
       }

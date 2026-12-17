@@ -64,7 +64,15 @@
 @media(min-width:661px){
   #guild-war:has(.war-summary){ height:auto;max-height:min(740px,95dvh); }
 }
-#guild-war .war-skills { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:8px; }
+#guild-war .war-skills { display:flex;flex-direction:column;height:100%;min-height:0; }
+#guild-war .war-skills .tk-slots { grid-template-columns:repeat(auto-fit,minmax(0,64px)); }
+#guild-war .war-skills .tk-grow { min-height:min(150px,40dvh); }
+#guild-war .war-skills .tk-tile { overflow-wrap:anywhere;min-width:0; }
+#guild-war .war-skills .info-panel { font-size:var(--fs-sm); }
+@media(max-width:480px){
+  #guild-war .war-skills .tk-slots { grid-template-columns:repeat(5,minmax(0,1fr));gap:4px; }
+  #guild-war .war-skills .tk-slot img { width:min(100%,44px);height:auto; }
+}
 #guild-war .war-choice {
   display:flex;align-items:center;gap:10px;min-height:68px;text-align:left;
   padding:10px;border:1px solid #b9c9df;border-radius:7px;background:#fff;color:#213e65;cursor:pointer;

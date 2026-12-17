@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { warLoadout } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-loadout.js";
 import { warStanding } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-ranking.js";
-import { CENTER, HOUR, METAL_HP, WAR_CARDS, WAR_JOBS, WAR_MONSTERS, WAR_PROTOCOL, WAR_WEAPONS, equipWeapon, freshBuild, gearOptions, skillFits, validWarTalents, warBuild, warSlots, warStats } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import { CENTER, equipWeapon, freshBuild, gearOptions, HOUR, METAL_HP, skillFits, validWarTalents, WAR_ACTIONS, WAR_CARDS, WAR_JOBS, WAR_MONSTERS, WAR_PROTOCOL, WAR_TALENTS, WAR_WEAPONS, warBuild, warSkillPool, warSkillSelection, warSlots, warStats } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import { warNoticeText } from "../ro-survivors-frontend-2026-12-02/standalone-town-war-news.js";
 import { allowedPoint, createGuildWar, creditCapture, newRound, standings } from "../server/guild-war.mjs";
 
@@ -28,7 +28,10 @@ test("war loadout survives a fresh module and is isolated by membership and job"
   const draft={...kit,skills:kit.skills.slice(0,2)};
   loadout.save(draft);
   assert.deepEqual(loadout.read(),{start:null,build:draft});
-  assert.equal(warBuild("swordsman",draft),null,"partial drafts must never authorize entry");
+  assert.deepEqual(warBuild("swordsman",draft).skills,draft.skills);
+  assert.equal(warSkillSelection("swordsman",draft).needsConfirmation,true);
+  loadout.save(draft,123);
+  assert.equal(loadout.read().start,123,"a confirmed partial kit is locked on reentry");
   const key=[...data.keys()][0];
   for(const bad of [{...kit,cards:[4147,4147]},{...kit,skills:["unknown"]},{...kit,level:20},{...kit,gear:{}}]){
     data.set(key,JSON.stringify({build:bad,start:0}));
@@ -79,7 +82,7 @@ test("five guild war records keep independent builds without copying the hourly 
   assert.equal(memory.readRecord(1).name,"測試1");
   memory.saveRecord(2,"",freshBuild("hunter"));
   assert.equal(memory.readRecord(2).name,"配置 2");
-  assert.equal(memory.readRecord(2).build.skills.length,1);
+  assert.equal(memory.readRecord(2).build.skills.length,0);
   memory.deleteRecord(5);
   assert.equal(memory.readRecord(5),null);
   assert.deepEqual(memory.read(),before);
@@ -147,17 +150,161 @@ test("guild war uses the current Tower pools and all distinct monster cards, inc
   assert.equal(Object.keys(WAR_CARDS).length,147);
 });
 
-test("every class can remove, replace or reorder its suggested starting skill",()=>{
+test("Tower starts empty and each class can choose its innate skill in any slot",()=>{
   for(const [job,def] of Object.entries(WAR_JOBS)){
     const draft=freshBuild(job);
-    assert.deepEqual(draft.skills,[def.start]);
-    const skills=def.skills.filter(id=>id!==def.start).slice(0,def.limit);
+    assert.deepEqual(draft.skills,[]);
+    assert.ok(warBuild(job,draft));
+    assert.ok(warSkillSelection(job,draft).needsConfirmation);
+    // Taekwon promotions have exactly five innate skills. Learn a sixth
+    // before testing a kit with the starter removed.
+    if(warSkillPool(job,draft).length===def.limit){
+      const id=def.skills.map(key=>WAR_ACTIONS[key].talent).find(key=>key&&WAR_TALENTS[key].row===0);
+      draft.spec=WAR_TALENTS[id].branch;
+      draft.talents[id]=1;
+    }
+    const skills=warSkillPool(job,draft).filter(id=>id!==def.start).slice(0,def.limit);
     assert.equal(skills.length,def.limit,job);
     assert.deepEqual(warBuild(job,{...draft,skills})?.skills,skills,job);
     const reordered=[...skills.slice(1),def.start];
     assert.deepEqual(warBuild(job,{...draft,skills:reordered})?.skills,reordered,job);
     assert.equal(warBuild(job,{...draft,skills:[...skills,def.start]}),null);
   }
+});
+
+test("Tower start talents are fixed ahead of manual choices and cannot be bypassed",()=>{
+  const talents={"swordsman.0.shout_weaken":5,"swordsman.0.shout_dread":2,
+    "swordsman.2.hard_skin":2,"swordsman.2.endure_cd":3,"swordsman.2.endure_heal":1};
+  const kit={...freshBuild("knight"),talents,skills:["bash","magnum","sword_dance"]};
+  const plan=warSkillSelection("knight",kit);
+  assert.deepEqual(plan.fixed,["demoralizing_shout","endure"]);
+  assert.deepEqual(plan.equipped,[...plan.fixed,...kit.skills]);
+  assert.equal(plan.needsConfirmation,false);
+  assert.ok(warBuild("knight",kit));
+  const full={...kit,skills:[...kit.skills,"provoke"]};
+  assert.deepEqual(warSkillSelection("knight",full).chosen,kit.skills);
+  assert.equal(warBuild("knight",full),null);
+  assert.equal(warBuild("knight",{...kit,skills:["endure"]}),null);
+  const empty={...kit,skills:[]};
+  const arena=createGuildWar({now:()=>1000});
+  const {id}=arena.join(user("k"),{name:"騎士",look:{job:"knight",gender:"f"}},empty,0);
+  assert.ok(id);
+  arena.control(id,{t:"native",life:1,seq:1,casts:[["endure",1,null],["bash",1,null]]});
+  assert.deepEqual(arena.tick().events.filter(e=>e.kind==="cast").map(e=>e.cast[0]),["endure"]);
+  const memory=warLoadout("prior","knight",()=>({getItem:()=>JSON.stringify({build:full,start:0,name:"舊配置",at:1})}));
+  const restored=memory.read();
+  assert.deepEqual(memory.readRecord(1).build,restored.build);
+  assert.deepEqual(restored.build.skills,kit.skills);
+  assert.deepEqual(warSkillSelection("knight",restored.build).equipped,plan.equipped);
+});
+
+test("Tower slots follow active equipment conditions and preserve talent-granted skills",()=>{
+  const kit=freshBuild("swordsman");
+  kit.talents={"swordsman.2.bulldozer":1};
+  assert.deepEqual(warSkillSelection("swordsman",kit).fixed,["shield_bash"]);
+  equipWeapon(kit,10);
+  const without=warSkillSelection("swordsman",kit);
+  assert.deepEqual(without.fixed,[]);
+  assert.ok(!without.pool.includes("shield_bash"));
+  equipWeapon(kit,0);
+  assert.deepEqual(warSkillSelection("swordsman",kit).fixed,["shield_bash"]);
+});
+
+test("only native starter skills and learned, equippable nodes appear in war",()=>{
+  const sword=freshBuild("swordsman");
+  assert.ok(warSkillPool("swordsman",sword).includes("bash"));
+  equipWeapon(sword,10);
+  assert.ok(!warSkillPool("swordsman",sword).includes("shield_bash"));
+  const hunter=freshBuild("hunter");
+  const pool=()=>warSkillPool("hunter",hunter);
+  assert.deepEqual(pool(),warSkillPool("archer",freshBuild("archer")));
+  hunter.skills=[...pool().slice(0,4),"blitz_beat"];
+  assert.equal(warBuild("hunter",hunter),null);
+  hunter.spec=0;
+  hunter.talents["hunter.0.hawk_eye"]=5;
+  assert.ok(!pool().includes("blitz_beat"),"passives cannot unlock a different skill");
+  hunter.talents["hunter.0.blitz"]=1;
+  assert.ok(warBuild("hunter",hunter));
+  assert.ok(pool().includes("blitz_beat"));
+  assert.ok(!pool().includes("detecting"));
+  assert.ok(!warSkillPool("ninja",freshBuild("ninja")).includes("mirror_image"));
+});
+
+test("each advanced route requires a point in the exact mastery and a valid specialization",()=>{
+  let routes=0;
+  const seen=new Set();
+  for(const [job,def] of Object.entries(WAR_JOBS))for(const gender of job==="bard"?["m","f"]:["m"]){
+    const ids=def.skills.filter(id=>id.startsWith("advanced_"));
+    if(!ids.length)continue;
+    routes++;
+    let count=0;
+    for(const id of ids){
+      const talent=WAR_ACTIONS[id].talent,node=WAR_TALENTS[talent];
+      assert.equal(node.job,job);
+      assert.equal(node.advanced,true);
+      assert.equal(node.max,5);
+      const kit=freshBuild(job);
+      kit.spec=node.branch;
+      kit.skills=[...warSkillPool(job,kit,gender).slice(0,4),id];
+      assert.equal(warBuild(job,kit,gender),null);
+      kit.talents[talent]=1;
+      if(node.gender&&node.gender!==gender){
+        assert.equal(warBuild(job,kit,gender),null);
+        assert.ok(!warSkillPool(job,kit,gender).includes(id));
+        continue;
+      }
+      count++;seen.add(id);
+      assert.deepEqual(warSkillPool(job,kit,gender).filter(key=>key.startsWith("advanced_")),[id]);
+      assert.ok(warBuild(job,kit,gender),id);
+      assert.equal(warBuild(job,{...kit,spec:(node.branch+1)%3},gender),null);
+      kit.talents[talent]=6;
+      assert.equal(warBuild(job,kit,gender),null);
+    }
+    assert.equal(count,6,job);
+  }
+  assert.equal(routes,13);assert.equal(seen.size,73);
+});
+
+test("stale drafts lose unlearned skills and a previous server lock remains playable",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"ro-war-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const opts={now:()=>1000,file:join(dir,"war.json")};
+  const profile={name:"獵人",look:{job:"hunter",gender:"m"}};
+  const kit={...freshBuild("hunter"),cards:[4147],skills:WAR_JOBS.hunter.skills.slice(0,5)};
+  let arena=createGuildWar(opts);
+  const {id}=arena.join(user("a"),profile,kit,0);
+  arena.save();
+  const journal=JSON.parse(readFileSync(opts.file,"utf8"));
+  const old=journal.seats[0][1].build;
+  old.skills[4]="blitz_beat";
+  const storage=()=>({getItem:()=>JSON.stringify({build:old,start:0})});
+  const saved=warLoadout("old","hunter",storage,"m").read();
+  assert.equal(saved.start,null);
+  assert.deepEqual(saved.build.skills,kit.skills.slice(0,4));
+  assert.deepEqual(saved.build.cards,kit.cards);
+  writeFileSync(opts.file,JSON.stringify(journal));
+  arena=createGuildWar(opts);
+  assert.equal(arena.join(user("a"),profile,old,0).error,"build");
+  assert.equal(arena.join(user("a"),profile,saved.build,0).id,id);
+});
+
+test("only a creator with the selected skill can emit caster-centered guild potion healing",()=>{
+  const arena=createGuildWar({now:()=>1200});
+  const role={name:"藥師",look:{job:"alchemist",gender:"f"}};
+  const src="advanced_slim_pitcher";
+  const kit={...freshBuild("alchemist"),spec:2,skills:[...WAR_JOBS.alchemist.skills.slice(0,4),src]};
+  assert.equal(arena.join(user("a"),role,kit,0).error,"build");
+  kit.talents[src+".mastery"]=1;
+  const {id,spawn}=arena.join(user("a"),role,kit,0);
+  const other=arena.join(user("b"),role,{...kit,skills:WAR_JOBS.alchemist.skills.slice(0,5)},0);
+  const good={src,heal:120,area:[spawn[1]+50,spawn[2],220],guild:"b"};
+  const send=(id,support)=>arena.control(id,{t:"native",seq:1,life:1,support});
+  send(other.id,[good]);
+  send(id,[good,{...good,area:null},{...good,area:[spawn[1],spawn[2],521]}]);
+  const effects=arena.tick().events.filter(e=>e.kind==="support");
+  assert.equal(effects.length,1);
+  assert.equal(effects[0].guild,"a");
+  assert.deepEqual(effects[0].effect,{src,heal:120,area:[spawn[1],spawn[2],220]});
 });
 
 test("no saved gear, card copies, temporary duplicates, invalid slots or injected skill stats",()=>{
@@ -167,7 +314,7 @@ test("no saved gear, card copies, temporary duplicates, invalid slots or injecte
     {cards:[4146,4128]},{cards:[4060,4025,4147]},{cards:["4146"]},
     {inventory:[{itemId:1101}]},{equipped:{}},{gear:{...build().gear,weapon:1101}},
     {gear:{...build().gear,armor:-1}},{gear:{...build().gear,refine:7}},
-    {skills:["bash","bash","bash","bash"]},{skills:["bash","magnum"]},
+    {skills:["bash","bash","bash","bash"]},{skills:["bash","magnum","provoke","endure","hp_recovery"]},
     {skills:["bash","magnum","endure","meteor_storm"]},{skills:["magnum","endure","shield_bash","firebolt"]},
   ])assert.equal(validate(patch),null,JSON.stringify(patch));
   assert.ok(validate({cards:[4147,4025,4146,4003,4006,4100,4004,4015,4010]}));

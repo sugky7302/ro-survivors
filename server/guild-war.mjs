@@ -1,5 +1,6 @@
 // The native engine reports movement and hits, as in cooperative battles.
 // Only this ledger resolves HP, eliminations, ownership and the hourly winner.
+<<<<<<< HEAD
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import {
   CELL,
@@ -15,6 +16,13 @@ import {
   WAR_WEAPONS, warAppearance, warBuild, warStats
 } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import { validatePartyProfile } from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
+=======
+import {existsSync,readFileSync,writeFileSync,renameSync} from "node:fs";
+import {CENTER,HOUR,METAL_HP,PVP_RATIO,RESPAWN,CELL,HALL,WAR_MAP,WAR_PROTOCOL,WAR_MONSTERS,WAR_WEAPONS,warAppearance,warBuild,warStats,
+  freshBuild,gearOptions,skillFits,equipWeapon,warSkillSelection}
+  from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import {validatePartyProfile} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
+>>>>>>> beb22271 (Use Endless Tower skill slots and unlocked advanced talents in guild wars)
 
 import { validDuelCast } from "../ro-survivors-frontend-2026-12-02/standalone-duel-protocol.js";
 import { createGuildWarHistory } from "./guild-war-history.mjs";
@@ -42,11 +50,13 @@ const cells=[[63,43],[70,43],[77,43],[77,50],[77,57],[70,57],[63,57],[63,50]];
 const spawnPoints=cells.map(([x,y])=>({x:(x+.5)*CELL,y:(y+.5)*CELL}));
 const gates=[[70,32],[70,63],[55,35],[85,35],[64,37],[76,37]].map(([x,y])=>({x:(x+.5)*CELL,y:(y+.5)*CELL}));
 const kinds=Object.keys(WAR_MONSTERS);
-// A same-hour upgrade can restore a pre-talent seat. Keep the locked skills,
-// compatible cards and HP ratio while replacing incompatible pieces.
+// A previous deployment allowed unlearned skills. Keep the seat, point
+// allocation and HP ratio. Only replace slots invalidated by the new rules.
 function migrateSeat(p){
   const {job,gender}=p.look, old=p.build, next=freshBuild(job);
   next.skills=old.skills;
+  next.talents=old.talents??{};
+  next.spec=old.spec??null;
   next.cards=old.cards;
   const weapons=gearOptions(job,"weapon",gender);
   const preferred=[old.gear.weapon,next.gear.weapon,...weapons].find(w=>
@@ -55,7 +65,9 @@ function migrateSeat(p){
   for(const k of Object.keys(next.gear)){
     if(k!=="weapon"&&gearOptions(job,k,gender).includes(old.gear[k]))next.gear[k]=old.gear[k];
   }
+  next.skills=warSkillSelection(job,next,gender).chosen;
   p.build=warBuild(job,next,gender);
+  if(!p.build)throw Error("Invalid guild war seat");
   p.stats=warStats(job,p.build);
   p.hp=p.hp/p.mhp*p.stats.mhp;
   p.mhp=p.stats.mhp;
@@ -138,7 +150,10 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     seats=new Map(saved.seats);
     serial=saved.serial;
     for(const p of seats.values()){
-      if(p.build.talents===undefined)migrateSeat(p);
+      if(!warBuild(p.look.job,p.build,p.look.gender)){
+        migrateSeat(p);
+        dirty=true;
+      }
       p.ready=false;
       if(!allowedPoint(p.x,p.y))assignSpawnPoint(p);
     }
@@ -260,6 +275,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     }
     // A visit can refresh the display without resetting the locked kit or HP.
     p.look=look;
+    p.skills=warSkillSelection(job,build,clean.look.gender).equipped;
     p.offline=0;p.ready=false;p.seq=0;p.lastPacket=at;p.lastMove=at;
     p.moveCredit=48;
     if(p.respawn && at>=p.respawn)beginLife(p,at);
@@ -370,7 +386,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
   }
   function support(p,raw){
     const src=raw?.src;
-    if(!p.build.skills.includes(src))return;
+    if(!p.skills.includes(src))return;
     const effect={src};
     if(src==="blessing" && Array.isArray(raw.buffs)){
       effect.buffs=raw.buffs.slice(0,4).filter(row=>Array.isArray(row)&&row.length===3&&
@@ -381,12 +397,13 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
       if(!potion||typeof potion.id!=="string"||potion.id.length!==36||
           players.get(potion.to)?.guild!==p.guild||!Number.isFinite(potion.amount)||!Number.isFinite(potion.regen))return;
       effect.potion={id:potion.id,to:potion.to,amount:clamp(potion.amount,0,500),regen:clamp(potion.regen,0,50)};
-    }else if(["heal","sanctuary","aqua_benedicta"].includes(src)&&Number.isFinite(raw.heal)){
+    }else if(["heal","sanctuary","aqua_benedicta","advanced_slim_pitcher"].includes(src)&&Number.isFinite(raw.heal)){
       effect.heal=clamp(raw.heal,0,500);
       if(src!=="heal"){
         if(!Array.isArray(raw.area)||raw.area.length!==3||!raw.area.every(Number.isFinite)||
-            Math.hypot(raw.area[0]-p.x,raw.area[1]-p.y)>900||raw.area[2]>520)return;
-        effect.area=raw.area;
+            Math.hypot(raw.area[0]-p.x,raw.area[1]-p.y)>900||raw.area[2]<=0||raw.area[2]>520)return;
+        // Slim Pitcher is centered on the caster, unlike a ground-targeted zone.
+        effect.area=src==="advanced_slim_pitcher"?[p.x,p.y,raw.area[2]]:raw.area;
       }
     }else return;
     record("support",{from:p.id,guild:p.guild,effect,x:p.x,y:p.y});
@@ -425,7 +442,8 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     if(Array.isArray(input.casts))for(const cast of input.casts.slice(0,8)){
       if(!validDuelCast(cast))continue;
       const skill=cast[0].replace(/@bow$/,"");
-      if(!p.build.skills.includes(skill)&&skill!==WAR_WEAPONS[p.build.gear.weapon].attack)continue;
+      if(!p.skills.includes(skill)&&skill!==WAR_WEAPONS[p.build.gear.weapon].attack)continue;
+      if(skill==="advanced_martyr")p.hp=Math.max(1,p.hp-p.mhp*.05);
       p.attack=at;
       record("cast",{from:id,cast});
     }

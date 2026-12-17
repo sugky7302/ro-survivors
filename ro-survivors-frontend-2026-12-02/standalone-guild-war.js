@@ -1,8 +1,8 @@
 import { warRanking } from "./standalone-guild-war-ranking.js";
 import { mountWarHistory } from "./standalone-guild-war-history.js";
 import {partyServerURL} from "./standalone-party-client.js";
-import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,PVP_RATIO,freshBuild,warBuild,warStats,
-  warAppearance,gearOptions,warSlots,skillFits,equipWeapon,validWarTalents} from "./standalone-guild-war-rules.js";
+import {WAR_JOBS,WAR_CARDS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,PVP_RATIO,freshBuild,warBuild,warStats,
+  warAppearance,gearOptions,warSlots,warSkillSelection,equipWeapon,validWarTalents} from "./standalone-guild-war-rules.js";
 import {mountNativeWar} from "./standalone-guild-war-view.js";
 import {warLoadout,WAR_RECORD_SLOTS} from "./standalone-guild-war-loadout.js";
 
@@ -51,8 +51,14 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
   const memory=warLoadout(member,job),saved=memory.read();
   let build=saved?.build??freshBuild(job),page=0,endpoint,round,arena,socket,renew,retry,timeout,disposed=false;
   let locked=saved?.start!=null,connecting=false,retries=0,pendingStatus,validUntil=0,scene,returning=false;
+<<<<<<< HEAD
   let cards;
   const readyPage=()=>build.skills.length===def.limit?4:0;
+=======
+  let treeJob=job,branch=build.spec??0,closeTalents,cards;
+  const selection=()=>warSkillSelection(job,build,gender);
+  const readyPage=()=>locked||!selection().needsConfirmation?"summary":"talents";
+>>>>>>> beb22271 (Use Endless Tower skill slots and unlocked advanced talents in guild wars)
   const remember=()=>memory.save(build,locked?round?.start:null);
   const selectedCount=slot=>build.cards.filter(id=>WAR_CARDS[id].slot===slot).length;
   function notify(copy){status.textContent=copy;}
@@ -104,7 +110,6 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
         b.setAttribute("aria-label",title);
         b.replaceChildren(text("span",number+" ","war-step-number"),label);
       }
-      b.disabled=key==="cards"&&build.skills.length!==def.limit;
       b.dataset.warTab=key;
       b.setAttribute("aria-pressed",String(key===page));
       nav.append(b);
@@ -113,6 +118,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       renderTalents();
       tools.append(button("選擇技能",()=>step("skills"),true));
     }else if(page==="skills"){
+<<<<<<< HEAD
       const list=text("div",null,"war-skills");
       content.append(text("p","選滿 "+def.limit+" 招，起始技能可取消。入場後自動施放，打怪升級可強化技能，達到 Lv.20 可選神祇。"),list);
       for(const id of def.skills){
@@ -135,26 +141,62 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       next.disabled=build.skills.length!==def.limit;
       tools.append(next);
       notify("已選 "+build.skills.length+" / "+def.limit+" 招");
+=======
+      const plan=selection();
+      const list=text("div",null,"tk-detail war-skills");
+      content.append(list);
+      native.renderTowerSkills(list,plan,skills=>{
+        const top=list.querySelector(".tk-grow").scrollTop;
+        build.skills=skills;
+        remember();
+        step("skills");
+        content.querySelector(".tk-grow").scrollTop=top;
+      },{locked,title:"出戰技能",hint:"紫色鎖定格由開局天賦提供，會占用名額。其餘招式可點選或移除，進場後只能強化已帶入的招式。"});
+      tools.append(button("選擇裝備",()=>step("gear"),true));
+      notify(locked?"本場配置已鎖定。":"已選 "+plan.equipped.length+" / "+plan.max+" 招");
+>>>>>>> beb22271 (Use Endless Tower skill slots and unlocked advanced talents in guild wars)
     }else if(page==="gear"){
       const slots=warSlots(build.gear.weapon);
       content.append(text("p",native.jobName(job,gender)+"的城戰配給 · 數字為卡槽數。個人裝備、精煉、寶石和寵物不會帶入。"));
       for(const [k,variants] of Object.entries(STANDARD)){
         const line=text("div",null,"war-gear");
+<<<<<<< HEAD
         line.append(text("b",SLOTS[k][0]+" ×"+SLOTS[k][1]));
         variants.forEach(([name,desc],i)=>{
           const b=button("",()=>{build.gear[k]=i;remember();const top=content.scrollTop;step(1);content.scrollTop=top;});
+=======
+        if(!slots[k]){
+          line.append(text("b","盾牌"),text("small","雙手武器無法搭配盾牌或盾牌卡。"));
+          content.append(line);
+          continue;
+        }
+        line.append(text("b",slots[k][0]+" ×"+slots[k][1]));
+        const options=text("div",null,"war-options");
+        for(const i of gearOptions(job,k,gender)){
+          const [name,desc]=variants[i];
+          const b=button("",()=>{
+            const count=build.cards.length;
+            if(k==="weapon"){
+              equipWeapon(build,i);
+              build.skills=selection().chosen;
+            }else build.gear[k]=i;
+            remember();
+            const top=content.scrollTop;step("gear");content.scrollTop=top;
+            if(count>build.cards.length)notify("已改用雙手武器，盾牌及盾牌卡已卸下。");
+          });
+>>>>>>> beb22271 (Use Endless Tower skill slots and unlocked advanced talents in guild wars)
           b.disabled=locked;b.className="war-choice";b.dataset.slot=k;b.dataset.variant=i;
           b.setAttribute("aria-pressed",String(build.gear[k]===i));
-          const copy=text("span");copy.append(text("b",name),text("small",conflict?"請先取消「"+native.skill(conflict).name+"」":desc));
+          const copy=text("span");copy.append(text("b",name),text("small",desc));
           b.append(copy);
           options.append(b);
         }
         line.append(options);
         content.append(line);
       }
-      const stats=warStats(job,build),ready=build.skills.length===def.limit;
+      const stats=warStats(job,build);
       notify("生命 "+stats.mhp+"　·　"+STANDARD.weapon[build.gear.weapon][0]);
-      tools.append(button(ready?"選擇卡片":"選擇技能",()=>step(ready?"cards":"skills"),true));
+      tools.append(button("選擇卡片",()=>step("cards"),true));
     }else if(page==="cards"){
       renderCards();
     }else if(page===4){
@@ -180,8 +222,104 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
         button("更新戰況",()=>loadStatus(true)),button("返回準備",()=>step(readyPage()),true));
     }
   }
+<<<<<<< HEAD
+=======
+  function confirm(title,message,action,accept,cancel="取消",decline){
+    closeTalents?.();
+    const dialog=text("dialog",null,"ro-window npc-window");
+    const body=text("div",null,"ro-body"),buttons=text("div",null,"btn-row pad");
+    body.append(text("div",message,"npc-text"));
+    buttons.append(text("span",null,"spacer"),button(cancel,()=>{dialog.close();decline?.();}),
+      button(action,()=>{dialog.close();accept();},true));
+    dialog.append(text("div",title,"ro-title"),body,buttons);
+    dialog.setAttribute("aria-label",title);
+    dialog.onclose=()=>dialog.remove();
+    content.append(dialog);
+    dialog.showModal();
+    buttons.lastElementChild.focus();
+  }
+  function renderTalents(){
+    // The character tab supplies the translated instructions, reset controls
+    // and responsive tree layout. Only this copy can change the war draft.
+    const hero=native.preview(profile,{...build,weaponId:WAR_WEAPONS[build.gear.weapon].id});
+    const board=text("div",null,"talent-trees");
+    const row=document.querySelector("#cp-tab-talents .cp-reset-row").cloneNode(true);
+    const reset=row.querySelector("#cp-reset"),specReset=row.querySelector("#cp-spec-reset");
+    reset.removeAttribute("id");specReset.removeAttribute("id");
+    reset.dataset.warReset="";specReset.dataset.warSpecReset="";
+    const tip=text("div",null,"tooltip hidden");
+    content.append(board,row,tip);
+
+    function render(effect){
+      panel.render(treeJob,branch,effect);
+      const active=WAR_JOBS[treeJob]?treeJob:job;
+      notify(locked?"本場配置已鎖定。":native.jobName(active,gender)+"剩餘 "+native.trees.skillLeft(hero,active)+" 點");
+    }
+    function update(effect){
+      build.talents=hero.talents;
+      build.spec=hero.spec??null;
+      build.skills=selection().chosen;
+      remember();
+      render(effect);
+    }
+    const panel=native.createTalentPanel({
+      read:()=>hero,board,tooltip:tip,reset,specReset,locked,
+      onChange:update,
+      onJob(id){treeJob=id;branch=id===job?(build.spec??0):0;render();},
+      onBranch(index){branch=index;render();},
+      onSpec(index){
+        const name=board.querySelector(".tree-col.t"+index+" .tree-head b").textContent;
+        confirm("專精","選擇「"+name+"」為本場專精？可免費重置。","選擇",()=>{
+          hero.spec=branch=index;
+          update({pick:index});
+        });
+      },
+    });
+    closeTalents=panel.close;
+    const load=button("帶入目前天賦",()=>{
+      panel.close();
+      const original=current?.talents??{};
+      const spec=def.base&&[0,1,2].includes(current?.spec)?current.spec:null;
+      const talents=native.importTalents(hero,original,spec);
+      if(!validWarTalents(job,talents,spec,gender))return notify("目前配點無法套用，請手動配點。");
+      const total=Object.values(talents).reduce((n,r)=>n+r,0);
+      if(!total&&spec===null)return notify("角色尚無可帶入的天賦，已保留本場配點。");
+      hero.talents=talents;
+      if(spec===null)delete hero.spec;
+      else hero.spec=spec;
+      treeJob=job;branch=spec??0;
+      update();
+      content.scrollTop=0;
+      const skipped=Object.keys(original).some(id=>original[id]>0&&original[id]!==talents[id]);
+      notify("已帶入 "+total+" 點"+(skipped?"，已略過其他專精或不符合城戰規則的配點。":"，可繼續調整。"));
+    });
+    load.dataset.warImport="";
+    load.disabled=reset.disabled=specReset.disabled=locked;
+    row.insertBefore(load,specReset);
+    reset.onclick=()=>{
+      const next=native.trees.resetTalents(hero,treeJob);
+      if(Object.keys(next).length===Object.keys(hero.talents).length)return;
+      confirm(reset.textContent,"重置本場"+native.jobName(treeJob,gender)+"的天賦並取回點數？","重置",()=>{
+        hero.talents=next;
+        update();
+      });
+    };
+    specReset.onclick=()=>confirm(specReset.textContent,"重置本場專精並取回二轉天賦點數？","重置",()=>{
+      const old=hero.spec;
+      delete hero.spec;
+      hero.talents=native.trees.resetTalents(hero,job);
+      update({reset:[old]});
+    });
+    render();
+  }
+>>>>>>> beb22271 (Use Endless Tower skill slots and unlocked advanced talents in guild wars)
   function enterButton(){
-    const enter=button("進入戰場",()=>connect(),true);
+    const enter=button("進入戰場",()=>{
+      const plan=selection();
+      if(locked||!plan.needsConfirmation)return connect();
+      confirm("尚未選滿技能","已選 "+plan.equipped.length+" / "+plan.max+" 招。本場進場後無法補選或替換技能。",
+        "選擇技能",()=>step("skills"),"直接進場",()=>connect());
+    },true);
     enter.id="war-enter";
     tools.append(enter);
   }
@@ -191,7 +329,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     const describe=kit=>{
       const points=Object.values(kit.talents).reduce((sum,n)=>sum+n,0);
       return [STANDARD.weapon[kit.gear.weapon][0],"天賦 "+points+" 點",
-        "技能 "+kit.skills.length+"/"+def.limit,"卡片 "+kit.cards.length+"/"+cardCapacity(warSlots(kit.gear.weapon))].join(" · ");
+        "技能 "+warSkillSelection(job,kit,gender).equipped.length+"/"+def.limit,"卡片 "+kit.cards.length+"/"+cardCapacity(warSlots(kit.gear.weapon))].join(" · ");
     };
     const currentKit=text("div",null,"war-current-kit");
     currentKit.append(text("b","目前配置"),text("span",describe(build)));
@@ -275,7 +413,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
               treeJob=job;branch=build.spec??0;
               remember();
               step(readyPage());
-              notify("已載入「"+entry.name+"」。"+(build.skills.length<def.limit?"請繼續選滿出戰技能。":""));
+              notify("已載入「"+entry.name+"」。"+(selection().needsConfirmation?"仍有空格，可繼續選招。":""));
             }else{
               memory.deleteRecord(n);
               draw("已刪除第 "+n+" 格，目前配置不變。");
@@ -356,7 +494,19 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       }
       summary.append(text("h3",label),row);
     }
+<<<<<<< HEAD
     group("技能",build.skills.map(id=>native.skill(id)));
+=======
+    const slots=warSlots(build.gear.weapon);
+    group("職業天賦",native.trees.lineage(job).map(id=>({
+      name:native.jobName(id,gender)+" "+(WAR_JOBS[id].points-native.trees.skillLeft({...build,job},id))+" 點",
+    })));
+    const {equipped,fixed}=selection();
+    group("技能　"+equipped.length+" / "+def.limit,equipped.map(id=>{
+      const skill=native.skill(id);
+      return fixed.includes(id)?{...skill,name:"🔒 "+skill.name}:skill;
+    }));
+>>>>>>> beb22271 (Use Endless Tower skill slots and unlocked advanced talents in guild wars)
     summary.append(renderSockets(slots));
     content.append(summary);
     notify(locked&&round?"本場配置已鎖定，可直接重新進場。":"已載入上次配置，可直接進場。");
@@ -571,7 +721,8 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     // Only issued pieces are applied here. Monster cards are applied
     // once using the game's own card definitions in the native loadout.
     const issued=warStats(job,{...build,cards:[]});
-    const kit={...build,stage:WAR_STAGE,pool:Object.keys(WAR_MONSTERS),
+    const {equipped,fixed}=selection();
+    const kit={...build,equipped,fixed,stage:WAR_STAGE,pool:Object.keys(WAR_MONSTERS),
       mhp:stats.mhp,weaponId:WAR_WEAPONS[build.gear.weapon].id,
       applyEquipment(s){
         s.atk+=issued.attack;s.matk+=100*issued.magic;

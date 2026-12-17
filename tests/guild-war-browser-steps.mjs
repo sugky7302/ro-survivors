@@ -236,7 +236,8 @@ async function verifyHunter(page,screen){
   await page.setViewportSize({width:390,height:740});
   await screen(page,"hunter-mobile");
   await dialog.locator('[data-war-tab="skills"]').click();
-  for(const id of ["arrow_shower","arrow_rain","fire_arrow","blitz_beat"])await dialog.locator('[data-skill="'+id+'"]').click();
+  assert.equal(await dialog.locator('[data-skill="detecting"],[data-skill="claymore_trap"],[data-skill^="advanced_"]').count(),0);
+  for(const id of ["double_strafe","arrow_shower","arrow_rain","fire_arrow","blitz_beat"])await dialog.locator('[data-skill="'+id+'"]').click();
   await dialog.getByRole("button",{name:"選擇裝備",exact:true}).click();
   assert.deepEqual(await dialog.locator('[data-slot="weapon"] b').allTextContents(),["制式弩弓"]);
   assert.equal(await dialog.locator('[data-slot="shield"]').count(),0);
@@ -293,7 +294,7 @@ async function verifyHunter(page,screen){
   await action(5,"確認刪除");
   assert.match(await record(5).innerText(),/尚未儲存/);
   await dialog.locator('[data-war-tab="skills"]').click();
-  await dialog.locator('[data-skill="arrow_rain"]').click();
+  await dialog.locator('.tk-tile[data-skill="arrow_rain"]').click();
   await dialog.locator('[data-war-tab="talents"]').click();
   await dialog.locator('[data-t="hunter.0.blitz_cd"]').click({button:"right"});
   assert.equal(await rank("hunter.0.blitz_cd"),"2/3");
@@ -337,6 +338,132 @@ async function verifyHunter(page,screen){
   await dialog.locator(".ro-title button").click();
   await page.evaluate(()=>{delete window.__warFixture;});
   console.log("Hunter imported both job trees, kept the bow and no shield, and restored the locked build.");
+}
+
+// The second real client is a guildmate for the final round. The fixture
+// places both characters 224 units apart, within the area ring's 246 radius.
+async function verifyGuildPotion(a,b,war,screen){
+  war.potionFixture=true;
+  war.nextHour();
+  const enter=async(page,job,skills)=>{
+    const character={id:"fixture-"+job,equipped:{},inventory:[],name:"公會測試",job,look:{gender:"f",hair:1,hairColor:0,cloth:0},
+      talents:job==="alchemist"?{"advanced_slim_pitcher.mastery":1,"alchemist.2.s1":1}:{},spec:job==="alchemist"?2:null};
+    await page.evaluate(hero=>{window.__warFixture=hero;},character);
+    await page.locator("#guild-war-open").click();
+    const dialog=page.locator("#guild-war");
+    const tab=key=>dialog.locator('[data-war-tab="'+key+'"]').click();
+    const potion=dialog.locator('.tk-tile[data-skill="advanced_slim_pitcher"]');
+    await tab("skills");
+    assert.equal(await potion.count(),0);
+    if(job==="alchemist"){
+      assert.equal(await dialog.locator('[data-skill="potion_pitcher"]').count(),0);
+      await tab("talents");
+      await dialog.locator("[data-war-import]").click();
+      const node=dialog.locator('[data-t="advanced_slim_pitcher.mastery"]');
+      assert.equal(await node.locator(".rank").textContent(),"1/5");
+      await page.mouse.move(10,10);
+      await screen(page,"creator-talents");
+      await tab("skills");
+      assert.equal(await dialog.locator('[data-skill="potion_pitcher"]').count(),1);
+      assert.equal(await dialog.locator('[data-skill^="advanced_"]').count(),1);
+      await potion.click();
+      await tab("talents");
+      await node.click({button:"right"});
+      await tab("skills");
+      assert.equal(await potion.count(),0);
+      assert.equal(await dialog.locator('[data-skill][aria-pressed=true]').count(),0);
+      await tab("talents");
+      await node.click();
+      await tab("skills");
+      await potion.click();
+    }
+    for(const id of skills)await dialog.locator('[data-skill="'+id+'"]').click();
+    if(job==="alchemist"){
+      await potion.locator("img").evaluate(img=>img.decode());
+      await screen(page,"creator-skills");
+      await tab("gear");
+      await dialog.locator('[data-slot="accessory"][data-variant="1"]').click();
+    }
+    await tab("cards");
+    await dialog.locator("#war-enter").click();
+    if(job==="archer"){
+      await dialog.locator(".npc-window").getByText(/已選 3 \/ 4/).waitFor();
+      await dialog.locator(".npc-window").getByRole("button",{name:"直接進場"}).click();
+    }
+    await page.locator("#guild-war-hud[data-hp]").waitFor({timeout:50000});
+    if(job==="archer"){
+      assert.deepEqual(await page.evaluate(()=>window.__warGame().slots),skills);
+      assert.deepEqual(await page.evaluate(()=>window.__warGame().freshChoices()),[]);
+    }
+    return page.evaluate(()=>{
+      const g=window.__warGame();
+      g.god=true;
+      g.updateRunWeapons=()=>{};
+      g.updatePickups=()=>{};
+      // Isolate direct potion healing from the normal VIT regeneration ticks.
+      g.trickleHeal=()=>{};
+      const receive=g.receiveParty.bind(g),heal=g.healPlayer.bind(g);
+      window.__warPots=[];
+      window.__warHeals=[];
+      g.healPlayer=amount=>{window.__warHeals.push(amount);heal(amount);};
+      g.receiveParty=(effect,...rest)=>{
+        if(effect.src==="advanced_slim_pitcher")window.__warPots.push(effect);
+        return receive(effect,...rest);
+      };
+      return g.guildWar.me;
+    });
+  };
+  // Cart Rush can move the caster 280 units before the first HUD frame.
+  await enter(a,"alchemist",["mammonite","cart_revolution","zeny_rain","crazy_uproar"]);
+  const target=await enter(b,"archer",["arrow_shower","arrow_rain","fire_arrow"]);
+  await a.waitForFunction(()=>[...window.__warGame().guildWar.mates.values()].some(m=>m.avatar?.player));
+  war.advance(3000);
+  attack(war,target,1,Math.ceil(300/(3000*PVP_RATIO)));
+  war.advance(1000);
+  await b.waitForFunction(()=>window.__warGame().hp<window.__warGame().stats.maxHp-150);
+  // Feed one in-range enemy cast and one distant friendly cast through the
+  // same service. Only the latter should reach receiveParty, and neither heals.
+  const src="advanced_slim_pitcher";
+  const patient=await b.evaluate(()=>[window.__warGame().player.x,window.__warGame().player.y,window.__warGame().hp,window.__warGame().time]);
+  for(const [guild,radius] of [["other",520],["potion-fixture",20]]){
+    const {id,spawn}=war.arena.join({seat:"test-"+guild,guild,name:"範圍測試",emblem:1},
+      {name:"藥師",look:{job:"alchemist",gender:"f"}},
+      {...freshBuild("alchemist"),spec:2,talents:{[src+".mastery"]:1},
+        skills:["mammonite","cart_revolution","zeny_rain","cart_rush",src]},war.arena.start);
+    const area=[spawn[1],spawn[2],radius];
+    assert.equal(Math.hypot(patient[0]-area[0],patient[1]-area[1])<=radius,guild==="other");
+    war.arena.control(id,{t:"native",seq:1,life:1,support:[{src,heal:120,area}]});
+    war.arena.leave(id);
+  }
+  await b.waitForFunction(()=>window.__warPots.some(p=>p.area[2]===20));
+  await b.waitForFunction(t=>window.__warGame().time>t+.5,patient[3]);
+  assert.deepEqual(await b.evaluate(()=>window.__warPots.splice(0).map(p=>p.area[2])),[20]);
+  const before=await b.evaluate(()=>window.__warGame().hp);
+  assert.deepEqual(await b.evaluate(()=>window.__warHeals),[]);
+  assert.equal(before,patient[2]);
+  await a.waitForFunction(id=>{
+    const g=window.__warGame(),mate=g.guildWar.mates.get(id);
+    return mate?.hp<mate?.mhp&&Math.hypot(g.player.x-mate.avatar.x,g.player.y-mate.avatar.y)<245;
+  },target);
+  const cast=await a.evaluate(()=>{
+    const g=window.__warGame(),w=g.weapons.find(w=>w.id==="advanced_slim_pitcher");
+    const mates=[...g.guildWar.mates].map(([id,m])=>[id,m.hp,m.mhp,!!m.avatar.player,m.avatar.x,m.avatar.y,Math.hypot(g.player.x-m.avatar.x,g.player.y-m.avatar.y)]);
+    return {mates,position:[g.player.x,g.player.y],area:g.stats.areaMult*(1+w.mod(g).area)*220,selected:g.slots.includes(w.id),fired:w.fire(g),max:g.stats.maxHp,mod:w.mod(g).dmg};
+  });
+  assert.ok(cast.selected&&cast.fired&&cast.mod>=.08,JSON.stringify(cast));
+  await b.waitForFunction(hp=>window.__warPots.length>0&&window.__warGame().hp>hp+70,before);
+  const {pots,after}=await b.evaluate(()=>({pots:window.__warPots,after:window.__warGame().hp}));
+  assert.equal(pots.length,1);
+  assert.equal(pots[0].heal,cast.max*.12*Math.min(2,1+cast.mod));
+  assert.deepEqual(await b.evaluate(()=>window.__warHeals),[pots[0].heal]);
+  assert.equal(after,Math.min(await b.evaluate(()=>window.__warGame().stats.maxHp),Math.ceil(before+pots[0].heal)));
+  console.log("Guild Slim Pitcher healed a nearby member",before,"->",after,"with",pots[0].heal,
+    "and rejected an enemy cast and a distant friendly cast.");
+  await Promise.all([a,b].map(async page=>{
+    await page.locator(".war-leave").click();
+    await page.locator("#guild-war-open").waitFor({timeout:50000});
+    await page.evaluate(()=>{delete window.__warFixture;});
+  }));
 }
 
 export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
@@ -456,22 +583,55 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await node.click();
     if(!desktop)await dialog.locator('.talent-pop [data-d="1"]').tap();
     await dialog.getByRole("button",{name:"選擇技能",exact:true}).click();
-    const starter=dialog.locator('[data-skill][aria-pressed="true"]');
-    assert.equal(await starter.count(),1);
-    await starter.click();
-    assert.equal(await starter.count(),0);
-    const next=dialog.getByRole("button",{name:"選擇裝備",exact:true});
-    assert.ok(await next.isDisabled());
-    const skills=size==="desktop"?["magnum","sword_dance","shield_bash","endure"]:["coldbolt","lightning","soul_strike","napalm"];
-    for(const skill of skills)await dialog.locator('[data-skill="'+skill+'"]').click();
+    const tiles=dialog.locator(".tk-tiles"),slots=dialog.locator(".tk-slots");
+    const tile=id=>tiles.locator('[data-skill="'+id+'"]');
+    const tab=id=>dialog.locator('[data-war-tab="'+id+'"]').click();
+    assert.equal(await slots.locator(".on").count(),0);
+    assert.equal(await slots.locator(".tk-slot").count(),4);
+    const starter=desktop?"bash":"firebolt";
+    await tile(starter).click();
+    assert.equal(await slots.locator(".on").count(),1);
+    await slots.locator('[data-skill="'+starter+'"]').click();
+    assert.equal(await slots.locator(".on").count(),0);
+    await tab("cards");
+    await dialog.locator("#war-enter").click();
+    await dialog.locator(".npc-window").getByRole("button",{name:"選擇技能"}).click();
+    const skills=desktop?["endure","magnum","sword_dance","shield_bash"]:["coldbolt","lightning","soul_strike","napalm"];
+    for(const skill of skills)await tile(skill).click();
+    assert.ok(await tile(starter).isDisabled());
+    if(desktop){
+      await tab("gear");
+      await dialog.getByRole("button",{name:/制式雙手劍/}).click();
+      await tab("skills");
+      assert.equal(await tile("shield_bash").count(),0);
+      assert.equal(await slots.locator(".on").count(),3);
+      await tab("gear");
+      await dialog.getByRole("button",{name:/制式長劍/}).click();
+      await tab("skills");
+      await tile("shield_bash").click();
+      await tab("talents");
+      for(const id of ["endure_cd","endure_cd","endure_cd","hard_skin","hard_skin","endure_heal"])
+        await dialog.locator('[data-t="swordsman.2.'+id+'"]').click();
+      await tab("skills");
+      assert.equal(await slots.locator(".fixed[data-fixed=endure]").count(),1);
+      assert.equal(await slots.locator(".on").count(),4,"one copy of the fixed skill");
+      await tiles.locator(".fixed[data-fixed=endure]").click();
+      assert.equal(await slots.locator(".fixed").count(),1);
+      await tab("talents");
+      await dialog.locator('[data-t="swordsman.2.endure_heal"]').click({button:"right"});
+      await tab("skills");
+      assert.equal(await slots.locator(".on").count(),3);
+      assert.ok(await tile("endure").isEnabled());
+      await tab("talents");
+      await dialog.locator('[data-t="swordsman.2.endure_heal"]').click();
+      await tab("skills");
+    }
+    await dialog.locator(".tk-grow").evaluate(el=>el.scrollTop=0);
     await screen(page,"war-skills-"+size);
-    await next.click();
+    await dialog.getByRole("button",{name:"選擇裝備",exact:true}).click();
     assert.equal(await dialog.locator('[data-slot="weapon"][data-variant="1"]').count(),0);
     assert.equal(await dialog.locator('[data-slot="weapon"][aria-pressed=true] b').textContent(),desktop?"制式長劍":"制式法杖");
-    if(desktop){
-      assert.ok(await dialog.getByRole("button",{name:/制式雙手劍/}).isDisabled(),"Shield Bash needs a shield");
-      await dialog.getByRole("button",{name:/制式長槍/}).click();
-    }
+    if(desktop)await dialog.getByRole("button",{name:/制式長槍/}).click();
     await screen(page,"war-gear-"+size);
     await dialog.getByRole("button",{name:"選擇卡片",exact:true}).click();
     assert.equal(await dialog.locator("[data-card]").count(),Object.keys(WAR_CARDS).length);
@@ -646,7 +806,9 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await checkSockets(page.locator("#guild-war"),[4146,4147]);
     await page.locator('[data-war-tab="skills"]').click();
     const selected=()=>page.locator('#guild-war [data-skill][aria-pressed="true"]');
-    assert.equal(await selected().count(),4);
+    assert.equal(await selected().count(),page===a?3:4);
+    assert.equal(await page.locator("#guild-war .tk-slot.on").count(),4);
+    assert.equal(await page.locator("#guild-war .tk-slot.fixed").count(),page===a?1:0);
     assert.ok(await selected().first().isEnabled());
     await page.locator('[data-war-tab="2"]').click();
     assert.equal(await page.locator('#guild-war [data-card][aria-pressed="true"]').count(),2);
@@ -680,6 +842,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     assert.ok(await page.locator("#picker").isHidden());
   }
   await verifyHunter(a,screen);
+  await verifyGuildPotion(a,b,war,screen);
   assert.deepEqual(await Promise.all([save(a),save(b)]),before);
   assert.deepEqual(frameErrors,[]);
   console.log("Native castle, HUD, shared objective, reentry, hourly settlement and unchanged saves passed.");
