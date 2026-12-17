@@ -56,3 +56,11 @@ export function calibrateGearScore(raw: number, quality: number, tier: ItemTier,
   const weight = ((raw + 1) / (curve.center + 1)) ** curve.exponent;
   return Math.round(budget * weight + effectPoints * pointsPerEffect);
 }
+
+/** 玩家鑄造詞綴每點本體權重換成的 GS。取曲線中心的平均比例的約七成，避免鑄造裝備遠超目標 GS。 */
+export function affixScoreSlope(quality: number, tier: ItemTier): number {
+  const curve = curves[Math.max(-1, Math.min(5, Math.round(quality)))]?.[tier - 1];
+  if (!curve) return 1;
+  const budget = curve.target - curve.effect * curve.rate * 3.3;
+  return (budget / (curve.center + 1)) * 0.35;
+}

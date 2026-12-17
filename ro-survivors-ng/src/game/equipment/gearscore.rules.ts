@@ -2,7 +2,7 @@ import { JOB_SCALING_BY_ID } from '../jobs/jobs.catalog';
 import { forgeRuleAt, readForgeState } from './forge.rules';
 import { resolveGearEffects } from './gear-effects.catalog';
 import { scoreTrigger } from './gear-effects/trigger-skill';
-import { calibrateGearScore } from './gearscore-curve';
+import { affixScoreSlope, calibrateGearScore } from './gearscore-curve';
 /**
  * 裝備分數（GearScore）純計算規則。
  * 來源：ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js
@@ -14,6 +14,7 @@ import { calibrateGearScore } from './gearscore-curve';
 import { EQUIPMENT_CATALOG } from './equipment.catalog';
 import { BASIC_ATTACK_SKILL_ID } from '../items/rarity.catalog';
 import {
+  getAffixStatEffects,
   getEffectiveItemTier,
   getSkillDamageAffixes,
   isTwoHandedWeapon,
@@ -24,7 +25,7 @@ import {
   defToDamageReduction,
   getGearAffixRefineMultiplier,
 } from './refine.rules';
-import type { GearInstance, ItemStatEffect, ItemTier, JobScalingKind } from './equipment.types';
+import type { GearAffix, GearInstance, ItemStatEffect, ItemTier, JobScalingKind } from './equipment.types';
 
 /** 基礎角色拾取半徑（對應 bundle bJ.pickupRadius = 130） */
 export const BASE_PICKUP_RADIUS = 130;
@@ -205,7 +206,7 @@ export function scoreItemTierAndQuality(
 
 /** 本體權重輸入。舊存檔補記資格時由呼叫端提供當時使用的欄位。 */
 type GearScoreBaseItem = Pick<GearInstance,
-  'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge' | 'affixPoolRules' | 'refinement' | 'qualityUpgrade'>;
+  'itemId' | 'quality' | 'tier' | 'refine' | 'affixes' | 'forge' | 'affixPoolRules' | 'refinement' | 'qualityUpgrade' | 'baseProgress'>;
 
 /** 計算校準前的本體權重，包含基礎攻防、詞綴、精煉、品質與階級分。對應 bundle tI。 */
 export function scoreLegacyItemIntrinsic(
@@ -255,7 +256,17 @@ export function scoreItemIntrinsic(
   const effectPoints = resolveGearEffects(instance.gearEffects?.length ? [...new Set(instance.gearEffects)] : undefined).reduce(
     (sum, effect) => sum + (effect.kind === 'minor' ? 0.25 : 1.25), 0,
   );
-  return calibrateGearScore(raw, instance.quality ?? 0, getEffectiveItemTier(instance, options?.fallbackTier), effectPoints);
+  const quality = instance.quality ?? 0;
+  const tier = getEffectiveItemTier(instance, options?.fallbackTier);
+  if (!instance.baseProgress && !instance.qualityUpgrade && !readForgeState(instance)) {
+    return calibrateGearScore(raw, quality, tier, effectPoints);
+  }
+  // 鑄造裝備：詞綴分數不進壓縮曲線，改為線性加到 GS，讓升階、洗煉、新增都看得到變化。
+  const multiplier = readForgeState(instance) ? 1 : getGearAffixRefineMultiplier(instance);
+  const affixScore = getAffixStatEffects(instance.affixes as readonly GearAffix[] | undefined)
+    .reduce((sum, effect) => sum + scoreStatEffect({ stat: effect.stat, value: effect.value * multiplier }, jobOrScaling), 0);
+  return calibrateGearScore(Math.max(0, raw - affixScore), quality, tier, effectPoints) +
+    Math.round(affixScore * affixScoreSlope(quality, tier));
 }
 
 /** 卡片隨雙手武器補償，舊寶石不計分。 */
