@@ -4,8 +4,6 @@
     "attack": "普攻間隔",
     "speed": "攻速 ASPD",
     "bonus": "溢出轉傷",
-    "interval": "施放間隔",
-    "everySeconds": "{seconds} 秒",
     "cast": "變動詠唱",
     "action": "固定動作",
     "cooldown": "基礎冷卻"

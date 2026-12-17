@@ -4,8 +4,6 @@
     "attack": "攻撃間隔",
     "speed": "攻撃速度 ASPD",
     "bonus": "超過ダメージ",
-    "interval": "発動間隔",
-    "everySeconds": "{seconds} 秒",
     "cast": "変動詠唱",
     "action": "固定動作",
     "cooldown": "基本クールタイム"

@@ -4,8 +4,6 @@
     "attack": "Intervalo de ataque",
     "speed": "ASPD",
     "bonus": "Dano excedente",
-    "interval": "Intervalo de uso",
-    "everySeconds": "{seconds} s",
     "cast": "Conjuração variável",
     "action": "Ação fixa",
     "cooldown": "Recarga base"
