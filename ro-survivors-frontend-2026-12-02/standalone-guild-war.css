@@ -100,3 +100,24 @@
   position:absolute; left:14px; right:14px; bottom:7px; height:3px; border-radius:3px;
   background:#ffe098; transform-origin:left; transform:scaleX(var(--remaining,1));
 }
+
+/* Keep the live battle visible behind the expedition choices. */
+body:has(#guild-war-hud) #picker .pk-head {
+  background:#132648e8;border-radius:6px;padding:3px 10px;
+}
+@media (max-width:720px) and (orientation:portrait) {
+  body:has(#guild-war-hud) #picker {
+    align-items:flex-end;padding-top:0;
+    padding-bottom:calc(env(safe-area-inset-bottom) + min(18vh,144px));
+  }
+  body:has(#guild-war-hud) #picker #pk-cards {
+    gap:10px;width:calc((100vw - 32px) / var(--ui));box-sizing:border-box;
+  }
+  body:has(#guild-war-hud) #picker #pk-cards .pk-slot {
+    width:calc((100% - 20px) / min(var(--n,3),3));
+    animation:none;
+  }
+  body:has(#guild-war-hud) #picker #pk-cards.compact .pk-card {
+    padding:19px 6px 6px;grid-template-columns:auto 1fr;
+  }
+}

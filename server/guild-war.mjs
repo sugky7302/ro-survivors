@@ -93,8 +93,8 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     }
   }
   function record(kind,detail){
-    // A busy frame can drop cosmetic casts, never a kill or capture.
-    if(events.length>=256&&!["capture","kill","revive"].includes(kind))return;
+    // Monster kill credit now drives private progression, even on busy frames.
+    if(events.length>=256&&!["capture","kill","revive","slain"].includes(kind))return;
     events.push({kind,...detail});
   }
   const rank=()=>standings(round.rows,round.owner?.id);

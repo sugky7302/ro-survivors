@@ -196,6 +196,27 @@ test("combat is server timed, enemy players take 10%, no ally damage, no kills f
   assert.equal(arena.status().metal,METAL_HP);
 });
 
+test("one player gets the confirmed monster kill even in a full event frame",()=>{
+  let now=1;
+  const arena=createGuildWar({now:()=>now,random:()=>0});
+  const a=arena.join(user("a"),hero,build(),0);
+  const b=arena.join(user("b"),hero,build(),0);
+  const send=(p,seq,data={})=>arena.control(p.id,{t:"native",seq,life:1,...data});
+  send(a,1);send(b,1);
+  const monster=arena.tick().entities.find(row=>row[0]<0)[0];
+  const hits=[[monster,3000,0]];
+  send(a,2,{hits});
+  assert.equal(arena.tick().events.some(e=>e.kind==="slain"),false);
+  now+=1000;
+  for(let i=0;i<32;i++)send(a,i+3,{casts:Array(8).fill(["bash",1,null])});
+  send(b,2,{hits});send(b,2,{hits});send(a,35,{hits});
+  const frame=arena.tick();
+  assert.deepEqual(frame.events.filter(e=>e.kind==="slain"),[{kind:"slain",by:b.id,id:monster}]);
+  assert.ok(!arena.roster().some(row=>row.id===monster));
+  assert.ok(arena.rank().every(row=>!row.kills&&!row.captures));
+  assert.ok(!arena.tick().events.length);
+});
+
 test("castle walk grid, host migration, stale captures and native monster reports",()=>{
   let now=1;
   const arena=createGuildWar({now:()=>now,random:()=>0});

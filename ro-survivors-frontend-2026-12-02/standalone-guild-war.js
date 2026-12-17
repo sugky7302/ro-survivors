@@ -81,7 +81,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     });
     if(page===0){
       const list=text("div",null,"war-skills");
-      content.append(text("p","選滿 "+def.limit+" 招，起始技能可取消。入場後自動施放。"),list);
+      content.append(text("p","選滿 "+def.limit+" 招，起始技能可取消。入場後自動施放，打怪升級可強化技能，達到 Lv.20 可選神祇。"),list);
       for(const id of def.skills){
         const meta=native.skill(id),used=build.skills.includes(id);
         const choice=button("",()=>{
@@ -142,7 +142,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     mvp.setAttribute("aria-pressed","false");
     const rack=text("div",null,"war-rack"),bar=text("div",null,"war-filters"),list=text("div",null,"war-cards");
     bar.append(query,slot,mvp);
-    content.append(text("p","每種卡限一張，依部位插卡。包含王卡。城戰無經驗、金幣及寶石掉落。首次入場後本小時配置固定。"),rack,bar,list);
+    content.append(text("p","每種卡限一張，含王卡。戰前配置本小時固定。撿經驗寶石升級，用 Zeny 開寶箱。陣亡保留成長，離場或整點結算後清空。"),rack,bar,list);
     const enter=button("進入戰場",()=>connect(),true);enter.id="war-enter";
     tools.append(enter);
     const options=cards.map(card=>{
@@ -283,7 +283,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     root.close();suspend();
     const runtime=native.launch({session:packet,build:kit,quit,active:()=>!returning&&!disposed,
       create(game,adapters){
-        arena=mountNativeWar({game,session:packet,build,native:adapters,emblem,send,quit});
+        arena=mountNativeWar({game,session:packet,build:kit,native:adapters,emblem,send,quit});
         return arena;
       }});
     scene=runtime;

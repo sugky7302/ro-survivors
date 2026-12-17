@@ -18,6 +18,138 @@ function attack(war, target, epoch, hits) {
   war.arena.leave(id);
 }
 
+async function verifyProgression(a,b){
+  // Keep the shared room live. Isolate a single player's kills from incidental
+  // attacks, and collect their drops only once the first elite has died.
+  await Promise.all([a,b].map(page=>page.evaluate(()=>{
+    const g=window.__warGame();
+    g.god=true;
+    g.updateRunWeapons=()=>{};
+    g.updatePickups=()=>{};
+  })));
+  const baseline=await a.evaluate(()=>window.__warGame().kills);
+  await b.evaluate(()=>{
+    const g=window.__warGame();
+    window.__warHits=setInterval(()=>{
+      for(const e of g.enemies)if(e.warId<0&&!e.dead)g.guildWar.strike(e,3000);
+    },180);
+  });
+  await b.waitForFunction(()=>{
+    const drops=window.__warGame().pickups;
+    return drops.some(p=>p.kind==="chest")&&drops.some(p=>p.kind==="meat")&&drops.some(p=>p.kind==="zeny"&&p.value>=30);
+  },null,{timeout:30000});
+  const drops=await b.evaluate(()=>{
+    clearInterval(window.__warHits);
+    const g=window.__warGame();
+    return {kinds:g.pickups.map(p=>p.kind),kills:g.kills,hp:g.stats.maxHp,level:g.level};
+  });
+  assert.ok(drops.kills>0&&drops.kinds.some(k=>k.startsWith("gem_"))&&drops.kinds.includes("zeny"));
+  assert.ok(drops.kinds.every(k=>/^(gem_(red|blue|yellow)|zeny|meat|magnet|chest)$/.test(k)));
+  assert.equal(await a.evaluate(()=>window.__warGame().kills),baseline);
+  console.log("Private, server-confirmed monster drops",drops.kills,[...new Set(drops.kinds)]);
+  await b.evaluate(()=>{
+    const g=window.__warGame();
+    g.autoPick=false;
+    // Make the first picker deterministic regardless of the drop locations.
+    g.tryOpenChest=()=>{};
+    delete g.updatePickups;
+    g.vacuum(true);
+  });
+  const offer=async kind=>{
+    await b.waitForFunction(k=>{
+      const g=window.__warGame();
+      return g.state==="levelup"&&!!g.hand?.[k]&&!document.querySelector("#picker").classList.contains("hidden");
+    },kind,{timeout:20000});
+    await b.waitForTimeout(1300);
+    if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/war-"+kind+".png"});
+  };
+  await offer("level");
+  const picked=await b.evaluate(()=>{
+    const g=window.__warGame(),id=g.hand.level[0].id;
+    return {id,rank:g.skillLevel(id),level:g.level,hp:g.stats.maxHp,time:g.time};
+  });
+  assert.ok(picked.level>drops.level&&picked.hp>drops.hp);
+  await b.keyboard.press("1");
+  await b.waitForFunction(({id,rank,time})=>{
+    const g=window.__warGame();
+    return g.skillLevel(id)===rank+1&&g.time>time;
+  },picked);
+  await b.evaluate(()=>{
+    const g=window.__warGame();
+    delete g.tryOpenChest;
+    if(g.hand?.level)document.querySelector("#pk-bar .pk-act").click();
+    else g.autoPick=true;
+  });
+  await offer("chest");
+  const paid=await b.evaluate(()=>{
+    window.__originalWarHand=window.__warGame().hand;
+    window.__warConnection.close();
+    const g=window.__warGame();
+    return [g.zeny,g.chestsOpened];
+  });
+  await b.waitForFunction(()=>window.__warGame()?.guildWar.waiting);
+  await b.waitForFunction(()=>window.__warGame()?.guildWar.waiting===false,null,{timeout:15000});
+  assert.ok(await b.evaluate(()=>window.__warGame().hand===window.__originalWarHand));
+  assert.deepEqual(await b.evaluate(()=>[window.__warGame().zeny,window.__warGame().chestsOpened]),paid);
+  console.log("Reconnect preserved the open, paid chest.");
+  const item=await b.evaluate(()=>{
+    const g=window.__warGame(),choice=g.hand.chest[0];
+    if(!g.chestsOpened||!(g.openingCost>0))throw Error("Expected a paid chest");
+    // Cross the deity threshold while another picker owns the UI.
+    for(let i=0;i<20&&g.level<20;i++)g.gainExp(g.expNext);
+    if(g.hand?.chest?.[0]!==choice)throw Error("XP replaced a chest picker");
+    return {slot:choice.slot,item:choice.item};
+  });
+  await b.keyboard.press("1");
+  await b.waitForFunction(({slot,item})=>{
+    const g=window.__warGame();
+    return g.runItems.slots.get(slot)?.item===item&&g.skillDeityPending&&!g.hand&&g.state==="levelup";
+  },item);
+  await b.waitForTimeout(1400);
+  if(process.env.GUILD_SCREENSHOTS){
+    await b.locator("#announce.show").waitFor({state:"hidden"});
+    await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/war-deity.png",animations:"disabled"});
+  }
+  await b.keyboard.press("1");
+  await b.waitForFunction(()=>!!window.__warGame().runItems.skillDeity());
+  assert.ok(await b.evaluate(()=>{
+    const g=window.__warGame();
+    return g.level>=20&&g.runItems.skillDeity().vals.length>0&&!g.pendingLevelUps;
+  }));
+  await b.evaluate(()=>{
+    const g=window.__warGame();
+    for(let i=0;i<10&&g.level<30;i++)g.gainExp(g.expNext);
+  });
+  await b.waitForFunction(()=>{
+    const g=window.__warGame();
+    return g.runItems.skillDeity()?.vals.length===2&&!g.pendingLevelUps;
+  });
+  console.log("Expedition upgrade, paid treasure, simultaneous XP and skill deity passed.");
+
+  const progress=()=>b.evaluate(()=>{
+    const g=window.__warGame();
+    return [g.level,g.exp,g.zeny,g.stats.maxHp,g.slots.map(id=>g.skillLevel(id)),[...g.runItems.slots]];
+  });
+  await b.evaluate(()=>{
+    const g=window.__warGame();
+    g.god=false;
+    g.updatePickups=()=>{};
+  });
+  const beforeDeath=await progress();
+  await a.evaluate(()=>{
+    const g=window.__warGame();
+    window.__warDuel=setInterval(()=>{
+      const rival=g.enemies.find(e=>e.warId>0&&!e.dead);
+      if(rival)g.guildWar.strike(rival,3000);
+    },180);
+  });
+  await b.waitForFunction(()=>window.__warGame().player.dead,null,{timeout:30000});
+  await a.evaluate(()=>clearInterval(window.__warDuel));
+  await b.waitForFunction(()=>!window.__warGame().player.dead,null,{timeout:15000});
+  assert.deepEqual(await progress(),beforeDeath);
+  console.log("Respawn preserved skill ranks, deity, treasure and unspent currency.");
+}
+
 export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   assert.equal(guildDB.rpc("ro_guild_war_pass",bob),null);
   // The same castle crest is visible to a guild leader and a guildless visitor.
@@ -100,6 +232,8 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await page.locator("#skillbar [data-skill]").first().waitFor();
     const details=await page.evaluate(()=>{
       const g=window.__warGame();
+      // Hold normal pickups until the controlled collection below.
+      g.updatePickups=()=>{};
       return {map:g.map.name,slots:g.slots,world:!!g.world3d?.scene,weapon:g.weaponBasic,state:g.state};
     });
     assert.equal(details.map,"prt_throne");
@@ -107,6 +241,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     assert.ok(details.world);
     assert.deepEqual(details.slots,skills);
     assert.equal(await page.locator("#battle-controls [data-battle-control=speed]:visible").count(),0);
+    assert.equal(await page.locator("#battle-controls [data-battle-control]").count(),3);
     assert.ok(await page.evaluate(()=>window.__warGame().stats.ext.mayaCounter>0));
     assert.equal(details.weapon,"atk_bow");
     assert.equal(await page.locator("#guild-war canvas").count(),0);
@@ -115,6 +250,14 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     console.log(size,details);
     if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/entered-"+size+".png"});
   }
+  await b.evaluate(()=>{
+    window.WebSocket=class extends WebSocket{
+      constructor(...args){
+        super(...args);
+        if(this.url.includes("/guild-war/socket"))window.__warConnection=this;
+      }
+    };
+  });
   await prepare(a,"desktop");
   await prepare(b,"mobile");
   for(const page of [a,b]){
@@ -156,12 +299,19 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   await a.keyboard.down("ArrowRight");
   await a.waitForFunction(([x,y])=>Math.hypot(window.__warGame().player.x-x,window.__warGame().player.y-y)>8,pos);
   await a.keyboard.up("ArrowRight");
+  await verifyProgression(a,b);
   await b.keyboard.press("Escape");
   await b.locator("#pause:not(.hidden) #btn-quit").click();
   await b.locator("#guild-war-open").click({timeout:50000});
   await b.locator("#war-enter").click();
   await b.locator("#guild-war-hud[data-hp]").waitFor({timeout:50000});
   assert.equal(war.arena.roster().filter(r=>r.id>0).length,2);
+  assert.deepEqual(await b.evaluate(()=>{
+    const g=window.__warGame();
+    return [g.level,g.exp,g.zeny,g.chestsOpened,g.runItems.slots.size,g.slots.map(id=>g.skillLevel(id))];
+  }),[1,0,0,0,0,[1,1,1,1]]);
+  await b.evaluate(()=>{const g=window.__warGame();g.gainExp(g.expNext);});
+  await b.locator("#picker:not(.hidden)").waitFor();
   war.nextHour();
   for(const page of [a,b]){
     await page.locator("#guild-war").getByText(/整點結算/).waitFor({timeout:50000});
@@ -169,6 +319,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await page.locator("#guild-war").waitFor({state:"detached"});
     assert.ok(await guild(page).isVisible());
     assert.equal(await page.locator("#guild-war-hud").count(),0);
+    assert.ok(await page.locator("#picker").isHidden());
   }
   assert.deepEqual(await Promise.all([save(a),save(b)]),before);
   assert.deepEqual(frameErrors,[]);
