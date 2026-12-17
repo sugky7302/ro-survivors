@@ -3,7 +3,7 @@ import {partyServerURL} from "./standalone-party-client.js";
 import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,freshBuild,warBuild,warStats,
   warAppearance,gearOptions,warSlots,skillFits,equipWeapon,validWarTalents} from "./standalone-guild-war-rules.js";
 import {mountNativeWar} from "./standalone-guild-war-view.js";
-import {warLoadout} from "./standalone-guild-war-loadout.js";
+import {warLoadout,WAR_RECORD_SLOTS} from "./standalone-guild-war-loadout.js";
 
 // Cosmetic inventory icons for the issued variants, in STANDARD order.
 const gearIcons={headgear:[2299,2211,2275,2234],shield:[2103,2101],armor:[2316,2314,2305,2321],
@@ -74,9 +74,14 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     content.replaceChildren();content.scrollTop=0;
     nav.replaceChildren();tools.replaceChildren(status);
     notify("");
-    const pages={talents:"① 職業天賦",skills:"② 出戰技能",gear:"③ 制式裝備",cards:"④ 選擇卡片",score:"戰況"};
+    const pages={talents:"① 職業天賦",skills:"② 出戰技能",gear:"③ 制式裝備",cards:"④ 選擇卡片",records:"紀錄",score:"戰況"};
     for(const [key,title] of Object.entries(pages)){
       const b=button(title,()=>step(key),page===key);
+      if(title.includes(" ")){
+        const [number,label]=title.split(" ");
+        b.setAttribute("aria-label",title);
+        b.replaceChildren(text("span",number+" ","war-step-number"),label);
+      }
       b.disabled=key==="cards"&&build.skills.length!==def.limit;
       b.dataset.warTab=key;
       b.setAttribute("aria-pressed",String(key===page));
@@ -132,6 +137,8 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       renderCards();
     }else if(page===4){
       renderSummary();
+    }else if(page==="records"){
+      renderRecords();
     }else{
       content.append(text("p","每小時一場。擊破華麗金屬的最後一擊記 1 次，金屬回滿，攻佔者改為防守。打敵方玩家為 10% 傷害，同會免傷。"),
         text("p","👑 原城主開場已有 1 次攻佔。攻佔最多者獲勝，並列時原城主優先。其餘先比擊殺數，再比誰先達到該次數。"));
@@ -154,6 +161,109 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     tools.append(enter);
   }
   const cardCapacity=slots=>Object.values(slots).reduce((n,[,count])=>n+count,0);
+  function renderRecords(){
+    const list=text("div",null,"war-records");
+    const describe=kit=>{
+      const points=Object.values(kit.talents).reduce((sum,n)=>sum+n,0);
+      return [STANDARD.weapon[kit.gear.weapon][0],"天賦 "+points+" 點",
+        "技能 "+kit.skills.length+"/"+def.limit,"卡片 "+kit.cards.length+"/"+cardCapacity(warSlots(kit.gear.weapon))].join(" · ");
+    };
+    const currentKit=text("div",null,"war-current-kit");
+    currentKit.append(text("b","目前配置"),text("span",describe(build)));
+    content.append(currentKit,list);
+    tools.append(button("返回準備",()=>step(readyPage()),true));
+    const hint=locked?"本場配置已鎖定，下一場可載入紀錄。":"紀錄只存於此瀏覽器，每個職業各有 "+WAR_RECORD_SLOTS+" 格。";
+    let closeEditor;
+    function draw(message=hint){
+      closeEditor=null;
+      list.replaceChildren();
+      try{
+        for(let n=1;n<=WAR_RECORD_SLOTS;n++)list.append(recordRow(n,memory.readRecord(n)));
+        notify(message);
+      }catch(error){list.replaceChildren();notify(error.message);}
+    }
+    function recordRow(n,entry){
+      const row=text("div",null,"war-record");
+      row.dataset.warRecord=n;
+      row.setAttribute("role","group");
+      row.setAttribute("aria-label","紀錄 "+n);
+      const number=text("b",String(n),"war-record-number");
+      const info=text("div",null,"war-record-info"),actions=text("div",null,"war-record-actions");
+      if(entry?.build){
+        const stamp=new Date(entry.at).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+        info.append(text("b",entry.name),text("time",stamp),text("small",describe(entry.build)));
+        const load=button("載入",()=>edit("load"),true);
+        load.disabled=locked;
+        actions.append(load);
+      }else{
+        info.append(text("span",entry?"配置已失效，請重新儲存。":"尚未儲存"));
+      }
+      actions.append(button(entry?"覆寫":"儲存目前配置",()=>edit("save")));
+      if(entry)actions.append(button("刪除",()=>edit("delete")));
+      row.append(number,info,actions);
+      function edit(mode){
+        const save=mode==="save",load=mode==="load";
+        if(load&&locked)return;
+        closeEditor?.();
+        const trigger=document.activeElement;
+        closeEditor=()=>{
+          row.replaceChildren(number,info,actions);
+          closeEditor=null;
+          notify(hint);
+        };
+        function cancelEdit(){closeEditor();trigger?.focus();}
+        const form=text("form",null,"war-record-form");
+        const input=text("input");
+        if(save){
+          input.maxLength=16;
+          input.value=entry?.name??"";
+          input.placeholder="配置 "+n;
+          input.setAttribute("aria-label","配置名稱");
+          input.id="war-record-name";
+          const label=text("label",entry?"覆寫第 "+n+" 格":"儲存到第 "+n+" 格");
+          label.htmlFor=input.id;
+          form.append(label,input);
+        }else{
+          const name=entry.name??"第 "+n+" 格";
+          form.append(text("b",load?"用「"+name+"」取代目前配置？":"刪除「"+name+"」？"));
+        }
+        const cancel=button("取消",cancelEdit);
+        const accept=text("button",save?(entry?"確認覆寫":"確認儲存"):load?"確認載入":"確認刪除","ro-btn small primary");
+        accept.type="submit";
+        const controls=text("div",null,"war-record-actions");
+        controls.append(cancel,accept);form.append(controls);
+        form.onkeydown=e=>{
+          if(e.key==="Escape"&&!e.isComposing){e.preventDefault();cancelEdit();}
+        };
+        form.onsubmit=e=>{
+          e.preventDefault();
+          try{
+            if(JSON.stringify(memory.readRecord(n))!==JSON.stringify(entry)){
+              return draw("第 "+n+" 格已在其他分頁更新，請重新確認。");
+            }
+            if(save){
+              memory.saveRecord(n,input.value,build);
+              draw("已儲存到第 "+n+" 格。");
+            }else if(load){
+              if(locked)return;
+              build=structuredClone(entry.build);
+              treeJob=job;branch=build.spec??0;
+              remember();
+              step(readyPage());
+              notify("已載入「"+entry.name+"」。"+(build.skills.length<def.limit?"請繼續選滿出戰技能。":""));
+            }else{
+              memory.deleteRecord(n);
+              draw("已刪除第 "+n+" 格，目前配置不變。");
+            }
+          }catch(error){notify(error.message);}
+        };
+        row.replaceChildren(number,form);
+        if(save){input.focus();input.select();}else cancel.focus();
+      }
+      return row;
+    }
+    draw();
+  }
   // The server stores card IDs. Derive their equipment from the same slot
   // rules for editing and quick entry, including two-handed loadouts.
   function renderSockets(slots,actions){

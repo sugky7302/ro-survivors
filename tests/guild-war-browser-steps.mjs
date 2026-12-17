@@ -115,9 +115,12 @@ async function verifyProgression(a,b){
   });
   await offer("chest");
   const paid=await b.evaluate(()=>{
-    window.__originalWarHand=window.__warGame().hand;
-    window.__warConnection.close();
     const g=window.__warGame();
+    // A second randomly dropped chest must not open before the pending
+    // level and deity choices from this controlled pickup are tested.
+    g.updatePickups=()=>{};
+    window.__originalWarHand=g.hand;
+    window.__warConnection.close();
     return [g.zeny,g.chestsOpened];
   });
   await b.waitForFunction(()=>window.__warGame()?.guildWar.waiting);
@@ -166,7 +169,6 @@ async function verifyProgression(a,b){
   await b.evaluate(()=>{
     const g=window.__warGame();
     g.god=false;
-    g.updatePickups=()=>{};
   });
   const beforeDeath=await progress();
   await a.evaluate(()=>{
@@ -248,7 +250,53 @@ async function verifyHunter(page,screen){
   assert.equal(await dialog.locator("[data-card]:visible").count(),1);
   await dialog.locator('[data-card="4123"]').click();
   await dialog.locator('[data-equipment="shoes"] [data-equipped-card="4123"]').waitFor();
+  const openRecords=()=>dialog.locator('[data-war-tab="records"]').click();
+  const record=n=>dialog.locator('[data-war-record="'+n+'"]');
+  const action=(n,name)=>record(n).getByRole("button",{name,exact:true}).click();
+  const saveKit=async(n,name)=>{
+    await action(n,"儲存目前配置");
+    await record(n).getByLabel("配置名稱").fill(name);
+    await action(n,"確認儲存");
+  };
+  await openRecords();
+  assert.equal(await dialog.locator("[data-war-record]").count(),5);
+  await saveKit(1,"鷹擊守城");
+  await dialog.locator('[data-war-tab="gear"]').click();
+  await dialog.locator('[data-slot="headgear"][data-variant="2"]').click();
+  await dialog.locator('[data-war-tab="cards"]').click();
+  await dialog.locator('[data-equipped-card="4123"] .war-eject').click();
+  await openRecords();
+  await saveKit(5,"攻城備用");
+  await action(1,"覆寫");
+  await action(1,"取消");
+  assert.match(await record(1).innerText(),/鷹擊守城/);
+  await screen(page,"war-records-mobile");
   await page.setViewportSize({width:1280,height:900});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await screen(page,"war-records-desktop");
+  await action(5,"覆寫");
+  await record(5).getByLabel("配置名稱").fill("替換配置");
+  await action(5,"確認覆寫");
+  assert.match(await record(5).innerText(),/替換配置/);
+  await action(5,"刪除");
+  await action(5,"確認刪除");
+  assert.match(await record(5).innerText(),/尚未儲存/);
+  await dialog.locator('[data-war-tab="skills"]').click();
+  await dialog.locator('[data-skill="arrow_rain"]').click();
+  await dialog.locator('[data-war-tab="talents"]').click();
+  await dialog.locator('[data-t="hunter.0.blitz_cd"]').click({button:"right"});
+  assert.equal(await rank("hunter.0.blitz_cd"),"2/3");
+  await dialog.locator(".ro-title button").click();
+  await dialog.waitFor({state:"detached"});
+  await page.locator("#guild-war-open").click();
+  await openRecords();
+  await action(1,"載入");
+  await action(1,"確認載入");
+  await dialog.locator(".war-summary").waitFor();
+  assert.match(await dialog.locator(".war-summary").innerText(),/獵人 21 點/);
+  assert.match(await dialog.locator('[data-equipment="headgear"]').innerText(),/戰術頭巾/);
+  await checkSockets(dialog,bowCards,8);
+  await dialog.locator('[data-war-tab="cards"]').click();
   for(const id of bowCards)await dialog.locator('[data-equipped-card="'+id+'"] .war-eject').click();
   await checkSockets(dialog,[],8);
   await dialog.locator("#war-enter").click();
@@ -264,6 +312,12 @@ async function verifyHunter(page,screen){
   await page.locator(".war-leave").click();
   await page.locator("#guild-war-open").click({timeout:50000});
   await dialog.locator("#war-enter").waitFor();
+  assert.match(await dialog.locator(".war-summary").innerText(),/卡片\s+0 \/ 8/);
+  assert.match(await dialog.locator(".war-summary").innerText(),/獵人 21 點/);
+  await openRecords();
+  assert.ok(await record(1).getByRole("button",{name:"載入",exact:true}).isDisabled());
+  assert.match(await record(1).innerText(),/卡片 8\/8/);
+  console.log("Five manual kits, overwrite, deletion, full hunter restore and hourly lock passed.");
   await dialog.locator('[data-war-tab="talents"]').click();
   assert.ok(await load.isDisabled());
   assert.ok(await dialog.locator("[data-war-reset]").isDisabled());
