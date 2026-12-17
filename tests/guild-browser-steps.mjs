@@ -78,7 +78,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
   await verifyFirstLogin(url,device,novice);
   await verifyGuildConflict(url,device,newcomer);
   const enter = async account => {
-    const p = await device(url,{width:1280,height:900});
+    const p = await device(url,{width:1280,height:900},!!war&&account===bob);
     p.setDefaultTimeout(9000);
     await p.locator("#save-guild").click();
     await login(p,account);

@@ -338,7 +338,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       town?.stop();
       war = openGuildWar({
         profile:{name:character.name,look:game.war.appearance(character)}, guild:guild().name,member,
-        native:game.war, emblem,
+        native:game.war, emblem, current:{talents:character.talents,spec:character.spec},
         ticket:async()=>member===guild()?.member_id && ready() ? rpc("ro_guild_war_pass") : null,
         suspend:()=>dialog.close(),
         resume:()=>{

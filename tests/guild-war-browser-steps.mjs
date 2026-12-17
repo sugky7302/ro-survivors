@@ -150,6 +150,77 @@ async function verifyProgression(a,b){
   console.log("Respawn preserved skill ranks, deity, treasure and unspent currency.");
 }
 
+async function verifyHunter(page,screen){
+  const current={id:"test-hunter",equipped:{},inventory:[],name:"獵鷹",job:"archer",promotion:"hunter",look:{gender:"m",hair:1,hairColor:0,cloth:0},spec:0,
+    talents:{"archer.0.owls_eye":5,"archer.0.ds_dmg":5,"hunter.0.blitz":1,"hunter.0.hawk_eye":5,
+      "hunter.0.blitz_cd":3,"hunter.0.plumage":5,"hunter.0.keen_eye":5,"hunter.0.blitz_count":2}};
+  await page.evaluate(hero=>{window.__warFixture=hero;},current);
+  await page.locator("#guild-war-open").click();
+  const dialog=page.locator("#guild-war");
+  const load=dialog.locator("[data-war-import]");
+  await load.waitFor();
+  assert.equal(await dialog.locator(".talent-trees .tree-col:visible").count(),3);
+  await dialog.locator(".tree-col [data-spec='1']").click();
+  await dialog.locator(".npc-window button.primary").click();
+  await dialog.locator('[data-t="hunter.1.claymore"]').click();
+  assert.equal(await dialog.locator('[data-t="hunter.1.claymore"] .rank').textContent(),"1/1");
+  await load.click();
+  await dialog.getByText(/已帶入 31 點/).waitFor();
+  const rank=id=>dialog.locator('[data-t="'+id+'"] .rank').textContent();
+  assert.equal(await rank("hunter.0.blitz"),"1/1");
+  assert.equal(await rank("hunter.1.claymore"),"0/1");
+  await dialog.locator("[data-war-spec-reset]").click();
+  await dialog.locator(".npc-window button.primary").click();
+  assert.equal(await rank("hunter.0.blitz"),"0/1");
+  assert.equal(await dialog.locator("[data-spec]").count(),3);
+  await load.click();
+  await dialog.locator('[data-job="archer"]').click();
+  assert.equal(await rank("archer.0.owls_eye"),"5/5");
+  await dialog.locator('[data-job="hunter"]').click();
+  await dialog.locator('[data-t="hunter.0.blitz_cd"]').click({button:"right"});
+  assert.equal(await rank("hunter.0.blitz_cd"),"2/3");
+  assert.deepEqual(await page.evaluate(()=>window.__warFixture),current);
+  await load.click();
+  assert.equal(await rank("hunter.0.blitz_cd"),"3/3");
+  await page.mouse.move(10,10);
+  await screen(page,"hunter-talents");
+  await dialog.locator('[data-job="archer"]').click();
+  await screen(page,"archer-talents");
+  await dialog.locator('[data-job="hunter"]').click();
+  await page.setViewportSize({width:390,height:740});
+  await screen(page,"hunter-mobile");
+  await dialog.locator('[data-war-tab="skills"]').click();
+  for(const id of ["arrow_shower","arrow_rain","fire_arrow","blitz_beat"])await dialog.locator('[data-skill="'+id+'"]').click();
+  await dialog.getByRole("button",{name:"選擇裝備",exact:true}).click();
+  assert.deepEqual(await dialog.locator('[data-slot="weapon"] b').allTextContents(),["制式弩弓"]);
+  assert.equal(await dialog.locator('[data-slot="shield"]').count(),0);
+  await page.setViewportSize({width:1280,height:900});
+  await screen(page,"hunter-gear");
+  await dialog.getByRole("button",{name:"選擇卡片",exact:true}).click();
+  assert.equal(await dialog.locator('[data-card="4146"]').count(),0);
+  await dialog.locator("#war-enter").click();
+  await page.locator("#guild-war-hud[data-hp]").waitFor({timeout:50000});
+  assert.deepEqual(await page.evaluate(()=>{
+    const hero=window.__warHero(),game=window.__warGame();
+    return [hero.job,hero.spec,hero.talents,game.weaponBasic,game.look.equip];
+  }),["hunter",0,current.talents,"atk_bow",{weapon:1701}]);
+  assert.ok(await page.evaluate(()=>{
+    const {mods}=window.__warGame().loadout;
+    return mods.double_strafe.dmg>=.30&&mods.blitz_beat.cd>=.18;
+  }),"Both trees modify the actual combat skills");
+  await page.locator(".war-leave").click();
+  await page.locator("#guild-war-open").click({timeout:50000});
+  await dialog.locator("#war-enter").waitFor();
+  await dialog.locator('[data-war-tab="talents"]').click();
+  assert.ok(await load.isDisabled());
+  assert.ok(await dialog.locator("[data-war-reset]").isDisabled());
+  await dialog.locator('[data-t="hunter.0.blitz_cd"]').click({button:"right"});
+  assert.equal(await rank("hunter.0.blitz_cd"),"3/3");
+  await dialog.locator(".ro-title button").click();
+  await page.evaluate(()=>{delete window.__warFixture;});
+  console.log("Hunter imported both job trees, kept the bow and no shield, and restored the locked build.");
+}
+
 export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   assert.equal(guildDB.rpc("ro_guild_war_pass",bob),null);
   // The same castle crest is visible to a guild leader and a guildless visitor.
@@ -200,6 +271,46 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     const dialog=page.locator("#guild-war");
     await page.locator("#guild-war-open").click();
     await dialog.waitFor();
+    const desktop=size==="desktop";
+    const talent=desktop?"swordsman.0.tempered":"mage.0.inner_heat";
+    const node=dialog.locator('[data-t="'+talent+'"]');
+    const load=dialog.locator("[data-war-import]");
+    assert.ok(await load.evaluate(el=>el.getBoundingClientRect().bottom<=el.closest("section").getBoundingClientRect().bottom+1));
+    await load.click();
+    const columns=dialog.locator(".talent-trees .tree-col:visible");
+    assert.equal(await columns.count(),desktop?3:1);
+    const rank=()=>node.locator(".rank").textContent();
+    if(desktop){
+      const x=await columns.evaluateAll(cols=>cols.map(col=>col.getBoundingClientRect().x));
+      assert.ok(x[0]<x[1]&&x[1]<x[2]);
+      await node.hover();
+      await dialog.locator(".tooltip:visible").waitFor();
+      await node.click();
+      assert.equal(await rank(),"1/3");
+      await node.click({button:"right"});
+      assert.equal(await rank(),"0/3");
+      await node.click();
+      await page.mouse.move(10,10);
+    }else{
+      await dialog.locator('.tree-tab[data-b="1"]').tap();
+      assert.ok(await dialog.locator(".tree-col.t1").isVisible());
+      await dialog.locator('.tree-tab[data-b="0"]').tap();
+      await node.tap();
+      const pop=dialog.locator(".talent-pop");
+      assert.equal(await rank(),"0/5");
+      await pop.locator('[data-d="1"]').tap();
+      assert.equal(await rank(),"1/5");
+      await pop.locator('[data-d="-1"]').tap();
+      assert.equal(await rank(),"0/5");
+      await pop.locator('[data-d="1"]').tap();
+    }
+    await screen(page,"war-talents-"+size);
+    await dialog.locator("[data-war-reset]").click();
+    await dialog.locator(".npc-window button.primary").click();
+    assert.equal(await rank(),"0/"+(desktop?3:5));
+    await node.click();
+    if(!desktop)await dialog.locator('.talent-pop [data-d="1"]').tap();
+    await dialog.getByRole("button",{name:"選擇技能",exact:true}).click();
     const starter=dialog.locator('[data-skill][aria-pressed="true"]');
     assert.equal(await starter.count(),1);
     await starter.click();
@@ -210,7 +321,12 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     for(const skill of skills)await dialog.locator('[data-skill="'+skill+'"]').click();
     await screen(page,"war-skills-"+size);
     await next.click();
-    await dialog.locator('[data-slot="weapon"][data-variant="1"]').click();
+    assert.equal(await dialog.locator('[data-slot="weapon"][data-variant="1"]').count(),0);
+    assert.equal(await dialog.locator('[data-slot="weapon"][aria-pressed=true] b').textContent(),desktop?"制式長劍":"制式法杖");
+    if(desktop){
+      assert.ok(await dialog.getByRole("button",{name:/制式雙手劍/}).isDisabled(),"Shield Bash needs a shield");
+      await dialog.getByRole("button",{name:/制式長槍/}).click();
+    }
     await screen(page,"war-gear-"+size);
     await dialog.getByRole("button",{name:"選擇卡片",exact:true}).click();
     assert.equal(await dialog.locator("[data-card]").count(),Object.keys(WAR_CARDS).length);
@@ -245,10 +361,10 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     assert.equal(await page.locator("#battle-controls [data-battle-control=speed]:visible").count(),0);
     assert.equal(await page.locator("#battle-controls [data-battle-control]").count(),3);
     assert.ok(await page.evaluate(()=>window.__warGame().stats.ext.mayaCounter>0));
-    assert.equal(details.weapon,"atk_bow");
+    assert.equal(details.weapon,desktop?"atk_spear":"atk_rod");
     const equip=await page.evaluate(()=>window.__warGame().look.equip);
     assert.equal(equip.headTop,size==="desktop"?5528:2206);
-    assert.equal(equip.weapon,1718);
+    assert.equal(equip.weapon,desktop?1402:1601,"incompatible bow skin is ignored");
     assert.equal(await page.evaluate(()=>window.__warGame().player.sprite.sheets.headgear.length),1);
     assert.ok(await page.evaluate(()=>window.__warPortraitMatches()));
     assert.equal(await page.locator("#guild-war canvas").count(),0);
@@ -334,6 +450,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     assert.equal(await page.locator("#guild-war-hud").count(),0);
     assert.ok(await page.locator("#picker").isHidden());
   }
+  await verifyHunter(a,screen);
   assert.deepEqual(await Promise.all([save(a),save(b)]),before);
   assert.deepEqual(frameErrors,[]);
   console.log("Native castle, HUD, shared objective, reentry, hourly settlement and unchanged saves passed.");

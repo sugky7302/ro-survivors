@@ -3110,7 +3110,102 @@ function EG(a,e,t){
   gt("stages");
   selectStage(initial);
 }
-const Se=a=>document.getElementById(a),ot=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),ma=a=>`${Math.round(a*100)}%`,k0=[{id:"all",name:"Todo",slots:null},{id:"weapon",name:"Armas",slots:["weapon"]},{id:"head",name:"Cabeza",slots:["head_top","head_mid","head_low"]},{id:"armor",name:"Armadura",slots:["armor"]},{id:"shield",name:"Escudo",slots:["shield"]},{id:"garment",name:"Capa",slots:["garment"]},{id:"shoes",name:"Calzado",slots:["shoes"]},{id:"acc",name:"Accesorios",slots:["acc"]}],ZM="mats",CG=[Ut.phracon,Ut.emveretarcon,Ut.oridecon,Ut.elunium,Ut.enrichedOridecon,Ut.enrichedElunium],x0=[{id:"all",name:"Todo",slot:null},{id:"weapon",name:"Arma",slot:"weapon"},{id:"headgear",name:"Casco",slot:"headgear"},{id:"armor",name:"Armadura",slot:"armor"},{id:"shield",name:"Escudo",slot:"shield"},{id:"garment",name:"Capa",slot:"garment"},{id:"shoes",name:"Calzado",slot:"shoes"},{id:"accessory",name:"Accesorio",slot:"accessory"}];let S0="all",e$="all",M0=!1,t$=!1;const TG=[{id:"gs",name:"Puntuación"},{id:"quality",name:"Calidad"},{id:"tier",name:"Tier"},{id:"new",name:"Llegada"}];let zd="gs",pi=0,Da="weapon";function AG(a,e){const s=Math.max(...da.map(({id:h})=>e[h])),n=Math.min(ul,Math.max(20,Math.ceil(s/10)*10)),o=(h,m)=>{const f=(h*60-90)*Math.PI/180;return[Math.cos(f)*m,Math.sin(f)*m]},i=h=>da.map((m,f)=>o(f,h(f)).map(g=>g.toFixed(1)).join(",")).join(" "),r=[1,2/3,1/3].map(h=>`<polygon class="ring${h===1?" outer":""}" points="${i(()=>78*h)}"/>`).join(""),l=da.map((h,m)=>{const[f,g]=o(m,78);return`<line class="spoke" x1="0" y1="0" x2="${f.toFixed(1)}" y2="${g.toFixed(1)}"/>`}).join(""),c=h=>m=>78*Math.min(h[da[m].id],n)/n,u=da.map(({id:h,name:m},f)=>{const[g,y]=o(f,100),p=e[h]-a[h];return`<text x="${g.toFixed(1)}" y="${(y-3).toFixed(1)}"><tspan class="lbl">${m}</tspan><tspan class="num" x="${g.toFixed(1)}" dy="13">${a[h]}${p?`<tspan class="bon"> +${p}</tspan>`:""}</tspan></text>`}).join("");return`<svg viewBox="-135 -112 270 228" role="img" aria-label="${d("Estadísticas")}">${r}${l}<polygon class="total" points="${i(c(e))}"/><polygon class="base" points="${i(c(a))}"/>${u}<text class="scale" x="133" y="112">${d("escala")} 0–${n}</text></svg>`}let Hd=null;function LG(a,e){document.getElementById("cp-pvp-build").onclick=()=>openStandalonePvpBuild(a);
+const Se=a=>document.getElementById(a),ot=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),ma=a=>`${Math.round(a*100)}%`,k0=[{id:"all",name:"Todo",slots:null},{id:"weapon",name:"Armas",slots:["weapon"]},{id:"head",name:"Cabeza",slots:["head_top","head_mid","head_low"]},{id:"armor",name:"Armadura",slots:["armor"]},{id:"shield",name:"Escudo",slots:["shield"]},{id:"garment",name:"Capa",slots:["garment"]},{id:"shoes",name:"Calzado",slots:["shoes"]},{id:"acc",name:"Accesorios",slots:["acc"]}],ZM="mats",CG=[Ut.phracon,Ut.emveretarcon,Ut.oridecon,Ut.elunium,Ut.enrichedOridecon,Ut.enrichedElunium],x0=[{id:"all",name:"Todo",slot:null},{id:"weapon",name:"Arma",slot:"weapon"},{id:"headgear",name:"Casco",slot:"headgear"},{id:"armor",name:"Armadura",slot:"armor"},{id:"shield",name:"Escudo",slot:"shield"},{id:"garment",name:"Capa",slot:"garment"},{id:"shoes",name:"Calzado",slot:"shoes"},{id:"accessory",name:"Accesorio",slot:"accessory"}];let S0="all",e$="all",M0=!1,t$=!1;const TG=[{id:"gs",name:"Puntuación"},{id:"quality",name:"Calidad"},{id:"tier",name:"Tier"},{id:"new",name:"Llegada"}];let zd="gs",pi=0,Da="weapon";function AG(a,e){const s=Math.max(...da.map(({id:h})=>e[h])),n=Math.min(ul,Math.max(20,Math.ceil(s/10)*10)),o=(h,m)=>{const f=(h*60-90)*Math.PI/180;return[Math.cos(f)*m,Math.sin(f)*m]},i=h=>da.map((m,f)=>o(f,h(f)).map(g=>g.toFixed(1)).join(",")).join(" "),r=[1,2/3,1/3].map(h=>`<polygon class="ring${h===1?" outer":""}" points="${i(()=>78*h)}"/>`).join(""),l=da.map((h,m)=>{const[f,g]=o(m,78);return`<line class="spoke" x1="0" y1="0" x2="${f.toFixed(1)}" y2="${g.toFixed(1)}"/>`}).join(""),c=h=>m=>78*Math.min(h[da[m].id],n)/n,u=da.map(({id:h,name:m},f)=>{const[g,y]=o(f,100),p=e[h]-a[h];return`<text x="${g.toFixed(1)}" y="${(y-3).toFixed(1)}"><tspan class="lbl">${m}</tspan><tspan class="num" x="${g.toFixed(1)}" dy="13">${a[h]}${p?`<tspan class="bon"> +${p}</tspan>`:""}</tspan></text>`}).join("");return`<svg viewBox="-135 -112 270 228" role="img" aria-label="${d("Estadísticas")}">${r}${l}<polygon class="total" points="${i(c(e))}"/><polygon class="base" points="${i(c(a))}"/>${u}<text class="scale" x="133" y="112">${d("escala")} 0–${n}</text></svg>`}let Hd=null;
+// Both the character screen and the siege draft use the same talent screen.
+// Only the owning screen decides where a point change is saved.
+function createTalentPanel({read,board,tooltip,reset,specReset,onChange,onJob,onBranch,onSpec,onDevJob,locked=false}) {
+  const canAdd=(hero,node)=>!locked&&ob(node,hero.job,hero.jobLevel,hero.talents,Mv(hero));
+  const canRemove=(hero,node)=>!locked&&Bk(node,hero.talents);
+  function change(node,delta) {
+    const hero=read();
+    if(!(delta>0?canAdd(hero,node):canRemove(hero,node)))return false;
+    const rank=(hero.talents[node.id]??0)+delta;
+    if(rank>0)hero.talents[node.id]=rank;
+    else delete hero.talents[node.id];
+    if(delta>0)H.ui("ef_blessing",.3);
+    onChange();
+    return true;
+  }
+  function clearPicked(){
+    board.querySelectorAll(".talent.picked").forEach(el=>el.classList.remove("picked"));
+  }
+  function close(){
+    tooltip.classList.add("hidden");
+    tooltip.classList.remove("talent-pop");
+    document.removeEventListener("pointerdown",outside);
+    window.removeEventListener("keydown",escape,true);
+    clearPicked();
+  }
+  function outside(event){
+    if(!tooltip.contains(event.target)&&!board.contains(event.target.closest?.(".talent")))close();
+  }
+  function escape(event){
+    if(event.key==="Escape"){
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      close();
+    }
+  }
+  function hover(node,event){
+    tooltip.innerHTML=zf(read(),node);
+    tooltip.classList.remove("hidden");
+    const ui=Xi();
+    tooltip.style.left=Math.max(0,Math.min(innerWidth-tooltip.offsetWidth*ui-8,event.clientX+14))/ui+"px";
+    tooltip.style.top=Math.max(0,Math.min(innerHeight-tooltip.offsetHeight*ui-8,event.clientY+14))/ui+"px";
+  }
+  function pop(node){
+    const icon=board.querySelector('.talent[data-t="'+node.id+'"]');
+    if(!icon)return close();
+    const hero=read();
+    tooltip.innerHTML=zf(hero,node)+'<div class="tp-btns">'+
+      '<button class="ro-btn" data-d="-1" '+(canRemove(hero,node)?"":"disabled")+'>−</button>'+
+      '<span>'+(hero.talents[node.id]??0)+'/'+node.maxRank+'</span>'+
+      '<button class="ro-btn primary" data-d="1" '+(canAdd(hero,node)?"":"disabled")+'>+</button></div>';
+    tooltip.classList.add("talent-pop");
+    tooltip.classList.remove("hidden");
+    for(const button of tooltip.querySelectorAll(".tp-btns button")){
+      button.onclick=()=>{if(change(node,Number(button.dataset.d)))pop(node);};
+    }
+    const ui=Xi(),box=icon.getBoundingClientRect(),width=tooltip.offsetWidth*ui,height=tooltip.offsetHeight*ui;
+    const left=Math.max(8,Math.min(innerWidth-width-8,box.left+box.width/2-width/2));
+    const below=box.bottom+8;
+    tooltip.style.left=left/ui+"px";
+    tooltip.style.top=(below+height<=innerHeight-8?below:Math.max(8,box.top-8-height))/ui+"px";
+    clearPicked();
+    icon.classList.add("picked");
+    document.addEventListener("pointerdown",outside);
+    window.addEventListener("keydown",escape,true);
+  }
+  function render(job,branch,effect){
+    const hero=read(),future=job===Iu&&ao(hero.job).length<2;
+    board.innerHTML=qG(hero,job)+(future?_G(hero,branch):FA(hero,branch,false,job))+(onDevJob?IG(hero):"");
+    reset.closest(".cp-reset-row").classList.toggle("hidden",future);
+    specReset.classList.toggle("hidden",future||job!==hero.job||!chosenSpecializations(hero).length);
+    for(const button of board.querySelectorAll(".spec-btn")){
+      button.disabled=locked;
+      button.onclick=()=>{close();onSpec(Number(button.dataset.spec));};
+      if(button.scrollWidth>button.clientWidth)button.textContent=hero.spec===undefined?d("Especializarse"):secondSpecializationLabel();
+    }
+    if(effect)animateTalentChoice(board,effect);
+    for(const tab of board.querySelectorAll(".tree-job"))tab.onclick=()=>{close();onJob(tab.dataset.job);};
+    for(const tab of board.querySelectorAll(".tree-tab"))tab.onclick=()=>{close();onBranch(Number(tab.dataset.b));};
+    for(const button of board.querySelectorAll("[data-devjob]"))button.onclick=()=>onDevJob(button.dataset.devjob);
+    for(const icon of board.querySelectorAll(".talent")){
+      const node=It[icon.dataset.t];
+      if(tt){
+        icon.onclick=()=>pop(node);
+      }else{
+        icon.onmousemove=event=>hover(node,event);
+        icon.onmouseleave=close;
+        icon.onclick=event=>{change(node,1);hover(node,event);};
+        icon.oncontextmenu=event=>{event.preventDefault();if(change(node,-1))hover(node,event);};
+      }
+    }
+  }
+  return {render,close};
+}
+function animateTalentChoice(I,P){I.querySelectorAll(".tree-col").forEach((X,Z)=>{var Je;if(P.reset!==void 0){!P.reset.includes(Z)&&((Je=X.querySelector(".tree-wrap"))==null||Je.insertAdjacentHTML("beforeend",OA("opening")));return}if(Z!==P.pick){const lock=X.querySelector(".spec-lock");if(lock)X.classList.add("locking"),lock.classList.add("lock-in");return}X.classList.add("unlocking");const ae=X.querySelector(".tree-wrap");if(!ae)return;const pe=X.getBoundingClientRect(),de=ae.getBoundingClientRect(),le=de.left-pe.left+de.width/2,Ge=de.top-pe.top+Math.min(de.height/2,PG),Pe=wG(X,I,le,Ge);X.querySelectorAll(".talent").forEach($t=>{const Ce=$t.getBoundingClientRect();$t.style.animationDelay=`${vG(Math.hypot(Ce.left+Ce.width/2-pe.left-le,Ce.top+Ce.height/2-pe.top-Ge),Pe).toFixed(2)}s`})})}
+function LG(a,e){document.getElementById("cp-pvp-build").onclick=()=>openStandalonePvpBuild(a);
   const inventoryPages = createItemPages(Se("cp-inventory"), S);
   const equipmentPages = createItemPages(Se("cp-eq-list"), S, 24);
   const Ie = new Set, rt = (tab, render) => () => {
@@ -3340,10 +3435,21 @@ const Se=a=>document.getElementById(a),ot=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;
       ${jn}${Mt()?'<div class="btn-row dev-jobs"><span class="muted">dev:</span><button class="ro-btn small" data-cos-dev>Dar todos</button></div>':""}<div class="muted">${d("Los cosméticos solo cambian cómo se ve: las estadísticas son las de tu equipo. Son de la cuenta y no se comercian.")}</div>`,Se("cp-cos-detail").querySelector("[data-cos-use]").onclick=()=>{VP(t.id,he,Ge),H.ui("ef_blessing",.3),yl()},(bl=Se("cp-cos-detail").querySelector("[data-cos-dev]"))==null||bl.addEventListener("click",()=>{jE(Object.keys(_a).map(Number)),yl()}),Wh(n5(P,he,Ge))}),Fh=(I,P)=>{let X=!1;for(let Z=0;Z<Math.abs(P);Z++){if(P>0&&bu(t.level,t.stats,I))t.stats[I]++;else if(P<0&&t.stats[I]>el)t.stats[I]--;else break;X=!0}X&&(H.ui(P>0?"ef_blessing":"player_clothes",.25),n(),r(),zh(Math.sign(P)),z())};let Ug=new Map;const zh=(I=0)=>{const P=L(),X=_r(t.level,t.stats);Se("cp-prim-left").textContent=String(X),Se("cp-radar").innerHTML=AG(t.stats,P);const Z=Se("cp-prim");Z.innerHTML=da.map(({id:de,name:le,desc:Ge})=>{const Pe=t.stats[de],Je=P[de]-Pe,Ye=Pe<ul?lw(Pe):0;return`<div class="prim-row" title="${ot(Ge)}"><b class="prim-name">${le}</b><span class="prim-val">${Pe}${Je?`<span class="prim-bonus"> +${Je}</span>`:""}</span>
         <button class="prim-btn" data-s="${de}" data-d="-1" ${Pe>el?"":"disabled"}>−</button>
         <button class="prim-btn" data-s="${de}" data-d="1" ${bu(t.level,t.stats,de)?"":"disabled"}>+</button>
-        <span class="prim-cost">${Ye?`${d("coste")} ${Ye}`:d("máx.")}</span></div>`}).join(""),Z.querySelectorAll(".prim-btn").forEach(de=>{const le=de.dataset.s,Ge=Number(de.dataset.d);de.onclick=()=>Fh(le,Ge),de.oncontextmenu=Pe=>{Pe.preventDefault(),Fh(le,Ge*10)}});const ae=zA(P),pe=I>0?"up":"down";Se("cp-derived").innerHTML=ae.map(([de,le])=>I!==0&&Ug.has(de)&&Ug.get(de)!==le?`<span class="hit ${pe}">${d(de)}</span><b class="hit ${pe}">${I>0?"▲":"▼"} ${le}</b>`:`<span>${d(de)}</span><b>${le}</b>`).join(""),Ug=new Map(ae)},Xa=Se("tooltip"),Kg=(I,P)=>{Xa.innerHTML=zf(t,I),Xa.classList.remove("hidden");const X=Xi(),Z=Math.min(window.innerWidth-270*X,P.clientX+14);Xa.style.left=`${Z/X}px`,Xa.style.top=`${Math.min(window.innerHeight-120*X,P.clientY+14)/X}px`},po=()=>{Xa.classList.add("hidden"),Xa.classList.remove("talent-pop"),document.removeEventListener("pointerdown",tk),window.removeEventListener("keydown",ak,!0),document.querySelectorAll("#cp-trees .talent.picked").forEach(I=>I.classList.remove("picked"))},Vg=(I,P)=>(P>0?!ob(I,t.job,t.jobLevel,t.talents,Mv(t)):!Bk(I,t.talents))?!1:(t.talents[I.id]=(t.talents[I.id]??0)+P,t.talents[I.id]<=0&&delete t.talents[I.id],P>0&&H.ui("ef_blessing",.3),n(),r(),Uh(),z(),zh(),!0),ek=I=>{const P=Se("cp-trees").querySelector(`.talent[data-t="${I.id}"]`);if(!P)return po();const X=t.talents[I.id]??0;Xa.innerHTML=`${zf(t,I)}<div class="tp-btns">
-      <button class="ro-btn" data-d="-1" ${Bk(I,t.talents)?"":"disabled"}>−</button>
-      <span>${X}/${I.maxRank}</span>
-      <button class="ro-btn primary" data-d="1" ${ob(I,t.job,t.jobLevel,t.talents,Mv(t))?"":"disabled"}>+</button></div>`,Xa.classList.add("talent-pop"),Xa.classList.remove("hidden"),Xa.querySelectorAll(".tp-btns button").forEach(Je=>{Je.onclick=()=>{Vg(I,Number(Je.dataset.d))&&ek(I)}});const Z=Xi(),ae=P.getBoundingClientRect(),pe=Xa.offsetWidth*Z,de=Xa.offsetHeight*Z,le=Math.max(8,Math.min(window.innerWidth-pe-8,ae.left+ae.width/2-pe/2)),Ge=ae.bottom+8,Pe=Ge+de<=window.innerHeight-8?Ge:Math.max(8,ae.top-8-de);Xa.style.left=`${le/Z}px`,Xa.style.top=`${Pe/Z}px`,Se("cp-trees").querySelectorAll(".talent.picked").forEach(Je=>Je.classList.remove("picked")),P.classList.add("picked"),document.addEventListener("pointerdown",tk),window.addEventListener("keydown",ak,!0)},tk=I=>{var X;const P=I.target;!Xa.contains(P)&&!((X=P.closest)!=null&&X.call(P,".talent"))&&po()},ak=I=>{I.key==="Escape"&&(I.stopImmediatePropagation(),po())};let Hh=0,Gh=null;const D3=I=>{
+        <span class="prim-cost">${Ye?`${d("coste")} ${Ye}`:d("máx.")}</span></div>`}).join(""),Z.querySelectorAll(".prim-btn").forEach(de=>{const le=de.dataset.s,Ge=Number(de.dataset.d);de.onclick=()=>Fh(le,Ge),de.oncontextmenu=Pe=>{Pe.preventDefault(),Fh(le,Ge*10)}});const ae=zA(P),pe=I>0?"up":"down";Se("cp-derived").innerHTML=ae.map(([de,le])=>I!==0&&Ug.has(de)&&Ug.get(de)!==le?`<span class="hit ${pe}">${d(de)}</span><b class="hit ${pe}">${I>0?"▲":"▼"} ${le}</b>`:`<span>${d(de)}</span><b>${le}</b>`).join(""),Ug=new Map(ae)};
+  const talentPanel=createTalentPanel({
+    read:()=>t,board:Se("cp-trees"),tooltip:Se("tooltip"),reset:Se("cp-reset"),specReset:Se("cp-spec-reset"),
+    onChange(){n();r();Uh();z();zh();},
+    onJob(job){o=job;r();Uh();},
+    onBranch(branch){Hh=branch;Uh();},
+    onSpec:branch=>D3(branch),
+    onDevJob(job){
+      if(job==="@max")t.jobLevel=Wi(t.job,t);
+      else Aw(t,job==="@none"?null:job);
+      o="";n();Vh="";Wh();Ja();
+    },
+  });
+  const po=talentPanel.close;
+  let Hh=0,Gh=null;const D3=I=>{
     if (!canChooseSpecialization(t,I)) return;
     po();
     const chosen = chosenSpecializations(t);
@@ -3362,7 +3468,11 @@ const Se=a=>document.getElementById(a),ot=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;
       else t.spec = I;
       n(),Hh=I,Gh={pick:I},H.ui("ef_blessing",.4),Ja();
     });
-  },N3=I=>{const P=Gh;Gh=null,P&&I.querySelectorAll(".tree-col").forEach((X,Z)=>{var Je;if(P.reset!==void 0){!P.reset.includes(Z)&&((Je=X.querySelector(".tree-wrap"))==null||Je.insertAdjacentHTML("beforeend",OA("opening")));return}if(Z!==P.pick){const lock=X.querySelector(".spec-lock");if(lock)X.classList.add("locking"),lock.classList.add("lock-in");return}X.classList.add("unlocking");const ae=X.querySelector(".tree-wrap");if(!ae)return;const pe=X.getBoundingClientRect(),de=ae.getBoundingClientRect(),le=de.left-pe.left+de.width/2,Ge=de.top-pe.top+Math.min(de.height/2,PG),Pe=wG(X,I,le,Ge);X.querySelectorAll(".talent").forEach($t=>{const Ce=$t.getBoundingClientRect();$t.style.animationDelay=`${vG(Math.hypot(Ce.left+Ce.width/2-pe.left-le,Ce.top+Ce.height/2-pe.top-Ge),Pe).toFixed(2)}s`})})},Uh=()=>{const I=Se("cp-trees"),P=o===Iu&&ao(t.job).length<2;I.innerHTML=qG(t,P?Iu:i())+(P?_G(t,Hh):FA(t,Hh,!1,i()))+IG(t),Se("cp-reset").closest(".cp-reset-row").classList.toggle("hidden",P),Se("cp-spec-reset").classList.toggle("hidden",P||i()!==t.job||chosenSpecializations(t).length===0),I.querySelectorAll(".spec-btn").forEach(X=>{X.onclick=()=>D3(Number(X.dataset.spec)),X.scrollWidth>X.clientWidth&&(X.textContent=t.spec===void 0?d("Especializarse"):secondSpecializationLabel())}),N3(I),I.querySelectorAll(".tree-job").forEach(X=>{X.onclick=()=>{o=X.dataset.job,po(),r(),Uh()}}),I.querySelectorAll("[data-devjob]").forEach(X=>{X.onclick=()=>{const Z=X.dataset.devjob;Z==="@max"?t.jobLevel=Wi(t.job,t):Aw(t,Z==="@none"?null:Z),o="",n(),Vh="",Wh(),Ja()}}),I.querySelectorAll(".tree-tab").forEach(X=>{X.onclick=()=>{Hh=Number(X.dataset.b),po(),Uh()}}),I.querySelectorAll(".talent").forEach(X=>{const Z=It[X.dataset.t];if(tt){X.onclick=()=>ek(Z);return}X.onmousemove=ae=>Kg(Z,ae),X.onmouseleave=po,X.onclick=ae=>{Vg(Z,1),Kg(Z,ae)},X.oncontextmenu=ae=>{ae.preventDefault(),Vg(Z,-1)&&Kg(Z,ae)}})},sk=I=>{inventorySkills.close();document.querySelectorAll("#charpanel .tab-btn").forEach(P=>P.classList.toggle("active",P.dataset.tab===I)),Se("cp-tab-equip").classList.toggle("hidden",I!=="equip"),Se("cp-tab-inv").classList.toggle("hidden",I!=="inv"),Se("cp-tab-cards").classList.toggle("hidden",I!=="cards"),Se("cp-tab-pets").classList.toggle("hidden",I!=="pets"),Se("cp-tab-cos").classList.toggle("hidden",I!=="cos"),Se("cp-tab-stats").classList.toggle("hidden",I!=="stats"),Se("cp-tab-talents").classList.toggle("hidden",I!=="talents"),Se("cp-points").style.visibility=I==="talents"?"":"hidden",Se("cp-stat-points").style.visibility=I==="stats"?"":"hidden",po(),ve("cp-sock"),I==="inv"&&Ie.has("inv")&&J(),I==="cards"&&Ie.has("cards")&&ht(),I==="pets"&&Ie.has("pets")&&De(),Xg=I==="equip"?Se("cp-avatar"):I==="cos"?Se("cp-cos-avatar"):null,ud=-1,I==="cos"?(us=void 0,yl()):Wh(),Jo(`panel: ${I}`)};document.querySelectorAll("#charpanel .tab-btn").forEach(I=>I.onclick=()=>sk(I.dataset.tab));const Ya=I=>[...document.querySelectorAll(I)].filter(P=>!P.closest(".hidden")&&P.getClientRects().length>0&&!P.disabled),nk=()=>{var I;return(I=document.querySelector("#charpanel .tab-btn.active"))==null?void 0:I.dataset.tab},ld=()=>document.querySelector(`#charpanel .equip-slot[data-slot="${Da}"]`),ok=()=>(q!==j&&(q=j,D()),Ct(ld()),!0),Kh=I=>(I.dataset.slot!==Da&&(Da=I.dataset.slot,q=j=null,z()),Ct(ld()),!0),O3=(I,P)=>{var X;if(P!=null&&P.classList.contains("equip-slot")){if(I.kind==="move"){const Z=Un(Ya("#charpanel .equip-slot"),P,I.dx,I.dy);return Z?Kh(Z):(I.dx>0&&Ct(Ya("#cp-eq-list .cand")[0]),!0)}if(I.kind==="A")return Kh(P),Ct(Ya("#cp-eq-list .cand")[0]??ld()),!0;if(I.kind==="X")return(X=document.getElementById("cp-unequip"))==null||X.click(),Ct(ld()),!0;if(I.kind==="Y"){const Z=h(t.equipped[Da]);return Z!=null&&Z.cards.length&&O(Z.uid),!0}return!1}if(P!=null&&P.closest("#cp-eq-list")){const Z=P.closest(".cand");if(I.kind==="move")return I.dx<0?ok():(I.dy&&Z&&Ct(Un(Ya("#cp-eq-list .cand"),Z,0,I.dy)??(equipmentPages.step(I.dy)?Ya("#cp-eq-list .cand").at(I.dy>0?0:-1):Z)),!0);if(I.kind==="A")return Z&&!Z.classList.contains("worn")&&(B(Z.dataset.uid),Ct(ld())),!0;if(I.kind==="B")return ok()}if(P&&I.kind==="move"){const Z=Un(Ya("#charpanel .equip-slot, #charpanel button, #charpanel .cand"),P,I.dx,I.dy);if(Z!=null&&Z.classList.contains("equip-slot"))return Kh(Z)}return!1},Wg=I=>I?I.querySelector('.prim-btn[data-d="1"]:not(:disabled)')??I.querySelector('.prim-btn[data-d="-1"]:not(:disabled)'):null,F3=(I,P)=>{const X=P==null?void 0:P.closest("#cp-prim .prim-row");if(!X)return!1;const Z=X.querySelector(".prim-btn").dataset.s,ae=()=>{var pe;return Ct(Wg((pe=document.querySelector(`#cp-prim .prim-btn[data-s="${Z}"]`))==null?void 0:pe.closest(".prim-row"))??void 0)};if(I.kind==="move"&&I.dx)return Fh(Z,I.dx),ae(),!0;if(I.kind==="move"){const pe=[...document.querySelectorAll("#cp-prim .prim-row")];for(let de=pe.indexOf(X)+I.dy;de>=0&&de<pe.length;de+=I.dy){const le=Wg(pe[de]);if(le)return Ct(le),!0}return!1}return I.kind==="A"||I.kind==="X"?(Fh(Z,I.kind==="X"?10:1),ae(),!0):!1},ir={inv:["#cp-inventory","#cp-inv-detail"],cards:["#cp-cards","#cp-card-detail"],pets:["#cp-pets","#cp-pet-detail"],cos:["#cp-cos","#cp-cos-detail"]},z3=(I,P,X)=>{const[Z,ae]=ir[X],pe=()=>document.querySelector(`${Z} .item-cell.sel`);if(P!=null&&P.matches(".item-cell")&&P.closest(Z)){if(I.kind==="move"){let de=Un(Ya(`${Z} .item-cell`),P,I.dx,I.dy);
+  },Uh=()=>{
+    const effect=Gh;
+    Gh=null;
+    talentPanel.render(o===Iu&&ao(t.job).length<2?Iu:i(),Hh,effect);
+  },sk=I=>{inventorySkills.close();document.querySelectorAll("#charpanel .tab-btn").forEach(P=>P.classList.toggle("active",P.dataset.tab===I)),Se("cp-tab-equip").classList.toggle("hidden",I!=="equip"),Se("cp-tab-inv").classList.toggle("hidden",I!=="inv"),Se("cp-tab-cards").classList.toggle("hidden",I!=="cards"),Se("cp-tab-pets").classList.toggle("hidden",I!=="pets"),Se("cp-tab-cos").classList.toggle("hidden",I!=="cos"),Se("cp-tab-stats").classList.toggle("hidden",I!=="stats"),Se("cp-tab-talents").classList.toggle("hidden",I!=="talents"),Se("cp-points").style.visibility=I==="talents"?"":"hidden",Se("cp-stat-points").style.visibility=I==="stats"?"":"hidden",po(),ve("cp-sock"),I==="inv"&&Ie.has("inv")&&J(),I==="cards"&&Ie.has("cards")&&ht(),I==="pets"&&Ie.has("pets")&&De(),Xg=I==="equip"?Se("cp-avatar"):I==="cos"?Se("cp-cos-avatar"):null,ud=-1,I==="cos"?(us=void 0,yl()):Wh(),Jo(`panel: ${I}`)};document.querySelectorAll("#charpanel .tab-btn").forEach(I=>I.onclick=()=>sk(I.dataset.tab));const Ya=I=>[...document.querySelectorAll(I)].filter(P=>!P.closest(".hidden")&&P.getClientRects().length>0&&!P.disabled),nk=()=>{var I;return(I=document.querySelector("#charpanel .tab-btn.active"))==null?void 0:I.dataset.tab},ld=()=>document.querySelector(`#charpanel .equip-slot[data-slot="${Da}"]`),ok=()=>(q!==j&&(q=j,D()),Ct(ld()),!0),Kh=I=>(I.dataset.slot!==Da&&(Da=I.dataset.slot,q=j=null,z()),Ct(ld()),!0),O3=(I,P)=>{var X;if(P!=null&&P.classList.contains("equip-slot")){if(I.kind==="move"){const Z=Un(Ya("#charpanel .equip-slot"),P,I.dx,I.dy);return Z?Kh(Z):(I.dx>0&&Ct(Ya("#cp-eq-list .cand")[0]),!0)}if(I.kind==="A")return Kh(P),Ct(Ya("#cp-eq-list .cand")[0]??ld()),!0;if(I.kind==="X")return(X=document.getElementById("cp-unequip"))==null||X.click(),Ct(ld()),!0;if(I.kind==="Y"){const Z=h(t.equipped[Da]);return Z!=null&&Z.cards.length&&O(Z.uid),!0}return!1}if(P!=null&&P.closest("#cp-eq-list")){const Z=P.closest(".cand");if(I.kind==="move")return I.dx<0?ok():(I.dy&&Z&&Ct(Un(Ya("#cp-eq-list .cand"),Z,0,I.dy)??(equipmentPages.step(I.dy)?Ya("#cp-eq-list .cand").at(I.dy>0?0:-1):Z)),!0);if(I.kind==="A")return Z&&!Z.classList.contains("worn")&&(B(Z.dataset.uid),Ct(ld())),!0;if(I.kind==="B")return ok()}if(P&&I.kind==="move"){const Z=Un(Ya("#charpanel .equip-slot, #charpanel button, #charpanel .cand"),P,I.dx,I.dy);if(Z!=null&&Z.classList.contains("equip-slot"))return Kh(Z)}return!1},Wg=I=>I?I.querySelector('.prim-btn[data-d="1"]:not(:disabled)')??I.querySelector('.prim-btn[data-d="-1"]:not(:disabled)'):null,F3=(I,P)=>{const X=P==null?void 0:P.closest("#cp-prim .prim-row");if(!X)return!1;const Z=X.querySelector(".prim-btn").dataset.s,ae=()=>{var pe;return Ct(Wg((pe=document.querySelector(`#cp-prim .prim-btn[data-s="${Z}"]`))==null?void 0:pe.closest(".prim-row"))??void 0)};if(I.kind==="move"&&I.dx)return Fh(Z,I.dx),ae(),!0;if(I.kind==="move"){const pe=[...document.querySelectorAll("#cp-prim .prim-row")];for(let de=pe.indexOf(X)+I.dy;de>=0&&de<pe.length;de+=I.dy){const le=Wg(pe[de]);if(le)return Ct(le),!0}return!1}return I.kind==="A"||I.kind==="X"?(Fh(Z,I.kind==="X"?10:1),ae(),!0):!1},ir={inv:["#cp-inventory","#cp-inv-detail"],cards:["#cp-cards","#cp-card-detail"],pets:["#cp-pets","#cp-pet-detail"],cos:["#cp-cos","#cp-cos-detail"]},z3=(I,P,X)=>{const[Z,ae]=ir[X],pe=()=>document.querySelector(`${Z} .item-cell.sel`);if(P!=null&&P.matches(".item-cell")&&P.closest(Z)){if(I.kind==="move"){let de=Un(Ya(`${Z} .item-cell`),P,I.dx,I.dy);
     if (!de && X === "inv" && I.dy && inventoryPages.step(I.dy)) {
       de = Ya(`${Z} .item-cell`).at(I.dy > 0 ? 0 : -1);
     }
@@ -8556,6 +8666,13 @@ function expeditionProgressionEvents() {
   }, onRoulette: (T, q) => m4(W, T, q) };
 }
 
+function warCharacter({name,look},build) {
+  return pvpCharacter({id:"dev",name,slot:0,look},{
+    job:look.promotion??look.job,stats:{str:30,vit:30,agi:30,int:30,dex:30,luk:30},
+    talents:build.talents,spec:build.spec,weapon:build.weaponId,shield:build.gear.shield!==undefined,
+  });
+}
+
 // Use the ordinary expedition runtime, stage, world renderer, local input
 // and HUD. Only the loadout, network rules and lifecycle differ for a siege.
 function launchGuildWar({session,build,create,quit,active}) {
@@ -8564,10 +8681,7 @@ function launchGuildWar({session,build,create,quit,active}) {
   const back=ce?.guildWarBack;
   const {name,look:appearance}=session.profile;
   const {job,equip,peco,...look}=appearance;
-  const hero=pvpCharacter({id:"dev",name,slot:0,look},{
-    job,stats:{str:30,vit:30,agi:30,int:30,dex:30,luk:30},
-    talents:{},spec:null,weapon:build.weaponId,shield:true,
-  });
+  const hero=warCharacter({name,look:{job,...look}},build);
   const stage=pt[build.stage];
   const script={...stage,guildWar:true,story:undefined,storyOnly:false,rare:undefined,bosses:[],
     areas:[{name:"王座廳",x0:49,y0:12,x1:91,y1:102}],
@@ -8691,7 +8805,8 @@ async function LV(){var c;const offline=isStandaloneGame();if(offline)installPar
             return {...look,job:job==="novice"?"swordsman":job,
               equip:{headTop,headMid,headLow,cart,falcon,weapon,shield}};
           },
-          jobName:job=>La(_e(job),"m"),
+          trees:standalonePvpBuilds.adapter,preview:warCharacter,createTalentPanel,
+          jobName:(job,gender)=>La(_e(job),gender),
           skill:id=>({name:we[id].name,icon:re.icons.get(we[id].icon)}),
           card:id=>({name:jt(id),icon:menuCard(id),effects:Zt[id].bonuses.map(b=>b.text(1)).join("、").replace(/<[^>]*>/g,"")}),
           launch:launchGuildWar,

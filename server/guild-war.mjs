@@ -1,7 +1,8 @@
 // The native engine reports movement and hits, as in cooperative battles.
 // Only this ledger resolves HP, eliminations, ownership and the hourly winner.
 import {existsSync,readFileSync,writeFileSync,renameSync} from "node:fs";
-import {CENTER,HOUR,METAL_HP,PVP_RATIO,RESPAWN,CELL,HALL,WAR_MAP,WAR_PROTOCOL,WAR_MONSTERS,warAppearance,warBuild,warStats}
+import {CENTER,HOUR,METAL_HP,PVP_RATIO,RESPAWN,CELL,HALL,WAR_MAP,WAR_PROTOCOL,WAR_MONSTERS,WAR_WEAPONS,warAppearance,warBuild,warStats,
+  freshBuild,gearOptions,skillFits,equipWeapon}
   from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import {validatePartyProfile} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
@@ -30,7 +31,24 @@ const cells=[[63,43],[70,43],[77,43],[77,50],[77,57],[70,57],[63,57],[63,50]];
 const spawnPoints=cells.map(([x,y])=>({x:(x+.5)*CELL,y:(y+.5)*CELL}));
 const gates=[[70,32],[70,63],[55,35],[85,35],[64,37],[76,37]].map(([x,y])=>({x:(x+.5)*CELL,y:(y+.5)*CELL}));
 const kinds=Object.keys(WAR_MONSTERS);
-const actions=new Set(["atk_sword","atk_bow","atk_rod"]);
+// A same-hour upgrade can restore a pre-talent seat. Keep the locked skills,
+// compatible cards and HP ratio while replacing incompatible pieces.
+function migrateSeat(p){
+  const {job,gender}=p.look, old=p.build, next=freshBuild(job);
+  next.skills=old.skills;
+  next.cards=old.cards;
+  const weapons=gearOptions(job,"weapon",gender);
+  const preferred=[old.gear.weapon,next.gear.weapon,...weapons].find(w=>
+    weapons.includes(w)&&next.skills.every(id=>skillFits(id,w)));
+  equipWeapon(next,preferred);
+  for(const k of Object.keys(next.gear)){
+    if(k!=="weapon"&&gearOptions(job,k,gender).includes(old.gear[k]))next.gear[k]=old.gear[k];
+  }
+  p.build=warBuild(job,next,gender);
+  p.stats=warStats(job,p.build);
+  p.hp=p.hp/p.mhp*p.stats.mhp;
+  p.mhp=p.stats.mhp;
+}
 const pose=a=>[a.id,a.x,a.y,Math.ceil(a.hp),a.face,a.respawn||0,a.life||0,a.attack||0,a.ready?1:0];
 const MAX_HIT=3000;
 
@@ -73,6 +91,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     seats=new Map(saved.seats);
     serial=saved.serial;
     for(const p of seats.values()){
+      if(p.build.talents===undefined)migrateSeat(p);
       p.ready=false;
       if(!allowedPoint(p.x,p.y))place(p,now());
     }
@@ -153,7 +172,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     if(start!==round.start)return {error:"ended"};
     const clean=validatePartyProfile(rawProfile);
     const job=clean?.look.promotion??clean?.look.job;
-    const build=clean&&warBuild(job,loadout);
+    const build=clean&&warBuild(job,loadout,clean.look.gender);
     if(!build)return {error:"build"};
     if(rawProfile.look.equip?.falcon===true)clean.look.equip.falcon=true;
     const look=warAppearance(job,clean.look,build.gear.weapon);
@@ -340,7 +359,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     if(Array.isArray(input.casts))for(const cast of input.casts.slice(0,8)){
       if(!validDuelCast(cast))continue;
       const skill=cast[0].replace(/@bow$/,"");
-      if(!p.build.skills.includes(skill)&&!actions.has(skill))continue;
+      if(!p.build.skills.includes(skill)&&skill!==WAR_WEAPONS[p.build.gear.weapon].attack)continue;
       p.attack=at;
       record("cast",{from:id,cast});
     }

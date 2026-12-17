@@ -1,12 +1,12 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,rmSync} from "node:fs";
+import {mkdtempSync,rmSync,readFileSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {execFileSync} from "node:child_process";
 import {createGuildWar,standings,newRound,creditCapture,allowedPoint} from "../server/guild-war.mjs";
 import {warNoticeText} from "../ro-survivors-frontend-2026-12-02/standalone-town-war-news.js";
-import {freshBuild,warBuild,warStats,WAR_JOBS,WAR_CARDS,STANDARD,SLOTS,HOUR,METAL_HP,WAR_PROTOCOL,CENTER} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import {freshBuild,warBuild,warStats,WAR_JOBS,WAR_CARDS,WAR_WEAPONS,gearOptions,warSlots,skillFits,equipWeapon,validWarTalents,HOUR,METAL_HP,WAR_PROTOCOL,CENTER} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 
 const hero={name:"守衛",look:{job:"swordsman",gender:"m",equip:{weapon:1252}},cards:[4147],level:99};
 const user=(id,guild=id)=>({seat:id,guild,name:guild,emblem:1});
@@ -25,7 +25,7 @@ test("castle sprites carry the same visible layers for self and peers without im
   const visitor={name:"測試獵人",look,inventory:[{itemId:2303,refine:10}],talents:{},stats:{dex:99}};
   const joined=arena.join(user("seat"),visitor,kit,0);
   const expected={job,gender:"m",hair:5,hairColor:7,cloth:2,advancedOutfit:true,
-    equip:{headTop:5528,headMid:2201,headLow:2262,weapon:1718,shield:2102,falcon:true}};
+    equip:{headTop:5528,headMid:2201,headLow:2262,weapon:1718,falcon:true}};
   assert.deepEqual(joined.profile.look,expected);
   assert.deepEqual(arena.roster()[0].look,expected);
   assert.equal(joined.spawn[3],warStats(job,kit).mhp);
@@ -36,9 +36,10 @@ test("castle sprites carry the same visible layers for self and peers without im
   const changed=arena.join(user("seat"),{...visitor,look:{...look,equip:{headTop:99999,weapon:1104,shield:99999}}},kit,0);
   assert.equal(changed.id,joined.id);
   assert.equal(changed.spawn[3],joined.spawn[3]);
-  assert.deepEqual(changed.profile.look.equip,{weapon:1701,shield:2101});
+  assert.deepEqual(changed.profile.look.equip,{weapon:1701});
   assert.deepEqual(arena.roster()[0].look,changed.profile.look);
-  assert.equal(arena.join(user("seat"),visitor,{...kit,gear:{...kit.gear,weapon:0}},0).error,"locked");
+  assert.equal(arena.join(user("seat"),visitor,{...kit,gear:{...kit.gear,armor:2}},0).error,"locked");
+  assert.equal(arena.join(user("seat"),visitor,{...kit,gear:{...kit.gear,weapon:0}},0).error,"build");
 });
 
 test("riding and carts are display-only and restricted to their jobs",()=>{
@@ -91,9 +92,101 @@ test("no saved gear, card copies, temporary duplicates, invalid slots or injecte
     {skills:["bash","magnum","endure","meteor_storm"]},{skills:["magnum","endure","shield_bash","firebolt"]},
   ])assert.equal(validate(patch),null,JSON.stringify(patch));
   assert.ok(validate({cards:[4147,4025,4146,4003,4006,4100,4004,4015,4010]}));
-  for(const slot of Object.keys(SLOTS))for(const index of STANDARD[slot].keys())
-    assert.ok(validate({gear:{...build().gear,[slot]:index}}));
+  assert.equal(validate({gear:{...build().gear,weapon:2}}),null);
   assert.equal(warStats("swordsman",validate({cards:[4146]})).mayaCounter,.1);
+});
+
+test("every offered weapon and armor set fits its job and the advertised card slots",()=>{
+  for(const [job,def] of Object.entries(WAR_JOBS))for(const gender of ["m","f"]){
+    for(const weapon of gearOptions(job,"weapon",gender)){
+      const kit=freshBuild(job);
+      equipWeapon(kit,weapon);
+      kit.skills=def.skills.filter(id=>skillFits(id,weapon)).slice(0,def.limit);
+      const slots=warSlots(weapon);
+      assert.equal("shield" in kit.gear,!WAR_WEAPONS[weapon].twoHanded);
+      assert.ok(WAR_WEAPONS[weapon].jobs.includes(job));
+      for(const [key,[,count]] of Object.entries(slots)){
+        kit.cards.push(...Object.keys(WAR_CARDS).filter(id=>WAR_CARDS[id].slot===key).slice(0,count).map(Number));
+        if(key!=="weapon")for(const index of gearOptions(job,key,gender))
+          assert.ok(warBuild(job,{...kit,gear:{...kit.gear,[key]:index}},gender),job+" "+key);
+      }
+      assert.equal(kit.cards.length,slots.shield?9:8);
+      assert.deepEqual(warBuild(job,kit,gender)?.gear,kit.gear,job);
+    }
+  }
+  const thief=freshBuild("thief");
+  thief.cards=[4146,4147];
+  equipWeapon(thief,1);
+  assert.deepEqual(thief.cards,[4147]);
+  equipWeapon(thief,3);
+  assert.equal(thief.gear.shield,0);
+  const bard={...freshBuild("bard"),skills:WAR_JOBS.bard.skills.slice(0,5)};
+  equipWeapon(bard,15);
+  assert.equal(warBuild("bard",bard,"f"),null);
+  assert.ok(warBuild("bard",bard,"m"));
+  const sword=build();
+  equipWeapon(sword,10);
+  assert.equal(warBuild("swordsman",sword),null,"shield bash needs a shield");
+});
+
+test("a promoted hunter uses a bow, has no shield slot and cannot send cross-job attacks or gear",()=>{
+  const profile={name:"獵人",look:{job:"archer",promotion:"hunter",gender:"m"}};
+  const kit={...freshBuild("hunter"),skills:WAR_JOBS.hunter.skills.slice(0,5)};
+  const arena=createGuildWar({now:()=>1234});
+  const join=patch=>arena.join(user("archer"),profile,{...kit,...patch},0);
+  assert.equal(kit.gear.weapon,1);
+  for(const change of [{weapon:0,shield:0},{weapon:2,shield:1},{shield:0},{armor:0},{headgear:0},{shoes:0}])
+    assert.equal(join({gear:{...kit.gear,...change}}).error,"build");
+  assert.equal(join({cards:[4146]}).error,"build");
+  const {id}=join({});
+  assert.deepEqual(arena.roster()[0].look.equip,{weapon:1701});
+  arena.control(id,{t:"native",life:1,seq:1,casts:[["atk_bow",1,null],["atk_sword",1,null]]});
+  assert.deepEqual(arena.tick().events.filter(e=>e.kind==="cast").map(e=>e.cast[0]),["atk_bow"]);
+});
+
+test("native tree constraints, locked talents and HP survive a rejoin",()=>{
+  const profile={name:"獵人",look:{job:"hunter",gender:"m"}};
+  const talents={"archer.0.owls_eye":5,"hunter.0.hawk_eye":4,"hunter.0.blitz":1,"hunter.0.blitz_cd":1};
+  const kit={...freshBuild("hunter"),skills:WAR_JOBS.hunter.skills.slice(0,5),talents,spec:0};
+  const check=patch=>warBuild("hunter",{...kit,...patch});
+  assert.ok(check({}));
+  for(const spec of [1,null,-1,3,"0"])assert.equal(check({spec}),null);
+  for(const patch of [{"hunter.0.blitz":0},{"hunter.0.blitz":2},{"hunter.0.blitz_dmg":1},
+    {"hunter.0.hawk_eye":3},{"hunter.0.hawk_eye":1.1},{"hunter.0.detecting":1},
+    {"mage.0.inner_heat":1},{"archer.0.ds_cd":1},{"archer.0.kiting":-1},{constructor:1}])
+    assert.equal(check({talents:{...talents,...patch}}),null,JSON.stringify(patch));
+  const excess={"archer.0.owls_eye":5,"archer.0.ds_dmg":5,"archer.0.bow_mastery":3,"archer.0.kiting":5,
+    "archer.0.ds_cd":3,"archer.1.haste":5,"archer.1.arcane_dmg":5,"archer.1.pulse_area":3,
+    "archer.1.live_flame":5,"archer.2.shower_dmg":5,"archer.2.rain_dmg":5,"archer.2.repel_dmg":1};
+  assert.ok(validWarTalents("hunter",{...talents,...excess},0));
+  assert.equal(validWarTalents("hunter",{...excess,"archer.2.repel_dmg":2},0),false);
+  const arena=createGuildWar({now:()=>1234});
+  const join=loadout=>arena.join(user("a"),profile,loadout,0);
+  const {id}=join(kit);
+  assert.ok(id);
+  assert.equal(join({...kit,talents:Object.fromEntries(Object.entries(talents).reverse())}).id,id);
+  assert.equal(join({...kit,talents:{}}).error,"locked");
+  assert.equal(join({...kit,talents:{"hunter.0.blitz_cd":1}}).error,"build");
+  const tank={...build(),talents:{"swordsman.2.hard_skin":5}};
+  assert.equal(warStats("swordsman",tank).mhp,Math.round(warStats("swordsman",build()).mhp*1.15));
+});
+
+test("a journal from the previous protocol replaces incompatible gear without unlocking skills",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"ro-war-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const opts={now:()=>1000,file:join(dir,"war.json")};
+  let arena=createGuildWar(opts);
+  const {id}=arena.join(user("a"),hero,build(),0);
+  arena.save();
+  const journal=JSON.parse(readFileSync(opts.file,"utf8"));
+  const saved=journal.seats[0][1];
+  delete saved.build.talents;
+  delete saved.build.spec;
+  saved.build.gear.weapon=1;
+  writeFileSync(opts.file,JSON.stringify(journal));
+  arena=createGuildWar(opts);
+  assert.equal(arena.join(user("a"),hero,build(),0).id,id);
+  assert.equal(arena.join(user("a"),hero,{...build(),skills:[...build().skills].reverse()},0).error,"locked");
 });
 
 test("public town notices distinguish a capture from the final owner and exclude private identities",()=>{
@@ -205,7 +298,7 @@ test("one shared metal, respawning monsters, rejoin, disk recovery and exact hou
 test("combat is server timed, enemy players take 10%, no ally damage, no kills for monsters",()=>{
   let at=0;
   const arena=createGuildWar({now:()=>at,random:()=>.25});
-  const b=build(); b.gear.weapon=1;b.gear.shield=1;b.gear.armor=0;b.gear.shoes=1;
+  const b=build(); b.gear.shield=1;b.gear.armor=0;b.gear.shoes=1;
   const a=arena.join(user("a"),hero,b,0).id;
   const ally=arena.join(user("ally","a"),hero,b,0).id;
   const enemy=arena.join(user("b"),hero,b,0).id;
