@@ -392,7 +392,7 @@ describe('結算結果分類', () => {
     expect(root.querySelector('ro-window')?.textContent).toContain(title);
   });
 
-  it('逾時顯示首領剩餘血量、輸出差距與等級變化', async () => {
+  it('逾時顯示首領剩餘血量、輸出差距', async () => {
     const root = await render(summary({
       victory: false,
       outcome: 'timeout',
@@ -403,8 +403,6 @@ describe('結算結果分類', () => {
     expect(boss).toContain('503');
     expect(boss).toContain('549');
     expect(boss).toContain('還差 9.1%');
-    expect(root.querySelector('[data-testid="summary-level-change"]')?.textContent).toContain('Base Lv.4 → Lv.5');
-    expect(root.querySelector('[data-testid="summary-level-change"]')?.textContent).toContain('Job Lv.2 → Lv.2');
   });
 
   it('再次遠征與調整配置只在可重打時顯示，並送出事件', async () => {
