@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PVP_RATIO, SLOTS, WAR_CARDS, freshBuild } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import { CENTER, freshBuild, METAL_HP, PVP_RATIO, SLOTS, WAR_CARDS } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 const save=page=>page.evaluate(()=>[localStorage.getItem("ro-survivors.characters.v1"),localStorage.getItem("ro-survivors.account.v1")]);
 // Deliberately interleave the equipment types. Both weapon cards come last.
 const fullSet=[4004,4021,4123,4006,4002,4075,4010,4625,4291];
@@ -359,7 +359,7 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     });
     assert.deepEqual(state, {count:2, textures:1, green:true, flanking:true});
   }
-  attack(war,0,0,6);
+  attack(war,0,0,Math.ceil(METAL_HP/3000));
   await b.locator('.town-war-news[data-kind="capture"]').getByText("遠征騎士團 攻佔華麗金屬").waitFor({timeout:10000});
   assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人");
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/capture.png"});
@@ -396,6 +396,8 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     const tables=dialog.locator(".war-ranking");
     const status=war.arena.status();
     await checkRanking(tables.nth(0),status.rows);
+    assert.equal(status.maxMetal,36000);
+    assert.ok((await dialog.locator(".war-defense").innerText()).includes("/ "+METAL_HP));
     await checkRanking(tables.nth(1),status.previous.rows);
     assert.match(await dialog.innerText(),/整點時的守方另得 5 分/);
     assert.match(await dialog.innerText(),/來自敵方玩家的傷害降至原本的 5%/);
@@ -510,6 +512,20 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     assert.equal(details.map,"prt_throne");
     assert.equal(await page.evaluate(()=>window.__flagDisposals),1);
     assert.ok(details.world);
+    const metal=await page.evaluate(()=>{
+      const g=window.__warGame();
+      const model=g.world3d.scene.getObjectByName("guild-war-emperium");
+      const mesh=model.children[0];
+      // The renderer parks the source image at 1x1 once it is on the GPU.
+      const map=mesh.material.uniforms.map.value;
+      return {x:model.position.x,z:model.position.z,vertices:mesh.geometry.attributes.position.count,
+        textured:map.userData.ready===true||map.image.width===256};
+    });
+    assert.deepEqual(metal,{x:CENTER.x,z:CENTER.y,vertices:414,textured:true});
+    // Narrow screens use the status button in place of the boss bar.
+    const health=desktop ? await page.locator("#boss-bar").textContent()
+      : await page.locator(".war-ranks").getAttribute("title");
+    assert.match(health,/華麗金屬.*\/ 36000/);
     assert.deepEqual(details.slots,skills);
     assert.equal(await page.locator("#battle-controls [data-battle-control=speed]:visible").count(),0);
     assert.equal(await page.locator("#battle-controls [data-battle-control]").count(),3);
@@ -553,9 +569,9 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await page.locator(".war-ranks").click();
     await page.locator(".war-focus").click();
   }
-  await Promise.all([a,b].map(p=>p.waitForFunction(()=>Number(document.querySelector("#guild-war-hud")?.dataset.hp)<18000,null,{timeout:20000})));
-  assert.ok(war.arena.status().metal<18000);
-  await a.waitForFunction(()=>Number(document.querySelector("#guild-war-hud")?.dataset.hp)<16700,null,{timeout:20000});
+  await Promise.all([a,b].map(p=>p.waitForFunction(max=>Number(document.querySelector("#guild-war-hud")?.dataset.hp)<max,METAL_HP,{timeout:20000})));
+  assert.ok(war.arena.status().metal<METAL_HP);
+  await a.waitForFunction(max=>Number(document.querySelector("#guild-war-hud")?.dataset.hp)<max-1300,METAL_HP,{timeout:20000});
   for(const [page,label] of [[a,"desktop"],[b,"mobile"]]){
     await page.locator("#run-labels .war-rival").first().waitFor();
     if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/native-"+label+".png"});

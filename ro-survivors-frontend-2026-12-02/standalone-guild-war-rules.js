@@ -11,7 +11,7 @@ export const CENTER = Object.freeze({id:0,x:70*CELL,y:50*CELL});
 export const HALL = Object.freeze({x0:50*CELL,x1:90*CELL-1,y0:15*CELL,y1:100*CELL-1});
 export const WAR_PROTOCOL = 3;
 export const targetNid = id => id<0 ? -2*id : id*2+1;
-export const METAL_HP = 18000;
+export const METAL_HP = 36000;
 export const PVP_RATIO = 0.05;
 export const RESPAWN = 7000;
 export const SLOTS = {

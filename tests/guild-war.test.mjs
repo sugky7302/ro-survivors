@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -267,13 +268,28 @@ test("a journal from the previous protocol replaces incompatible gear without un
   assert.equal(arena.join(user("a"),hero,{...build(),skills:[...build().skills].reverse()},0).error,"locked");
 });
 
+test("the castle ships the RO Emperium mesh and its matching texture",()=>{
+  const base=new URL("../ro-survivors-frontend-2026-12-02/assets/props/emperium/",import.meta.url);
+  const read=name=>readFileSync(new URL(name,base));
+  const {sources,outputs}=JSON.parse(read("import-provenance.json"));
+  const {models,textures}=JSON.parse(read("models.json"));
+  assert.equal(models[0].file,"data/model/길드전/엠펠리움.rsm");
+  assert.ok(sources.some(s=>s.file.endsWith("/"+models[0].file)));
+  assert.ok(sources.some(s=>s.file.endsWith("/empelium_01.bmp")));
+  const [mesh]=models[0].meshes;
+  assert.equal(read("models.bin").length,mesh.count*5*Float32Array.BYTES_PER_ELEMENT);
+  assert.equal(textures[mesh.tex],"empelium_01.png");
+  assert.deepEqual(outputs.map(o=>o.file).sort(),["empelium_01.png","models.bin","models.json"]);
+  for(const {file,sha256} of outputs)assert.equal(createHash("sha256").update(read(file)).digest("hex"),sha256,file);
+});
+
 test("public town notices distinguish a capture from the final owner and exclude private identities",()=>{
   let at=0;
   const arena=createGuildWar({now:()=>at,owner:team("城主",0)});
   const posted=[];
   const stop=arena.subscribe(value=>posted.push(value));
   const {id}=arena.join(user("private-seat","挑戰者"),hero,build(),0);
-  for(let seq=1;seq<=6;seq++){
+  for(let seq=1;seq<=Math.ceil(METAL_HP/3000);seq++){
     at+=2000;
     arena.control(id,{t:"native",seq,life:1,hits:[[0,3000,0]]});
   }
@@ -337,7 +353,7 @@ test("opening credit, eleven alternating breaks and the hourly result all use on
   let seq=0;
   for(let epoch=0;epoch<11;epoch++){
     const {id}=epoch%2===0?visitors:defenders;
-    for(let hit=0;hit<6;hit++){
+    for(let hit=0;hit<Math.ceil(METAL_HP/3000);hit++){
       at+=2000;
       arena.control(id,{t:"native",seq:++seq,life:1,hits:[[0,3000,epoch]]});
     }
@@ -383,17 +399,41 @@ test("a legacy journal credits the original guild once, including when the prior
     assert.deepEqual(status.rows.map(r=>[r.id,r.captures,r.openingOwner]),[["home",6,true],["away",6,false]]);
     assert.deepEqual(status.previous.rows.map(r=>[r.id,r.captures,r.openingOwner]),[["home",3,false],["prior",2,true]]);
     assert.equal(status.holder,"away");
-    assert.equal(status.metal,12345);
+    assert.equal(status.metal,24690);
     assert.equal(status.epoch,11);
     assert.deepEqual(arena.tick().events,[]);
     arena.save();
-    assert.equal(JSON.parse(readFileSync(file,"utf8")).v,2);
+    assert.equal(JSON.parse(readFileSync(file,"utf8")).v,3);
   }
   at=2*HOUR;
   const next=createGuildWar(opts).status();
   assert.equal(next.owner.id,"away");
   assert.deepEqual(next.previous.rows.map(r=>[r.captures,r.kills,r.score]),[[6,2,11],[6,7,6]]);
   assert.equal(next.rows[0].captures,1);
+});
+
+test("v2 siege health converts once and the next capture restores the new maximum",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"war-metal-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,"war.json");
+  let at=1;
+  const opts={file,now:()=>at};
+  const round={...newRound(at),hp:9000};
+  writeFileSync(file,JSON.stringify({v:2,round,seats:[],serial:0}));
+  const migrated=createGuildWar(opts);
+  assert.equal(migrated.status().metal,18000);
+  assert.equal(migrated.status().maxMetal,36000);
+  migrated.save();
+  const arena=createGuildWar(opts);
+  assert.equal(arena.status().metal,18000);
+  const {id}=arena.join(user("away"),hero,build(),0);
+  for(let seq=1;seq<=6;seq++){
+    at+=2000;
+    arena.control(id,{t:"native",seq,life:1,hits:[[0,3000,0]]});
+  }
+  assert.equal(arena.status().holder,"away");
+  assert.equal(arena.status().metal,36000);
+  assert.equal(createGuildWar(opts).status().metal,36000);
 });
 
 test("old and updated services give identical rankings and notices during rollout",()=>{
@@ -430,7 +470,7 @@ test("one shared metal, respawning monsters, rejoin, disk recovery and exact hou
   send([[0,1000,0]]);
   assert.equal(arena.tick().hp,METAL_HP-1000);
   let captures=0;
-  for(let i=0;i<20;i++){
+  for(let i=0;i<Math.ceil(METAL_HP/1500);i++){
     at+=1000;
     send([[0,1500,0]]);
     frame=arena.tick();
@@ -605,13 +645,15 @@ test("castle walk grid, host migration, stale captures and native monster report
   assert.equal(arena.tick().entities.find(e=>e[0]===m[0])[1],m[1]);
   send(a,2,{mobs});
   assert.equal(arena.tick().entities.find(e=>e[0]===m[0])[1],m[1]+3);
-  for(let i=0;i<7;i++){
-    now+=2000;send(a,3+i,{hits:[[0,3000,0]]});send(b,3+i);
+  let seq=2;
+  for(let i=0;i<Math.ceil(METAL_HP/3000);i++){
+    assert.equal(arena.status().holder,null);
+    now+=2000;send(a,++seq,{hits:[[0,3000,0]]});send(b,seq);
   }
   assert.equal(arena.status().holder,"a");
-  send(b,11,{hits:[[0,1000,0]]});
+  send(b,++seq,{hits:[[0,1000,0]]});
   assert.equal(arena.status().metal,METAL_HP);
-  send(b,12,{hits:[[0,1000,1]]});
+  send(b,++seq,{hits:[[0,1000,1]]});
   assert.equal(arena.status().metal,METAL_HP-1000);
   arena.leave(a.id);
   assert.equal(arena.tick().host,b.id);

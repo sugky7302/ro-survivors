@@ -8697,8 +8697,10 @@ function launchGuildWar({session,build,create,quit,active}) {
     const sheets=eW(script);
     for(const id of ["fx_angelwing","fx_angelfeather","fx_angel",...build.pool])sheets.add(id);
     void collisionLoader.preload();
-    const [parts]=await Promise.all([
-      Ta(peco ? job+"_peco" : job,look,equip),re.loadMap(stage.map),requireSheets(re,[...sheets]),re.loadBattle(),
+    const [parts,emperium]=await Promise.all([
+      Ta(peco ? job+"_peco" : job,look,equip),
+      re.loadSceneryModels(new URL("../assets/props/emperium/",import.meta.url)),
+      re.loadMap(stage.map),requireSheets(re,[...sheets]),re.loadBattle(),
     ]);
     if(closed||!active())return;
     const base=yg(hero);
@@ -8731,7 +8733,7 @@ function launchGuildWar({session,build,create,quit,active}) {
         g.dropMonsterPickups(enemy);
         if(enemy.elite)g.spreadAroundChest(first);
       },
-      three:{Geometry:_i,Attribute:fn,Material:ls,Mesh:Va,DoubleSide:vn},
+      emperium,
       face:player=>Ev(player.facingX,player.facingY)&7,
       cast(g,w){
         const id=nc(w.id)&&g.weaponBasic?g.weaponBasic:g.coldClone(w.id)?"coldbolt":w.id;

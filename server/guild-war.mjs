@@ -1,13 +1,23 @@
 // The native engine reports movement and hits, as in cooperative battles.
 // Only this ledger resolves HP, eliminations, ownership and the hourly winner.
-import {existsSync,readFileSync,writeFileSync,renameSync} from "node:fs";
-import {CENTER,HOUR,METAL_HP,PVP_RATIO,RESPAWN,CELL,HALL,WAR_MAP,WAR_PROTOCOL,WAR_MONSTERS,WAR_WEAPONS,warAppearance,warBuild,warStats,
-  freshBuild,gearOptions,skillFits,equipWeapon}
-  from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
-import {validatePartyProfile} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  CELL,
+  CENTER,
+  equipWeapon,
+  freshBuild, gearOptions,
+  HALL,
+  HOUR, METAL_HP, PVP_RATIO, RESPAWN,
+  skillFits,
+  WAR_MAP,
+  WAR_MONSTERS,
+  WAR_PROTOCOL,
+  WAR_WEAPONS, warAppearance, warBuild, warStats
+} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import { validatePartyProfile } from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
-import {validDuelCast} from "../ro-survivors-frontend-2026-12-02/standalone-duel-protocol.js";
-import {createGuildWarHistory} from "./guild-war-history.mjs";
+import { validDuelCast } from "../ro-survivors-frontend-2026-12-02/standalone-duel-protocol.js";
+import { createGuildWarHistory } from "./guild-war-history.mjs";
 
 // Same mask as the native map. The server never accepts a location in the
 // disconnected city portion of the castle story or inside an obstacle.
@@ -110,9 +120,17 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
   if(file&&existsSync(file)){
     // Fail closed rather than silently replacing a corrupt impact ledger.
     const saved=JSON.parse(readFileSync(file,"utf8"));
-    if(![1,2].includes(saved.v)||!Array.isArray(saved.round?.rows)||saved.round.end!==saved.round.start+HOUR||
-       !(saved.round.hp>0&&saved.round.hp<=METAL_HP))throw Error("Invalid guild war journal");
+    // Pre-v3 journals used 18,000 HP and did not store the maximum. Preserve
+    // the fraction left in the active siege, even across repeated restarts.
+    const savedMax=saved.v===3?saved.maxMetal:18000;
+    if(![1,2,3].includes(saved.v)||!Array.isArray(saved.round?.rows)||saved.round.end!==saved.round.start+HOUR||
+       !Number.isSafeInteger(savedMax)||!Number.isFinite(saved.round.hp)||
+       !(saved.round.hp>0&&saved.round.hp<=savedMax))throw Error("Invalid guild war journal");
     round=saved.round;
+    if(savedMax!==METAL_HP){
+      round.hp*=METAL_HP/savedMax;
+      dirty=true;
+    }
     if(saved.v===1){
       migrateCaptureCounts(round);
       dirty=true;
@@ -137,12 +155,10 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
   }
   try { archivePrevious(); } catch(error) { history.close(); throw error; }
   function save() {
-    if(file) {
-      const body=JSON.stringify({v:2,round,seats:[...seats],serial});
-      writeFileSync(file+".tmp",body,{mode:0o600,flush:true});
-      renameSync(file+".tmp",file);
-    }
-    archivePrevious();
+    if(!file)return;
+    const body=JSON.stringify({v:3,maxMetal:METAL_HP,round,seats:[...seats],serial});
+    writeFileSync(file+".tmp",body,{mode:0o600,flush:true});
+    renameSync(file+".tmp",file);
     lastSave=now();
     dirty=failed=false;
   }

@@ -1,42 +1,20 @@
 import { warRanking } from "./standalone-guild-war-ranking.js";
 import {CENTER,HALL,CELL,RESPAWN,targetNid} from "./standalone-guild-war-rules.js";
 
-// This objective lives in the same Three scene and depth buffer as the castle.
-// Its footprint and target use the same world coordinates as walk/pathfinding.
-function emperium(game,{Geometry,Attribute,Material,Mesh,DoubleSide}){
-  const vertices=[],colors=[];
-  const point=(n,h,r)=>[Math.cos(n*Math.PI/4)*r,h,Math.sin(n*Math.PI/4)*r];
-  function face(a,b,c,shade){
-    vertices.push(...a,...b,...c);
-    for(const k of [1,.86,.98])colors.push(shade*k,shade*k*.8,shade*k*.33);
-  }
-  for(let i=0;i<8;i++){
-    const a=point(i,54,32),b=point(i+1,54,32),c=point(i,90,20),d=point(i+1,90,20);
-    const light=i%2?.97:1.45;
-    face([0,3,0],a,b,light*.74);face(a,c,b,light);face(b,c,d,light*.88);face(c,[0,109,0],d,light*1.42);
-  }
-  const geometry=new Geometry();
-  geometry.setAttribute("position",new Attribute(new Float32Array(vertices),3));
-  geometry.setAttribute("tint",new Attribute(new Float32Array(colors),3));
-  const material=new Material({
-    uniforms:{flash:{value:0}},
-    vertexShader:"attribute vec3 tint;varying vec3 v;void main(){v=tint;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader:"uniform float flash;varying vec3 v;void main(){gl_FragColor=vec4(v+vec3(flash),1.);}",
-    side:DoubleSide,
-  });
-  const mesh=new Mesh(geometry,material);
-  const ground=game.world3d.heightAt(CENTER.x,CENTER.y);
-  mesh.position.set(CENTER.x,ground,CENTER.y);
-  game.world3d.scene.add(mesh);
-  let last=0;
+// The castle renderer owns the model, its depth testing and its disposal.
+function emperium(game,assets){
+  const model=game.world3d.addSceneryModels(assets,[0],CENTER.x,CENTER.y);
+  model.name="guild-war-emperium";
+  const ground=model.position.y;
+  const light=model.children[0].material.uniforms.ambient.value;
+  let lastHit=-Infinity;
   return {
-    update(hit){
-      if(hit)last=game.time;
-      mesh.rotation.y=game.time*.65;
-      mesh.position.y=ground+7+Math.sin(game.time*2)*5;
-      material.uniforms.flash.value=Math.max(0,.55-(game.time-last)*3);
+    hit(){lastHit=game.time;},
+    update(){
+      model.rotation.y=game.time*.65;
+      model.position.y=ground+7+Math.sin(game.time*2)*5;
+      light.setScalar(.55+Math.max(0,.45-(game.time-lastHit)*2.5));
     },
-    destroy(){game.world3d.scene.remove(mesh);material.dispose();geometry.dispose();},
   };
 }
 
@@ -97,7 +75,7 @@ function makeHud(game,session,emblem,quit){
 
 export function mountNativeWar({game:g,session,build,native,emblem,send,quit}){
   const me=session.me, people=new Map(),targets=new Map(),byNid=new Map(),hits=new Map(),attacks=new Map();
-  const metal=emperium(g,native.three);
+  const metal=emperium(g,native.emperium);
   const hud=makeHud(g,session,emblem,quit);
   let epoch=session.epoch,life=session.spawn[6],host=false,active=true,loaded=false;
   let world,nextRoster,received=performance.now(),lastSend=-Infinity,seq=0,healing=0,selected=null,casts=[],receipts=[];
@@ -354,13 +332,15 @@ export function mountNativeWar({game:g,session,build,native,emblem,send,quit}){
       if(event.kind==="kill")g.events.onLoot(event.by+" 擊倒 "+event.victim);
       if(event.kind==="revive"&&event.to===me)native.capture(g,g.player);
     }
-    metal.update(packet.hp<oldHp);oldHp=packet.hp;
+    if(packet.hp<oldHp)metal.hit();
+    oldHp=packet.hp;
     hud.status(packet,defense,selected===0,Math.max(0,own[5]-packet.at));
     g.guildWar.waiting=packet.paused;
     g.state=picking?"levelup":packet.paused?"partywait":"playing";
   }
   function update(dt){
     if(!active||!loaded)return;
+    metal.update();
     // Gems can arrive during a chest/deity choice, or just before a death.
     if(!g.guildWar.waiting&&g.state==="playing"&&g.pendingLevelUps>0)g.openLevelUp();
     for(const [id,other] of people){
@@ -396,7 +376,7 @@ export function mountNativeWar({game:g,session,build,native,emblem,send,quit}){
     if(!active)return;
     active=false;
     for(const p of people.values())p.avatar?.destroy();
-    people.clear();targets.clear();metal.destroy();hud.destroy();
+    people.clear();targets.clear();hud.destroy();
   }
   g.state="partywait";
   g.pvp={remaining,destroy};
