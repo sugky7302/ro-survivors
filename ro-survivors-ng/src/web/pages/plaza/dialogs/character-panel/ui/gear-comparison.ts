@@ -1,0 +1,38 @@
+import { computeRefinedBaseStats, getGearStatEffects } from '@game/equipment';
+import type { GearInstance } from '@game/inventory';
+import { formatGearStatEffect } from '@web/ui/item';
+
+/** 加總候選與現有裝備的同類屬性，依增減方向提供已翻譯的差值。 */
+export function compareGearStats(cur: GearInstance | null, candidate: GearInstance, translate: (key: string) => string) {
+  /** 逐項加總相同屬性，保留完整精度直到比較結果顯示。 */
+  const toMap = (gear: GearInstance | null): Map<string, number> => {
+    const map = new Map<string, number>();
+    if (!gear) return map;
+    const base = computeRefinedBaseStats(gear);
+    if (base.atk) map.set('ATK', base.atk);
+    if (base.matk) map.set('MATK', base.matk);
+    if (base.def) map.set('DEF', base.def);
+    for (const { stat, value } of getGearStatEffects(gear)) {
+      if (Number.isFinite(value) && value !== 0) {
+        map.set(stat, (map.get(stat) ?? 0) + value);
+      }
+    }
+    return map;
+  };
+  /** 基礎攻防沿用整數格式，詞綴差值以實際效果的單位顯示。 */
+  const formatDelta = (key: string, absVal: number): string => key.toUpperCase() === key
+    ? `+${Math.round(absVal)} ${key}`
+    : formatGearStatEffect(key, absVal, translate);
+  const curMap = toMap(cur);
+  const nextMap = toMap(candidate);
+  const keys = new Set([...curMap.keys(), ...nextMap.keys()]);
+  const gain: string[] = [];
+  const lose: string[] = [];
+  for (const key of keys) {
+    const diff = (nextMap.get(key) ?? 0) - (curMap.get(key) ?? 0);
+    if (Math.abs(diff) < 1e-6) continue;
+    if (diff > 0) gain.push(formatDelta(key, diff));
+    else lose.push(formatDelta(key, -diff));
+  }
+  return { gain, lose };
+}

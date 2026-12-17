@@ -159,19 +159,36 @@ it('裝備丟棄：穿戴中的裝備按鈕停用並顯示原因', async () => {
   expect(root.querySelector<HTMLDialogElement>('.discard-dialog')?.open).toBeFalsy();
 });
 
+it('雙飾品分別比較已穿戴裝備，GS 在比較前，操作按鈕在比較後', async () => {
+  const { root, click } = await setup({ inventory: [
+    { uid: 'left', itemId: 2609, cards: [] },
+    { uid: 'right', itemId: 2608, cards: [] },
+    { uid: 'candidate', itemId: 2607, cards: [] },
+  ] }, { acc1: 'left', acc2: 'right' }, 'zh-TW');
+  click('[data-uid="candidate"]');
+  const rows = Array.from(root.querySelectorAll('[data-gear-comparison]'));
+  expect(rows.map(row => row.getAttribute('data-gear-comparison'))).toEqual(['acc1', 'acc2']);
+  expect(rows[0].textContent).toContain('飾品 1');
+  expect(rows[1].textContent).toContain('飾品 2');
+  const score = root.querySelector('.browse-detail .detail-badge')!;
+  const actions = root.querySelector('.browse-detail .detail-actions')!;
+  expect(score.compareDocumentPosition(rows[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(rows[1].compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 it.each([
   ['zh-TW', '史詩 · 頭部（上）'],
   ['en', 'Epic · Head (top)'],
   ['es', 'Épico · Cabeza (arriba)'],
   ['pt-BR', 'Épico · Cabeça (topo)'],
   ['ja', 'エピック · 頭（上段）'],
-])('背包詳情副標與格子提示在 %s 相同，基礎防禦另列', async (locale, subtitle) => {
+])('背包詳情在 %s 顯示實例 Tier 與部位，格子提示保留品質', async (locale, subtitle) => {
   const { fixture, root, click } = await setup({
-    inventory: [{ uid: 'ribbon', itemId: 2250, tier: 1, quality: 3, cards: [] }],
+    inventory: [{ uid: 'ribbon', itemId: 2250, tier: 3, quality: 3, cards: [] }],
   }, {}, locale);
   click('[data-uid="ribbon"]');
   const gear = fixture.componentInstance.selectedGear()!;
-  expect(root.querySelector('.gear-meta')?.textContent?.trim()).toBe(subtitle);
+  expect(root.querySelector('.gear-meta')?.textContent?.trim()).toBe('Tier 3 · ' + subtitle.split(' · ')[1]);
   expect(fixture.componentInstance.gearTooltip(gear).body?.subtitle).toBe(subtitle);
   expect(root.querySelector('.base-stats')?.textContent).toMatch(/DEF \d+/u);
 });
@@ -203,6 +220,13 @@ it.each([
 
   click('[data-uid="selected"]');
   const primary = root.querySelector<HTMLButtonElement>('[data-gear-primary]')!;
+  const comparison = root.querySelector('[data-gear-comparison]');
+  expect(Boolean(comparison)).toBe(equippedUid === 'other-copy');
+  if (comparison) {
+    expect(comparison.textContent).toContain('GS 0');
+    expect(comparison.previousElementSibling?.tagName).toBe('RO-DETAIL-FOOTER');
+    expect(comparison.compareDocumentPosition(primary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
   expect(primary.textContent?.trim()).toBe(expected);
   expect(primary.disabled).toBe(false);
   expect(root.querySelector<HTMLButtonElement>('[data-discard]')?.disabled).toBe(worn);
