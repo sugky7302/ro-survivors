@@ -89,3 +89,20 @@ describe('詛咒寶箱', () => {
     expect(boosted).toEqual(plain.map(rarity => Math.min(4, (rarity ?? 0) + 1)));
   });
 });
+
+describe('詛咒寶箱守衛死亡', () => {
+  it('擊殺守衛不會再掉出寶箱', () => {
+    const sim = restore({ pickups: [{ kind: 'chest', x: center, y: center, value: 0, cursed: 1 }] });
+    sim.step(50, idle);
+    const guards = sim.toSnapshot(1).pickups.find(p => p['kind'] === 'chest')?.['guards'] as number[];
+    expect(guards).toHaveLength(CURSED_CHEST_GUARDS);
+    const internal = sim as unknown as {
+      monstersById: Map<number, unknown>;
+      killMonster(monster: unknown): void;
+    };
+    for (const id of guards) internal.killMonster(internal.monstersById.get(id));
+    const chests = sim.getState().pickups.filter(p => p.kind === 'chest');
+    expect(chests).toHaveLength(1);
+    expect(chests[0]).toMatchObject({ cursed: true });
+  });
+});

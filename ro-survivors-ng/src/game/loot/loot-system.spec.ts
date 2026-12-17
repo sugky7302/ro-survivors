@@ -585,3 +585,15 @@ it('尋寶率不改變魔物卡和王卡的機率，普通表排除王卡', () =
     }
   }
 });
+
+describe('詛咒寶箱守衛', () => {
+  const eliteNormal = () => ({ ...monster('poring', 'normal' as MonsterTier), elite: true } as RuntimeMonster);
+
+  it('一般精英死亡會掉寶箱', () => {
+    expect(rolls({ monster: eliteNormal() }).pickups.some(p => p.kind === 'chest')).toBe(true);
+  });
+
+  it('守衛精英死亡不掉寶箱，避免無限生成', () => {
+    expect(rolls({ monster: eliteNormal(), noChest: true }).pickups.some(p => p.kind === 'chest')).toBe(false);
+  });
+});
