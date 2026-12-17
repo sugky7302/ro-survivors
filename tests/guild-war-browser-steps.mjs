@@ -2,6 +2,20 @@ import assert from "node:assert/strict";
 import {WAR_CARDS, SLOTS, freshBuild} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 const save=page=>page.evaluate(()=>[localStorage.getItem("ro-survivors.characters.v1"),localStorage.getItem("ro-survivors.account.v1")]);
 
+async function checkRanking(table, rows) {
+  await table.waitFor();
+  const rendered=await table.evaluate(node=>({
+    columns:[...node.querySelectorAll("th")].map(cell=>cell.textContent),
+    rows:[...node.tBodies[0].rows].map(tr=>[
+      tr.cells[0].textContent.replace("👑","").trim(),
+      !!tr.querySelector('.war-crown[aria-label="原城主"]'),
+      tr.cells[1].textContent,tr.cells[2].textContent,
+    ]),
+  }));
+  assert.deepEqual(rendered.columns,["公會","攻佔次數","擊殺"]);
+  assert.deepEqual(rendered.rows,rows.map(r=>[r.name,r.openingOwner,String(r.captures),String(r.kills)]));
+}
+
 // Drive the real damage ledger through the same native input as a third player.
 // Advance only the disposable arena clock between hits, never the browser's.
 function attack(war, target, epoch, hits) {
@@ -243,9 +257,12 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   }
   attack(war,0,0,6);
   await b.locator('.town-war-news[data-kind="capture"]').getByText("遠征騎士團 攻佔華麗金屬").waitFor({timeout:10000});
+  assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人");
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/capture.png"});
   war.nextHour();
   await b.locator('.town-war-news[data-kind="result"]').getByText("守城旅團 佔領普隆德拉").waitFor({timeout:10000});
+  assert.equal(await b.locator(".town-war-news strong").textContent(),"👑 守城旅團 佔領普隆德拉");
+  assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人");
   assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 攻佔華麗金屬/).count(),1);
   assert.equal(await b.locator("#chat-log").getByText(/守城旅團 佔領普隆德拉/).count(),1);
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/result.png"});
@@ -271,6 +288,14 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     const dialog=page.locator("#guild-war");
     await page.locator("#guild-war-open").click();
     await dialog.waitFor();
+    await dialog.locator('[data-war-tab="score"]').click();
+    const tables=dialog.locator(".war-ranking");
+    const status=war.arena.status();
+    await checkRanking(tables.nth(0),status.rows);
+    await checkRanking(tables.nth(1),status.previous.rows);
+    assert.equal(await dialog.getByText(/總分|原城主加分/).count(),0);
+    if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/standings-"+size+".png"});
+    await dialog.locator('[data-war-tab="talents"]').click();
     const desktop=size==="desktop";
     const talent=desktop?"swordsman.0.tempered":"mage.0.inner_heat";
     const node=dialog.locator('[data-t="'+talent+'"]');
@@ -394,6 +419,8 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await page.locator(".war-ranks").click();
     await page.locator(".war-list").getByText(/新月軍團/).waitFor();
     await page.locator(".war-list").getByText(/星光旅團/).waitFor();
+    await checkRanking(page.locator(".war-list .war-ranking"),war.arena.rank());
+    if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/hud-"+(page===a?"desktop":"mobile")+".png"});
     await page.locator(".war-ranks").click();
     await page.locator(".war-focus").click();
   }
@@ -462,6 +489,8 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   war.nextHour();
   for(const page of [a,b]){
     await page.locator("#guild-war").getByText(/整點結算/).waitFor({timeout:50000});
+    await checkRanking(page.locator("#guild-war .war-ranking"),war.arena.status().previous.rows);
+    if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/settled-"+(page===a?"desktop":"mobile")+".png"});
     await page.locator("#guild-war").getByRole("button",{name:"下一場"}).click();
     await page.locator("#guild-war .war-summary").waitFor();
     assert.equal(await page.locator("#guild-war .war-items").last().locator("span").count(),2);

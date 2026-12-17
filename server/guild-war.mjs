@@ -52,15 +52,35 @@ function migrateSeat(p){
 const pose=a=>[a.id,a.x,a.y,Math.ceil(a.hp),a.face,a.respawn||0,a.life||0,a.attack||0,a.ready?1:0];
 const MAX_HIT=3000;
 
+// Cached clients still read score. It mirrors the single capture count and
+// never participates in ranking or settlement.
+function captureFields(captures, openingOwner) {
+  return {captures, openingOwner, score:captures};
+}
+
 export function standings(rows,original) {
-  return rows.map(row=>({...row,bonus:Number(row.id===original),score:row.captures+Number(row.id===original)}))
-    .sort((a,b)=>b.score-a.score || b.bonus-a.bonus || b.kills-a.kills || a.reached-b.reached);
+  return rows.map(row=>({...row,...captureFields(row.captures,row.id===original)}))
+    .sort((a,b)=>b.captures-a.captures || Number(b.openingOwner)-Number(a.openingOwner) ||
+      b.kills-a.kills || a.reached-b.reached);
 }
 
 export function newRound(now,owner=null,previous=null) {
   const start=Math.floor(now/HOUR)*HOUR;
-  const rows=owner?[{...owner,captures:0,kills:0,reached:0}]:[];
+  // The opening credit is not a strike: the first real break still uses epoch 0.
+  const rows=owner?[{...identity(owner),captures:1,kills:0,reached:0}]:[];
   return {start,end:start+HOUR,owner,holder:owner?.id??null,hp:METAL_HP,sequence:0,rows,previous};
+}
+
+function migrateCaptureCounts(round) {
+  // v1 saved the active round as raw breaks. Its previous result, however,
+  // was already ranked and marks that round's original owner with bonus.
+  const incumbent=round.rows.find(row=>row.id===round.owner?.id);
+  if(incumbent)incumbent.captures++;
+  if(round.previous){
+    round.previous.rows=round.previous.rows.map(({bonus,score,...row})=>{
+      return {...row,...captureFields(score ?? row.captures + Number(bonus===1),bonus===1)};
+    });
+  }
 }
 
 export function creditCapture(round,row) {
@@ -85,9 +105,13 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
   if(file&&existsSync(file)){
     // Fail closed rather than silently replacing a corrupt impact ledger.
     const saved=JSON.parse(readFileSync(file,"utf8"));
-    if(saved.v!==1||!Array.isArray(saved.round?.rows)||saved.round.end!==saved.round.start+HOUR||
+    if(![1,2].includes(saved.v)||!Array.isArray(saved.round?.rows)||saved.round.end!==saved.round.start+HOUR||
        !(saved.round.hp>0&&saved.round.hp<=METAL_HP))throw Error("Invalid guild war journal");
     round=saved.round;
+    if(saved.v===1){
+      migrateCaptureCounts(round);
+      dirty=true;
+    }
     seats=new Map(saved.seats);
     serial=saved.serial;
     for(const p of seats.values()){
@@ -98,7 +122,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
   }
   function save() {
     if(!file)return;
-    const body=JSON.stringify({v:1,round,seats:[...seats],serial});
+    const body=JSON.stringify({v:2,round,seats:[...seats],serial});
     writeFileSync(file+".tmp",body,{mode:0o600,flush:true});
     renameSync(file+".tmp",file);
     lastSave=now();
@@ -128,8 +152,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     if (failed || !town.size) return;
     const notice = {kind, start:match.start, sequence:match.sequence, guild:row?.name ?? null};
     if (row) Object.assign(notice, {
-      emblem:row.emblem, captures:row.captures, kills:row.kills,
-      score:row.captures + Number(row.id === match.owner?.id),
+      emblem:row.emblem, kills:row.kills, ...captureFields(row.captures,row.id===match.owner?.id),
     });
     for (const send of town) send(notice);
   }
@@ -145,8 +168,8 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     const rows=rank();
     const top=rows[0];
     // With a vacant castle and no captures, a unique kill lead breaks the
-    // zero-score tie. No guild reached a capture if everyone stayed at zero.
-    const winner=top && (top.score>0 || top.kills>(rows[1]?.kills??0)) ? identity(top) : null;
+    // zero-capture tie. No guild reached a capture if everyone stayed at zero.
+    const winner=top && (top.captures>0 || top.kills>(rows[1]?.kills??0)) ? identity(top) : null;
     const finished=round;
     const result={start:round.start,end:round.end,winner,rows};
     round=newRound(at,winner,result);
@@ -278,7 +301,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
       if(round.hp===0){
         const row=round.rows.find(r=>r.id===p.guild);
         creditCapture(round,row);
-        record("capture",{guild:row.name,by:p.name});
+        record("capture",{guild:row.name,by:p.name,captures:row.captures});
         persist();
         announce("capture",round,row);
       }

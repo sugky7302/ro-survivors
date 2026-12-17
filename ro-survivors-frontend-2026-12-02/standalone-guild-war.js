@@ -1,3 +1,4 @@
+import { warRanking } from "./standalone-guild-war-ranking.js";
 import {partyServerURL} from "./standalone-party-client.js";
 import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,SLOTS,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,freshBuild,warBuild,warStats,
   warAppearance,gearOptions,warSlots,skillFits,equipWeapon,validWarTalents} from "./standalone-guild-war-rules.js";
@@ -51,16 +52,6 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
   const remember=()=>memory.save(build,locked?round?.start:null);
   const selectedCount=slot=>build.cards.filter(id=>WAR_CARDS[id].slot===slot).length;
   function notify(copy){status.textContent=copy;}
-  function score(rows){
-    const table=text("table",null,"war-ranking");
-    table.innerHTML="<thead><tr><th>公會</th><th>攻佔</th><th>原城主</th><th>總分</th><th>擊殺</th></tr></thead>";
-    for(const row of rows){
-      const tr=table.insertRow();
-      tr.insertCell().append(emblem(row.emblem)," "+row.name);
-      for(const number of [row.captures,row.bonus?"+1":"—",row.score,row.kills])tr.insertCell().textContent=number;
-    }
-    return table;
-  }
   function header(){
     head.replaceChildren(
       text("b",guild+"　·　"+profile.name+"（"+native.jobName(job,gender)+"）"),
@@ -140,12 +131,15 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       renderSummary();
     }else{
       content.append(text("p","每小時一場。擊破華麗金屬的最後一擊記 1 次，金屬回滿，攻佔者改為防守。打敵方玩家為 10% 傷害，同會免傷。"),
-        text("p","原城主開場 +1 分並優先贏得同分。其他公會同分比玩家擊殺數，再比誰先達到該攻佔次數。"));
+        text("p","👑 原城主開場已有 1 次攻佔。攻佔最多者獲勝，並列時原城主優先。其餘先比擊殺數，再比誰先達到該次數。"));
       if(round){
-        content.append(text("h3","本場防守　"+(round.rows.find(r=>r.id===round.holder)?.name??"尚無")+"　·　華麗金屬 "+Math.ceil(round.metal)+" / "+round.maxMetal));
-        if(round.rows.length)content.append(score(round.rows));
+        const defense=text("h3",null,"war-defense");
+        defense.append(text("span","本場防守　"+(round.rows.find(r=>r.id===round.holder)?.name??"尚無")),
+          text("span","華麗金屬 "+Math.ceil(round.metal)+" / "+round.maxMetal));
+        content.append(defense);
+        if(round.rows.length)content.append(warRanking(round.rows,emblem));
         if(round.previous){
-          content.append(text("h3","上一場城主　"+(round.previous.winner?.name??"無人攻佔")),score(round.previous.rows));
+          content.append(text("h3","上一場城主　"+(round.previous.winner?.name??"無人攻佔")),warRanking(round.previous.rows,emblem));
         }
       }
       tools.append(button("更新戰況",()=>loadStatus(true)),button("返回準備",()=>step(readyPage()),true));
@@ -418,7 +412,9 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
   function finish(result){
     nav.replaceChildren();
     head.replaceChildren(text("b","整點結算　·　"+(result?.winner ? result.winner.name+" 取得城池" : "本場無人取得城池")));
-    content.replaceChildren(score(result?.rows??[]));content.scrollTop=0;
+    content.replaceChildren(warRanking(result?.rows??[],emblem));
+    if(content.querySelector(".war-crown"))content.append(text("p","👑 原城主開場已計入 1 次攻佔，並列第一時優先獲勝。"));
+    content.scrollTop=0;
     tools.replaceChildren(button("下一場",()=>{locked=false;round=null;header();step(readyPage());void loadStatus();},true));
   }
   root.addEventListener("close",()=>{

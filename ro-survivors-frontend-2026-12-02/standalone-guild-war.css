@@ -62,9 +62,11 @@
 #guild-war .war-filters { position:sticky;top:-6px;padding:9px 0;background:#f6f8ff;z-index:1; }
 #guild-war .war-filters :is(input,select) { border-radius:5px;padding:7px;border:1px solid #acbddc;background:white;color:inherit; }
 #guild-war .war-filters input { min-width:90px;flex:1;user-select:text; }
-#guild-war .war-ranking { width:100%;border-collapse:collapse;margin:12px 0; }
-#guild-war .war-ranking :is(td,th) { text-align:center;border-bottom:1px solid #becce2;padding:6px 2px; }
-#guild-war .war-ranking :is(td,th):first-child { text-align:left;overflow-wrap:anywhere;max-width:110px; }
+#guild-war .war-defense { display:flex; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; font-size:16px; }
+#guild-war .war-defense span:last-child { white-space:nowrap; }
+:is(#guild-war, #guild-war-hud) .war-ranking { width:100%;border-collapse:collapse;margin:12px 0; }
+:is(#guild-war, #guild-war-hud) .war-ranking :is(td,th) { text-align:center;border-bottom:1px solid #becce2;padding:6px 2px; }
+:is(#guild-war, #guild-war-hud) .war-ranking :is(td,th):first-child { text-align:left;overflow-wrap:anywhere;max-width:110px; }
 @media(max-width:700px) {
   #guild-war .cp-reset-row { margin-inline:-8px;padding-inline:8px;bottom:-8px; }
 }
@@ -110,7 +112,10 @@
   color:#193762;padding:6px 10px;font-size:14px;
 }
 #guild-war-hud .war-list[hidden] { display:none; }
-#guild-war-hud .war-list div { margin:5px 0; }
+#guild-war-hud .war-ranking { margin:0; }
+.war-ranking :is(td,th):not(:first-child) { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.war-ranking .war-crown { margin-right:4px; vertical-align:middle; }
+.war-ranking td:nth-child(2) { font-weight:700; color:#244a8b; }
 #run-labels .war-name[hidden] { display:none; }
 #run-labels .war-name.war-rival b { color:#ffbbb1; }
 #run-labels .war-name.war-rival i span { background:#ee6655; }

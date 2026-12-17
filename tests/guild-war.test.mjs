@@ -3,8 +3,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
 import { warLoadout } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-loadout.js";
+import { warStanding } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-ranking.js";
 import { CENTER, HOUR, METAL_HP, WAR_CARDS, WAR_JOBS, WAR_PROTOCOL, WAR_WEAPONS, equipWeapon, freshBuild, gearOptions, skillFits, validWarTalents, warBuild, warSlots, warStats } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import { warNoticeText } from "../ro-survivors-frontend-2026-12-02/standalone-town-war-news.js";
 import { allowedPoint, createGuildWar, creditCapture, newRound, standings } from "../server/guild-war.mjs";
@@ -195,11 +195,12 @@ test("public town notices distinguish a capture from the final owner and exclude
   at=HOUR;
   arena.status();arena.tick();arena.status();
   assert.deepEqual(posted,[
-    {kind:"capture",start:0,sequence:1,guild:"挑戰者",emblem:1,score:1,captures:1,kills:0},
-    {kind:"result",start:0,sequence:1,guild:"城主",emblem:1,score:1,captures:0,kills:0},
+    {kind:"capture",start:0,sequence:1,guild:"挑戰者",emblem:1,openingOwner:false,score:1,captures:1,kills:0},
+    {kind:"result",start:0,sequence:1,guild:"城主",emblem:1,openingOwner:true,score:1,captures:1,kills:0},
   ]);
   assert.match(warNoticeText(posted[0]).title,/挑戰者 攻佔/);
-  assert.match(warNoticeText(posted[1]).detail,/原城主 \+1/);
+  assert.deepEqual(warNoticeText(posted[1]),{title:"👑 城主 佔領普隆德拉",detail:"攻佔 1 次 · 擊殺 0 人"});
+  assert.equal(warNoticeText(posted[0]).detail,warNoticeText(posted[1]).detail);
   assert.equal(warNoticeText({...posted[0],emblem:-1}),null);
   stop();
   at+=HOUR;
@@ -212,25 +213,109 @@ test("public town notices distinguish a capture from the final owner and exclude
   assert.match(warNoticeText(posted[2]).detail,/無城主/);
 });
 
-test("scoring adds only the opening owner's point, then owner, kills, earliest to reach tied total",()=>{
-  const a=team("a",2,0,7),b=team("b",3,10,5),c=team("c",3,9,4);
+test("ranking never adds another capture and uses owner, kills, then earliest capture for ties",()=>{
+  const a=team("a",3,0,7),b=team("b",3,10,5),c=team("c",3,9,4);
   assert.deepEqual(standings([b,c,a],"a").map(x=>x.id),["a","b","c"]);
-  assert.equal(standings([b,c,a],"a")[0].score,3);
-  assert.equal(a.captures,2);
+  assert.equal(standings([b,c,a],"a")[0].captures,3);
+  assert.equal(a.captures,3);
   assert.equal(standings([b,c,a],"other")[0].id,"b");
   c.kills=10;
   assert.equal(standings([b,c,a],"other")[0].id,"c");
   assert.equal(standings([b,c,team("d",4,0,8)],"a")[0].id,"d");
   const r=newRound(HOUR+500,a);
   assert.equal(r.holder,"a");
+  assert.equal(r.rows[0].captures,1);
+  assert.equal(r.sequence,0);
   assert.equal(creditCapture(r,r.rows[0]),false);
   r.rows.push(team("b",0));
   assert.equal(creditCapture(r,r.rows[1]),true);
   assert.equal(creditCapture(r,r.rows[1]),false);
   assert.equal(creditCapture(r,r.rows[0]),true);
   assert.equal(creditCapture(r,r.rows[1]),true);
-  assert.deepEqual(r.rows.map(x=>[x.captures,x.reached]),[[1,2],[2,3]]);
+  assert.deepEqual(r.rows.map(x=>[x.captures,x.reached]),[[2,2],[2,3]]);
   assert.equal(standings(r.rows,"a")[0].id,"a");
+});
+
+test("opening credit, eleven alternating breaks and the hourly result all use one count",()=>{
+  let at=0;
+  const arena=createGuildWar({now:()=>at,owner:team("home",0)});
+  const notices=[];
+  arena.subscribe(notice=>notices.push(notice));
+  const defenders=arena.join(user("home"),hero,build(),0);
+  const visitors=arena.join(user("away"),hero,build(),0);
+  const counts=rows=>Object.fromEntries(rows.map(row=>[row.id,row.captures]));
+  assert.deepEqual(counts(arena.status().rows),{home:1,away:0});
+  assert.equal(arena.status().epoch,0);
+  assert.equal(arena.status().metal,METAL_HP);
+  assert.deepEqual(notices,[]);
+  let seq=0;
+  for(let epoch=0;epoch<11;epoch++){
+    const {id}=epoch%2===0?visitors:defenders;
+    for(let hit=0;hit<6;hit++){
+      at+=2000;
+      arena.control(id,{t:"native",seq:++seq,life:1,hits:[[0,3000,epoch]]});
+    }
+    const captures=1+Math.ceil(epoch/2);
+    const event=arena.tick().events.find(e=>e.kind==="capture");
+    assert.equal(event.captures,captures);
+    assert.equal(notices[epoch].captures,captures);
+    assert.equal(notices[epoch].openingOwner,epoch%2===1);
+    assert.equal(warNoticeText(notices[epoch]).detail,"攻佔 "+captures+" 次 · 擊殺 0 人");
+  }
+  assert.equal(arena.status().holder,"away");
+  assert.deepEqual(counts(arena.rank()),{home:6,away:6});
+  at=HOUR;
+  const next=arena.status();
+  assert.equal(next.previous.winner.id,"home");
+  assert.deepEqual(counts(next.previous.rows),{home:6,away:6});
+  assert.deepEqual(counts(next.rows),{home:1});
+  assert.equal(next.epoch,0);
+  assert.equal(notices.length,12);
+  assert.equal(notices.at(-1).kind,"result");
+  assert.equal(notices.at(-1).captures,6);
+  assert.equal(warNoticeText(notices.at(-1)).detail,"攻佔 6 次 · 擊殺 0 人");
+});
+
+test("a legacy journal credits the original guild once, including when the prior winner changed",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"war-counts-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,"war.json");
+  let at=HOUR+1;
+  const owner={id:"home",name:"home",emblem:1};
+  const previous={start:0,end:HOUR,winner:owner,rows:[
+    {...team("home",3,1,5),score:3,bonus:0},
+    {...team("prior",1,4,2),score:2,bonus:1},
+  ]};
+  const round={start:HOUR,end:2*HOUR,owner,holder:"away",hp:12345,sequence:11,
+    rows:[team("home",5,7,10),team("away",6,2,11)],previous};
+  writeFileSync(file,JSON.stringify({v:1,round,seats:[],serial:0}));
+  const opts={file,now:()=>at};
+  for(let i=0;i<3;i++){
+    const arena=createGuildWar(opts);
+    const status=arena.status();
+    assert.deepEqual(status.rows.map(r=>[r.id,r.captures,r.openingOwner]),[["home",6,true],["away",6,false]]);
+    assert.deepEqual(status.previous.rows.map(r=>[r.id,r.captures,r.openingOwner]),[["home",3,false],["prior",2,true]]);
+    assert.equal(status.holder,"away");
+    assert.equal(status.metal,12345);
+    assert.equal(status.epoch,11);
+    assert.deepEqual(arena.tick().events,[]);
+    arena.save();
+    assert.equal(JSON.parse(readFileSync(file,"utf8")).v,2);
+  }
+  at=2*HOUR;
+  const next=createGuildWar(opts).status();
+  assert.equal(next.owner.id,"home");
+  assert.deepEqual(next.previous.rows.map(r=>[r.captures,r.kills]),[[6,7],[6,2]]);
+  assert.equal(next.rows[0].captures,1);
+});
+
+test("old and updated services give identical rankings and notices during rollout",()=>{
+  const raw={kind:"result",guild:"守城旅團",emblem:5,start:0,sequence:11,captures:5,score:6,kills:7};
+  const current={...raw,captures:6,openingOwner:true};
+  assert.deepEqual(warStanding({...raw,bonus:1}),warStanding(current));
+  assert.deepEqual(warNoticeText(raw),warNoticeText(current));
+  assert.equal(warNoticeText(raw).detail,"攻佔 6 次 · 擊殺 7 人");
+  assert.equal(warStanding({captures:2,openingOwner:true}).captures,2);
 });
 
 test("one shared metal, respawning monsters, rejoin, disk recovery and exact hourly rollover",t=>{
@@ -269,7 +354,7 @@ test("one shared metal, respawning monsters, rejoin, disk recovery and exact hou
   assert.equal(arena.tick().hp,METAL_HP,"defender cannot damage objective");
   assert.equal(captures,1);
   assert.equal(arena.rank()[0].kills,0);
-  assert.equal(arena.rank()[0].bonus,0);
+  assert.equal(arena.rank()[0].openingOwner,false);
   assert.equal(arena.status().holder,"a");
   arena.leave(id);arena.save();arena=createGuildWar(options);
   assert.equal(arena.status().holder,"a");
@@ -281,7 +366,7 @@ test("one shared metal, respawning monsters, rejoin, disk recovery and exact hou
   assert.equal(next.previous.winner.id,"a");
   assert.equal(next.owner.id,"a");
   assert.equal(next.holder,"a");
-  assert.deepEqual(next.rows.map(r=>[r.score,r.bonus,r.captures,r.kills]),[[1,1,0,0]]);
+  assert.deepEqual(next.rows.map(r=>[r.openingOwner,r.captures,r.kills]),[[true,1,0]]);
   assert.equal(arena.roster().length,0);
   at+=HOUR;
   assert.equal(createGuildWar(options).status().previous.winner.id,"a");
@@ -468,11 +553,12 @@ test("live socket uses redeemed membership, rejects forged damage and closes wit
   at=HOUR;
   const done=await result;
   assert.equal(done.winner.id,"castle");
-  assert.equal(done.rows[0].bonus,1);
+  assert.equal(done.rows[0].openingOwner,true);
+  assert.equal(done.rows[0].captures,1);
   const next=await (await fetch(url+"/guild-war")).json();
   assert.equal(next.start,HOUR);
   assert.equal(next.previous.winner.id,"castle");
-  assert.equal(next.rows[0].score,1);
+  assert.equal(next.rows[0].captures,1);
 });
 
 test("native skill and support forwarding is bound to the locked selection and actual guild",()=>{

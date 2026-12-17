@@ -1,3 +1,4 @@
+import { warRanking } from "./standalone-guild-war-ranking.js";
 import {CENTER,HALL,CELL,RESPAWN,targetNid} from "./standalone-guild-war-rules.js";
 
 // This objective lives in the same Three scene and depth buffer as the castle.
@@ -63,12 +64,7 @@ function makeHud(game,session,emblem,quit){
   const name=id=>rows.find(r=>r.id===id)?.name??"無";
   function rank(next){
     rows=next;
-    list.replaceChildren();
-    for(const row of rows){
-      const line=document.createElement("div");
-      line.append(emblem(row.emblem),row.name+" · "+row.score+" 分　攻佔 "+row.captures+(row.bonus?" +1":"")+"　擊殺 "+row.kills);
-      list.append(line);
-    }
+    list.replaceChildren(warRanking(rows,emblem));
   }
   rank(rows);
   return {focus,rank,name,
@@ -349,7 +345,7 @@ export function mountNativeWar({game:g,session,build,native,emblem,send,quit}){
           other.avatar.cast(event.cast,byNid,me);
         }
       }
-      if(event.kind==="capture")notify(event.guild+" 攻佔華麗金屬 · "+event.by);
+      if(event.kind==="capture")notify(event.guild+" 攻佔華麗金屬"+(event.captures ? " · 累計 "+event.captures+" 次" : "")+" · "+event.by);
       if(event.kind==="kill")g.events.onLoot(event.by+" 擊倒 "+event.victim);
       if(event.kind==="revive"&&event.to===me)native.capture(g,g.player);
     }
