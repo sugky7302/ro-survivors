@@ -39,7 +39,7 @@
 #guild-content h3 { font-size:16px;margin:4px 0 0;color:#294e87; }
 #guild-content p { margin:0; }
 #guild-content small { font-size:13px;color:#4c5e77; }
-#guild-content .guild-online, #guild-log .guild-self { color:#136248; }
+#guild-content .guild-online { color:#136248; }
 #guild-content .guild-row { display:flex;align-items:center;gap:6px;flex-wrap:wrap; }
 #guild-content .guild-row strong { flex:1;min-width:65px; }
 #guild-content label { display:inline-flex;gap:5px;align-items:center;cursor:pointer; }
@@ -68,11 +68,6 @@
 #guild-content .guild-confirm { display:grid;gap:16px; }
 #guild-status { padding:0 16px 12px;margin:0;color:#225d45; }
 #guild-status[data-error] { color:#a23125; }
-#guild-log {
-  height:clamp(82px,36dvh,300px);overflow:auto;overscroll-behavior:contain;
-  border:1px solid #b6c6df;background:white;border-radius:5px;padding:10px;user-select:text;
-}
-#guild-log p + p { margin-top:6px; }
 @media (max-width:600px) {
   #guild-content { padding:12px; }
   #guild-content input[type=text] { font-size:16px; }
