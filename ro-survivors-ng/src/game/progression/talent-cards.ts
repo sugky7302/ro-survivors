@@ -30,6 +30,11 @@ export function talentBranchFits(talentId: string, skillId: string): boolean {
   return !!spec && node.tags.some(tag => (spec.tags as readonly string[]).includes(tag));
 }
 
+/** 殘留冰霜轉換後，來源槽只抽局內強化及機制卡。 */
+export function acceptsSkillTalents(plan: ExpeditionPlan, skillId: string): boolean {
+  return !plan.pickedTalents?.['mage.1.slow'] || (skillId !== 'firebolt' && skillId !== 'lightning');
+}
+
 const echoMasks = [compileSkillTags(['magic']), compileSkillTags(['combo'])];
 
 /** 僅建立本局能使用的強化卡。純學習節點改為已學技能升一級。 */
@@ -38,9 +43,10 @@ export function talentCards(
   weapon: WeaponType | undefined, shield: boolean,
 ): BattlePickerChoice[] {
   const cards: BattlePickerChoice[] = [];
-  if (!plan.talentPool || !skills.some(s => !s.isBasic)) return cards;
-  const learned = new Set(skills.map(s => s.id));
-  const elements = new Set(skills.filter(s => !s.isBasic).map(s => ACTIVE_SKILL_SPECS[s.id]?.element));
+  const eligibleSkills = skills.filter(slot => acceptsSkillTalents(plan, slot.id));
+  if (!plan.talentPool || !eligibleSkills.some(s => !s.isBasic)) return cards;
+  const learned = new Set(eligibleSkills.map(s => s.id));
+  const elements = new Set(eligibleSkills.filter(s => !s.isBasic).map(s => ACTIVE_SKILL_SPECS[s.id]?.element));
   for (const [id, paid] of Object.entries(plan.talentPool)) {
     if (plan.pickedTalents?.[id]) continue;
     const node = TALENT_CATALOG[id];
@@ -49,13 +55,13 @@ export function talentCards(
     const target = node.mod?.skill ?? node.learn ?? node.start?.skill;
     if (target && ACTIVE_SKILL_SPECS[target] && !learned.has(target)) continue;
     if (target?.startsWith('elem:') && !elements.has(target.slice(5))) continue;
-    if (id === 'mage.2.echo' && !skills.some(s => !s.isBasic &&
+    if (id === 'mage.2.echo' && !eligibleSkills.some(s => !s.isBasic &&
         echoMasks.some(mask => matchesSkillTags(runtimeSkillTags(s.id), mask)))) continue;
     if (id === 'mage.2.resonance' && (!elements.has('fire') || !elements.has('water'))) continue;
     if (id === 'mage.1.eternal_winter' && !elements.has('water')) continue;
     const boost = !node.mod && node.learn;
     if (boost && !learned.has(boost)) continue;
-    const appliesToKeys = skills
+    const appliesToKeys = eligibleSkills
       .filter(s => !s.isBasic && ACTIVE_SKILL_SPECS[s.id] && talentBranchFits(id, s.id))
       .map(s => ACTIVE_SKILL_SPECS[s.id]!.name);
     cards.push({

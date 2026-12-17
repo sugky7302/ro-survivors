@@ -58,6 +58,23 @@ describe('天賦池抽完時的後備', () => {
     expect(talent?.effectArgs?.['skill']).toBe('firebolt');
   });
 
+  it.each(['firebolt', 'lightning'])('%s 轉換後的天賦輪改抽技能強化', id => {
+    const slot = createRuntimeSkillSlot(id, false);
+    slot.level = 2;
+    const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
+      talentPool: { 'mage.0.meteor': 1 }, pickedTalents: { 'mage.1.slow': 1 } } as unknown as ExpeditionPlan;
+    const ctx = {
+      jobId: 'mage' as JobId, maxSkills: 4, learnedTalentSkills: [], hasShield: false, slots: [slot.id],
+      activeSkills: [slot], passiveRanks: {}, discovery: 0, easyMode: false, banishedIds: new Set<string>(),
+      focusedIds: new Set<string>(), rng: () => 0.5, expedition: plan,
+    } as LevelPickerRollContext;
+    expect(rollTalentCard(slot, plan, [slot], undefined, false, ctx.rng)).toBeUndefined();
+    expect(rollLevelUpChoices(ctx)).toContainEqual(expect.objectContaining({ kind: 'upgrade_skill', targetId: id }));
+    const meteor = createRuntimeSkillSlot('meteor_storm', false);
+    const card = rollTalentCard(meteor, plan, [slot, meteor], undefined, false, ctx.rng);
+    expect(card?.appliesToKeys).toEqual(['skill.meteorStorm.name']);
+  });
+
   it('沒有指定技能的通用節點也能在任何一招的天賦輪抽到', () => {
     const slot = createRuntimeSkillSlot('firebolt', false);
     slot.level = 2;

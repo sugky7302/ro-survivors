@@ -9,7 +9,7 @@ import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
-import { talentBranchFits, talentCards } from './talent-cards';
+import { acceptsSkillTalents, talentBranchFits, talentCards } from './talent-cards';
 import type { BattlePickerChoice } from './picker-state';
 
 /** 每幾級抽一次天賦卡。 */
@@ -36,6 +36,7 @@ export function rollTalentCard(
   slot: RuntimeSkillSlot, plan: ExpeditionPlan, skills: readonly RuntimeSkillSlot[],
   weapon: WeaponType | undefined, shield: boolean, rng: () => number,
 ): BattlePickerChoice | undefined {
+  if (!acceptsSkillTalents(plan, slot.id)) return undefined;
   const pool = talentCards(plan, skills, weapon, shield).filter(card =>
     // 武器類天賦沒有專屬技能，可出現在任何一招的天賦輪。
     TALENT_CATALOG[card.targetId]?.weapons?.length || talentBranchFits(card.targetId, slot.id));
