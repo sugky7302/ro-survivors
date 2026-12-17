@@ -12,6 +12,7 @@ import {
 } from '@game/equipment';
 import { SKILL_LEVEL_AFFIX } from '@game/items';
 import type { Translator } from '@web/adapters/locale';
+import { gearAffixOrder } from './gear-affix-order';
 
 const AFFIX_NUMBER_FORMAT = new Intl.NumberFormat('en', { useGrouping: false, maximumFractionDigits: 1 });
 
@@ -147,7 +148,29 @@ export function formatGearStatEffect(stat: string, value: number, translate: Tra
   return formatLabeled(stat, value, EFFECT_LABEL_KEYS, EFFECT_PERCENT_STATS, translate);
 }
 
-/** 顯示原作順序的詞綴與精煉後數值。新制顯示實例已套用品質的詞條。 */
+/** 暫存排序順位，輸出時只保留文字與來源。 */
+interface RankedLine extends GearAffixLine {
+  readonly order: number;
+}
+
+/** 就地排序暫存列，固定與隨機各自保留同順位詞條的原始順序。 */
+function displayLines(lines: RankedLine[]): GearAffixLine[] {
+  return lines.sort((a, b) => a.source === b.source
+    ? a.order - b.order
+    : a.source === 'fixed' ? -1 : 1)
+    .map(({ text, source }) => ({ text, source }));
+}
+
+/** 取得實例詞綴陣列開頭的固定欄數，不含目錄或稀有內建效果。 */
+export function fixedAffixCount(
+  gear: Pick<GearInstance, 'itemId' | 'forge' | 'refine' | 'quality' | 'qualityUpgrade'>,
+  forge = readForgeState(gear),
+): number {
+  if (gear.qualityUpgrade) return gear.qualityUpgrade.fixedCount;
+  return forge ? FORGE_QUALITIES[forgeQualityForState(forge, gear.refine ?? 0)].fixed : 0;
+}
+
+/** 依顯示順位列出固定與隨機詞綴，保留裝備原始欄位供精煉與重擲使用。 */
 export function buildGearAffixLines(
   gear: {
     readonly itemId: number;
@@ -163,16 +186,16 @@ export function buildGearAffixLines(
   skillName?: (skillId: string) => string,
 ): GearAffixLine[] {
   const forge = readForgeState(gear);
+  const fixedSlots = fixedAffixCount(gear, forge);
   if (forge) {
-    const quality = forgeQualityForState(forge, gear.refine ?? 0);
-    const fixedSlots = gear.qualityUpgrade?.fixedCount ?? FORGE_QUALITIES[quality].fixed;
-    return ((gear.affixes ?? []) as readonly GearAffix[]).map((affix, index) => ({
+    return displayLines(((gear.affixes ?? []) as readonly GearAffix[]).map((affix, index) => ({
+      order: gearAffixOrder(affix.stat, affix.skill),
       text: formatAffix(affix, 1, translate, skillName),
       // materializeForge 依序保存固定欄位與已取得的隨機欄位。
       source: index < fixedSlots ? 'fixed' : 'random',
-    }));
+    })));
   }
-  const lines: GearAffixLine[] = [];
+  const lines: RankedLine[] = [];
   const refineMult = getGearAffixRefineMultiplier(gear);
   const innateMult = getGearInnateRefineMultiplier(gear);
   const tier = getEffectiveItemTier(gear);
@@ -181,11 +204,14 @@ export function buildGearAffixLines(
   for (const bonus of getGearBaseBonuses(gear.itemId, gear.affixPoolRules)) {
     const effects = bonus.effects.filter(({ stat }) => !gear.qualityUpgrade?.replacedInnate?.includes(stat));
     if (bonus.text && effects.length === bonus.effects.length) {
-      lines.push({ text: translate(bonus.text), source: 'fixed' });
+      // 複合詞綴保留整句翻譯，以順位最前的效果定位。
+      const order = Math.min(...effects.map(({ stat }) => gearAffixOrder(stat)));
+      lines.push({ order, text: translate(bonus.text), source: 'fixed' });
       continue;
     }
     for (const { stat, value } of effects) {
       lines.push({
+        order: gearAffixOrder(stat),
         text: formatGearStatEffect(stat, value * innateMult, translate),
         source: 'fixed',
       });
@@ -197,6 +223,7 @@ export function buildGearAffixLines(
     if (gear.qualityUpgrade?.replacedInnate?.includes(effect.stat)) continue;
     const refined = effect.value * innateMult;
     lines.push({
+      order: gearAffixOrder(effect.stat),
       text: formatGearStatEffect(effect.stat, refined, translate),
       source: 'fixed',
     });
@@ -207,10 +234,11 @@ export function buildGearAffixLines(
   const format = gear.affixPoolRules === undefined ? formatAffix : formatSlotGearAffix;
   for (const [index, affix] of affixes.entries()) {
     const text = format(affix, refineMult, translate, skillName);
-    lines.push({ text, source: index < (gear.qualityUpgrade?.fixedCount ?? 0) ? 'fixed' : 'random' });
+    const order = gearAffixOrder(affix.stat, affix.skill);
+    lines.push({ order, text, source: index < fixedSlots ? 'fixed' : 'random' });
   }
 
-  return lines;
+  return displayLines(lines);
 }
 
 /** 以屬性 key 顯示帶正號的固定值或百分點。 */

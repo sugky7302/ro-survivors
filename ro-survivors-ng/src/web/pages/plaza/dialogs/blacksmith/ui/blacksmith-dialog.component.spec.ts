@@ -230,8 +230,8 @@ describe('鐵匠工作頁籤', () => {
       uid: 'tiered-ui', itemId: 1104, quality: ForgeQuality.Epic, cards: [], affixPoolRules: 1 as const,
       qualityUpgrade: { version: 1 as const, fixedCount: 1, randomCount: 2, socketQuality: 2 },
       affixes: [
-        { stat: 'str', tier: 2, value: 4 }, { stat: 'agi', tier: 3, value: 6 },
-        { stat: 'pickup', tier: 3, value: 0.08 },
+        { stat: 'str', tier: 2, value: 4 }, { stat: 'pickup', tier: 3, value: 0.08 },
+        { stat: 'agi', tier: 3, value: 6 },
       ],
     };
     try {
@@ -244,15 +244,16 @@ describe('鐵匠工作頁籤', () => {
       dialog.selectGear(gear.uid);
       fixture.detectChanges();
       const root: HTMLElement = fixture.nativeElement;
-      expect(root.querySelectorAll('[data-reroll-affix]')).toHaveLength(2);
-      const range = root.querySelector('[data-reroll-range="0"]')?.textContent;
+      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-reroll-affix]');
+      expect(Array.from(buttons, button => button.dataset['rerollAffix'])).toEqual(['1', '0']);
+      const range = root.querySelector('[data-reroll-range="1"]')?.textContent;
       expect(range).toContain('+5 AGI');
       expect(range).toContain('+6 AGI');
       expect(range).not.toContain('T3');
-      const pickup = root.querySelector('[data-reroll-range="1"]')?.textContent;
+      const pickup = root.querySelector('[data-reroll-range="0"]')?.textContent;
       expect(pickup).toContain('+8% Radio de recogida');
       expect(pickup).toContain('+10% Radio de recogida');
-      root.querySelector<HTMLButtonElement>('[data-reroll-affix="0"]')!.click();
+      buttons[0].click();
       fixture.detectChanges();
       root.querySelector<HTMLButtonElement>('[data-pay-reroll]')!.click();
       await fixture.whenStable();

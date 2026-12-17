@@ -41,7 +41,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (row of quote.rows; track $index) {
+        @for (row of previewRows(); track $index) {
           <tr>
             <th scope="row">{{ affixText(row.before) }}</th>
             <td>
@@ -76,7 +76,7 @@
   <section class="upgrade-added">
     <h4>{{ 'npc.blacksmith.upgrade.newFixed' | translate }}</h4>
     <ul>
-      @for (affix of quote.addedFixed; track $index) {
+      @for (affix of addedFixed(); track $index) {
         <li>{{ affixText(affix) }}</li>
       }
     </ul>
@@ -86,11 +86,11 @@
 @for (group of quote.affixes; track group.id) {
   <fieldset class="upgrade-choices" [attr.data-choice-group]="group.id">
     <legend>{{ 'npc.blacksmith.upgrade.chooseAffix' | translate }}</legend>
-    @for (affix of group.options; track $index) {
+    @for (entry of indexedAffixes(group.options); track entry.index) {
       <label>
         <input type="radio" [name]="quote.gear.uid + ':' + group.id"
-          [checked]="choices()[group.id] === $index" (change)="choose(group.id, $index)" />
-        <span>{{ affixText(affix) }}</span>
+          [checked]="choices()[group.id] === entry.index" (change)="choose(group.id, entry.index)" />
+        <span>{{ affixText(entry.value) }}</span>
       </label>
     }
   </fieldset>

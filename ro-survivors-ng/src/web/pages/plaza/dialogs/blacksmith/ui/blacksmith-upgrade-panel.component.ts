@@ -1,6 +1,7 @@
+import { displayRows, indexedAffixes } from '../model/affix-display';
 import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import type { GearInstance } from '@game/inventory';
-import { formatAffix, formatSlotGearAffix } from '@web/ui/item';
+import { fixedAffixCount, formatAffix, formatSlotGearAffix } from '@web/ui/item';
 import {
   FORGE_QUALITIES, type ForgeQuality, GearEffectKind, getGearEffect, materializeGearUpgrade,
   readForgeState, type GearAffix, type GearUpgradeDraft,
@@ -25,6 +26,14 @@ export class BlacksmithUpgradePanelComponent {
   readonly job = input.required<JobId>();
   readonly choices = model.required<Readonly<Record<string, number>>>();
 
+  protected readonly indexedAffixes = indexedAffixes;
+  protected readonly addedFixed = computed(() => displayRows(this.draft().addedFixed, affix => affix));
+  protected readonly previewRows = computed(() => {
+    const { rows, gear } = this.draft();
+    // 舊裝備首次升階時，報價會在實例詞綴前補入基底的固定屬性。
+    const innate = rows.length - (gear.affixes?.length ?? 0);
+    return displayRows(rows, row => row.before, innate + fixedAffixCount(gear));
+  });
   protected readonly gameplay = GearEffectKind.Gameplay;
   protected readonly effectDefinition = getGearEffect;
   protected readonly currentScore = computed(() => computeGearInstanceScore(this.draft().gear, this.job()));
