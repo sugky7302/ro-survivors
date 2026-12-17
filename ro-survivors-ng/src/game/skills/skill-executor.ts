@@ -46,18 +46,26 @@ export function counterPlayerHit(slot: RuntimeSkillSlot, attacker: SkillTargetRe
 
 /**
  * 推進單一技能槽位計時（含冷卻、詠唱、雙重施法回音與 ha.cast 鉤子回調）。
+ * 沉默時主動技能只推進固定動作與冷卻，保留詠唱與回音進度。
  * 對齊 bundle `Weapon.step(dt, game)` 與 `Weapon.release`。
  */
 export function tickSkillSlot(
   slot: RuntimeSkillSlot,
   dtMs: number,
   host: SkillExecutionHost,
+  mode: 'normal' | 'silenced' = 'normal',
 ): void {
   const spec = ACTIVE_SKILL_SPECS[boltCastId(slot.id, host.derived)];
   if (!spec) return;
   if (spec.id !== slot.id && host.convertedBoltPower) host = { ...host, ...host.convertedBoltPower };
   if (lookupCast(spec.id)?.onPlayerHit) {
     slot.cooldownMs = Math.max(0, slot.cooldownMs - dtMs);
+    return;
+  }
+
+  if (mode === 'silenced' && !slot.isBasic) {
+    if (host.expeditionAgi === undefined) slot.cooldownMs = Math.max(0, slot.cooldownMs - dtMs);
+    else tickPhasedSkill(slot, spec, host, dtMs, mode);
     return;
   }
 
@@ -368,11 +376,22 @@ function beginPhases(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillE
 }
 
 /** 三段時間在同一步連續扣除。沒有目標時只重試出手，不能重跑詠唱或抽回音。 */
-function tickPhasedSkill(slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost, dtMs: number): void {
+function tickPhasedSkill(
+  slot: RuntimeSkillSlot, spec: ActiveSkillSpec, host: SkillExecutionHost, dtMs: number,
+  mode: 'normal' | 'silenced' = 'normal',
+): void {
   if (!slot.phases) beginPhases(slot, spec, host);
   const clock = slot.phases!;
   // 受擊或天賦只能縮短獨立冷卻，不能跳過固定動作。
   if (!slot.retrying) clock.cooldownMs = Math.min(clock.cooldownMs, Math.max(0, slot.cooldownMs - clock.actionMs));
+  if (mode === 'silenced') {
+    // 只消耗等待時間。丟棄跨過冷卻終點的餘量，避免解除沉默時補算詠唱。
+    const delay = (clock.retryMs ?? 0) + clock.actionMs + clock.cooldownMs;
+    advanceExpeditionClock(clock, Math.min(dtMs, delay));
+    slot.cooldownMs = (clock.retryMs ?? 0) + clock.actionMs + clock.cooldownMs;
+    if (clock.castMs >= slot.castingTotalMs - 1e-7) slot.castingMs = 0;
+    return;
+  }
   const waiting = clock.actionMs + clock.cooldownMs > 1e-7;
   let idle = false;
   // 動作與冷卻走完後，周圍沒有敵人就不開始詠唱（剛選完技能也一樣）。讀條一旦開始，結束就出手並進冷卻。

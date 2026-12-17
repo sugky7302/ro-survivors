@@ -51,6 +51,24 @@
   pointer-events: none;
 }
 
+.status-badge[data-status="silence"] {
+  display: flex;
+  align-items: center;
+  flex-basis: auto;
+  background: #692438;
+}
+
+[data-status="silence"] :is(.status-icon, .status-sweep) {
+  inline-size: 30px;
+}
+
+.silence-label {
+  padding-inline: 6px;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
 .status-stacks {
   position: absolute;
   inset-inline-end: 1px;

@@ -87,6 +87,9 @@ const MAX_BOSS_ROWS = 6;
                           @if (status.countdown; as countdown) {
                             <span class="status-sweep" aria-hidden="true" [style.--status-remaining]="countdown.ratio"></span>
                           }
+                          @if (status.id === 'silence') {
+                            <span class="silence-label" aria-hidden="true">{{ status.labelKey | translate }}</span>
+                          }
                           @if (status.stacks; as stacks) {
                             <span class="status-stacks" aria-hidden="true">{{ stacks }}</span>
                           }

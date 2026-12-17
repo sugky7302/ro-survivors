@@ -150,8 +150,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   if (!playerStatusMods?.incapacitated) {
     const skillHost = this.buildSkillHost(buffSnap);
     for (const slot of this.skills) {
-      if (playerStatusMods?.cannotCastSkills && !slot.isBasic) continue;
-      tickSkillSlot(slot, clampedDtMs, skillHost);
+      tickSkillSlot(slot, clampedDtMs, skillHost, playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal');
     }
   }
 
