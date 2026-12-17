@@ -252,6 +252,20 @@ describe('七乘區與雙向防禦', () => {
     easyMode: false, comboDmgMult: 1, rng: () => 0.5,
   };
 
+  it('冰封之箭逐發判定，未觸發仍減速，無傷害不消耗亂數', () => {
+    const statuses = createEmptyMonsterStatuses();
+    const rolls = [0.2, 0.199];
+    const bolt = { ...hit, skillId: 'coldbolt', statuses, crit: false, rng: () => rolls.shift()!,
+      hitFlags: { slow: 1.7, coldBoltFreezeChance: 0.2 } };
+    applyHitStatuses({ ...bolt, hitDamage: 0 });
+    applyHitStatuses({ ...bolt, hitDamage: 10 });
+    expect(statuses.freezeMs).toBe(0);
+    expect(statuses.slowMs).toBeGreaterThan(0);
+    applyHitStatuses({ ...bolt, hitDamage: 10 });
+    expect(statuses.freezeMs).toBe(1000);
+    expect(rolls).toHaveLength(0);
+  });
+
   it('只在同組內相加，跨組相乘', () => {
     const effect = { group: 'card', bonus: 0.2 } as const;
     expect(independentMultiplier([effect, effect])).toBeCloseTo(1.4);

@@ -5575,6 +5575,12 @@
       "5": "+20 de Celeridad."
     }
   },
+  "mage1FrozenBolt": {
+    "name": "Saeta congelante",
+    "description": {
+      "1": "Cada impacto de Saeta de hielo tiene un 20% de probabilidad de congelar al objetivo durante 1 segundo."
+    }
+  },
   "mage1Glaciation": {
     "name": "Glaciación",
     "description": {

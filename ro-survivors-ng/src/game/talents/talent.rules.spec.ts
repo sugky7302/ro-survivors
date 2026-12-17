@@ -61,10 +61,10 @@ describe('game/talents 靜態資料完整性', () => {
     for (const id of skills) expect(getSkill(id)?.id, id).toBe(id);
   });
 
-  it('涵蓋全部 23 職業、每職 3 條分支與 1,575 個天賦節點', () => {
+  it('涵蓋全部 23 職業、每職 3 條分支與 1,576 個天賦節點', () => {
     expect(Object.keys(TALENT_JOB_META)).toHaveLength(23);
     expect(Object.keys(TALENT_BRANCHES_BY_JOB)).toHaveLength(23);
-    expect(Object.keys(TALENT_CATALOG)).toHaveLength(1575);
+    expect(Object.keys(TALENT_CATALOG)).toHaveLength(1576);
     for (const { id: jobId } of Object.values(TALENT_JOB_META)) {
       expect(getJobBranches(jobId)).toHaveLength(3);
       expect(getJobTalents(jobId).length).toBeGreaterThan(0);
@@ -102,7 +102,7 @@ describe('game/talents 血統點數預算與基本加退點規則', () => {
   });
 
   it.each([
-    ['mage.1.glaciation', 1], ['mage.0.warmth', 2], ['mage.2.echo', 3],
+    ['mage.1.glaciation', 1], ['mage.0.warmth', 2], ['mage.2.echo', 3], ['mage.1.frozen_bolt', 3],
     ['mage.1.slow', 4], ['mage.0.meteor', 5],
   ] as const)('%s 依稀有度一次扣除 %i 點，退點後恢復全額', (id, cost) => {
     const node = TALENT_CATALOG[id]!;

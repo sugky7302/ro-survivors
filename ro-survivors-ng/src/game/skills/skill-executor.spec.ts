@@ -1,3 +1,4 @@
+import { TALENT_EFFECT_DETAILS } from '../talents/talent-effects.catalog';
 import { describe, expect, it, vi } from 'vitest';
 import { boltLevelCount } from './skill-modifiers';
 
@@ -305,7 +306,7 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
     const augmented = {
       ...host, convertedBoltPower: { stats: host.stats, derived: host.derived },
       stats: { ...host.stats, skillMods: { [id]: mod, coldbolt: mod } },
-      derived: { ...host.derived, skillHitMods: { coldbolt: { freeze: 7 } } },
+      derived: { ...host.derived, skillHitMods: { coldbolt: TALENT_EFFECT_DETAILS['mage.1.frozen_bolt']!.modHitByRank![0]! } },
       dealDirectDamage: hit, scheduleAction: (_ms: number, action: () => void) => action(),
     };
     const slot = createRuntimeSkillSlot(id, false);
@@ -313,14 +314,14 @@ describe('skill-executor 原作 200 技能完整性與執行', () => {
     expect(hit).toHaveBeenCalledTimes(1);
     const converted = hit.mock.calls[0]![0];
     expect(converted).toMatchObject({ skillId: 'coldbolt', element: 'water', hitContext: { convertedBolt: true } });
-    expect(converted.hitFlags?.freeze).not.toBe(7);
+    expect(converted.hitFlags?.['coldBoltFreezeChance']).toBeUndefined();
     hit.mockClear();
     applySkillUpgrade(slot, { aspect: 'dmg', amount: 0.25, rarity: 0 });
     executeActiveSkill(slot, augmented);
     expect(hit.mock.calls[0]![0].rawDamage).toBeGreaterThan(converted.rawDamage);
     hit.mockClear();
     executeActiveSkill(createRuntimeSkillSlot('coldbolt', false), augmented);
-    expect(hit.mock.calls[0]![0].hitFlags?.freeze).toBe(7);
+    expect(hit.mock.calls[0]![0].hitFlags).toMatchObject({ slow: 1.7, coldBoltFreezeChance: 0.2 });
     expect(hit.mock.calls[0]![0].hitContext?.convertedBolt).toBeUndefined();
   });
 

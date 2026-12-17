@@ -5575,6 +5575,12 @@
       "5": "+20 de Aceleração."
     }
   },
+  "mage1FrozenBolt": {
+    "name": "Lança Congelante",
+    "description": {
+      "1": "Cada acerto de Lanças de Gelo tem 20% de chance de congelar o alvo por 1 segundo."
+    }
+  },
   "mage1Glaciation": {
     "name": "Glaciação",
     "description": {
