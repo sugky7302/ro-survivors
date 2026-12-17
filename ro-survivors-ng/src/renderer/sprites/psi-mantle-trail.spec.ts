@@ -37,9 +37,15 @@ it('保留移動時的世界座標與影格，停步淡出，失效立即清除'
   const before = second.material.opacity;
   step(210, 25, false, 1);
   expect(second.material.opacity).toBeLessThan(before);
-  step(400, 25, false, 1);
+  step(500, 25, false, 1);
   expect(scene.children.every(mesh => !mesh.visible)).toBe(true);
-  step(500, 35, true, 0);
+  // 每秒移動 150 單位時，兩百毫秒前的姿勢應仍清楚可見。
+  for (let t = 600; t <= 1200; t += 20) step(t, 25 + (t - 600) * 0.15, true, 0);
+  const separated = scene.children.find(mesh => mesh.visible && mesh.position.x === 85) as
+    THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  expect(separated.material.opacity).toBeGreaterThan(0.35);
+  expect(separated.material.depthWrite).toBe(false);
+  expect(separated.renderOrder).toBeLessThan(3);
   expect(scene.children.some(mesh => mesh.visible)).toBe(true);
   trail.clear();
   expect(scene.children.every(mesh => !mesh.visible)).toBe(true);
