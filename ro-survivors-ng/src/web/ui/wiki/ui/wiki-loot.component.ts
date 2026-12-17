@@ -89,7 +89,7 @@ export class WikiLootComponent {
         const rolls = rarity === 4 ? [0, 0.5] : [0];
         const points = rolls.map(draw => {
           const value = itemIncrement(spec, rarity, () => draw);
-          const amount = sumRunItemPoints([value], effect.scale) * (effect.min < 0 ? -1 : 1);
+          const amount = sumRunItemPoints([value], effect.scale, effect.kind) * (effect.min < 0 ? -1 : 1);
           return formatRunItemEffectValue(effect, amount, this.i18n.locale());
         });
         return [...new Set(points)].join(' ∣ ');

@@ -3,7 +3,7 @@ import {
   type NumericChestItemEffect,
 } from '@game/items';
 import { formatRunItemEffectText, formatRunItemEffectValue } from './run-item-effect';
-import { formatSignedStatValue, formatStatValue, type Locale, type Translator } from '@web/adapters/locale';
+import { formatStatValue, type Locale, type Translator } from '@web/adapters/locale';
 import type { StatDeltaRow } from '@web/ui/controls';
 import { resolveRunItemIconUrl } from '@web/adapters/assets';
 
@@ -71,22 +71,22 @@ export function chestCardCopy(
         continue;
       }
       const sign = effect.min < 0 ? -1 : 1;
-      const next = sumRunItemPoints(rolls, effect.scale) * sign;
+      const next = sumRunItemPoints(rolls, effect.scale, effect.kind) * sign;
       const total = value === undefined ? undefined : runTotalForEffect?.(effect.kind);
-      const runTotal = total === undefined ? undefined : Math.sign(total) * Math.round(Math.abs(total));
-      const current = value !== undefined && previous.length ? sumRunItemPoints(previous, effect.scale) * sign : undefined;
-      const added = value === undefined ? next : sumRunItemPoints([value], effect.scale) * sign;
+      const runTotal = total === undefined || effect.kind === 'lifesteal' ? total : Math.sign(total) * Math.round(Math.abs(total));
+      const current = value !== undefined && previous.length ? sumRunItemPoints(previous, effect.scale, effect.kind) * sign : undefined;
+      const added = value === undefined ? next : sumRunItemPoints([value], effect.scale, effect.kind) * sign;
       effectRows.push({
         label: translate(`global.runItemEffect.${effect.kind}.label`),
         amount: formatRunItemEffectValue(effect, added, locale),
         ...(runTotal !== undefined ? {
-          current: effect.unit === 'percent' ? formatSignedStatValue(runTotal, locale, effect.unit)
+          current: effect.unit === 'percent' ? formatRunItemEffectValue(effect, runTotal, locale)
             : formatStatValue(runTotal, locale, effect.unit),
-          after: effect.unit === 'percent' ? formatSignedStatValue(runTotal + added, locale, effect.unit)
+          after: effect.unit === 'percent' ? formatRunItemEffectValue(effect, runTotal + added, locale)
             : formatStatValue(runTotal + added, locale, effect.unit),
         } : current === undefined ? {} : {
-          current: formatStatValue(current, locale, effect.unit),
-          after: formatStatValue(next, locale, effect.unit),
+          current: formatStatValue(current, locale, effect.unit, { maximumFractionDigits: 2 }),
+          after: formatStatValue(next, locale, effect.unit, { maximumFractionDigits: 2 }),
         }),
       });
     }
