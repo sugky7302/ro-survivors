@@ -1077,7 +1077,7 @@ export class InvTabComponent {
     const lines: string[] = [];
     const descKey = `equipment.${itemId}.description`;
     const description = t(descKey);
-    if (description !== descKey) lines.push(description);
+    if (description !== descKey) lines.push(description.replace(/\+\d+/g, '**$&**'));
     const usageKey = FESTIVAL_FRAGMENT_IDS.includes(itemId)
       ? 'character.inventory.material.usageFestival'
       : MATERIAL_REFINE_ORES.has(itemId) ? 'character.inventory.material.usageRefine' : null;
@@ -1087,7 +1087,8 @@ export class InvTabComponent {
       title: this.materialName(itemId),
       quality: 0,
       body: {
-        subtitle: t('character.inventory.material.owned', { n: count }),
+        subtitle: t(FESTIVAL_FRAGMENT_IDS.includes(itemId) ? 'character.inventory.material.kindFragment' : 'character.inventory.material.kindOre'),
+        quantity: count,
         ...(icon ? { icon } : {}),
         lines,
         plainLines: true,

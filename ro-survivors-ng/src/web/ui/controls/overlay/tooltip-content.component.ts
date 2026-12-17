@@ -18,7 +18,7 @@ import type { QualityTooltipContent } from './overlay.types';
           <ro-gear-icon [itemId]="gearItemId" [quality]="tip.quality" size="small" />
         } @else if (tip.body?.icon; as icon) { <img [src]="icon" alt="" [class.quality-icon]="tip.quality != null" [attr.data-quality]="tip.quality" /> }
         <div>
-          <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}</div>
+          <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}@if (tip.body?.quantity != null) {<span class="tooltip-qty">×{{ tip.body?.quantity }}</span>}</div>
           @if (tip.body?.subtitle; as subtitle) { <small>{{ subtitle }}</small> }
         </div>
       </div>
@@ -78,6 +78,7 @@ import type { QualityTooltipContent } from './overlay.types';
     .tooltip-heading small { color: var(--item-card-muted); }
     /* 說明文字中的 NPC 名稱，以 [[名稱]] 標記，外觀同網頁連結。 */
     .npc-link { color: light-dark(#1a56db, #7aa7ff); text-decoration: underline; cursor: help; }
+    .tooltip-qty { margin-inline-start: 6px; font-size: 0.85em; font-weight: 900; color: var(--item-card-muted); }
     .num { font-weight: 900; color: light-dark(#0f172a, #f8fafc); }
     .tooltip-lines { padding-inline-start: 18px; margin: 8px 0 0; }
     .tooltip-lines.plain { padding-inline-start: 0; list-style: none; }
