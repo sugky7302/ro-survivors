@@ -59,24 +59,3 @@ describe('角色面板狀態頁：花費與上限（使用者 2026-12-08）', ()
     expect(agi.plusDisabled).toBe(false);
   });
 });
-
-it('展開配點預覽時只試算指定素質，不寫入角色或送出配點', () => {
-  const { root, fixture } = render(initialStats(), 5);
-  const panel = fixture.componentInstance;
-  const original = panel.character().stats;
-  const events: unknown[] = [];
-  panel.adjustStat.subscribe(event => events.push(event));
-  const details = root.querySelector('details')!;
-  details.open = true;
-  details.dispatchEvent(new Event('toggle'));
-  fixture.detectChanges();
-  for (const key of ['str', 'agi', 'int', 'dex', 'luk', 'vit']) {
-    panel.choosePreview(key);
-    fixture.detectChanges();
-    const row = panel.nextPoint()!;
-    expect(row.before).not.toBe(row.after);
-    expect(details.textContent).toContain('→');
-  }
-  expect(events).toEqual([]);
-  expect(panel.character().stats).toEqual(original);
-});

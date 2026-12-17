@@ -231,7 +231,6 @@
     "youDoNotHaveEnoughKafra": "カプラポイントが足りません。"
   },
   "stats": {
-    "previewPoint": "次の1ポイントを確認",
     "allocationHint": "+：上げる · +を右クリック：10上げる · −：下げる",
     "cooldownSuffix": "クールタイム",
     "cost": "コスト",

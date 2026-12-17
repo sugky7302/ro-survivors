@@ -22,8 +22,7 @@ import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective } from '@web/ui/controls';
-import { weaponTiming } from '@game';
-import { previewExpedition, computeCharacterStats } from '@game/equipment';
+import { computeCharacterStats } from '@game/equipment';
 
 /** 顯示實戰衍生值，配點後可標出變化方向。 */
 interface DerivedRowVm {
@@ -110,26 +109,6 @@ interface DerivedRowVm {
                 }
               </div>
 
-              <details (toggle)="previewOpen.set(preview.open)" #preview>
-                <summary>{{ 'character.stats.previewPoint' | translate }}</summary>
-                @if (previewOpen()) {
-                  <select #stat [value]="selectedStat()" (change)="choosePreview(stat.value)">
-                    @for (row of primaryRows(); track row.stat) {
-                      <option [value]="row.stat">{{ row.label }} +1</option>
-                    }
-                  </select>
-                  <div aria-live="polite">
-                    @if (nextPoint(); as point) {
-                      {{ point.label | translate }} {{ point.before }} → {{ point.after }}
-                      @for (extra of point.extras; track extra.key) {
-                        <div>{{ extra.key | translate }} {{ extra.before }} → {{ extra.after }}</div>
-                      }
-                    } @else {
-                      {{ 'character.stats.max' | translate }}
-                    }
-                  </div>
-                }
-              </details>
               <div class="status-left">
                 <span>{{ 'character.stats.pointsLeft' | translate }}</span>
                 <b>{{ pointsLeft() }}</b>
@@ -427,53 +406,6 @@ export class StatsTabComponent {
 
   private readonly totals = computed(() => computeCharacterStats(this.character(), this.stash()));
   readonly derived = computed(() => this.totals().derived);
-
-  readonly previewOpen = signal(false);
-  readonly selectedStat = signal<PrimaryStat>('str');
-
-  /** 只接受角色的六項素質。預覽不消耗點數，也不寫入存檔。 */
-  choosePreview(value: string): void {
-    const stat = PRIMARY_STATS.find(key => key === value);
-    if (stat) this.selectedStat.set(stat);
-  }
-
-  /** 只在展開時試算指定的一點，沿用出征裝備和普攻溢出規則。 */
-  readonly nextPoint = computed(() => {
-    const stat = this.selectedStat();
-    const hero = this.character();
-    if (hero.stats[stat] >= STAT_MAXIMUM) return null;
-    const next = { ...hero, stats: { ...hero.stats, [stat]: hero.stats[stat] + 1 } };
-    const before = previewExpedition(hero, this.stash()).stats;
-    const after = previewExpedition(next, this.stash()).stats;
-    const label = {
-      str: 'attribute.derived.meleeAtk', dex: 'attribute.derived.rangedAtk', int: 'attribute.derived.matk',
-      vit: 'attribute.derived.hp', agi: 'skill.timing.attack', luk: 'attribute.derived.zeny',
-    }[stat];
-    /** 保留小數差異，攻速到頂後仍顯示普攻增傷。 */
-    const value = (stats: typeof before) => {
-      if (stat === 'agi') {
-        const attack = weaponTiming({ agi: stats.agi, flat: stats.flatAspd, percent: stats.attackRate });
-        return attack.intervalMs.toFixed(2) + ' ms (+' + (attack.bonus * 100).toFixed(2) + '%)';
-      }
-      if (stat === 'luk') return '+' + (stats.luckGoldBonus * 100).toFixed(2) + '%';
-      const field = { str: 'atk', dex: 'atkRanged', int: 'matk', vit: 'maxHp' } as const;
-      return String(Number(stats[field[stat]].toFixed(2)));
-    };
-    const extras = [
-      ['character.buildChange.discovery', before.luckDiscoveryBonus * 100, after.luckDiscoveryBonus * 100],
-      ['character.buildChange.crit', before.critChance * 100, after.critChance * 100],
-      ['character.buildChange.flee', before.flee * 100, after.flee * 100],
-      ['character.buildChange.perfect', before.perfectFlee, after.perfectFlee],
-      ['character.buildChange.def', before.def, after.def],
-      ['character.buildChange.mdef', before.mdef, after.mdef],
-      ['character.buildChange.cast', Math.max(0, 100 - before.dex - before.int / 2),
-        Math.max(0, 100 - after.dex - after.int / 2)],
-    ] as const;
-    return { label, before: value(before), after: value(after),
-      extras: extras.filter(([, a, b]) => a !== b).map(([key, a, b]) => ({
-        key, before: Number(a.toFixed(2)), after: Number(b.toFixed(2)),
-      })) };
-  });
 
   private readonly lastDelta = signal<-1 | 0 | 1>(0);
   private readonly prevDerived = signal<ReadonlyMap<string, string>>(new Map());
