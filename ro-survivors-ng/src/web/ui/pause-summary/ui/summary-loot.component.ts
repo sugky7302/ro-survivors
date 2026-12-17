@@ -71,7 +71,7 @@ let nextTooltipId = 0;
         @if (tip.item.gearTooltip; as gearTooltip) {
           <ro-tooltip-content [content]="gearTooltip" />
         } @else {
-          <header class="loot-tip-heading quality-on-dark">
+          <header class="loot-tip-heading" [class.quality-on-dark]="mode() === 'row'">
             @if (tip.item.icon) { <img [src]="tip.item.icon" alt="" /> }
             <div>
               <strong class="quality-dark-name">{{ tip.item.title }}</strong>
@@ -123,6 +123,9 @@ let nextTooltipId = 0;
     @media (max-width: 720px) { .go-loot { grid-template-columns: minmax(0, 1fr); } }
     /* 格子模式：格子尺寸固定，欄數由容器寬度決定，只允許垂直捲動。 */
     :host([data-mode='grid']) { display: flex; flex-direction: column; min-height: 0; }
+    :host([data-mode='grid']) .loot-tip-heading .quality-dark-name {
+      text-shadow: 0 1px 2px #101c39, 0 0 3px #101c39, 0 0 10px var(--quality-glow);
+    }
     :host([data-mode='grid']) .loot-gear-icon { --gear-icon-size: 44px; }
     :host([data-mode='grid']) .go-loot { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
     :host([data-mode='grid']) .go-box { display: flex; flex-direction: column; min-height: 0; padding-bottom: 8px; }
