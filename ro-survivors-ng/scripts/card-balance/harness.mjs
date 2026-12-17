@@ -97,22 +97,24 @@ export function outfit({ job, spec = 0, tier = 2, level = 40, armor = true, weap
 }
 
 /**
+ * 使用 stageCalibration 時，啟用狩獵首領階段、擴充裝備及機制走位。未結算時回傳 unfinished。
  * 跑一場。budget = { dmg, cd, dr } 為「每次選卡」的預算：
  *   dmg 每張卡讓全技能傷害 +dmg（加法，沿用 mods.dmg），cd 為冷卻加成，dr 為每張卡的承傷折減（乘法，上限 maxDr）。
  * onPick(sim, card, n) 可選，用於接上真實卡片資料。
  */
 export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = true, weapon = true, jobLevel, stats, hpMult, atkMult, ease, difficulty = 'normal',
-  seed = 1, stageId = 'prontera', targetGs, monsterLevel, calibration, hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, choose, maxDr = 0.6 }) {
+  seed = 1, stageId = 'prontera', targetGs, monsterLevel, stageCalibration = false, calibration, hitLog, offerLog, forceItem, mech, prio = [], prioFirst = false, forceSkill, sample, tickHook, density = 1, aoeBonus = 0, mvpDamage = 1, bossShieldCd = 0, v2, boltPerLevel, budget = {}, strategy = 'single', onPick, choose, maxDr = 0.6 }) {
   if (ease) Object.assign(FIELD_EASE, ease);
   const { character, core, stash } = outfit({ job, spec, tier, level, armor, weapon, jobLevel, stats, targetGs });
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
   const { initial } = expeditionConfigs({
     character, stageId, stash, difficulty: settings, expandedContent: true, ...(hunt && { hunt }),
+    ...(stageCalibration && { expansionGearRules: true, ...(hunt && { bossPhaseRules: 1 }) }),
     standaloneBalanceRules: true, gearEffectRules: 2, skillLevelAffixRules: true, overflowRules: true,
   }, { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
   const sim = new DefaultBattleSimulator();
-  // monsterLevel：用怪物等級規則（不含第一關減壓）；calibration 覆寫該關的血量與傷害倍率。
+  // monsterLevel：用怪物等級規則（保留首圖開場規則）；calibration 覆寫該關的血量與傷害倍率。
   sim.init(monsterLevel ? { ...initial, monsterLevelRules: true, dynamicLevelRules: false,
     ...(calibration && { levelCalibrationOverride: calibration }) } : initial);
   const basic = sim.skills[0].id;
@@ -142,8 +144,21 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
   const picked = [];
   const mechs = {};
   let maxShield = 0;
+  // 每 200 毫秒讀一次畫面可見的機制。用一般移動輸入應對鐘罩與王座，保留碰撞及傷害。
+  let movement = { moveX: 0, moveY: 0 };
+  const mechanics = stageCalibration && (stageId === 'payon_cave' || stageId === 'goblin_throne');
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
-    sim.stepIntermediate(step, { moveX: 0, moveY: 0 });
+    if (mechanics && tick % 12 === 0 && sim.elapsedMs >= 175000) {
+      const { player, monsters } = sim.getState();
+      const bell = monsters.find(m => m.moonBell && !m.moonBell.tolled)?.moonBell;
+      const target = bell?.sealed ? monsters.find(m => m.defId === 'cat_o_nine_tail')
+        : bell ?? monsters.find(m => m.goblinThrone?.mode === 'fight');
+      const dx = target ? target.x - player.x : 0;
+      const dy = target ? target.y - player.y : 0;
+      const distance = Math.hypot(dx, dy);
+      movement = distance > 60 ? { moveX: dx / distance, moveY: dy / distance } : { moveX: 0, moveY: 0 };
+    }
+    sim.stepIntermediate(step, movement);
     sim.drainEvents();
     while (sim.pendingPicker) {
       const cards = sim.pendingPicker.choices;
@@ -229,6 +244,7 @@ export function run({ job = 'hunter', spec = 0, tier = 2, level = 40, armor = tr
     if (tick % 3600 === 0) timeline.push({ s: Math.round(sim.elapsedMs / 1000), lv: sim.level, hp: Math.round(sim.hp) });
   }
   const r = sim.summary;
+  if (stageCalibration && (!r || r.aborted)) return { outcome: 'unfinished', seed };
   if (!r || r.aborted) throw new Error('未正常結算');
   const items = {}; for (const c of picked) if (c.kind === 'run_item') items[c.targetId] = (items[c.targetId] ?? 0) + 1;
   const boss = sim.monsters.find(m => m.defId === 'mastering' && !m.dead);
