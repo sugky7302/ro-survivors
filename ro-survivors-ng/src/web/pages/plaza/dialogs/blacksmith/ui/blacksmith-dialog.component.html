@@ -235,7 +235,7 @@
                   <div class="cost-row">
                     <span class="work-muted">{{ oreName(info.ore) }} ×{{ info.oreCount }}</span>
                     <strong [class.ro-shortage]="info.oreOwned < info.oreCount">
-                      {{ 'equipment.sockets.owned' | translate: { count: info.oreOwned } }}
+                      {{ 'npc.workshop.ownedCount' | translate: { count: info.oreOwned } }}
                     </strong>
                   </div>
                 </div>
