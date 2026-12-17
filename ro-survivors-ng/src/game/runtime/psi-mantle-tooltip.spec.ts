@@ -31,7 +31,7 @@ it('升級卡預覽也列護盾量與固定 20 秒，不出現持續時間百分
   sim.skills.push(createRuntimeSkillSlot('psi_mantle', false));
   const preview = sim.previewPickerChoice({ kind: BattlePickerChoiceKind.UpgradeSkill, targetId: 'psi_mantle',
     aspect: 'duration', amount: 5, rarity: 0 } as never)!;
-  const row = (detail: readonly { labelKey: string }[], key: string) => detail.find(r => r.labelKey === key) as { value: number; format?: string };
+  const row = (detail: readonly { labelKey: string }[], key: string) => detail.find(r => r.labelKey === key) as unknown as { value: number; format?: string };
   expect(row(preview.skill!.after.detail, 'skill.tooltip.duration')).toMatchObject({ value: 20, format: 'seconds' });
   expect(row(preview.skill!.after.detail, 'skill.tooltip.shieldAmount').value)
     .toBeGreaterThan(row(preview.skill!.before!.detail, 'skill.tooltip.shieldAmount').value);
