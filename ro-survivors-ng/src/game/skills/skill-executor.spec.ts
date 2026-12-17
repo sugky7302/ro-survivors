@@ -32,6 +32,7 @@ import {
 import { SKILL_REGISTRY } from './skill-registry.catalog';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS } from './skill-specs.catalog';
 import type { ActiveSkillSpec } from './skill-specs.schema';
+import { toPublicSkillSlot } from './skill-slots';
 
 /** 建立可觀察技能施放和戰鬥數值的測試宿主。 */
 function createMockHost(
@@ -1014,4 +1015,17 @@ it.each(['coldbolt', 'firebolt'])('%s 冷卻結束的那一步沒有敵人時，
   expect(casting).toBe(0);
   expect(slot.casts).toBe(1);
   expect(slot.castingMs).toBe(0);
+});
+
+it.each(['thunderstorm', 'meteor_storm'])('遠征範圍技 %s 一開始詠唱就帶出範圍提示，出手後清除', (id) => {
+  const { host } = createMockHost();
+  const battle = { ...host, expeditionAgi: 15, scheduleAction: (_: number, fn: () => void) => fn() } as typeof host;
+  const slot = createRuntimeSkillSlot(id, false);
+  tickSkillSlot(slot, 1, battle);
+  tickSkillSlot(slot, slot.cooldownMs + 1, battle);
+  expect(slot.castingMs).toBeGreaterThan(0);
+  expect(toPublicSkillSlot(slot).castVisual?.area?.radius).toBeGreaterThan(0);
+  tickSkillSlot(slot, slot.castingMs + 1, battle);
+  expect(slot.casts).toBe(1);
+  expect(slot.groundCast).toBeUndefined();
 });

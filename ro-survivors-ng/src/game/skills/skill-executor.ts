@@ -437,12 +437,20 @@ function tickPhasedSkill(
   }
   if (rest >= 0) {
     slot.retrying = false;
-    const area = readCastingArea(slot, spec, host);
+    // 詠唱開始時已固定的落點優先，與畫面上的範圍圈一致。
+    const stored = slot.groundCast;
+    slot.groundCast = undefined;
+    const area = stored ? stored.area : readCastingArea(slot, spec, host);
     if (area === null) slot.retrying = true;
     else releaseSkill(slot, spec, host, area ? { origin: { x: host.playerX, y: host.playerY }, area } : undefined);
     if (slot.retrying) clock.retryMs = 150;
     if (rest > 0) advanceExpeditionClock(clock, rest);
   }
   slot.castingMs = idle && clock.actionMs + clock.cooldownMs <= 1e-7 ? 0 : activeCastMs(clock);
+  // 詠唱開始當下就固定範圍，讓範圍提示從第一格詠唱就顯示。
+  if (slot.castingMs > 0 && !slot.isBasic && slot.groundCast === undefined) {
+    const area = readCastingArea(slot, spec, host);
+    if (area) slot.groundCast = { origin: { x: host.playerX, y: host.playerY }, area };
+  } else if (slot.castingMs <= 0) slot.groundCast = undefined;
   slot.cooldownMs = (clock.retryMs ?? 0) + clock.actionMs + clock.cooldownMs;
 }
