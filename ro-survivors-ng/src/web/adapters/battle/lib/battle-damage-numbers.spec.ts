@@ -148,6 +148,41 @@ describe('暴擊浮字', () => {
     numbers.dispose();
   });
 
+  it('疊圖上的下一段會保留上一段暴擊與星芒，保留最新累計黃字', () => {
+    const { numbers, draw, update } = setup(true);
+    const hit = { ...HIT, sumHits: true as const, numberSeries: { endsAtMs: 300 }, numberTargetId: 1 };
+    numbers.add({ ...hit, crit: true }, '#fff', 0);
+    update(0);
+    expect(draw()).toEqual(['burst', '14']);
+    numbers.add({ ...hit, amount: 25 }, '#fff', 0);
+    update(50);
+    expect(draw().sort()).toEqual(['14', '25', '39', 'burst']);
+    numbers.add({ ...hit, amount: 10 }, '#fff', 0);
+    update(0);
+    expect(draw().sort()).toEqual(['10', '14', '25', '49', 'burst']);
+    numbers.dispose();
+  });
+
+  it('同目標跨施放只保留最新出場的總傷，其他目標與單段數字不受影響', () => {
+    const { numbers, labels, update } = setup();
+    const hit = { ...HIT, sumHits: true as const, numberSeries: { endsAtMs: 300 }, numberTargetId: 1 };
+    for (const numberTargetId of [1, 2]) {
+      numbers.add({ ...hit, numberTargetId }, '#fff', 0);
+      numbers.add({ ...hit, numberTargetId }, '#fff', 0);
+    }
+    numbers.add({ ...HIT, hitCount: 2, amount: 100, numberTargetId: 1 }, '#fff', 0);
+    const next = { ...hit, numberSeries: { endsAtMs: 400 }, amount: 20 };
+    numbers.add(next, '#fff', 0);
+    update(0);
+    expect(labels().filter(label => label === '28')).toHaveLength(2);
+    numbers.add(next, '#fff', 0);
+    update(69);
+    expect(labels().sort()).toEqual(['14', '14', '14', '14', '20', '20', '28', '40', '50']);
+    update(1);
+    expect(labels().sort()).toEqual(['100', '14', '14', '14', '14', '20', '20', '28', '50', '50']);
+    numbers.dispose();
+  });
+
   it('累計黃字每打一段就更新，不等整組打完', () => {
     const { numbers, labels, update } = setup();
     const numberSeries = { endsAtMs: 300 };
@@ -157,10 +192,10 @@ describe('暴擊浮字', () => {
     expect(labels()).toEqual(['14']);
     numbers.add({ ...hit, amount: 25 }, '#fff', 0);
     update(0, 100);
-    expect(labels()).toContain('39');
+    expect(labels().sort()).toEqual(['14', '25', '39']);
     numbers.add({ ...hit, amount: 10 }, '#fff', 0);
     update(0, 200);
-    expect(labels()).toContain('49');
+    expect(labels().sort()).toEqual(['10', '14', '25', '49']);
     expect(labels()).not.toContain('39');
     update(100, 300);
     expect(labels().filter((label) => label === '49')).toHaveLength(1);

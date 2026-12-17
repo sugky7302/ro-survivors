@@ -42,6 +42,8 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     key: string;
     kind: NumberKind;
     at: number;
+    totalTargetId?: number;
+    replacedAt?: number;
     x: number;
     y: number;
     z: number;
@@ -63,8 +65,6 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     count: number;
     sum: number;
     end: number;
-    /** 目前顯示的累計黃字。每打一段就換成新的總數。 */
-    total?: Floating;
   }
 
   const LIMIT = { high: 120, mid: 60, low: 25 } as const;
@@ -134,15 +134,11 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         const sequence: Sequence = {
           event, count: (previous?.count ?? 0) + 1, sum: (previous?.sum ?? 0) + event.amount,
           end: event.numberFinishedAtMs ?? Math.max(elapsedMs, series.endsAtMs),
-          ...(previous?.total && { total: previous.total }),
         };
         targets.set(event.numberTargetId, sequence);
         // 每打一段就以最新總數取代黃字，不等整組打完。
         if (event.sumHits && sequence.count > 1) {
-          if (sequence.total) this.discard(sequence.total);
-          const total = this.spawn(event, NumberKind.Total, sequence.sum, TOTAL_COLOR, 0, 0, TOTAL_GAP);
-          if (total) sequence.total = total;
-          else delete sequence.total;
+          this.spawn(event, NumberKind.Total, sequence.sum, TOTAL_COLOR, 0, 0, TOTAL_GAP);
         }
         if (event.sumHits && this.preferences.comboSummaryOnly) return;
       }
@@ -183,7 +179,13 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
 
     /** 依圖層與預定出場時間穩定插入，池中精靈的原始建立順序不參與排序。 */
     private spawn(event: NumberEvent, kind: NumberKind, amount: number, color: string,
-      direction: number, delay = 0, offset = 0, stackHeight = 0, velocity?: number): Floating | undefined {
+      direction: number, delay = 0, offset = 0, stackHeight = 0, velocity?: number): void {
+      const targetId = kind === NumberKind.Total && event.type === 'damage' ? event.numberTargetId : undefined;
+      // 即時黃字沿用舊黃字的名額，避免在滿額時擠掉仍在播放的單段數字。
+      if (targetId !== undefined && !delay) {
+        const old = this.numbers.find(item => item.totalTargetId === targetId && item.at <= this.clock);
+        if (old) this.discard(old);
+      }
       const motion = NUMBER_MOTION[kind];
       // 陣列已依圖層、出場時間排序。先為整組暴擊預留位置，避免回收一半留下孤立的數字。
       const required = kind === NumberKind.Burst ? 2 : 1;
@@ -216,7 +218,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         variant: burst ? 'burst' + Boolean(this.burst) : 'digits' + Boolean(this.atlas), width, height,
         paint: ctx => burst ? this.paintBurst(ctx) : this.paintNumber(ctx, text, color),
       });
-      if (!entry) return undefined;
+      if (!entry) return;
       const at = this.clock + delay;
       const sprite = this.sprites.acquire(entry.texture, 19 + motion.layer);
       sprite.visible = false;
@@ -240,7 +242,16 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         index--;
       }
       this.numbers.splice(index, 0, item);
-      return item;
+      if (targetId !== undefined) {
+        item.totalTargetId = targetId;
+        // 同目標的黃字依實際出場順序替換。先排程的末段可能晚於下一次施放。
+        let previous: Floating | undefined;
+        for (const total of this.numbers) {
+          if (total.totalTargetId !== targetId) continue;
+          if (previous) previous.replacedAt = total.at;
+          previous = total;
+        }
+      }
     }
 
     /** 使用實際呈現間隔推進既有浮字，新命中的星芒與數字從同一幀開始播放。 */
@@ -268,7 +279,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       for (const item of this.numbers) {
         const age = this.clock - item.at;
         const { kind, sprite, pose, x, y, z } = item;
-        if (age >= NUMBER_MOTION[kind].life) {
+        if (age >= NUMBER_MOTION[kind].life || (item.replacedAt !== undefined && this.clock >= item.replacedAt)) {
           this.remove(item);
           continue;
         }
@@ -455,7 +466,6 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       context.fillText(amount, width / 2, height / 2, width - 4);
     }
 
-    /** 歸還精靈與紋理參照，排程尚未出場也必須回收。 */
     /** 從顯示清單移除一個浮字並釋放精靈。 */
     private discard(item: Floating): void {
       const index = this.numbers.indexOf(item);
@@ -464,6 +474,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       this.remove(item);
     }
 
+    /** 歸還精靈與紋理參照，排程尚未出場也必須回收。 */
     private remove(item: Floating): void {
       this.batches?.remove(item.sprite);
       this.sprites.release(item.sprite);

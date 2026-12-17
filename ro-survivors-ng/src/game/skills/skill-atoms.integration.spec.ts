@@ -332,6 +332,7 @@ describe('技能原子化', () => {
           if (event.type !== 'damage' || event.skillId !== skill) continue;
           hits++;
           expect(event.hitCount).toBe(count);
+          expect(event.numberTargetId).toBeTypeOf('number');
           expect(event.sumHits).toBeUndefined();
         }
       }
