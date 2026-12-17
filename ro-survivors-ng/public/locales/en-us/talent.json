@@ -5589,13 +5589,13 @@
   "mage1Slow": {
     "name": "Lingering Frost",
     "description": {
-      "1": "Fire Bolt, Cold Bolt and Lightning Bolt share the skill upgrades picked this run."
+      "1": "Fire Bolt and Lightning Bolt become Cold Bolt. All three share skill upgrades. The two converted skills keep their run bonuses but gain no effects from other talents."
     }
   },
   "mage1WaterConduit": {
     "name": "Ice Conduit",
     "description": {
-      "1": "Cold Bolt also gets the upgrades of Fire Bolt and Lightning Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity. With Lingering Frost, the Fire Bolt and Lightning Bolt turned into Cold Bolt get all of this too."
+      "1": "Cold Bolt also gets the upgrades of Fire Bolt and Lightning Bolt: the ones gained during the run (damage, targets, bolts, cooldown...), their talents, their gear damage and their Deity."
     }
   },
   "mage1WaterInfusion": {

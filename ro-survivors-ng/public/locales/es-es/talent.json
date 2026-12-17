@@ -5589,13 +5589,13 @@
   "mage1Slow": {
     "name": "Escarcha persistente",
     "description": {
-      "1": "Saeta de fuego, Saeta de hielo y Saeta de rayo comparten las mejoras de habilidad elegidas en la partida."
+      "1": "Saeta de fuego y Saeta de rayo se convierten en Saeta de hielo. Las tres comparten las mejoras de habilidad. Las dos convertidas conservan las bonificaciones de la partida y no reciben efectos de otros talentos."
     }
   },
   "mage1WaterConduit": {
     "name": "Conducto gélido",
     "description": {
-      "1": "Saeta de hielo se lleva también las mejoras de Saeta de fuego y Saeta de rayo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity. Con Escarcha persistente, Saeta de fuego y Saeta de rayo convertidos en Saeta de hielo también se lo llevan."
+      "1": "Saeta de hielo se lleva también las mejoras de Saeta de fuego y Saeta de rayo: las que ganen en la partida (daño, objetivos, bolts, enfriamiento...), sus talentos, su daño de equipo y su Deity."
     }
   },
   "mage1WaterInfusion": {
