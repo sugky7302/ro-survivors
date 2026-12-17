@@ -74,14 +74,25 @@ function emblem(index) {
     '<path fill="' + ink + '" d="' + path + '"/>';
   return svg;
 }
+export function appendGuildLabel(node, badge) {
+  node.append(el("span", badge.name, "guild-name"));
+  if (badge.title) node.append(` [${badge.title}]`);
+}
 export function paintGuildBadge(label, badge) {
   if (!label) return;
   label.querySelector(".guild-tag")?.remove();
+  label.removeAttribute("aria-description");
   if (!badge) return;
   const tag = el("span", null, "guild-tag");
-  tag.title = badge.name;
-  tag.append(emblem(badge.emblem));
-  label.prepend(tag);
+  // Fit the built-in shield's painted bounds to the 20px nameplate slot.
+  const crest = emblem(badge.emblem);
+  crest.setAttribute("viewBox", "1 2 22 20");
+  crest.setAttribute("preserveAspectRatio", "none");
+  tag.append(crest);
+  appendGuildLabel(tag, badge);
+  tag.title = tag.textContent;
+  label.append(tag);
+  label.setAttribute("aria-description", tag.textContent);
 }
 export function guildCommand(text) {
   const match = /^\/guild(?:\s+"([^"]*)")?$/i.exec(text.trim());
@@ -99,7 +110,7 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
   let tab = "info", proposed = "", draft = "", unread = false, timer, poll;
   const guild = () => data?.guild;
   const rights = () => guild()?.roles[guild().rank];
-  const badge = () => guild()?.display ? {name:guild().name, emblem:guild().emblem} : undefined;
+  const badge = () => guild()?.display ? {name:guild().name, emblem:guild().emblem, title:rights().title} : undefined;
   // A missing badge can also mean hidden membership or a pending snapshot.
   const canReceiveInvites = () => data?.guild === null && ready();
 
@@ -342,10 +353,10 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
     display.checked = g.display;
     display.onchange = () => {
       const show = display.checked;
-      void act("display",{display:show},show ? "南門已顯示會徽。" : "已隱藏會徽。");
+      void act("display",{display:show},show ? "南門已顯示會徽、公會名與職位。" : "已隱藏會徽、公會名與職位。");
     };
     const label = el("label");
-    label.append(display,"在南門名牌顯示會徽與公會名稱");
+    label.append(display,"在南門名牌顯示會徽、公會名與職位");
     content.append(heading,label,el("h3","公會公告"),el("p",g.notice || "尚無公告。","guild-notice"));
     if (game?.war) {
       const entry=button("公會戰 · 普隆德拉",openWar,true);

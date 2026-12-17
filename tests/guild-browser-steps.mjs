@@ -127,9 +127,31 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
       return await verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen});
     }
     await guild(a).getByRole("checkbox").check();
-    await guild(a).getByText("南門已顯示會徽。").waitFor();
+    await guild(a).getByText("南門已顯示會徽、公會名與職位。").waitFor();
     await click(a,"關閉");
-    await b.locator(".town-player-name .guild-tag").waitFor();
+    for (const label of [a.locator(".lobby-name.self"), b.locator(".town-player-name")]) {
+      await label.getByText("星光旅團 [會長]",{exact:true}).waitFor();
+      assert.ok(await label.evaluate(node => {
+        const bounds = text => {
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          return range.getBoundingClientRect();
+        };
+        const name = bounds(node.firstChild);
+        const guild = bounds(node.querySelector(".guild-name"));
+        const title = bounds(node.querySelector(".guild-tag").lastChild);
+        const crest = node.querySelector(".guild-crest");
+        const slot = crest.getBoundingClientRect();
+        const shield = crest.querySelector("path").getBoundingClientRect();
+        return slot.width === 20 && slot.height === 20 &&
+          Math.abs(shield.width - 20) < .01 && Math.abs(shield.height - 20) < .01 &&
+          Math.abs(name.left - shield.right - 4) < .01 && Math.abs(guild.left - shield.right - 4) < .01 &&
+          guild.top > name.top &&
+          Math.abs(guild.top - title.top) < 1 && title.left > guild.right;
+      }), "a 20px crest sits 4px left of both the name and the guild [role] line");
+    }
+    await screen(a,"nameplate");
+    await screen(b,"nameplate-mobile");
     await a.locator(".town-player-name").click();
     assert.equal(await invite(a).textContent(),"邀請入會");
     if(process.env.GUILD_SCREENSHOTS) await a.locator("#player-menu").screenshot({animations:"disabled",path:process.env.GUILD_SCREENSHOTS+"/player-menu.png"});
@@ -148,6 +170,9 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     assert.ok(await a.locator("#player-menu").isVisible(),"joining updates an open menu");
     assert.equal(await a.locator(".town-player-name .guild-tag").count(),0,"membership is hidden by default");
     if(process.env.GUILD_SCREENSHOTS) await a.locator("#player-menu").screenshot({animations:"disabled",path:process.env.GUILD_SCREENSHOTS+"/member-menu.png"});
+    await guild(b).getByRole("checkbox").check();
+    await a.locator(".town-player-name .guild-tag").filter({hasText:"星光旅團 [會員]"}).waitFor();
+    await a.locator("#player-menu").getByText("星光旅團 [會員]",{exact:true}).waitFor();
     await closeMenu(a);
     await a.locator("#town-guild").click();
     await click(b,"關閉");
@@ -170,6 +195,8 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await c.context().close();
     await b.locator("#town-guild").click();
     await guild(b).getByText(/我的職位.*新人教官/).waitFor();
+    await a.locator(".town-player-name .guild-tag").filter({hasText:"星光旅團 [新人教官]"}).waitFor();
+    assert.equal(await b.locator(".lobby-name.self .guild-tag").textContent(),"星光旅團 [新人教官]");
     await click(a,"公會頻道");
     await click(b,"關閉");
     await b.locator("#town-guild-chat").click();
@@ -186,6 +213,8 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await person.getByText("移除",{exact:true}).click();
     await click(a,"確認移除");
     await guild(b).getByText("加入公會",{exact:true}).waitFor();
+    await a.locator(".town-player-name .guild-tag").waitFor({state:"detached"});
+    assert.equal(await b.locator(".lobby-name.self .guild-tag").count(),0);
     assert.equal(await guild(b).locator("#guild-log").count(),0);
     await guild(b).getByPlaceholder("完整公會名稱").fill("星光旅團");
     await click(b,"申請加入");

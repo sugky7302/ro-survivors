@@ -60,6 +60,21 @@ test("remote avatar assets and chat strings are bounded", () => {
   assert.equal(Array.from(cleanText("南".repeat(1000))).length, 160);
 });
 
+test("guild nameplates accept legacy peers and show only a bounded, optional title", () => {
+  const id = crypto.randomUUID();
+  const peer = {
+    v:TOWN_VERSION, map:TOWN_MAP, id, name:"官方測試員", look:{job:"swordsman",gender:"m"},
+    motion:{type:"stop",x:45,y:45,f:0,at:1,seq:0},
+  };
+  const read = guild => parsePeer({...peer,guild}, id, openArea(), new Set(["swordsman"])).guild;
+  const badge = {name:"TEST工會UI",emblem:1};
+  assert.deepEqual(read(badge), badge);
+  assert.deepEqual(read({...badge,title:"\n會長\u202e"}), {...badge,title:"會長"});
+  assert.deepEqual(read({...badge,title:42}), badge);
+  assert.deepEqual(read({...badge,title:"甲".repeat(13),invite:true}), {...badge,title:"甲".repeat(12)});
+  assert.equal(read({title:"會長",emblem:1}), undefined);
+});
+
 test("cosmetic hats use the renderable headgear catalog rather than the combat item list", () => {
   const jobs = new Set(["swordsman"]);
   const equipment = { items: new Set([1101]), headgear: new Set([5528, 19998, 400745]), cartCount: 5 };

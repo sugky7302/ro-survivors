@@ -1,4 +1,4 @@
-import {guildService} from "./standalone-guilds.js";
+import {appendGuildLabel, guildService} from "./standalone-guilds.js";
 import {DUEL_UI_ENABLED} from "./standalone-duel-protocol.js";
 import {pvpRoomLimit} from "./standalone-pvp-protocol.js";
 import {PARTY_LIMIT} from "./standalone-party-protocol.js";
@@ -163,7 +163,11 @@ export function mountTownPartyInvites({lobby,townFriends,getNetwork,getParty,sys
       if(canRecruit())guildService.invitePlayer(peer.name,{peer:peer.id,contact:peer.friendContact});
     });
     function updateGuild(){
-      if(peer.guild){tag.textContent=peer.guild.name;name.after(tag);}
+      if(peer.guild){
+        tag.replaceChildren();
+        appendGuildLabel(tag,peer.guild);
+        name.after(tag);
+      }
       else tag.remove();
       if(canRecruit())lastInvite.after(recruit);
       else recruit.remove();
