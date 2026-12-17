@@ -130,14 +130,14 @@ describe('角色資訊分項', () => {
       expect(row.total, row.key).toBe(row.base);
     }
     // 沒有任何加成時，傷害加成顯示 0%。
-    expect(rows.find((row) => row.key === 'damageMult')?.total).toBe(Math.round((1.03 ** 29 - 1) * 100));
+    expect(rows.find((row) => row.key === 'damageMult')?.total).toBe(0);
     // 暴擊傷害以 0% 為基準，基礎暴擊（1.5 倍）顯示為 +0%。
     expect(rows.find((row) => row.key === 'critMult')?.total).toBe(0);
   });
 });
 
-/** 角色 Lv.30 的等級傷害倍率（每級 ×1.03）。 */
-const LEVEL_30_DAMAGE = 1.03 ** 29;
+/** 局內 Lv.12 的等級傷害倍率（每級 ×1.03，看局內等級而非帳號角色等級）。 */
+const RUN_LEVEL_12_DAMAGE = 1.03 ** 11;
 
 describe('同一角色與精煉裝備的開局基準', () => {
   it('角色與訓練複本採用開局值，圖鑑以 100 HP 和手動輸入的裝備攻擊力試算', () => {
@@ -172,12 +172,12 @@ describe('同一角色與精煉裝備的開局基準', () => {
   it('先套用被動、料理及敏捷靈巧增益，再計算等級、塔強化與指定機率', () => {
     const input = { ...makeCharacter(), runLevel: 12, passives: PASSIVES, runItems: RUN_ITEMS, agiDexBuff: 0.2 };
     const { stats } = projectBattleStats(input);
-    expect(stats).toMatchObject({ maxHp: 289, atkRanged: 51.32, doubleChance: 0, damageMult: expect.closeTo(1.37 * LEVEL_30_DAMAGE) });
+    expect(stats).toMatchObject({ maxHp: 289, atkRanged: 51.32, doubleChance: 0, damageMult: expect.closeTo(1.37 * RUN_LEVEL_12_DAMAGE) });
     const tower = projectBattleStats(input, { damage: 2 }, { attributes: { dex: 10 }, crit: 0, double: 2 });
-    expect(tower.stats.damageMult).toBeCloseTo(1.37 * 1.1 * LEVEL_30_DAMAGE);
+    expect(tower.stats.damageMult).toBeCloseTo(1.37 * 1.1 * RUN_LEVEL_12_DAMAGE);
     expect(tower.stats).toMatchObject({ dex: 12, critChance: 0, doubleChance: 2 });
     expect(input.character.stats.dex).toBe(3);
-    expect(computeLoadoutStats(input).stats).toMatchObject({ dex: 3, maxHp: 289, damageMult: expect.closeTo(1.03 * LEVEL_30_DAMAGE) });
+    expect(computeLoadoutStats(input).stats).toMatchObject({ dex: 3, maxHp: 289, damageMult: expect.closeTo(1.03) });
     expect(adjustedHp(110, 143, 151)).toBe(118);
     expect(adjustedHp(148, 151, 143)).toBe(143);
     expect(adjustedHp(110, 151, 143)).toBe(110);
@@ -190,8 +190,8 @@ describe('同一角色與精煉裝備的開局基準', () => {
     };
     const legacy = computeBattleStats(input).stats;
     const easy = computeBattleStats({ ...input, easyMode: true, overflowRules: true }).stats;
-    expect(legacy).toMatchObject({ damageMult: expect.closeTo(4.03 * LEVEL_30_DAMAGE), critMult: 1.6 });
-    expect(easy).toMatchObject({ damageMult: expect.closeTo(5.03 * LEVEL_30_DAMAGE), critMult: 1.5 });
+    expect(legacy).toMatchObject({ damageMult: expect.closeTo(4.03), critMult: 1.6 });
+    expect(easy).toMatchObject({ damageMult: expect.closeTo(5.03), critMult: 1.5 });
     for (const stats of [legacy, easy]) {
       expect(stats).toMatchObject({ flee: 0.5, damageReduction: 0.6, critChance: 1.536, doubleChance: 2 });
     }

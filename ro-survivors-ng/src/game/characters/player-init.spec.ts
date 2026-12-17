@@ -98,7 +98,7 @@ describe('player-init 屬性合成', () => {
     expect(after.luckDiscoveryBonus).toBeCloseTo((100 + 100 / 101) * 0.002, 10);
   });
 
-  it('正確套用六維素質衍生屬性、局內升級不附送生命與傷害與騎士二轉係數', () => {
+  it('正確套用六維素質衍生屬性、局內升級每級傷害 ×1.03、不附送生命與騎士二轉係數', () => {
     const knight = makeTestCharacter({
       promotion: 'knight',
       stats: { str: 30, agi: 20, vit: 25, int: 5, dex: 15, luk: 10 },
@@ -121,7 +121,8 @@ describe('player-init 屬性合成', () => {
     expect(lv1.derived.jobRank).toBe(2);
     expect(lv1.derived.skillMelee).toBeLessThan(1);
     expect(lv1.stats.atk).toBe(30);
-    expect(lv11.stats.damageMult).toBeCloseTo(lv1.stats.damageMult, 5);
+    // 局內等級每級傷害 ×1.03（Arvin 12/17）。
+    expect(lv11.stats.damageMult).toBeCloseTo(lv1.stats.damageMult * 1.03 ** 10, 5);
     expect(lv11.stats.maxHp).toBe(lv1.stats.maxHp);
   });
 
