@@ -90,7 +90,7 @@ interface DpsRowModel {
                 <b>{{ detail.detailPercentText }}</b>
                 @if (detail.sinceText !== null) {
                   <span>{{ 'battle.damage.dealingDamageSince' | translate }}</span>
-                  <b>{{ 'battle.damage.min' | translate }} {{ detail.sinceText }}</b>
+                  <b>{{ detail.sinceText }}</b>
                 }
               </div>
             </div>
