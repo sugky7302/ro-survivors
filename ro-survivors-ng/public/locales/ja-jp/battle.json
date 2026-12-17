@@ -64,6 +64,17 @@
     "armor": "アーマー",
     "critChance": "クリティカル率",
     "critMult": "クリティカルダメージ",
+    "damageSources": {
+      "gear": "装備効果",
+      "cards": "装着カード",
+      "talents": "才能",
+      "items": "戦闘中のアイテム",
+      "passives": "パッシブスキル",
+      "refine": "精錬（乗算）",
+      "level": "戦闘中のレベルアップ（毎回 {rate}、{count} 回乗算）",
+      "tower": "塔の強化（乗算）",
+      "total": "全体ダメージ増加（丸め前）"
+    },
     "damageMult": "ダメージ増加",
     "damageReduction": "ダメージ軽減",
     "haste": "クールダウン短縮",
@@ -75,6 +86,10 @@
     "attackSpeed": "ASPD",
     "attackSpeedValue": "{aspd}（{rate} 回/s）",
     "attackSpeedOverflow": "{value} | 通常攻撃 {multiplier}x",
+    "skillSeconds": "スキル（秒）",
+    "cast": "詠唱",
+    "action": "固定動作",
+    "cooldown": "クールダウン",
     "attackSpeedHint": "「装備なし」の ASPD は武器の攻撃速度に自身の AGI を加えた値です。"
   },
   "overflow": {

@@ -89,3 +89,19 @@ describe('戰鬥角色資訊視窗', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 });
+
+it('技能表依序保留詠唱、固定動作和冷卻的零秒值', async () => {
+  const { root } = await openWindow({
+    ...view, timings: [{ id: 'bash', name: 'battle.stats.title', seconds: ['0.000', '0.300', '0.000'] }],
+  });
+  expect([...root.querySelectorAll('.stat-scroll .skill-times td')].map(cell => cell.textContent?.trim()))
+    .toEqual(['0.000', '0.300', '0.000']);
+});
+
+it('全域傷害來源緊接在傷害加成下方，保留每級成長的小數', async () => {
+  const { root } = await openWindow({
+    ...view, rows: [{ key: 'damageMult', unit: 'percent', base: 0, gear: 8, run: 7, total: 15 }],
+    damageSources: [{ label: '局內升級（每級 +3%，連乘 2 次）', value: '+6.09%' }],
+  });
+  expect(root.querySelector('[data-stat="damageMult"] + .damage-sources')?.textContent).toContain('+6.09%');
+});

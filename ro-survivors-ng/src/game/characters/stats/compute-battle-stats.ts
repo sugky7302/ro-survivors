@@ -106,6 +106,19 @@ export function queryTalentExt(derived: Pick<BattleDerivedPower, 'ext'>, key: st
 
 /** 裝備／天賦／成就組裝後的戰前配置摘要 */
 export interface BattleLoadoutSummary {
+  /** 保留各來源的實際增量及獨立乘區，讓角色視窗不必重算裝備和被動效果。 */
+  readonly damageSources: {
+    readonly gear: number;
+    readonly cards: number;
+    readonly talents: number;
+    readonly items: number;
+    readonly passives: number;
+    readonly refine: number;
+    readonly levelRate: number;
+    readonly levelSteps: number;
+    readonly levelFactor: number;
+    readonly beforeTower: number;
+  };
   readonly weaponItemId?: number;
   readonly weaponType?: WeaponType;
   readonly shieldItemId?: number;
@@ -228,7 +241,7 @@ function talentTargets(key: string): string[] {
 
 /**
  * 計算角色完整戰鬥屬性、內部威力倍率與戰前配置摘要。
- * 先合計職業、裝備與局內效果，再按基本等級換算六素質。局內升級只透過選卡影響面板。
+ * 先合計職業、裝備與局內效果，再按基本等級換算六素質。局內等級成長獨立乘算。
  */
 export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStats {
   const { character, stash } = input;
@@ -275,6 +288,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
 
   // 3. 裝備基礎值、精煉、靜態詞條、稀有隱性、詞綴、卡片
   let powerMultiplier = 1;
+  let cardDamage = 0;
   let defenseBonus = 0;
   const exaltedDamage: Record<string, number> = {};
   let attackRate = 0;
@@ -353,6 +367,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     }
 
     // 3e. 鑲嵌卡片（非擴充模式僅讀原作 CARD_CATALOG；擴充模式一併讀取 EXPANDED_CARD_CATALOG）
+    const beforeCards = stats.damageMult;
     for (const cardId of instance.cards) {
       if (!cardId) continue;
       equippedCardIds.push(cardId);
@@ -367,7 +382,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
         }
       }
     }
-
+    cardDamage += stats.damageMult - beforeCards;
   }
 
   // 鐘塔卡片：飛行魔書讓服事系每張額外 +1 INT／護甲；時間支配者提高 MATK。
@@ -380,6 +395,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const gearProjectiles = useForgeSkillRules ? stats.extraProjectiles : undefined;
   const equipmentSkillMods = useForgeSkillRules
     ? Object.fromEntries(Object.entries(skillMods).map(([id, mod]) => [id, { ...mod }])) : undefined;
+
+  const afterGear = stats.damageMult;
 
   // 4. 天賦（屬性增量、技能修飾、起始技能、習得技能）
   const learnedSkills: string[] = [];
@@ -502,6 +519,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   stats.reachBase = stats.reachMult - 1;
   stats.speedBase = stats.speedMult - 1;
 
+  const beforeItems = stats.damageMult;
+
   // 7. 局內道具（runItems；擴充模式一併支援 E4 5 種擴充料理／消耗品）
   const diminishEnabled = !input.easyMode;
   for (const [itemId, entry] of Object.entries(input.runItems)) {
@@ -524,6 +543,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       }
     }
   }
+
+  const beforePassives = stats.damageMult;
 
   // 8. 局內被動技能（套用 _w 遞減曲線）
   for (const [passiveId, progress] of Object.entries(input.passives)) {
@@ -626,6 +647,8 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   const ghostDefense = equippedCardIds.includes(4047);
   const neutralResist = ghostDefense ? expandedDefenseModifiers.reduce((sum, mod) =>
     mod.kind === 'elementResist' && mod.target === 'neutral' ? sum + mod.value : sum, elementResists['neutral'] ?? 0) : 0;
+  const levelSteps = Math.max(0, input.runLevel - 1);
+  const levelFactor = (1 + RUN_LEVEL_DAMAGE_PER_LEVEL) ** levelSteps;
   const publicStats: BattlePlayerStats = {
     str: stats.str,
     agi: stats.agi,
@@ -645,7 +668,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     maxHp: stats.maxHp,
     maxHpPct: stats.maxHpPct,
     // 局內等級成長：每級傷害 ×1.03（乘法）。Arvin 12/17 確認看局內等級，不是帳號角色等級。
-    damageMult: stats.damageMult * powerMultiplier * (1 + RUN_LEVEL_DAMAGE_PER_LEVEL) ** Math.max(0, input.runLevel - 1),
+    damageMult: stats.damageMult * powerMultiplier * levelFactor,
     ...(powerMultiplier !== 1 && { refineMultiplier: powerMultiplier }),
     ...(ghostDefense && { ghostDefense: true, ghostBonus: Math.max(0, neutralResist - 0.75) / 2 }),
     ...(Object.keys(exaltedDamage).length && { exaltedDamage }),
@@ -748,6 +771,16 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   );
 
   const loadout: BattleLoadoutSummary = {
+    damageSources: {
+      gear: afterGear - 1 - cardDamage,
+      cards: cardDamage,
+      talents: beforeItems - afterGear,
+      items: beforePassives - beforeItems,
+      passives: stats.damageMult - beforePassives,
+      refine: powerMultiplier - 1,
+      levelRate: RUN_LEVEL_DAMAGE_PER_LEVEL, levelSteps, levelFactor,
+      beforeTower: publicStats.damageMult,
+    },
     weaponItemId: weaponEntry?.instance.itemId,
     weaponType,
     shieldItemId: shieldEntry?.instance.itemId,

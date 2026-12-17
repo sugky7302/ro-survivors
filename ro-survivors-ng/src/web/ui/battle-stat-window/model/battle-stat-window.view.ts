@@ -34,7 +34,11 @@ export interface BattleAttackSpeedRowView {
 
 /** 角色資訊視窗的完整顯示資料。 */
 export interface BattleStatWindowView {
+  /** 依技能槽順序列出詠唱、固定動作與冷卻秒數。 */
+  readonly timings?: readonly { readonly id: string; readonly name: string; readonly seconds: readonly string[] }[];
   readonly rows: readonly BattleStatRowView[];
+  /** 依加算、乘算與最終實值的順序列出全域傷害來源。 */
+  readonly damageSources?: readonly { readonly label: string; readonly value: string }[];
   /** 攻擊速度（ASPD）列，沒有普攻槽時省略。 */
   readonly attackSpeed?: BattleAttackSpeedRowView;
   /** 不分來源相加的實際速度與機率分布。 */

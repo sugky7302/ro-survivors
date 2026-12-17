@@ -64,6 +64,17 @@
     "armor": "Armadura",
     "critChance": "Crítico",
     "critMult": "Daño crítico",
+    "damageSources": {
+      "gear": "Equipo",
+      "cards": "Cartas insertadas",
+      "talents": "Talentos",
+      "items": "Objetos de la partida",
+      "passives": "Habilidades pasivas",
+      "refine": "Refinamiento (multiplicativo)",
+      "level": "Niveles de partida ({rate} por nivel, {count} multiplicaciones)",
+      "tower": "Mejoras de torre (multiplicativas)",
+      "total": "Bonificación global antes del redondeo"
+    },
     "damageMult": "Daño extra",
     "damageReduction": "Daño recibido",
     "haste": "Celeridad",
@@ -75,6 +86,10 @@
     "attackSpeed": "ASPD",
     "attackSpeedValue": "{aspd} ({rate}/s)",
     "attackSpeedOverflow": "{value} | básico {multiplier}x",
+    "skillSeconds": "Habilidad (s)",
+    "cast": "Lanzamiento",
+    "action": "Acción fija",
+    "cooldown": "Recarga",
     "attackSpeedHint": "El ASPD base es la velocidad del arma más tu propia AGI."
   },
   "overflow": {
