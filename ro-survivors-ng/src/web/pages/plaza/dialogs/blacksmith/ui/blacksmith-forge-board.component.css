@@ -1,12 +1,13 @@
 /* 工坊：左邊舞台，右邊操作欄。窄螢幕改為上下排列。 */
-:host { display: block; min-width: 0; }
-.board { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; min-width: 0; }
+:host { display: block; min-width: 0; height: 100%; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: stretch; height: 100%; min-width: 0; }
 .bench { min-width: 0; }
 .ops {
-  position: sticky; top: 0; display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 14px;
+  display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 14px;
   border: 1px solid var(--ro-line); background: linear-gradient(180deg, light-dark(#ffffff, var(--ro-surface)), light-dark(#eef3fc, var(--ro-panel-2)));
   box-shadow: 0 2px 0 var(--ro-line), 0 8px 20px #1f2f6a14;
 }
+.ops { align-content: start; overflow: auto; }
 .ops h4 { margin: 0; font-size: 18px; }
 .ops p { margin: 0; }
 .op-row { display: grid; gap: 10px; }

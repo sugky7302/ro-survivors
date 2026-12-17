@@ -7,6 +7,10 @@
   [closeLabel]="'global.close' | translate"
   (closed)="closed.emit()"
 >
+  @if (activeTab() === 'forge') {
+    <ro-tabs roWindowHeaderExtra class="header-tabs" [tabs]="workTabs()" [activeId]="service().id"
+      [ariaLabel]="'npc.names.smith' | translate" (activeIdChange)="selectTab($event)" />
+  }
   <span roWindowHeaderExtra class="work-wallet">{{ 'npc.workshop.kafra' | translate: { count: stash().kafra } }}</span>
 
   <div class="work-layout">
@@ -66,6 +70,7 @@
     <section class="smith-detail work-main">
       @let gear = selectedGear();
       @let info = preview();
+      @if (activeTab() !== 'forge') {
       <div class="work-item" [class.quality-card]="gear"
         [attr.data-quality]="gear?.quality">
         @if (gear) {
@@ -79,6 +84,8 @@
       </div>
       <ro-tabs class="smith-tabs" appearance="underline" [tabs]="workTabs()" [activeId]="service().id"
         [ariaLabel]="'npc.names.smith' | translate" (activeIdChange)="selectTab($event)" />
+
+      }
 
       <div class="smith-panel" role="tabpanel" [attr.aria-label]="activeLabel()" [attr.data-work-tab]="activeTab()">
         @if (activeTab() === 'upgrade' && upgrade(); as draft) {

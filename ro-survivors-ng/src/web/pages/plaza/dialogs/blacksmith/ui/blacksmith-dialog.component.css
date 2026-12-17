@@ -79,3 +79,8 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
 }
 
 .cand.blocked { opacity: .55; filter: grayscale(.7); cursor: default; }
+
+/* 鑄造工坊：標題列放分頁，主區填滿高度。 */
+.forge-full .work-layout { height: 100%; }
+.forge-full .work-main { display: flex; flex-direction: column; padding: 14px; min-height: 0; }
+.forge-full .smith-panel { flex: 1; min-height: 0; padding-top: 0; }

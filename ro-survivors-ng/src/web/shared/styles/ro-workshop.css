@@ -258,3 +258,8 @@
   height: min(940px, calc((100dvh - 24px) / var(--ui)));
 }
 .work-window.forge-full { --work-side: 21%; }
+.work-window.forge-full .ro-title-text { flex: 0 0 240px; }
+.work-window.forge-full ro-tabs.header-tabs { margin-inline: auto; text-shadow: none; font-size: 15px; }
+.work-window.forge-full ro-tabs.header-tabs .tabs { background: color-mix(in srgb, #1d2d57 55%, transparent); border-color: #ffffff55; }
+.work-window.forge-full ro-tabs.header-tabs .tab-btn:not([aria-selected='true']) { color: #dbe6ff; }
+.work-window.forge-full ro-tabs.header-tabs .tab-btn:hover:not([aria-selected='true']) { color: #fff; background: #ffffff26; }

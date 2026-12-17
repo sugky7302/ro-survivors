@@ -62,12 +62,16 @@ export class BlacksmithForgeStageComponent {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly avail = signal(WIDTH);
+  private readonly availH = signal(10_000);
 
   constructor() {
     // 依可用寬度縮小畫布，窄視窗仍能看到完整版面。
     afterNextRender(() => {
       const el = this.host.nativeElement;
-      const measure = () => this.avail.set(el.clientWidth || WIDTH);
+      const measure = () => {
+        this.avail.set(el.clientWidth || WIDTH);
+        this.availH.set(el.clientHeight || 10_000);
+      };
       measure();
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(measure);
@@ -76,7 +80,8 @@ export class BlacksmithForgeStageComponent {
     });
   }
 
-  protected readonly scale = computed(() => Math.min(1, Math.max(0.5, (this.avail() - 24) / WIDTH)));
+  protected readonly scale = computed(() => Math.min(1.4, Math.max(0.5,
+    Math.min((this.avail() - 24) / WIDTH, (this.availH() - 80) / this.height()))));
   protected readonly width = WIDTH;
   protected readonly itemWidth = ITEM_W;
   protected readonly color = computed(() => QUALITY_COLORS[this.quality()] ?? QUALITY_COLORS[0]);
