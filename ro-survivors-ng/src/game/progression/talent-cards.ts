@@ -14,23 +14,20 @@ function nodeTarget(node: { mod?: { skill?: string }; learn?: string; start?: { 
 }
 
 /**
- * 通用節點（沒有指定技能）屬於哪些技能：看同職業同分支其他節點指定的技能與元素。
- * 分支沒有任何指定技能時，視為不限技能。
+ * 天賦是否作用於這一招，供抽卡與技能資訊共用：
+ * 指定單一技能者比對名稱，`elem:` 比對元素標籤；沒指定者比對節點的 `tags`，沒有標籤則不限技能。
  */
 export function talentBranchFits(talentId: string, skillId: string): boolean {
   const node = TALENT_CATALOG[talentId];
   if (!node) return false;
-  if (nodeTarget(node) !== undefined) return true;
-  const element = ACTIVE_SKILL_SPECS[skillId]?.element;
-  let any = false;
-  for (const other of Object.values(TALENT_CATALOG)) {
-    if (other.job !== node.job || other.branch !== node.branch) continue;
-    const target = nodeTarget(other);
-    if (target === undefined) continue;
-    any = true;
-    if (target === skillId || (element !== undefined && target === 'elem:' + element)) return true;
-  }
-  return !any;
+  const spec = ACTIVE_SKILL_SPECS[skillId];
+  const target = nodeTarget(node);
+  if (target?.startsWith('elem:')) return !!spec && spec.element === target.slice(5);
+  if (target !== undefined) return target === skillId;
+  // 武器類天賦（有 weapons）屬於普攻，不依標籤顯示在其他技能。
+  if (node.weapons?.length) return false;
+  if (!node.tags?.length) return true;
+  return !!spec && node.tags.some(tag => (spec.tags as readonly string[]).includes(tag));
 }
 
 const echoMasks = [compileSkillTags(['magic']), compileSkillTags(['combo'])];

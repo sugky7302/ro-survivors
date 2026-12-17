@@ -28,6 +28,8 @@ export const talentNode = z.strictObject({
   req2: z.string().min(1).optional(),
   path: z.string().min(1).optional(),
   learn: z.string().min(1).optional(),
+  /** 沒有指定單一技能時，顯示並可抽到的技能標籤（如 fire）。指定技能者以名稱比對。 */
+  tags: z.array(z.string().min(1)).readonly().optional(),
   weapons: z.array(z.enum(WeaponType)).readonly().optional(),
   needsShield: z.boolean().optional(),
   mod: skillMod.optional(),

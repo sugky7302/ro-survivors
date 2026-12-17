@@ -282,9 +282,9 @@ export function getSkillTalents(this: BattleStatProjection, skillId: string): Sk
     const node = TALENT_CATALOG[id];
     if (!node) continue;
     const target = node.mod?.skill ?? node.learn ?? node.start?.skill;
-    const mine = target?.startsWith('elem:') ? !!element && target.slice(5) === element
-      : target && ACTIVE_SKILL_SPECS[target] ? target === skillId
-      : isBasic || (!target && talentBranchFits(id, skillId));
+    // 依名稱（指定單一技能）或標籤比對；沒指定技能的通用天賦也列在普攻。
+    const known = !target || target.startsWith('elem:') || !!ACTIVE_SKILL_SPECS[target];
+    const mine = known ? (!target && isBasic) || talentBranchFits(id, skillId) : isBasic;
     if (mine) result.push({ id, nameKey: node.nameKey, descriptionKey: talentCardText(node) });
   }
   if (isBasic && plan) {

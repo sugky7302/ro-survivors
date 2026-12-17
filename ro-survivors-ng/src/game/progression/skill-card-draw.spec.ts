@@ -3,6 +3,7 @@ import { integerAspectGain } from '../combat/battle-constants';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
 import type { ExpeditionPlan } from '../equipment/loadouts/expedition';
 import type { JobId } from '../jobs/job.constants';
+import { talentBranchFits } from './talent-cards';
 import { rollLevelUpChoices, type LevelPickerRollContext } from './level-up-options';
 import { rollGenericUpgrade, rollTalentCard, skillCardKind } from './skill-card-draw';
 
@@ -73,5 +74,14 @@ describe('天賦池抽完時的後備', () => {
     const cold = createRuntimeSkillSlot('coldbolt', false);
     expect(rollTalentCard(lightning, plan, [lightning, cold], undefined, false, () => 0.5)).toBeUndefined();
     expect(rollTalentCard(cold, plan, [lightning, cold], undefined, false, () => 0.5)?.targetId).toBe('mage.1.slow');
+  });
+
+  it('通用天賦依標籤比對：雙生之火（火）顯示在火箭術，不顯示在冰箭術', () => {
+    expect(talentBranchFits('mage.0.meteor', 'firebolt')).toBe(true);
+    expect(talentBranchFits('mage.0.meteor', 'coldbolt')).toBe(false);
+    expect(talentBranchFits('mage.1.slow', 'coldbolt')).toBe(true);
+    expect(talentBranchFits('mage.1.slow', 'lightning')).toBe(false);
+    expect(talentBranchFits('mage.0.firebolt_dmg', 'firebolt')).toBe(true);
+    expect(talentBranchFits('mage.0.firebolt_dmg', 'coldbolt')).toBe(false);
   });
 });

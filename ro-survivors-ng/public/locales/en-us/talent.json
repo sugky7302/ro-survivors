@@ -5588,7 +5588,7 @@
   "mage1Slow": {
     "name": "Lingering Frost",
     "description": {
-      "1": "Fire Bolt and Lightning Bolt become Cold Bolt: they are still separate skills, but all three share the run upgrades (each one casts the bolts of all of them), the talents and the Cold Bolt Deity. Bolts deal 40% less damage."
+      "1": "Fire Bolt, Cold Bolt and Lightning Bolt share the skill upgrades picked this run."
     }
   },
   "mage1WaterConduit": {

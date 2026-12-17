@@ -5588,7 +5588,7 @@
   "mage1Slow": {
     "name": "Geada Persistente",
     "description": {
-      "1": "Lanças de Fogo e Relâmpago viram Lanças de Gelo: continuam sendo habilidades separadas, mas as três compartilham as melhorias da partida (cada uma lança as lanças de todas), os talentos e a Divindade de Lanças de Gelo. Os bolts causam 40% menos dano."
+      "1": "Lanças de Fogo, de Gelo e Relâmpago compartilham as melhorias de habilidade escolhidas na partida."
     }
   },
   "mage1WaterConduit": {

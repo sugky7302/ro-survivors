@@ -5588,7 +5588,7 @@
   "mage1Slow": {
     "name": "Escarcha persistente",
     "description": {
-      "1": "Saeta de fuego y Saeta de rayo se convierten en Saeta de hielo: siguen siendo habilidades aparte, pero los tres comparten las mejoras de la partida (cada uno lanza los bolts de todos), los talentos y el Deity de Saeta de hielo. Los bolts hacen un 40% menos de daño."
+      "1": "Saeta de fuego, Saeta de hielo y Saeta de rayo comparten las mejoras de habilidad elegidas en la partida."
     }
   },
   "mage1WaterConduit": {
