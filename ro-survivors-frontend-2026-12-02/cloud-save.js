@@ -1,3 +1,9 @@
+import { createCloudPlay } from "./cloud-play.js";
+import { progressDigest, reconcileProgress, sameProgress } from "./cloud-save-sync.js";
+import { installGameFriends } from "./standalone-friends.js";
+import { installGuilds } from "./standalone-guilds.js";
+
+const minPasswordLength = 8;
 const copy = {
   title: ["Partida en la nube", "Cloud save", "雲端存檔", "Save na nuvem", "クラウドセーブ"],
   accountTabs: ["Opciones de entrada", "Play and account", "遊玩與帳號", "Jogo e conta", "プレイとアカウント"],
@@ -144,6 +150,8 @@ async function loadConfig() {
       // Its origin cannot authenticate against that site's game gateway.
       preferLogin: !allowedOrigins || allowedOrigins.includes(location.origin),
       emailRedirectTo, emailSubject, friendsEnabled: friendsEnabled === true,
+      guildsEnabled: settings.guildsEnabled === true && settings.townFriendsEnabled === true &&
+        friendsEnabled === true && settings.saveProtection === true,
       townFriendsEnabled: settings.townFriendsEnabled === true && settings.saveProtection === true,
       saveProtection: settings.saveProtection === true,
       confirmedImports: settings.saveProtection === true && settings.confirmedImports === true,
@@ -237,7 +245,8 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
   const gameReady = new MutationObserver(enterCharacters);
   const play = config.saveProtection ? createCloudPlay({
     getClient: () => client, storageKey, label, setPlayBlocked, confirmedImports: config.confirmedImports,
-    onLeaseChange: () => friends?.refreshTown(),
+    onLeaseChange: () => { friends?.refreshTown(); guilds?.leaseChanged(); },
+    onGuild: config.guildsEnabled ? kind => guilds?.receive(kind) : null,
     onFriend: config.townFriendsEnabled && config.friendsEnabled ? event => friends?.receiveTown(event) : null,
     flush: config.liveHandoff ? flushForHandoff : null,
     retry: () => run(() => synchronize(true)),
@@ -254,6 +263,13 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     accountLabel: label,
     savePlayerId,
     openAccount: () => openers.find(button => button.getClientRects().length)?.click(),
+  }) : null;
+
+  const guilds = config.guildsEnabled ? installGuilds({
+    getClient: () => client,
+    getOwner: () => user?.id,
+    ready: () => play.valid() && !play.transferring(),
+    openFriends: friends.open,
   }) : null;
 
   function label(key, values = {}) {
@@ -844,6 +860,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
       lastUpload = retryUploadAt = 0;
       historyRows = undefined;
       friends?.reset();
+      guilds?.reset();
       clearRecovery();
       authGeneration++;
       lastSync = 0;
