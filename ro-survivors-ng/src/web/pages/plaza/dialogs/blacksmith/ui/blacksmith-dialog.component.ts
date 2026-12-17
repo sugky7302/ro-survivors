@@ -41,7 +41,7 @@ import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import {
   RoGearIconComponent, DetailFooterComponent, OverlayService, RoButtonDirective,
-  RoQualityTooltipDirective, RoTabsComponent, RoWindowComponent, type QualityTooltipContent,
+  RoQualityTooltipDirective, RoTabsComponent, type QualityTooltipContent,
 } from '@web/ui/controls';
 import { BlacksmithUpgradePanelComponent } from './blacksmith-upgrade-panel.component';
 import { compactRange } from './forge-range';
@@ -125,7 +125,7 @@ interface SmithTab {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent],
+  imports: [NgTemplateOutlet, RoGearIconComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent],
   templateUrl: './blacksmith-dialog.component.html',
   styleUrls: ['../../../../../shared/styles/ro-workshop.css', './blacksmith-dialog.component.css'],
 })

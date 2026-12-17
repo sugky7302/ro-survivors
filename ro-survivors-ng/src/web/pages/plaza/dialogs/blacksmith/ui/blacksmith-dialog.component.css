@@ -113,3 +113,17 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
   .forge-layout { grid-template-columns: minmax(0, 1fr); overflow: auto; }
   .forge-title { flex-basis: auto; }
 }
+
+/* 精煉、升階、分解：同一個全螢幕外框，中間改為一張淺色卡片。 */
+.forge-layout .work-main.card {
+  padding: 20px 24px; border-radius: 16px; background: light-dark(#f5f8ff, var(--ro-panel)); border: 1px solid #ffffffaa;
+  box-shadow: 0 14px 40px #10225c66, inset 0 1px #fff;
+}
+.forge-layout .work-main.card .smith-panel { overflow: auto; padding-top: 14px; }
+.forge-layout .work-main.card .work-foot {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ro-border);
+}
+.forge-layout .work-main.card .work-foot-note { margin: 0; flex: 1; }
+.forge-layout .work-main.card { zoom: 1.2; }
+.forge-layout .work-main.card .work-foot { min-height: 0; padding: 14px 0 0; background: none; }
