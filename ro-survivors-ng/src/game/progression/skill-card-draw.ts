@@ -9,7 +9,7 @@ import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
-import { talentCards } from './talent-cards';
+import { talentBranchFits, talentCards } from './talent-cards';
 import type { BattlePickerChoice } from './picker-state';
 
 /** 每幾級抽一次天賦卡。 */
@@ -45,8 +45,9 @@ export function rollTalentCard(
   const element = ACTIVE_SKILL_SPECS[slot.id]?.element;
   const pool = talentCards(plan, skills, weapon, shield).filter(card => {
     const target = talentTarget(card.targetId);
-    // 沒有指定技能的通用節點（如縱火狂、殘留冰霜）可出現在任何一招的天賦輪。
-    return target === undefined || target === slot.id || (element !== undefined && target === 'elem:' + element);
+    // 沒有指定技能的通用節點（如縱火狂、殘留冰霜）只出現在同分支技能的天賦輪。
+    if (target === undefined) return talentBranchFits(card.targetId, slot.id);
+    return target === slot.id || (element !== undefined && target === 'elem:' + element);
   });
   return pool.length ? pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))] : undefined;
 }

@@ -22,7 +22,7 @@ import {
 import { buildAttackSpeedRow, attacksPerSecondFromIntervalMs, type AttackSpeedRow } from '../combat/attack-speed';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
-import { commonTalents } from '../progression/talent-cards';
+import { commonTalents, talentBranchFits } from '../progression/talent-cards';
 import { talentCardText } from '../talents/talent-text-keys';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
@@ -283,7 +283,8 @@ export function getSkillTalents(this: BattleStatProjection, skillId: string): Sk
     if (!node) continue;
     const target = node.mod?.skill ?? node.learn ?? node.start?.skill;
     const mine = target?.startsWith('elem:') ? !!element && target.slice(5) === element
-      : target && ACTIVE_SKILL_SPECS[target] ? target === skillId : isBasic;
+      : target && ACTIVE_SKILL_SPECS[target] ? target === skillId
+      : isBasic || (!target && talentBranchFits(id, skillId));
     if (mine) result.push({ id, nameKey: node.nameKey, descriptionKey: talentCardText(node) });
   }
   if (isBasic && plan) {

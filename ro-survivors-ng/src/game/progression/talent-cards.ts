@@ -8,6 +8,31 @@ import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import type { WeaponType } from '../items/item-identifiers';
 import type { BattlePickerChoice } from './picker-state';
 
+/** 節點的指定技能；通用節點回傳 undefined。 */
+function nodeTarget(node: { mod?: { skill?: string }; learn?: string; start?: { skill?: string } } | undefined): string | undefined {
+  return node?.mod?.skill ?? node?.learn ?? node?.start?.skill;
+}
+
+/**
+ * 通用節點（沒有指定技能）屬於哪些技能：看同職業同分支其他節點指定的技能與元素。
+ * 分支沒有任何指定技能時，視為不限技能。
+ */
+export function talentBranchFits(talentId: string, skillId: string): boolean {
+  const node = TALENT_CATALOG[talentId];
+  if (!node) return false;
+  if (nodeTarget(node) !== undefined) return true;
+  const element = ACTIVE_SKILL_SPECS[skillId]?.element;
+  let any = false;
+  for (const other of Object.values(TALENT_CATALOG)) {
+    if (other.job !== node.job || other.branch !== node.branch) continue;
+    const target = nodeTarget(other);
+    if (target === undefined) continue;
+    any = true;
+    if (target === skillId || (element !== undefined && target === 'elem:' + element)) return true;
+  }
+  return !any;
+}
+
 const echoMasks = [compileSkillTags(['magic']), compileSkillTags(['combo'])];
 
 /** 僅建立本局能使用的強化卡。純學習節點改為已學技能升一級。 */

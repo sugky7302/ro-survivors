@@ -65,4 +65,13 @@ describe('天賦池抽完時的後備', () => {
     const card = rollTalentCard(slot, plan, [slot], undefined, false, () => 0.5);
     expect(card?.targetId).toBe('mage.0.pyromaniac');
   });
+
+  it('通用節點只出現在同分支技能的天賦輪（殘留冰霜不進雷擊術）', () => {
+    const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
+      talentPool: { 'mage.1.slow': 1 }, pickedTalents: {} } as unknown as ExpeditionPlan;
+    const lightning = createRuntimeSkillSlot('lightning', false);
+    const cold = createRuntimeSkillSlot('coldbolt', false);
+    expect(rollTalentCard(lightning, plan, [lightning, cold], undefined, false, () => 0.5)).toBeUndefined();
+    expect(rollTalentCard(cold, plan, [lightning, cold], undefined, false, () => 0.5)?.targetId).toBe('mage.1.slow');
+  });
 });
