@@ -116,7 +116,7 @@ let nextTooltipId = 0;
       color: var(--item-card-text); background: var(--item-card-surface); border: 1px solid var(--ro-border);
       border-radius: 10px; box-shadow: 0 6px 22px #12265644; text-align: start; font: inherit; font-size: var(--fs-md); }
     .loot-tip-heading { display: flex; align-items: center; gap: 8px; padding: 8px 10px;
-      color: #fff; background: linear-gradient(#243d67, var(--quality-dark-surface)); text-shadow: 1px 1px #1d2d57; }
+      color: #fff; background: var(--ro-title); text-shadow: 1px 1px #1d2d57; }
     .loot-tip-heading img { width: 32px; height: 42px; object-fit: contain; image-rendering: pixelated; }
     .loot-tip-heading small { display: block; }
     .loot-tip ul { margin: 0; padding: 7px 10px; list-style: none; display: grid; gap: 3px; }
