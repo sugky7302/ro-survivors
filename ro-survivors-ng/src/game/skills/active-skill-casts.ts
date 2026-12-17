@@ -2,7 +2,8 @@ import { ADVANCED_SKILLS } from './advanced-skills.catalog';
 import { castAdvancedSkill } from './advanced-casts';
 import { lookupCast, lookupSecondJobCast } from './casts/registry';
 import { getSkillProgram } from './skill-programs.catalog';
-import { executeSkillAtoms, SCATTER_AREA_FX } from './skill-atom-executor';
+import { executeSkillAtoms } from './skill-atom-executor';
+import { SCATTER_AREA_FX, SCATTER_AREA_TAIL_MS } from './skill-area-atoms';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
 import { SKILL_REGISTRY } from './skill-registry.catalog';
@@ -462,13 +463,6 @@ function castAoe({
     host.emitFx(centerX, centerY, waveBaseRadius, 'fx_thunderstorm', 1000);
     if (!spec.sound) host.emitSfx('magician_thunderstorm', skillCastVolume('magician_thunderstorm', 0.45), 2);
   }
-  if (scatterRadius !== undefined && thunderstorm) {
-    // 雷爆術落雷在範圍內隨機散布：整組落擊期間保留地面範圍提示。
-    const scatterHitMs = Math.round((spec.tick ?? 0.25) * 1000);
-    const scatterFirstMs = thunderstorm ? THUNDERSTORM_FIRST_HIT_MS : Math.round((spec.burstGap ?? 0) * 1000);
-    host.emitFx(centerX, centerY, waveBaseRadius + scatterRadius, SCATTER_AREA_FX,
-      scatterFirstMs + (hits - 1) * scatterHitMs + 300);
-  }
   const zenyRain = spec.id === 'zeny_rain';
   const hitDelayMs = zenyRain ? 550 : Math.round((scatterInterval ?? spec.burstGap ?? 0.25) * 1000);
   let firstHitMs = scatterInterval === undefined ? 0 : Math.round((spec.burstGap ?? 0) * 1000);
@@ -490,6 +484,11 @@ function castAoe({
     firstHitMs = 300;
     host.emitFx(centerX, centerY, waveBaseRadius, 'fx_zeny_rain_cast',
       firstHitMs + hits * hitDelayMs);
+  }
+  if (scatterRadius !== undefined && !arrowRain) {
+    // 隨機散布的範圍技：整組落擊期間保留地面範圍提示（箭雨有自己的圓圈）。
+    host.emitFx(centerX, centerY, waveBaseRadius + scatterRadius, SCATTER_AREA_FX,
+      firstHitMs + (hits - 1) * hitDelayMs + SCATTER_AREA_TAIL_MS);
   }
   const numberSeries = hits > 1
     ? createDamageNumberSeries(host, firstHitMs + (hits - 1) * hitDelayMs)

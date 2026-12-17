@@ -10,7 +10,7 @@ import { emitProjectileVolley, type ProjectileVolleyCast } from './skill-project
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
 import { createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
 
-import { hitAreaPulse, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
+import { SCATTER_AREA_FX, SCATTER_AREA_TAIL_MS, hitAreaPulse, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
 
 /** 由現有技能曲線及修飾計算得出的一次施放參數。 */
 export interface SkillAtomCast {
@@ -166,10 +166,6 @@ export function runSkillAtomTask(task: SkillAtomTask, host: SkillAtomImpactHost)
     }
   }
 }
-
-/** 散布型範圍技在落擊期間的地面範圍提示特效。 */
-export const SCATTER_AREA_FX = 'fx_scatter_area';
-const SCATTER_AREA_TAIL_MS = 300;
 
 /** 按資料登記各波，地面座標和原傷害在這次施放內固定。 */
 function pulse(atom: Extract<SkillAtom, { type: 'Pulse' }>, cast: SkillAtomCast): boolean {
