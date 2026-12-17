@@ -14,6 +14,11 @@ const labels={
   membership:"會籍已變更，請重新確認。",unavailable:"戰鬥服務暫時無法驗證會籍。",
   build:"請確認職業天賦、技能、裝備與插槽。", ended:"上一場已結束，請重新開啟公會戰。",
   switched:"本場已代表另一公會參戰。",replaced:"已在其他視窗出戰。",
+  party:"隊伍或連線已變更，請全員確認隊伍後重新進場。",
+  party_guild:"組隊進場須全員加入同一個公會，隊伍尚未進場。",
+  party_cancelled:"隊友取消或未通過檢查，請全員重新按「組隊進場」。",
+  party_timeout:"等候逾時，請確認全員同公會並一起按「組隊進場」。",
+  respawning:"有隊員正在復活，請在倒數結束後再一起進場。",
   expired:"連線已過期，請重新進場。",rate:"操作太頻繁，請稍後重試。",
 };
 const text=(tag,copy,cls)=>{
@@ -35,8 +40,13 @@ function timeOf(ms) {
   return new Date(ms).toLocaleTimeString("zh-TW",{timeZone:"Asia/Taipei",hour12:false,hour:"2-digit",minute:"2-digit"});
 }
 
+<<<<<<< HEAD
 export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,suspend,resume}){
   const job=profile.look.promotion??profile.look.job, def=WAR_JOBS[job];
+=======
+export function openGuildWar({profile,guild,member,native,current,emblem,ticket,onClose,suspend,resume,getParty=()=>undefined,takeParty}){
+  const {gender}=profile.look, job=profile.look.promotion??profile.look.job, def=WAR_JOBS[job];
+>>>>>>> ee4c3358 (Admit verified same-guild parties together at a random throne hall corner)
   if(!def)throw Error("job");
   const root=text("dialog",null,"ro-window");
   root.id="guild-war";root.setAttribute("aria-label","公會戰");
@@ -316,12 +326,16 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
   }
 >>>>>>> beb22271 (Use Endless Tower skill slots and unlocked advanced talents in guild wars)
   function enterButton(){
-    const enter=button("進入戰場",()=>{
+    const party=getParty();
+    const grouped=party?.mids.length>1;
+    const proceed=()=>connect(false,party);
+    const enter=button(grouped?"組隊進場":"進入戰場",()=>{
       const plan=selection();
-      if(locked||!plan.needsConfirmation)return connect();
+      if(locked||!plan.needsConfirmation)return proceed();
       confirm("尚未選滿技能","已選 "+plan.equipped.length+" / "+plan.max+" 招。本場進場後無法補選或替換技能。",
-        "選擇技能",()=>step("skills"),"直接進場",()=>connect());
+        "選擇技能",()=>step("skills"),grouped?"組隊進場":"直接進場",proceed);
     },true);
+    if(grouped)notify("全隊 "+party.mids.length+" 人須同公會。各自確認後一起出現在同一角。");
     enter.id="war-enter";
     tools.append(enter);
   }
@@ -672,8 +686,13 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       if(records)return next;
       header();
       if(!connecting){
+<<<<<<< HEAD
         if(page===3||wasLocked!==locked)step(page);
         else if(page===4&&locked)notify("本場配置已鎖定，可直接重新進場。");
+=======
+        if(page==="score"||wasLocked!==locked)step(page);
+        else if(page==="summary"&&locked&&!(getParty()?.mids.length>1))notify("本場配置已鎖定，可直接重新進場。");
+>>>>>>> ee4c3358 (Admit verified same-guild parties together at a random throne hall corner)
       }
       return next;
     }catch{
@@ -742,7 +761,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     // canvas takes focus. Keep the same authenticated transport while loading.
     scene={};
     root.close();suspend();
-    const runtime=native.launch({session:packet,build:kit,quit,active:()=>!returning&&!disposed,
+    const runtime=native.launch({session:packet,build:kit,quit,takeParty,active:()=>!returning&&!disposed,
       create(game,adapters){
         arena=mountNativeWar({game,session:packet,build:kit,native:adapters,emblem,send,quit});
         return arena;
@@ -759,9 +778,11 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       if(!returning)fail("無法載入普隆德拉王座廳，請重新進場。");
     });
   }
-  async function connect(rejoin=false){
+  async function connect(rejoin=false,party){
     if(disposed||returning||connecting)return;
     if(!warBuild(job,build,gender))return report(labels.build);
+    if(!rejoin&&(party===null||JSON.stringify(party)!==JSON.stringify(getParty())))return fail(labels.party);
+    const grouped=party?.mids.length>1;
     connecting=true;
     tools.inert=nav.inert=content.inert=true;
     report(rejoin?"連線中斷，正在重新加入…":"正在確認公會資格…");
@@ -769,21 +790,44 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     try{
       // A pass is single-use. Only request it on entry, in parallel with
       // status if that lookup is still running or needs refreshing.
-      const [state,pass]=await Promise.all([loadStatus(),ticket()]);
+      const [state,pass]=await Promise.all([loadStatus(),grouped?null:ticket()]);
       if(disposed||returning)return;
+      if(!rejoin&&JSON.stringify(party)!==JSON.stringify(getParty()))return fail(labels.party);
       if(!state || state.paused)return fail(status.textContent===labels.upgrade?labels.upgrade:"公會戰服務尚未開放或暫停中。");
       if(start!==undefined&&state.start!==start)return leave("finish",state.previous);
-      if(!pass)return fail(labels.membership);
+      if(!grouped&&!pass)return fail(labels.membership);
       const url=new URL(endpoint);
       url.protocol=url.protocol==="https:"?"wss:":"ws:";
       url.pathname+="/socket";
       const ws=socket=new WebSocket(url);
       timeout=setTimeout(()=>{if(ws===socket)ws.close();},9000);
       const display={name:profile.name,look:warAppearance(job,profile.look,build.gear.weapon)};
-      ws.onopen=()=>ws.send(JSON.stringify({t:"join",v:WAR_PROTOCOL,start:round.start,token:pass,profile:display,build}));
-      ws.onmessage=event=>{
+      const join=token=>ws.send(JSON.stringify({t:"join",v:WAR_PROTOCOL,start:round.start,token,profile:display,build,reconnect:rejoin}));
+      ws.onopen=()=>grouped?ws.send(JSON.stringify({t:"party",v:WAR_PROTOCOL,start:round.start,party})):join(pass);
+      ws.onmessage=async event=>{
         if(disposed||socket!==ws)return;
         const packet=JSON.parse(event.data);
+        if(grouped&&connecting&&packet.t==="waiting"){
+          clearTimeout(timeout);
+          timeout=setTimeout(()=>{if(ws===socket)fail(labels.party_timeout);},125000);
+          notify("已準備 "+packet.count+"/"+packet.total+"，等候同公會隊友按「組隊進場」。");
+          tools.inert=false;
+          tools.replaceChildren(status,button("取消等候",()=>fail("已取消組隊進場。")));
+          return;
+        }
+        if(grouped&&connecting&&packet.t==="authorize"){
+          clearTimeout(timeout);
+          timeout=setTimeout(()=>{if(ws===socket)fail(labels.party_timeout);},16000);
+          tools.inert=true;
+          notify("全員已準備，正在確認會籍…");
+          try{
+            const token=await ticket();
+            if(ws!==socket)return;
+            if(!token)return fail(labels.party_guild);
+            join(token);
+          }catch{if(ws===socket)fail(labels.unavailable);}
+          return;
+        }
         if(packet.t==="error"){
           if(packet.error==="locked"&&packet.job===job&&warBuild(job,packet.build)){
             build=packet.build;locked=true;remember();

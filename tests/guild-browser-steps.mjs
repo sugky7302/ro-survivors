@@ -85,7 +85,12 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await p.getByText("華麗金屬 × 0").waitFor();
     await p.locator("#guild-close").click();
     await p.locator("#btn-create").click();
+<<<<<<< HEAD
     await p.locator("#cc-name").fill(account===recruit?"FreeHero":"SameHero");
+=======
+    if(war&&account===bob)await p.locator("#cc-jobs .job-btn").nth(1).click();
+    await p.locator("#cc-name").fill(account===recruit?"FreeHero":war&&account===bob?"WarMage":"SameHero");
+>>>>>>> ee4c3358 (Admit verified same-guild parties together at a random throne hall corner)
     await p.locator("#cc-ok").click();
     await p.locator("#btn-town").click();
     await p.locator('#south-gate-town[data-connection="online"]').waitFor({timeout:60000});

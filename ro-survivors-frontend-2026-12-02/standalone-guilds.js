@@ -293,8 +293,8 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
     if (openingWar || war || !ready()) return;
     const member = guild()?.member_id;
     const available = () => member && member===guild()?.member_id && ready() && dialog.open &&
-      !town?.busy() && ["select","town","plaza"].includes(game.scene().place);
-    if (!available()) return message("請先離隊或取消配對，再參加公會戰。",true);
+      !town?.busy() && town?.warParty()!==null && ["select","town","plaza"].includes(game.scene().place);
+    if (!available()) return message("請取消配對，並確認一般隊伍全員在線、同屬一個公會。",true);
     const character = game.scene().read();
     if (!character) return message("請先選擇出戰角色。",true);
     openingWar = true;
@@ -307,6 +307,8 @@ export function installGuilds({getClient, getOwner, ready, openAccount, game}) {
       war = openGuildWar({
         profile:{name:character.name,look:game.war.appearance(character)}, guild:guild().name,member,
         native:game.war, emblem, current:{talents:character.talents,spec:character.spec},
+        getParty:()=>town?.busy()?null:town?.warParty(),
+        takeParty:()=>town?.takeWarParty(),
         ticket:async()=>member===guild()?.member_id && ready() ? rpc("ro_guild_war_pass") : null,
         suspend:()=>dialog.close(),
         resume:()=>{

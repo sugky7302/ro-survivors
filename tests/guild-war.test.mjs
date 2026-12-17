@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+<<<<<<< HEAD
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -9,11 +10,75 @@ import { warStanding } from "../ro-survivors-frontend-2026-12-02/standalone-guil
 import { CENTER, equipWeapon, freshBuild, gearOptions, HOUR, METAL_HP, skillFits, validWarTalents, WAR_ACTIONS, WAR_CARDS, WAR_JOBS, WAR_MONSTERS, WAR_PROTOCOL, WAR_TALENTS, WAR_WEAPONS, warBuild, warSkillPool, warSkillSelection, warSlots, warStats } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import { warNoticeText } from "../ro-survivors-frontend-2026-12-02/standalone-town-war-news.js";
 import { allowedPoint, createGuildWar, creditCapture, newRound, standings } from "../server/guild-war.mjs";
+=======
+import {mkdtempSync,rmSync,readFileSync,writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {createHash} from "node:crypto";
+import {join} from "node:path";
+import {execFileSync} from "node:child_process";
+import {createGuildWar,standings,newRound,creditCapture,allowedPoint} from "../server/guild-war.mjs";
+import {warLoadout} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-loadout.js";
+import {warNoticeText} from "../ro-survivors-frontend-2026-12-02/standalone-town-war-news.js";
+import {warStanding} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-ranking.js";
+import {freshBuild,warBuild,warStats,WAR_JOBS,WAR_CARDS,WAR_MONSTERS,WAR_WEAPONS,WAR_ACTIONS,WAR_TALENTS,warSkillPool,warSkillSelection,gearOptions,warSlots,skillFits,equipWeapon,validWarTalents,HOUR,METAL_HP,WAR_PROTOCOL,CENTER,CELL} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+>>>>>>> ee4c3358 (Admit verified same-guild parties together at a random throne hall corner)
 
 const hero={name:"守衛",look:{job:"swordsman",gender:"m",equip:{weapon:1252}},cards:[4147],level:99};
 const user=(id,guild=id)=>({seat:id,guild,name:guild,emblem:1});
 const build=()=>({...freshBuild("swordsman"),skills:["bash","magnum","sword_dance","shield_bash"]});
 const team=(id,captures,kills=0,reached=0)=>({id,name:id,emblem:1,captures,kills,reached});
+
+test("each corner is walkable, connected to the metal and drawn only once per party",()=>{
+  const reachable=new Set(),queue=[[CENTER.x+CELL/2,CENTER.y+CELL/2]];
+  for(const [x,y] of queue){
+    const key=x+","+y;
+    if(!allowedPoint(x,y)||reachable.has(key))continue;
+    reachable.add(key);
+    queue.push([x+CELL,y],[x-CELL,y],[x,y+CELL],[x,y-CELL]);
+  }
+  let draws=0;
+  const arena=createGuildWar({now:()=>1000,random:()=>((draws++%4)+.5)/4});
+  const entries=["a","b","c"].map(id=>({user:user(id,"guild"),profile:hero,build:build()}));
+  for(const [i,[left,top]] of [[true,true],[false,true],[true,false],[false,false]].entries()){
+    const {joined}=arena.joinParty(entries,0);
+    assert.equal(draws,i+1);
+    assert.equal(new Set(joined.map(p=>p.spawn[1])).size,3);
+    for(const {spawn:[,x,y]} of joined){
+      assert.ok(reachable.has(x+","+y));
+      assert.ok(left?x<56*CELL:x>84*CELL);
+      assert.ok(top?y<21*CELL:y>75*CELL&&y<77*CELL);
+      assert.ok(Math.hypot(x-joined[0].spawn[1],y-joined[0].spawn[2])<=CELL);
+    }
+  }
+  const one=()=>arena.join(user("solo"),hero,build(),0);
+  const first=one();
+  arena.control(first.id,{t:"native",life:1,seq:1,x:first.spawn[1]+10,y:first.spawn[2]});
+  arena.leave(first.id);
+  assert.equal(arena.join(user("solo"),hero,build(),0,true).spawn[1],first.spawn[1]+10);
+  assert.equal(draws,5);
+  const second=one();
+  assert.equal(draws,6);
+  assert.ok(first.spawn[1]<56*CELL&&second.spawn[1]>84*CELL);
+  assert.equal(second.id,first.id);
+});
+
+test("failed group admission neither moves current players nor locks anyone else's loadout",()=>{
+  let draws=0;
+  const arena=createGuildWar({now:()=>1000,random:()=>draws++/4});
+  const a={user:user("a","one"),profile:hero,build:build()};
+  const b={...a,user:user("b","one")};
+  const c={...a,user:user("c","one")};
+  const first=arena.join(a.user,hero,a.build,0);
+  const attempt=other=>arena.joinParty([b,c,other],0);
+  assert.equal(attempt({...a,user:user("x","two")}).error,"party_guild");
+  assert.equal(attempt({...a,user:user("x",null)}).error,"party_guild");
+  assert.equal(attempt(b).error,"party");
+  assert.equal(attempt({...a,build:{}}).error,"build");
+  assert.equal(attempt({...a,build:{...build(),cards:[4147]}}).error,"locked");
+  assert.equal(draws,1);
+  assert.deepEqual(arena.tick().entities,[first.spawn]);
+  assert.equal(arena.join(b.user,hero,{...build(),cards:[4147]},0).id,2);
+});
 
 test("war loadout survives a fresh module and is isolated by membership and job",async()=>{
   const data=new Map(),storage=()=>({getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)});
@@ -682,16 +747,20 @@ test("enemy players take 5% before defenses, allies are immune and only one kill
 
 test("monster attacks and hits against monsters and the Emperium keep full damage",()=>{
   let at=0;
-  // Spawn the player and the first monster on the same path near the south gate.
-  const arena=createGuildWar({now:()=>at,random:()=>at===0 ? .5 : 0});
+  // Walk down the upper-left wing to the first monster's gate.
+  const arena=createGuildWar({now:()=>at,random:()=>.2});
   const {id,spawn}=arena.join(user("a"),hero,build(),0);
   const send=(seq,data={})=>arena.control(id,{t:"native",seq,life:1,...data});
   send(1);
   at=1;
   const [mob,x,y,hp]=arena.tick().entities.find(e=>e[0]<0);
   const {kind}=arena.roster().find(p=>p.id===mob);
+  for(let step=1;step<=3;step++){
+    at=500*step;
+    send(step+1,{x:spawn[1],y:spawn[2]+step*5*CELL});
+  }
   at=2300;
-  send(2,{mobs:[[mob,x,(y+spawn[2])/2,0,id]],hits:[[mob,100,0],[0,100,0]]});
+  send(5,{mobs:[[mob,x,y,0,id]],hits:[[mob,100,0],[0,100,0]]});
   const frame=arena.tick();
   const hit=frame.events.find(e=>e.kind==="hurt"&&e.from===mob&&e.to===id);
   assert.equal(hit.amount,WAR_MONSTERS[kind].damage);
@@ -756,7 +825,7 @@ for(const mode of ["online","rejoin during countdown","rejoin after countdown","
 
 test("one player gets the confirmed monster kill even in a full event frame",()=>{
   let now=1;
-  const arena=createGuildWar({now:()=>now,random:()=>0});
+  const arena=createGuildWar({now:()=>now,random:()=>.2});
   const a=arena.join(user("a"),hero,build(),0);
   const b=arena.join(user("b"),hero,build(),0);
   const send=(p,seq,data={})=>arena.control(p.id,{t:"native",seq,life:1,...data});
@@ -804,6 +873,93 @@ test("castle walk grid, host migration, stale captures and native monster report
   assert.equal(arena.status().metal,METAL_HP-1000);
   arena.leave(a.id);
   assert.equal(arena.tick().host,b.id);
+});
+
+test("party sockets bind each live slot and reject mixed, incomplete or stale groups before admission",{timeout:12000},async t=>{
+  const {createPartyServer}=await import("../server/party-server.mjs");
+  const {openParty}=await import("../ro-survivors-frontend-2026-12-02/standalone-party-client.js");
+  const {WebSocket}=await import("ws");
+  const {randomUUID}=await import("node:crypto");
+  const {on,once}=await import("node:events");
+  let at=1000,clock=0;
+  const arena=createGuildWar({now:()=>at,random:()=>.99});
+  const passes=new Map(),clients=[];
+  const app=createPartyServer({now:()=>at,rateNow:()=>clock,guildWar:{arena,redeem:key=>passes.get(key)}});
+  const url=await app.listen();
+  class LocalSocket extends WebSocket{constructor(address){super(address,{origin:"http://127.0.0.1"});}}
+  t.after(async()=>{for(const client of clients)client.close();await app.close();});
+  async function add(name){
+    const client=await openParty({serverUrl:url,WebSocketImpl:LocalSocket,profile:{...hero,name},
+      code:clients[0]?.room.code,storage:null});
+    clients.push(client);
+    const deadline=Date.now()+5000;
+    while(clients.some(c=>!c.online||c.room.members.length!==clients.length||!c.warParty())){
+      assert.ok(Date.now()<deadline,"all party members should be online");
+      await new Promise(resolve=>setTimeout(resolve,10));
+    }
+    return client;
+  }
+  async function queue(client,patch={}){
+    const ws=new LocalSocket(url.replace("http:","ws:")+"/guild-war/socket");
+    const packets=on(ws,"message");
+    await once(ws,"open");
+    const send=data=>ws.send(JSON.stringify({v:WAR_PROTOCOL,start:0,...data}));
+    send({t:"party",party:{...client.warParty(),...patch}});
+    return {
+      read:async()=>JSON.parse((await packets.next()).value[0].toString()),
+      join(member,kit=build()){
+        const token=randomUUID();passes.set(token,member);
+        send({t:"join",token,guild:"forged",profile:hero,build:kit});
+      },
+      close:()=>ws.close(),
+    };
+  }
+  const a=await add("甲方"),b=await add("乙方");
+  assert.ok(!JSON.stringify(a.room).includes(b.warParty().key));
+  assert.equal((await (await queue(a,{mid:b.me})).read()).error,"party");
+  const stale=await queue(a);
+  assert.equal((await stale.read()).t,"waiting");
+  const c=await add("丙方");
+  assert.equal((await stale.read()).error,"party");
+  assert.equal((await (await queue(a,{mids:[a.me,b.me]})).read()).error,"party");
+  const one=await queue(a);
+  assert.equal((await one.read()).count,1);
+  const two=await queue(b);
+  assert.equal((await one.read()).count,2);
+  two.close();
+  assert.match((await one.read()).error,/^party/);
+  const slow=await queue(c);
+  assert.equal((await slow.read()).t,"waiting");
+  clock+=120001;
+  assert.equal((await slow.read()).error,"party_timeout");
+  assert.equal(app.rooms.get(a.room.code).warWaiting,false);
+  assert.equal(arena.roster().length,0);
+  const attempt=async(last,kit)=>{
+    const x=await queue(a);
+    assert.equal((await x.read()).t,"waiting");
+    const y=await queue(b);
+    assert.equal((await x.read()).count,2);assert.equal((await y.read()).count,2);
+    const z=await queue(c);
+    for(const socket of [x,y,z])assert.equal((await socket.read()).t,"authorize");
+    x.join(user("x","same"));y.join(user("y","same"));z.join(last,kit);
+    return Promise.all([x.read(),y.read(),z.read()]);
+  };
+  for(const other of [user("z","different"),null]){
+    assert.deepEqual((await attempt(other)).map(p=>p.error),Array(3).fill("party_guild"));
+    assert.equal(arena.roster().length,0);
+  }
+  assert.deepEqual((await attempt(user("x","same"))).map(p=>p.error),Array(3).fill("party"));
+  assert.deepEqual((await attempt(user("z","same"),{})).map(p=>p.error),["party_cancelled","party_cancelled","build"]);
+  assert.equal(arena.rank().length,0);
+  const welcomes=await attempt(user("z","same"));
+  assert.ok(welcomes.every(p=>p.t==="welcome"&&p.spawn[1]>84*CELL&&p.spawn[2]===76.5*CELL));
+  assert.equal(new Set(welcomes.map(p=>p.me)).size,3);
+  assert.deepEqual(arena.rank().map(row=>row.id),["same"]);
+  const waiting=await queue(b);
+  assert.equal((await waiting.read()).t,"waiting");
+  at=HOUR;
+  assert.equal((await waiting.read()).error,"ended");
+  assert.equal(arena.roster().length,0);
 });
 
 test("live socket uses redeemed membership, rejects forged damage and closes with the old round's winner",async t=>{

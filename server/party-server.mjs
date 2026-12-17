@@ -77,7 +77,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,worldBossIdentit
     return true;
   }
   const view = room => ({id:room.monitorId,v:room.version,code:room.code,phase:room.phase,leader:room.leader,host:room.host,
-    trip:room.trip,run:room.run,...room.quickQueue?{quickQueue:room.quickQueue}:{},...room.quick?{quick:true}:{},...room.mode==="pvp"?{mode:"pvp",pvpRulesVersion:PVP_RULES_VERSION,pvpRules:pvpRules(room),teamSize:pvpTeamSize(room),hosts:room.hosts,pvp:room.pvp?.view()}: {},members:[...room.members.values()].map(member => ({...memberView(member),online:live(member),ready:member.ready}))});
+    trip:room.trip,run:room.run,...room.warWaiting?{warWaiting:true}:{},...room.quickQueue?{quickQueue:room.quickQueue}:{},...room.quick?{quick:true}:{},...room.mode==="pvp"?{mode:"pvp",pvpRulesVersion:PVP_RULES_VERSION,pvpRules:pvpRules(room),teamSize:pvpTeamSize(room),hosts:room.hosts,pvp:room.pvp?.view()}: {},members:[...room.members.values()].map(member => ({...memberView(member),online:live(member),ready:member.ready}))});
   const broadcast = (room,message,except=0) => {for(const member of room.members.values())if(member.mid!==except)send(member,message);};
   const announce = room => broadcast(room,{t:"room",room:view(room)});
   const active = room => [...room.members.values()].filter(member => member.running && live(member));
@@ -201,7 +201,22 @@ export function createPartyServer({guildWar=null,worldBoss=null,worldBossIdentit
     for await(const chunk of request){size+=chunk.length;if(size>16384)fail("bad_request");chunks.push(chunk);}
     try{return JSON.parse(Buffer.concat(chunks).toString("utf8"));}catch{fail("bad_request");}
   }
-  const war=guildWar && mountGuildWar(guildWar,{allowedOrigin,limited,clientAddress,rateNow});
+  // A private key for this lobby connection proves one member's consent.
+  // Public room codes and names cannot reserve a spot for another player.
+  function warRoom(proof){
+    const room=rooms.get(proof?.code);
+    if(!room||room.mode!=="coop"||room.phase!=="lobby"||room.quickQueue||
+       room.members.size<2||!Array.isArray(proof.mids)||proof.mids.length!==room.members.size||
+       !sameToken(room.members.get(proof.mid)?.ws?.warKey,proof.key))return null;
+    if([...room.members.values()].some((m,i)=>!live(m)||m.mid!==proof.mids[i]))return null;
+    return room;
+  }
+  function warWaiting(room,waiting){
+    room.warWaiting=waiting;
+    if(waiting)for(const m of room.members.values())m.ready=false;
+    announce(room);
+  }
+  const war=guildWar && mountGuildWar(guildWar,{allowedOrigin,limited,clientAddress,rateNow,warRoom,warWaiting});
   const server=http.createServer(async(request,response)=>{
     const origin=request.headers.origin;
     const {pathname:path,searchParams:params}=new URL(request.url,"http://localhost");
@@ -385,7 +400,8 @@ export function createPartyServer({guildWar=null,worldBoss=null,worldBossIdentit
         if(previous&&previous!==ws)previous.close(PARTY_CLOSE.replaced,"replaced");
         // again:true: a finished room can return to the lobby. away:true: this
         // service accepts foreground reports.
-        clearTimeout(helloTimer);send(member,{t:"welcome",me:member.mid,room:view(room),reconnectMs,runReconnectMs:graceOf({phase:"running"}),again:true,away:true,quickPvp:true,pvpRulesVersion:PVP_RULES_VERSION});announce(room);return;
+        if(war&&room.mode==="coop")ws.warKey=opaque();
+        clearTimeout(helloTimer);send(member,{t:"welcome",me:member.mid,room:view(room),warKey:ws.warKey,reconnectMs,runReconnectMs:graceOf({phase:"running"}),again:true,away:true,quickPvp:true,pvpRulesVersion:PVP_RULES_VERSION});announce(room);return;
       }
       if(member.ws!==ws){
         if(packet.t==="leave"&&member.movedTo){const next=member.movedTo;if(!next.member.ws&&rooms.get(next.room.code)===next.room)remove(next.room,next.member);}
@@ -396,6 +412,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,worldBossIdentit
       const reject=reason=>send(member,{t:"error",error:reason});
       if(packet.t==="ping"){send(member,{t:"pong",at:packet.at});return;}
       if(packet.t==="leave"){remove(room,member);queue.match();ws.close(1000,"left");return;}
+      if(room.warWaiting&&["ready","start","trip","pvpQueue"].includes(packet.t))return reject("war_wait");
       if(packet.t==="pvpQueue"){
         const error=queue.enqueue(room,member,packet.teamSize);if(error)return reject(error);return;
       }

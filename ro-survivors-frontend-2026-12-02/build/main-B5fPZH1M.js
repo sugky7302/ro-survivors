@@ -8728,10 +8728,11 @@ function warCharacter({name,look},build) {
 
 // Use the ordinary expedition runtime, stage, world renderer, local input
 // and HUD. Only the loadout, network rules and lifecycle differ for a siege.
-function launchGuildWar({session,build,create,quit,active}) {
+function launchGuildWar({session,build,create,quit,active,takeParty}) {
   const origin=friendScene(), characterId=origin.read()?.id;
   if(!characterId||W||standalonePartyLaunch||X0)throw Error("Scene busy");
   const back=ce?.guildWarBack;
+  const party=origin.place==="town"?takeParty?.():null;
   const {name,look:appearance}=session.profile;
   const {job,equip,peco,...look}=appearance;
   const hero=warCharacter({name,look:{job,...look}},build);
@@ -8829,8 +8830,11 @@ function launchGuildWar({session,build,create,quit,active}) {
     closed=true;
     if(instance===W&&instance)cl();
     ve("loading");ve("pause");ve("hud");
-    if(!st(characterId)||origin.place==="select")jc();
-    else if(origin.place==="town")await enterStandaloneSouthGate(characterId,back??(()=>jc(true)));
+    if(!st(characterId)||origin.place==="select"){party?.close();jc();}
+    else if(origin.place==="town"){
+      if(party&&!party.closed)standalonePartyResume={characterId,client:party};
+      await enterStandaloneSouthGate(characterId,back??(()=>jc(true)));
+    }
     else await os(characterId);
   }
   return {loading:enter(),exit};

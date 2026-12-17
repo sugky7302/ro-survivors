@@ -158,7 +158,15 @@ export function mountNativeWar({game:g,session,build,native,emblem,send,quit}){
   };
   function focus(id){
     selected=selected===id?null:id;
-    if(selected===0)moveTo(CENTER.x,CENTER.y+52);
+    if(selected!==0)return;
+    const x=CENTER.x,y=CENTER.y+52;
+    moveTo(x,y);
+    // The shortest path from the wings hugs the walls. The native guide
+    // route leaves space for turns between server movement samples.
+    if(g.movePath?.length>1){
+      const legs=g.walk.route(g.player.x,g.player.y,x,y);
+      if(legs?.length===1&&legs[0].every(p=>g.walk.walkable(p.x,p.y)))g.movePath=legs[0];
+    }
   }
   hud.focus.onclick=()=>focus(0);
   g.moveTo=(x,y)=>{
