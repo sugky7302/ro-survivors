@@ -1,4 +1,3 @@
-@if (activeTab() === 'forge') {
   <div class="forge-screen" role="dialog" [attr.aria-label]="'npc.names.smith' | translate">
     <header class="forge-top">
       <h1 class="forge-title"><i aria-hidden="true">◆</i>{{ 'npc.names.smith' | translate }}</h1>
@@ -11,80 +10,6 @@
       <ng-container *ngTemplateOutlet="layout" />
     </div>
   </div>
-} @else {
-  <ro-window
-  class="work-window"
-  [padded]="false"
-  [windowTitle]="'npc.names.smith' | translate"
-  [closable]="true"
-  [closeLabel]="'global.close' | translate"
-  (closed)="closed.emit()"
->
-  <span roWindowHeaderExtra class="work-wallet">{{ 'npc.workshop.kafra' | translate: { count: stash().kafra } }}</span>
-
-  <ng-container *ngTemplateOutlet="layout" />
-
-  <div roWindowFooter class="work-foot">
-    @let error = lastMessage();
-    @let shortage = footerHasShortage();
-    <p class="work-foot-note work-muted" role="status" [class.ro-shortage]="error ? !error.ok : shortage">
-      <span aria-hidden="true">ⓘ</span>
-      <span>
-        @if (lastMessage(); as message) {
-          {{ message.text }}
-        } @else if (activeTab() === 'upgrade' && upgrade(); as draft) {
-          @let dustMissing = draft.dust - (stash().forgeDust ?? 0);
-          @let kafraMissing = draft.kafra - stash().kafra;
-          @if (dustMissing > 0) {
-            {{ 'npc.blacksmith.upgrade.missingDust' | translate: { count: dustMissing } }}
-          }
-          @if (kafraMissing > 0) {
-            {{ 'npc.workshop.missingKafra' | translate: { count: kafraMissing } }}
-          }
-          @if (dustMissing <= 0 && kafraMissing <= 0) {
-            {{ (sectionKey() + '.description') | translate }}
-          }
-        } @else if (activeTab() === 'refine' && preview(); as info) {
-          @let missingKafra = info.kafra - stash().kafra;
-          @if (info.oreOwned < info.oreCount) {
-            {{ 'npc.workshop.shortMaterial' | translate }}
-          } @else if (missingKafra > 0) {
-            {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
-          } @else {
-            {{ (sectionKey() + '.description') | translate }}
-          }
-        } @else {
-          {{ (sectionKey() + '.description') | translate }}
-        }
-      </span>
-    </p>
-    @switch (activeTab()) {
-      @case ('upgrade') {
-        <button type="button" roButton variant="primary" data-upgrade
-          [disabled]="!canUpgrade() || saving()" (click)="onUpgrade()">
-          {{ 'npc.blacksmith.upgrade.title' | translate }}
-        </button>
-      }
-      @case ('dismantle') {
-        <button type="button" roButton variant="primary" data-dismantle
-          [disabled]="!canDismantle() || saving()" (click)="onDismantle()">
-          {{ 'npc.blacksmith.upgrade.dismantle' | translate }}
-        </button>
-      }
-      @case ('refine') {
-        <button type="button" roButton variant="primary" data-refine
-          [disabled]="!preview()?.canRefine || saving()" (click)="onRefineClick()">
-          @if (preview(); as info) {
-            {{ 'npc.blacksmith.refineTo' | translate: { n: info.nextLevel } }}
-          } @else {
-            {{ 'npc.blacksmith.refine' | translate }}
-          }
-        </button>
-      }
-    }
-  </div>
-</ro-window>
-}
 
 <ng-template #layout>
   <div class="work-layout">
@@ -141,7 +66,7 @@
         </div>
     </aside>
 
-    <section class="smith-detail work-main">
+    <section class="smith-detail work-main" [class.card]="activeTab() !== 'forge'">
       @let gear = selectedGear();
       @let info = preview();
       @if (activeTab() !== 'forge') {
@@ -156,9 +81,6 @@
           <ro-detail-footer [details]="{ rows: [], badge: ('equipment.tooltip.gsBadge' | translate: { score: gearScore(gear) }) }" />
         }
       </div>
-      <ro-tabs class="smith-tabs" appearance="underline" [tabs]="workTabs()" [activeId]="service().id"
-        [ariaLabel]="'npc.names.smith' | translate" (activeIdChange)="selectTab($event)" />
-
       }
 
       <div class="smith-panel" role="tabpanel" [attr.aria-label]="activeLabel()" [attr.data-work-tab]="activeTab()">
@@ -302,6 +224,69 @@
           <p class="work-muted">{{ (activeTab() === 'refine' ? 'npc.blacksmith.chooseGear' : 'npc.blacksmith.chooseEquipment') | translate }}</p>
         }
       </div>
+      @if (activeTab() !== 'forge') {
+        <div class="work-foot"><ng-container *ngTemplateOutlet="foot" /></div>
+      }
     </section>
   </div>
+</ng-template>
+
+<ng-template #foot>
+    @let error = lastMessage();
+    @let shortage = footerHasShortage();
+    <p class="work-foot-note work-muted" role="status" [class.ro-shortage]="error ? !error.ok : shortage">
+      <span aria-hidden="true">ⓘ</span>
+      <span>
+        @if (lastMessage(); as message) {
+          {{ message.text }}
+        } @else if (activeTab() === 'upgrade' && upgrade(); as draft) {
+          @let dustMissing = draft.dust - (stash().forgeDust ?? 0);
+          @let kafraMissing = draft.kafra - stash().kafra;
+          @if (dustMissing > 0) {
+            {{ 'npc.blacksmith.upgrade.missingDust' | translate: { count: dustMissing } }}
+          }
+          @if (kafraMissing > 0) {
+            {{ 'npc.workshop.missingKafra' | translate: { count: kafraMissing } }}
+          }
+          @if (dustMissing <= 0 && kafraMissing <= 0) {
+            {{ (sectionKey() + '.description') | translate }}
+          }
+        } @else if (activeTab() === 'refine' && preview(); as info) {
+          @let missingKafra = info.kafra - stash().kafra;
+          @if (info.oreOwned < info.oreCount) {
+            {{ 'npc.workshop.shortMaterial' | translate }}
+          } @else if (missingKafra > 0) {
+            {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
+          } @else {
+            {{ (sectionKey() + '.description') | translate }}
+          }
+        } @else {
+          {{ (sectionKey() + '.description') | translate }}
+        }
+      </span>
+    </p>
+    @switch (activeTab()) {
+      @case ('upgrade') {
+        <button type="button" roButton variant="primary" data-upgrade
+          [disabled]="!canUpgrade() || saving()" (click)="onUpgrade()">
+          {{ 'npc.blacksmith.upgrade.title' | translate }}
+        </button>
+      }
+      @case ('dismantle') {
+        <button type="button" roButton variant="primary" data-dismantle
+          [disabled]="!canDismantle() || saving()" (click)="onDismantle()">
+          {{ 'npc.blacksmith.upgrade.dismantle' | translate }}
+        </button>
+      }
+      @case ('refine') {
+        <button type="button" roButton variant="primary" data-refine
+          [disabled]="!preview()?.canRefine || saving()" (click)="onRefineClick()">
+          @if (preview(); as info) {
+            {{ 'npc.blacksmith.refineTo' | translate: { n: info.nextLevel } }}
+          } @else {
+            {{ 'npc.blacksmith.refine' | translate }}
+          }
+        </button>
+      }
+    }
 </ng-template>

@@ -214,7 +214,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     fixture.detectChanges();
     expect(root.querySelector('.success-rate')?.textContent).toContain('90%');
     expect(root.querySelector('.success-rate.risky')).toBeTruthy();
-    expect(root.querySelector<HTMLButtonElement>('[roWindowFooter] button.primary')?.disabled).toBe(false);
+    expect(root.querySelector<HTMLButtonElement>('.work-foot button.primary')?.disabled).toBe(false);
 
     expect(root.querySelector('.cand:not(.blocked)[data-uid="w-max"]')).toBeNull();
     expect(root.querySelector('.cand.blocked[data-uid="w-max"]')?.textContent).toContain('精煉上限');
