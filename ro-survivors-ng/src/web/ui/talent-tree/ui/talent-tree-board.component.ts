@@ -6,8 +6,9 @@ import {
   canAllocateTalent,
   canDeallocateTalent,
   characterTalents,
-  getBranchSpentPoints, getJobBranches,
-  talentBranchKey,
+  ACTIVE_SKILL_SPECS,
+  PASSIVE_SKILL_SPECS,
+  type TalentNodeDefinition,
   talentCardText,
   talentCost,
   type TalentAllocationMap,
@@ -24,69 +25,77 @@ export const TalentBoardMode = {
 /** 決定天賦節點操作要投入點數或退回點數。 */
 export type TalentBoardMode = (typeof TalentBoardMode)[keyof typeof TalentBoardMode];
 
-/** 依職業分支列出天賦卡，並以點擊投入、右鍵退回天賦點數。 */
+/** 依戰鬥的目標優先順序解析技能或元素，並保留裝備限制。 */
+function talentTagKeys(node: TalentNodeDefinition): string[] {
+  const target = node.mod?.skill ?? node.learn ?? node.start?.skill;
+  const tags = new Set<string>();
+  if (target?.startsWith('elem:')) {
+    tags.add('skill.tag.' + target.slice(5));
+  } else if (target) {
+    const name = target === 'basic' ? 'skill.tooltip.basicAttack' :
+      ACTIVE_SKILL_SPECS[target]?.name ?? PASSIVE_SKILL_SPECS[target]?.name;
+    if (name) tags.add(name);
+  } else if (!node.weapons?.length) {
+    for (const element of node.tags ?? []) tags.add('skill.tag.' + element);
+  }
+  for (const weapon of node.weapons ?? []) {
+    tags.add('talent.weapon.' + weapon.replace(/_(.)/g, (_, letter: string) => letter.toUpperCase()));
+  }
+  if (node.needsShield) tags.add('talent.weapon.shield');
+  return tags.size ? [...tags] : ['talent.pool.general'];
+}
+
 @Component({
   selector: 'ro-talent-tree-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
   template: `
     <div class="intro"><b>{{ 'talent.pool.title' | translate }}</b>{{ 'talent.pool.hint' | translate }}</div>
-    <div class="trees">
-      @for (tree of branchVms(); track tree.branch.index) {
-        <section class="tree"
-          [attr.data-branch]="tree.branch.index">
-          <header class="tree-head">
-            @if (branchIconUrl(tree.branch.icon); as iconUrl) {
-              <img [src]="iconUrl" alt="" />
-            }
-            <span>{{ branchKey(treeJobId(), tree.branch, 'name') | translate }}</span>
-            <span class="pts">
-              {{ tree.spent }}
+    <div class="pool">
+      @for (card of cards(); track card.id) {
+        <button type="button" class="card" [attr.data-talent-id]="card.id"
+          [attr.aria-pressed]="card.active" [disabled]="card.disabled"
+          (click)="choose($event, card.id, card.active)" (contextmenu)="refund($event, card.id)">
+          <span class="heading">
+            @if (card.icon) { <img [src]="card.icon" alt="" loading="lazy" /> }
+            <b>{{ card.name | translate }}</b>
+            <span class="status" role="img"
+              [attr.aria-label]="(card.active ? 'talent.pool.ready' : 'talent.pool.locked') | translate">
+              {{ card.active ? '✓' : '✕' }}
             </span>
-          </header>
-
-          @if (tree.branch.descKey) {
-            <div class="tree-desc">{{ branchKey(treeJobId(), tree.branch, 'description') | translate }}</div>
-          }
-
-
-          @for (card of tree.cards; track card.id) {
-            <button type="button" class="card" [attr.data-talent-id]="card.id"
-              [attr.aria-pressed]="card.active" [disabled]="card.disabled"
-              (click)="choose($event, card.id, card.active)" (contextmenu)="refund($event, card.id)">
-              @if (card.icon) { <img [src]="card.icon" alt="" loading="lazy" /> }
-              <b>{{ card.name | translate }}</b>
-              <span>{{ (card.active ? 'talent.pool.ready' : 'talent.pool.cost') | translate: { n: card.cost } }}</span>
-              <small>{{ card.text | translate }}</small>
-              @if (card.missing) { <small class="missing">{{ 'character.expedition.missing' | translate }}</small> }
-            </button>
-          }
-        </section>
+          </span>
+          <small>{{ card.text | translate }}</small>
+          @if (card.missing) { <small class="missing">{{ 'character.expedition.missing' | translate }}</small> }
+          <span class="tags">
+            @for (tag of card.tags; track tag) { <span class="tag">{{ tag | translate }}</span> }
+            <span class="cost">{{ 'talent.pool.cost' | translate: { n: card.cost } }}</span>
+          </span>
+        </button>
       }
     </div>
   `,
   styles: `
-    :host { display:block; min-width:0; }
-    .intro,header { display:flex; align-items:center; gap:8px; padding:10px; }
-    .intro { flex-wrap:wrap; color:var(--ro-muted); font-size:var(--fs-sm); }
+    :host { display:block; min-width:0; container-type:inline-size; }
+    .intro { display:flex; align-items:center; gap:8px; padding:10px; flex-wrap:wrap;
+      color:var(--ro-muted); font-size:var(--fs-sm); }
     .intro b { font-size:var(--fs-md, 15px); color:var(--ro-blue-3); }
-    .trees { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr)); gap:12px; align-items:start; }
-    .tree { min-width:0; border:1px solid var(--ro-line); border-radius:12px; overflow:hidden; background:var(--ro-surface); }
-    header { color:white; background:linear-gradient(#7597e6,#395999); font-weight:bold; }
+    .pool { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+    @container (min-width:380px) { .pool { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @container (min-width:590px) { .pool { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @container (min-width:880px) { .pool { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    .card { display:flex; flex-direction:column; gap:8px; padding:12px; text-align:start;
+      background:var(--ro-surface); border:1px solid var(--ro-line); border-radius:12px;
+      cursor:pointer; font:inherit; color:inherit; overflow-wrap:anywhere; }
+    .heading,.tags { display:flex; align-items:center; gap:6px; }
     img { width:26px; height:26px; object-fit:contain; image-rendering:pixelated; }
-    .pts { margin-inline-start:auto; padding:1px 9px; border-radius:20px; background:#ffffff30; }
-    .tree-desc,.spec-lock { display:block; padding:10px; font-size:var(--fs-sm); color:var(--ro-muted); }
-    button { cursor:pointer; font:inherit; color:inherit; }
-    .spec-btn { width:100%; background:#e9efff; color:#26498e; padding:10px; border:0; }
-    .card { display:grid; grid-template-columns:28px 1fr auto; gap:4px 8px; width:100%; padding:12px 10px; text-align:start;
-      background:transparent; border:0; border-top:1px solid var(--ro-line); align-items:center; overflow-wrap:anywhere; }
-    .card b { grid-column:2; }
-    .card span { font-size:var(--fs-sm); color:var(--ro-blue-3); }
-    .card small { grid-column:2/-1; font-size:var(--fs-sm); color:var(--ro-muted); line-height:1.45; }
+    .status,.cost { margin-inline-start:auto; color:var(--ro-muted); }
+    .tags { flex-wrap:wrap; margin-top:auto; font-size:var(--fs-sm); color:var(--ro-blue-3); }
+    .tag { border-radius:12px; padding:2px 8px; background:#648cec20; }
+    .card small { font-size:var(--fs-sm); color:var(--ro-muted); line-height:1.45; }
     .card .missing { color:var(--ro-danger, #a42f38); }
     .card:not(:disabled):hover { background:#648cec14; }
     .card[aria-pressed=true] { background:#468aff16; box-shadow:inset 4px 0 #416bce; }
-    .card[aria-pressed=true] span { color:#16754c; font-weight:bold; }
+    .card[aria-pressed=true] .status { color:light-dark(#16754c,#87e2bb); font-weight:bold; }
     button:disabled { cursor:default; opacity:.68; }
     button:focus-visible { outline:3px solid #dfaa37; outline-offset:-3px; }
   `,
@@ -112,25 +121,20 @@ export class TalentTreeBoardComponent {
   readonly nodeDeallocate = output<string>();
 
   readonly effectiveCurrentJob = computed(() => this.currentJobId() ?? this.treeJobId());
-  protected readonly branchKey = talentBranchKey;
-  readonly branchVms = computed(() => {
+  readonly cards = computed(() => {
     const job = this.treeJobId();
     const allocations = this.allocations();
-    const nodes = characterTalents(job, this.profile());
-    return getJobBranches(job).map(branch => ({
-      branch, spent: getBranchSpentPoints(job, branch.index, allocations),
-      cards: nodes.filter(n => n.branch === branch.index).map(node => {
-        const active = !!allocations[node.id];
-        const disabled = active ? !canDeallocateTalent(node, allocations) :
-          this.mode() === 'remove' ||
-          !canAllocateTalent(node, this.effectiveCurrentJob(), this.jobLevel(), allocations, undefined, this.profile());
-        const weapon = this.equippedWeaponType();
-        const missing = this.hasShield() !== null && ((node.needsShield && !this.hasShield()) ||
-          (node.weapons?.length && (!weapon || !node.weapons.includes(weapon))));
-        return { id: node.id, missing, name: node.nameKey, icon: this.branchIconUrl(node.icon), active, disabled,
-          cost: talentCost(node), text: talentCardText(node) };
-      }),
-    }));
+    return characterTalents(job, this.profile()).map(node => {
+      const active = !!allocations[node.id];
+      const disabled = active ? !canDeallocateTalent(node, allocations) :
+        this.mode() === 'remove' ||
+        !canAllocateTalent(node, this.effectiveCurrentJob(), this.jobLevel(), allocations, undefined, this.profile());
+      const weapon = this.equippedWeaponType();
+      const missing = this.hasShield() !== null && ((node.needsShield && !this.hasShield()) ||
+        (node.weapons?.length && (!weapon || !node.weapons.includes(weapon))));
+      return { id: node.id, missing, name: node.nameKey, icon: this.branchIconUrl(node.icon), active, disabled,
+        tags: talentTagKeys(node), cost: talentCost(node), text: talentCardText(node) };
+    });
   });
 
   /** 等待圖示清單載入後才建立資源網址。 */

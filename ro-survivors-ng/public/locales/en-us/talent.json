@@ -12,6 +12,8 @@
     }
   },
   "pool": {
+    "locked": "Locked",
+    "general": "General",
     "choose": "Choose a talent",
     "precision": "Precision",
     "precisionEffect": "+2% critical chance this run. Stacks.",
@@ -12187,6 +12189,7 @@
     "weaponSeparator": " or "
   },
   "weapon": {
+    "shield": "Shield",
     "axe": "Axe",
     "book": "Book",
     "bow": "Bow",

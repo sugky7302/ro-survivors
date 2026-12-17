@@ -12,6 +12,8 @@
     }
   },
   "pool": {
+    "locked": "未解鎖",
+    "general": "通用",
     "choose": "選擇一項天賦",
     "precision": "精準",
     "precisionEffect": "本局暴擊率 +2%，可累加。",
@@ -12198,6 +12200,7 @@
     "weaponSeparator": " 或"
   },
   "weapon": {
+    "shield": "盾牌",
     "axe": "斧頭",
     "book": "書本",
     "bow": "弓",

@@ -12,6 +12,8 @@
     }
   },
   "pool": {
+    "locked": "Bloqueado",
+    "general": "Geral",
     "choose": "Escolha um talento",
     "precision": "Precisão",
     "precisionEffect": "+2% de chance crítica nesta partida. Acumula.",
@@ -12187,6 +12189,7 @@
     "weaponSeparator": " ou "
   },
   "weapon": {
+    "shield": "Escudo",
     "axe": "Machado",
     "book": "Livro",
     "bow": "Arco",

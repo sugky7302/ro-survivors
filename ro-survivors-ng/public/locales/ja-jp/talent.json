@@ -12,6 +12,8 @@
     }
   },
   "pool": {
+    "locked": "未解放",
+    "general": "汎用",
     "choose": "才能を一つ選ぶ",
     "precision": "精密",
     "precisionEffect": "この戦闘のクリティカル率 +2%。累積可能。",
@@ -12187,6 +12189,7 @@
     "weaponSeparator": "か"
   },
   "weapon": {
+    "shield": "盾",
     "axe": "斧",
     "book": "本",
     "bow": "弓",
