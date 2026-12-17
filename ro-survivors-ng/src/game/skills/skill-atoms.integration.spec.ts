@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { normalizeAccountStash } from '../inventory/account-stash';
 import { createCharacter, DEFAULT_CHARACTER_LOOK } from '../characters/character.rules';
+import { ACTIVE_SKILL_SPECS } from './skill-specs.catalog';
 import { initialStats } from '../characters/character-growth.rules';
 import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 import { JobId } from '../jobs/job.constants';
@@ -357,6 +358,12 @@ describe('技能原子化', () => {
     expect(hits).toBeGreaterThanOrEqual(2);
     expect(groups.size).toBe(1);
   });
+
+  it.each(['firebolt', 'coldbolt', 'lightning', 'soul_strike', 'pierce', 'holy_cross', 'chain_combo'])(
+    '%s 帶連發標籤，多段命中累計浮字', (skill) => {
+      expect(ACTIVE_SKILL_SPECS[skill]?.tags).toContain('burst');
+    },
+  );
 
   it('版本 3 快照維持單體技能的舊路徑', () => {
     const { sim, config } = start('envenom', 3, true, false, 397, { near: true });

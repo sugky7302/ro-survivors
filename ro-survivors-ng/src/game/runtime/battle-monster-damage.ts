@@ -492,12 +492,15 @@ export function applyRawDamageToMonster(
   const killed = monster.hp <= 0;
   this.recordSkillDamage(skillId, part ?? status ?? 'Golpe', clampedDamage, amount, killed);
 
-  const display = status ? undefined : ACTIVE_SKILL_SPECS[skillId]?.damageNumbers;
+  const skillSpec = status ? undefined : ACTIVE_SKILL_SPECS[skillId];
+  const display = skillSpec?.damageNumbers;
+  // 「連發」標籤的技能有施放群組時，同一目標的多段傷害累計成一個總數。已指定拆段者不受影響。
+  const sumHits = !!numberSeries && (display ? 'sumHits' in display : !!skillSpec?.tags.includes('burst'));
   const hitCount = display && 'hitCount' in display && !numberSeries ? display.hitCount : undefined;
   const event: BattleEvent = {
     type: 'damage',
     ...(hitCount && { hitCount }),
-    ...(numberSeries && display && 'sumHits' in display && { sumHits: true as const }),
+    ...(sumHits && { sumHits: true as const }),
     x: monster.x,
     y: monster.y,
     amount,
