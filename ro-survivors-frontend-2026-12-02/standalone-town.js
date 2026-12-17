@@ -195,6 +195,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
     inspect:peerId=>inspector?.request(peerId)});
   const detachGuild = guildService?.attachTown({
     contact: townFriends.presence, root: ui.root,
+    busy: () => !!(partyUI?.room || partyUI?.working || quickParty?.seeking || pvpChallenges?.busy),
     refresh() {
       paintGuildBadge(lobby.nameLabel, guildService.badge());
       void network?.refresh?.();
@@ -353,7 +354,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   const stop = () => { lobby.keys.clear(); lobby.movePath = null; velocity = { x: 0, y: 0 }; motionGate.reset(); };
   const visibility = () => { if (document.hidden) { stop(); lobby.sendPosition(0.016); } else network?.resync(); };
   const escape = event => {
-    if (event.key !== "Escape" || event.target?.closest?.("#lobby-chat, #game-guild, #cloud-save") || document.querySelector(".overlay:not(.hidden)")) return;
+    if (event.key !== "Escape" || event.target?.closest?.("#lobby-chat, #game-guild, #guild-war, #cloud-save") || document.querySelector(".overlay:not(.hidden)")) return;
     event.preventDefault(); event.stopImmediatePropagation();
     chatUI.input.blur(); stop();
   };

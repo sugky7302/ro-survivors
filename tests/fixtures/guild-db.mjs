@@ -27,7 +27,7 @@ export function guildDatabase(accounts,channels) {
     ctl("-o","-k "+folder+" -h ''","-l",folder+"/pg.log","start");
     started=true;
     pg("", "-f","tests/fixtures/guild-auth.sql");
-    for(const name of ["cloud-save","player-profiles","friends","cloud-save-protection","cloud-handoff","game-security","town-friends","guilds"]) {
+    for(const name of ["cloud-save","player-profiles","friends","cloud-save-protection","cloud-handoff","game-security","town-friends","guilds","guild-war"]) {
       pg("","-f","server/"+name+".sql");
     }
     pg("","-f","tests/guilds.sql");
@@ -42,6 +42,7 @@ export function guildDatabase(accounts,channels) {
     ro_town_friend:"ro_town_friend((j->>'p_peer')::uuid,(j->>'p_contact')::uuid,false)",
     ro_town_contact:"ro_town_contact((j->>'p_peer')::uuid, coalesce((j->>'p_leave')::boolean,false))",
     ro_guild_action:"ro_guild_action(j->>'p_action',j->'p_data')",
+    ro_guild_war_pass:"ro_guild_war_pass()",
     ro_guild_snapshot:"ro_guild_snapshot()",
   };
   function rpc(name,account,args) {
@@ -88,5 +89,6 @@ export function guildDatabase(accounts,channels) {
     assert.equal(pg("select count(*) from ro_guard.guild_members where guild_id=:'id';","-v","id="+guild),"12");
     console.log("SQL authorization, history retention and concurrent last-seat checks passed.");
   }
-  return {rpc,close,raceLastSeat,setHandle};
+  const redeem=token=>JSON.parse(pg("set role anon;select coalesce(ro_redeem_guild_war_pass(:'token'),'null'::jsonb);","-v","token="+token));
+  return {rpc,close,raceLastSeat,setHandle,redeem};
 }

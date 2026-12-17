@@ -271,6 +271,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     getOwner: () => user?.id,
     ready: () => play.valid() && !play.transferring(),
     openAccount: openGuildAccount,
+    game: friendGame,
   }) : null;
 
   function label(key, values = {}) {

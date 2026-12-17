@@ -74,7 +74,7 @@ async function verifyGuildConflict(url,device,account) {
   console.log("Plaza guild login preserved the save conflict and returned after explicit restore.");
 }
 
-export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,room}) {
+export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,room,war,guildDB}) {
   await verifyFirstLogin(url,device,novice);
   await verifyGuildConflict(url,device,newcomer);
   const enter = async account => {
@@ -117,6 +117,10 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,town,ro
     await click(a,"確認創立");
     await guild(a).getByText("星光旅團",{exact:true}).waitFor();
     await screen(a,"guild");
+    if(war) {
+      const {verifyWar}=await import("./guild-war-browser-steps.mjs");
+      return await verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen});
+    }
     await guild(a).getByRole("checkbox").check();
     await guild(a).getByText("南門已顯示會徽。").waitFor();
     await click(a,"關閉");

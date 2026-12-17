@@ -8415,6 +8415,13 @@ async function LV(){var c;const offline=isStandaloneGame();if(offline)installPar
     installSaveTransfer({
       friendGame: {
         scene:friendScene, appearance:friendAppearance, profile:WA, inspect:inspectFriend,
+        war: {
+          jobName:job=>La(_e(job),"m"),
+          skill:id=>({name:we[id].name,icon:re.icons.get(we[id].icon)}),
+          card:id=>({name:jt(id),icon:menuCard(id),effects:Zt[id].bonuses.map(b=>b.text(1)).join("、").replace(/<[^>]*>/g,"")}),
+          compose:look=>Ta(look.job,look,{}),
+          draw:Ui,
+        },
         returnToSelect() { if (ce && !W) { Ws(); jc(); } },
         jobs:()=>new Set([...Wt,...za].map(job=>job.id)),
       },
