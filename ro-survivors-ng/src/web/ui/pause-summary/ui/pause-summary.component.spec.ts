@@ -179,7 +179,7 @@ describe('PauseSummaryComponent', () => {
     await TestBed.inject(TranslateService).preloadDomains(['battle', 'skill', 'monster', 'equipment']);
     const gear = {
       icon: 'assets/items/1104.png', title: '+3 圓月刀', quality: 3,
-      subtitle: '稀有 · 武器', details: ['+19 ATK', '精煉 +3', '卡片 · 波利卡片', '到[[鐵匠]]處'],
+      subtitle: '稀有 · 武器', details: ['+19 ATK', '精煉 +3', '卡片 · 波利卡片', '到[[鐵匠]]處消耗 **1** 枚'],
     };
     const card = {
       icon: 'assets/cards/4001.png', title: '波利卡片', quality: 3,
@@ -197,7 +197,8 @@ describe('PauseSummaryComponent', () => {
     fixture.detectChanges();
     expect(tooltip()?.classList.contains('quality-tooltip')).toBe(true);
     expect(tooltip()?.querySelector('a.npc-link')?.textContent).toBe('鐵匠');
-    expect(tooltip()?.textContent).toContain('到鐵匠處');
+    expect(tooltip()?.querySelector('b.num')?.textContent).toBe('1');
+    expect(tooltip()?.textContent).toContain('到鐵匠處消耗 1 枚');
     expect(tooltip()?.textContent).toContain('+19 ATK');
     expect(tooltip()?.textContent).toContain('精煉 +3');
     expect(tooltip()?.textContent).toContain('波利卡片');

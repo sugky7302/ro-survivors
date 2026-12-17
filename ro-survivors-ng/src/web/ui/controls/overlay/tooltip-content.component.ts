@@ -26,7 +26,7 @@ import type { QualityTooltipContent } from './overlay.types';
     @if (tip.body?.lines?.length) {
       <ul class="tooltip-lines" [class.plain]="tip.body?.plainLines">
         @for (line of tip.body?.lines; track $index) {
-          <li>@for (part of segments(line); track $index) {@if (part.link) {<a class="npc-link">{{ part.text }}</a>} @else {{{ part.text }}}}</li>
+          <li>@for (part of segments(line); track $index) {@if (part.kind === 'npc') {<a class="npc-link">{{ part.text }}</a>} @else if (part.kind === 'num') {<b class="num">{{ part.text }}</b>} @else {{{ part.text }}}}</li>
         }
       </ul>
     }
@@ -78,6 +78,7 @@ import type { QualityTooltipContent } from './overlay.types';
     .tooltip-heading small { color: var(--item-card-muted); }
     /* 說明文字中的 NPC 名稱，以 [[名稱]] 標記，外觀同網頁連結。 */
     .npc-link { color: light-dark(#1a56db, #7aa7ff); text-decoration: underline; cursor: help; }
+    .num { font-weight: 900; color: light-dark(#0f172a, #f8fafc); }
     .tooltip-lines { padding-inline-start: 18px; margin: 8px 0 0; }
     .tooltip-lines.plain { padding-inline-start: 0; list-style: none; }
     .tooltip-restriction { margin: 8px 0 0; color: light-dark(#c62828, #ff8a80); font-weight: 800; }
@@ -109,9 +110,12 @@ import type { QualityTooltipContent } from './overlay.types';
   `,
 })
 export class RoTooltipContentComponent {
-  /** 把 [[NPC 名]] 拆成一般文字與連結樣式的片段。 */
-  protected segments(line: string): readonly { readonly text: string; readonly link: boolean }[] {
-    return line.split(/\[\[(.+?)\]\]/).map((text, i) => ({ text, link: i % 2 === 1 })).filter((part) => part.text);
+  /** 把 [[NPC 名]] 與 **數字** 標記拆成片段，其餘為一般文字。 */
+  protected segments(line: string): readonly { readonly text: string; readonly kind: 'text' | 'npc' | 'num' }[] {
+    return line.split(/(\[\[.+?\]\]|\*\*.+?\*\*)/).filter(Boolean).map((raw) =>
+      raw.startsWith('[[') ? { text: raw.slice(2, -2), kind: 'npc' as const }
+        : raw.startsWith('**') ? { text: raw.slice(2, -2), kind: 'num' as const }
+          : { text: raw, kind: 'text' as const });
   }
 
   readonly content = input.required<Omit<QualityTooltipContent, 'title'> & { readonly title?: string }>();

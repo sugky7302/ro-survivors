@@ -283,11 +283,11 @@
   "lootInfo": {
     "stone": {
       "name": "升階石 T{tier}",
-      "purpose": "到[[鐵匠]]處把基底 T{from} 的可精煉裝備升到 T{tier}，每次消耗 1 枚。武器可選威力或疾速，防具走防禦分支。"
+      "purpose": "到[[鐵匠]]處把基底 **T{from}** 的可精煉裝備升到 **T{tier}**，每次消耗 **1** 枚。武器可選威力或疾速，防具走防禦分支。"
     },
     "shard": {
       "name": "{stat}碎片",
-      "purpose": "到[[鐵匠]]處消耗 1 FP 與 1 枚，替裝備新增、升級或重擲「{stat}」詞綴。",
+      "purpose": "到[[鐵匠]]處消耗 **1** FP 與 **1** 枚，替裝備新增、升級或重擲「{stat}」詞綴。",
       "skillLevelName": "{skill}等級碎片",
       "skillLevelPurpose": "對應的技能等級詞綴目前已停用，暫時用不到。",
       "damage": "{tag}傷害",
