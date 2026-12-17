@@ -2,6 +2,7 @@ import { type AdvancedProfile } from '../characters/advancement';
 import { JobId } from '../jobs/job.constants';
 import { matchesTalentRoute } from '../skills/advanced-skills.catalog';
 import type { TalentBranchDefinition } from './talent-branches.schema';
+import { TALENT_EFFECT_DETAILS } from './talent-effects.catalog';
 import type { TalentAllocationMap } from './talent.types';
 import {
   TALENT_BRANCHES_BY_JOB,
@@ -32,6 +33,40 @@ export function getJobBranches(jobId: JobId): readonly TalentBranchDefinition[] 
   return TALENT_BRANCHES_BY_JOB[jobId] ?? [];
 }
 
+const retiredEffects = new Set([
+  'critChance', 'critMult', 'damageMult', 'haste', 'maxHp', 'maxHpPct',
+  'armor', 'areaMult', 'reachMult', 'castHaste', 'doubleChance',
+  'dmg', 'cd', 'area', 'reach', 'cast', 'double', 'critBonus', 'critDmg',
+  'hybridDmg', 'graceDmg', 'poisonDmg', 'poisonMult', 'hindDmg', 'epPoison',
+  'areaSkillDmg', 'danceReach', 'blessHaste', 'blessCrit', 'quickenCrit',
+  'detectDamage', 'detectCrit', 'drumArmor', 'drumPower', 'impoPower',
+  'magniPower', 'furyHaste', 'furyCrit', 'cloakCrit', 'cloakDmg', 'wpHaste', 'unionPower',
+]);
+
+/** 合併各等級和武器附加效果，避免把混合機制誤認為純數值卡。 */
+function hasOnlyRetiredEffects(node: TalentNodeDefinition): boolean {
+  // learn 會解鎖技能。舊樹的 start 只指定開局技能，不是抽卡後的附加效果。
+  if (node.learn) return false;
+  const detail = TALENT_EFFECT_DETAILS[node.id];
+  const effects = [
+    ...node.extKeys ?? [],
+    ...[node.statPerRank, node.mod?.per, detail?.modOwn, ...node.statByRank ?? [],
+      ...detail?.modHitByRank ?? [], ...detail?.extByRank ?? [],
+      ...detail?.gearStat?.statByRank ?? [], ...detail?.gearStat?.extByRank ?? [],
+    ].flatMap(rank => Object.keys(rank ?? {})),
+  ];
+  // 火焰箭原本就有燃燒。其他火系技能靠燃燒天賦新增命中效果。
+  return effects.length > 0 && effects.every(key =>
+    retiredEffects.has(key) || (key === 'burn' && node.mod?.skill === 'fire_arrow'));
+}
+
+const retiredIds = new Set(Object.values(TALENT_CATALOG).filter(hasOnlyRetiredEffects).map(node => node.id));
+
+/** 判斷目錄節點是否可供新配點與抽卡使用。歷史節點仍供舊局還原。 */
+export function isPoolTalent(node: TalentNodeDefinition | undefined): boolean {
+  return !!node && !retiredIds.has(node.id);
+}
+
 /** 取得不含進階路線的基礎天賦，供職業圖鑑、試煉與一般試算使用。 */
 export function getJobTalents(jobId: JobId): readonly TalentNodeDefinition[] {
   return characterTalents(jobId);
@@ -48,7 +83,7 @@ function allJobTalents(jobId: JobId): readonly TalentNodeDefinition[] {
 
 /** 角色面板與訓練場只顯示該角色能使用的進階路線。 */
 export function characterTalents(jobId: JobId, hero?: AdvancedProfile): readonly TalentNodeDefinition[] {
-  return allJobTalents(jobId).filter(node => matchesTalentRoute(node, hero));
+  return allJobTalents(jobId).filter(node => isPoolTalent(node) && matchesTalentRoute(node, hero));
 }
 
 /** 計算指定職業與分支的已投資總點數（對應 bundle e5）。 */
@@ -87,7 +122,7 @@ export function getTotalSpentPoints(
 ): number {
   let total = 0;
   for (const [id, pts] of Object.entries(allocations)) {
-    if (pts <= 0) continue;
+    if (pts <= 0 || retiredIds.has(id)) continue;
     if (!jobFilter || talentOwner(id) === jobFilter) {
       total += pts;
     }
@@ -140,7 +175,7 @@ export function hasInvalidJobOrOverBudget(
 ): boolean {
   const lineage = getJobLineage(currentJobId);
   for (const [id, pts] of Object.entries(allocations)) {
-    if (pts <= 0) continue;
+    if (pts <= 0 || retiredIds.has(id)) continue;
     const owner = talentOwner(id);
     if (!owner || !lineage.includes(owner)) return true;
   }
@@ -255,7 +290,7 @@ export function canAllocateTalent(
   profile?: AdvancedProfile,
 ): boolean {
   return (
-    matchesTalentRoute(node, profile) &&
+    isPoolTalent(node) && matchesTalentRoute(node, profile) &&
     !allocations[node.id] &&
     getRemainingTalentPoints(currentJobId, jobLevel, allocations, node.job, profile) >= talentCost(node)
   );
@@ -337,7 +372,7 @@ export function normalizeTalentPool(
 export function isAllocationTreeValid(allocations: TalentAllocationMap): boolean {
   return Object.entries(allocations).every(([id, paid]) => {
     const node = TALENT_CATALOG[id];
-    return !!node && talentCost(node) === paid;
+    return !!node && isPoolTalent(node) && talentCost(node) === paid;
   });
 }
 

@@ -4,9 +4,24 @@ import { normalizeCharacter } from '../characters/character.rules';
 import { previewExpedition } from '../equipment/loadouts/expedition-pool';
 import { decodeRunSnapshot, encodeRunSnapshot } from '../saves/run-session/snapshot-codec';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
-import { commonTalentChoice } from '../progression/talent-cards';
+import { commonTalentChoice, talentCards } from '../progression/talent-cards';
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
+
+it('舊檔退還純數值卡點數，新局與舊局後續抽卡均排除已移除的卡', () => {
+  const { setup, first } = legacyExpedition();
+  const retired = 'mage.0.firebolt_dmg';
+  const kept = 'mage.0.firebolt_bolts';
+  const talents = { [retired]: 1, [kept]: 2 };
+  const character = { ...first, job: 'mage' as const, jobLevel: 2, talents };
+  expect(normalizeCharacter(character).talents).toEqual({ [kept]: 2 });
+  const sim = new DefaultBattleSimulator();
+  sim.init({ ...setup, character, stageId: 'prontera', testInitialSkills: ['firebolt'] });
+  const plan = sim.config.expeditionPlan!;
+  expect(plan.talentPool).toEqual({ [kept]: 2 });
+  expect(talentCards({ ...plan, talentPool: talents }, sim.skills, undefined, false)
+    .map(card => card.targetId)).toEqual([kept]);
+});
 
 it('冰河化只在習得冰凍術後入池，選取一次才延長冰凍，續玩保留且下一局清除', () => {
   const { setup, first } = legacyExpedition();
@@ -115,6 +130,24 @@ it('抽卡流程：技能下一級是 3 的倍數才抽天賦卡，來源是符�
   sim.applyPickerChoice(card);
   expect(sim.config.expeditionPlan?.pickedTalents?.['mage.1.glaciation']).toBeDefined();
   expect(slot.level).toBe(3);
+});
+
+it('舊手牌全為下架天賦時，續玩重新產生可選的卡片', () => {
+  const { setup, first } = legacyExpedition();
+  const config = { ...setup, character: first, stageId: 'prontera',
+    talentGrowthRules: true, skillPoolRules: true };
+  const sim = new DefaultBattleSimulator();
+  sim.init(config);
+  sim.level = 2;
+  sim.pendingLevelUps = 1;
+  sim.openLevelPicker('level');
+  sim.pendingPicker = { ...sim.pendingPicker!, choices: [
+    commonTalentChoice('mastery'),
+    { ...commonTalentChoice('precision'), id: 'talent:swordsman.0.tempered', targetId: 'swordsman.0.tempered' },
+  ] };
+  sim.fromSnapshot(decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!, config);
+  expect(sim.pendingPicker!.choices.length).toBeGreaterThan(0);
+  expect(sim.pendingPicker!.choices.some(card => card.kind === 'talent')).toBe(false);
 });
 
 it('通用天賦卡只套用一次，續玩不重複累加', () => {

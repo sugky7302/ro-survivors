@@ -26,7 +26,7 @@ export {
   getTalentTreeColumns,
   getTotalSpentPoints, hasInvalidJobOrOverBudget,
   hasNoPathConflict,
-  isAllocationTreeValid,
+  isAllocationTreeValid, isPoolTalent,
   meetsPrerequisites,
   meetsRowRequirement,
   resetJobTalents,

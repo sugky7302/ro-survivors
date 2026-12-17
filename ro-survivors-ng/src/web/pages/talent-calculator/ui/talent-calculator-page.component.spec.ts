@@ -23,13 +23,17 @@ function provideTalentRoute() {
 }
 
 describe('TalentCalculatorPageComponent', () => {
-  it('C9 /talents#sage 與 /talents?job=sage 都開啟賢者三分支', async () => {
+  it('C9 /talents#sage 與 /talents?job=sage 都開啟單一天賦池', async () => {
     provideTalentRoute();
     const harness = await RouterTestingHarness.create();
     for (const url of ['/talents#sage', '/talents?job=knight', '/talents?job=sage']) {
       const page = await harness.navigateByUrl(url, TalentCalculatorPageComponent);
       expect(page.store.selectedJobId()).toBe(url.includes('sage') ? 'sage' : 'knight');
-      expect(harness.routeNativeElement?.querySelectorAll('.tree[data-branch]')).toHaveLength(3);
+      const root = harness.routeNativeElement!;
+      expect(root.querySelectorAll('ro-talent-tree-board .pool')).toHaveLength(1);
+      const cards = root.querySelectorAll('.pool > .card');
+      expect(cards).toHaveLength(getJobTalents(page.store.selectedJobId()).length);
+      for (const card of cards) expect(card.querySelector('.tag')?.textContent).toBeTruthy();
     }
   });
 
@@ -115,11 +119,15 @@ describe('TalentCalculatorPageComponent', () => {
 
     const rankOf = () => comp.store.allocationsByJob()[comp.store.selectedJobId()]?.[node.id];
 
+    expect(btn().querySelector('.status')?.textContent?.trim()).toBe('✕');
+    expect(btn().querySelector('.status')?.getAttribute('aria-label')).toBe('Bloqueado');
     // 左鍵加點
     btn().click();
     fixture.detectChanges();
     expect(rankOf()).toBe(1);
 
+    expect(btn().querySelector('.status')?.textContent?.trim()).toBe('✓');
+    expect(btn().querySelector('.status')?.getAttribute('aria-label')).toBe('Desbloqueado');
     // Shift+點擊退點
     btn().dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
     fixture.detectChanges();
@@ -155,7 +163,21 @@ describe('TalentCalculatorPageComponent', () => {
     await i18n.setLocale('zh-TW');
     fixture.detectChanges();
     expect(el.querySelector('h1')?.textContent).not.toBe(titleEs);
+    expect(btn().querySelector('.status')?.getAttribute('aria-label')).toBe('未解鎖');
+    expect(el.querySelector('[data-talent-id="swordsman.0.tempered"]')).toBeNull();
+    expect(el.querySelector('[data-talent-id="swordsman.0.bash_dmg"]')).toBeNull();
+    expect(el.querySelector('[data-talent-id="swordsman.0.coup"] .tag')?.textContent).toBe('狂擊');
+    expect(el.querySelector('[data-talent-id="swordsman.1.auto_berserk"] .tag')?.textContent).toBe('通用');
     expect(btn().querySelector('small')?.textContent).not.toBe(tipEs);
+    comp.selectJob('mage');
+    fixture.detectChanges();
+    expect(el.querySelector('[data-talent-id="mage.0.combustion"] .tag')?.textContent).toBe('火');
+    expect(el.querySelector('[data-talent-id="mage.0.firebolt_bolts"] .tag')?.textContent).toBe('火箭術');
+    for (const id of ['mage.0.firebolt_dmg', 'mage.0.firewall_cd', 'mage.2.storm_area', 'mage.2.arcane_power']) {
+      expect(el.querySelector('[data-talent-id="' + id + '"]')).toBeNull();
+      expect(comp.store.allocate(id)).toBe(false);
+    }
+    expect(comp.store.spentPoints()).toBe(0);
     expect(JSON.parse(storeMap.get('ro-survivors:settings') ?? '{}')).toMatchObject({ lang: 'zh-TW' });
   });
 

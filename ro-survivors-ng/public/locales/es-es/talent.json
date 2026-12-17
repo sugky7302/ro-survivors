@@ -12,6 +12,8 @@
     }
   },
   "pool": {
+    "locked": "Bloqueado",
+    "general": "General",
     "choose": "Elige un talento",
     "precision": "Precisión",
     "precisionEffect": "+2% de probabilidad crítica esta partida. Acumulable.",
@@ -5412,7 +5414,7 @@
   "mage0Firestorm": {
     "name": "Tormenta de fuego",
     "description": {
-      "1": "Tormenta eléctrica pasa a ser una tormenta de fuego: tornados de llamas en vez de rayos, y hace un 10% más de daño. Es un hechizo de fuego: se lleva los talentos de fuego (Combustión, Fuego múltiple, Fuego eterno...) en vez de los de rayo."
+      "1": "Tormenta eléctrica pasa a ser una tormenta de fuego: tornados de llamas en vez de rayos, y hace un 10% más de daño. Es un hechizo de fuego: se lleva los talentos de fuego (Combustión, Fuego múltiple...) en vez de los de rayo."
     }
   },
   "mage0FirewallCd": {
@@ -12187,6 +12189,7 @@
     "weaponSeparator": " o "
   },
   "weapon": {
+    "shield": "Escudo",
     "axe": "Hacha",
     "book": "Libro",
     "bow": "Arco",

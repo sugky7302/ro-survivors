@@ -22,6 +22,7 @@ import {
   getTalentTreeColumns,
   hasInvalidJobOrOverBudget,
   isAllocationTreeValid,
+  isPoolTalent,
   isSecondJobTalent,
   meetsRowRequirement,
   resetJobTalents,
@@ -78,6 +79,26 @@ describe('game/talents 靜態資料完整性', () => {
 });
 
 describe('game/talents 血統點數預算與基本加退點規則', () => {
+  it.each([
+    'mage.0.firewall_cd', 'mage.0.eternal_fire', 'mage.2.storm_cd', 'mage.2.napalm_area',
+    'mage.2.double_cast', 'mage.2.arcane_power', 'mage.1.winter_skin', 'mage.1.frost_armor',
+    'swordsman.2.hard_skin', 'swordsman.0.warrior_reach', 'thief.1.sand_area',
+    'archer.0.serrated', 'knight.1.s1b3', 'merchant.0.vend_efficient', 'wizard.1.s2bf',
+    'swordsman.1.adrenaline', 'acolyte.0.grace_dmg', 'thief.0.poison', 'archer.1.live_flame',
+  ])('純數值卡 %s 不再顯示、扣點或接受解鎖', id => {
+    const node = TALENT_CATALOG[id]!;
+    expect(getJobTalents(node.job)).not.toContain(node);
+    expect(getRemainingTalentPoints(node.job, 1, { [id]: 1 })).toBe(1);
+    expect(allocateTalent(id, node.job, 50, {}).changed).toBe(false);
+  });
+
+  it.each([
+    'mage.0.combustion', 'merchant.1.rush_stun', 'swordsman.1.berserk', 'mage.2.lord_of_storms',
+    'advanced_spiral.mastery', 'mage.0.orbit_flames', 'mage.2.echo', 'thief.1.dagger',
+  ])('保留技能解鎖、混合加成與特殊機制 %s', id => {
+    expect(isPoolTalent(TALENT_CATALOG[id]!)).toBe(true);
+  });
+
   it('一轉與二轉血統的預算計算正確', () => {
     expect(getJobLineage('knight')).toEqual(['swordsman', 'knight']);
     expect(getTalentPointsBudget('swordsman', 12)).toBe(12);
@@ -209,7 +230,7 @@ describe('騎乘職業的天賦列需求（上游 6641016，U8）', () => {
       const nineteen = { ...base, [`${job}.0.s2`]: 1 };
       expect(Object.values(nineteen).reduce((sum, n) => sum + n, 0)).toBe(19);
       expect(meetsRowRequirement(rowFour, nineteen), `${job} 19 點`).toBe(true);
-      const rowFourSkill = getJobTalents(job).find((n) => n.branch === 0 && n.row === 4 && n.id.endsWith('s2a1'))!;
+      const rowFourSkill = TALENT_CATALOG[`${job}.0.s2a1`]!;
       expect(meetsRowRequirement(rowFourSkill, nineteen)).toBe(true);
     }
   });
@@ -231,7 +252,7 @@ describe('騎乘職業的天賦列需求（上游 6641016，U8）', () => {
   });
 
   it('非騎乘分支仍維持每列 5 點門檻', () => {
-    const knightBranch1 = getJobTalents('knight').filter((n) => n.branch === 1);
+    const knightBranch1 = Object.values(TALENT_CATALOG).filter(n => n.job === 'knight' && n.branch === 1);
     const rowTwo = knightBranch1.find((n) => n.row === 2)!;
     const five = Object.fromEntries(
       knightBranch1.filter((n) => n.row < 2).map((n) => [n.id, Math.min(n.maxRank, 5)]),

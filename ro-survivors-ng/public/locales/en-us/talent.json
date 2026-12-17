@@ -12,6 +12,8 @@
     }
   },
   "pool": {
+    "locked": "Locked",
+    "general": "General",
     "choose": "Choose a talent",
     "precision": "Precision",
     "precisionEffect": "+2% critical chance this run. Stacks.",
@@ -5412,7 +5414,7 @@
   "mage0Firestorm": {
     "name": "Firestorm",
     "description": {
-      "1": "Thunderstorm becomes a firestorm: tornadoes of flame instead of lightning, and it deals 10% more damage. It is a fire spell: it gets the fire talents (Combustion, Multi Fire, Eternal Fire...) instead of the lightning ones."
+      "1": "Thunderstorm becomes a firestorm: tornadoes of flame instead of lightning, and it deals 10% more damage. It is a fire spell: it gets the fire talents (Combustion, Multi Fire...) instead of the lightning ones."
     }
   },
   "mage0FirewallCd": {
@@ -12187,6 +12189,7 @@
     "weaponSeparator": " or "
   },
   "weapon": {
+    "shield": "Shield",
     "axe": "Axe",
     "book": "Book",
     "bow": "Bow",

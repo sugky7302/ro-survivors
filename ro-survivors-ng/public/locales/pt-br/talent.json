@@ -12,6 +12,8 @@
     }
   },
   "pool": {
+    "locked": "Bloqueado",
+    "general": "Geral",
     "choose": "Escolha um talento",
     "precision": "Precisão",
     "precisionEffect": "+2% de chance crítica nesta partida. Acumula.",
@@ -5412,7 +5414,7 @@
   "mage0Firestorm": {
     "name": "Tempestade de Fogo",
     "description": {
-      "1": "Tempestade de Raios vira uma tempestade de fogo: tornados de chamas em vez de raios, e causa 10% mais dano. É uma magia de fogo: leva os talentos de fogo (Combustão, Fogo Múltiplo, Fogo Eterno...) em vez dos de raio."
+      "1": "Tempestade de Raios vira uma tempestade de fogo: tornados de chamas em vez de raios, e causa 10% mais dano. É uma magia de fogo: leva os talentos de fogo (Combustão, Fogo Múltiplo...) em vez dos de raio."
     }
   },
   "mage0FirewallCd": {
@@ -12187,6 +12189,7 @@
     "weaponSeparator": " ou "
   },
   "weapon": {
+    "shield": "Escudo",
     "axe": "Machado",
     "book": "Livro",
     "bow": "Arco",

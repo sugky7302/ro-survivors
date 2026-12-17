@@ -3,7 +3,7 @@ import type { ExpeditionPlan } from '../equipment/loadouts/expedition';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
 import { talentCardText } from '../talents/talent-text-keys';
-import { talentCost } from '../talents/talent.rules';
+import { isPoolTalent, talentCost } from '../talents/talent.rules';
 import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import type { WeaponType } from '../items/item-identifiers';
 import type { BattlePickerChoice } from './picker-state';
@@ -50,7 +50,7 @@ export function talentCards(
   for (const [id, paid] of Object.entries(plan.talentPool)) {
     if (plan.pickedTalents?.[id]) continue;
     const node = TALENT_CATALOG[id];
-    if (!node || talentCost(node) !== paid) continue;
+    if (!node || !isPoolTalent(node) || talentCost(node) !== paid) continue;
     if (node.needsShield && !shield || node.weapons?.length && (!weapon || !node.weapons.includes(weapon))) continue;
     const target = node.mod?.skill ?? node.learn ?? node.start?.skill;
     if (target && ACTIVE_SKILL_SPECS[target] && !learned.has(target)) continue;
@@ -75,10 +75,10 @@ export function talentCards(
   return cards;
 }
 
-/** 依固定順序補滿三選一。通用天賦可重複取得，不消耗職業解鎖名額。 */
+/** 保留舊局的通用天賦識別碼，供續玩與效果還原使用。 */
 export const commonTalents = ['mastery', 'precision', 'ferocity'] as const;
 
-/** 通用天賦卡。技能與天賦都用盡、沒有其他選項時補位。 */
+/** 重建舊局的通用天賦卡以驗證續玩相容性。 */
 export function commonTalentChoice(id: (typeof commonTalents)[number]): BattlePickerChoice {
   return { kind: 'talent', id: 'talent:' + id, targetId: id, rarity: 0, icon: 'sm_bash',
     titleKey: 'talent.pool.' + id, descriptionKey: 'talent.pool.' + id + 'Effect', badgeKey: 'talent.pool.card' };

@@ -21,7 +21,7 @@ import type { SkillUpgradeEntry } from '../skills/skill-upgrade-values';
 import { getJobLineage } from '../talents/talent.rules';
 import { rollExpeditionQuality } from './expedition-quality';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from './picker-state';
-import { acceptsSkillTalents, commonTalentChoice, commonTalents, talentCards } from './talent-cards';
+import { acceptsSkillTalents, talentCards } from './talent-cards';
 import { rollGenericUpgrade, rollTalentCard, rollThresholdEntry, skillCardKind } from './skill-card-draw';
 
 /** 橘卡強化改出施放類機制卡的機率。 */
@@ -241,14 +241,14 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
     if (ctx.expedition?.talentDraws !== undefined) {
       const kind = skillCardKind(slot.level + 1);
       if (kind === 'talent' && !talentPicked && acceptsSkillTalents(ctx.expedition, slot.id)) {
-        // 該招天賦池抽完或未解鎖時，改發通用天賦卡，確保每 3 級一定有天賦卡。
-        const rolled = rollTalentCard(slot, ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield, ctx.rng)
-          ?? commonTalentChoice(commonTalents[Math.min(commonTalents.length - 1, Math.floor(ctx.rng() * commonTalents.length))]!);
-        // 記下是哪一招的天賦輪，選取後該招升一級。
-        const card = { ...rolled, effectArgs: { skill: slot.id } };
-        talentPicked = true;
-        choices.push({ ...card, descriptionArgs: { n: slot.level + 1 }, focused: ctx.focusedIds.has(slot.id) });
-        continue;
+        // 該招沒有可用天賦時沿用一般強化，保留本輪其他技能抽取天賦的機會。
+        const rolled = rollTalentCard(slot, ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield, ctx.rng);
+        if (rolled) {
+          const card = { ...rolled, effectArgs: { skill: slot.id } };
+          talentPicked = true;
+          choices.push({ ...card, descriptionArgs: { n: slot.level + 1 }, focused: ctx.focusedIds.has(slot.id) });
+          continue;
+        }
       }
       const entry = (kind === 'threshold' ? rollThresholdEntry(slot, ctx.activeSkills, ctx.banishedIds, ctx.rng) : undefined)
         ?? rollGenericUpgrade(slot, rarity, ctx.rng, ctx.banishedIds);
@@ -398,10 +398,7 @@ export function rollLevelUpChoices(ctx: LevelPickerRollContext): BattlePickerCho
         (picked.length === 2 && ctx.rng() < 0.5));
       picked.push(takeWeightedChoice(learn ? fresh : upgrades, ctx.focusedIds, ctx.rng, ctx.expedition, tracked));
     }
-    // 技能卡全數用盡時，用通用天賦補位，避免整手空白。
-    if (integrated && !picked.length) {
-      for (const id of commonTalents) picked.push(commonTalentChoice(id));
-    }
+    if (integrated && !picked.length) picked.push(createFallbackHealChoice());
     return picked;
   }
 
