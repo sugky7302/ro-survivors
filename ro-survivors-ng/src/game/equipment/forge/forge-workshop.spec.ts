@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { ForgeSocketKind } from '../forge-sockets.rules';
 import { ForgeQuality } from '../forge.constants';
 import { readForgeState, rollForgePilot } from '../forge.rules';
 import {
@@ -61,9 +60,6 @@ describe('鐵匠鑄造', () => {
     }
     expect(payForgeReroll(stash, stash.inventory[0]!, 0)).toBeUndefined();
   });
-});
-
-describe('新制開孔', () => {
 });
 
 describe('已升階裝備的單條重擲', () => {
