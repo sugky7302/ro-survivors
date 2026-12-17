@@ -250,6 +250,18 @@ it('複合被動效果比較全域傷害加成與最大生命，並與確認後�
   expect(sim.choosePickerOption(0).player.stats).toEqual(preview.player!.after.stats);
 });
 
+it('普通吸血祝福保留每瓶與既有祝福的百分點小數', () => {
+  const choice: BattlePickerChoice = {
+    ...upgradeChoice(undefined), id: 'run_item:b_lifesteal:0', kind: 'run_item', targetId: 'b_lifesteal',
+    descriptionKey: 'blessing', amount: .001, rarity: 0,
+  };
+  const sim = battleWithHand(choice, 'chest', undefined, JobId.Mage, () => ({
+    runItems: [['blessing', { item: 'b_lifesteal', vals: [.0015], quality: 1 }]],
+  }));
+  const copy = pickerSkillEffects(choice, (key) => key, 'zh-TW', sim.previewPickerChoice(choice));
+  expect(copy.effectRows[0]).toMatchObject({ amount: '+0.1%', current: '+0.15%', after: '+0.25%' });
+});
+
 it('全域傷害合計舊版被動與已選的寶箱卡，排除神器', () => {
   const choice: BattlePickerChoice = {
     ...upgradeChoice(undefined), id: 'run_item:p_dmg:0', kind: 'run_item', targetId: 'p_dmg',
