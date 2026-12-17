@@ -1,3 +1,4 @@
+import type { SkillTooltipStat } from '../skills/skill-tooltip-stats';
 import { expeditionAttack, sharedRunSkillPeers } from '../skills/skill-modifiers';
 import { PSI_MANTLE_DURATION_MS, PSI_MANTLE_SHIELD } from '../skills/casts/mage/psi-mantle';
 import type { BattleSkillUpgradeEntry } from '../skills/skill-state';
@@ -42,12 +43,17 @@ export function getSkillTooltipStats(this: BattleStatProjection, id: string): Re
     slot, this.skills, this.stats, this.derived, this.getBuffSnapshot(), this.difficulty.easy === 1,
     { expeditionAgi: this.config.phasedSkills ? this.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules },
   );
-  if (!info || id !== 'psi_mantle') return info;
-  // 能量外套的「持續時間成長」實際放大的是護盾量，持續時間本身固定；改列實際數值，不顯示百分比加成。
+  return info && id === 'psi_mantle' ? withPsiMantleShield(info, this.stats) : info;
+}
+
+/** 能量外套的「持續時間成長」實際放大的是護盾量，持續時間本身固定；改列實際數值，不顯示百分比加成。 */
+function withPsiMantleShield<T extends { readonly detail: readonly SkillTooltipStat[] }>(
+  info: T, stats: { readonly int: number; readonly maxHp: number },
+): T {
   const bonus = info.detail.find((row) => row.labelKey === 'skill.tooltip.duration' && 'value' in row && row.format === 'modifier');
   const durationFactor = 1 + (bonus && 'value' in bonus ? bonus.value : 0);
   const { intFactor, maxHpFactor, minShield } = PSI_MANTLE_SHIELD;
-  const shield = Math.max(minShield, Math.round((this.stats.int * intFactor + this.stats.maxHp * maxHpFactor) * durationFactor));
+  const shield = Math.max(minShield, Math.round((stats.int * intFactor + stats.maxHp * maxHpFactor) * durationFactor));
   return {
     ...info,
     detail: [
@@ -95,7 +101,7 @@ export function previewPickerChoice(this: BattleStatProjection, choice: BattlePi
     const modified = skillTooltipStats(projected, skills, after.stats, after.derived, this.getBuffSnapshot(),
       this.difficulty.easy === 1, { expeditionAgi: this.config.phasedSkills ? this.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules });
     if (modified) {
-      const skill = { before: this.getSkillTooltipStats(targetId), after: modified };
+      const skill = { before: this.getSkillTooltipStats(targetId), after: targetId === 'psi_mantle' ? withPsiMantleShield(modified, after.stats) : modified };
       return { skill };
     }
   }

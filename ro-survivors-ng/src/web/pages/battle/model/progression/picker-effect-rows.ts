@@ -165,7 +165,9 @@ export function pickerSkillEffects(
       : aspect === 'cd' && choice.kind === BattlePickerChoiceKind.Passive ? [COMMON_EFFECTS + 'haste.label', 100]
       : EFFECT_SPECS[aspect];
     if (!format) continue;
-    const [labelKey, scale, unit] = format;
+    // 能量外套的持續時間成長實際放大護盾量，卡片改列護盾量。
+    const [rawLabel, scale, unit] = format;
+    const labelKey = choice.targetId === 'psi_mantle' && aspect === 'duration' ? 'skill.tooltip.shieldAmount' : rawLabel;
     const before = runStats ? runStats[PASSIVE_STATS[aspect] ?? aspect] ?? 0
       : beforeSkill?.cardUpgrades?.[part.aspect as keyof BattleSkillModDelta];
     const signed = (unit === 'percent' && part.aspect !== 'cd') || aspect === 'effect';

@@ -174,7 +174,7 @@ describe('damage-pipeline 傷害與狀態管線', () => {
     expect(kaupeRes.consumedKaupe).toBe(true);
     expect(kaupeRes.hpDamage).toBe(0);
 
-    // 命中計算：(100 - 10) * (1 - 0.25) * (1 - 0.5) = 33.75 -> 34，護盾吸收 20 剩 14
+    // 護盾直接扣原始傷害 20，剩餘 80 才計減傷：(80 - 10) * (1 - 0.25) * (1 - 0.5) = 26.25 -> 26
     const hitRes = computeMonsterDamageToPlayer({
       rawDamage: 100,
       stats: customStats,
@@ -184,7 +184,14 @@ describe('damage-pipeline 傷害與狀態管線', () => {
     });
     expect(hitRes.dodged).toBe(false);
     expect(hitRes.shieldAbsorbed).toBe(20);
-    expect(hitRes.hpDamage).toBe(14);
+    expect(hitRes.hpDamage).toBe(26);
+
+    // 護盾足以吸收整筆原始傷害時，不套用減傷，HP 不受損。
+    const full = computeMonsterDamageToPlayer({
+      rawDamage: 100, stats: customStats, buffs: EMPTY_BUFF_SNAPSHOT, shield: 150, rng: () => 0.99,
+    });
+    expect(full.shieldAbsorbed).toBe(100);
+    expect(full.hpDamage).toBe(0);
   });
 
   it('applyHitStatuses 與 tickMonsterStatuses 正確結算 0.5 秒 DoT 且 Boss 免疫硬控', () => {
@@ -252,14 +259,16 @@ describe('七乘區與雙向防禦', () => {
     expect(affinity('dark', { element: 'holy' })).toBeGreaterThan(1);
   });
 
-  it('物理火傷雙向套用防禦與抗性。穿透不抵銷抗性，護盾最後吸收', () => {
+  it('物理火傷雙向套用防禦與抗性。穿透不抵銷抗性，護盾先扣原始傷害', () => {
     const target = { def: 100, mdef: 0, vulnerability: 0.2, resistances: { fire: 0.8 } };
     const modifiers = { element: 'fire' as const, target, details: true };
     const outgoing = computeSkillDamage({ ...hit, modifiers });
     const incoming = computeMonsterDamageToPlayer({ ...hit, modifiers, shield: 3 });
     expect(outgoing.amount).toBe(15);
-    expect(incoming.hpDamage).toBe(12);
-    expect(incoming.factors).toEqual(outgoing.factors);
+    // 護盾 3 先扣原始傷害，剩餘 97 再計防禦：97 * 0.15 = 14.55 -> 15
+    expect(incoming.shieldAbsorbed).toBe(3);
+    expect(incoming.hpDamage).toBe(15);
+    expect(incoming.factors).toEqual({ ...outgoing.factors, base: 97 });
     expect(Object.keys(outgoing.factors!)).toHaveLength(7);
     expect(outgoing.factors?.mitigation).toBeCloseTo(0.15);
     expect(computeSkillDamage({ ...hit, modifiers: { ...modifiers, ignoreDef: 1 } }).amount).toBe(30);
