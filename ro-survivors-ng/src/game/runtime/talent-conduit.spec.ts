@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { normalizeCharacter } from '../characters/character.rules';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
+import { TALENT_CATALOG, talentCost } from '../talents';
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
 
@@ -9,7 +10,7 @@ it('火焰導管與殘留冰霜在已學箭術後入池，選取後共享強化�
   const { setup, first } = legacyExpedition();
   const ids = ['mage.0.fire_conduit', 'mage.1.slow'];
   const character = normalizeCharacter({ ...first, job: 'mage', jobLevel: 40,
-    talents: Object.fromEntries(ids.map(id => [id, 1])), expedition: { core: 'firebolt', banished: [] } });
+    talents: Object.fromEntries(ids.map(id => [id, talentCost(TALENT_CATALOG[id]!)])), expedition: { core: 'firebolt', banished: [] } });
   expect(Object.keys(character.talents).sort()).toEqual([...ids].sort());
   const sim = new DefaultBattleSimulator();
   sim.init({ ...setup, character, stageId: 'prontera' });
@@ -39,7 +40,7 @@ it('導管共享來的箭術強化也算進接收技能的強化欄', () => {
   const { setup, first } = legacyExpedition();
   const id = 'mage.0.fire_conduit';
   const character = normalizeCharacter({ ...first, job: 'mage', jobLevel: 40,
-    talents: { [id]: 1 }, expedition: { core: 'firebolt', banished: [] } });
+    talents: { [id]: 2 }, expedition: { core: 'firebolt', banished: [] } });
   const sim = new DefaultBattleSimulator();
   sim.init({ ...setup, character, stageId: 'prontera' });
   for (const sid of ['firebolt', 'coldbolt']) {
@@ -60,7 +61,7 @@ it('轉換箭術忽略角色共通與冰箭天賦，並隨共享強化更新提�
   const { setup, first } = legacyExpedition();
   const ids = ['mage.1.slow', 'mage.1.coldbolt_bolts'];
   const character = normalizeCharacter({ ...first, job: 'mage', jobLevel: 40,
-    talents: Object.fromEntries(ids.map(id => [id, 1])), expedition: { core: 'firebolt', banished: [] } });
+    talents: Object.fromEntries(ids.map(id => [id, talentCost(TALENT_CATALOG[id]!)])), expedition: { core: 'firebolt', banished: [] } });
   const sim = new DefaultBattleSimulator();
   sim.init({ ...setup, character, stageId: 'prontera' });
   for (const id of ['firebolt', 'coldbolt', 'lightning']) {

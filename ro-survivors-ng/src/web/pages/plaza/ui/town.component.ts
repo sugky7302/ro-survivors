@@ -169,6 +169,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
             <ro-stage-select-dialog [stash]="stash()" [claimed]="specialPrizeClaimed()" [cosmetics]="cosmetics()" (offeringsChanged)="saveChange($event)"
               [towerAvailable]="!southGate()" [towerEligible]="towerEligible()"
               [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
+              (loadoutChanged)="saveChange({ character: $event })"
               (serviceRequested)="openWorldService($event)" (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
           }
           @case ('tower') {

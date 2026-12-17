@@ -1,4 +1,16 @@
 {
+  "talentLoadout": {
+    "title": "天賦配置",
+    "current": "目前配點",
+    "name": "配置名稱",
+    "save": "儲存",
+    "overwrite": "覆寫",
+    "apply": "套用",
+    "delete": "刪除",
+    "invalid": "職業或點數不符",
+    "confirmApply": "套用後會取代目前配點。確定繼續嗎？",
+    "confirmDelete": "確定刪除這套天賦配置嗎？"
+  },
   "bulk": {
     "jewels": "鑲嵌寶石",
     "sell": "批量出售",

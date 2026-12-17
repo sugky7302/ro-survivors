@@ -12,6 +12,20 @@
     }
   },
   "pool": {
+    "filter": {
+      "sort": "排序",
+      "default": "預設",
+      "name": "名稱",
+      "rarity": "稀有度",
+      "status": "解鎖狀態",
+      "all": "全部",
+      "empty": "沒有符合條件的天賦。",
+      "common": "普通",
+      "uncommon": "優秀",
+      "rare": "稀有",
+      "epic": "史詩",
+      "legendary": "傳說"
+    },
     "locked": "未解鎖",
     "general": "通用",
     "choose": "選擇一項天賦",

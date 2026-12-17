@@ -65,8 +65,15 @@ export interface StandalonePromotion {
   readonly baseJobExp: number;
 }
 
+/** 保存角色的完整跨職業配點，不包含裝備或局內已選卡片。 */
+export interface TalentLoadout {
+  readonly name: string;
+  readonly talents: Readonly<Record<string, number>>;
+}
+
 /** 原作 v1 的角色存檔，亦接受遷移前以 `promotion` 標示二轉的記錄。 */
 export interface CharacterV1 {
+  readonly talentLoadouts?: readonly TalentLoadout[];
   readonly expedition?: import('../equipment/loadouts/expedition').ExpeditionSelection;
   readonly id: string;
   readonly name: string;

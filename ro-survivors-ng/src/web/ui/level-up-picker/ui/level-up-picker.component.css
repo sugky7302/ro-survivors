@@ -307,8 +307,9 @@
 /* 淺色卡組的名稱與等級使用品質強調色；目前只有優秀的強調色比文字色亮。 */
 :host-context([data-theme='light']) :is(.pk-name, .pk-level) { color: var(--quality-accent); }
 
-.pk-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.pk-tag { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--pk-divider); background: rgb(255 255 255 / 0.55); font-size: var(--fs-sm, 12px); font-weight: 800; line-height: 1.5; }
+.pk-copy:has(.pk-tags) { flex-grow: 1; align-self: stretch; }
+.pk-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; color: var(--ro-blue-3); }
+.pk-tag { padding: 2px 8px; border-radius: 12px; background: #648cec20; font-size: var(--fs-sm, 12px); line-height: 1.5; }
 .pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--pk-divider); font-size: var(--pk-line-size, var(--fs-md)); font-weight: 700; line-height: 1.4; }
 
 

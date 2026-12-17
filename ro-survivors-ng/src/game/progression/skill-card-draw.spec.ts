@@ -61,7 +61,7 @@ describe('天賦池抽完時的後備', () => {
     const slot = createRuntimeSkillSlot(id, false);
     slot.level = 2;
     const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
-      talentPool: { 'mage.0.meteor': 1 }, pickedTalents: { 'mage.1.slow': 1 } } as unknown as ExpeditionPlan;
+      talentPool: { 'mage.0.meteor': 5 }, pickedTalents: { 'mage.1.slow': 1 } } as unknown as ExpeditionPlan;
     const ctx = {
       jobId: 'mage' as JobId, maxSkills: 4, learnedTalentSkills: [], hasShield: false, slots: [slot.id],
       activeSkills: [slot], passiveRanks: {}, discovery: 0, easyMode: false, banishedIds: new Set<string>(),
@@ -78,14 +78,14 @@ describe('天賦池抽完時的後備', () => {
     const slot = createRuntimeSkillSlot('firebolt', false);
     slot.level = 2;
     const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
-      talentPool: { 'mage.0.pyromaniac': 1 }, pickedTalents: {} } as unknown as ExpeditionPlan;
+      talentPool: { 'mage.0.pyromaniac': 4 }, pickedTalents: {} } as unknown as ExpeditionPlan;
     const card = rollTalentCard(slot, plan, [slot], undefined, false, () => 0.5);
     expect(card?.targetId).toBe('mage.0.pyromaniac');
   });
 
   it('通用節點只出現在同分支技能的天賦輪（殘留冰霜不進雷擊術）', () => {
     const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
-      talentPool: { 'mage.1.slow': 1 }, pickedTalents: {} } as unknown as ExpeditionPlan;
+      talentPool: { 'mage.1.slow': 4 }, pickedTalents: {} } as unknown as ExpeditionPlan;
     const lightning = createRuntimeSkillSlot('lightning', false);
     const cold = createRuntimeSkillSlot('coldbolt', false);
     expect(rollTalentCard(lightning, plan, [lightning, cold], undefined, false, () => 0.5)).toBeUndefined();
@@ -105,8 +105,9 @@ describe('天賦池抽完時的後備', () => {
     const fire = createRuntimeSkillSlot('firebolt', false);
     const cold = createRuntimeSkillSlot('coldbolt', false);
     const plan = { pool: [], limit: 4, core: null, banished: [], talentDraws: 0,
-      talentPool: { 'mage.0.meteor': 1 }, pickedTalents: {} } as unknown as ExpeditionPlan;
+      talentPool: { 'mage.0.meteor': 5 }, pickedTalents: {} } as unknown as ExpeditionPlan;
     const card = rollTalentCard(fire, plan, [fire, cold], undefined, false, () => 0.5);
+    expect(card?.rarity).toBe(4);
     expect(card?.appliesToKeys).toEqual(['skill.firebolt.name']);
   });
 });

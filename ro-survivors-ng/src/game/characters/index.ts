@@ -1,3 +1,4 @@
+export { validTalentLoadout, saveTalentLoadout, deleteTalentLoadout, expeditionTalents } from './talent-loadouts';
 export {
   type Character, type CharacterDraft, type CharacterJobId, type CharacterLook, type CharacterRecord, type CharacterStats, type CharacterV1, PrimaryStat,
 } from './character.types';

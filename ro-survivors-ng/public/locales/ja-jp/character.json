@@ -1,4 +1,16 @@
 {
+  "talentLoadout": {
+    "title": "才能セット",
+    "current": "現在の配分",
+    "name": "セット名",
+    "save": "保存",
+    "overwrite": "上書き",
+    "apply": "適用",
+    "delete": "削除",
+    "invalid": "職業またはポイントが不適合",
+    "confirmApply": "現在の配分をこのセットで置き換えますか？",
+    "confirmDelete": "この才能セットを削除しますか？"
+  },
   "bulk": {
     "jewels": "装着中の宝石",
     "sell": "一括売却",

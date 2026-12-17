@@ -1,3 +1,4 @@
+import { readTalentLoadouts } from './talent-loadouts';
 import { normalizeTalentPool } from '../talents/talent.rules';
 import { expeditionSelection } from '../equipment/loadouts/expedition';
 import { activeAdvancement, secondarySpecialization } from './advancement';
@@ -219,6 +220,7 @@ export function normalizeCharacter(input: CharacterV1): Character {
   const talents = normalizeTalentPool(saved.talents ?? {}, promotion ?? job, progress.jobLevel, saved.spec, saved);
   return {
     ...saved, ...progress, job, promotion,
+    talentLoadouts: readTalentLoadouts(saved.talentLoadouts),
     expedition: expeditionSelection.safeParse(saved.expedition).data,
     advancedJob: activeAdvancement(saved), secondarySpec: secondarySpecialization(saved),
     look: { ...saved.look, cloth },

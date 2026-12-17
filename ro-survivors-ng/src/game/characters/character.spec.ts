@@ -142,13 +142,13 @@ describe('舊符文盤欄位', () => {
   it('讀檔時丟棄 runeBoard 與 runeBonusPoints，已配點的天賦維持為已解鎖的卡', () => {
     const saved = {
       ...createCharacter({ ...draft, job: 'mage' }, context),
-      talents: { 'mage.0.fire_conduit': 1 },
-      runeBoard: { version: 1, inventory: { 't.mage.0.fire_conduit': 1 }, levels: {} },
+      talents: { 'mage.1.glaciation': 1 },
+      runeBoard: { version: 1, inventory: { 't.mage.1.glaciation': 1 }, levels: {} },
       runeBonusPoints: 3,
     };
     const loaded = normalizeCharacter(saved as never) as unknown as Record<string, unknown>;
     expect(loaded['runeBoard']).toBeUndefined();
     expect(loaded['runeBonusPoints']).toBeUndefined();
-    expect((loaded['talents'] as Record<string, number>)['mage.0.fire_conduit']).toBe(1);
+    expect((loaded['talents'] as Record<string, number>)['mage.1.glaciation']).toBe(1);
   });
 });

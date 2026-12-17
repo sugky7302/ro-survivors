@@ -282,6 +282,37 @@ describe('CharacterPanelComponent', () => {
     expect(candidate.isConnected).toBe(false);
   });
 
+  it('天賦儲存副本，出征可取消選擇或連同核心一起套用', async () => {
+    const talents = { 'mage.0.meteor': 5 };
+    const { fixture } = await createFixture({ job: 'mage', talents });
+    const changes = bindChanges(fixture);
+    const root: HTMLElement = fixture.nativeElement;
+    selectTab(fixture, 7);
+    const name = root.querySelector<HTMLInputElement>('ro-talents-tab .loadouts input')!;
+    name.value = '流星';
+    name.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    click(fixture, 'ro-talents-tab .loadouts button');
+    expect(changes[0].character.talentLoadouts).toEqual([{ name: '流星', talents }]);
+    fixture.componentRef.setInput('character', { ...changes[0].character, talents: {} });
+    fixture.detectChanges();
+    selectTab(fixture, 1);
+    const choice = root.querySelector<HTMLSelectElement>('ro-expedition-tab select')!;
+    choice.value = '流星';
+    choice.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    click(fixture, 'ro-expedition-tab .actions button');
+    expect(choice.value).toBe('');
+    expect(changes).toHaveLength(1);
+    choice.value = '流星';
+    choice.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    click(fixture, '[data-core="firebolt"]');
+    click(fixture, 'ro-expedition-tab .actions button:last-child');
+    expect(changes[1].character.expedition).toEqual({ talentLoadout: '流星', core: 'firebolt', banished: [] });
+    expect(changes[1].character.talents).toEqual({});
+  });
+
   it('未解鎖可選核心，跨頁保留草稿，關閉預覽、取消與套用各自獨立', async () => {
     const { fixture, character } = await createFixture({ job: 'mage' });
     const changes = bindChanges(fixture);

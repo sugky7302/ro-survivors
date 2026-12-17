@@ -24,7 +24,7 @@ import {
   baseExperienceToNext, canRaiseStat, initialStats, jobExperienceToNext,
   remainingStatPoints,
   STAT_MINIMUM,
-  type Character, type PrimaryStat,
+  type Character, type PrimaryStat, saveTalentLoadout, deleteTalentLoadout, validTalentLoadout,
 } from '@game/characters';
 import {
   computeCharacterGearScore,
@@ -163,7 +163,7 @@ import { TalentsTabComponent } from './talents-tab.component';
       <div class="cp-tab-body">
         @switch (activeTab()) {
           @case ('expedition') {
-            <ro-expedition-tab [character]="character()" [stash]="stash()" [remaining]="talentPointsLeft()"
+            <ro-expedition-tab [character]="character()" [stash]="stash()"
               [unlocked]="banishUnlocked()" [(draft)]="expeditionDraft"
               (presets)="presetsOpen.set(true)" (apply)="applyExpedition($event)" />
           }
@@ -232,6 +232,9 @@ import { TalentsTabComponent } from './talents-tab.component';
             <ro-talents-tab
               [character]="character()"
               [stash]="stash()"
+              (saveLoadout)="saveLoadout($event)"
+              (applyLoadout)="changeLoadout($event, 'apply')"
+              (deleteLoadout)="changeLoadout($event, 'delete')"
               (allocateTalent)="onAllocateTalent($event)"
               (deallocateTalent)="onDeallocateTalent($event)"
               (resetTalents)="onResetTalents($event)"
@@ -658,6 +661,27 @@ export class CharacterPanelComponent {
       character: { ...char, stats: initialStats() },
       stash: this.stash(),
     });
+  }
+
+  /** 保存目前配點，不變更出征選擇。 */
+  saveLoadout(name: string): void {
+    this.stateChanged.emit({ character: saveTalentLoadout(this.character(), name), stash: this.stash() });
+  }
+
+  /** 確認後再檢查角色與配點，避免跨角色套用舊資料。 */
+  async changeLoadout(name: string, action: 'apply' | 'delete'): Promise<void> {
+    const hero = this.character();
+    const item = hero.talentLoadouts?.find(entry => entry.name === name);
+    if (!item || (action === 'apply' && !validTalentLoadout(hero, item))) return;
+    const key = 'character.talentLoadout.';
+    if (!(await this.confirm(key + 'title', key + action,
+      key + (action === 'apply' ? 'confirmApply' : 'confirmDelete'))) || this.character() !== hero) return;
+    const character = action === 'apply' ? { ...hero, talents: { ...item.talents } } : deleteTalentLoadout(hero, name);
+    const draft = this.expeditionDraft();
+    if (action === 'delete' && draft?.talentLoadout === name) {
+      this.expeditionDraft.set({ core: draft.core, banished: draft.banished });
+    }
+    this.stateChanged.emit({ character, stash: this.stash() });
   }
 
   /** 以目前角色的職業、路線及符文資格解鎖天賦卡。 */

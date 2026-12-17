@@ -26,6 +26,7 @@ import {
 import type { BattleInitConfig } from './battle-init';
 import type { BattleState } from './battle-state';
 import { createComboState } from '../combat/combo-system';
+import { expeditionTalents } from '../characters/talent-loadouts';
 import { normalizeTalentPool } from '../talents/talent.rules';
 import { runStartHooks } from '../talents/talent-hooks';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
@@ -282,7 +283,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
 
   // 固定本局資格。已選效果由局內複本持有，不能改寫城鎮角色。
   const hero = this.config.character;
-  const unlocks = normalizeTalentPool(hero.talents, hero.promotion ?? hero.job, hero.jobLevel, hero.spec, hero);
+  const unlocks = normalizeTalentPool(expeditionTalents(hero, hero.expedition?.talentLoadout), hero.promotion ?? hero.job, hero.jobLevel, hero.spec, hero);
   this.config = { ...this.config, character: { ...this.config.character, talents: { ...config.testInitialTalentEffects } } };
   // 1. 計算開場屬性
   this.recomputeStats(true);

@@ -12,6 +12,20 @@
     }
   },
   "pool": {
+    "filter": {
+      "sort": "Sort by",
+      "default": "Default",
+      "name": "Name",
+      "rarity": "Rarity",
+      "status": "Unlock status",
+      "all": "All",
+      "empty": "No talents match these filters.",
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
     "locked": "Locked",
     "general": "General",
     "choose": "Choose a talent",

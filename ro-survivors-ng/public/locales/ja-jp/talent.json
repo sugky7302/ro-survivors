@@ -12,6 +12,20 @@
     }
   },
   "pool": {
+    "filter": {
+      "sort": "並び順",
+      "default": "標準",
+      "name": "名前",
+      "rarity": "レア度",
+      "status": "解放状態",
+      "all": "すべて",
+      "empty": "条件に合うタレントはありません。",
+      "common": "普通",
+      "uncommon": "優良",
+      "rare": "レア",
+      "epic": "エピック",
+      "legendary": "レジェンド"
+    },
     "locked": "未解放",
     "general": "汎用",
     "choose": "才能を一つ選ぶ",

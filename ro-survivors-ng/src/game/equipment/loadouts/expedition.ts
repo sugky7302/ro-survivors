@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const expeditionId = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:-]*$/);
 
 export const expeditionSelection = z.strictObject({
+  talentLoadout: z.string().trim().min(1).max(32).optional(),
   core: expeditionId.nullable(),
   banished: z.array(expeditionId).readonly(),
 }).refine(({ core, banished }) =>
@@ -41,8 +42,9 @@ export const expeditionPlanSchema = z.object({
   core: expeditionId.nullable(),
   banished: z.array(expeditionId),
 }).refine(({ pool, limit, core, banished, talentPool, pickedTalents }) => {
+  // 新局的解鎖費用與效果等級分開。舊局仍允許以四級以上的投入等級還原效果。
   if (Object.entries(pickedTalents ?? {}).some(([id, value]) =>
-      !talentPool || !Object.hasOwn(talentPool, id) || value !== (talentPool[id] >= 4 ? talentPool[id] : 1))) return false;
+      !talentPool || !Object.hasOwn(talentPool, id) || (value !== 1 && !(value >= 4 && value === talentPool[id])))) return false;
   const ids = new Set(pool.map(skill => skill.id));
   return ids.size === pool.length && (limit === 0 || limit === expeditionBanishLimit(ids.size, true)) &&
     isEligibleSelection({ core, banished }, ids, limit > 0);

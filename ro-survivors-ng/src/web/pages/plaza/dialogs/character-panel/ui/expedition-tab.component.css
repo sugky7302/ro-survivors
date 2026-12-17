@@ -29,3 +29,12 @@ small { display:block; color:var(--ro-muted); margin:6px 0 10px; font-size:var(-
 summary { cursor: pointer; color: var(--ro-blue-3); }
 section { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--ro-line); }
 section span { font-size: var(--fs-sm); }
+select {
+  max-width: min(220px, 65vw);
+  padding: 5px;
+  border: 1px solid var(--ro-line);
+  border-radius: var(--radius-btn-sm);
+  color: var(--ro-text);
+  background: var(--ro-surface);
+  font: inherit;
+}

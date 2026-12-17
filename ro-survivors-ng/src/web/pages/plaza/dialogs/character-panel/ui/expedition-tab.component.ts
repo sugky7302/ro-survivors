@@ -1,8 +1,8 @@
-import { ACTIVE_SKILL_SPECS } from '@game/skills';
+import { getRemainingTalentPoints, ACTIVE_SKILL_SPECS } from '@game/skills';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { timingRows } from '@web/ui/skill';
 import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
-import type { Character } from '@game/characters';
+import { expeditionTalents, validTalentLoadout, type Character } from '@game/characters';
 import { previewExpedition, resolveExpedition, type ExpeditionSelection } from '@game/equipment';
 import type { AccountStash } from '@game/inventory';
 import { TranslatePipe, TranslateService, type TranslationArgs } from '@web/adapters/locale';
@@ -19,12 +19,25 @@ import { RoButtonDirective } from '@web/ui/controls';
 export class ExpeditionTabComponent {
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
-  readonly remaining = input.required<number>();
   readonly unlocked = input.required<boolean>();
   readonly draft = model<ExpeditionSelection>();
   readonly apply = output<ExpeditionSelection>();
   readonly presets = output<void>();
-  readonly preview = computed(() => previewExpedition(this.character(), this.stash()));
+  readonly options = computed(() => this.character().talentLoadouts?.map(item => ({
+    name: item.name, valid: validTalentLoadout(this.character(), item),
+  })) ?? []);
+  readonly selected = computed(() => this.options().find(item =>
+    item.valid && item.name === this.source()?.talentLoadout)?.name);
+  readonly hero = computed(() => {
+    const hero = this.character();
+    return { ...hero, talents: expeditionTalents(hero, this.selected()) };
+  });
+  readonly pointsLeft = computed(() => {
+    const hero = this.hero();
+    const job = hero.promotion ?? hero.job;
+    return getRemainingTalentPoints(job, hero.jobLevel, hero.talents, job, hero);
+  });
+  readonly preview = computed(() => previewExpedition(this.hero(), this.stash()));
   private readonly assets = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
   readonly icons = computed(() => {
@@ -46,10 +59,16 @@ export class ExpeditionTabComponent {
     return source && (source.core !== this.plan().core || source.banished?.length !== this.plan().banished.length);
   });
 
+  /** 切換配置只更新草稿，保留已選的核心與放逐清單。 */
+  selectLoadout(name: string): void {
+    const { core, banished } = this.plan();
+    this.draft.set({ core, banished, ...(name && { talentLoadout: name }) });
+  }
+
   /** 已放逐技能須先解除放逐，才能指定為核心。 */
   setCore(id: string): void {
     if (this.plan().banished.includes(id)) return;
-    this.draft.set({ core: id || null, banished: this.plan().banished });
+    this.draft.set({ ...this.source(), core: id || null, banished: this.plan().banished });
   }
 
   /** 保留按鈕焦點，達上限時只允許解除放逐。 */
@@ -58,12 +77,13 @@ export class ExpeditionTabComponent {
     if (!this.unlocked() || core === id) return;
     const remove = banished.includes(id);
     if (!remove && banished.length >= limit) return;
-    this.draft.set({ core, banished: remove ? banished.filter(value => value !== id) : [...banished, id] });
+    this.draft.set({ ...this.source(), core, banished: remove ? banished.filter(value => value !== id) : [...banished, id] });
   }
 
   /** 僅提交換裝後仍合法的識別碼。 */
   save(): void {
     const { core, banished } = this.plan();
-    this.apply.emit({ core, banished });
+    const talentLoadout = this.selected();
+    this.apply.emit({ core, banished, ...(talentLoadout && { talentLoadout }) });
   }
 }

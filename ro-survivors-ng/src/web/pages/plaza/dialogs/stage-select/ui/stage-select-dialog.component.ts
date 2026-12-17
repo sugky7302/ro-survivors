@@ -24,7 +24,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import type { Character } from '@game/characters';
+import { validTalentLoadout, type Character } from '@game/characters';
 import {
   huntPool, type WorldEntry, clearTier3Modifiers, DEFAULT_DIFFICULTY, TIER3_MODIFIER_MIN_STAGE_TIER, type DifficultyConfig,
   listStages, getSpecialStageById, TOWER_BLOCKS, FESTIVAL_RECOMMENDED_LEVEL, getStageEncounters, type StageDefinition,
@@ -160,6 +160,20 @@ export class StageSelectDialogComponent {
   }
 
   readonly character = input.required<Character>();
+  readonly loadoutChanged = output<Character>();
+  protected readonly loadouts = computed(() => {
+    const hero = this.character();
+    return hero.talentLoadouts?.filter(item => validTalentLoadout(hero, item)) ?? [];
+  });
+
+  /** 將遠征選擇同步到角色的出征配置，保留核心、放逐與編輯中的配點。 */
+  protected chooseLoadout(name: string): void {
+    const hero = this.character();
+    if (name && !this.loadouts().some(item => item.name === name)) return;
+    const { core = null, banished = [] } = hero.expedition ?? {};
+    this.loadoutChanged.emit({ ...hero, expedition: { core, banished, ...(name && { talentLoadout: name }) } });
+  }
+
   readonly claimed = input(false);
   readonly stash = input<AccountStash>();
   readonly cosmetics = input<CosmeticCollection>({ owned: [], worn: {} });
