@@ -914,3 +914,31 @@ it('周圍沒有敵人時不開始詠唱，敵人出現才讀條；讀條開始�
   expect(hits).toHaveLength(0);
   expect(slot.cooldownMs).toBeGreaterThan(500);
 });
+
+it.each(['coldbolt', 'firebolt'])('%s 冷卻結束的那一步沒有敵人時，餘量不能偷跑進詠唱條', (id) => {
+  const { host } = createMockHost();
+  const target = host.findNearestEnemy(500)!;
+  let present = true;
+  const battle = {
+    ...host, expeditionAgi: 15,
+    findNearestEnemy: () => (present ? target : undefined),
+    findRandomEnemies: (count: number) => (present ? Array.from({ length: count }, () => target) : []),
+    dealDirectDamage: () => undefined,
+    scheduleAction: (_: number, fn: () => void) => fn(),
+  } as typeof host;
+  const slot = createRuntimeSkillSlot(id, false);
+  slot.readyOnLearn = true;
+  // 先正常施放一次，進入冷卻。
+  for (let t = 0; t < 3000 && slot.casts === 0; t += 16) tickSkillSlot(slot, 16, battle);
+  expect(slot.casts).toBe(1);
+  present = false;
+  let casting = 0;
+  for (let t = 0; t < 20000; t += 16) {
+    tickSkillSlot(slot, 16, battle);
+    if (slot.castingMs > 0 && slot.cooldownMs <= 0) casting++;
+  }
+  // 沒有敵人時不能出現詠唱條，也不能播起手聲。
+  expect(casting).toBe(0);
+  expect(slot.casts).toBe(1);
+  expect(slot.castingMs).toBe(0);
+});
