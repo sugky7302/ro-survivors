@@ -37,6 +37,9 @@ export const ADVANCED_DEFINITIONS: readonly SkillDef[] = skills.map(({ id, key, 
   cast: { mode: type === 'single' ? 'single' : 'area', element: tags.at(-1) ?? 'neutral' },
 }));
 
+/** 進階技能的傷害係數。依價值評估公式（docs/skill-value/PLAN.md），讓進階技能分數高於二轉。 */
+export const ADVANCED_DAMAGE_COEF = 1.5;
+
 /** 單局以技能 ID 還原已學會的招式，不受之後城鎮洗點影響。 */
 export const ADVANCED_SPECS: Readonly<Record<string, ActiveSkillSpec>> = Object.fromEntries(
   skills.map((skill, i) => {
@@ -44,7 +47,7 @@ export const ADVANCED_SPECS: Readonly<Record<string, ActiveSkillSpec>> = Object.
     const { name, cast } = ADVANCED_DEFINITIONS[i];
     return [id, {
       id, name, icon, type, tags, range, radius, duration, sound, cdBase: skill.cooldown,
-      dmgBase: skill.damage ?? 0, dmgScale: 1, castTime: skill.castTime ?? 0,
+      dmgBase: skill.damage ?? 0, dmgScale: ADVANCED_DAMAGE_COEF, castTime: skill.castTime ?? 0,
       castKind: cast!.mode, element: cast!.element, isBolt: false, countStep: 1, basicExp: 0.5,
       noRepeat: !!skill.noRepeat,
       aspects: type === 'buff' ? ['duration', 'cd'] : radius || skill.width ? ['dmg', 'cd', 'area'] : ['dmg', 'cd'],
