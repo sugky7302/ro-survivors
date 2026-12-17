@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
-import {WAR_CARDS, SLOTS, freshBuild} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import { SLOTS, WAR_CARDS, freshBuild } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 const save=page=>page.evaluate(()=>[localStorage.getItem("ro-survivors.characters.v1"),localStorage.getItem("ro-survivors.account.v1")]);
+// Deliberately interleave the equipment types. Both weapon cards come last.
+const fullSet=[4004,4021,4123,4006,4002,4075,4010,4625,4291];
+
+async function checkSockets(dialog,ids,capacity=9){
+  const rows=await dialog.locator(".war-rack [data-equipment]").evaluateAll(nodes=>nodes.map(node=>({
+    key:node.dataset.equipment,
+    name:node.querySelector(".war-socket-gear b").textContent,
+    cards:[...node.querySelectorAll("[data-equipped-card]")].map(c=>Number(c.dataset.equippedCard)),
+    empty:node.querySelectorAll(".war-socket-empty").length,
+  })));
+  assert.equal(rows.reduce((total,row)=>total+row.cards.length+row.empty,0),capacity);
+  assert.equal(rows.some(row=>row.key==="shield"),capacity===9);
+  assert.deepEqual(rows.flatMap(row=>row.cards).sort(),[...ids].sort());
+  for(const row of rows){
+    assert.ok(row.name);
+    assert.equal(row.cards.length+row.empty,SLOTS[row.key][1]);
+    for(const id of row.cards)assert.equal(WAR_CARDS[id].slot,row.key);
+  }
+}
 
 async function checkRanking(table, rows) {
   await table.waitFor();
@@ -212,6 +231,26 @@ async function verifyHunter(page,screen){
   await screen(page,"hunter-gear");
   await dialog.getByRole("button",{name:"選擇卡片",exact:true}).click();
   assert.equal(await dialog.locator('[data-card="4146"]').count(),0);
+  await checkSockets(dialog,[],8);
+  assert.match(await dialog.locator('[data-equipment="weapon"]').innerText(),/制式弩弓/);
+  const bowCards=fullSet.filter(id=>WAR_CARDS[id].slot!=="shield");
+  for(const id of bowCards)await dialog.locator('[data-card="'+id+'"]').click();
+  await checkSockets(dialog,bowCards,8);
+  await dialog.locator('[data-equipment="weapon"] .war-socket-gear').click();
+  await dialog.getByRole("button",{name:"只看王卡"}).click();
+  await screen(page,"hunter-cards");
+  await page.setViewportSize({width:390,height:740});
+  await dialog.locator(".war-back-to-gear").click();
+  await screen(page,"hunter-cards-mobile");
+  await dialog.locator('[data-equipped-card="4123"] .war-eject').click();
+  await dialog.locator('[data-equipment="shoes"] .war-socket-empty').click();
+  await dialog.getByRole("searchbox").fill("虎王");
+  assert.equal(await dialog.locator("[data-card]:visible").count(),1);
+  await dialog.locator('[data-card="4123"]').click();
+  await dialog.locator('[data-equipment="shoes"] [data-equipped-card="4123"]').waitFor();
+  await page.setViewportSize({width:1280,height:900});
+  for(const id of bowCards)await dialog.locator('[data-equipped-card="'+id+'"] .war-eject').click();
+  await checkSockets(dialog,[],8);
   await dialog.locator("#war-enter").click();
   await page.locator("#guild-war-hud[data-hp]").waitFor({timeout:50000});
   assert.deepEqual(await page.evaluate(()=>{
@@ -355,16 +394,26 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     await screen(page,"war-gear-"+size);
     await dialog.getByRole("button",{name:"選擇卡片",exact:true}).click();
     assert.equal(await dialog.locator("[data-card]").count(),Object.keys(WAR_CARDS).length);
+    await checkSockets(dialog,[]);
+    await dialog.locator('[data-equipment="weapon"] .war-socket-empty').first().click();
+    const filter=dialog.getByLabel("卡片部位");
+    assert.equal(await filter.inputValue(),"weapon");
+    assert.equal(await dialog.locator('[data-card="4146"]:visible').count(),0);
+    await filter.selectOption("");
     await dialog.getByRole("button",{name:"只看王卡"}).click();
     const maya=dialog.locator('[data-card="4146"]');
     await maya.click();
     assert.equal(await maya.getAttribute("aria-pressed"),"true");
     await dialog.locator('[data-card="4128"]').click();
     await dialog.getByText(/盾牌插槽已滿/).waitFor();
-    await maya.click();
+    await dialog.locator('[data-equipment="shield"] [data-equipped-card="4146"] .war-eject').click();
     assert.equal(await maya.getAttribute("aria-pressed"),"false");
+    if(!desktop)await dialog.locator(".war-browse-all").click();
     await maya.click();
     await dialog.locator('[data-card="4147"]').click();
+    await checkSockets(dialog,[4146,4147]);
+    if(!desktop)await dialog.locator(".war-back-to-gear").click();
+    await dialog.locator(".war-rack").evaluate(node=>node.scrollTop=0);
     await screen(page,"war-cards-"+size);
     assert.ok(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.querySelector("section").scrollWidth<=d.querySelector("section").clientWidth+1));
     await dialog.locator("#war-enter").click();
@@ -493,24 +542,32 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
     if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/settled-"+(page===a?"desktop":"mobile")+".png"});
     await page.locator("#guild-war").getByRole("button",{name:"下一場"}).click();
     await page.locator("#guild-war .war-summary").waitFor();
-    assert.equal(await page.locator("#guild-war .war-items").last().locator("span").count(),2);
-    await page.locator('[data-war-tab="0"]').click();
+    await checkSockets(page.locator("#guild-war"),[4146,4147]);
+    await page.locator('[data-war-tab="skills"]').click();
     const selected=()=>page.locator('#guild-war [data-skill][aria-pressed="true"]');
     assert.equal(await selected().count(),4);
     assert.ok(await selected().first().isEnabled());
     await page.locator('[data-war-tab="2"]').click();
     assert.equal(await page.locator('#guild-war [data-card][aria-pressed="true"]').count(),2);
+    if(page===b)await page.locator(".war-browse-all").click();
     await page.locator('#guild-war [data-card="4146"]').click();
     await page.locator('#guild-war [data-card="4147"]').click();
-    const fullSet=Object.entries(SLOTS).flatMap(([slot,[,n]])=>
-      Object.keys(WAR_CARDS).filter(id=>WAR_CARDS[id].slot===slot).slice(0,n));
-    assert.equal(fullSet.length,9);
     for(const id of fullSet)await page.locator('[data-card="'+id+'"]').click();
+    await checkSockets(page.locator("#guild-war"),fullSet);
+    if(page===b)await page.locator(".war-back-to-gear").click();
+    await page.locator('[data-equipment="weapon"] .war-socket-gear').click();
+    assert.deepEqual(await page.locator('[data-card]:visible').evaluateAll(nodes=>nodes.slice(0,2).map(node=>Number(node.dataset.card))),[4625,4291]);
+    if(page===b){
+      if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/war-library-mobile.png"});
+      await page.locator(".war-back-to-gear").click();
+    }
+    await page.locator("#guild-war .war-rack").evaluate(node=>node.scrollTop=0);
+    if(process.env.GUILD_SCREENSHOTS)await page.screenshot({path:process.env.GUILD_SCREENSHOTS+"/war-equipped-"+(page===a?"desktop":"mobile")+".png"});
     await page.locator("#guild-war .ro-title button").click();
     await page.locator("#guild-war").waitFor({state:"detached"});
     await page.locator("#guild-war-open").click();
     await page.locator("#guild-war .war-summary").waitFor();
-    assert.equal(await page.locator("#guild-war .war-items").last().locator("span").count(),9);
+    await checkSockets(page.locator("#guild-war"),fullSet);
     assert.equal(await page.locator("#guild-war [data-card]").count(),0);
     await page.locator("#guild-war .war-round span").filter({hasText:/原城主/}).waitFor();
     assert.ok(await page.locator("#guild-war section").evaluate(node=>node.scrollWidth<=node.clientWidth+1));

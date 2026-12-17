@@ -1,10 +1,13 @@
 import { warRanking } from "./standalone-guild-war-ranking.js";
 import {partyServerURL} from "./standalone-party-client.js";
-import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,SLOTS,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,freshBuild,warBuild,warStats,
+import {WAR_JOBS,WAR_CARDS,WAR_ACTIONS,STANDARD,WAR_STAGE,WAR_MONSTERS,WAR_WEAPONS,WAR_PROTOCOL,freshBuild,warBuild,warStats,
   warAppearance,gearOptions,warSlots,skillFits,equipWeapon,validWarTalents} from "./standalone-guild-war-rules.js";
 import {mountNativeWar} from "./standalone-guild-war-view.js";
 import {warLoadout} from "./standalone-guild-war-loadout.js";
 
+// Cosmetic inventory icons for the issued variants, in STANDARD order.
+const gearIcons={headgear:[2299,2211,2275,2234],shield:[2103,2101],armor:[2316,2314,2305,2321],
+  garment:[2505,2503],shoes:[2411,2403,2405,2402],accessory:[2605,2610]};
 const labels={
   upgrade:"前端與戰鬥服務版本不同，請重新整理或等候伺服器更新。",
   membership:"會籍已變更，請重新確認。",unavailable:"戰鬥服務暫時無法驗證會籍。",
@@ -150,6 +153,62 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
     enter.id="war-enter";
     tools.append(enter);
   }
+  const cardCapacity=slots=>Object.values(slots).reduce((n,[,count])=>n+count,0);
+  // The server stores card IDs. Derive their equipment from the same slot
+  // rules for editing and quick entry, including two-handed loadouts.
+  function renderSockets(slots,actions){
+    const rack=text("div",null,"war-rack");
+    const heading=text("div",null,"war-rack-title");
+    heading.append(text("b","裝備與插卡"),text("span","卡片　"+build.cards.length+" / "+cardCapacity(slots)));
+    if(actions){
+      const browse=button("全部卡片",()=>actions.choose(""));
+      browse.className="war-browse-all";
+      heading.append(browse);
+    }
+    rack.append(heading);
+    for(const [key,[slotName,capacity]] of Object.entries(slots)){
+      const index=build.gear[key],gearName=STANDARD[key][index][0];
+      const equipped=build.cards.filter(id=>WAR_CARDS[id].slot===key);
+      const row=text("div",null,"war-socket-row");
+      row.dataset.equipment=key;
+      row.setAttribute("role","group");
+      row.setAttribute("aria-label",slotName+" · "+gearName);
+      const gear=actions?button("",()=>actions.choose(key)):text("div");
+      gear.className="war-socket-gear";
+      if(actions)gear.setAttribute("aria-label","篩選"+slotName+"卡片 · "+gearName);
+      const label=text("span");
+      label.append(text("small",slotName+"　"+equipped.length+"/"+capacity),text("b",gearName));
+      const icon=key==="weapon"?WAR_WEAPONS[index].id:gearIcons[key][index];
+      gear.append(picture(new URL("./assets/items/"+icon+".png",import.meta.url).href),label);
+      const sockets=text("div",null,"war-sockets");
+      for(let n=0;n<capacity;n++){
+        const id=equipped[n];
+        if(id==null){
+          const empty=actions&&!locked?button("選擇卡片",()=>actions.choose(key)):text("span","空卡槽");
+          empty.className="war-socket-empty";
+          empty.setAttribute("aria-label",gearName+" 第 "+(n+1)+" 槽，"+empty.textContent);
+          sockets.append(empty);
+          continue;
+        }
+        const card=native.card(id);
+        const filled=text("div",null,"war-socket-card");
+        filled.dataset.equippedCard=id;
+        filled.title=card.name+" · "+card.effects;
+        filled.append(picture(card.icon),text("span",card.name));
+        if(actions&&!locked){
+          const remove=button("",()=>actions.remove(id));
+          remove.className="war-eject";
+          remove.setAttribute("aria-label","從"+gearName+"卸下"+card.name);
+          remove.title="卸下"+card.name;
+          filled.append(remove);
+        }
+        sockets.append(filled);
+      }
+      row.append(gear,sockets);
+      rack.append(row);
+    }
+    return rack;
+  }
   function renderSummary(){
     const summary=text("div",null,"war-summary");
     function group(label,items){
@@ -163,8 +222,7 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       summary.append(text("h3",label),row);
     }
     group("技能",build.skills.map(id=>native.skill(id)));
-    group("制式裝備",Object.keys(STANDARD).map(k=>({name:STANDARD[k][build.gear[k]][0]})));
-    group("卡片　"+build.cards.length+" / 9",build.cards.map(id=>native.card(id)));
+    summary.append(renderSockets(slots));
     content.append(summary);
     notify(locked&&round?"本場配置已鎖定，可直接重新進場。":"已載入上次配置，可直接進場。");
     enterButton();
@@ -175,59 +233,122 @@ export function openGuildWar({profile,guild,member,native,emblem,ticket,onClose,
       const id=Number(key);
       return {id,...spec,...native.card(id)};
     });
+    const slots=warSlots(build.gear.weapon);
+    const available=cards.filter(card=>slots[card.slot]);
     const query=text("input");query.type="search";query.placeholder="搜尋卡名或效果";query.setAttribute("aria-label",query.placeholder);
     const slot=text("select");slot.setAttribute("aria-label","卡片部位");slot.add(new Option("全部部位",""));
     for(const [k,[name]] of Object.entries(slots))slot.add(new Option(name,k));
     const mvp=button("只看王卡",()=>{mvp.setAttribute("aria-pressed",String(mvp.getAttribute("aria-pressed")!=="true"));filter();});
     mvp.setAttribute("aria-pressed","false");
-    const rack=text("div",null,"war-rack"),bar=text("div",null,"war-filters"),list=text("div",null,"war-cards");
-    bar.append(query,slot,mvp);
-    content.append(text("p","每種卡限一張，含王卡。戰前配置本小時固定。撿經驗寶石升級，用 Zeny 開寶箱。陣亡保留成長，離場或整點結算後清空。"),rack,bar,list);
+    const editor=text("div",null,"war-card-editor"),book=text("div",null,"war-book");
+    const bar=text("div",null,"war-filters"),list=text("div",null,"war-cards");
+    const title=text("b"),count=text("span"),top=text("div",null,"war-book-title");
+    const back=button("返回裝備",()=>{showRack(slot.value);hint();});
+    back.className="war-back-to-gear";
+    const noResults=text("p","沒有符合條件的卡片。","war-no-cards");
+    top.append(title,count,back);
+    bar.append(top,query,slot,mvp);
+    book.append(bar,list,noResults);
+    let rack=renderSockets(slots,{choose,remove});
+    editor.append(rack,book);
+    content.append(editor);
     enterButton();
     const options=cards.map(card=>{
       const b=button("",()=>toggle(card));
       b.className="war-choice";b.dataset.card=card.id;
-      const desc=text("span");
-      desc.append(text("b",(card.mvp?"★ ":"")+card.name),text("small",SLOTS[card.slot][0]+" · "+card.effects));
-      b.append(picture(card.icon),desc,text("strong","＋"));
+      const desc=text("span"),name=text("b",card.name);
+      if(card.mvp)name.prepend(text("span","王卡","war-mvp"));
+      desc.append(name,text("small",card.effects));
+      const state=text("strong");
+      b.append(picture(card.icon),desc,state);
       list.append(b);
-      return {card,b};
+      return {card,b,state,search:[card.name,card.effects,String(card.id)].join(" ").toLowerCase()};
     });
-    function filter(){
-      const word=query.value.trim().toLowerCase();
-      let count=0;
-      for(const {card,b} of options){
-        b.hidden=!!((slot.value&&card.slot!==slot.value)||(mvp.getAttribute("aria-pressed")==="true"&&!card.mvp)||
-          ![card.name,card.effects,String(card.id)].join(" ").toLowerCase().includes(word));
-        if(!b.hidden)count++;
+    function showRack(key){
+      editor.classList.remove("war-browsing");
+      const target=key?rack.querySelector('[data-equipment="'+key+'"] .war-socket-gear'):rack.querySelector("button");
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"nearest"});
+    }
+    function hint(){
+      const key=slot.value;
+      if(locked)return notify("本場配置已鎖定。");
+      if(!key)return notify("每種卡限一張，進場後本小時鎖定配置。");
+      const gear=STANDARD[key][build.gear[key]][0];
+      notify(selectedCount(key)===slots[key][1]
+        ?gear+"已插滿，換卡前請先卸下一張。"
+        :"選擇要插入"+gear+"的卡片。");
+    }
+    function filter(resetScroll=true){
+      const word=query.value.trim().toLowerCase(),key=slot.value;
+      const bossOnly=mvp.getAttribute("aria-pressed")==="true";
+      let shown=0;
+      for(const {card,b,search} of options){
+        b.hidden=!!((key&&card.slot!==key)||(bossOnly&&!card.mvp)||!search.includes(word));
+        if(!b.hidden)shown++;
       }
-      notify("已裝 "+build.cards.length+" / "+capacity+"　·　顯示 "+count+" / "+available.length+" 種");
+      for(const row of rack.querySelectorAll("[data-equipment]")){
+        row.querySelector(".war-socket-gear").setAttribute("aria-pressed",String(row.dataset.equipment===key));
+      }
+      title.textContent=key?STANDARD[key][build.gear[key]][0]+"可用卡片":bossOnly?"王卡":"卡片清單";
+      count.textContent=shown+" 種";
+      noResults.hidden=shown!==0;
+      if(resetScroll)list.scrollTop=0;
+      hint();
+    }
+    function filterSlot(){
+      // Show existing cards first when inspecting a slot. Keep the order
+      // stable during a click so the next card doesn't move under the finger.
+      const selected=slot.value?build.cards.filter(id=>WAR_CARDS[id].slot===slot.value):[];
+      const installed=selected.map(id=>options.find(({card})=>card.id===id).b);
+      const rest=options.filter(({card})=>!selected.includes(card.id));
+      list.replaceChildren(...installed,...rest.map(({b})=>b));
+      filter();
+    }
+    function choose(key){
+      slot.value=key;query.value="";mvp.setAttribute("aria-pressed","false");
+      editor.classList.add("war-browsing");
+      filterSlot();
+      if(back.getClientRects().length)back.focus({preventScroll:true});
+    }
+    function remove(id){
+      const card=cards.find(c=>c.id===id);
+      toggle(card);
+      rack.querySelector('[data-equipment="'+card.slot+'"] .war-socket-gear')?.focus({preventScroll:true});
     }
     function toggle(card){
       if(locked)return;
-      if(build.cards.includes(card.id))build.cards=build.cards.filter(n=>n!==card.id);
-      else if(selectedCount(card.slot)>=SLOTS[card.slot][1])return notify(SLOTS[card.slot][0]+"插槽已滿，請先移除卡片。");
-      else build.cards.push(card.id);
+      const key=card.slot,gear=STANDARD[key][build.gear[key]][0],used=build.cards.includes(card.id);
+      if(used)build.cards=build.cards.filter(n=>n!==card.id);
+      else if(selectedCount(key)>=slots[key][1]){
+        notify(slots[key][0]+"插槽已滿，請先從"+gear+"卸下卡片。");
+        editor.classList.remove("war-browsing");
+        const row=rack.querySelector('[data-equipment="'+key+'"]');
+        row.scrollIntoView({block:"nearest"});
+        row.querySelector(".war-eject")?.focus({preventScroll:true});
+        return;
+      }else build.cards.push(card.id);
       remember();
+      const rackTop=rack.scrollTop,updated=renderSockets(slots,{choose,remove});
+      rack.replaceWith(updated);rack=updated;
+      rack.scrollTop=rackTop;
       refresh();
+      if(!used&&slot.value===key&&selectedCount(key)===slots[key][1]&&back.getClientRects().length)showRack(key);
+      notify(used?"已從"+gear+"卸下"+card.name+"。":card.name+"已插入"+gear+"。");
     }
     function refresh(){
-      for(const {card,b} of options){
+      for(const {card,b,state} of options){
         const chosen=build.cards.includes(card.id);
-        b.setAttribute("aria-pressed",String(chosen));b.lastChild.textContent=chosen?"✓":"＋";b.disabled=locked;
+        b.setAttribute("aria-pressed",String(chosen));b.disabled=locked;
+        const gear=STANDARD[card.slot][build.gear[card.slot]][0];
+        state.textContent=chosen?"已插入":slots[card.slot][0];
+        if(chosen)state.append(text("small",gear));
+        state.title=gear;
       }
-      rack.replaceChildren();
-      for(const [key,[name,n]] of Object.entries(slots)){
-        const b=button(name+" "+selectedCount(key)+"/"+n,()=>{slot.value=key;query.value="";mvp.setAttribute("aria-pressed","false");filter();});
-        rack.append(b);
-      }
-      for(const id of build.cards){
-        const card=cards.find(c=>c.id===id),b=button(card.name+" ×",()=>toggle(card),true);
-        b.disabled=locked;rack.append(b);
-      }
-      filter();
+      filter(false);
     }
-    slot.onchange=query.oninput=filter;
+    slot.onchange=filterSlot;
+    query.oninput=()=>filter();
     refresh();
   }
   // Opening the dialog and immediately pressing Enter share a single lookup.
