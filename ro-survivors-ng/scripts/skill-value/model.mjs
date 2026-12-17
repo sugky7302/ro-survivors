@@ -4,6 +4,16 @@
 export const PARAMS = {
   /** 每 100 單位半徑圓內平均額外敵人數。決定範圍涵蓋係數。 */
   density: 0.8,
+  /** 命中次數×涵蓋的指數。模擬校準顯示實測傷害幾乎不隨命中數與範圍增加，取 0.5 折中（見 PLAN 校準章節）。 */
+  hcExponent: 0.5,
+  /** 進階技能的傷害係數，讓進階技能分數高於二轉。 */
+  advancedCoef: 1.5,
+  /** 機制天賦約值 2 點屬性（借自桌遊的天賦定價思路，只借數值結構）。 */
+  mechanicStats: 2,
+  /** 1 點屬性約等於單一技能的傷害百分比。 */
+  statPct: 4,
+  /** 精通係數：每 step 個 Job 等級加 perStep，最多 cap，統一放大已解鎖的技能與天賦卡。 */
+  mastery: { step: 4, perStep: 0.03, cap: 0.3 },
   /** 涵蓋係數上限，避免大範圍技能無限放大。 */
   coverageCap: 8,
   /** 只有射程沒有半徑的範圍技，有效半徑 = 射程 × 此值。 */
@@ -165,16 +175,23 @@ export function skillScore(spec, env, mods = {}, p = PARAMS) {
     cov += extraTargets * 0.5;
   }
   const cycle = cycleSeconds(spec, 1 - (mods.cd ?? 0), p);
+  const advCoef = advanced ? p.advancedCoef : 1;
   const detail = { potency, hits, cov, cycle };
   return {
-    kind: 'damage', type: spec.type, ...detail, raw: (potency * hits * cov) / cycle,
+    kind: 'damage', type: spec.type, ...detail, raw: (potency * advCoef * Math.pow(hits * cov, p.hcExponent)) / cycle,
     note: note.join('；') || undefined,
   };
 }
 
 /** 無法逐項自動估值的機制，依稀有度給的樣板價值（%，以單一技能為準）。 */
 function templateValue(rarity, p = PARAMS) {
-  return p.cardLadder[Math.min(4, rarity)] * 0.6;
+  return p.mechanicStats * p.statPct * (p.cardLadder[Math.min(4, rarity)] / p.cardLadder[0]);
+}
+
+/** 精通係數：Job 等級越高，已解鎖技能與天賦卡的整體倍率越大。 */
+export function masteryMultiplier(jobLevel, p = PARAMS) {
+  const m = p.mastery;
+  return 1 + Math.min(m.cap, m.perStep * (1 + Math.floor((jobLevel - 1) / m.step)));
 }
 
 /**
