@@ -582,6 +582,9 @@ try{
   const inventories=await Promise.all(people.map(person=>person.page.evaluate(()=>window.__partyTest.character().inventory.length)));
   // Catalog bindings are module-scoped; expose only the two fixture IDs through the existing test hook.
   const lootCatalog=await host.page.evaluate(()=>window.__partyTest.lootCatalog());
+  await c.page.locator('#minimap-toggle').tap();
+  assert.equal(await c.page.locator('#minimap canvas').isVisible(),false);
+  assert.equal(await a.page.locator('#minimap canvas').isVisible(),true,"Minimap visibility is local to each player");
   for(const [kind,id] of [['loot',1101],['card',lootCatalog.card],['egg',lootCatalog.egg]]){
     await host.page.evaluate(({kind,id})=>window.__partyTest.world().coop.lootRoll(kind,id,0),{kind,id});
     // Shared drops land in the top-right feed without pausing anyone.
@@ -593,6 +596,10 @@ try{
     }
   }
   for(const person of people)assert.equal(await person.page.locator('#party-loot-feed .party-loot').count(),3);
+  const lootTop=await c.page.locator('#party-loot-feed').evaluate(feed=>feed.getBoundingClientRect().top);
+  assert.ok(lootTop>=await c.page.locator('#timer-box').evaluate(timer=>timer.getBoundingClientRect().bottom));
+  await c.page.locator('#minimap-toggle').tap();
+  assert.ok(await c.page.locator('#party-loot-feed').evaluate((feed,y)=>feed.getBoundingClientRect().top>y,lootTop));
   report.sharedLootCornerFeed=true;
   const receipt=report.sharedReceipts.find(item=>item.kind==='loot');
   await host.page.evaluate(loot=>window.__partyTest.world().coop.link.shareLoot(loot),receipt);await host.page.waitForTimeout(150);

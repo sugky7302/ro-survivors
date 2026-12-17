@@ -214,6 +214,78 @@ body:has(:is(#shop, #smith, #charpanel):not(.hidden)) .sp-top {
   }
 }
 
+/* Keep the close control independent of phone enlargement and native zoom. */
+#minimap-toggle {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 9px;
+  padding: 0;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#minimap-toggle svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#minimap-toggle[aria-expanded=true] .mm-map,
+#minimap-toggle[aria-expanded=false] .mm-close { display: none; }
+#minimap-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+#minimap-toggle:active { filter: brightness(.8); }
+#minimap:has(#minimap-body[hidden]) {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  overflow: visible;
+  background: var(--ph-chrome, var(--hud-panel));
+  box-shadow: var(--ph-shadow, var(--hud-shadow));
+}
+#minimap-toggle[aria-expanded=false] {
+  inset: -1px;
+  width: 44px;
+  height: 44px;
+  color: var(--ro-blue-3);
+}
+#minimap-toggle .mm-map { width: 26px; height: 26px; stroke-width: 1.7; }
+#minimap:has(#minimap-body[hidden]) #dps-toggle { left: -32px; bottom: 10px; }
+html:not(.phone-ui) #minimap .ro-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0 32px 0 4px;
+  height: 32px;
+  line-height: 14px;
+}
+#minimap-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (pointer: coarse) {
+  #minimap-toggle { width: 42px; height: 42px; }
+  html:not(.phone-ui) #minimap .ro-title { height: 42px; padding-right: 42px; }
+}
+@media (min-width: 721px) and (min-height: 501px) {
+  html.touch:not(.phone-ui) body:has(#hud:not(.hidden)) .tc-pause { right: 180px; }
+}
+@media (max-width: 720px), (max-height: 500px) {
+  html:not(.phone-ui) #hud { --mm-height: calc(var(--col-w) + 32px); }
+  html.touch:not(.phone-ui) #hud { --mm-height: calc(var(--col-w) + 42px); }
+  html:not(.phone-ui) #hud:has(#minimap-body[hidden]) { --mm-height: 44px; }
+  html:not(.phone-ui) #hud #timer-box { top: calc(var(--col-t) + var(--mm-height) + 5px); }
+}
+
 /* A narrow tool strip beside the minimap, using the native HUD chrome. */
 #battle-controls {
   --battle-target: 36px;

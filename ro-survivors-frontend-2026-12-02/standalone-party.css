@@ -354,10 +354,11 @@ body.in-standalone-party-battle #picker .pk-ribbon span { top: 10px; right: -40p
   #party-loot-feed,
   #hud.has-battle-controls #party-loot-feed {
     --loot-right: var(--col-r, 10px);
-    top: calc(var(--col-t, 8px) + var(--col-w, 112px) + 120px);
+    top: calc(var(--col-t, 8px) + var(--mm-height, var(--col-w, 112px)) + 110px);
     /* Match the minimap column width exactly. */
     width: var(--col-w, 112px);
   }
+  .phone-ui #hud:has(#minimap-body[hidden]) #party-loot-feed { top: calc(var(--ph-top) + 106px); }
   .party-loot-text b { font-size: 11px; }
   .party-loot-text small { font-size: 10px; }
 }
