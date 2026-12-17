@@ -21,7 +21,7 @@
     @if (showDps()) {
       <dps-meter battleHudDps class="dps-meter" [view]="dpsView()" />
     }
-    <!-- 使用者 2026-12-08：角色資訊視窗（左上角血量面板下方的小按鈕或快捷鍵 C 開關）。 -->
+    <!-- 使用者 2026-12-08：角色資訊視窗（右下角按鈕或快捷鍵 C 開關）。 -->
     @if (statView(); as stats) {
       <battle-stat-window battleHudStats class="battle-stats-panel" [view]="stats" (close)="closeStatsWindow()" />
     }

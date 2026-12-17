@@ -190,6 +190,6 @@ export interface BattleHudView {
   readonly runItemMaxSlots?: number;
   /** 裝備效果的觸發計數（無資料時不顯示）。 */
   readonly gearEffects?: readonly GearEffectHudBadge[];
-  /** 角色資訊視窗是否開啟（左上角小按鈕的 `aria-expanded`）。 */
+  /** 角色資訊視窗是否開啟（右下角按鈕的 `aria-expanded`）。 */
   readonly statsOpen?: boolean;
 }
