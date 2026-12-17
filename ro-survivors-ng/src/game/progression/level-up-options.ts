@@ -241,12 +241,13 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       if (kind === 'talent' && talentPicked) {
         // 每輪最多一張天賦卡，其餘改抽強化卡。
       } else if (kind === 'talent') {
-        const card = rollTalentCard(slot, ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield, ctx.rng);
-        if (card) {
-          talentPicked = true;
-          choices.push({ ...card, descriptionArgs: { n: slot.level + 1 }, focused: ctx.focusedIds.has(slot.id) });
-          continue;
-        }
+        // 該招天賦池抽完或未解鎖時，改發通用天賦卡，確保每 3 級一定有天賦卡。
+        const card = rollTalentCard(slot, ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield, ctx.rng)
+          ?? { ...commonTalentChoice(commonTalents[Math.min(commonTalents.length - 1, Math.floor(ctx.rng() * commonTalents.length))]!),
+            effectArgs: { skill: slot.id } };
+        talentPicked = true;
+        choices.push({ ...card, descriptionArgs: { n: slot.level + 1 }, focused: ctx.focusedIds.has(slot.id) });
+        continue;
       }
       const entry = (kind === 'threshold' ? rollThresholdEntry(slot, ctx.activeSkills, ctx.banishedIds, ctx.rng) : undefined)
         ?? rollGenericUpgrade(slot, rarity, ctx.rng, ctx.banishedIds);
