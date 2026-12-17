@@ -17,6 +17,11 @@
     "reroll": "同階洗煉",
     "none": "沒有可用的鑄造操作。",
     "board": {
+      "afterLabel": "升級後範圍",
+      "sameLabel": "同階洗煉範圍",
+      "fpLabel": "鍛造點數",
+      "shardLabel": "對應碎片",
+      "hint": "每次操作消耗 1 FP 和 1 枚對應碎片",
       "fp": "鍛造點數 FP {count}／{max}",
       "slots": "詞綴 {count}/{max}",
       "empty": "空詞綴槽",
@@ -76,9 +81,10 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rerollCost": "重擲費用",
+      "hint": "重擲後可選擇保留原詞綴或採用新結果",
       "pick": "選擇詞綴",
       "pickHint": "點選節點，可鎖定該詞綴，或把它當成下方「重擲」的目標。",
-      "rerollHint": "按下方「重擲」按鈕執行",
       "locked": "已鎖定"
     },
     "blocked": {

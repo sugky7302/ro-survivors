@@ -33,6 +33,8 @@ export class BlacksmithForgeBoardComponent {
   readonly saving = input(false);
   readonly itemName = input('');
   readonly itemId = input.required<number>();
+  readonly qualityName = input('');
+  readonly message = input('');
   readonly apply = output<FpOffer>();
 
   protected readonly selected = signal<number | null>(null);
@@ -83,6 +85,7 @@ export class BlacksmithForgeBoardComponent {
         : status === 'noFp' ? { tone: 'warn', text: text('npc.fp.board.noFp') } : undefined,
     };
   }));
+  protected readonly steps = [1, 2, 3, 4, 5] as const;
   protected readonly caption = computed(() => this.i18n.t('npc.fp.board.fp', { count: this.fp(), max: this.limits().fp }));
   protected readonly fpState = computed(() => ({ value: this.fp(), max: this.limits().fp }));
   protected readonly meta = computed(() =>
@@ -117,7 +120,11 @@ export class BlacksmithForgeBoardComponent {
 
   /** 顯示結果範圍。上下限顯示值相同時只列一次，並省略上限前重複的名稱。 */
   protected range(offer: FpOffer): string {
-    return compactRange(this.text({ ...offer.affix, value: offer.low }), this.text({ ...offer.affix, value: offer.high }),
+    const bare = (value: string): string => {
+      const cut = value.search(/[+\-\d]/);
+      return cut > 0 ? value.slice(cut) : value;
+    };
+    return compactRange(bare(this.text({ ...offer.affix, value: offer.low })), bare(this.text({ ...offer.affix, value: offer.high })),
       (min, max) => this.i18n.t('npc.blacksmith.upgrade.range', { min, max }));
   }
 

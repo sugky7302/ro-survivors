@@ -17,6 +17,10 @@ export interface RerollModel {
   readonly kafra: number;
   readonly canReroll: boolean;
   readonly lockedText: string;
+  readonly qualityName: string;
+  readonly primaryLabel: string;
+  readonly primaryDisabled: boolean;
+  readonly primaryAttr: 'data-pay-reroll' | 'data-confirm-reroll' | 'data-forge-confirm';
   readonly shortage?: string;
   readonly choice?: {
     readonly legend: string;
@@ -41,6 +45,8 @@ export class BlacksmithRerollBoardComponent {
   readonly toggleLock = output<number>();
   readonly setTarget = output<number>();
   readonly setChoice = output<number>();
+  readonly primary = output<void>();
+  readonly message = input('');
 
   protected readonly view = computed(() => this.model().slots.map((slot): StageSlot => ({
     ...slot,

@@ -17,6 +17,11 @@
     "reroll": "Alterar valor",
     "none": "Nenhuma opção de forja disponível.",
     "board": {
+      "afterLabel": "Após melhorar",
+      "sameLabel": "Faixa de rerrolar no mesmo nível",
+      "fpLabel": "Pontos de forja",
+      "shardLabel": "Fragmentos",
+      "hint": "Cada ação custa 1 FP e 1 fragmento correspondente",
       "fp": "Pontos de forja FP {count}/{max}",
       "slots": "Afixos {count}/{max}",
       "empty": "Espaço de afixo vazio",
@@ -76,9 +81,10 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rerollCost": "Custo de rerrolar",
+      "hint": "Após rerrolar você pode manter o afixo antigo ou o novo",
       "pick": "Selecione um afixo",
       "pickHint": "Selecione um nó para bloqueá-lo ou usá-lo como alvo do botão de rerrolar abaixo.",
-      "rerollHint": "Use o botão de rerrolar abaixo",
       "locked": "Bloqueado"
     },
     "blocked": {

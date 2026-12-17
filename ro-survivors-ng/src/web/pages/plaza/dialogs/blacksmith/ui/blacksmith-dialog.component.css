@@ -80,7 +80,36 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
 
 .cand.blocked { opacity: .55; filter: grayscale(.7); cursor: default; }
 
-/* 鑄造工坊：標題列放分頁，主區填滿高度。 */
-.forge-full .work-layout { height: 100%; }
-.forge-full .work-main { display: flex; flex-direction: column; padding: 14px; min-height: 0; }
-.forge-full .smith-panel { flex: 1; min-height: 0; padding-top: 0; }
+
+/* 鑄造工坊：獨立全螢幕外框，版型對照 forge-fullscreen 示意圖。 */
+.forge-screen {
+  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; color: var(--ro-text); zoom: calc(1 / var(--ui, 1));
+  background: radial-gradient(1200px 700px at 50% 40%, #5f82cf 0%, #3a559a 55%, #22366d 100%);
+}
+.forge-top {
+  display: flex; align-items: center; gap: 16px; flex: none; height: 72px; padding: 0 28px;
+  background: var(--ro-title); border-bottom: 2px solid #2f4a8a; box-shadow: 0 6px 18px #14275e88, inset 0 1px #ffffff66;
+}
+.forge-title { flex: 0 0 300px; margin: 0; color: #fff; font-size: 22px; letter-spacing: 2px; text-shadow: 1px 1px 0 #1d2d57; }
+.forge-title i { color: #ffe9a8; font-style: normal; margin-right: 8px; }
+.forge-tabs { margin-inline: auto; }
+.forge-wallet {
+  padding: 7px 18px; border-radius: 99px; border: 1px solid #8fa8de; background: #1d2d5799; color: #fff; font-weight: 800; white-space: nowrap;
+}
+.forge-close {
+  display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 10px; background: #a5392e; color: #fff; font-weight: 900; font-size: 16px; cursor: pointer;
+}
+.forge-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; padding: 20px; }
+.forge-layout .work-layout { display: contents; }
+.forge-layout .work-sidebar {
+  min-height: 0; overflow: auto; padding: 14px; border-radius: 14px;
+  background: linear-gradient(180deg, light-dark(#f7f9fe, var(--ro-surface)), light-dark(#e9eefa, var(--ro-panel-2)));
+  box-shadow: 0 10px 30px #14275e66;
+}
+.forge-layout .work-sidebar .work-heading { display: none; }
+.forge-layout .work-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 0; }
+.forge-layout .smith-panel { flex: 1; min-height: 0; padding: 0; }
+@media (max-width: 900px) {
+  .forge-layout { grid-template-columns: minmax(0, 1fr); overflow: auto; }
+  .forge-title { flex-basis: auto; }
+}

@@ -13,12 +13,14 @@
   <div class="canvas" [style.width.px]="width" [style.height.px]="height()" [style.transform]="'scale(' + scale() + ')'">
     <span class="ring r1" aria-hidden="true"></span>
     <span class="ring r2" aria-hidden="true"></span>
+    <span class="ring r3" aria-hidden="true"></span>
     <svg class="lines" [attr.viewBox]="'0 0 ' + width + ' ' + height()" aria-hidden="true">
+      <defs><linearGradient id="forge-line" x1="0" x2="1"><stop offset="0" stop-color="#a9bde8" stop-opacity=".25" /><stop offset="1" stop-color="#e3ecff" stop-opacity=".95" /></linearGradient></defs>
       @for (path of paths(); track $index) { <path [attr.d]="path" /> }
     </svg>
-    <div class="item" [style.width.px]="itemWidth">
-      <span class="quality-tag"></span>
-      <ro-gear-icon [itemId]="itemId()" [quality]="quality()" size="large" />
+    <div class="item" [style.width.px]="itemWidth" [style.height.px]="itemHeight">
+      @if (qualityName()) { <span class="quality-tag">{{ qualityName() }}</span> }
+      <span class="big"><ro-gear-icon [itemId]="itemId()" [quality]="quality()" size="large" /></span>
       <b>{{ itemName() }}</b>
       <small>{{ itemMeta() }}</small>
     </div>

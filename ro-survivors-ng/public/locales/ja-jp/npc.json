@@ -17,6 +17,11 @@
     "reroll": "同ランクで再抽選",
     "none": "鍛造できる項目がありません。",
     "board": {
+      "afterLabel": "強化後の範囲",
+      "sameLabel": "同階再抽選の範囲",
+      "fpLabel": "鍛造ポイント",
+      "shardLabel": "対応する欠片",
+      "hint": "1回につき FP 1 と対応する欠片 1 枚を消費します",
       "fp": "鍛造ポイント FP {count}/{max}",
       "slots": "アフィックス {count}/{max}",
       "empty": "空きスロット",
@@ -76,9 +81,10 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rerollCost": "再抽選の費用",
+      "hint": "再抽選後に元のアフィックスか新しい結果を選べます",
       "pick": "アフィックスを選択",
       "pickHint": "ノードを選ぶと固定できます。下の「再抽選」の対象にもなります。",
-      "rerollHint": "下の再抽選ボタンで実行します",
       "locked": "固定中"
     },
     "blocked": {

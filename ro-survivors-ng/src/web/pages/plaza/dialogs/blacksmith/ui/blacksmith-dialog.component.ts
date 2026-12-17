@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { displayRows, indexedAffixes } from '../model/affix-display';
 import { baseStatsText, gainRows, rateOf } from '../model/refinement-preview';
 /**
@@ -124,7 +125,7 @@ interface SmithTab {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent],
+  imports: [NgTemplateOutlet, RoGearIconComponent, RoWindowComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent],
   templateUrl: './blacksmith-dialog.component.html',
   styleUrls: ['../../../../../shared/styles/ro-workshop.css', './blacksmith-dialog.component.css'],
 })
@@ -429,9 +430,43 @@ export class BlacksmithDialogComponent {
       quota: t('equipment.forge.craftQuota', { rerolls: this.rerollsLeft(used), locks: locks.length }),
       slots, locks, lockCost: this.lockCost, rerollCost: this.rerollCost(quality), kafra: this.stash().kafra,
       canReroll: this.canPayReroll(quality, used), lockedText: t('npc.blacksmith.rerollBoard.locked'),
-      shortage: shortageKey ? t(shortageKey) : undefined, choice,
+      shortage: shortageKey ? t(shortageKey) : undefined, choice, qualityName: this.qualityName(gear.quality ?? 0),
+      ...this.rerollPrimary(craft, forge, choice !== undefined, quality, used ?? 0),
     };
   });
+
+  /** 底部主按鈕：付費重擲，或確認二選一的結果。 */
+  private rerollPrimary(
+    craft: ReturnType<BlacksmithDialogComponent['tieredForge']>, forge: NonNullable<ReturnType<typeof getBlacksmithRefinePreview>>['forge'],
+    choosing: boolean, quality: ForgeQuality, used: number,
+  ): Pick<RerollModel, 'primaryLabel' | 'primaryDisabled' | 'primaryAttr'> {
+    const t = (key: string, args?: Readonly<Record<string, string | number>>) => this.i18n.t(key, args);
+    if (choosing) {
+      return {
+        primaryLabel: t('equipment.forge.chooseConfirm'), primaryDisabled: this.selectedChoice() === null,
+        primaryAttr: forge?.state.pending && !forge.state.reroll ? 'data-forge-confirm' : 'data-confirm-reroll',
+      };
+    }
+    const index = this.rerollIndex();
+    const locks: readonly number[] = craft ? craft.state.locks : forge?.state.locks ?? [];
+    return {
+      primaryLabel: t('equipment.forge.rerollFor', { kafra: this.rerollCost(quality) }),
+      primaryDisabled: index === null || locks.includes(index) || !this.canPayReroll(quality, used),
+      primaryAttr: 'data-pay-reroll',
+    };
+  }
+
+  /** 執行底部主按鈕對應的鑄造動作。 */
+  onRerollPrimary(): void {
+    if (this.saving()) return;
+    const craft = this.tieredForge();
+    const forge = craft ? undefined : this.preview()?.forge;
+    if (craft?.pending) return this.onRerollChoice(craft.pending.index);
+    if (forge?.state.reroll) return this.onRerollChoice(forge.state.reroll.index);
+    if (forge?.state.pending) return this.onForgeChoice(forge.state.pending.level);
+    const index = this.rerollIndex();
+    if (index !== null) this.onForgeReroll(index);
+  }
 
   /** 只為選取的可升階裝備預覽候選。 */
   readonly upgrade = computed(() => {

@@ -17,6 +17,11 @@
     "reroll": "Cambiar valor",
     "none": "No hay opciones de forja.",
     "board": {
+      "afterLabel": "Tras mejorar",
+      "sameLabel": "Rango de repetir en el mismo nivel",
+      "fpLabel": "Puntos de forja",
+      "shardLabel": "Fragmentos",
+      "hint": "Cada acción cuesta 1 FP y 1 fragmento correspondiente",
       "fp": "Puntos de forja FP {count}/{max}",
       "slots": "Afijos {count}/{max}",
       "empty": "Ranura de afijo vacía",
@@ -76,9 +81,10 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rerollCost": "Coste de repetir",
+      "hint": "Tras repetir puedes conservar el afijo anterior o el nuevo",
       "pick": "Elige un afijo",
       "pickHint": "Elige un nodo para bloquearlo o usarlo como objetivo del botón de repetir de abajo.",
-      "rerollHint": "Usa el botón de repetir de abajo",
       "locked": "Bloqueado"
     },
     "blocked": {

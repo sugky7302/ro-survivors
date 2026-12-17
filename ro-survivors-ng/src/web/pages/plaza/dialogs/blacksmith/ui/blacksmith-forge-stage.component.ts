@@ -32,12 +32,12 @@ interface PlacedSlot extends StageSlot {
   readonly top: number;
 }
 
-const WIDTH = 700;
-const ROW = 128;
-const HEAD = 64;
-const ITEM_W = 170;
-const SLOT_W = 232;
-const TIER_COLORS = ['#8da0c8', '#4f8fe0', '#2fae6c', '#d9a21f', '#e8821c'] as const;
+const WIDTH = 920;
+const ROW = 140;
+const HEAD = 70;
+const ITEM_W = 200;
+const SLOT_W = 280;
+const TIER_COLORS = ['#8da0c8', '#5aa0e8', '#3fc27a', '#e0b04a', '#e8821c'] as const;
 const QUALITY_COLORS = ['#8da0c8', '#2fae6c', '#3a7fd8', '#a84fd8', '#e8821c', '#d23a3a'] as const;
 
 /** 鑄造舞台：裝備在中間，詞綴節點分左右並以曲線連到裝備。純呈現，不含規則。 */
@@ -55,6 +55,7 @@ export class BlacksmithForgeStageComponent {
   readonly quality = input(0);
   readonly itemName = input('');
   readonly itemMeta = input('');
+  readonly qualityName = input('');
   readonly caption = input('');
   /** 鍛造點數。沒有 FP 的裝備不傳。 */
   readonly fp = input<{ readonly value: number; readonly max: number } | null>(null);
@@ -84,6 +85,7 @@ export class BlacksmithForgeStageComponent {
     Math.min((this.avail() - 24) / WIDTH, (this.availH() - 80) / this.height()))));
   protected readonly width = WIDTH;
   protected readonly itemWidth = ITEM_W;
+  protected readonly itemHeight = 250;
   protected readonly color = computed(() => QUALITY_COLORS[this.quality()] ?? QUALITY_COLORS[0]);
   protected readonly fpPips = computed(() => {
     const fp = this.fp();
@@ -105,7 +107,7 @@ export class BlacksmithForgeStageComponent {
     const gemEdge = SLOT_W;
     const itemEdge = (WIDTH - ITEM_W) / 2;
     return this.placed().map((slot) => {
-      const y = slot.top + ROW / 2 - 14;
+      const y = slot.top + 40;
       const ya = mid + (y - mid) * 0.3;
       return slot.side === 'left'
         ? `M${gemEdge} ${y} C${gemEdge + 30} ${y} ${itemEdge - 30} ${ya} ${itemEdge} ${ya}`

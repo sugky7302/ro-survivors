@@ -17,6 +17,11 @@
     "reroll": "Reroll value",
     "none": "No crafting options available.",
     "board": {
+      "afterLabel": "After upgrade",
+      "sameLabel": "Same-tier reroll range",
+      "fpLabel": "Forge points",
+      "shardLabel": "Matching shards",
+      "hint": "Each action costs 1 FP and 1 matching shard",
       "fp": "Forge points FP {count}/{max}",
       "slots": "Affixes {count}/{max}",
       "empty": "Empty affix slot",
@@ -76,9 +81,10 @@
   },
   "blacksmith": {
     "rerollBoard": {
+      "rerollCost": "Reroll cost",
+      "hint": "After rerolling you can keep the old affix or take the new one",
       "pick": "Select an affix",
       "pickHint": "Select a node to lock it, or make it the target of the Reroll button below.",
-      "rerollHint": "Use the Reroll button below",
       "locked": "Locked"
     },
     "blocked": {
