@@ -2,6 +2,118 @@
   "$schema": "./monster-attributes.schema.json",
   "$source": "build/main-B5fPZH1M.js 的 jr 表、RO Renewal 資料庫及各筆來源紀錄。",
   "attributes": {
+    "cookie_xmas": {
+      "element": "holy",
+      "elementLevel": 2,
+      "race": "demihuman",
+      "size": "small",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "marin": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "plant",
+      "size": "medium",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "garm_baby": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "brute",
+      "size": "small",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "xmas_cookie": {
+      "element": "neutral",
+      "elementLevel": 3,
+      "race": "demihuman",
+      "size": "small",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "xmas_cruiser": {
+      "element": "neutral",
+      "elementLevel": 3,
+      "race": "formless",
+      "size": "medium",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "mystcase": {
+      "element": "neutral",
+      "elementLevel": 3,
+      "race": "formless",
+      "size": "medium",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "xmas_jakk": {
+      "element": "fire",
+      "elementLevel": 2,
+      "race": "formless",
+      "size": "medium",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "xmas_ice_titan": {
+      "element": "water",
+      "elementLevel": 3,
+      "race": "formless",
+      "size": "large",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "snowier": {
+      "element": "water",
+      "elementLevel": 2,
+      "race": "formless",
+      "size": "large",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "antonio": {
+      "element": "holy",
+      "elementLevel": 3,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "xmas_goblin": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "xmas_orc": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "large",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "knight_of_windstorm": {
+      "element": "wind",
+      "elementLevel": 4,
+      "race": "formless",
+      "size": "large",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
+    "garm": {
+      "element": "water",
+      "elementLevel": 4,
+      "race": "brute",
+      "size": "large",
+      "source": "Snow Festival / local monster variants",
+      "custom": true
+    },
     "poring": {
       "element": "water",
       "elementLevel": 1,

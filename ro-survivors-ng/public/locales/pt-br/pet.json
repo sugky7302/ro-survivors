@@ -55,6 +55,7 @@
       "babyDesertWolf": "Corrida do Lobinho",
       "bonGun": "Selo da Tumba",
       "catONineTail": "Garra Espectral",
+      "garm": "Presa de Gelo",
       "darkSnakeLord": "Olhar do Rei Serpente",
       "dokebi": "Martelada de Brasas",
       "drops": "Salto Ardente",
@@ -101,6 +102,7 @@
       "babyDesertWolf": "Filhote de Lobo do Deserto",
       "bonGun": "Bongun",
       "catONineTail": "Gato de Nove Caudas",
+      "garm": "Garm Baby",
       "darkSnakeLord": "Senhor Serpente Maligno",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -130,6 +132,7 @@
       "babyDesertWolf": "Filhote de Lobo do Deserto",
       "bonGun": "Bongun",
       "catONineTail": "Gato de Nove Caudas",
+      "garm": "Garm Baby",
       "darkSnakeLord": "Senhor Serpente Maligno",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -192,6 +195,7 @@
   "catONineTail": {
     "name": "Gato de Nove Caudas"
   },
+  "garm": { "name": "Garm Baby" },
   "darkSnakeLord": {
     "name": "Senhor Serpente Maligno"
   },

@@ -1,4 +1,88 @@
 {
+  "4235": {
+    "name": "Christmas Cookie Card",
+    "effect": {
+      "1": "VIT +1 · Every 25 monsters defeated restores 5% of max HP."
+    }
+  },
+  "4196": {
+    "name": "Marin Card",
+    "effect": {
+      "1": "5% chance on hit to chill the target for 2s, halving its movement speed (bosses: 1s)."
+    }
+  },
+  "4323": {
+    "name": "Garm Baby Card",
+    "effect": {
+      "1": "+25% damage to frozen or chilled enemies."
+    }
+  },
+  "4293": {
+    "name": "Cookie Card",
+    "effect": {
+      "1": "Move speed +5%"
+    }
+  },
+  "4297": {
+    "name": "Cruiser Card",
+    "effect": {
+      "1": "Ranged physical damage +8%."
+    }
+  },
+  "4206": {
+    "name": "Myst Case Card",
+    "effect": {
+      "1": "Flee +2% · Zeny +15%"
+    }
+  },
+  "4109": {
+    "name": "Christmas Jakk Card",
+    "effect": {
+      "1": "Critical chance +3% · <strong>On a critical hit</strong>, a pumpkin bursts on the target and deals 100% of that hit to other enemies within 90.\n3-second cooldown."
+    }
+  },
+  "4417": {
+    "name": "Ice Titan Card",
+    "effect": {
+      "1": "VIT +2 · 10% chance when hit in melee to freeze the attacker for 2s. Bosses are immune."
+    }
+  },
+  "4415": {
+    "name": "Snowier Card",
+    "effect": {
+      "1": "Max HP +8%"
+    }
+  },
+  "4243": {
+    "name": "Antonio Card",
+    "effect": {
+      "1": "Damage reduction +3% · Every 20s a piece of meat drops beside you; picking it up restores 5% of max HP."
+    }
+  },
+  "95101": {
+    "name": "Christmas Goblin Card",
+    "effect": {
+      "1": "AGI +2 · 5% chance on hit to stick a snowball that slows the target for 3s (bosses: 1.5s)."
+    }
+  },
+  "95102": {
+    "name": "Christmas Orc Card",
+    "effect": {
+      "1": "STR +1 · Armor +1 · Low HP damage +5% · Below 40% HP, damage taken -10%."
+    }
+  },
+  "94318": {
+    "name": "Stormy Knight Card",
+    "effect": {
+      "1": "Damage +10% · <strong>On hit</strong>, 3% chance to cast Storm Gust on the target: deals 3× the higher of ATK and MATK to enemies within 140 and freezes normal and elite monsters for 2s.\n8-second cooldown. Only one copy counts per character."
+    }
+  },
+  "94324": {
+    "name": "Garm Card",
+    "effect": {
+      "1": "Max HP +4% · Move speed +5% · <strong>When your HP drops below 30%</strong>, you howl: normal and elite monsters within 300 freeze for 3s and you take no damage for 2s.\n60-second cooldown. Only one copy counts per character."
+    }
+  },
   "99001": {
     "name": "Bloody Knight Card",
     "effect": {

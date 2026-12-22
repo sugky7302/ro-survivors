@@ -1,4 +1,88 @@
 {
+  "4235": {
+    "name": "Carta de Christmas Cookie",
+    "effect": {
+      "1": "VIT +1 · Cada 25 monstruos derrotados recuperas el 5% de tus PS máximos."
+    }
+  },
+  "4196": {
+    "name": "Carta de Marin",
+    "effect": {
+      "1": "5% de probabilidad al golpear de enfriar al objetivo 2 s: se mueve a la mitad de velocidad (jefes, 1 s)."
+    }
+  },
+  "4323": {
+    "name": "Carta de Garm Baby",
+    "effect": {
+      "1": "+25% de daño a enemigos congelados o enfriados."
+    }
+  },
+  "4293": {
+    "name": "Carta de Cookie",
+    "effect": {
+      "1": "Velocidad +5%"
+    }
+  },
+  "4297": {
+    "name": "Carta de Cruiser",
+    "effect": {
+      "1": "Daño físico a distancia +8%."
+    }
+  },
+  "4206": {
+    "name": "Carta de Myst Case",
+    "effect": {
+      "1": "Evasión +2% · Zeny +15%"
+    }
+  },
+  "4109": {
+    "name": "Carta de Christmas Jakk",
+    "effect": {
+      "1": "Crítico +3% · <strong>Al hacer un crítico</strong>, una calabaza explota en el objetivo e inflige a los demás enemigos a 90 el 100% de ese golpe.\nRecarga de 3 s."
+    }
+  },
+  "4417": {
+    "name": "Carta de Ice Titan",
+    "effect": {
+      "1": "VIT +2 · 10% de probabilidad al recibir un ataque cuerpo a cuerpo de congelar al atacante 2 s. Los jefes son inmunes."
+    }
+  },
+  "4415": {
+    "name": "Carta de Snowier",
+    "effect": {
+      "1": "HP máximos +8%"
+    }
+  },
+  "4243": {
+    "name": "Carta de Antonio",
+    "effect": {
+      "1": "Reducción de daño +3% · Cada 20 s cae una carne a tu lado; al recogerla recuperas el 5% de tus PS máximos."
+    }
+  },
+  "95101": {
+    "name": "Carta de Christmas Goblin",
+    "effect": {
+      "1": "AGI +2 · 5% de probabilidad al golpear de pegar una bola de nieve que ralentiza al objetivo 3 s (jefes, 1.5 s)."
+    }
+  },
+  "95102": {
+    "name": "Carta de Christmas Orc",
+    "effect": {
+      "1": "STR +1 · Armadura +1 · Daño con poca vida +5% · Con menos del 40% de vida recibes un 10% menos de daño."
+    }
+  },
+  "94318": {
+    "name": "Carta de Stormy Knight",
+    "effect": {
+      "1": "Daño +10% · <strong>Al golpear</strong>, 3% de probabilidad de lanzar Tormenta de nieve en el objetivo: inflige 3 veces tu mayor valor entre ATK y MATK a los enemigos a 140 y congela 2 s a los monstruos normales y de élite.\nRecarga de 8 s. Solo se aplica una carta por personaje."
+    }
+  },
+  "94324": {
+    "name": "Carta de Garm",
+    "effect": {
+      "1": "HP máximos +4% · Velocidad +5% · <strong>Cuando tus PS bajan del 30%</strong>, aúllas: congelas 3 s a los monstruos normales y de élite a 300 y no recibes daño durante 2 s.\nRecarga de 60 s. Solo se aplica una carta por personaje."
+    }
+  },
   "99001": {
     "name": "Carta de Caballero Sanguinario",
     "effect": {

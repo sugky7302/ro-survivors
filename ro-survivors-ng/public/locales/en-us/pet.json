@@ -55,6 +55,7 @@
       "babyDesertWolf": "Wolf Pup Sprint",
       "bonGun": "Graveward Seal",
       "catONineTail": "Spectral Claw",
+      "garm": "Frost Fang",
       "darkSnakeLord": "Serpent King’s Gaze",
       "dokebi": "Ember Mallet",
       "drops": "Searing Hop",
@@ -101,6 +102,7 @@
       "babyDesertWolf": "Baby Desert Wolf",
       "bonGun": "Bongun",
       "catONineTail": "Cat O' Nine Tails",
+      "garm": "Garm Baby",
       "darkSnakeLord": "Evil Snake Lord",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -130,6 +132,7 @@
       "babyDesertWolf": "Baby Desert Wolf",
       "bonGun": "Bongun",
       "catONineTail": "Cat O' Nine Tails",
+      "garm": "Garm Baby",
       "darkSnakeLord": "Evil Snake Lord",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -192,6 +195,7 @@
   "catONineTail": {
     "name": "Cat O' Nine Tails"
   },
+  "garm": { "name": "Garm Baby" },
   "darkSnakeLord": {
     "name": "Evil Snake Lord"
   },

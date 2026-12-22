@@ -1,4 +1,88 @@
 {
+  "4235": {
+    "name": "Carta de Christmas Cookie",
+    "effect": {
+      "1": "VIT +1 · A cada 25 monstros derrotados, recupera 5% do HP máximo."
+    }
+  },
+  "4196": {
+    "name": "Carta de Marin",
+    "effect": {
+      "1": "5% de chance ao acertar de congelar levemente o alvo por 2 s, reduzindo a velocidade pela metade (chefes: 1 s)."
+    }
+  },
+  "4323": {
+    "name": "Carta de Garm Baby",
+    "effect": {
+      "1": "+25% de dano contra inimigos congelados ou resfriados."
+    }
+  },
+  "4293": {
+    "name": "Carta de Cookie",
+    "effect": {
+      "1": "Velocidade +5%"
+    }
+  },
+  "4297": {
+    "name": "Carta de Cruiser",
+    "effect": {
+      "1": "Dano físico à distância +8%."
+    }
+  },
+  "4206": {
+    "name": "Carta de Myst Case",
+    "effect": {
+      "1": "Esquiva +2% · Zeny +15%"
+    }
+  },
+  "4109": {
+    "name": "Carta de Christmas Jakk",
+    "effect": {
+      "1": "Crítico +3% · <strong>Ao acertar um crítico</strong>, uma abóbora explode no alvo e causa 100% desse golpe aos outros inimigos a até 90.\nRecarga de 3 s."
+    }
+  },
+  "4417": {
+    "name": "Carta de Ice Titan",
+    "effect": {
+      "1": "VIT +2 · 10% de chance ao sofrer um ataque corpo a corpo de congelar o atacante por 2 s. Chefes são imunes."
+    }
+  },
+  "4415": {
+    "name": "Carta de Snowier",
+    "effect": {
+      "1": "HP máximo +8%"
+    }
+  },
+  "4243": {
+    "name": "Carta de Antonio",
+    "effect": {
+      "1": "Redução de dano +3% · A cada 20 s cai uma carne ao seu lado; ao pegá-la, recupera 5% do HP máximo."
+    }
+  },
+  "95101": {
+    "name": "Carta de Christmas Goblin",
+    "effect": {
+      "1": "AGI +2 · 5% de chance ao acertar de grudar uma bola de neve que deixa o alvo lento por 3 s (chefes: 1.5 s)."
+    }
+  },
+  "95102": {
+    "name": "Carta de Christmas Orc",
+    "effect": {
+      "1": "STR +1 · Armadura +1 · Dano com HP baixo +5% · Com menos de 40% de HP, dano recebido -10%."
+    }
+  },
+  "94318": {
+    "name": "Carta de Stormy Knight",
+    "effect": {
+      "1": "Dano +10% · <strong>Ao acertar</strong>, 3% de chance de lançar Nevasca no alvo: causa 3× o maior entre ATK e MATK aos inimigos a até 140 e congela monstros normais e de elite por 2 s.\nRecarga de 8 s. Apenas uma carta por personagem."
+    }
+  },
+  "94324": {
+    "name": "Carta de Garm",
+    "effect": {
+      "1": "HP máximo +4% · Velocidade +5% · <strong>Quando seu HP cai abaixo de 30%</strong>, você uiva: monstros normais e de elite a até 300 congelam por 3 s e você não sofre dano por 2 s.\nRecarga de 60 s. Apenas uma carta por personagem."
+    }
+  },
   "99001": {
     "name": "Carta Cavaleiro Sanguinário",
     "effect": {

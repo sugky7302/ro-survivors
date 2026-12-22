@@ -2,6 +2,20 @@
   "$schema": "./stage-encounters.schema.json",
   "$source": "ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js 的 qi、dg、Xl、Xs、Fc、oR。",
   "encounters": {
+    "cookie_xmas": {"gear": [2507, 2678], "card": 4235},
+    "marin": {"gear": [2418, 2679], "card": 4196},
+    "garm_baby": {"gear": [2353, 2614], "card": 4323},
+    "xmas_cookie": {"gear": [2419, 2614], "card": 4293},
+    "xmas_cruiser": {"gear": [2515, 2678], "card": 4297},
+    "mystcase": {"gear": [2367, 2679], "card": 4206},
+    "xmas_jakk": {"gear": [], "card": 4109},
+    "xmas_ice_titan": {"gear": [], "card": 4417},
+    "snowier": {"gear": [], "card": 4415},
+    "antonio": {"gear": [], "card": 4243},
+    "xmas_goblin": {"gear": [], "card": 95101},
+    "xmas_orc": {"gear": [], "card": 95102},
+    "knight_of_windstorm": {"gear": [], "card": 94318},
+    "garm": {"gear": [], "card": 94324},
     "angeling": {
       "gear": [
         2254,

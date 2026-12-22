@@ -154,6 +154,66 @@
     "deep_tide_lord": "kraken"
   },
   "gearDrops": {
+    "cookie_xmas": [
+      {
+        "id": 2507,
+        "rate": 20
+      },
+      {
+        "id": 2678,
+        "rate": 10
+      }
+    ],
+    "marin": [
+      {
+        "id": 2418,
+        "rate": 20
+      },
+      {
+        "id": 2679,
+        "rate": 10
+      }
+    ],
+    "garm_baby": [
+      {
+        "id": 2353,
+        "rate": 20
+      },
+      {
+        "id": 2614,
+        "rate": 10
+      }
+    ],
+    "xmas_cookie": [
+      {
+        "id": 2419,
+        "rate": 20
+      },
+      {
+        "id": 2614,
+        "rate": 10
+      }
+    ],
+    "xmas_cruiser": [
+      {
+        "id": 2515,
+        "rate": 20
+      },
+      {
+        "id": 2678,
+        "rate": 10
+      }
+    ],
+    "mystcase": [
+      {
+        "id": 2367,
+        "rate": 20
+      },
+      {
+        "id": 2679,
+        "rate": 10
+      }
+    ],
     "poring": [
       {
         "id": 1202,
@@ -1525,6 +1585,20 @@
     ]
   },
   "cardDrops": {
+    "cookie_xmas": 4235,
+    "marin": 4196,
+    "garm_baby": 4323,
+    "xmas_cookie": 4293,
+    "xmas_cruiser": 4297,
+    "mystcase": 4206,
+    "xmas_jakk": 4109,
+    "xmas_ice_titan": 4417,
+    "snowier": 4415,
+    "antonio": 4243,
+    "xmas_goblin": 95101,
+    "xmas_orc": 95102,
+    "knight_of_windstorm": 94318,
+    "garm": 94324,
     "punk": 4313,
     "rideword": 4185,
     "clock": 4299,

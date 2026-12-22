@@ -23,6 +23,7 @@ export interface FestivalRare {
 /** 自共用波次讀取排程與生成倍率。儀式只更新自己的狀態及相容索引。 */
 interface FestivalSchedule {
   readonly script: {
+    readonly stageId?: string;
     readonly bosses: readonly unknown[];
     readonly stageTier: StageTier;
     readonly gemExpMult: number;
@@ -122,7 +123,7 @@ interface FestivalDeathHost {
 
 /** 擊倒儀式觸發首領後才排程。若落點不可走，改用最近的可走位置。 */
 export function awakenFestivalRare(host: FestivalDeathHost, defeated: Point & { readonly defId: string }): void {
-  if (defeated.defId !== 'bacsojin' || host.waveState.festivalRare?.position !== null) return;
+  if (!['bacsojin', 'knight_of_windstorm'].includes(defeated.defId) || host.waveState.festivalRare?.position !== null) return;
   const { isWalkable, width, height } = host.mapBounds;
   const point = isWalkable ? nearestWalkablePoint(isWalkable, width, height, defeated.x, defeated.y) : defeated;
   host.waveState.festivalRare = {
@@ -130,6 +131,7 @@ export function awakenFestivalRare(host: FestivalDeathHost, defeated: Point & { 
     position: { x: point.x, y: point.y },
   };
   host.waveState.mvpEnrageAtSec = null;
+  if (defeated.defId === 'knight_of_windstorm') return;
   host.events.push(
     { type: 'sfx', sound: 'ef_poisonattack', volume: 0.5, limit: 2 },
     { type: 'announce', key: 'battle.ui.somethingStirsBeneathTheLake' },
@@ -142,15 +144,18 @@ export function tickFestivalRare<Boss extends FestivalSpawnedBoss>(
 ): boolean {
   const rare = state.festivalRare;
   if (!rare?.position || rare.spawned || host.lootGraceActive) return false;
-  for (const event of festivalRitualEvents(rare, host.elapsedSec - host.dtSec, host.elapsedSec)) host.emitBattleEvent?.(event);
+  const snow = state.script.stageId === 'snow_festival';
+  if (!snow) {
+    for (const event of festivalRitualEvents(rare, host.elapsedSec - host.dtSec, host.elapsedSec)) host.emitBattleEvent?.(event);
+  }
   if (host.elapsedSec < rare.at - 1e-8) return false;
   const boss = createMonster({
-    id: host.nextMonsterId(), defId: FESTIVAL_RARE_BOSS, ...rare.position, elapsedSec: host.elapsedSec,
+    id: host.nextMonsterId(), defId: snow ? 'garm' : FESTIVAL_RARE_BOSS, ...rare.position, elapsedSec: host.elapsedSec,
     difficulty: host.difficulty, stageTier: state.script.stageTier, gemExpMult: state.script.gemExpMult, elite: false,
   });
   if (!boss) return false;
   // 原作洛陽關卡覆寫 bossHp 與 mobDmg（soul @2693881）。
-  boss.hp = boss.maxHp = Math.max(1, Math.round(boss.maxHp * 3_125_000 / boss.def.hp));
+  boss.hp = boss.maxHp = Math.max(1, Math.round(boss.maxHp * (snow ? 10_500_000 : 3_125_000) / boss.def.hp));
   boss.damage = boss.baseDamage = Math.max(1, Math.round(boss.baseDamage * 0.75));
   state.festivalRare = { ...rare, spawned: true };
   host.addMonster(boss);
@@ -179,21 +184,22 @@ export function captureFestivalRare(state: FestivalSchedule): Pick<RunSnapshotV1
 /** 在共用流程讀入 v1 索引後，拆回普通排程與儀式排程。 */
 export function restoreFestivalSchedule(state: FestivalSchedule, snapshot: RunSnapshotV1): void {
   const scriptedBossCount = state.script.bosses.length;
+  const rareId = state.script.stageId === 'snow_festival' ? 'garm' : FESTIVAL_RARE_BOSS;
   const rareWasSpawned = state.nextBossIndex > scriptedBossCount
-    || snapshot.bosses.some((boss) => boss['id'] === FESTIVAL_RARE_BOSS)
-    || Boolean(snapshot.mvpsKilled?.includes(FESTIVAL_RARE_BOSS));
+    || snapshot.bosses.some((boss) => boss['id'] === rareId)
+    || Boolean(snapshot.mvpsKilled?.includes(rareId));
   state.festivalRare = restoreFestivalRare(snapshot.festivalRare, rareWasSpawned);
   state.nextBossIndex = Math.min(scriptedBossCount, state.nextBossIndex);
 }
 
 /** 提供介面尚未登場的首領及儀式進度。等待觸發時不揭露稀有首領。 */
 export function viewFestivalRare(
-  rare: FestivalRare | undefined, elapsedMs: number,
+  rare: FestivalRare | undefined, elapsedMs: number, stageId?: string,
 ): { readonly nextBoss: { readonly id: string; readonly t: number };
   readonly festivalRitual: NonNullable<BattleState['wave']['festivalRitual']> } | undefined {
   if (!rare?.position || rare.spawned) return undefined;
   return {
-    nextBoss: { id: FESTIVAL_RARE_BOSS, t: rare.at },
+    nextBoss: { id: stageId === 'snow_festival' ? 'garm' : FESTIVAL_RARE_BOSS, t: rare.at },
     festivalRitual: {
       ...rare.position,
       elapsedMs: Math.max(0, Math.round(elapsedMs - rare.at * 1000 + FESTIVAL_RITUAL_MS)),

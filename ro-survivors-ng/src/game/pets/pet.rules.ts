@@ -12,7 +12,7 @@ type PetStat = PetBonus['stat'];
 export const PET_CATALOG: readonly PetDefinition[] = PET_DEFINITIONS;
 const pets = new Map<string, PetDefinition>(PET_CATALOG.map((definition) => [definition.id, definition]));
 const hatchableEggs = new Map(PET_CATALOG.filter(({ id, from, secret }) =>
-  !from && (!secret || id === FESTIVAL_SNAKE_PET_ID))
+  !from && (!secret || id === FESTIVAL_SNAKE_PET_ID || id === 'garm'))
   .map(({ egg, id }) => [egg, id]));
 const roundedStats: ReadonlySet<PetStat> = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk']);
 

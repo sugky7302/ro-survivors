@@ -1,4 +1,88 @@
 {
+  "2236": {
+    "wardrobeName": "Gorro de Papai Noel"
+  },
+  "5381": {
+    "wardrobeName": "Chapéu de Poring Noel"
+  },
+  "5382": {
+    "wardrobeName": "Laço de Sino"
+  },
+  "5384": {
+    "wardrobeName": "Gorro de Natal com Pompons"
+  },
+  "5738": {
+    "wardrobeName": "Chapéu de Boneco de Neve"
+  },
+  "5742": {
+    "wardrobeName": "Gorro de Natal da Rudolph"
+  },
+  "18671": {
+    "wardrobeName": "Tiara de Rena"
+  },
+  "19413": {
+    "wardrobeName": "Tiara de Floco de Neve"
+  },
+  "19955": {
+    "wardrobeName": "Mini Árvore de Natal"
+  },
+  "19686": {
+    "wardrobeName": "Tiara de Boneco de Papai Noel"
+  },
+  "19976": {
+    "wardrobeName": "Gorro de Natal de Gato"
+  },
+  "20222": {
+    "wardrobeName": "Gorro de Natal Azul com Pompons"
+  },
+  "31132": {
+    "wardrobeName": "Chapéu de Guirlanda de Natal"
+  },
+  "19685": {
+    "wardrobeName": "Poring Noel Brilhante"
+  },
+  "400232": {
+    "wardrobeName": "Boneco de Neve Amassado"
+  },
+  "5811": {
+    "wardrobeName": "Barba de Papai Noel"
+  },
+  "31908": {
+    "wardrobeName": "Cartola de Chifres"
+  },
+  "400558": {
+    "wardrobeName": "Cabeça de Neve"
+  },
+  "400585": {
+    "wardrobeName": "Chapéu de Boneco de Natal"
+  },
+  "20269": {
+    "wardrobeName": "Laço de Sino com Orelhas de Raposa Branca"
+  },
+  "5610": {
+    "wardrobeName": "Orelhas de Asas de Gelo"
+  },
+  "420428": {
+    "wardrobeName": "Hálito Gelado"
+  },
+  "19543": {
+    "wardrobeName": "Capuz de Lobo"
+  },
+  "31620": {
+    "wardrobeName": "Raposa da Neve"
+  },
+  "400708": {
+    "wardrobeName": "Chapéu de Oficial Lobo"
+  },
+  "31179": {
+    "wardrobeName": "Máscara de Lobo"
+  },
+  "20071": {
+    "wardrobeName": "Lobo na Boca"
+  },
+  "18903": {
+    "wardrobeName": "Rosa Congelada"
+  },
   "growth": {
     "more": "{tag} dano final +{percent}%",
     "attackRate": "ASPD +{percent}%",

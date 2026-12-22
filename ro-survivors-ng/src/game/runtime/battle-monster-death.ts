@@ -136,6 +136,9 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   const table = this.config.hunt || this.waveState.fieldRoute ? fieldTable(this.config.hunt?.selection.level) : undefined;
   const zenyMult = this.stats.zenyMult + (table ? this.stats.luckGoldBonus + elixirBonus(this.runItemSlots, 'greed') : 0);
   this.kills += 1;
+  if (this.derived.ext['xmasCookieHeal'] && this.kills % 25 === 0) {
+    this.healPlayer(this.stats.maxHp * this.derived.ext['xmasCookieHeal']);
+  }
   if (this.config.character.pet) {
     const speech = petSpeechKill(this.petSpeech, this.elapsedMs, this.petRng);
     if (speech) this.emitPetSpeech(speech);

@@ -1,4 +1,14 @@
 {
+  "xmas": {
+    "name": "Festival da Neve",
+    "place": "Campos de Lutie",
+    "santa": "Papai Noel",
+    "stocking": "Pendurar a meia",
+    "gift": "Presente de Natal",
+    "knight": "Presente de Stormy Knight",
+    "fang": "Presa de Garm",
+    "hint": "Após derrotar Stormy Knight, a chance de Garm sobe de 20% para 100%."
+  },
   "byalan": {
     "name": "Ilha de Byalan",
     "place": "Masmorra de Izlude"

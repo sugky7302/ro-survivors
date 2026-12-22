@@ -91,7 +91,6 @@ export function applyZeroDamageHit(
   }
 }
 
-/** 結算技能命中，並在擊殺後更新會影響後續施放的觸發狀態。 */
 /** 鐘塔卡片：長者對小王與 MVP 的魔法傷害，憤怒古鐘對一般怪物的物理傷害。 */
 export function clockTowerCardFactor(
   ext: Readonly<Record<string, number>>, tier: MonsterTier, tags: readonly string[],
@@ -122,6 +121,59 @@ function triggerTimeholderCard(
   if (stopped) host.gearEffectState.cooldowns['timeholder'] = TIMEHOLDER_COOLDOWN_MS;
 }
 
+/** 按技能標籤判斷遠程物理傷害。冰冷與一般緩速分開計時。 */
+export function snowCardFactor(
+  ext: Readonly<Record<string, number>>, tags: readonly string[], frozen: boolean,
+): number {
+  const ranged = tags.includes(SkillTag.Physical) && (tags.includes(SkillTag.Projectile) || tags.includes(SkillTag.RangedStrike));
+  return (ranged ? 1 + (ext['xmasRangedPhysicalDamage'] ?? 0) : 1) *
+    (frozen ? 1 + (ext['xmasFrozenDamage'] ?? 0) : 1);
+}
+
+/** 雪夜祭的追加傷害不再觸發命中效果。首領只承受半程緩速。 */
+function triggerSnowCards(host: BattleMonsterDamage, target: RuntimeMonster, amount: number, crit: boolean): void {
+  const ext = host.derived.ext;
+  const cooldowns = host.gearEffectState.cooldowns;
+  const status = target.statuses;
+  const duration = target.tier === MonsterTier.Normal ? 1000 : 500;
+  if (ext['xmasChillChance'] && host.rng() < ext['xmasChillChance']) {
+    status.chillMs = Math.max(status.chillMs ?? 0, duration * 2);
+    status.slowMs = Math.max(status.slowMs, status.chillMs);
+    status.slowFactor = Math.max(status.slowFactor, 0.5);
+  }
+  if (ext['xmasSnowball'] && host.rng() < ext['xmasSnowball']) {
+    status.slowMs = Math.max(status.slowMs, duration * 3);
+    status.slowFactor = Math.max(status.slowFactor, 0.5);
+  }
+  const storm = ext['xmasStormGust'] && !cooldowns['snowStorm'] && host.rng() < ext['xmasStormGust'];
+  const pumpkin = crit && ext['xmasPumpkin'] && !cooldowns['snowPumpkin'];
+  if (!storm && !pumpkin) return;
+  if (storm) cooldowns['snowStorm'] = 8000;
+  if (pumpkin) cooldowns['snowPumpkin'] = 3000;
+  // 等本次命中完成才處理追加傷害，避免搶先擊殺原目標。
+  const { x, y } = target;
+  const power = Math.round(3 * Math.max(host.stats.atk, host.stats.matk));
+  if (storm) host.scheduled.push({ delayMs: 100, fn: () => {
+    if (host.hp <= 0) return;
+    for (const mob of host.monsters) {
+      if (mob.dead || Math.hypot(mob.x - x, mob.y - y) > 140) continue;
+      if (mob.tier === MonsterTier.Normal) mob.statuses.freezeMs = Math.max(mob.statuses.freezeMs, 2000);
+      host.applyRawDamageToMonster(mob, power, false, 'xmasStormGust', 'water', undefined, undefined, 0, undefined, true);
+    }
+  } });
+  if (pumpkin) {
+    const nearby = host.monsters.filter(mob => !mob.dead && mob !== target && Math.hypot(mob.x - x, mob.y - y) <= 90);
+    host.scheduled.push({ delayMs: 120, fn: () => {
+      if (host.hp <= 0) return;
+      for (const mob of nearby) {
+        if (!mob.dead) host.applyRawDamageToMonster(mob, amount * ext['xmasPumpkin']!, false, 'xmasPumpkin',
+          undefined, undefined, undefined, 0, undefined, true);
+      }
+    } });
+  }
+}
+
+/** 結算技能命中，並在擊殺後更新會影響後續施放的觸發狀態。 */
 export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     readonly monster: RuntimeMonster;
     readonly rawDamage: number;
@@ -193,7 +245,9 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     !getSkillTags(params.skillId).includes(SkillTag.Magic) ? 1 + physicalBonus : 1;
   const clockFactor = clockTowerCardFactor(derived.ext, monster.tier, getSkillTags(params.skillId));
   if (!suppressProcs) triggerTimeholderCard(this, monster, params);
-  const rawDamage = params.rawDamage * bossFactor * clockFactor * (endow ? 1 + endow.value : 1) * gearDamageMult *
+  const snowFactor = snowCardFactor(derived.ext, getSkillTags(params.skillId),
+    monster.statuses.freezeMs > 0 || (monster.statuses.chillMs ?? 0) > 0);
+  const rawDamage = params.rawDamage * snowFactor * bossFactor * clockFactor * (endow ? 1 + endow.value : 1) * gearDamageMult *
     orcDamageFactor(monster.defId, derived.ext['orcDamage']);
   const effectiveRawDamage = statusMods ? rawDamage * statusMods.atkMult : rawDamage;
   const effectiveStats =
@@ -261,6 +315,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     ...rolled, amount, damageBeforeOverflow: Math.min(base, amount),
     lifestealHeal: base > 0 ? rolled.lifestealHeal * Math.min(base, amount) / base : 0,
   };
+  if (!suppressProcs && result.amount > 0) triggerSnowCards(this, monster, result.amount, result.crit);
   // 版 1 仍即時縮短冷卻。版 2 只刷新計時，步進時讀取當下普攻頻率。
   if (result.crit) {
     const spark = applySpark(this.gearEffectState, this.gearEffectIds);

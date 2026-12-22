@@ -1,4 +1,88 @@
 {
+  "2236": {
+    "wardrobeName": "Santa's Hat"
+  },
+  "5381": {
+    "wardrobeName": "Santa Poring Hat"
+  },
+  "5382": {
+    "wardrobeName": "Bell Ribbon"
+  },
+  "5384": {
+    "wardrobeName": "Pompom Santa Hat"
+  },
+  "5738": {
+    "wardrobeName": "Snowman Hat"
+  },
+  "5742": {
+    "wardrobeName": "Rudolph Santa Hat"
+  },
+  "18671": {
+    "wardrobeName": "Rudolph Hairband"
+  },
+  "19413": {
+    "wardrobeName": "Snowflake Tiara"
+  },
+  "19955": {
+    "wardrobeName": "Mini Christmas Tree"
+  },
+  "19686": {
+    "wardrobeName": "Santa Doll Hairband"
+  },
+  "19976": {
+    "wardrobeName": "Cat Santa Hat"
+  },
+  "20222": {
+    "wardrobeName": "Blue Pompom Santa Hat"
+  },
+  "31132": {
+    "wardrobeName": "Christmas Wreath Hat"
+  },
+  "19685": {
+    "wardrobeName": "Glowing Santa Poring"
+  },
+  "400232": {
+    "wardrobeName": "Crushed Snowman"
+  },
+  "5811": {
+    "wardrobeName": "Santa's Beard"
+  },
+  "31908": {
+    "wardrobeName": "Antler Top Hat"
+  },
+  "400558": {
+    "wardrobeName": "Snow Head"
+  },
+  "400585": {
+    "wardrobeName": "Christmas Snowman Hat"
+  },
+  "20269": {
+    "wardrobeName": "White Fox Ear Bell Ribbon"
+  },
+  "5610": {
+    "wardrobeName": "Ice Wing Ears"
+  },
+  "420428": {
+    "wardrobeName": "Frosty Breath"
+  },
+  "19543": {
+    "wardrobeName": "Wolf Hood"
+  },
+  "31620": {
+    "wardrobeName": "Snow Fox"
+  },
+  "400708": {
+    "wardrobeName": "Wolf Officer Hat"
+  },
+  "31179": {
+    "wardrobeName": "Wolf Masquerade"
+  },
+  "20071": {
+    "wardrobeName": "Warg in Mouth"
+  },
+  "18903": {
+    "wardrobeName": "Frozen Rose"
+  },
   "growth": {
     "more": "{tag} final damage +{percent}%",
     "attackRate": "ASPD +{percent}%",

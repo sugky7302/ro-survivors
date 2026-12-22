@@ -22,5 +22,6 @@ export const MONSTER_LEVEL_CALIBRATION: Readonly<Record<string, { readonly hp: n
   biolab_b1: { hp: 0.01, damage: 0.01 },
   toy_factory: { hp: 0.023, damage: 0.023 },
   deep_tide_rift: { hp: 0.013, damage: 0.013 },
+  snow_festival: { hp: 0.01, damage: 0.01 },
   louyang: { hp: 0.0237, damage: 0.0237 },
 };

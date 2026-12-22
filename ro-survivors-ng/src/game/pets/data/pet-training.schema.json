@@ -46,7 +46,8 @@
               "moonlight",
               "petite",
               "goblin_leader",
-              "dark_snake_lord"
+              "dark_snake_lord",
+              "garm"
             ]
           },
           "additionalProperties": {
@@ -127,7 +128,8 @@
             "moonlight",
             "petite",
             "goblin_leader",
-            "dark_snake_lord"
+            "dark_snake_lord",
+            "garm"
           ]
         }
       },

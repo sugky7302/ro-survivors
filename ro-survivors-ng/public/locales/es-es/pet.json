@@ -55,6 +55,7 @@
       "babyDesertWolf": "Carrera del lobezno",
       "bonGun": "Sello de la tumba",
       "catONineTail": "Garra espectral",
+      "garm": "Colmillo helado",
       "darkSnakeLord": "Mirada del Rey Serpiente",
       "dokebi": "Martillazo de brasas",
       "drops": "Salto abrasador",
@@ -101,6 +102,7 @@
       "babyDesertWolf": "Baby Desert Wolf",
       "bonGun": "Bongun",
       "catONineTail": "Cat O' Nine Tails",
+      "garm": "Garm Baby",
       "darkSnakeLord": "Evil Snake Lord",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -130,6 +132,7 @@
       "babyDesertWolf": "Baby Desert Wolf",
       "bonGun": "Bongun",
       "catONineTail": "Cat O' Nine Tails",
+      "garm": "Garm Baby",
       "darkSnakeLord": "Evil Snake Lord",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -192,6 +195,7 @@
   "catONineTail": {
     "name": "Cat O' Nine Tails"
   },
+  "garm": { "name": "Garm Baby" },
   "darkSnakeLord": {
     "name": "Evil Snake Lord"
   },

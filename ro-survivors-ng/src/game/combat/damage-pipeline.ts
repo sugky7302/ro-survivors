@@ -141,6 +141,7 @@ export interface MutableMonsterStatuses {
   bleedDps: number;
   bleedTickMs: number;
   bleedSrc: string;
+  chillMs?: number;
   slowMs: number;
   slowFactor: number;
   blindMs: number;
@@ -860,6 +861,7 @@ export function tickMonsterStatuses(params: {
   statuses.sleepMs = Math.max(0, statuses.sleepMs - dtMs);
   statuses.curseMs = Math.max(0, statuses.curseMs - dtMs);
   statuses.silenceMs = Math.max(0, statuses.silenceMs - dtMs);
+  if (statuses.chillMs) statuses.chillMs = Math.max(0, statuses.chillMs - dtMs);
   statuses.slowMs = Math.max(0, statuses.slowMs - dtMs);
   if (statuses.slowMs <= 0) statuses.slowFactor = 0;
   statuses.vulnMs = Math.max(0, statuses.vulnMs - dtMs);

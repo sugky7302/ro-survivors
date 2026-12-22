@@ -23,6 +23,7 @@ import { PROMOTION_TRIAL_MATERIAL } from './promotion-trial.catalog';
 import { promotionTrialGear } from './promotion-trial.rules';
 import type { RunRewards } from './run-rewards';
 import { grantField } from '../loot/field-rewards';
+import { snowGifts, SNOW_GIFTS } from '../modes/festival/festival.rules';
 import { FESTIVAL_FRAGMENT_IDS } from '../inventory/inventory-options.catalog';
 import { RunMode } from '../saves/run-session/checkpoint';
 import { canSkipStory } from '../stages/selection/story-skip.rules';
@@ -143,6 +144,13 @@ export function planRunSettlement(input: RunSettlementInput): RunSettlement | un
   if (trial === 'material') {
     const { itemId } = PROMOTION_TRIAL_MATERIAL;
     materials[itemId] = Math.min(Number.MAX_SAFE_INTEGER, (materials[itemId] ?? 0) + 1);
+  }
+  if (stage === 'snow_festival' && !rewards.skipped && !rewards.cheated) {
+    const gifts = snowGifts(rewards.killsBy ?? {});
+    SNOW_GIFTS.forEach((id, index) => {
+      const count = gifts[index] ?? 0;
+      if (count) materials[id] = (materials[id] ?? 0) + count;
+    });
   }
   for (const ball of rewards.balls ?? []) {
     const id = FESTIVAL_FRAGMENT_IDS[ball];

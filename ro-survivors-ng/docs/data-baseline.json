@@ -4,24 +4,24 @@
     "source": "src/game/monsters/data/monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
-    "count": 1289,
-    "sha256": "3669f2d82946fcbec74c8a4accd41b01a7bf7494b48f9d8afc4b60bc85a52e93"
+    "count": 1387,
+    "sha256": "9463aaf4e704e75c923226f489d57fcf95f551364e95b8565fa06c275d5d0f56"
   },
   {
     "id": "monster.attributes",
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "numbers",
-    "count": 183,
-    "sha256": "15e36ea245e45bc23b5c23ccc351c08668aa081318e2cca2cdc5c86ff5fffa31"
+    "count": 197,
+    "sha256": "82203b89c2b3abc687a31b84a9c907310caeeaf5162ddca098e63dc6c020cd8f"
   },
   {
     "id": "monster.cards",
     "source": "src/game/monsters/data/monster-cards.data.json",
     "field": "cards",
     "mode": "values",
-    "count": 117,
-    "sha256": "bac131dcaf229574c7da92f131981582f316e57036c9fdc6064003f14e0f59d0"
+    "count": 131,
+    "sha256": "be6083d9c9fc64a606599f41c327dab5696ef9c98a10602016f399e9c196b6c8"
   },
   {
     "id": "skill.catalog",
@@ -84,8 +84,8 @@
     "source": "src/game/stages/data/stages.data.json",
     "field": "stages",
     "mode": "numbers",
-    "count": 697,
-    "sha256": "81ad827c3ea05ac87a432517d2433b51622d019a595a258548995caca9ea59cf"
+    "count": 746,
+    "sha256": "f398ae6ccc9e433249944e2e4a2d3e1c05aec527c44ee06eb96aa69342ace9c3"
   },
   {
     "id": "stage.expanded",
@@ -116,16 +116,16 @@
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog.CARD_CATALOG",
     "mode": "numbers",
-    "count": 509,
-    "sha256": "5b467fdc4d713bc0b0d5204b7d3b8799ba10ba8d5e13afcfc2b0522a87f4c359"
+    "count": 563,
+    "sha256": "551b216bf912bef7cbcb1c6dc598fb352ed72abdf4c84360657faaf7dacf9119"
   },
   {
     "id": "pet.catalog",
     "source": "src/game/pets/data/pet-catalog.data.json",
     "field": "catalog.PET_DEFINITIONS",
     "mode": "numbers",
-    "count": 100,
-    "sha256": "929c8f0ec54fc9e3d41ef830c3dcc95e8b8a0490b15f0a46179d0676f49ad43a"
+    "count": 105,
+    "sha256": "3a59bf599700ab32dc961c18ab716c88570cf288569c6270fbc50ddb37ba4a17"
   },
   {
     "id": "achievement.catalog",
@@ -140,8 +140,8 @@
     "source": "src/game/loot/data/monster-drops.data.json",
     "field": "gearDrops",
     "mode": "numbers",
-    "count": 554,
-    "sha256": "466584b97237c74e1c5c1f87eed2c258b17e479bc4df3a80859fb4516a62d8ce"
+    "count": 578,
+    "sha256": "a448348bd7410e471fb1ddb15bd1d22f951c5ae4f7b5de2edeb9df100aa97cc7"
   },
   {
     "id": "battle.runItemSpecs",
@@ -196,8 +196,8 @@
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "values",
-    "count": 183,
-    "sha256": "da6e9f99ec26319fed489012b9331ff218577f376f7e390c2f81f56a8f8c4a2a"
+    "count": 197,
+    "sha256": "979cd5c615610186e2f5eb72942d05594a0a176272c4beca2d1a10f9915aa65d"
   },
   {
     "id": "character.jobReferences",
@@ -292,8 +292,8 @@
     "source": "src/game/stages/data/stage-encounters.data.json",
     "field": "encounters",
     "mode": "numbers",
-    "count": 453,
-    "sha256": "5c99b2ee66bdff8d798419b7ab4384bf3be18640445d40179f499d26a2d56314"
+    "count": 479,
+    "sha256": "5709d10ebd5caa666131063f5da90e61bf78b42eb29443580af6810f4d5cdb97"
   },
   {
     "id": "stage.festivalRecipes",
@@ -364,8 +364,8 @@
     "source": "src/game/saves/run-session/data/snapshot-stages.data.json",
     "field": "stages",
     "mode": "values",
-    "count": 24,
-    "sha256": "e16c15199f6e72d2dd00c209dae1231334470645f367e8a11f214dd1ab9b6d26"
+    "count": 25,
+    "sha256": "b2b578e176f7ae9fc2113e88cdaa17f8a0d150f6d2d8483d466569a637393450"
   },
   {
     "id": "d6.equipment",
@@ -396,8 +396,8 @@
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 518,
-    "sha256": "d2896027d3643ee1dc31ce8a3ee4e9dc2ad879a096b5810410568ecb25152cb6"
+    "count": 576,
+    "sha256": "f7b9e18639b81ee989d72dd65f5390eab04173d523b6bb7f5d725127b793e65f"
   },
   {
     "id": "d6.expanded-cards",
@@ -437,23 +437,23 @@
     "field": "catalog",
     "mode": "values",
     "count": 1,
-    "sha256": "3a12be64d88b9b5a5bcdc54f42b4630930db329231880dc77f5bea34cc746d01"
+    "sha256": "1b8d633babf1f68e127886b483f41f678055caf5f2c1e9f2e4a6cb909b39fee7"
   },
   {
     "id": "d6.pet-training",
     "source": "src/game/pets/data/pet-training.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 91,
-    "sha256": "f207198fbe1f1aa5cd237b95fc889f6dde1a020257541fef400c1d453676dbff"
+    "count": 95,
+    "sha256": "5631af06ffd14b64d09c9b4c9bd7fa4665e0b9abe41acd839b72fce5aacd5756"
   },
   {
     "id": "d6.cosmetic-catalog",
     "source": "src/game/cosmetics/data/cosmetic-catalog.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 274,
-    "sha256": "ca711c9a2d407b3d84282b5b652ee0da71a1594a634ad995a8d3c4257bebeb25"
+    "count": 330,
+    "sha256": "7d0632a98a0b4d491a7a4d49b2968d5e4f2c1c462f179730a84450b52d97e1fe"
   },
   {
     "id": "d6.achievement-catalog",
@@ -476,8 +476,8 @@
     "source": "src/game/loot/data/monster-drops.data.json",
     "field": "cardDrops",
     "mode": "values",
-    "count": 138,
-    "sha256": "df3b90c5c6e4f4d1d011278d78b83269466c3aa5ab3e58299ea189e02900684b"
+    "count": 152,
+    "sha256": "e5add788375a72b68eb72f1bec34dba9bfaff4ed83dd7681410c2dba4dcab02b"
   },
   {
     "id": "battle.fin.auto.hooks",

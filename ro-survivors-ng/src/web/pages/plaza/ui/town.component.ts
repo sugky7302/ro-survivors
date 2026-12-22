@@ -887,8 +887,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       return;
     }
     let queryExtra = extra;
-    if (stageId === 'louyang' && extra['incense'] === 1) {
-      const consumed = consumeFestivalIncense(this.stash());
+    if ((stageId === 'louyang' || stageId === 'snow_festival') && extra['incense'] === 1) {
+      const consumed = consumeFestivalIncense(this.stash(), stageId);
       if (consumed.ok) {
         try {
           patchProgressValues(this.storage, new Map([[ACCOUNT_STASH_STORAGE_KEY, consumed.stash]]));

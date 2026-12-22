@@ -394,6 +394,17 @@
         ]
       },
       {
+        "id": "garm",
+        "egg": 9150,
+        "bonuses": [
+          { "stat": "damageMult", "value": 0.04 },
+          { "stat": "haste", "value": 0.03 },
+          { "stat": "speedMult", "value": 0.04 }
+        ],
+        "secret": true,
+        "scale": 0.8
+      },
+      {
         "id": "dark_snake_lord",
         "egg": 9148,
         "bonuses": [

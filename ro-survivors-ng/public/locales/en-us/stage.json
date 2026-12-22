@@ -1,4 +1,14 @@
 {
+  "xmas": {
+    "name": "Snow Festival",
+    "place": "Lutie Field",
+    "santa": "Santa Claus",
+    "stocking": "Hang the wish stocking",
+    "gift": "Christmas Gift",
+    "knight": "Stormy Knight’s Gift",
+    "fang": "Garm’s Fang",
+    "hint": "After Stormy Knight falls, Garm’s chance rises from 20% to 100%."
+  },
   "byalan": {
     "name": "Byalan Island",
     "place": "The Izlude dungeon"

@@ -26,9 +26,9 @@ describe('外觀收藏規則', () => {
     }
   });
 
-  it('完整收錄 225 項外觀與 22 項首領擊殺獎勵', () => {
-    expect(COSMETIC_CATALOG).toHaveLength(225);
-    expect(new Set(COSMETIC_CATALOG.map(({ id }) => id)).size).toBe(225);
+  it('完整收錄 253 項外觀與 22 項首領擊殺獎勵', () => {
+    expect(COSMETIC_CATALOG).toHaveLength(253);
+    expect(new Set(COSMETIC_CATALOG.map(({ id }) => id)).size).toBe(253);
     expect(COSMETIC_CATALOG.filter(({ kills }) => kills)).toHaveLength(22);
     expect(cosmeticDefinition(2270)).toMatchObject({ slot: 'head_low', ball: 0 });
   });

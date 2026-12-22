@@ -22,11 +22,14 @@ function memoryStorage() {
   };
 }
 
-it('C6 卡片冊載入原作 138 張立繪路徑，詳細資料使用 assets/cards/<id>.png', async () => {
+it('C6 卡片冊載入原作 152 張立繪路徑，詳細資料使用 assets/cards/<id>.png', async () => {
   const cardsWithArt = Object.values(CARD_CATALOG).filter(({ image }) => !!image);
-  expect(cardsWithArt).toHaveLength(138);
+  expect(cardsWithArt).toHaveLength(152);
   expect(CARD_CATALOG[4168]?.image).toBe('cards/4168.png');
-  const cards = Object.fromEntries(cardsWithArt.map(({ id, name, image }) => [id, { name, image, description: [] }]));
+  // 雪夜祭與玩具工廠的卡片編號不同，素材清單依共用圖檔編號索引。
+  const cards = Object.fromEntries(cardsWithArt.map(({ name, image }) => [
+    image!.slice('cards/'.length, -4), { name, image, description: [] },
+  ]));
   TestBed.configureTestingModule({ providers: [
     { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
     { provide: AssetManifestService, useValue: { manifest: () => ({ cards }) } },
@@ -45,7 +48,8 @@ it('C6 卡片冊載入原作 138 張立繪路徑，詳細資料使用 assets/car
   fixture.detectChanges();
   const root: HTMLElement = fixture.nativeElement;
   const urls = Array.from(root.querySelectorAll('.card-cell img'), (image) => image.getAttribute('src')).sort();
-  expect(urls).toEqual(cardsWithArt.map(({ id }) => 'assets/cards/' + id + '.png').sort());
+  const aliases: Readonly<Record<number, number>> = { 95101: 4060, 95102: 4066, 94318: 4318, 94324: 4324 };
+  expect(urls).toEqual(cardsWithArt.map(({ id }) => 'assets/cards/' + (aliases[id] ?? id) + '.png').sort());
   root.querySelector<HTMLButtonElement>('.card-cell')!.click();
   fixture.detectChanges();
   expect(urls).toContain(root.querySelector('.card-art')?.getAttribute('src'));

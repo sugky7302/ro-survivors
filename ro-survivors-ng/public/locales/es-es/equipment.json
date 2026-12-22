@@ -1,4 +1,88 @@
 {
+  "2236": {
+    "wardrobeName": "Gorro de Papá Noel"
+  },
+  "5381": {
+    "wardrobeName": "Gorro de Poring navideño"
+  },
+  "5382": {
+    "wardrobeName": "Lazo de cascabel"
+  },
+  "5384": {
+    "wardrobeName": "Gorro de Papá Noel con pompones"
+  },
+  "5738": {
+    "wardrobeName": "Gorro de muñeco de nieve"
+  },
+  "5742": {
+    "wardrobeName": "Gorro navideño de Rudolph"
+  },
+  "18671": {
+    "wardrobeName": "Diadema de reno"
+  },
+  "19413": {
+    "wardrobeName": "Tiara de copos de nieve"
+  },
+  "19955": {
+    "wardrobeName": "Miniárbol de Navidad"
+  },
+  "19686": {
+    "wardrobeName": "Diadema de Papá Noel"
+  },
+  "19976": {
+    "wardrobeName": "Gorro navideño de gato"
+  },
+  "20222": {
+    "wardrobeName": "Gorro azul con pompones"
+  },
+  "31132": {
+    "wardrobeName": "Sombrero de corona navideña"
+  },
+  "19685": {
+    "wardrobeName": "Poring navideño brillante"
+  },
+  "400232": {
+    "wardrobeName": "Muñeco de nieve aplastado"
+  },
+  "5811": {
+    "wardrobeName": "Barba de Papá Noel"
+  },
+  "31908": {
+    "wardrobeName": "Sombrero de copa con astas"
+  },
+  "400558": {
+    "wardrobeName": "Cabeza de nieve"
+  },
+  "400585": {
+    "wardrobeName": "Gorro de muñeco navideño"
+  },
+  "20269": {
+    "wardrobeName": "Lazo de orejas de zorro blanco"
+  },
+  "5610": {
+    "wardrobeName": "Orejas de alas de hielo"
+  },
+  "420428": {
+    "wardrobeName": "Aliento helado"
+  },
+  "19543": {
+    "wardrobeName": "Capucha de lobo"
+  },
+  "31620": {
+    "wardrobeName": "Zorro de nieve"
+  },
+  "400708": {
+    "wardrobeName": "Gorra de oficial lobo"
+  },
+  "31179": {
+    "wardrobeName": "Máscara de lobo"
+  },
+  "20071": {
+    "wardrobeName": "Warg en la boca"
+  },
+  "18903": {
+    "wardrobeName": "Rosa congelada"
+  },
   "growth": {
     "more": "{tag} daño final +{percent}%",
     "attackRate": "ASPD +{percent}%",

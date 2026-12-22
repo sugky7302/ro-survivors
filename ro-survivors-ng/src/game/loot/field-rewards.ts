@@ -17,6 +17,7 @@ export const MVP_LEGENDARY: Readonly<Record<string, readonly string[]>> = {
   goblin_king: ['coin_magnet', 'artisan_strike'], goblin_king_t: ['hoard', 'artisan_strike'],
   osiris: ['silent_watch', 'blood_debt'], baphomet: ['spark', 'blood_debt'],
   dark_lord: ['frost_coffin', 'blood_debt'], orc_hero: ['resolve', 'artisan_strike'],
+  knight_of_windstorm: ['frost_coffin', 'resolve'],
   stormy_knight: ['gale_afterimage', 'frost_coffin'], bacsojin: ['stigmata', 'silent_watch'],
   timeholder: ['silent_watch', 'spark'], lab_hunter: ['hunter_instinct', 'hoard'],
 };

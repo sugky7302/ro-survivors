@@ -228,6 +228,15 @@
         "cooldown": 24,
         "duration": 3.5
       },
+      "garm": {
+        "name": "pet.training.signature.garm",
+        "icon": "al_decreaseagi",
+        "kind": "slow",
+        "value": 0.23,
+        "growth": 0.035,
+        "cooldown": 26,
+        "duration": 3
+      },
       "dark_snake_lord": {
         "name": "pet.training.signature.darkSnakeLord",
         "icon": "al_decreaseagi",
