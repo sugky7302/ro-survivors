@@ -13,11 +13,13 @@ function extract(start,end){
 }
 const native=vm.createContext({
   H:{play(){},music(){}},ns:{kill:[]},
+  checkpointImportantRun(game){game.checkpoint=Array.from(game.runBalls);},
+  jr:{zombie_prisoner:{race:"undead"},rybio:{race:"demon"}},
   sR:{dancing_dragon:0,rice_cake_boy:0,spring_rabbit:0,bacsojin:1,dark_snake_lord:2},
 });
 vm.runInContext(`class FestivalWorld {
   ${extract("netKill(e){","netZenyDrop(")}
-  ${extract("monsterCardExp() {","reflectHighOrcHit(")}
+  ${extract("monsterCardExp(enemy) {","reflectHighOrcHit(")}
   ${extract("payKill(e){","replicaDeath(")}
   ${extract("replicaDeath(e){","damageMultiplier(")}
   ${extract("seasonBall(enemy){","\ndropPickup(e,t")}
@@ -43,6 +45,26 @@ function fixture(){
 }
 const balls=game=>Array.from(game.runBalls);
 
+test("Undead EXP cards raise each member's own EXP for local and shared kills",()=>{
+  for(const shared of [false,true])for(const [id,expected] of [["zombie_prisoner",130],["rybio",120]]){
+    const f=fixture(),gained=[];
+    Object.assign(f.game,{script:{},charExp:{kill:(level,exp)=>gained.push(Math.round(exp))},
+      stats:{ext:{killExpBonus:.2,undeadExp:.1}}});
+    const mob=f.enemy(id);
+    mob.def={id,level:70,exp:100};
+    if(shared)f.game.netKill(mob);else f.game.killEnemy(mob);
+    assert.deepEqual(gained,[expected],id);
+  }
+});
+
+test("a solo festival checkpoint includes the awarded ball",()=>{
+  const f=fixture();
+  f.game.standaloneParty=null;
+  f.game.coop=null;
+  f.game.seasonBall(f.enemy());
+  assert.deepEqual(f.game.checkpoint,[1]);
+});
+
 test("White Lady awards a ball to the host, the local finisher and a remote party member",()=>{
   const people=Array.from({length:3},()=>fixture());
   const host=people[0],finisher=people[1],remote=people[2];
@@ -50,6 +72,7 @@ test("White Lady awards a ball to the host, the local finisher and a remote part
   finisher.game.killEnemy(finisher.enemy());
   remote.game.netKill(remote.enemy());
   assert.deepEqual(people.map(({game})=>balls(game)),[[1],[1],[1]]);
+  assert.ok(people.every(({game})=>!game.checkpoint),"party rewards are saved at settlement");
 });
 
 test("host death echoes and repeated packets cannot duplicate a festival ball",()=>{
@@ -101,7 +124,7 @@ test("festival sync ignores other modes and invalid or legacy snapshots",()=>{
     assert.deepEqual(balls(f.game),[]);
     assert.deepEqual(partyFestivalState(f.game),{});
   }
-  for(const bad of [undefined,null,{},[3],["1"],Array(33).fill(0)]){
+  for(const bad of [undefined,null,{},[6],["1"],Array(33).fill(0)]){
     const f=fixture();syncPartyFestivalBalls(f.game,bad);
     assert.deepEqual(balls(f.game),[]);
     assert.equal(f.game.partyFestivalSynced,undefined);
@@ -112,7 +135,7 @@ test("battle snapshots and both settlement packets validate optional festival le
   for(const packet of [{k:"mobs",n:[],u:[],d:[],g:[]},{k:"win",secs:10},{k:"over",win:true}]){
     assert.equal(validateBattleData(packet),true,"older clients can omit balls");
     assert.equal(validateBattleData({...packet,balls:[0,0,0,0,0,1,2]}),true);
-    for(const balls of [null,{},[3],["1"],Array(33).fill(0)])
+    for(const balls of [null,{},[6],["1"],Array(33).fill(0)])
       assert.equal(validateBattleData({...packet,balls}),false);
   }
 });

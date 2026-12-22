@@ -1,30 +1,33 @@
-import { DUEL_UI_ENABLED } from "./standalone-duel-protocol.js";
-import { townFriendService } from "./standalone-friends.js";
-import { guildService, paintGuildBadge } from "./standalone-guilds.js";
+import {DUEL_UI_ENABLED} from "./standalone-duel-protocol.js";
+import {createTownPvpChallenges} from "./standalone-town-pvp.js";
+import {mountTownPvpChallengeView} from "./standalone-town-pvp-ui.js";
+import {PVP_FAIR_UI_ENABLED} from "./standalone-pvp-protocol.js";
+import {
+  TOWN_MAP, TOWN_VERSION, MAX_PATH_POINTS,
+  createTownArea, validateMotion,
+} from "./standalone-town-protocol.js";
+import { createTownNetwork } from "./standalone-town-network.js";
+import { installTownCameraGuard } from "./standalone-town-camera.js";
+import { createNativeTownChat } from "./standalone-town-chat.js";
+import { createWhisperIdentity } from "./standalone-town-whisper.js";
+import { createRemoteMotion, createMotionGate } from "./standalone-town-motion.js";
+import { createTownRooms } from "./standalone-town-rooms.js";
+import {watchLocalProfile} from "./cloud-save.js";
+import {townFriendService} from "./standalone-friends.js";
+import {guildService, paintGuildBadge} from "./standalone-guilds.js";
+import {connectTownFriends} from "./standalone-town-friends.js";
+import { mountTownPartyInvites } from "./standalone-town-party.js";
 import { mountStandaloneParty } from "./standalone-party-ui.js";
 import { mountPartyWindow } from "./standalone-party-window.js";
 import { mountWarNotices } from "./standalone-town-war-news.js";
 import { mountTownBanners } from "./standalone-town-banners.js";
 import { mountTownCaptain } from "./standalone-town-captain.js";
-import { createNativeTownChat } from "./standalone-town-chat.js";
-import { connectTownFriends } from "./standalone-town-friends.js";
-import { createTownInspect } from "./standalone-town-inspect.js";
-import { createMotionGate, createRemoteMotion } from "./standalone-town-motion.js";
-import { createTownNetwork } from "./standalone-town-network.js";
-import { mountTownPartyInvites } from "./standalone-town-party.js";
-import {
-  MAX_PATH_POINTS,
-  TOWN_MAP, TOWN_VERSION,
-  createTownArea, validateMotion,
-} from "./standalone-town-protocol.js";
-import { mountTownPvpChallengeView } from "./standalone-town-pvp-ui.js";
-import { createTownPvpChallenges } from "./standalone-town-pvp.js";
-import { createQuickParty, isQuickPartyClient, markQuickPartyClient } from "./standalone-town-quick-party.js";
-import { createTownRooms } from "./standalone-town-rooms.js";
 import { mountTownServices, requestSoloLaunch } from "./standalone-town-services.js";
-import { createWhisperIdentity } from "./standalone-town-whisper.js";
-import { mountWorldBossTicker } from "./standalone-world-boss.js";
 export { townArrivalPoint } from "./standalone-town-services.js";
+export { createPostman } from "./standalone-mail.js";
+import { createQuickParty, markQuickPartyClient, isQuickPartyClient } from "./standalone-town-quick-party.js";
+import { createTownInspect } from "./standalone-town-inspect.js";
+import { mountWorldBossTicker } from "./standalone-world-boss.js";
 
 export function prepareSouthGateMap(source, cellSize, tileSize) {
   const area = createTownArea(source.walk, cellSize);
@@ -98,7 +101,7 @@ function createUI(lobby, area, onExit, onCharacter, onRetry, chatUI) {
       </div>
     </div>
     <div class="town-quick-actions"><button class="ro-btn" id="town-quick" type="button" hidden>快速組隊</button></div>
-    <div class="town-actions"><button class="ro-btn" id="town-character" type="button" aria-keyshortcuts="C">人物 <kbd class="desktop-only">C</kbd></button><button class="ro-btn" id="town-exit" type="button">離開<span class="town-long">廣場</span></button></div>
+    <div class="town-actions"><button class="ro-btn" id="town-character" type="button" aria-keyshortcuts="C">人物 <kbd class="desktop-only">C</kbd></button><button class="ro-btn" id="town-friends" type="button">好友</button><button class="ro-btn" id="town-exit" type="button">離開<span class="town-long">廣場</span></button></div>
     <aside class="town-minimap ro-window" aria-label="南門活動範圍小地圖">
       <div class="ro-title" id="town-count" title="在線包含南門與組隊出團的連線玩家"><span>在線 <span id="town-online">—</span></span><span class="town-divider"> / </span><span>南門 <span id="town-local">—</span> 人</span></div>
       <div class="town-minimap-image"><img src="assets/maps/prt_fild08/minimap.png" alt="普隆德拉南門地圖" draggable="false"><span class="town-map-bounds"></span><i class="town-map-self"></i></div>
@@ -161,7 +164,7 @@ function createUI(lobby, area, onExit, onCharacter, onRetry, chatUI) {
 }
 
 export async function mountSouthGateTown({ lobby, area, three, camera, tileSize, name, look, jobs, equipment, encodeFacing, applyPeerPose, createChat, formatEmote, onCharacter, onExit, configLoader, party, captain, services = null, quick = null, inspect = null }) {
-  const whisperIdentity = await createWhisperIdentity();
+  const whisperIdentity = await (townFriendService?.officialTown?.() ?? createWhisperIdentity());
   const id = whisperIdentity.id, remote = new Map();
   const restoreCamera = installTownCameraGuard(lobby, area, camera, tileSize);
   let disposed = false, network = null, bootGeneration = 0, rooms = null;
@@ -180,7 +183,7 @@ export async function mountSouthGateTown({ lobby, area, three, camera, tileSize,
   lobby.nameLabel.classList.remove("guest");
   document.body.classList.add("in-south-gate-town");
   const chatUI = createNativeTownChat({ lobby, createChat, getNetwork: () => network, name, formatEmote,
-    guild: guildService, getParty: () => partyUI,
+    guild: guildService, getParty: () => partyUI, official:whisperIdentity.whisper ? whisperIdentity : null,
     roomCommand: text => guildService?.command(text) || rooms?.command(text) || false });
   lobby.chat = chatUI.chat;
   const ui = createUI(lobby, area, onExit, () => { partyUI?.editingCharacter(); onCharacter(); }, () => void boot(), chatUI);
@@ -196,12 +199,9 @@ export async function mountSouthGateTown({ lobby, area, three, camera, tileSize,
     inspect:peerId=>inspector?.request(peerId)});
   const detachGuild = guildService?.attachTown({
     contact: townFriends.presence, root: ui.root,
-<<<<<<< HEAD
-=======
     busy: () => !!(partyUI?.working || quickParty?.seeking || pvpChallenges?.busy),
     warParty: () => partyUI?.room ? partyUI.warParty() : undefined,
     takeWarParty: () => partyUI?.takeWarParty(),
->>>>>>> ee4c3358 (Admit verified same-guild parties together at a random throne hall corner)
     syncGuild: chatUI.syncGuild, readingGuild: () => chatUI.chat.currentChannel === "guild",
     refresh() {
       paintGuildBadge(lobby.nameLabel, guildService.badge());
@@ -224,14 +224,15 @@ export async function mountSouthGateTown({ lobby, area, three, camera, tileSize,
     const actions=ui.root.querySelector(".town-actions");
     actions.insertBefore(configure,actions.querySelector("#town-exit"));
   }
-  const partyWindow = party ? mountPartyWindow({root:ui.root,jobName:party.jobName,stageName:party.stageName,onOpen:()=>partyUI?.open(),onReady:()=>partyUI?.toggleReady(),onLeave:()=>partyUI?.quit(),guard:()=>{lobby.keys.clear();lobby.movePath=null;}}) : null;
+  const partyWindow = party ? mountPartyWindow({root:ui.root,jobName:party.jobName,stageName:party.stageName,onOpen:()=>partyUI?.open(),onReady:()=>partyUI?.toggleReady(),onRejoin:()=>partyUI?.rejoin(),onLeave:()=>partyUI?.quit(),guard:()=>{lobby.keys.clear();lobby.movePath=null;}}) : null;
   // A quick-party match lasts one battle: back in the south gate it breaks up
   // instead of staying together like a party the players built themselves.
   const quickEnded = !!party?.resume && isQuickPartyClient(party.resume);
   if (quickEnded) party.resume.close();
   const warNotices = party ? mountWarNotices(ui.root, chatUI.system) : null;
   const partyReady = party ? mountStandaloneParty({...party,onChat:chatUI.partyMessage,onBattleCount:ui.battleCount,onWarNotice:warNotices.show,resume:quickEnded?null:party.resume,beforeQuickPvp:()=>quickParty?.cancel(false),interactionBlocked,actions:ui.root.querySelector(".town-actions"),onChange:state=>{if(state.challenging||state.room?.quickQueue||state.room?.mode==="pvp")quickParty?.cancel(false);partyWindow?.update(state);chatUI.syncParty(state);syncQuickEntry();refreshPartyPresence();},
-    onStart:(client,room)=>{if(quickParty?.owns(room))markQuickPartyClient(client);party.onStart(client,room);}}).then(controller => {
+    onStart:(client,room)=>{if(quickParty?.owns(room))markQuickPartyClient(client);party.onStart(client,room);},
+    onHunt:party.onHunt&&((client,hunt)=>{if(quickParty?.owns(client.room))markQuickPartyClient(client);party.onHunt(client,hunt);})}).then(controller => {
     if (disposed) controller?.destroy(); else partyUI = controller;
     if (!disposed && quickEnded) chatUI.system("快速組隊的戰鬥結束，隊伍已解散。想再出發可以再次快速組隊。");
     else if (!disposed && controller?.room && party.resume) chatUI.system("戰鬥結束，隊伍仍保留。全員準備後，隊長可以再次出發；不想繼續可在組隊視窗離開隊伍。");
@@ -369,7 +370,7 @@ export async function mountSouthGateTown({ lobby, area, three, camera, tileSize,
   const stop = () => { lobby.keys.clear(); lobby.movePath = null; velocity = { x: 0, y: 0 }; motionGate.reset(); };
   const visibility = () => { if (document.hidden) { stop(); lobby.sendPosition(0.016); } else network?.resync(); };
   const escape = event => {
-    if (event.key !== "Escape" || event.target?.closest?.("#lobby-chat, #game-guild, #guild-war, #cloud-save") || document.querySelector(".overlay:not(.hidden)")) return;
+    if (event.key !== "Escape" || event.target?.closest?.("#lobby-chat, #game-friends, #game-guild, #guild-war, #cloud-save") || document.querySelector(".overlay:not(.hidden)")) return;
     event.preventDefault(); event.stopImmediatePropagation();
     chatUI.input.blur(); stop();
   };
@@ -402,6 +403,7 @@ export async function mountSouthGateTown({ lobby, area, three, camera, tileSize,
       warNotices?.destroy();
       worldBossTicker?.destroy();
       rooms.dispose();
+      whisperIdentity.close?.();
       lobby.setAvatar = nativeSetAvatar;
       restoreCamera();
       window.removeEventListener("blur", stop); document.removeEventListener("visibilitychange", visibility);

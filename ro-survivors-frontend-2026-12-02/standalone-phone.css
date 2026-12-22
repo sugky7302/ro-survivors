@@ -137,18 +137,41 @@ html.phone-ui {
 .phone-ui #splash .sp-start-actions { gap: clamp(10px, 2dvh, 20px) 10px; }
 .phone-ui #splash .sp-tabs button { min-height:44px; white-space:normal; }
 .phone-ui #splash .sp-tabs button:not(.active) { color:#495d86; }
-.phone-ui #splash .sp-card:has([data-sp-pane=guest].hidden) {
+.phone-ui #splash #sp-cloud-identity,
+.phone-ui #splash .cloud-sync-status { color:white; text-shadow:0 1px 3px #142e22; text-align:center; }
+.phone-ui #splash .cloud-sync-status[data-error] { color:#ffdbac; }
+.phone-ui #splash .cloud-sync-status { order:2; }
+.phone-ui #splash .sp-account-pane:not([hidden]) {
+  background:var(--ph-panel);
+  color:var(--ph-ink);
+  border-radius:12px;
+  font-size:14px;
+  padding:12px;
+}
+.phone-ui #splash .sp-account-pane #cloud-save-actions { margin-top:8px; }
+.phone-ui #splash .sp-account-pane #cloud-save-actions button { margin:0; flex:1; }
+.phone-ui #splash .sp-card:has([data-sp-pane=guest].hidden, .sp-account-pane:not([hidden])) {
   width:var(--home-w);
   align-self:center;
 }
 @media (orientation:portrait) {
-  .phone-ui #splash:has(#sp-play):has([data-sp-pane=guest].hidden) {
+  .phone-ui #splash:has(#sp-play):has([data-sp-pane=guest].hidden, .sp-account-pane:not([hidden])) {
     --sky:clamp(calc(var(--ph-top) + 56px), 100dvh - 445px - var(--ph-bottom), 32dvh);
   }
-  .phone-ui #splash:has([data-sp-pane=guest].hidden) .phone-cast { display:none; }
-  .phone-ui #splash:has([data-sp-pane=guest].hidden) .sp-logo {
+  .phone-ui #splash:has([data-sp-pane=guest].hidden, .sp-account-pane:not([hidden])) .phone-cast { display:none; }
+  .phone-ui #splash:has([data-sp-pane=guest].hidden, .sp-account-pane:not([hidden])) .sp-logo {
     height:max(0px, calc(var(--sky) - var(--ph-top) - 60px));
   }
+}
+@media (orientation:landscape) {
+  .phone-ui #splash:has(#sp-play):has(.sp-account-pane:not([hidden])) { padding-top:calc(var(--ph-top) + 52px); }
+  .phone-ui #splash .sp-account-pane:not([hidden]) { padding:8px 12px; font-size:13px; }
+  .phone-ui #splash .sp-account-pane > .ro-body { gap:0; }
+  .phone-ui #splash .sp-account-pane #cloud-save-content > p { margin:0 0 6px; }
+  .phone-ui #splash .sp-account-pane #cloud-save-actions { margin-top:4px; }
+  .phone-ui #splash .sp-account-pane form:not([hidden]) { gap:4px; }
+  .phone-ui #splash .sp-account-pane label { grid-template-columns:30% minmax(0,1fr); align-items:center; }
+  .phone-ui #splash .sp-account-pane input { min-width:0; }
 }
 .phone-ui #splash .sp-start-actions .sp-submit {
   grid-column: auto;
@@ -159,6 +182,16 @@ html.phone-ui {
 }
 .phone-ui #splash .sp-start-actions #sp-play { grid-column: 1/-1; font-size: 18px; min-height: 54px; }
 .phone-ui #splash .sp-start-actions #sp-town:last-child { grid-column: 1/-1; }
+.phone-ui #splash .sp-start-actions #sp-cloud {
+  order: 1;
+  grid-column: 1/-1;
+  padding: 6px 14px;
+  width: auto;
+  font-size: 14px;
+  color: white;
+  background: var(--ph-dark);
+  box-shadow: 0 2px 4px #13224d59;
+}
 /* Keep the native links and news indicator together, opposite the language picker. */
 .phone-ui body.sp-on #sp-top {
   top: var(--ph-top);
@@ -735,7 +768,7 @@ html.phone-ui #hud #timer-box {
   color:#203d7f; width:44px; height:44px; border:1px solid #526b9d; box-shadow:var(--ph-shadow);
 }
 .phone-ui #hud #boss-bar { top:calc(var(--ph-top) + 142px); width:min(90vw,430px); }
-.phone-ui #hud :is(#runitems,#skillbar) { width:var(--ph-dock); gap:4px; justify-content:space-evenly; }
+.phone-ui #hud :is(#runitems,#skillbar) { width:var(--ph-dock); gap:4px; justify-content:space-evenly; touch-action:none; }
 .phone-ui #hud #skillbar {
   bottom:var(--ph-bottom); height:calc(var(--ph-skill) + 12px); padding:5px; background:var(--ph-dark);
   border:1px solid #e1eaff; border-radius:14px; box-shadow:inset 0 1px 2px #a7bfe177,0 2px 6px #1a2e4a77;
@@ -746,7 +779,7 @@ html.phone-ui #hud #timer-box {
 }
 .phone-ui #hud #skillbar .skill-slot.empty { background:#263c60; border:1px dashed #94accc; }
 .phone-ui #hud #skillbar .skill-slot img { width:70%; height:auto; }
-.phone-ui #hud #skillbar .skill-slot[data-skill] { pointer-events:auto; touch-action:manipulation; }
+.phone-ui #hud #skillbar .skill-slot[data-skill] { pointer-events:auto; }
 .phone-ui #hud #skillbar .lvl { right:0; bottom:0; font-size:11px; }
 .phone-ui #hud #runitems {
   bottom:var(--ph-items-y); height:calc(var(--ph-item) + 8px); padding:4px 0;
@@ -791,7 +824,7 @@ html.phone-ui #hud #timer-box {
 .phone-ui #battle-controls .battle-auto-chevron { transform:rotate(180deg); }
 .phone-ui #battle-controls [aria-expanded=true] .battle-auto-chevron { transform:none; }
 .phone-ui #battle-controls :is(.battle-controls-title,[data-battle-control=speed]) {
-  height:46px; min-height:46px; padding:0; font-size:12px; border:none; border-radius:0;
+  height:46px; min-height:46px; padding:0; font-size:12px; border:none; border-radius:0; touch-action:none;
 }
 .phone-ui #battle-controls [data-battle-control=speed]::before {
   content:""; position:absolute; top:0; left:5px; right:5px; height:1px; background:#b8c7e3;
@@ -805,6 +838,8 @@ html.phone-ui #hud #timer-box {
   max-height:max(48px, calc(var(--strip-room) - 48px));
 }
 .phone-ui #battle-controls .battle-auto-list .battle-control { min-height:44px; touch-action:pan-y; }
+/* The phone strip grows upward from its 自動 header, so the end of the list is the top: 賣出 goes there. */
+.phone-ui #battle-controls .battle-auto-list [data-battle-control=autoSell] { order:-1; }
 @media (orientation:landscape) {
   html.phone-ui {
     --ph-map:clamp(92px,25dvh,110px);

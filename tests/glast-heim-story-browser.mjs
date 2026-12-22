@@ -422,14 +422,24 @@ try {
       return previousEvacuation();
     };
   }, ringRadius);
+  // SwiftShader can take several wall-clock seconds per simulated second.
+  // Keep the in-game escort deadline and the full-size screenshots intact.
+  const screenshotSize = page.viewportSize();
+  const walkingSize = { width: 640, height: 450 };
+  await page.setViewportSize(walkingSize);
   await walkSouth();
   await page.waitForFunction(radius => {
     const { escortGoal, princess } = window.glastTest.world().glastStory;
     return Math.hypot(princess.x - escortGoal.x, princess.y - escortGoal.y) <= radius + 160;
-  }, ringRadius, { timeout: 165000 });
+  }, ringRadius, { timeout: 300000 });
+  await page.setViewportSize(screenshotSize);
   await page.screenshot({ path: fileURLToPath(new URL("escort-destination.png", results)) });
+  // Wait for the princess to enter the ring before timing the dialogue.
+  await page.setViewportSize(walkingSize);
+  await page.waitForFunction(() => window.glastEscortFinish);
   await page.waitForFunction(line =>
-    document.getElementById("story-text").textContent === line, darkLordLine, { timeout: 20000 });
+    document.getElementById("story-text").textContent === line, darkLordLine);
+  await page.setViewportSize(screenshotSize);
   await page.screenshot({ path: fileURLToPath(new URL("dark-lord-dialogue.png", results)) });
   await page.keyboard.press("Space");
   await page.waitForFunction(() => {
@@ -556,7 +566,9 @@ try {
   };
   const victory = await page.evaluate(() => window.glastTest.world().snapshot());
   assertRewards(victory);
-  await page.waitForFunction(() => window.glastTest.world()?.glastStory?.sayDone, null, { timeout: 5000 });
+  // Loading the throne room is asynchronous. The immediate transition to
+  // the ending was checked above using the game's own clock.
+  await waitForSpeech();
 
   // A save from the old 15-second loot window should start the ending as soon
   // as it is resumed, with the original pickups still credited once.
