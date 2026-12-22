@@ -68,7 +68,6 @@
 
     <section class="smith-detail work-main">
       @let gear = selectedGear();
-      @let info = preview();
       @if (activeTab() === 'forge') {
       <div class="smith-panel" role="tabpanel" [attr.aria-label]="activeLabel()" [attr.data-work-tab]="activeTab()">
         @if (activeTab() === 'forge' && gear && gear.baseProgress) {
