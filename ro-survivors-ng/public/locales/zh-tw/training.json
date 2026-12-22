@@ -1,4 +1,18 @@
 {
+  "test": {
+    "dps": "DPS",
+    "title": "5 分鐘限時測試",
+    "start": "開始測試",
+    "stop": "中止測試",
+    "close": "關閉結果",
+    "again": "再測一次",
+    "total": "總傷害",
+    "bins": "每 30 秒傷害",
+    "copy": "複製結果",
+    "copied": "已複製",
+    "manual": "請手動複製",
+    "locked": "測試進行中，無法調整配置。"
+  },
   "showData": "收納工具",
   "history": {
     "sources": "乘區來源明細",

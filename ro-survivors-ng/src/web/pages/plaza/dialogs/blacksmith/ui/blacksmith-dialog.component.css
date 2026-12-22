@@ -172,3 +172,9 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
 .wk-ops .work-foot .ro-btn { width: 100%; height: 52px; font-size: 18px; letter-spacing: 2px; }
 .wk-ops .work-foot-note { margin: 0; justify-content: center; text-align: center; font-size: 12px; }
 @media (max-width: 1100px) { .wk { grid-template-columns: minmax(0, 1fr); overflow: auto; } }
+
+.work-mine { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.batch-row select { font: inherit; min-height: 36px; }
+.batch-report { max-height: 180px; overflow-y: auto; }
+.batch-report p { margin: 2px 0; }
+.batch-report ol { margin: 4px 0 0; padding-left: 2.5em; }

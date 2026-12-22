@@ -1,6 +1,6 @@
 /**
  * 普隆德拉圖書館員百科視窗（#wiki / Bibliotecario de Prontera）。
- * 20 個單機適用章節、即時多語系檢索、互動素質計算機、SVG 減傷曲線圖與 /talents 導覽。
+ * 單機適用章節、資料圖鑑、跨章節檢索、互動素質計算機、SVG 減傷曲線圖與 /talents 導覽。
  */
 
 import {
@@ -49,6 +49,8 @@ import { WikiJobsComponent } from './wiki-jobs.component';
 import { WikiLootComponent } from './wiki-loot.component';
 import { WikiReferenceComponent } from './wiki-reference.component';
 import { WikiSkillsComponent } from './wiki-skills.component';
+import { WikiAtlasComponent } from './wiki-atlas.component';
+import { buildWikiSearchIndex, searchWikiEntries, type WikiSearchEntry } from '../model/wiki-atlas';
 
 /** 寵物加成沿用原作的數字翻譯範本。 */
 const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
@@ -94,6 +96,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
     WikiLootComponent,
     WikiSkillsComponent,
     WikiReferenceComponent,
+    WikiAtlasComponent,
   ],
   template: `
     <ro-window
@@ -111,6 +114,21 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
           />
+          <select class="wk-select" [attr.aria-label]="'wiki.atlas.chapter' | translate" #chapter
+            (change)="openSelected(chapter.value)">
+            @for (sec of allSections; track sec.id) {
+              <option [value]="sec.id" [selected]="activeSection() === sec.id">{{ sectionTitle(sec.id) }}</option>
+            }
+          </select>
+          @if (searchResults().length) {
+            <ul class="wk-results" [attr.aria-label]="'wiki.atlas.results' | translate">
+              @for (hit of searchResults(); track hit.section + hit.nameKey) {
+                <li><button type="button" [attr.data-result]="hit.section" (click)="activeSection.set(hit.section)">
+                  <b>{{ hit.title }}</b><small>{{ sectionTitle(hit.section) }}</small>
+                </button></li>
+              }
+            </ul>
+          }
           <nav class="wk-nav" [attr.aria-label]="'wiki.guide.wiki' | translate">
             @for (sec of visibleSections(); track sec.id) {
               @let face = presentation[sec.id].face;
@@ -580,6 +598,19 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
               </section>
             }
 
+            @case ('monsters') {
+              <ro-wiki-atlas section="monsters" [searchQuery]="searchQuery()" />
+            }
+            @case ('talents') {
+              <ro-wiki-atlas section="talents" [searchQuery]="searchQuery()" />
+            }
+            @case ('events') {
+              <ro-wiki-atlas section="events" [searchQuery]="searchQuery()" />
+            }
+            @case ('saves') {
+              <ro-wiki-atlas section="saves" />
+            }
+
             @case ('tower') {
               <section class="stg-sec wk-box">
                 <h4 class="box-title">{{ 'wiki.guide.theTower' | translate }}</h4>
@@ -808,6 +839,8 @@ export class WikiDialogComponent {
     { sprite: 'npc_stylist', name: 'wiki.guide.stylist', desc: 'wiki.guide.changesHairstyleHairColourAndClothingDyeForFr' },
     { sprite: 'npc_librarian', name: 'wiki.guide.librarian', desc: 'wiki.guide.meThisWiki' },
     { sprite: 'npc_tower', name: 'wiki.guide.towerGuardian', desc: 'wiki.guide.theEndlessTowerGateEndlessWaves' },
+    { sprite: 'npc_postman', name: 'npc.names.postman', desc: 'wiki.atlas.postmanDesc' },
+    { sprite: 'poring', name: 'npc.names.trainingGround', desc: 'wiki.atlas.trainingDesc' },
   ] as const;
 
   /** 同步初始章節和細節區捲動位置。 */
@@ -825,6 +858,25 @@ export class WikiDialogComponent {
   readonly visibleSections = computed(() =>
     filterWikiSections(this.searchQuery(), (k) => this.i18n.translate(k)),
   );
+
+  protected readonly allSections = WIKI_SECTIONS;
+  /** 只在輸入搜尋字後才建立跨章節索引。 */
+  private searchIndex: { readonly expanded: boolean; readonly rows: readonly WikiSearchEntry[] } | undefined;
+  protected readonly searchResults = computed(() => {
+    const query = this.searchQuery();
+    if (!query.trim()) return [];
+    const expanded = this.expandedContent.enabled();
+    if (this.searchIndex?.expanded !== expanded) {
+      this.searchIndex = { expanded, rows: buildWikiSearchIndex(expanded) };
+    }
+    return searchWikiEntries(this.searchIndex.rows, query, key => this.i18n.translate(key));
+  });
+
+  /** 窄螢幕以下拉選單切換章節。 */
+  protected openSelected(id: string): void {
+    const section = WIKI_SECTIONS.find(entry => entry.id === id);
+    if (section) this.activeSection.set(section.id);
+  }
 
   sectionTitle(id: WikiSectionId): string {
     const sec = WIKI_SECTIONS.find((s) => s.id === id);

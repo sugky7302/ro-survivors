@@ -5,6 +5,8 @@ import type { ChangelogIndex } from '../changelog-index.schema';
 
 /** 可在公告視窗分頁顯示的發布紀錄。HTML 交給 Angular 清理。 */
 export interface ReleaseNote {
+  /** 版本索引中的識別碼。 */
+  readonly id: string;
   readonly title: string;
   readonly tab: string;
   readonly html: string;
@@ -29,6 +31,9 @@ interface StructuredRelease {
 
 const releaseIndex: ChangelogIndex = catalogIndex;
 const NEWS_SEEN_KEY = 'ro-survivors.news-seen';
+
+/** 單機版自己的版本公告識別碼，依發布順序由新到舊。 */
+export const NG_RELEASE_IDS: readonly string[] = releaseIndex.ng;
 
 /** 以跨語系的版本識別碼檢查公告是否未讀。儲存空間不可用時隱藏提示。 */
 export function hasUnreadNews(storage: StoragePort): boolean {
@@ -105,6 +110,7 @@ function releaseNotes(catalog: LocaleCatalog, series: ReleaseNote['series']): re
   return index.map((id) => {
     const release = readRelease(group, id);
     return {
+      id,
       title: release.date ? `${release.version} — ${release.date}` : release.version,
       tab: release.version,
       html: `<h3>${heading}</h3><ul>${release.changes.map(renderStandaloneChange).join('')}</ul>`,
@@ -129,6 +135,7 @@ export async function loadNews(locale: Locale): Promise<readonly ReleaseNote[]> 
     ...releaseIndex.archive.map((id) => {
       const release = readGroup(archive, id);
       return {
+        id,
         title: readText(release, 'title'),
         tab: readText(release, 'tab'),
         html: readText(release, 'html'),

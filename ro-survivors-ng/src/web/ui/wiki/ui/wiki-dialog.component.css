@@ -219,6 +219,27 @@ ro-wiki-dialog {
     filter: drop-shadow(0 4px 4px #17213b70);
   }
 
+  .wk-select { display: none; }
+  .wk-results {
+    flex: none;
+    max-height: 40%;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wk-results button {
+    width: 100%;
+    text-align: start;
+    font: inherit;
+    color: var(--ro-text);
+    background: var(--ro-surface);
+    border: 1px solid var(--ro-line);
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .wk-results small { display: block; color: var(--ro-muted); }
+
   @media (max-width: 720px), (max-height: 500px) {
     .wk-window > .ro-body { padding: 8px; }
     .wk-window > .ro-title { padding: 7px 12px; font-size: var(--fs-md); line-height: normal; }
@@ -227,15 +248,10 @@ ro-wiki-dialog {
   }
   @media (max-width: 720px) {
     .wiki-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-    .wk-nav {
-      flex-direction: row;
-      overflow-x: auto;
-      overflow-y: hidden;
-      overscroll-behavior-inline: contain;
-      padding-bottom: 4px;
-    }
-    .wk-nav-card { width: 170px; min-height: 52px; grid-template-columns: 40px minmax(0, 1fr); }
-    .wk-nav-icon { width: 40px; height: 40px; }
+    .wk-nav { display: none; }
+    .wk-select { display: block; width: 100%; min-height: 40px; font: inherit; color: var(--ro-text);
+      background: var(--ro-surface); border: 1px solid var(--ro-line); border-radius: 10px; }
+    .wk-results { max-height: 30dvh; }
     .wk-banner { height: 120px; }
     .wk-banner ro-wiki-sprite { right: 0; bottom: 4px; }
     .wk-banner ro-wiki-sprite canvas { max-height: 116px; width: auto; }

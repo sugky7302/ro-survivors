@@ -11,6 +11,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -31,8 +32,13 @@ import {
   getBlacksmithRefinePreview, 
   settleForgeAffix, payForgeLock, payForgeReroll, settleForgeReroll, isRefinableGear, performLocalRefine,
   type BlacksmithRefineOutcome, FORGE_LOCK_KAFRA_COST, forgeRerollKafraCost, blacksmithDismantleDust, dismantleShardPool, hasDismantleReward,
-  blacksmithUpgradeDraft, canDismantleGear, dismantleBlacksmithGear, performBlacksmithUpgrade,
+  blacksmithUpgradeDraft, canDismantleGear, dismantleBlacksmithGear, performBlacksmithUpgrade, canJobEquipItem,
+  getSafeRefineLevel,
 } from '@game/equipment';
+import {
+  addRefineStep, BATCH_REFINE_DELAY_MS, defaultRefineTarget, EMPTY_BATCH_REPORT, refineTargets,
+  type BatchRefineReport,
+} from '../model/batch-refine';
 import { formatAffix, formatForgeSkillAffix, formatSlotGearAffix, gearMetaText } from '@web/ui/item';
 import { GearSlotKind } from '@game/items';
 import { buildGearTooltip, computeGearInstanceScore } from '@web/ui/inspect-gear';
@@ -93,6 +99,19 @@ const SERVICES = [
 ] satisfies { id: WorkTab; operations: WorkTab[] }[];
 
 const TAB_SETTING = 'ro-survivors:blacksmith-tab';
+const MINE_SETTING = 'ro-survivors:blacksmith-mine';
+
+/** 防具部位篩選的顯示順序。頭中、頭下與飾品不可精煉，因此不列出。 */
+const ARMOR_PARTS = [
+  GearSlotKind.HeadTop, GearSlotKind.Armor, GearSlotKind.Shield, GearSlotKind.Garment, GearSlotKind.Shoes,
+] as const;
+
+/** 進行中的連續精煉。`expected` 是下一步開始前庫存應有的精煉值。 */
+interface RefineBatch {
+  readonly uid: string;
+  readonly goal: number;
+  readonly expected: number;
+}
 
 const TAB_LABELS: Readonly<Record<WorkTab, string>> = {
   refine: 'npc.blacksmith.refine',
@@ -137,7 +156,7 @@ export class BlacksmithDialogComponent {
 
   /** 只提交目前選取裝備的升階交易，避免重複付款。 */
   promote(gear: GearInstance, branch: NonNullable<BaseProgress['branch']>): void {
-    if (this.saving() || gear !== this.selectedGear()) return;
+    if (this.batch() || this.saving() || gear !== this.selectedGear()) return;
     const next = promoteBase(this.stash(), gear, branch, this.character().id, this.otherCharacters());
     if (next) this.emitStash(next);
   }
@@ -180,8 +199,28 @@ export class BlacksmithDialogComponent {
   readonly rerollIndex = signal<number | null>(null);
   readonly saving = signal(false);
 
-  /** 載入裝備文字並優先回到尚未選詞的裝備。 */
+  /** 只顯示目前職業可穿戴的裝備。選擇記在本機。 */
+  readonly mineOnly = signal(this.initialMine());
+  /** 防具分類下選取的部位。`null` 代表全部部位。 */
+  readonly part = signal<GearSlotKind | null>(null);
+  readonly batch = signal<RefineBatch | null>(null);
+  readonly batchReport = signal<BatchRefineReport>(EMPTY_BATCH_REPORT);
+  private readonly chosenTarget = signal<{ readonly uid: string; readonly level: number } | null>(null);
+  private batchTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** 載入裝備文字並優先回到尚未選詞的裝備。離開畫面時停止連續精煉。 */
   constructor() {
+    const stopWhenHidden = (): void => {
+      if (document.hidden) this.stopBatch();
+    };
+    const stopOnLeave = (): void => this.stopBatch();
+    document.addEventListener('visibilitychange', stopWhenHidden);
+    window.addEventListener('pagehide', stopOnLeave);
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.batchTimer);
+      document.removeEventListener('visibilitychange', stopWhenHidden);
+      window.removeEventListener('pagehide', stopOnLeave);
+    });
     void this.i18n.preloadDomains(['npc', 'equipment', 'skill', 'attribute', 'card']);
     void this.manifestService.load().catch(() => undefined);
     effect(() => {
@@ -259,7 +298,7 @@ export class BlacksmithDialogComponent {
     const ok = this.eligibility();
     const flt = this.filter();
     return this.sortGear(this.stash().inventory.filter(gear => !ok(gear) &&
-      (flt === SmithFilter.All || getRefineKind(getEquipmentById(gear.itemId)) === flt)));
+      (flt === SmithFilter.All || getRefineKind(getEquipmentById(gear.itemId)) === flt) && this.matchesExtra(gear)));
   });
 
   /** 說明裝備為何不能在目前分頁操作。 */
@@ -290,9 +329,138 @@ export class BlacksmithDialogComponent {
 
   readonly candidateItems = computed<readonly GearInstance[]>(() => {
     const flt = this.filter();
-    if (flt === SmithFilter.All) return this.candidates();
-    return this.candidates().filter((gear) => getRefineKind(getEquipmentById(gear.itemId)) === flt);
+    return this.candidates().filter((gear) =>
+      (flt === SmithFilter.All || getRefineKind(getEquipmentById(gear.itemId)) === flt) && this.matchesExtra(gear));
   });
+
+  /** 防具各部位的可操作件數。件數依目前分頁與職業篩選計算。 */
+  readonly partTabs = computed(() => {
+    const list = this.candidates().filter(gear =>
+      getRefineKind(getEquipmentById(gear.itemId)) === 'armor' && this.matchesJob(gear));
+    return ARMOR_PARTS.map(slot => ({
+      slot,
+      nameKey: GEAR_SLOT_KEYS[slot],
+      count: list.filter(gear => getEquipmentById(gear.itemId)?.slot === slot).length,
+    }));
+  });
+
+  /** 判斷裝備是否通過職業篩選。未開啟篩選時一律通過。 */
+  private matchesJob(gear: GearInstance): boolean {
+    return !this.mineOnly() || canJobEquipItem(this.character().job, gear.itemId);
+  }
+
+  /** 合併職業與防具部位篩選。部位只在防具分類生效。 */
+  private matchesExtra(gear: GearInstance): boolean {
+    const part = this.filter() === SmithFilter.Armor ? this.part() : null;
+    return this.matchesJob(gear) && (part === null || getEquipmentById(gear.itemId)?.slot === part);
+  }
+
+  /** 讀取上次的職業篩選選擇。儲存空間不可用時視為關閉。 */
+  private initialMine(): boolean {
+    try {
+      return this.storage.read(MINE_SETTING) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  /** 切換職業篩選。會停止進行中的連續精煉。 */
+  setMineOnly(value: boolean): void {
+    this.stopBatch();
+    this.mineOnly.set(value);
+    try {
+      this.storage.write(MINE_SETTING, value ? '1' : '0');
+    } catch {
+      // 儲存空間不可用時篩選仍生效。
+    }
+  }
+
+  /** 切換防具部位。會停止進行中的連續精煉。 */
+  selectPart(part: GearSlotKind | null): void {
+    if (this.part() === part) return;
+    this.stopBatch();
+    this.part.set(part);
+  }
+
+  /** 可選的連續精煉目標。 */
+  readonly targetOptions = computed(() => {
+    const info = this.preview();
+    return info ? refineTargets(info.currentLevel, info.maxLevel) : [];
+  });
+
+  readonly safeLevel = getSafeRefineLevel();
+
+  /** 目前的目標。玩家選過且仍高於現值時沿用，否則取預設值。 */
+  readonly target = computed<number | null>(() => {
+    const info = this.preview();
+    const uid = this.selectedGear()?.uid;
+    if (!info || !uid) return null;
+    const chosen = this.chosenTarget();
+    if (chosen?.uid === uid && chosen.level > info.currentLevel && chosen.level <= info.maxLevel) return chosen.level;
+    return defaultRefineTarget(info.currentLevel, info.maxLevel);
+  });
+
+  /** 記住玩家為目前裝備選的目標。 */
+  chooseTarget(value: string): void {
+    const uid = this.selectedGear()?.uid;
+    if (uid && !this.batch()) this.chosenTarget.set(value ? { uid, level: Number(value) } : null);
+  }
+
+  /** 開始連續精煉到目標值，並立即執行第一次。 */
+  startBatch(): void {
+    const gear = this.selectedGear();
+    const goal = this.target();
+    if (!gear || goal === null || this.batch() || this.saving() || !this.preview()?.canRefine) return;
+    this.batchReport.set(EMPTY_BATCH_REPORT);
+    this.lastMessage.set(null);
+    this.batch.set({ uid: gear.uid, goal, expected: gear.refine ?? 0 });
+    this.batchStep();
+  }
+
+  /** 停止後續精煉。已提交的結果保留。 */
+  stopBatch(messageKey = 'npc.blacksmith.batch.stopped'): void {
+    if (!this.batch()) return;
+    clearTimeout(this.batchTimer);
+    this.batch.set(null);
+    this.lastMessage.set({ ok: false, text: this.i18n.translate(messageKey) });
+  }
+
+  /** 執行一次連續精煉並排定下一次。條件不符時停止，不扣任何資源。 */
+  private batchStep(): void {
+    const batch = this.batch();
+    if (!batch) return;
+    if (this.activeTab() !== 'refine' || this.selectedUid() !== batch.uid) return this.stopBatch();
+    const gear = this.stash().inventory.find(entry => entry.uid === batch.uid);
+    // 父元件保存失敗或庫存被其他操作改動時，精煉值會與預期不同。
+    if (!gear || (gear.refine ?? 0) !== batch.expected) return this.stopBatch('npc.blacksmith.batch.changed');
+    // 出現待選詞條的裝備會離開清單，改由庫存查詢停止原因。
+    const info = this.preview() ?? getBlacksmithRefinePreview(gear, this.stash());
+    if (!info?.canRefine || !this.selectedGear()) return this.stopBatch(this.batchBlockedKey(info));
+    const outcome = performLocalRefine(this.character(), this.stash(), batch.uid, this.otherCharacters());
+    if (!outcome.attempted) return this.stopBatch('npc.blacksmith.batch.changed');
+    this.batchReport.update(report => addRefineStep(report, outcome, info));
+    const done = outcome.newRefine >= batch.goal;
+    this.batch.set(done ? null : { ...batch, expected: outcome.newRefine });
+    this.emitRefine(outcome);
+    if (done) {
+      this.lastMessage.set({ ok: true, text: this.i18n.translate('npc.blacksmith.batch.reached', { n: batch.goal }) });
+    } else {
+      this.batchTimer = setTimeout(() => this.batchStep(), BATCH_REFINE_DELAY_MS);
+    }
+  }
+
+  /** 依目前庫存回傳停止原因的翻譯鍵。 */
+  private batchBlockedKey(info: ReturnType<typeof getBlacksmithRefinePreview>): string {
+    if (!info) return 'npc.blacksmith.batch.changed';
+    if (info.oreOwned < info.oreCount) return 'npc.blacksmith.batch.noOre';
+    if (this.stash().kafra < info.kafra) return 'npc.blacksmith.batch.noKafra';
+    return 'npc.blacksmith.batch.blocked';
+  }
+
+  /** 累計礦石的顯示列。 */
+  readonly spentOres = computed(() => Object.entries(this.batchReport().ores)
+    .map(([id, count]) => ({ name: this.oreName(Number(id)), count })));
+
 
   readonly filterTabs = computed<readonly SmithTab[]>(() => {
     const list = this.stash().inventory;
@@ -559,6 +727,8 @@ export class BlacksmithDialogComponent {
     const tab = WORK_TABS.find((entry) => entry === id);
     if (!tab || tab === this.activeTab()) return;
 
+    this.stopBatch();
+    this.batchReport.set(EMPTY_BATCH_REPORT);
     this.imprintId.set('');
     this.activeTab.set(tab);
     try {
@@ -581,11 +751,19 @@ export class BlacksmithDialogComponent {
 
   selectFilter(id: SmithFilter): void {
     if (this.filter() === id) return;
+    this.stopBatch();
+    this.part.set(null);
     this.filter.set(id);
   }
 
   /** 切換檢視時清除尚未提交的選擇。 */
   selectGear(uid: string): void {
+    if (uid !== this.selectedUid()) {
+      this.stopBatch();
+      this.batchReport.set(EMPTY_BATCH_REPORT);
+    } else if (this.batch()) {
+      return;
+    }
     this.imprintId.set('');
     this.selectedChoice.set(null);
     this.rerollIndex.set(null);
@@ -758,16 +936,22 @@ export class BlacksmithDialogComponent {
   /** 以目前庫存結算精煉，將點數和裝備狀態一起交給廣場保存。 */
   onRefineClick(): void {
     const gear = this.selectedGear();
-    if (!gear || !this.preview()?.canRefine || this.saving()) return;
+    if (!gear || !this.preview()?.canRefine || this.saving() || this.batch()) return;
     const outcome = performLocalRefine(this.character(), this.stash(), gear.uid, this.otherCharacters());
     if (!outcome.attempted) return;
-    this.lockSubmission();
+    this.batchReport.set(EMPTY_BATCH_REPORT);
+    this.emitRefine(outcome);
     this.lastMessage.set({
       ok: outcome.success,
       text: outcome.success
         ? this.i18n.translate('npc.blacksmith.refineSuccess', { n: outcome.newRefine })
         : this.i18n.translate('equipment.forge.refinePreserved'),
     });
+  }
+
+  /** 將一次精煉的角色與庫存交給廣場保存。 */
+  private emitRefine(outcome: BlacksmithRefineOutcome): void {
+    this.lockSubmission();
     this.refined.emit({ character: outcome.character, stash: outcome.stash, outcome });
   }
 }

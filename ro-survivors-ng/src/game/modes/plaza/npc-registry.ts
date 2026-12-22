@@ -44,6 +44,12 @@ export const PLAZA_NPCS: readonly PlazaNpc[] = [
   { id: TRAINING_GROUND_NPC_ID, spriteId: 'poring', nameKey: 'npc.names.trainingGround', actionKey: 'npc.interact.trainingGround', roX: -48, roZ: 164, direction: 0 },
 ];
 
+/** 只在南門出現的郵差。座標由南門配置決定。 */
+export const POSTMAN_NPC: PlazaNpc = {
+  id: 'postman', spriteId: 'npc_postman', nameKey: 'npc.names.postman', actionKey: 'npc.interact.postman',
+  roX: 0, roZ: 0, direction: 3,
+};
+
 /** 依 id 查詢 NPC。 */
 export function plazaNpc(id: string): PlazaNpc | undefined {
   return PLAZA_NPCS.find((npc) => npc.id === id);

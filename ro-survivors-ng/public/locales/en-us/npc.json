@@ -1,4 +1,13 @@
 {
+  "mail": {
+    "title": "South Gate Mailbox",
+    "unread": "Unread",
+    "choose": "Choose a letter.",
+    "failed": "Could not open the announcements. Try again later.",
+    "alert": "Unread mail",
+    "welcomeTitle": "A hello from the Mail Carrier",
+    "welcomeBody": "Hello, adventurer! I keep the update announcements for you at the South Gate. An exclamation mark by my name means you have unread mail. All characters on this save share one mailbox."
+  },
   "mvp": {
     "extract": "Extract MVP imprint",
     "loss": "Extraction consumes the item and grants one imprint per exalted affix. Cards return to storage.",
@@ -80,6 +89,23 @@
     "shortDust": "Not enough gem dust"
   },
   "blacksmith": {
+    "batch": {
+      "parts": "Armor slot",
+      "mine": "Only gear my job can wear",
+      "target": "Auto-refine target",
+      "choose": "Select",
+      "start": "Auto-refine",
+      "stop": "Stop (now +{n})",
+      "stopped": "Auto-refine stopped.",
+      "reached": "Reached +{n}.",
+      "noOre": "Not enough ore. Auto-refine stopped.",
+      "noKafra": "Not enough Kafra points. Auto-refine stopped.",
+      "blocked": "Finish the pending action on this gear first. Auto-refine stopped.",
+      "changed": "The gear or save data changed. Auto-refine stopped.",
+      "total": "Attempts: {count}. Kafra points spent: {kafra}.",
+      "success": "+{from} → +{to} succeeded",
+      "fail": "+{from} failed, gear kept"
+    },
     "rerollBoard": {
       "rangeTitle": "Reroll range",
       "lockedChip": "Locked",
@@ -203,6 +229,7 @@
     "kafraAmount": "{n} Kafra Points"
   },
   "interact": {
+    "postman": "Read mail",
     "trainingGround": "Enter the training ground",
     "armory": "Talk to the weapon dealer",
     "captain": "Talk to the captain",
@@ -265,6 +292,7 @@
     }
   },
   "names": {
+    "postman": "South Gate Mail Carrier",
     "trainingGround": "Training Poring",
     "armory": "Weapon Dealer",
     "captain": "Expedition Captain",

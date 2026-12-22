@@ -121,4 +121,24 @@ export const WIKI_PRESENTATION: Readonly<Record<WikiSectionId, WikiPresentation>
     subtitleKey: 'wiki.guide.endlessWaves',
     banner: { titleKey: 'wiki.guide.endlessTower', subtitleKey: 'wiki.guide.keepKilling', tagKey: 'wiki.guide.endgame', tone: 'blue', sprite: 'npc_tower' },
   },
+  monsters: {
+    face: { kind: 'sprite', value: 'poring' },
+    subtitleKey: 'wiki.atlas.monstersSub',
+    banner: { titleKey: 'wiki.atlas.monsters', subtitleKey: 'wiki.atlas.monstersSub', tagKey: 'wiki.guide.wiki', tone: 'green', sprite: 'poring' },
+  },
+  talents: {
+    face: { kind: 'emoji', value: '🌟' },
+    subtitleKey: 'wiki.atlas.talentsSub',
+    banner: { titleKey: 'wiki.atlas.talents', subtitleKey: 'wiki.atlas.talentsSub', tagKey: 'wiki.guide.wiki', tone: 'violet' },
+  },
+  events: {
+    face: { kind: 'emoji', value: '🎉' },
+    subtitleKey: 'wiki.atlas.eventsSub',
+    banner: { titleKey: 'wiki.atlas.events', subtitleKey: 'wiki.atlas.eventsSub', tagKey: 'wiki.guide.wiki', tone: 'orange' },
+  },
+  saves: {
+    face: { kind: 'emoji', value: '💾' },
+    subtitleKey: 'wiki.atlas.savesSub',
+    banner: { titleKey: 'wiki.atlas.saves', subtitleKey: 'wiki.atlas.savesSub', tagKey: 'wiki.guide.wiki', tone: 'blue' },
+  },
 };

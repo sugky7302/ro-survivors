@@ -57,7 +57,10 @@ function trackedStorage() {
 }
 
 /** 由測試路由建立訓練頁並保留真實表單和導航。 */
-async function openHarness(storage: StoragePort, url: string): Promise<RouterTestingHarness> {
+async function openHarness(
+  storage: StoragePort, url: string,
+  host: object = { session: signal(null), createSession: () => ({ mount: async () => {} }) },
+): Promise<RouterTestingHarness> {
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: storage },
@@ -71,9 +74,7 @@ async function openHarness(storage: StoragePort, url: string): Promise<RouterTes
   });
   // 路由測試隔離 WebGL 與網路。瀏覽器驗證另用真實宿主執行整個場次。
   TestBed.overrideComponent(TrainingGroundPage, {
-    set: { providers: [{ provide: BattleSessionHost, useValue: {
-      session: signal(null), createSession: () => ({ mount: async () => {} }),
-    } }] },
+    set: { providers: [{ provide: BattleSessionHost, useValue: host }] },
   });
   return RouterTestingHarness.create(url);
 }
@@ -217,5 +218,40 @@ describe('訓練場角色複本與唯讀路由', () => {
     await openHarness(storage, '/training-ground?characterId=unknown');
     expect(TestBed.inject(Router).url).toBe('/characters');
     expect(storage.write).not.toHaveBeenCalled();
+  });
+
+  it('限時測試期間鎖定指令，時間到暫停並可複製結果', async () => {
+    const { storage } = trackedStorage();
+    const state = { phase: 'playing', wave: { elapsedMs: 1000 }, damageLog: [] as unknown[] };
+    /** 接住頁面註冊的重繪回呼，由測試直接推進戰況。 */
+    let paint: (next: unknown) => void = () => {};
+    const session = { mount: async () => {}, visible: () => true, state, simulator: {} };
+    const writeText = vi.fn(async (_text: string) => {});
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    const harness = await openHarness(storage, '/training-ground?characterId=trainee', {
+      session: signal(session),
+      createSession: (_: unknown, __: unknown, hooks: { onPaint: typeof paint }) => {
+        paint = hooks.onPaint;
+        return { ...session, visible: () => false };
+      },
+    });
+    const page = harness.routeNativeElement!;
+    // 暫停會重建完整 HUD。這裡只確認時間到時要求暫停。
+    const component = harness.routeDebugElement!.componentInstance as { togglePause(): void; refresh(): void };
+    vi.spyOn(component, 'refresh').mockImplementation(() => {});
+    const pause = vi.spyOn(component, 'togglePause').mockImplementation(() => {});
+    page.querySelector<HTMLButtonElement>('[data-test-start]')!.click();
+    harness.detectChanges();
+    command(page, '/lv 99');
+    harness.detectChanges();
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('training.test.locked');
+
+    paint({ ...state, wave: { elapsedMs: 301_000 }, damageLog: [{ skillId: 'firebolt', totalDamage: 600 }] });
+    harness.detectChanges();
+    expect(pause).toHaveBeenCalledOnce();
+    page.querySelector<HTMLButtonElement>('[data-test-copy]')!.click();
+    await harness.fixture.whenStable();
+    expect(writeText.mock.calls[0]![0]).toContain('training.test.total 600');
+    vi.unstubAllGlobals();
   });
 });

@@ -7,7 +7,9 @@ import { TranslateService } from '@web/adapters/locale';
 import { useLocaleFixtures } from '@web/adapters/locale/testing';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import { computeGearInstanceScore } from '@web/ui/inspect-gear';
-import { describe, expect, it } from 'vitest';
+import { GearSlotKind } from '@game/items';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BATCH_REFINE_DELAY_MS } from '../model/batch-refine';
 import { BlacksmithDialogComponent } from './blacksmith-dialog.component';
 
 useLocaleFixtures();
@@ -607,4 +609,103 @@ it('鑄造版面依順序交錯左右，並在選取詞綴後顯示升級與洗�
   fixture.detectChanges();
   expect(root.querySelector('[data-fp-action="upgrade"]')).not.toBeNull();
   expect(root.querySelector('[data-fp-action="reroll"]')).not.toBeNull();
+});
+
+describe('ro-blacksmith-dialog 連續精煉與篩選', () => {
+  /** 模擬廣場保存庫存，並回傳每次提交的精煉值。 */
+  async function batchSetup(materials: number, saves = true) {
+    const context = await setup();
+    const { fixture, stash } = context;
+    const levels: number[] = [];
+    fixture.componentRef.setInput('stash', {
+      ...stash, kafra: 100000, materials: { [REFINE_ORE_IDS.phracon]: materials },
+    });
+    fixture.componentInstance.refined.subscribe((event) => {
+      levels.push(event.stash.inventory.find((gear) => gear.uid === 'w2')!.refine ?? 0);
+      if (saves) fixture.componentRef.setInput('stash', event.stash);
+    });
+    fixture.componentInstance.selectTab('refine');
+    fixture.detectChanges();
+    fixture.componentInstance.selectGear('w2');
+    fixture.detectChanges();
+    return { ...context, levels, component: fixture.componentInstance };
+  }
+
+  /** 推進假時鐘並讓父元件的更新生效。 */
+  async function tick(fixture: { detectChanges(): void }): Promise<void> {
+    await vi.advanceTimersByTimeAsync(BATCH_REFINE_DELAY_MS);
+    fixture.detectChanges();
+  }
+
+  afterEach(() => vi.useRealTimers());
+
+  it('預設衝到 +4 後停止，並列出每次結果與總花費', async () => {
+    const { fixture, component, levels } = await batchSetup(9);
+    vi.useFakeTimers();
+    expect(component.target()).toBe(4);
+    component.startBatch();
+    fixture.detectChanges();
+    for (let i = 0; i < 5; i++) await tick(fixture);
+    expect(levels).toEqual([1, 2, 3, 4]);
+    expect(component.batch()).toBeNull();
+    expect(component.batchReport().ores).toEqual({ [REFINE_ORE_IDS.phracon]: 5 });
+    expect(fixture.nativeElement.querySelectorAll('[data-batch-report] li')).toHaveLength(4);
+    expect(component.target()).toBeNull();
+  });
+
+  it('礦石不足時停止', async () => {
+    const { fixture, component, levels } = await batchSetup(2);
+    vi.useFakeTimers();
+    component.startBatch();
+    fixture.detectChanges();
+    for (let i = 0; i < 4; i++) await tick(fixture);
+    expect(levels).toEqual([1, 2]);
+    expect(component.batch()).toBeNull();
+    expect(component.lastMessage()?.ok).toBe(false);
+  });
+
+  it('按停止、換裝備或保存失敗時不再繼續扣料', async () => {
+    const stopped = await batchSetup(9);
+    vi.useFakeTimers();
+    stopped.component.startBatch();
+    stopped.fixture.detectChanges();
+    stopped.component.stopBatch();
+    await tick(stopped.fixture);
+    expect(stopped.levels).toEqual([1]);
+
+    stopped.component.startBatch();
+    stopped.fixture.detectChanges();
+    stopped.component.selectGear('a1');
+    await tick(stopped.fixture);
+    expect(stopped.levels).toEqual([1, 2]);
+
+    TestBed.resetTestingModule();
+    vi.useRealTimers();
+    const failed = await batchSetup(9, false);
+    vi.useFakeTimers();
+    failed.component.startBatch();
+    for (let i = 0; i < 3; i++) await tick(failed.fixture);
+    expect(failed.levels).toEqual([1]);
+    expect(failed.component.batch()).toBeNull();
+  });
+
+  it('職業與防具部位篩選只保留符合的裝備', async () => {
+    const { fixture, stash } = await setup();
+    const component = fixture.componentInstance;
+    component.selectTab('refine');
+    fixture.componentRef.setInput('stash', {
+      ...stash, inventory: [...stash.inventory, { uid: 'dagger', itemId: 1210, cards: [] }],
+    });
+    component.setMineOnly(true);
+    fixture.detectChanges();
+    expect(component.candidateItems().map((gear) => gear.uid)).not.toContain('dagger');
+
+    component.selectFilter('armor');
+    component.selectPart(GearSlotKind.Shield);
+    fixture.detectChanges();
+    expect(component.candidateItems()).toHaveLength(0);
+    component.selectPart(GearSlotKind.Armor);
+    expect(component.candidateItems().map((gear) => gear.uid)).toEqual(['a1']);
+    component.setMineOnly(false);
+  });
 });

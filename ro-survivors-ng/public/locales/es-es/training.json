@@ -1,4 +1,18 @@
 {
+  "test": {
+    "dps": "DPS",
+    "title": "Prueba de 5 minutos",
+    "start": "Empezar prueba",
+    "stop": "Abandonar prueba",
+    "close": "Cerrar resultados",
+    "again": "Repetir",
+    "total": "Daño total",
+    "bins": "Daño cada 30 s",
+    "copy": "Copiar resultados",
+    "copied": "Copiado",
+    "manual": "Cópialo a mano",
+    "locked": "No se puede cambiar nada durante la prueba."
+  },
   "showData": "Ver datos",
   "history": {
     "sources": "Desglose",

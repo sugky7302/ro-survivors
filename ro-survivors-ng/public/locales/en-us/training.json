@@ -1,4 +1,18 @@
 {
+  "test": {
+    "dps": "DPS",
+    "title": "5-minute timed test",
+    "start": "Start test",
+    "stop": "Abort test",
+    "close": "Close results",
+    "again": "Test again",
+    "total": "Total damage",
+    "bins": "Damage per 30 s",
+    "copy": "Copy results",
+    "copied": "Copied",
+    "manual": "Copy manually",
+    "locked": "Settings are locked during the test."
+  },
   "showData": "Show data",
   "history": {
     "sources": "Factor details",

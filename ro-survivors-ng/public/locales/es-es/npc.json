@@ -1,4 +1,13 @@
 {
+  "mail": {
+    "title": "Buzón de la Puerta Sur",
+    "unread": "Sin leer",
+    "choose": "Elige una carta.",
+    "failed": "No se han podido abrir los avisos. Inténtalo más tarde.",
+    "alert": "Correo sin leer",
+    "welcomeTitle": "Saludos del Cartero",
+    "welcomeBody": "¡Hola, aventurero! En la Puerta Sur te guardo los avisos de cada versión. Una exclamación junto a mi nombre significa que tienes cartas sin leer. Todos los personajes de la partida comparten el buzón."
+  },
   "mvp": {
     "extract": "Extraer sello MVP",
     "loss": "La extracción consume el equipo y otorga un sello por cada afijo exaltado. Las cartas vuelven al almacén.",
@@ -80,6 +89,23 @@
     "shortDust": "Falta polvo de gema"
   },
   "blacksmith": {
+    "batch": {
+      "parts": "Parte de armadura",
+      "mine": "Solo mi clase",
+      "target": "Objetivo automático",
+      "choose": "Elegir",
+      "start": "Refinado automático",
+      "stop": "Parar (ahora +{n})",
+      "stopped": "Refinado automático detenido.",
+      "reached": "Objetivo +{n} alcanzado.",
+      "noOre": "Falta mineral. Refinado detenido.",
+      "noKafra": "Faltan puntos Kafra. Refinado detenido.",
+      "blocked": "Completa antes la acción pendiente de esta pieza. Refinado detenido.",
+      "changed": "La pieza o el guardado han cambiado. Refinado detenido.",
+      "total": "Intentos: {count}. Puntos Kafra gastados: {kafra}.",
+      "success": "+{from} → +{to} con éxito",
+      "fail": "+{from} falló, la pieza se conserva"
+    },
     "rerollBoard": {
       "rangeTitle": "Rango del cambio",
       "lockedChip": "Fijo",
@@ -203,6 +229,7 @@
     "kafraAmount": "{n} Puntos Kafra"
   },
   "interact": {
+    "postman": "Leer el correo",
     "trainingGround": "Entrar al campo de entrenamiento",
     "armory": "Hablar con el armero",
     "captain": "Hablar con el capitán",
@@ -265,6 +292,7 @@
     }
   },
   "names": {
+    "postman": "Cartero de la Puerta Sur",
     "trainingGround": "Poring de entrenamiento",
     "armory": "Armero",
     "captain": "Capitán de expediciones",

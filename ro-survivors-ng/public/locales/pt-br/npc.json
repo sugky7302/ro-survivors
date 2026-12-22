@@ -1,4 +1,13 @@
 {
+  "mail": {
+    "title": "Caixa de correio do Portão Sul",
+    "unread": "Não lida",
+    "choose": "Escolha uma carta.",
+    "failed": "Não foi possível abrir os avisos. Tente mais tarde.",
+    "alert": "Cartas não lidas",
+    "welcomeTitle": "Olá do Carteiro",
+    "welcomeBody": "Olá, aventureiro! Guardo os avisos de cada versão no Portão Sul. Uma exclamação ao lado do meu nome indica cartas não lidas. Os personagens do mesmo arquivo compartilham a caixa de correio."
+  },
   "mvp": {
     "extract": "Extrair selo MVP",
     "loss": "A extração consome o equipamento e concede um selo por afixo exaltado. As cartas voltam ao depósito.",
@@ -80,6 +89,23 @@
     "shortDust": "Pó de gema insuficiente"
   },
   "blacksmith": {
+    "batch": {
+      "parts": "Parte da armadura",
+      "mine": "Apenas minha classe",
+      "target": "Meta automática",
+      "choose": "Escolher",
+      "start": "Refino automático",
+      "stop": "Parar (agora +{n})",
+      "stopped": "Refino automático interrompido.",
+      "reached": "Meta +{n} alcançada.",
+      "noOre": "Minério insuficiente. Refino interrompido.",
+      "noKafra": "Pontos Kafra insuficientes. Refino interrompido.",
+      "blocked": "Conclua antes a ação pendente desta peça. Refino interrompido.",
+      "changed": "A peça ou o salvamento mudou. Refino interrompido.",
+      "total": "Tentativas: {count}. Pontos Kafra gastos: {kafra}.",
+      "success": "+{from} → +{to} com sucesso",
+      "fail": "+{from} falhou, a peça foi mantida"
+    },
     "rerollBoard": {
       "rangeTitle": "Faixa do sorteio",
       "lockedChip": "Fixo",
@@ -203,6 +229,7 @@
     "kafraAmount": "{n} Pontos Kafra"
   },
   "interact": {
+    "postman": "Ler cartas",
     "trainingGround": "Entrar no campo de treinamento",
     "armory": "Falar com o vendedor de armas",
     "captain": "Falar com o capitão",
@@ -265,6 +292,7 @@
     }
   },
   "names": {
+    "postman": "Carteiro do Portão Sul",
     "trainingGround": "Poring de treinamento",
     "armory": "Vendedor de Armas",
     "captain": "Capitão de Expedições",
