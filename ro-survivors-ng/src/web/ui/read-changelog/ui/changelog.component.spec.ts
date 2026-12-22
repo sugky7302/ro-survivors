@@ -40,7 +40,7 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     root.querySelector<HTMLButtonElement>('.sp-news-btn')!.click();
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body h2')?.textContent).toContain('0.4.0');
+      expect(root.querySelector('.news-body h2')?.textContent).toContain('0.5.0');
     });
 
     // NG 公告排列在原作紀錄之前，預設停在最新的 NG 版本。
@@ -59,10 +59,10 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     await i18n.setLocale('zh-TW');
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('0.4.0');
+      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('0.5.0');
     });
 
-    const original = root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="4"]')!;
+    const original = root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="5"]')!;
     original.click();
     fixture.detectChanges();
     expect(root.querySelector('.news-body h3')?.textContent).toBe('版本更新內容');
@@ -70,7 +70,7 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     fixture.detectChanges();
     expect(root.querySelector('.news-body h2')?.textContent).toContain('1.2.0');
 
-    root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="7"]')!.click();
+    root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="8"]')!.click();
     fixture.detectChanges();
     expect(root.querySelector('.news-body h2')?.textContent).toBe('開源單機版');
 

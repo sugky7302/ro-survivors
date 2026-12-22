@@ -1,8 +1,9 @@
 {
   "$schema": "./changelog-index.schema.json",
   "$source": "NG：重寫分支的 Git 歷史及 docs/versioning/PLAN.md。原作：build/main-B5fPZH1M.js 的 g3、hV、pV、b3()，以及上游 release.json。",
-  "revision": "ng-0.4.0-original-1.3.0",
+  "revision": "ng-0.5.0-original-1.3.0",
   "ng": [
+    "v0p5p0",
     "v0p4p0",
     "v0p3p0",
     "v0p2p0",

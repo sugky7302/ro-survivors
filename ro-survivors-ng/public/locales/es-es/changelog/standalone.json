@@ -1,6 +1,20 @@
 {
   "heading": "Novedades de la versión",
   "ngReleases": {
+    "v0p5p0": {
+      "version": "0.5.0",
+      "date": "22 de diciembre de 2026",
+      "changes": {
+        "1": "[Nuevo] Tres mapas T4: enfréntate a nuevos jefes en Festival de la Nieve, Caballería de Glast Heim 1F y Prisión subterránea de Glast Heim 2F.",
+        "2": "[Nuevo] Cartas y mascotas T4: consigue 25 cartas nuevas, además de Garm Baby, Alice, Aliza y Zealotus.",
+        "3": "[Nuevo] Refinado automático: elige un nivel objetivo en el herrero para refinar varias veces seguidas y ver cada resultado y el coste total.",
+        "4": "[Nuevo] Campo de entrenamiento: haz una prueba de 5 minutos y copia los resultados, o aprende los ataques en Práctica de jefe.",
+        "5": "[Nuevo] Cartero y wiki: lee las novedades con el Cartero de la Puerta Sur. La wiki suma cuatro capítulos y una búsqueda entre todos ellos.",
+        "6": "[Nuevo] Más expediciones: explora la Torre del Reloj de Al De Baran y Biolabs B1, donde pueden aparecer altares y cofres malditos.",
+        "7": "[Cambio] Daño de habilidades: las cartas de mejora aumentan hasta un 25% el daño de las habilidades de segunda profesión y hasta un 50% el de las avanzadas. Cada golpe de Ráfaga de tormenta, Señor del Bermellón y Tormenta de meteoros alcanza toda el área.",
+        "8": "[Cambio] Inventario y herrero: vende o descarta equipo por lotes y compáralo con el que llevas puesto. Refinar, subir de grado, forjar y desmontar usan ahora un taller a pantalla completa."
+      }
+    },
     "v0p4p0": {
       "version": "0.4.0",
       "date": "9 de diciembre de 2026",

@@ -1,6 +1,20 @@
 {
   "heading": "Novidades da versão",
   "ngReleases": {
+    "v0p5p0": {
+      "version": "0.5.0",
+      "date": "December 22, 2026",
+      "changes": {
+        "1": "[New] Three T4 stages: face new bosses in Snow Festival, Glast Heim Chivalry 1F and Glast Heim Underprison 2F.",
+        "2": "[New] T4 cards and pets: collect 25 new cards, plus Garm Baby, Alice, Aliza and Zealotus.",
+        "3": "[New] Auto-refine: set a target level at the blacksmith to refine repeatedly, with every result and the total cost listed.",
+        "4": "[New] Training Ground: run a 5-minute timed test and copy the results, or learn boss attacks in Boss Practice.",
+        "5": "[New] Mail carrier and wiki: read update notes from the South Gate Mail Carrier. The wiki adds four chapters and a search across all chapters.",
+        "6": "[New] More expeditions: explore Al De Baran Clock Tower and Biolabs B1, and watch for curse altars and cursed chests.",
+        "7": "[Change] Skill damage: upgrade cards raise second-job skill damage by up to 25%, and advanced skills by up to 50%. Every hit of Storm Gust, Lord of Vermilion and Meteor Storm now covers the full area.",
+        "8": "[Change] Inventory and blacksmith: sell or discard gear in bulk and compare it with what you wear. Refining, tier upgrades, forging and salvaging now use a full-screen workshop."
+      }
+    },
     "v0p4p0": {
       "version": "0.4.0",
       "date": "December 9, 2026",
