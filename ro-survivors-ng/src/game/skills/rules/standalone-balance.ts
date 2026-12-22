@@ -40,6 +40,11 @@ const secondJobIds = new Set([
   'esma', 'estin', 'estun', 'kaizel', 'kaahi', 'kaupe',
 ]);
 
+/** 判斷技能是否屬於原作 Ae 登錄的二轉技能。 */
+export function isStandaloneSecondJobSkill(id: string): boolean {
+  return secondJobIds.has(id);
+}
+
 /** 套用 1.4.0 技能係數及二轉傷害下限。治療領域保有原係數。 */
 export function standaloneSkillDamageScale(id: string, base: number): number {
   const second = secondJobIds.has(id) && id !== 'sanctuary' && id !== 'deluge';

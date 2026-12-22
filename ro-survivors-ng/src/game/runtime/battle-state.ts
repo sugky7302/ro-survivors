@@ -59,6 +59,7 @@ export interface BattleState extends SceneFrame {
   readonly bossLootRules?: true;
   /** 本局使用 1.4.0 的單機平衡與掉落規則。 */
   readonly standaloneBalanceRules?: true;
+  readonly combatBalanceRules?: true;
   readonly dynamicLevelRules?: true;
   /** 本局怪物與首領依怪物等級曲線動態計算。取代 dynamicLevelRules；舊快照省略。 */
   readonly monsterLevelRules?: true;

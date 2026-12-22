@@ -48,6 +48,7 @@ function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillToo
   }
   if (info.damagePerHit > 0) rows.push({ label: 'battle.ui.skillDamage', value: format(info.damagePerHit, 0) });
   if (dealsDamage) rows.push({ label: 'battle.damage.skillDamageBonus', value: signedPct(info.damageBonus) });
+  if (dealsDamage && info.upgradeDamage) rows.push({ label: 'battle.damage.upgradeCardBonus', value: signedPct(info.upgradeDamage) });
   const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
   rows.push({
     label: 'battle.ui.cooldown',

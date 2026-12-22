@@ -108,6 +108,8 @@ export interface BattleInitConfig {
   readonly bossLootRules?: boolean;
   /** 由新局啟用，續玩與重播依各自保存的旗標。 */
   readonly standaloneBalanceRules?: boolean;
+  /** 啟用 2.6.0 戰鬥平衡：升級卡增傷、地面技能全範圍命中、拳刃修練與捨命攻擊新數值。 */
+  readonly combatBalanceRules?: boolean;
   /** 新局：通關後的關卡依角色等級調整怪物強度；續玩依快照旗標，舊重播為 false。 */
   readonly dynamicLevelRules?: boolean;
   /** 新局：怪物與首領依角色等級與關卡最低等級動態計算；續玩依快照旗標，舊重播為 false。 */

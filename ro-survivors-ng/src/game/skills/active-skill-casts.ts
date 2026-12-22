@@ -1,3 +1,4 @@
+import { FULL_AREA_SKILL_IDS } from './skill-area-atoms';
 import { ADVANCED_SKILLS } from './advanced-skills.catalog';
 import { castAdvancedSkill } from './advanced-casts';
 import { lookupCast, lookupSecondJobCast } from './casts/registry';
@@ -513,7 +514,11 @@ function castAoe({
     }
     const waveRadius = waveBaseRadius * (1 + (spec.grow ?? 0) * waveIdx);
     if (area === undefined && !arrowRain && !zenyRain) host.emitFx(waveX, waveY, waveRadius, SCATTER_AREA_FX, HIT_AREA_MS);
-    const enemies = host.findEnemiesInRadius(waveX, waveY, waveRadius);
+    // 新規則的地面連擊技能每一擊都涵蓋整個施放範圍，擊退仍以本波落點為準。
+    const cover = area !== undefined && host.combatBalanceRules && FULL_AREA_SKILL_IDS.has(spec.id);
+    const enemies = cover
+      ? host.findEnemiesInRadius(centerX, centerY, waveRadius + area * areaFactor)
+      : host.findEnemiesInRadius(waveX, waveY, waveRadius);
     if (thunderstorm && enemies.length > 0) {
       const { sound, volume, limit } = thunderstormImpactSound(waveIdx);
       host.emitSfx(sound, volume, limit);

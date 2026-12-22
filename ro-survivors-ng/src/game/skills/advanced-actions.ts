@@ -37,7 +37,8 @@ export const ADVANCED_ACTIONS: Readonly<Record<string, (cast: AdvancedCastContex
   advanced_martyr: ({ host, enemy, point, area }) => {
     const spent = Math.max(0, Math.min(host.playerHp - 1, host.playerMaxHp * 0.05));
     host.consumeSelfHp?.(spent);
-    const strength = 1 + spent / 78;
+    // 舊局每 1 HP 追加 1 點基礎傷害，新規則追加 2 點。78 是本招的基礎傷害。
+    const strength = 1 + spent * (host.combatBalanceRules ? 2 : 1) / 78;
     area(point, target => target.id === enemy.id ? strength : strength * 0.7);
   },
   advanced_defender: ({ buff }) => { buff({ reduction: 0.2 }); },

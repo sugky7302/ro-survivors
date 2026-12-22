@@ -19,6 +19,7 @@ import {
   skillCastVolume,
   skillHitVolume,
 } from '../skills/battle-skill-audio';
+import { skillCardDamageBonus } from '../skills/rules/skill-card-damage';
 import { SECOND_JOB_SKILLS } from '../skills/second-job-skills.catalog';
 import type { SkillAtomTask } from '../skills/skill-atom-types';
 import type { SkillHitContext } from '../skills/skill-execution-host';
@@ -193,7 +194,10 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     !getSkillTags(params.skillId).includes(SkillTag.Magic) ? 1 + physicalBonus : 1;
   const clockFactor = clockTowerCardFactor(derived.ext, monster.tier, getSkillTags(params.skillId));
   if (!suppressProcs) triggerTimeholderCard(this, monster, params);
-  const rawDamage = params.rawDamage * bossFactor * clockFactor * (endow ? 1 + endow.value : 1) * gearDamageMult *
+  const cardFactor = this.config.combatBalanceRules
+    ? 1 + skillCardDamageBonus(params.skillId, this.skills.find(({ id }) => id === params.skillId)?.history.length ?? 0)
+    : 1;
+  const rawDamage = params.rawDamage * bossFactor * clockFactor * (endow ? 1 + endow.value : 1) * gearDamageMult * cardFactor *
     orcDamageFactor(monster.defId, derived.ext['orcDamage']);
   const effectiveRawDamage = statusMods ? rawDamage * statusMods.atkMult : rawDamage;
   const effectiveStats =
@@ -251,7 +255,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     const echo = params.hitContext?.copy || extraEcho || params.hitContext?.doubleAttack;
     this.events.push({
       type: 'training_hit', skillId: params.skillId, atMs: this.elapsedMs, damage: amount,
-      sources: { ...rolled.sources, talent: talentDamageMult, debt: gearDamageMult, guard: 1 - guardReduction },
+      sources: { ...rolled.sources, skillCard: cardFactor, talent: talentDamageMult, debt: gearDamageMult, guard: 1 - guardReduction },
       factors: rolled.factors, trigger: params.hitContext?.triggerOrigin ?? (auto ? 'auto' : echo ? 'echo' : 'normal'),
     });
   }

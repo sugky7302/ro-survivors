@@ -169,6 +169,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.config.chestRerollRules !== false && { chestRerollRules: true as const }),
     ...(this.bossLootRules && { bossLootRules: true as const }),
     ...(this.config.standaloneBalanceRules && { standaloneBalanceRules: true as const }),
+    ...(this.config.combatBalanceRules && { combatBalanceRules: true as const }),
     ...(this.config.dynamicLevelRules && { dynamicLevelRules: true as const }),
     ...(this.config.monsterLevelRules && { monsterLevelRules: true as const }),
     ...(this.config.expansionGearRules && { expansionGearRules: true as const }),

@@ -881,7 +881,7 @@
   },
   "lordOfVermilion": {
     "name": "Señor del Bermellón",
-    "tooltipDescription": "Rayos sin parar sobre una zona enorme: golpean muchas veces y pueden cegar a los enemigos.",
+    "tooltipDescription": "Rayos sin parar sobre una zona enorme: golpean muchas veces y pueden cegar a los enemigos. Cada golpe cubre toda el área de lanzamiento.",
     "originalName": "Lord of Vermilion"
   },
   "lullaby": {
@@ -919,7 +919,7 @@
   },
   "meteorStorm": {
     "name": "Tormenta de meteoros",
-    "tooltipDescription": "Meteoros que caen al azar sobre un grupo de enemigos: cada uno revienta en área y puede aturdir.",
+    "tooltipDescription": "Meteoros que caen al azar sobre un grupo de enemigos: cada uno revienta en área y puede aturdir. Cada golpe cubre toda el área de lanzamiento.",
     "originalName": "Meteor Storm"
   },
   "mildWind": {
@@ -1150,7 +1150,7 @@
   },
   "stormGust": {
     "name": "Ráfaga de tormenta",
-    "tooltipDescription": "Ventisca enorme sobre un grupo: muchos golpes de hielo que empujan y pueden congelar.",
+    "tooltipDescription": "Ventisca enorme sobre un grupo: muchos golpes de hielo que empujan y pueden congelar. Cada golpe cubre toda el área de lanzamiento.",
     "originalName": "Storm Gust"
   },
   "summonFlora": {
@@ -1547,7 +1547,7 @@
   "advancedMartyr": {
     "name": "Martyr's Reckoning",
     "originalName": "Martyr's Reckoning",
-    "tooltipDescription": "Above 35% HP, spend 5% max HP to blast a target and nearby enemies. Each HP spent adds one point of damage. Nearby enemies take 70% damage.",
+    "tooltipDescription": "Con más del 35% de HP, gasta el 5% del HP máximo para golpear a un objetivo y a los enemigos cercanos. Cada HP gastado añade 2 de daño base, sin límite. Los enemigos cercanos reciben el 70% del daño.",
     "mastery": {
       "1": "Damage +8%, cooldown haste +3.",
       "2": "Damage +16%, cooldown haste +6.",

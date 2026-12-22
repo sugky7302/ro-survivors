@@ -139,6 +139,8 @@ export interface SkillExecutionHost {
   readonly projectileTargetsRules?: boolean;
   /** 啟用標準多目標技能的獨立目標數加成。舊局省略或關閉。 */
   readonly multiTargetRules?: boolean;
+  /** 2.6.0 戰鬥平衡規則：地面技能全範圍命中與捨命攻擊新係數。 */
+  readonly combatBalanceRules?: boolean;
   /** 新局提供可續玩的原子排程介面。 */
   readonly skillAtoms?: SkillAtomImpactHost;
   /** 版本決定本局可執行哪些原子程式。 */
