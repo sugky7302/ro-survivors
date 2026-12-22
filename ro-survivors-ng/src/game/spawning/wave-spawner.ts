@@ -748,6 +748,16 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     ? { ...host.bounds, isWalkable: state.connectedSpawnable }
     : host.bounds;
 
+  // 只在跨過 4:30 的模擬步驟抽一次，續玩後不重抽。
+  if (script.stageId === 'gl_knt01' && elapsedSec >= 270 && elapsedSec - dtSec < 270 && rng() < 0.2) {
+    const point = pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 420, 620, rng);
+    const alice = createRuntimeMonster({
+      id: host.nextMonsterId(), defId: 'alice', ...point, elapsedSec, difficulty,
+      stageTier: script.stageTier, gemExpMult: script.gemExpMult, script, elite: false,
+    });
+    if (alice) host.addMonster(alice);
+  }
+
   // 1. 獸潮橫幅倒數
   if (state.hordeRemainingMs > 0) {
     state.hordeRemainingMs = Math.max(0, state.hordeRemainingMs - dtSec * 1000);

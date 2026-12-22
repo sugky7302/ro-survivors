@@ -2033,7 +2033,10 @@
             "cat_o_nine_tail",
             "moonlight",
             "petite",
-            "goblin_leader"
+            "goblin_leader",
+            "alice",
+            "aliza",
+            "zealotus"
           ]
         },
         "vars": {
@@ -2076,7 +2079,10 @@
             "cat_o_nine_tail",
             "moonlight",
             "petite",
-            "goblin_leader"
+            "goblin_leader",
+            "alice",
+            "aliza",
+            "zealotus"
           ]
         },
         "vars": {
@@ -2119,7 +2125,10 @@
             "cat_o_nine_tail",
             "moonlight",
             "petite",
-            "goblin_leader"
+            "goblin_leader",
+            "alice",
+            "aliza",
+            "zealotus"
           ]
         },
         "vars": {
@@ -2162,7 +2171,10 @@
             "cat_o_nine_tail",
             "moonlight",
             "petite",
-            "goblin_leader"
+            "goblin_leader",
+            "alice",
+            "aliza",
+            "zealotus"
           ]
         },
         "vars": {
@@ -2183,7 +2195,8 @@
             "mastering",
             "angeling",
             "hyegun",
-            "cat_o_nine_tail"
+            "cat_o_nine_tail",
+            "aliza"
           ]
         },
         "vars": {}
@@ -2194,7 +2207,7 @@
         "name": "achievement.entryText.fullLineage",
         "description": "achievement.entryText.getAllNEvolvedPets",
         "points": 3,
-        "goal": 4,
+        "goal": 5,
         "measure": {
           "kind": "count",
           "field": "pets",
@@ -2202,11 +2215,12 @@
             "mastering",
             "angeling",
             "hyegun",
-            "cat_o_nine_tail"
+            "cat_o_nine_tail",
+            "aliza"
           ]
         },
         "vars": {
-          "n": 4
+          "n": 5
         }
       },
       {

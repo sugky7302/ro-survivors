@@ -78,7 +78,10 @@
       "sohee": "Armadilha da Água Lunar",
       "spore": "Armadilha de Esporos",
       "whisper": "Véu Fantasma",
-      "willow": "Ramos Enredantes"
+      "willow": "Ramos Enredantes",
+      "alice": "Cuidados da criada",
+      "aliza": "Cura de Aliza da Mansão",
+      "zealotus": "Grilhões da bruxa"
     },
     "title": "Habilidades de mascote",
     "kafra": "{n} pontos Kafra"
@@ -125,7 +128,10 @@
       "sohee": "Sohee",
       "spore": "Esporo",
       "whisper": "Sussurro",
-      "willow": "Salgueiro"
+      "willow": "Salgueiro",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus"
     },
     "name": {
       "angeling": "Angeling",
@@ -155,7 +161,10 @@
       "sohee": "Sohee",
       "spore": "Esporo",
       "whisper": "Sussurro",
-      "willow": "Salgueiro"
+      "willow": "Salgueiro",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus"
     },
     "needsCordial": "{pet} precisa estar em Cordial ({n}/{min}).",
     "needsLoyal": "{pet} precisa estar em Leal.",
@@ -175,6 +184,7 @@
     "agi": "AGI",
     "armor": "Defesa",
     "castHaste": "Velocidade de conjuração",
+    "critMult": "Dano crítico",
     "critChance": "Crítico",
     "damageMult": "Dano",
     "damageReduction": "Redução de dano",
@@ -195,7 +205,9 @@
   "catONineTail": {
     "name": "Gato de Nove Caudas"
   },
-  "garm": { "name": "Garm Baby" },
+  "garm": {
+    "name": "Garm Baby"
+  },
   "darkSnakeLord": {
     "name": "Senhor Serpente Maligno"
   },
@@ -276,5 +288,14 @@
   },
   "willow": {
     "name": "Salgueiro"
+  },
+  "alice": {
+    "name": "Alice"
+  },
+  "aliza": {
+    "name": "Aliza"
+  },
+  "zealotus": {
+    "name": "Zealotus"
   }
 }

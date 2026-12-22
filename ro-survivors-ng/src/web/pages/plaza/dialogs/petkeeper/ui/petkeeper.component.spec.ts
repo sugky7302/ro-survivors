@@ -110,8 +110,8 @@ describe('PetKeeperComponent', () => {
       ].map((key) => `pet.training.${key}`),
       ...signatures,
     ];
-    expect(signatures).toHaveLength(28);
-    expect(keys).toHaveLength(64);
+    expect(signatures).toHaveLength(31);
+    expect(keys).toHaveLength(67);
     await i18n.setLocale('en');
     const english = new Map(keys.map((key) => [key, i18n.translate(key)]));
     root.querySelectorAll<HTMLButtonElement>('[role=tab]')[2].click();
@@ -137,7 +137,7 @@ describe('PetKeeperComponent', () => {
         expect(panel.textContent).not.toMatch(/pet\.training\.|世界單位|world units|250 unidades|ワールド単位|\{\w+\}/i);
       }
       const cards = [...root.querySelectorAll('.training-card')];
-      expect(cards).toHaveLength(29);
+      expect(cards).toHaveLength(32);
       expect(cards.slice(1).map((card) => card.querySelector('b')?.textContent?.trim())).toEqual(
         signatures.map((key) => i18n.translate(key)),
       );

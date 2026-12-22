@@ -271,5 +271,15 @@
     "name": "Biolabs B1",
     "place": "Um velho conhecido",
     "description": "Seis soldados sombrios de primeira classe e seis chefes de segunda classe chegam em pares. Corte a cura entre Sacerdote e Cavaleiro e vença um a um."
+  },
+  "glKnt01": {
+    "name": "Cavalaria de Glast Heim 1F",
+    "place": "Salão Sul",
+    "description": "Desvie para o espaço entre as lanças ou na diagonal se elas se cruzarem. Saia dos círculos antes da queda dos meteoros."
+  },
+  "glPrison1": {
+    "name": "Prisão Subterrânea de Glast Heim 2F",
+    "place": "Bloco de Celas",
+    "description": "Saia do cone antes da chicotada de Zealotus e fique entre as correntes lançadas ao redor."
   }
 }

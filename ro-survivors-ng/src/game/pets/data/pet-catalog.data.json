@@ -396,6 +396,7 @@
       {
         "id": "garm",
         "egg": 9150,
+        "battleBonuses": true,
         "bonuses": [
           { "stat": "damageMult", "value": 0.04 },
           { "stat": "haste", "value": 0.03 },
@@ -423,6 +424,59 @@
         ],
         "secret": true,
         "scale": 0.55
+      },
+      {
+        "id": "alice",
+        "battleBonuses": true,
+        "egg": 9027,
+        "bonuses": [
+          {
+            "stat": "armor",
+            "value": 2
+          },
+          {
+            "stat": "damageReduction",
+            "value": 0.02
+          }
+        ],
+        "scale": 0.7
+      },
+      {
+        "id": "aliza",
+        "battleBonuses": true,
+        "egg": 9120,
+        "from": "alice",
+        "bonuses": [
+          {
+            "stat": "armor",
+            "value": 2
+          },
+          {
+            "stat": "damageReduction",
+            "value": 0.02
+          },
+          {
+            "stat": "potionMult",
+            "value": 0.06
+          }
+        ],
+        "scale": 0.7
+      },
+      {
+        "id": "zealotus",
+        "battleBonuses": true,
+        "egg": 9026,
+        "bonuses": [
+          {
+            "stat": "damageMult",
+            "value": 0.04
+          },
+          {
+            "stat": "critMult",
+            "value": 0.05
+          }
+        ],
+        "scale": 0.7
       }
     ]
   }

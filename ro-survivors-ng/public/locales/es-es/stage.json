@@ -271,5 +271,15 @@
     "name": "Biolabs B1",
     "place": "Un viejo conocido",
     "description": "Seis soldados oscuros de primer oficio y seis jefes de segundo oficio llegan en parejas. Corta la curación entre el Sacerdote y el Caballero y derrótalos uno a uno."
+  },
+  "glKnt01": {
+    "name": "Caballería de Glast Heim 1F",
+    "place": "Salón sur",
+    "description": "Esquiva las lanzas de lado o en diagonal si se cruzan. Sal de los círculos antes de que caigan los meteoros."
+  },
+  "glPrison1": {
+    "name": "Prisión subterránea de Glast Heim 2F",
+    "place": "Bloque de celdas",
+    "description": "Sal del cono antes del latigazo de Zealotus y colócate entre las cadenas que lanza a su alrededor."
   }
 }

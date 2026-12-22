@@ -1703,5 +1703,24 @@
     "strafe": "二連矢",
     "arrowShower": "箭雨",
     "volley": "獵人齊射"
+  },
+  "glastT4": {
+    "whisperBoss1": "幽魂尖嘯",
+    "whisperBoss2": "遊魂鬼火",
+    "mightyRaydric1": "禁衛突進",
+    "mightyRaydric2": "禁衛橫斬",
+    "darkIllusion1": "幻影突擊",
+    "darkIllusion2": "幻影槍陣",
+    "darkIllusion3": "隕石術",
+    "darkIllusion4": "十字槍陣",
+    "rybioBoss1": "音速投擲",
+    "rybioBoss2": "瑞比歐怒吼",
+    "rybioBoss3": "地獄踐踏",
+    "injusticeBoss1": "暗黑波動",
+    "injusticeBoss2": "回牢房去！",
+    "injusticeBoss3": "鐐銬",
+    "zealotus1": "鞭擊",
+    "zealotus2": "鎖鏈之舞",
+    "zealotus3": "瞬移"
   }
 }

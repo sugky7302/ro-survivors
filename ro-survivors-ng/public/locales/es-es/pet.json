@@ -78,7 +78,10 @@
       "sohee": "Trampa de agua lunar",
       "spore": "Trampa de esporas",
       "whisper": "Velo fantasmal",
-      "willow": "Ramas enredadoras"
+      "willow": "Ramas enredadoras",
+      "alice": "Cuidados de doncella",
+      "aliza": "Cura de Aliza",
+      "zealotus": "Grilletes de la bruja"
     },
     "title": "Habilidades de mascota",
     "kafra": "{n} puntos Kafra"
@@ -125,7 +128,10 @@
       "sohee": "Sohee",
       "spore": "Spore",
       "whisper": "Whisper",
-      "willow": "Willow"
+      "willow": "Willow",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus"
     },
     "name": {
       "angeling": "Angeling",
@@ -155,7 +161,10 @@
       "sohee": "Sohee",
       "spore": "Spore",
       "whisper": "Whisper",
-      "willow": "Willow"
+      "willow": "Willow",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus"
     },
     "needsCordial": "{pet} tiene que estar en Cordial ({n}/{min}).",
     "needsLoyal": "{pet} tiene que estar en Leal.",
@@ -175,6 +184,7 @@
     "agi": "AGI",
     "armor": "Defensa",
     "castHaste": "Vel. de casteo",
+    "critMult": "Daño crítico",
     "critChance": "Crítico",
     "damageMult": "Daño",
     "damageReduction": "Reducción de daño",
@@ -195,7 +205,9 @@
   "catONineTail": {
     "name": "Cat O' Nine Tails"
   },
-  "garm": { "name": "Garm Baby" },
+  "garm": {
+    "name": "Garm Baby"
+  },
   "darkSnakeLord": {
     "name": "Evil Snake Lord"
   },
@@ -276,5 +288,14 @@
   },
   "willow": {
     "name": "Willow"
+  },
+  "alice": {
+    "name": "Alice"
+  },
+  "aliza": {
+    "name": "Aliza"
+  },
+  "zealotus": {
+    "name": "Zealotus"
   }
 }

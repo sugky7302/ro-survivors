@@ -1,3 +1,4 @@
+import { computeLoadoutStats } from '../characters/stats/battle-stat-projection';
 import { expect, it } from 'vitest';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '../characters';
 import { DEFAULT_DIFFICULTY } from '../difficulty';
@@ -69,4 +70,15 @@ it('零裝備分數進入雪夜祭，掛襪後依序擊敗冰暴騎士和卡崙�
   resumed.checkVictoryCondition(30000);
   expect(resumed.summary).toMatchObject({ victory: true, mvpsDefeated: ['knight_of_windstorm', 'garm'] });
   expect(snowGifts(resumed.summary!.killsByMonster)).toEqual([5, 1, 1]);
+});
+
+it('忠誠卡崙寶寶的傷害與移動速度會套用到角色戰鬥數值', () => {
+  const hero = createCharacter({ name: 'snow', job: 'swordsman', slot: 0,
+    look: DEFAULT_CHARACTER_LOOK, stats: initialStats() }, { id: 'garm', createdAt: 1, characters: [] });
+  const stash = normalizeAccountStash();
+  const without = computeLoadoutStats({ character: hero, stash }).stats;
+  const withPet = computeLoadoutStats({ character: { ...hero, pet: 'garm' }, stash,
+    pets: { pets: { garm: { intimacy: 910, at: 1 } } } }).stats;
+  expect(withPet.damageMult).toBeGreaterThan(without.damageMult);
+  expect(withPet.speedMult).toBeGreaterThan(without.speedMult);
 });

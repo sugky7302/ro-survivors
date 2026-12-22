@@ -78,7 +78,10 @@
       "sohee": "Moonwater Snare",
       "spore": "Spore Snare",
       "whisper": "Ghost Veil",
-      "willow": "Willow Tangle"
+      "willow": "Willow Tangle",
+      "alice": "Maid’s Care",
+      "aliza": "Aliza’s Remedy",
+      "zealotus": "Witch’s Shackles"
     },
     "title": "Pet Skills",
     "kafra": "{n} Kafra Points"
@@ -125,7 +128,10 @@
       "sohee": "Sohee",
       "spore": "Spore",
       "whisper": "Whisper",
-      "willow": "Willow"
+      "willow": "Willow",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus"
     },
     "name": {
       "angeling": "Angeling",
@@ -155,7 +161,10 @@
       "sohee": "Sohee",
       "spore": "Spore",
       "whisper": "Whisper",
-      "willow": "Willow"
+      "willow": "Willow",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus"
     },
     "needsCordial": "{pet} must be Cordial ({n}/{min}).",
     "needsLoyal": "{pet} must be Loyal.",
@@ -175,6 +184,7 @@
     "agi": "AGI",
     "armor": "Defense",
     "castHaste": "Cast Speed",
+    "critMult": "Critical damage",
     "critChance": "Critical",
     "damageMult": "Damage",
     "damageReduction": "Damage reduction",
@@ -195,7 +205,9 @@
   "catONineTail": {
     "name": "Cat O' Nine Tails"
   },
-  "garm": { "name": "Garm Baby" },
+  "garm": {
+    "name": "Garm Baby"
+  },
   "darkSnakeLord": {
     "name": "Evil Snake Lord"
   },
@@ -276,5 +288,14 @@
   },
   "willow": {
     "name": "Willow"
+  },
+  "alice": {
+    "name": "Alice"
+  },
+  "aliza": {
+    "name": "Aliza"
+  },
+  "zealotus": {
+    "name": "Zealotus"
   }
 }

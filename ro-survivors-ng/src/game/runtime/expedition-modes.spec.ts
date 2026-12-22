@@ -6,7 +6,7 @@ import { EXPANDED_STAGES, STAGES, currentHuntStage } from '../stages/stages.cata
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
 
-it('各圖保留本身時程，七張十二分鐘狩獵圖在第九分鐘進入決戰', () => {
+it('各圖保留本身時程，九張十二分鐘狩獵圖在第九分鐘進入決戰', () => {
   const short = [];
   for (const original of [...STAGES, ...EXPANDED_STAGES]) {
     const stage = currentHuntStage(original);
@@ -21,7 +21,7 @@ it('各圖保留本身時程，七張十二分鐘狩獵圖在第九分鐘進入�
     expect(script.bosses.at(-1)?.id).toBe(stage.mvp?.id);
     expect(540 + script.mvpTimeSec).toBeLessThanOrEqual(720);
   }
-  expect(short.sort()).toEqual(['biolab_b1', 'clock_tower', 'geffen_dungeon', 'glast_heim', 'maze', 'orc_village', 'pyramid']);
+  expect(short.sort()).toEqual(['biolab_b1', 'clock_tower', 'geffen_dungeon', 'gl_knt01', 'gl_prison1', 'glast_heim', 'maze', 'orc_village', 'pyramid']);
 });
 
 it.each(['prt_castle', 'louyang', 'endless', 'mvp_arena', 'pyramid'])(

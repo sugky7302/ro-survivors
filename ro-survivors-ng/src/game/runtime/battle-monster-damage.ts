@@ -10,6 +10,7 @@ import { countGearTrigger, gearCooldownReady, setGearCooldown } from '../equipme
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import type { BattleEvent } from '../events/battle-event';
 import type { DamageNumberSeries } from '../events/combat';
+import { getMonsterAttributes, MonsterRace } from '../monsters';
 import { MonsterTier } from '../monsters/monster.constants';
 import {
   battleSkillHitSound,
@@ -42,7 +43,7 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'emitSkillHitSound' | 'events' | 'expandedContent' | 'findEnemiesInRadius' | 'getBuffSnapshot'
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
   | 'monsterScalingRules' | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng'
-  | 'scheduled' | 'secondJobSkillRules'
+  | 'playerX' | 'playerY' | 'scheduled' | 'secondJobSkillRules'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules' | 'waveState'
@@ -357,11 +358,6 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }
   if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
 
-  // 擴充模式（E3）：睡眠怪物受到直接傷害立即驚醒（本擊已於 computeSkillDamage 套用 +50% 暴擊率）
-  if (this.expandedContent && monster.statuses.sleepMs > 0) {
-    monster.statuses.sleepMs = 0;
-  }
-
   const resonance = !suppressProcs && element === 'fire' && monster.statuses.freezeMs > 0 &&
     this.config.character.talents['mage.2.resonance'] === 1 && gearCooldownReady(this.gearEffectState, 'mage_resonance');
   const hpBeforeHit = monster.hp;
@@ -415,13 +411,30 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       { skillId: params.skillId, isBasic: params.isBasic, crit: result.crit, part: params.part },
     );
   }
+  const tags = getSkillTags(params.skillId);
+  const physical = tags.includes(SkillTag.Physical);
+  const humanDrain = physical && tags.includes(SkillTag.Melee) && derived.ext['humanDrain'] && this.hp > 0 &&
+    getMonsterAttributes(monster.defId)?.race === MonsterRace.Demihuman ? derived.ext['humanDrain'] * baseDamage : 0;
+  const sonic = derived.ext['sonicBlowChance'];
+  if (sonic && physical && hpBeforeHit > monster.hp && !params.part && !suppressProcs && !monster.dead && monster.hp > 0 &&
+      (this.gearEffectState.cooldowns['injustice'] ?? 0) <= 0 && this.rng() < sonic) {
+    this.gearEffectState.cooldowns['injustice'] = 1000;
+    // 鎖定原命中目標，追加八連擊不再觸發裝備。
+    this.scheduled.push({ delayMs: 50, fn: () => {
+      if (monster.dead || monster.hp <= 0 || this.hp <= 0) return;
+      const spec = ACTIVE_SKILL_SPECS['sonic_blow']!;
+      const host = this.buildSkillHost(this.getBuffSnapshot());
+      host.dealDirectDamage({ targetId: monster.id, skillId: spec.id, rawDamage: spec.dmgBase, element: spec.element,
+        isBasic: false, fromX: this.playerX, fromY: this.playerY, hitContext: { suppressEquipmentProcs: true, triggerOrigin: 'card' } });
+    } });
+  }
   const drainChance = derived.ext['hunterFlyChance'] ?? 0;
-  if (result.lifestealHeal > 0 || drainChance > 0) {
+  if (result.lifestealHeal > 0 || drainChance > 0 || humanDrain > 0) {
     const rate = baseDamage > 0 ? result.lifestealHeal / baseDamage : 0;
     const addedDamage = Math.min(result.amount, hpBeforeHit) - Math.min(baseDamage, hpBeforeHit);
     const normalHeal = extraEcho ? Math.min(baseDamage, hpBeforeHit) * rate : result.lifestealHeal + addedDamage * rate;
-    const heal = drainChance > 0
-      ? drainWithHunterFly(this.gearEffectState, stats.maxHp, normalHeal, baseDamage,
+    const heal = drainChance > 0 || humanDrain > 0
+      ? drainWithHunterFly(this.gearEffectState, stats.maxHp, normalHeal + humanDrain, baseDamage,
         suppressProcs || this.hp <= 0 ? 0 : drainChance, this.rng) : normalHeal;
     const hp = this.hp;
     if (heal > 0) this.healPlayer(heal, false);
@@ -550,6 +563,7 @@ export function applyRawDamageToMonster(
     if (amount <= 0) return;
   }
   const clampedDamage = Math.min(monster.hp, amount);
+  if (amount > 0) monster.statuses.sleepMs = 0;
   monster.hp -= amount;
 
   const killed = monster.hp <= 0;

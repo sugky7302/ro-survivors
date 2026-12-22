@@ -88,8 +88,16 @@ export function hurtPlayer(
       }
     }
   }
+  const castleAttacker = !trueDamage && attackerDefId ? getMonster(attackerDefId) : undefined;
+  const incoming = modifiers ?? monsterHitModifiers(skillKey, kind === 'ranged' ? attackerDefId : undefined);
+  const physical = !trueDamage && (incoming?.physicalShare ?? 1) > 0;
+  const aliceGuard = castleAttacker && physical ? this.derived.ext['aliceGuard'] ?? 0 : 0;
+  const neutralGuard = castleAttacker && this.derived.ext['neutralResist'] &&
+    getMonsterAttributes(castleAttacker.id)?.element === MonsterElement.Neutral ? this.derived.ext['neutralResist'] : 0;
+  const availableGuard = Math.max(0, (MAX_DAMAGE_REDUCTION - this.stats.damageReduction) / (1 - this.stats.damageReduction));
+  const castleGuard = neutralGuard + (castleAttacker?.tier === MonsterTier.Normal ? -aliceGuard : aliceGuard);
   const effectiveRawDamage =
-    rawDamage *
+    rawDamage * (1 - Math.min(availableGuard, castleGuard)) *
     (!trueDamage && attackerDefId && this.derived.ext['demonResist'] &&
       getMonsterAttributes(attackerDefId)?.race === MonsterRace.Demon ? Math.max(0, 1 - this.derived.ext['demonResist']) : 1) *
     attackerCurseMult *
@@ -120,7 +128,7 @@ export function hurtPlayer(
   const snowGuard = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk) ? snow['xmasLowHpGuard'] : 0;
   const res = computeMonsterDamageToPlayer({
     rawDamage: effectiveRawDamage,
-    modifiers: modifiers ?? monsterHitModifiers(skillKey, kind === 'ranged' ? attackerDefId : undefined),
+    modifiers: incoming,
     trueDamage,
     attackerWeakFactor: attacker && attacker.statuses.weakMs > 0 ? attacker.statuses.weakFactor : 0,
     stats: snowGuard ? { ...effectiveStats, damageReduction: effectiveStats.damageReduction + snowGuard } : effectiveStats,
@@ -294,6 +302,13 @@ export function hurtPlayer(
   }
 
   // 擴充模式：一般怪物接觸或一般投射物命中後判定附帶異常狀態（頭目不施加）
+  // 反射先結算，否則同一擊的反射傷害會立刻解除睡眠。
+  if (physical && hpDamage > 0 && this.hp > 0 && attacker && !attacker.dead && attacker.tier === MonsterTier.Normal) {
+    const stun = this.derived.ext['counterStunChance'];
+    const sleep = this.derived.ext['counterSleepChance'];
+    if (stun && this.rng() < stun) attacker.statuses.stunMs = Math.max(2000, attacker.statuses.stunMs);
+    if (sleep && this.rng() < sleep) attacker.statuses.sleepMs = Math.max(3000, attacker.statuses.sleepMs);
+  }
   if (this.expandedContent && !trueDamage && hpDamage > 0) {
     const sourceDefId =
       attacker

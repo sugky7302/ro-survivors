@@ -78,7 +78,10 @@
       "sohee": "水月の足止め",
       "spore": "胞子の足止め",
       "whisper": "幽霊のヴェール",
-      "willow": "柳の枝絡め"
+      "willow": "柳の枝絡め",
+      "alice": "メイドの看護",
+      "aliza": "エリザの癒し",
+      "zealotus": "魔女の枷"
     },
     "title": "ペットスキル",
     "kafra": "カプラポイント {n}"
@@ -125,7 +128,10 @@
       "sohee": "ソヒー",
       "spore": "スポア",
       "whisper": "ウィスパー",
-      "willow": "ウィロー"
+      "willow": "ウィロー",
+      "alice": "アリス",
+      "aliza": "エリザ",
+      "zealotus": "ジェルツシュ"
     },
     "name": {
       "angeling": "エンジェリング",
@@ -155,7 +161,10 @@
       "sohee": "ソヒー",
       "spore": "スポア",
       "whisper": "ウィスパー",
-      "willow": "ウィロー"
+      "willow": "ウィロー",
+      "alice": "アリス",
+      "aliza": "エリザ",
+      "zealotus": "ジェルツシュ"
     },
     "needsCordial": "{pet}が仲良しである必要があります（{n}/{min}）。",
     "needsLoyal": "{pet}が忠誠である必要があります。",
@@ -175,6 +184,7 @@
     "agi": "AGI",
     "armor": "防御力",
     "castHaste": "詠唱速度",
+    "critMult": "クリティカルダメージ",
     "critChance": "クリティカル",
     "damageMult": "ダメージ",
     "damageReduction": "ダメージ軽減",
@@ -195,7 +205,9 @@
   "catONineTail": {
     "name": "キャットナインテール"
   },
-  "garm": { "name": "ガルムベビー" },
+  "garm": {
+    "name": "ガルムベビー"
+  },
   "darkSnakeLord": {
     "name": "エビルスネークロード"
   },
@@ -276,5 +288,14 @@
   },
   "willow": {
     "name": "ウィロー"
+  },
+  "alice": {
+    "name": "アリス"
+  },
+  "aliza": {
+    "name": "エリザ"
+  },
+  "zealotus": {
+    "name": "ジェルツシュ"
   }
 }

@@ -551,7 +551,7 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
     !suppressSpecialLoot &&
     !input.noEgg?.has(petDef.id)
   ) {
-    const eggRate = (isBoss ? PET_EGG_DROP_CHANCE.boss : PET_EGG_DROP_CHANCE.mob) * dropMult;
+    const eggRate = petDef.id === 'alice' ? 0.01 : (isBoss ? PET_EGG_DROP_CHANCE.boss : PET_EGG_DROP_CHANCE.mob) * dropMult;
     if (rng() < eggRate) {
       input.noEgg?.add(petDef.id);
       pushPickup('egg', 14, 4, 0, { itemId: petDef.egg, quality: QUALITY_EPIC });

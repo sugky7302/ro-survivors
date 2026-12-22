@@ -1415,6 +1415,132 @@
       "race": "demihuman",
       "size": "medium",
       "source": "standalone-biolab.js"
+    },
+    "hall_rideword": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "formless",
+      "size": "small",
+      "source": "standalone-glast-heim.js"
+    },
+    "raydric": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "large",
+      "source": "standalone-glast-heim.js"
+    },
+    "raydric_archer": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "medium",
+      "source": "standalone-glast-heim.js"
+    },
+    "alice": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-glast-heim.js"
+    },
+    "hall_khalitzburg": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "large",
+      "source": "standalone-glast-heim.js"
+    },
+    "whisper_boss": {
+      "element": "ghost",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "small",
+      "source": "standalone-glast-heim.js"
+    },
+    "mighty_raydric": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "large",
+      "source": "standalone-glast-heim.js"
+    },
+    "dark_illusion": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "large",
+      "source": "standalone-glast-heim.js"
+    },
+    "skel_prisoner": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "standalone-glast-heim.js"
+    },
+    "zombie_prisoner": {
+      "element": "undead",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "standalone-glast-heim.js"
+    },
+    "prison_cramp": {
+      "element": "poison",
+      "elementLevel": 1,
+      "race": "brute",
+      "size": "small",
+      "source": "standalone-glast-heim.js"
+    },
+    "prison_hunter_fly": {
+      "element": "wind",
+      "elementLevel": 1,
+      "race": "insect",
+      "size": "small",
+      "source": "standalone-glast-heim.js"
+    },
+    "injustice": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "medium",
+      "source": "standalone-glast-heim.js"
+    },
+    "rybio": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "large",
+      "source": "standalone-glast-heim.js"
+    },
+    "phendark": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "large",
+      "source": "standalone-glast-heim.js"
+    },
+    "zealotus": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "demihuman",
+      "size": "medium",
+      "source": "standalone-glast-heim.js"
+    },
+    "rybio_boss": {
+      "element": "neutral",
+      "elementLevel": 1,
+      "race": "demon",
+      "size": "large",
+      "source": "standalone-glast-heim.js"
+    },
+    "injustice_boss": {
+      "element": "shadow",
+      "elementLevel": 1,
+      "race": "undead",
+      "size": "large",
+      "source": "standalone-glast-heim.js"
     }
   }
 }

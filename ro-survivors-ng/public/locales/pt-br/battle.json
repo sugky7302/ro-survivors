@@ -1703,5 +1703,24 @@
     "strafe": "Double Strafe",
     "arrowShower": "Arrow Shower",
     "volley": "Hunter's Volley"
+  },
+  "glastT4": {
+    "whisperBoss1": "Grito Espectral",
+    "whisperBoss2": "Fogos-fátuos",
+    "mightyRaydric1": "Investida da Guarda",
+    "mightyRaydric2": "Corte da Guarda",
+    "darkIllusion1": "Investida Ilusória",
+    "darkIllusion2": "Lanças Ilusórias",
+    "darkIllusion3": "Chuva de Meteoros",
+    "darkIllusion4": "Lanças Cruzadas",
+    "rybioBoss1": "Lâminas Destruidoras",
+    "rybioBoss2": "Rugido de Rybio",
+    "rybioBoss3": "Pisão Infernal",
+    "injusticeBoss1": "Onda Sombria",
+    "injusticeBoss2": "Para as Celas!",
+    "injusticeBoss3": "Grilhões",
+    "zealotus1": "Chicotada",
+    "zealotus2": "Dança das Correntes",
+    "zealotus3": "Teleporte"
   }
 }

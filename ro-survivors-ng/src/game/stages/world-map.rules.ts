@@ -55,7 +55,8 @@ export function evaluateEntryRequirements(
   const defeated = progress.mvpsDefeated ?? [];
   const cleared = progress.stagesCleared ?? [];
   const minimum = legacyGearScore ? stage?.legacyGsMin ?? stage?.gsMin : stage?.gsMin;
-  const gsOk = !stage || progress.gearScore >= (minimum ?? 0) ||
+  const castle = entry.stageId === 'gl_knt01' || entry.stageId === 'gl_prison1';
+  const gsOk = castle ? progress.gearScore >= (minimum ?? 0) : !stage || progress.gearScore >= (minimum ?? 0) ||
     (!legacyGearScore && !!progress.legacyStageGearAccess?.includes(stage.id)) ||
     (stage.id !== 'louyang' && !stage.requiresPromotion && !!progress.forgeStageEligibility?.includes(stage.id));
   const baseOk = !entry.baseLevelMin || (progress.level ?? 0) >= entry.baseLevelMin;
@@ -77,13 +78,14 @@ export function evaluateEntryRequirements(
   if (!clearOk) missing.push(EntryLock.Clear);
   if (entry.mode === WorldEntryMode.Tower && !unlockedTowerFloor(progress)) missing.push(EntryLock.Tower);
   if (freeHunt && stage) {
-    // 自由選關：狩獵地圖只看角色等級是否達到最低等級。戰力與前置只當建議資訊（gsOk、mvpOk），不擋入場。
+    // 古城高階樓層另要求前一層的 MVP 與當前裝備分數。
     const minimum = Math.max(entry.baseLevelMin ?? 0, parseLevelRange(stage.levels).min);
     const levelMissing: EntryLock[] = progress.level !== undefined && progress.level < minimum ? [EntryLock.BaseLevel] : [];
+    if (castle) levelMissing.push(...missing);
     return {
       needMvpStage: previous ?? null, mvpOk: defeatedMvp && clearOk, gsOk, jobOk,
       ...(stage.requiresPromotion || entry.anyMilestone ? { promotionOk } : {}),
-      levelMin: minimum, levelOk: !levelMissing.length,
+      levelMin: minimum, levelOk: !levelMissing.includes(EntryLock.BaseLevel),
       unlocked: !levelMissing.length, closed: false, storyOk: true, missing: levelMissing, canEnter: !levelMissing.length,
       cleared: hasDefeatedMvp(defeated, stage.mvp.id),
     };

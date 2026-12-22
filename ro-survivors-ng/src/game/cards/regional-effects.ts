@@ -6,6 +6,8 @@ export const REGIONAL_EFFECTS = new Set([
   'xmasCookieHeal', 'xmasChillChance', 'xmasFrozenDamage', 'xmasRangedPhysicalDamage',
   'xmasPumpkin', 'xmasIceGuard', 'xmasGiftHeal', 'xmasSnowball',
   'xmasLowHpGuard', 'xmasStormGust', 'xmasHowl',
+  'neutralResist', 'aliceGuard', 'giantWhisper', 'darkIllusion', 'performerDamage', 'sonicBlowChance',
+  'counterStunChance', 'counterSleepChance', 'undeadExp', 'humanDrain',
   'slowSpecialist', 'stunSpecialist', 'markedSpecialist', 'poisonSpecialist',
   'burnSpecialist', 'freezeSpecialist', 'petrifySpecialist', 'bleedSpecialist',
   'marionette', 'silenceResist', 'nightmareSlowResist', 'nightmareCurseChance', 'killExpBonus', 'basicAttackSpeed',

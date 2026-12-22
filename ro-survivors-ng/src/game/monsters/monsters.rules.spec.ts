@@ -3,9 +3,9 @@ import { eliteMonsterHp, getMonster, isBoss, isMini, isMvp, monstersByTier, scal
 
 describe('monster-rules', () => {
   it('依階級收錄原生、金字塔及蟻群魔物', () => {
-    expect(monstersByTier('normal')).toHaveLength(133);
-    expect(monstersByTier('mini')).toHaveLength(43);
-    expect(monstersByTier('mvp')).toHaveLength(26);
+    expect(monstersByTier('normal')).toHaveLength(145);
+    expect(monstersByTier('mini')).toHaveLength(47);
+    expect(monstersByTier('mvp')).toHaveLength(28);
   });
 
   it('getMonster 依 id 查詢', () => {

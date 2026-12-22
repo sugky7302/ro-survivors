@@ -51,7 +51,10 @@
                   "petite",
                   "goblin_leader",
                   "dark_snake_lord",
-                  "garm"
+                  "garm",
+                  "alice",
+                  "aliza",
+                  "zealotus"
                 ]
               },
               "egg": {
@@ -63,6 +66,10 @@
                 "type": "integer",
                 "exclusiveMinimum": 0,
                 "maximum": 9007199254740991
+              },
+              "battleBonuses": {
+                "type": "boolean",
+                "const": true
               },
               "bonuses": {
                 "readOnly": true,
@@ -92,7 +99,8 @@
                         "potionMult",
                         "armor",
                         "regenMoving",
-                        "speedMult"
+                        "speedMult",
+                        "critMult"
                       ]
                     },
                     "value": {
@@ -139,7 +147,10 @@
                   "petite",
                   "goblin_leader",
                   "dark_snake_lord",
-                  "garm"
+                  "garm",
+                  "alice",
+                  "aliza",
+                  "zealotus"
                 ]
               },
               "secret": {

@@ -747,5 +747,59 @@
   },
   "labHunter": {
     "name": "Dark Hunter"
+  },
+  "hallRideword": {
+    "name": "ライドワード"
+  },
+  "raydric": {
+    "name": "レイドリック"
+  },
+  "raydricArcher": {
+    "name": "レイドリックアーチャー"
+  },
+  "alice": {
+    "name": "アリス"
+  },
+  "hallKhalitzburg": {
+    "name": "カーリッツバーグ"
+  },
+  "whisperBoss": {
+    "name": "巨大ウィスパー"
+  },
+  "mightyRaydric": {
+    "name": "剛腕のレイドリック"
+  },
+  "darkIllusion": {
+    "name": "ダークイリュージョン"
+  },
+  "skelPrisoner": {
+    "name": "スケルプリズナー"
+  },
+  "zombiePrisoner": {
+    "name": "ゾンビプリズナー"
+  },
+  "prisonCramp": {
+    "name": "クランプ"
+  },
+  "prisonHunterFly": {
+    "name": "ハンターフライ"
+  },
+  "injustice": {
+    "name": "インジャスティス"
+  },
+  "rybio": {
+    "name": "リビオ"
+  },
+  "phendark": {
+    "name": "ペンダリ"
+  },
+  "rybioBoss": {
+    "name": "リビオ"
+  },
+  "injusticeBoss": {
+    "name": "インジャスティス"
+  },
+  "zealotus": {
+    "name": "ジェルツシュ"
   }
 }

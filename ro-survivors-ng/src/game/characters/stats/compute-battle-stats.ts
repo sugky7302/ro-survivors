@@ -34,7 +34,7 @@ import type { AccountStash, GearInstance } from '../../inventory/account-stash';
 import { GearSlotKind, type WeaponType } from '../../items/item-identifiers';
 import { BASIC_ATTACK_SKILL_ID, EQUIPMENT_SLOTS } from '../../items/rarity.catalog';
 import { getJob } from '../../jobs';
-import type { PetCollection } from '../../pets';
+import { petBonuses, petDefinition, type PetCollection } from '../../pets';
 import { ACTIVE_SKILL_SPECS, PASSIVE_SKILL_SPECS, getJobSkillPool, type SkillHitFlags } from '../../skills';
 import { matchesTalentRoute } from '../../skills/advanced-skills.catalog';
 import { TALENT_CATALOG, getJobLineage, isSecondJobTalent, type TalentStartSkill } from '../../talents';
@@ -388,6 +388,21 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     cardDamage += stats.damageMult - beforeCards;
   }
 
+  if (input.pets && character.pet && petDefinition(character.pet)?.battleBonuses) {
+    for (const bonus of petBonuses(input.pets, character.pet)) {
+      applyStatDelta(stats, bonus.stat, bonus.value);
+      if (character.pet === 'aliza' && bonus.stat === 'potionMult') ext['alizaHealing'] = bonus.value;
+    }
+  }
+  const whispers = ext['giantWhisper'] ?? 0;
+  if (character.stats.str >= 80) stats.atk += whispers * 20;
+  if (character.stats.luk >= 80) stats.critChance += whispers * 0.03;
+  if (character.stats.dex >= 77 && ext['counterStunChance']) ext['counterStunChance'] *= 3;
+  if (ext['darkIllusion']) stats.castHaste += ext['darkIllusion'];
+  if (ext['performerDamage']) {
+    for (const skill of ['arrow_vulcan', 'dissonance']) getOrCreateSkillMod(skillMods, skill).dmg += ext['performerDamage'];
+  }
+
   // 鐘塔卡片：飛行魔書讓服事系每張額外 +1 INT／護甲；時間支配者提高 MATK。
   if (ext['rideword'] && jobLineage.includes('acolyte')) {
     stats.int += ext['rideword'];
@@ -637,7 +652,9 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   stats.speedMult = 1 + stats.speedBase + diminishRunStat(stats.speedMult - 1 - stats.speedBase);
 
   if (ext['timeholderMatk']) stats.matk *= 1 + ext['timeholderMatk'];
-  stats.maxHp = finalMaxHp(stats.maxHp + (ext['basilicaHp'] ?? 0));
+  const castleHp = (character.stats.vit >= 80 ? whispers * 0.03 : 0) +
+    (ext['darkIllusion'] && equippedCardIds.includes(4168) ? 0.1 : 0);
+  stats.maxHp = finalMaxHp((stats.maxHp + (ext['basilicaHp'] ?? 0)) * (1 + castleHp));
   stats.regen5 += stats.maxHp * stats.regenPct5;
 
   const {

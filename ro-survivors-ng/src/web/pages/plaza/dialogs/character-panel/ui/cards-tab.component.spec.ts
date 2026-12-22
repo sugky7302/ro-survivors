@@ -22,9 +22,9 @@ function memoryStorage() {
   };
 }
 
-it('C6 卡片冊載入原作 152 張立繪路徑，詳細資料使用 assets/cards/<id>.png', async () => {
+it('C6 卡片冊載入原作 163 張立繪路徑，詳細資料使用 assets/cards/<id>.png', async () => {
   const cardsWithArt = Object.values(CARD_CATALOG).filter(({ image }) => !!image);
-  expect(cardsWithArt).toHaveLength(152);
+  expect(cardsWithArt).toHaveLength(163);
   expect(CARD_CATALOG[4168]?.image).toBe('cards/4168.png');
   // 雪夜祭與玩具工廠的卡片編號不同，素材清單依共用圖檔編號索引。
   const cards = Object.fromEntries(cardsWithArt.map(({ name, image }) => [

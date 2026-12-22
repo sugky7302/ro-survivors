@@ -2196,6 +2196,264 @@
         "like": "payon_cave",
         "mult": 4.071721443416817
       }
+    },
+    {
+      "map": "gl_knt01",
+      "bgm": "glast",
+      "runLength": 720,
+      "mvpTime": 180,
+      "jobCap": 100,
+      "jobExp": 4,
+      "waves": [
+        {
+          "from": 0,
+          "to": 90,
+          "pool": [
+            "raydric",
+            "hall_rideword"
+          ],
+          "perSecond": 1.5,
+          "maxAlive": 66
+        },
+        {
+          "from": 90,
+          "to": 180,
+          "pool": [
+            "raydric",
+            "hall_rideword",
+            "raydric",
+            "raydric_archer"
+          ],
+          "perSecond": 2.2,
+          "maxAlive": 104
+        },
+        {
+          "from": 180,
+          "to": 360,
+          "pool": [
+            "raydric",
+            "hall_khalitzburg",
+            "hall_rideword",
+            "raydric_archer"
+          ],
+          "perSecond": 3,
+          "maxAlive": 150
+        },
+        {
+          "from": 360,
+          "to": 480,
+          "pool": [
+            "raydric",
+            "hall_khalitzburg",
+            "raydric_archer",
+            "raydric"
+          ],
+          "perSecond": 3.9,
+          "maxAlive": 205
+        },
+        {
+          "from": 480,
+          "to": 720,
+          "pool": [
+            "hall_khalitzburg",
+            "hall_rideword",
+            "raydric",
+            "raydric_archer",
+            "hall_khalitzburg"
+          ],
+          "perSecond": 4.5,
+          "maxAlive": 230
+        }
+      ],
+      "mobCurve": {
+        "like": "payon_cave",
+        "mult": 4.071721443416817
+      },
+      "ramp": {
+        "hp": 0.104,
+        "damage": 0.3,
+        "gems": 0.25,
+        "full": 450,
+        "early": {
+          "hp": 0.24,
+          "until": 60
+        }
+      },
+      "climb": 2.059,
+      "hpClimb": 2.091,
+      "mobHp": 0.95711,
+      "mobAtk": 0.857,
+      "mobDmg": 0.75,
+      "gemExp": 1.38,
+      "id": "gl_knt01",
+      "levels": "68–72",
+      "tier": 4,
+      "gsMin": 580,
+      "prerequisiteStageId": "biolab_b1",
+      "spawnCell": [
+        74,
+        102
+      ],
+      "mvpCell": [
+        74,
+        50
+      ],
+      "charExp": 3.15,
+      "monsters": [
+        "raydric",
+        "hall_rideword",
+        "raydric_archer",
+        "hall_khalitzburg",
+        "alice"
+      ],
+      "minis": [
+        {
+          "t": 180,
+          "id": "whisper_boss"
+        },
+        {
+          "t": 360,
+          "id": "mighty_raydric"
+        }
+      ],
+      "mvp": {
+        "t": 540,
+        "id": "dark_illusion"
+      },
+      "name": "stage.glKnt01.name",
+      "place": "stage.glKnt01.place",
+      "description": "stage.glKnt01.description"
+    },
+    {
+      "map": "gl_prison1",
+      "bgm": "glast",
+      "runLength": 720,
+      "mvpTime": 180,
+      "jobCap": 100,
+      "jobExp": 4,
+      "waves": [
+        {
+          "from": 0,
+          "to": 90,
+          "pool": [
+            "skel_prisoner",
+            "zombie_prisoner",
+            "prison_cramp"
+          ],
+          "perSecond": 1.5,
+          "maxAlive": 66
+        },
+        {
+          "from": 90,
+          "to": 180,
+          "pool": [
+            "skel_prisoner",
+            "zombie_prisoner",
+            "injustice",
+            "prison_cramp"
+          ],
+          "perSecond": 2.2,
+          "maxAlive": 104
+        },
+        {
+          "from": 180,
+          "to": 360,
+          "pool": [
+            "injustice",
+            "skel_prisoner",
+            "rybio",
+            "prison_hunter_fly"
+          ],
+          "perSecond": 3,
+          "maxAlive": 150
+        },
+        {
+          "from": 360,
+          "to": 480,
+          "pool": [
+            "injustice",
+            "rybio",
+            "phendark",
+            "prison_hunter_fly",
+            "skel_prisoner"
+          ],
+          "perSecond": 3.9,
+          "maxAlive": 205
+        },
+        {
+          "from": 480,
+          "to": 720,
+          "pool": [
+            "phendark",
+            "injustice",
+            "rybio",
+            "zombie_prisoner",
+            "phendark"
+          ],
+          "perSecond": 4.5,
+          "maxAlive": 230
+        }
+      ],
+      "mobCurve": {
+        "like": "payon_cave",
+        "mult": 4.560328016626836
+      },
+      "ramp": {
+        "hp": 0.104,
+        "damage": 0.3,
+        "gems": 0.25,
+        "full": 450,
+        "early": {
+          "hp": 0.24,
+          "until": 60
+        }
+      },
+      "climb": 2.059,
+      "hpClimb": 2.091,
+      "mobHp": 1.052821,
+      "mobAtk": 0.857,
+      "mobDmg": 0.75,
+      "gemExp": 1.38,
+      "id": "gl_prison1",
+      "levels": "72–76",
+      "tier": 4,
+      "gsMin": 610,
+      "prerequisiteStageId": "gl_knt01",
+      "spawnCell": [
+        52,
+        92
+      ],
+      "mvpCell": [
+        52,
+        40
+      ],
+      "charExp": 3.4,
+      "monsters": [
+        "skel_prisoner",
+        "zombie_prisoner",
+        "prison_cramp",
+        "injustice",
+        "rybio",
+        "prison_hunter_fly",
+        "phendark"
+      ],
+      "minis": [
+        {
+          "t": 180,
+          "id": "rybio_boss"
+        },
+        {
+          "t": 360,
+          "id": "injustice_boss"
+        }
+      ],
+      "mvp": {
+        "t": 540,
+        "id": "zealotus"
+      },
+      "name": "stage.glPrison1.name",
+      "place": "stage.glPrison1.place",
+      "description": "stage.glPrison1.description"
     }
   ],
   "specials": {

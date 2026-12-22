@@ -1703,5 +1703,24 @@
     "strafe": "Double Strafe",
     "arrowShower": "Arrow Shower",
     "volley": "Hunter's Volley"
+  },
+  "glastT4": {
+    "whisperBoss1": "Spectral Wail",
+    "whisperBoss2": "Will-o’-the-Wisps",
+    "mightyRaydric1": "Guard Charge",
+    "mightyRaydric2": "Guard Slash",
+    "darkIllusion1": "Illusion Charge",
+    "darkIllusion2": "Illusion Lances",
+    "darkIllusion3": "Meteor Storm",
+    "darkIllusion4": "Crossed Lances",
+    "rybioBoss1": "Sonic Blow",
+    "rybioBoss2": "Rybio Roar",
+    "rybioBoss3": "Infernal Stomp",
+    "injusticeBoss1": "Dark Wave",
+    "injusticeBoss2": "Back to Your Cells!",
+    "injusticeBoss3": "Shackles",
+    "zealotus1": "Whip Lash",
+    "zealotus2": "Chain Dance",
+    "zealotus3": "Teleport"
   }
 }

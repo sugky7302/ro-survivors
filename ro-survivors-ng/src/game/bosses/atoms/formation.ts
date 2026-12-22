@@ -99,9 +99,12 @@ export const formationHandlers = {
   /** 各線共用施放方向，僅第一線結算時播放音效與姿勢。 */
   LineFan(atom, host) {
     const from = castOrigin(host);
-    const heading = fieldAngle(from, host.target);
+    // 鎖鏈共用隨機起始角，各自只在指定扇區內偏移，保留可閃避的空隙。
+    const heading = atom.randomSector ? host.rng() * turn : fieldAngle(from, host.target);
     for (const [index, shift] of atom.offsets.entries()) {
-      warn(host, fieldLine(from, heading + shift, atom.length, atom.width), 0, atom.windupMs, atom.multiplier,
+      const angle = heading + shift + (atom.randomSector ? host.rng() * atom.randomSector : 0);
+      const delay = (atom.delayMs ?? 0) + index * (atom.intervalMs ?? 0);
+      warn(host, fieldLine(from, angle, atom.length, atom.width), delay, atom.windupMs, atom.multiplier,
         'quiet', { kind: 'tripleCut', first: index === 0 });
     }
   },

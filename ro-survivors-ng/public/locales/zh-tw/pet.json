@@ -78,7 +78,10 @@
       "sohee": "水月牽引",
       "spore": "孢子絆足",
       "whisper": "幽靈薄紗",
-      "willow": "柳枝纏繞"
+      "willow": "柳枝纏繞",
+      "alice": "女僕照護",
+      "aliza": "愛麗莎的療癒",
+      "zealotus": "魔女枷鎖"
     },
     "title": "寵物技能",
     "kafra": "{n} 卡普拉點數"
@@ -125,7 +128,10 @@
       "sohee": "鬼女",
       "spore": "魔菇",
       "whisper": "白幽靈",
-      "willow": "樹精"
+      "willow": "樹精",
+      "alice": "愛麗絲女僕",
+      "aliza": "愛麗莎",
+      "zealotus": "艾斯恩魔女"
     },
     "name": {
       "angeling": "天使波利",
@@ -155,7 +161,10 @@
       "sohee": "鬼女",
       "spore": "魔菇",
       "whisper": "白幽靈",
-      "willow": "樹精"
+      "willow": "樹精",
+      "alice": "愛麗絲女僕",
+      "aliza": "愛麗莎",
+      "zealotus": "艾斯恩魔女"
     },
     "needsCordial": "{pet}必須達到親密（{n}/{min}）。",
     "needsLoyal": "{pet}必須達到忠誠。",
@@ -175,6 +184,7 @@
     "agi": "AGI",
     "armor": "護甲",
     "castHaste": "詠唱速度",
+    "critMult": "爆擊傷害",
     "critChance": "暴擊",
     "damageMult": "傷害",
     "damageReduction": "傷害減免",
@@ -195,7 +205,9 @@
   "catONineTail": {
     "name": "狂暴月夜貓"
   },
-  "garm": { "name": "卡崙寶寶" },
+  "garm": {
+    "name": "卡崙寶寶"
+  },
   "darkSnakeLord": {
     "name": "蛇王"
   },
@@ -276,5 +288,14 @@
   },
   "willow": {
     "name": "樹精"
+  },
+  "alice": {
+    "name": "愛麗絲女僕"
+  },
+  "aliza": {
+    "name": "愛麗莎"
+  },
+  "zealotus": {
+    "name": "艾斯恩魔女"
   }
 }

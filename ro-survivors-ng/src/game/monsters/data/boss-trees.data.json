@@ -10449,6 +10449,675 @@
           }
         ]
       }
+    },
+    {
+      "monsterId": "whisper_boss",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "wail",
+          "nameKey": "battle.glastT4.whisperBoss1",
+          "cooldownMs": 7000,
+          "range": 255,
+          "lockMs": 2000,
+          "root": {
+            "type": "Circle",
+            "radius": 230,
+            "windupMs": 1350,
+            "multiplier": 1.9,
+            "style": "sound",
+            "id": "wail.effect"
+          }
+        },
+        {
+          "id": "wisps",
+          "nameKey": "battle.glastT4.whisperBoss2",
+          "cooldownMs": 9000,
+          "range": 630,
+          "lockMs": 2000,
+          "root": {
+            "type": "FallingCircles",
+            "count": 4,
+            "radius": 78,
+            "windupMs": 1200,
+            "intervalMs": 350,
+            "spread": 190,
+            "multiplier": 1.5,
+            "style": "dark",
+            "id": "wisps.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-wail",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "wail"
+                  },
+                  {
+                    "id": "cast-wisps",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "wisps"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "mighty_raydric",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "guard-charge",
+          "nameKey": "battle.glastT4.mightyRaydric1",
+          "cooldownMs": 7000,
+          "range": 460,
+          "lockMs": 2000,
+          "root": {
+            "type": "GroundCharge",
+            "trail": {
+              "material": "gold"
+            },
+            "length": 470,
+            "width": 80,
+            "windupMs": 1250,
+            "multiplier": 1.8,
+            "id": "guard-charge.effect"
+          }
+        },
+        {
+          "id": "guard-slash",
+          "nameKey": "battle.glastT4.mightyRaydric2",
+          "cooldownMs": 5000,
+          "range": 240,
+          "lockMs": 2000,
+          "root": {
+            "type": "Cone",
+            "radius": 235,
+            "halfAngle": 0.95,
+            "windupMs": 1100,
+            "multiplier": 1.9,
+            "style": "slash",
+            "id": "guard-slash.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-guard-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "guard-charge"
+                  },
+                  {
+                    "id": "cast-guard-slash",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "guard-slash"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "dark_illusion",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "illusion-charge",
+          "nameKey": "battle.glastT4.darkIllusion1",
+          "cooldownMs": 7000,
+          "range": 520,
+          "lockMs": 2000,
+          "root": {
+            "type": "GroundCharge",
+            "trail": {
+              "material": "dark"
+            },
+            "length": 530,
+            "width": 98,
+            "windupMs": 1350,
+            "multiplier": 2,
+            "id": "illusion-charge.effect"
+          }
+        },
+        {
+          "id": "lances",
+          "nameKey": "battle.glastT4.darkIllusion2",
+          "cooldownMs": 8000,
+          "range": 690,
+          "lockMs": 2000,
+          "root": {
+            "type": "ParallelLines",
+            "angles": [
+              1.5707963267948966
+            ],
+            "lanes": 3,
+            "spacing": 160,
+            "length": 960,
+            "width": 72,
+            "intervalMs": 0,
+            "laneGapMs": 0,
+            "windupMs": 1700,
+            "multiplier": 2.1,
+            "style": "ghostLine",
+            "centered": true,
+            "id": "lances.effect"
+          }
+        },
+        {
+          "id": "meteors",
+          "nameKey": "battle.glastT4.darkIllusion3",
+          "cooldownMs": 10000,
+          "range": 700,
+          "lockMs": 2000,
+          "root": {
+            "type": "FallingCircles",
+            "count": 7,
+            "radius": 86,
+            "windupMs": 1250,
+            "intervalMs": 230,
+            "spread": 265,
+            "multiplier": 1.9,
+            "style": "dark",
+            "id": "meteors.effect"
+          }
+        },
+        {
+          "id": "cross",
+          "nameKey": "battle.glastT4.darkIllusion4",
+          "cooldownMs": 15000,
+          "range": 690,
+          "tier3": true,
+          "lockMs": 2000,
+          "root": {
+            "type": "ParallelLines",
+            "angles": [
+              1.5707963267948966,
+              0
+            ],
+            "lanes": 3,
+            "spacing": 160,
+            "length": 960,
+            "width": 72,
+            "intervalMs": 0,
+            "laneGapMs": 0,
+            "windupMs": 2000,
+            "multiplier": 2.1,
+            "style": "ghostLine",
+            "centered": true,
+            "id": "cross.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-illusion-charge",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "illusion-charge"
+                  },
+                  {
+                    "id": "cast-lances",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "lances"
+                  },
+                  {
+                    "id": "cast-meteors",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "meteors"
+                  },
+                  {
+                    "id": "cast-cross",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "cross"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "rybio_boss",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "sonic",
+          "nameKey": "battle.glastT4.rybioBoss1",
+          "cooldownMs": 7000,
+          "range": 260,
+          "lockMs": 2000,
+          "root": {
+            "type": "Cone",
+            "radius": 240,
+            "halfAngle": 0.7,
+            "windupMs": 1000,
+            "multiplier": 1.2,
+            "style": "slash",
+            "count": 3,
+            "gapMs": 400,
+            "id": "sonic.effect"
+          }
+        },
+        {
+          "id": "roar",
+          "nameKey": "battle.glastT4.rybioBoss2",
+          "cooldownMs": 9000,
+          "range": 250,
+          "lockMs": 2000,
+          "root": {
+            "type": "Circle",
+            "radius": 240,
+            "windupMs": 1350,
+            "multiplier": 1.9,
+            "style": "sound",
+            "id": "roar.effect"
+          }
+        },
+        {
+          "id": "stomp",
+          "nameKey": "battle.glastT4.rybioBoss3",
+          "cooldownMs": 13000,
+          "range": 650,
+          "tier3": true,
+          "lockMs": 2000,
+          "root": {
+            "type": "FallingCircles",
+            "count": 5,
+            "radius": 80,
+            "windupMs": 1250,
+            "intervalMs": 300,
+            "spread": 230,
+            "multiplier": 1.7,
+            "style": "dust",
+            "id": "stomp.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-sonic",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "sonic"
+                  },
+                  {
+                    "id": "cast-roar",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "roar"
+                  },
+                  {
+                    "id": "cast-stomp",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "stomp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "injustice_boss",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "wave",
+          "nameKey": "battle.glastT4.injusticeBoss1",
+          "cooldownMs": 8000,
+          "range": 560,
+          "lockMs": 2000,
+          "root": {
+            "type": "Sequence",
+            "children": [
+              {
+                "type": "LineFan",
+                "id": "wave0",
+                "offsets": [
+                  0,
+                  -0.6,
+                  0.6
+                ],
+                "length": 520,
+                "width": 64,
+                "delayMs": 0,
+                "windupMs": 1300,
+                "multiplier": 2
+              },
+              {
+                "type": "LineFan",
+                "id": "wave1",
+                "offsets": [
+                  -0.3,
+                  0.3
+                ],
+                "length": 520,
+                "width": 64,
+                "delayMs": 600,
+                "windupMs": 1300,
+                "multiplier": 2
+              }
+            ],
+            "id": "wave.effect"
+          }
+        },
+        {
+          "id": "prisoners",
+          "nameKey": "battle.glastT4.injusticeBoss2",
+          "cooldownMs": 16000,
+          "range": 700,
+          "lockMs": 2000,
+          "root": {
+            "type": "Summon",
+            "minionId": "skel_prisoner",
+            "count": 4,
+            "id": "prisoners.effect"
+          }
+        },
+        {
+          "id": "shackles",
+          "nameKey": "battle.glastT4.injusticeBoss3",
+          "cooldownMs": 15000,
+          "range": 650,
+          "tier3": true,
+          "lockMs": 2000,
+          "root": {
+            "type": "FallingCircles",
+            "count": 6,
+            "radius": 82,
+            "windupMs": 1350,
+            "intervalMs": 280,
+            "spread": 240,
+            "multiplier": 1.8,
+            "style": "dark",
+            "id": "shackles.effect"
+          }
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-wave",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "wave"
+                  },
+                  {
+                    "id": "cast-prisoners",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "prisoners"
+                  },
+                  {
+                    "id": "cast-shackles",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "shackles"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "monsterId": "zealotus",
+      "revision": 1,
+      "attacks": [
+        {
+          "id": "whip",
+          "nameKey": "battle.glastT4.zealotus1",
+          "cooldownMs": 6000,
+          "range": 310,
+          "lockMs": 2000,
+          "root": {
+            "type": "ConeSweep",
+            "offsets": [
+              -0.2945243112740431,
+              -0.19634954084936207,
+              -0.09817477042468103,
+              0.0,
+              0.09817477042468103,
+              0.19634954084936207,
+              0.2945243112740431
+            ],
+            "randomReverse": true,
+            "faceTarget": true,
+            "radius": 300,
+            "halfAngle": 0.09817477042468103,
+            "intervalMs": 58,
+            "windupMs": 1100,
+            "windupStepMs": 0,
+            "multiplier": 15,
+            "style": "tail",
+            "id": "whip.effect"
+          }
+        },
+        {
+          "id": "chains",
+          "nameKey": "battle.glastT4.zealotus2",
+          "cooldownMs": 9000,
+          "range": 640,
+          "lockMs": 2000,
+          "root": {
+            "type": "LineFan",
+            "offsets": [
+              0.0,
+              2.356194490192345,
+              4.71238898038469,
+              0.7853981633974483,
+              3.141592653589793,
+              5.497787143782138,
+              1.5707963267948966,
+              3.9269908169872414
+            ],
+            "randomSector": 0.47123889803846897,
+            "intervalMs": 80,
+            "length": 620,
+            "width": 26,
+            "windupMs": 1250,
+            "multiplier": 10,
+            "id": "chains.effect"
+          }
+        },
+        {
+          "id": "teleport",
+          "nameKey": "battle.glastT4.zealotus3",
+          "cooldownMs": 14000,
+          "range": 1200,
+          "lockMs": 2000,
+          "root": {
+            "type": "ShadowBlink",
+            "count": 1,
+            "gapMs": 0,
+            "radius": 150,
+            "windupMs": 0,
+            "multiplier": 0,
+            "style": "dark",
+            "id": "teleport.effect"
+          },
+          "tier3": true
+        }
+      ],
+      "root": {
+        "id": "root",
+        "type": "Selector",
+        "policy": "priority",
+        "children": [
+          {
+            "id": "phase",
+            "type": "Action",
+            "kind": "AdvancePhase"
+          },
+          {
+            "id": "ordinary",
+            "type": "Sequence",
+            "children": [
+              {
+                "id": "can-select",
+                "type": "Condition",
+                "kind": "CanSelectAttack"
+              },
+              {
+                "id": "uniform",
+                "type": "Selector",
+                "policy": "uniformReady",
+                "children": [
+                  {
+                    "id": "cast-whip",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "whip"
+                  },
+                  {
+                    "id": "cast-chains",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "chains"
+                  },
+                  {
+                    "id": "cast-teleport",
+                    "type": "Action",
+                    "kind": "Cast",
+                    "attack": "teleport"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

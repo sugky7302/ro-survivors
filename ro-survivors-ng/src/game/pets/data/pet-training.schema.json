@@ -47,7 +47,10 @@
               "petite",
               "goblin_leader",
               "dark_snake_lord",
-              "garm"
+              "garm",
+              "alice",
+              "aliza",
+              "zealotus"
             ]
           },
           "additionalProperties": {
@@ -129,7 +132,10 @@
             "petite",
             "goblin_leader",
             "dark_snake_lord",
-            "garm"
+            "garm",
+            "alice",
+            "aliza",
+            "zealotus"
           ]
         }
       },
