@@ -55,6 +55,9 @@
       "babyDesertWolf": "子狼の疾走",
       "bonGun": "墓守の封印",
       "catONineTail": "九尾の霊爪",
+      "alice": "メイドの看護",
+      "aliza": "エリザの癒し",
+      "zealotus": "魔女の枷",
       "darkSnakeLord": "蛇王のまなざし",
       "dokebi": "鬼火の一撃",
       "drops": "熱砂の跳撃",
@@ -101,6 +104,9 @@
       "babyDesertWolf": "子デザートウルフ",
       "bonGun": "ボンゴン",
       "catONineTail": "キャットナインテール",
+      "alice": "アリス",
+      "aliza": "エリザ",
+      "zealotus": "ジェルツシュ",
       "darkSnakeLord": "エビルスネークロード",
       "dokebi": "ドケビ",
       "drops": "ドロップス",
@@ -130,6 +136,9 @@
       "babyDesertWolf": "子デザートウルフ",
       "bonGun": "ボンゴン",
       "catONineTail": "キャットナインテール",
+      "alice": "アリス",
+      "aliza": "エリザ",
+      "zealotus": "ジェルツシュ",
       "darkSnakeLord": "エビルスネークロード",
       "dokebi": "ドケビ",
       "drops": "ドロップス",
@@ -172,6 +181,7 @@
     "agi": "AGI",
     "armor": "防御力",
     "castHaste": "詠唱速度",
+    "critMult": "クリティカルダメージ",
     "critChance": "クリティカル",
     "damageMult": "ダメージ",
     "damageReduction": "ダメージ軽減",
@@ -272,5 +282,14 @@
   },
   "willow": {
     "name": "ウィロー"
+  },
+  "alice": {
+    "name": "アリス"
+  },
+  "aliza": {
+    "name": "エリザ"
+  },
+  "zealotus": {
+    "name": "ジェルツシュ"
   }
 }

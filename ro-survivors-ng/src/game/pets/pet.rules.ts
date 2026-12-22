@@ -92,7 +92,7 @@ export function buyPetAccessory(collection: PetCollection, id: string, kafra: nu
   };
 }
 
-/** 驗證來源寵物的忠誠度和目標擊殺數。成功時新增進化後的寵物。 */
+/** 來源寵物須忠誠，愛麗莎免擊殺門檻。成功時保留原寵物並新增進化後的寵物。 */
 export function evolvePet(
   collection: PetCollection, id: string, kills: Readonly<Record<string, number>>, now: number,
 ): PetEvolutionResult {
@@ -101,6 +101,6 @@ export function evolvePet(
   if (Object.hasOwn(collection.pets, id)) return { ok: false, reason: 'already-owned' };
   if (!Object.hasOwn(collection.pets, base)) return { ok: false, reason: 'missing-parent' };
   if (collection.pets[base].intimacy < PET_INTIMACY_TIERS[2].min) return { ok: false, reason: 'not-loyal' };
-  if (!((kills[id] ?? 0) >= PET_EVOLUTION_KILLS)) return { ok: false, reason: 'not-enough-kills' };
+  if (id !== 'aliza' && (kills[id] ?? 0) < PET_EVOLUTION_KILLS) return { ok: false, reason: 'not-enough-kills' };
   return { ok: true, collection: grantPet(collection, id, now) };
 }

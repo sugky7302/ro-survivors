@@ -16,10 +16,10 @@ import {
 } from './index';
 
 describe('game/cards 靜態資料完整性', () => {
-  it('包含完整 149 張卡片與 8 個篩選頁籤', () => {
-    expect(Object.keys(CARD_CATALOG)).toHaveLength(149);
+  it('包含完整 160 張卡片與 8 個篩選頁籤', () => {
+    expect(Object.keys(CARD_CATALOG)).toHaveLength(160);
     expect(CARD_FILTER_SLOTS).toHaveLength(8);
-    expect(listCardsByFilter('all')).toHaveLength(149);
+    expect(listCardsByFilter('all')).toHaveLength(160);
   });
 
   it('每張卡片皆具合法部位，且一般卡片具數值加成（僅巴風特卡 94148 為特殊戰鬥效果）', () => {

@@ -194,7 +194,9 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     const script = this.waveState.script;
     const mobExp = monster.exp * (monster.elite ? 5 : 1);
     const baseGain =
-      mobExp * (1 + (this.derived.ext['killExpBonus'] ?? 0)) *
+      mobExp * (1 + (this.derived.ext['killExpBonus'] ?? 0) +
+        (this.derived.ext['undeadExp'] && getMonsterAttributes(monster.defId)?.race === MonsterRace.Undead
+          ? this.derived.ext['undeadExp'] : 0)) *
       script.charExpMult *
       (huntWithAltarBonus(this.config.hunt, altarBonus)?.rewards.exp ?? 1 + altarBonus) *
       levelDiffExpPenalty(this.charTrackBaseLevel, Math.max(script.dynamicLevel?.mobLevel ?? 0, script.mobLevels?.[monster.defId] ?? monster.def.level));

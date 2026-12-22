@@ -3544,6 +3544,253 @@
             "text": "card.4625.effect.1"
           }
         ]
+      },
+      "4133": {
+        "id": 4133,
+        "name": "card.4133.name",
+        "englishName": "card.4133.name",
+        "monster": "raydric",
+        "compound": "garment",
+        "tier": 4,
+        "image": "cards/4133.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "neutralResist",
+                "value": 0.2
+              }
+            ],
+            "text": "card.4133.effect.1"
+          }
+        ]
+      },
+      "4169": {
+        "id": 4169,
+        "name": "card.4169.name",
+        "englishName": "card.4169.name",
+        "monster": "dark_illusion",
+        "compound": "headgear",
+        "tier": 4,
+        "image": "cards/4169.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "darkIllusion",
+                "value": 0.2
+              }
+            ],
+            "text": "card.4169.effect.1"
+          }
+        ]
+      },
+      "4187": {
+        "id": 4187,
+        "name": "card.4187.name",
+        "englishName": "card.4187.name",
+        "monster": "raydric_archer",
+        "compound": "accessory",
+        "tier": 4,
+        "image": "cards/4187.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "dex",
+                "value": 2
+              }
+            ],
+            "text": "card.4187.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "basicAttackSpeed",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4187.effect.2"
+          }
+        ]
+      },
+      "4253": {
+        "id": 4253,
+        "name": "card.4253.name",
+        "englishName": "card.4253.name",
+        "monster": "alice",
+        "compound": "shield",
+        "tier": 4,
+        "image": "cards/4253.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "aliceGuard",
+                "value": 0.4
+              }
+            ],
+            "text": "card.4253.effect.1"
+          }
+        ]
+      },
+      "4303": {
+        "id": 4303,
+        "name": "card.4303.name",
+        "englishName": "card.4303.name",
+        "monster": "whisper_boss",
+        "compound": "garment",
+        "tier": 4,
+        "image": "cards/4303.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.02
+              }
+            ],
+            "text": "card.4303.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "giantWhisper",
+                "value": 1
+              }
+            ],
+            "text": "card.4303.effect.2"
+          }
+        ]
+      },
+      "4194": {
+        "id": 4194,
+        "name": "card.4194.name",
+        "englishName": "card.4194.name",
+        "monster": "rybio",
+        "compound": "armor",
+        "tier": 4,
+        "image": "cards/4194.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "counterStunChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4194.effect.1"
+          }
+        ]
+      },
+      "4222": {
+        "id": 4222,
+        "name": "card.4222.name",
+        "englishName": "card.4222.name",
+        "monster": "skel_prisoner",
+        "compound": "armor",
+        "tier": 4,
+        "image": "cards/4222.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "counterSleepChance",
+                "value": 0.03
+              }
+            ],
+            "text": "card.4222.effect.1"
+          }
+        ]
+      },
+      "4268": {
+        "id": 4268,
+        "name": "card.4268.name",
+        "englishName": "card.4268.name",
+        "monster": "injustice",
+        "compound": "weapon",
+        "tier": 4,
+        "image": "cards/4268.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "sonicBlowChance",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4268.effect.1"
+          }
+        ]
+      },
+      "4275": {
+        "id": 4275,
+        "name": "card.4275.name",
+        "englishName": "card.4275.name",
+        "monster": "zombie_prisoner",
+        "compound": "shoes",
+        "tier": 4,
+        "image": "cards/4275.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "undeadExp",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4275.effect.1"
+          }
+        ]
+      },
+      "4277": {
+        "id": 4277,
+        "name": "card.4277.name",
+        "englishName": "card.4277.name",
+        "monster": "zealotus",
+        "compound": "shield",
+        "tier": 4,
+        "image": "cards/4277.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "luk",
+                "value": 2
+              }
+            ],
+            "text": "card.4277.effect.1"
+          },
+          {
+            "effects": [
+              {
+                "stat": "performerDamage",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4277.effect.2"
+          }
+        ]
+      },
+      "4329": {
+        "id": 4329,
+        "name": "card.4329.name",
+        "englishName": "card.4329.name",
+        "monster": "phendark",
+        "compound": "weapon",
+        "tier": 4,
+        "image": "cards/4329.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "humanDrain",
+                "value": 0.01
+              }
+            ],
+            "text": "card.4329.effect.1"
+          }
+        ]
       }
     }
   }

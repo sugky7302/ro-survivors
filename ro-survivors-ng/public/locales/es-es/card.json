@@ -1032,5 +1032,74 @@
     "effect": {
       "1": "MATK +15%.\n<strong>Al atacar a un enemigo con magia</strong>, detienes a los monstros normales cercanos durante 1,5 s.\nRecarga de 10 s."
     }
+  },
+  "4133": {
+    "name": "Raydric Carta",
+    "effect": {
+      "1": "Daño neutral −20%"
+    }
+  },
+  "4169": {
+    "name": "Dark Illusion Carta",
+    "effect": {
+      "1": "Tiempo de lanzamiento -20%. Con la carta Dark Lord, PS máx. +10%."
+    }
+  },
+  "4187": {
+    "name": "Raydric Archer Carta",
+    "effect": {
+      "1": "DEX +2",
+      "2": "+5% de velocidad de ataque básico"
+    }
+  },
+  "4253": {
+    "name": "Alice Carta",
+    "effect": {
+      "1": "Daño físico recibido de minijefes y MVP -40%, de monstruos normales y élites +40%."
+    }
+  },
+  "4303": {
+    "name": "Giant Whisper Carta",
+    "effect": {
+      "1": "FLEE +2%",
+      "2": "Atributos base\nSTR ≥ 80 → ATK +20\nVIT ≥ 80 → HP +3%\nLUK ≥ 80 → CRI +3%"
+    }
+  },
+  "4194": {
+    "name": "Rybio Carta",
+    "effect": {
+      "1": "3% de probabilidad al recibir un golpe físico de aturdir al atacante 2 s. Con DEX base 77 o más, 9%. No afecta a jefes."
+    }
+  },
+  "4222": {
+    "name": "Skeleton Prisoner Carta",
+    "effect": {
+      "1": "3% de probabilidad al recibir un golpe físico de dormir al atacante 3 s. Cualquier daño lo despierta. No afecta a jefes."
+    }
+  },
+  "4268": {
+    "name": "Injustice Carta",
+    "effect": {
+      "1": "8% de probabilidad al golpear con ataques físicos de lanzar Sonic Blow Nv. 1 a ese enemigo."
+    }
+  },
+  "4275": {
+    "name": "Zombie Prisoner Carta",
+    "effect": {
+      "1": "EXP de monstruos no muertos +10%"
+    }
+  },
+  "4277": {
+    "name": "Zealotus Carta",
+    "effect": {
+      "1": "LUK +2",
+      "2": "Daño de Arrow Vulcan y Dissonance +10%"
+    }
+  },
+  "4329": {
+    "name": "Phendark Carta",
+    "effect": {
+      "1": "Los ataques físicos cuerpo a cuerpo absorben como HP el 1% del daño a monstruos semihumanos y jugadores. Comparte el límite de robo de vida."
+    }
   }
 }

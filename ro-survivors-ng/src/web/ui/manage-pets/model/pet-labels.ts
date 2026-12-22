@@ -14,6 +14,7 @@ const labels: Readonly<Record<PetBonus['stat'], string>> = {
   int: 'pet.bonus.int',
   dex: 'pet.bonus.dex',
   luk: 'pet.bonus.luk',
+  critMult: 'pet.bonus.critMult',
   critChance: 'pet.bonus.critChance',
   damageMult: 'pet.bonus.damageMult',
   maxHp: 'pet.bonus.maxHp',
@@ -35,7 +36,7 @@ export function petBonusLabel(stat: PetBonus['stat']): string {
 }
 
 const percentage = new Set<PetBonus['stat']>([
-  'critChance',
+  'critMult', 'critChance',
   'damageMult',
   'haste',
   'flee',

@@ -70,8 +70,10 @@ function withForgeSkillEvents(
   host: SkillExecutionHost, spec: ActiveSkillSpec, eff: ReturnType<typeof computeEffectiveSkillMod>,
   slot: RuntimeSkillSlot, up?: SkillModDelta,
 ): SkillExecutionHost {
-  if (!eff.forge) return host;
-  const healing = eff.forge.healing;
+  // 藥水投擲已計入道具治療倍率，不能再套用愛麗莎的技能治療。
+  const petHealing = spec.id === 'potion_pitcher' ? 0 : host.derived.ext['alizaHealing'] ?? 0;
+  if (!eff.forge && !petHealing) return host;
+  const healing = (eff.forge?.healing ?? 1) * (1 + petHealing);
   const damageFor = (id: string, element: string, damage: number): number => {
     if (id !== spec.id || element === spec.element || eff.dmgFactor === 0) return damage;
     const actual = computeEffectiveSkillMod(slot, spec, host.stats, host.derived, host.easyMode, up, element);

@@ -236,6 +236,31 @@
         "growth": 0.035,
         "cooldown": 26,
         "duration": 3
+      },
+      "alice": {
+        "name": "pet.training.signature.alice",
+        "icon": "al_heal",
+        "kind": "heal",
+        "value": 0.025,
+        "growth": 0.005,
+        "cooldown": 20
+      },
+      "aliza": {
+        "name": "pet.training.signature.aliza",
+        "icon": "al_heal",
+        "kind": "heal",
+        "value": 0.025,
+        "growth": 0.005,
+        "cooldown": 20
+      },
+      "zealotus": {
+        "name": "pet.training.signature.zealotus",
+        "icon": "al_decreaseagi",
+        "kind": "slow",
+        "value": 0.23,
+        "growth": 0.035,
+        "cooldown": 26,
+        "duration": 3
       }
     }
   }

@@ -28,7 +28,7 @@ export const waveAtoms = {
   ParallelLines(atom, context) {
     const { handle, now, target } = context;
     const half = atom.length / 2;
-    const shared = atom.sharedShift ? context.rng() * atom.spacing : undefined;
+    const shared = atom.centered ? 0 : atom.sharedShift ? context.rng() * atom.spacing : undefined;
     for (const [wave, angle] of atom.angles.entries()) {
       const shift = shared ?? context.rng() * atom.spacing;
       const dx = Math.cos(angle);

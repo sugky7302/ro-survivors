@@ -1032,5 +1032,74 @@
     "effect": {
       "1": "MATK +15%.\n<strong>Ao atacar um inimigo com magia</strong>, você paralisa os monstros normais próximos por 1,5 s.\nRecarga de 10 s."
     }
+  },
+  "4133": {
+    "name": "Raydric Carta",
+    "effect": {
+      "1": "Dano neutro −20%"
+    }
+  },
+  "4169": {
+    "name": "Ilusão das Trevas Carta",
+    "effect": {
+      "1": "Tempo de conjuração -20%. Com a Carta Senhor das Trevas, HP máx. +10%."
+    }
+  },
+  "4187": {
+    "name": "Raydric Arqueiro Carta",
+    "effect": {
+      "1": "DEX +2",
+      "2": "+5% de velocidade de ataque básico"
+    }
+  },
+  "4253": {
+    "name": "Alice Carta",
+    "effect": {
+      "1": "Dano físico recebido de minichefes e MVPs -40%, de monstros normais e de elite +40%."
+    }
+  },
+  "4303": {
+    "name": "Sussurro Gigante Carta",
+    "effect": {
+      "1": "FLEE +2%",
+      "2": "Atributos base\nSTR ≥ 80 → ATK +20\nVIT ≥ 80 → HP +3%\nLUK ≥ 80 → CRI +3%"
+    }
+  },
+  "4194": {
+    "name": "Rybio Carta",
+    "effect": {
+      "1": "3% de chance ao receber um golpe físico de atordoar o atacante por 2 s. Com DEX base 77 ou mais, 9%. Não afeta chefes."
+    }
+  },
+  "4222": {
+    "name": "Prisioneiro Esqueleto Carta",
+    "effect": {
+      "1": "3% de chance ao receber um golpe físico de adormecer o atacante por 3 s. Qualquer dano o desperta. Não afeta chefes."
+    }
+  },
+  "4268": {
+    "name": "Injustiça Carta",
+    "effect": {
+      "1": "8% de chance ao atingir com ataques físicos de lançar Lâminas Destruidoras Nv. 1 nesse inimigo."
+    }
+  },
+  "4275": {
+    "name": "Prisioneiro Zumbi Carta",
+    "effect": {
+      "1": "EXP de monstros Mortos-Vivos +10%"
+    }
+  },
+  "4277": {
+    "name": "Zealotus Carta",
+    "effect": {
+      "1": "LUK +2",
+      "2": "Dano de Vulcão de Flechas e Dissonância +10%"
+    }
+  },
+  "4329": {
+    "name": "Phendark Carta",
+    "effect": {
+      "1": "Ataques físicos corpo a corpo absorvem como HP 1% do dano a monstros Humanoides e jogadores. Compartilha o limite de roubo de vida."
+    }
   }
 }

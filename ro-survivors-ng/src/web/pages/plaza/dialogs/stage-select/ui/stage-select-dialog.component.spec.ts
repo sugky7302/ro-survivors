@@ -77,12 +77,12 @@ function setup(progress: Partial<CharacterV1> = {}) {
   return { fixture, root, click, depart, storage };
 }
 
-it('E1 顯示十五張關卡橫幅，等級不足的關卡不能出發且不受上一張橫幅失敗影響', () => {
+it('E1 顯示十七張關卡橫幅，等級不足的關卡不能出發且不受上一張橫幅失敗影響', () => {
   const { root, click, fixture } = setup({ level: 40 });
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
   fixture.detectChanges();
   const stageIds = ['prontera', 'sewer', 'sunken', 'byalan', 'payon', 'payon_cave', 'prt_castle', 'geffen',
-    'goblin_camp', 'goblin_throne', 'pyramid', 'glast_heim', 'geffen_dungeon', 'clock_tower', 'biolab_b1'];
+    'goblin_camp', 'goblin_throne', 'pyramid', 'glast_heim', 'geffen_dungeon', 'clock_tower', 'biolab_b1', 'gl_knt01', 'gl_prison1'];
   const rows = Array.from(root.querySelectorAll('[data-stage]'), (row) => row.getAttribute('data-stage'));
   expect(rows).toEqual(stageIds);
   const banner = () => root.querySelector<HTMLImageElement>('.banner-box img')!;
@@ -698,7 +698,7 @@ it('達標角色從每個一般狩獵入口都能進入既有難度確認並送�
   const launched = vi.fn();
   fixture.componentInstance.launched.subscribe(launched);
   const hunts = listWorldEntries(true).filter(entry => entry.mode === WorldEntryMode.Hunt);
-  expect(hunts).toHaveLength(18);
+  expect(hunts).toHaveLength(20);
   for (const entry of hunts) {
     click('[data-location="' + entry.locationId + '"]');
     if (root.querySelector('.floors')) click('[data-entry="' + entry.entryId + '"]');

@@ -412,6 +412,27 @@ describe('狩獵入口的指定掉落', () => {
       monster: monster(id, 'normal'), rng: () => 0, ...overrides }).pickups;
   }
 
+  it('女僕卡與蛋分開判定，蛋固定 1% 且持有後不再掉落', () => {
+    const noEgg = new Set<string>();
+    const drops = (draw: number) => defeat('gl_knt01', 'alice', { noEgg, rng: () => draw }).map(p => p.itemId);
+    expect(drops(0.01)).not.toContain(9027);
+    expect(drops(0.0099)).toContain(9027);
+    expect(noEgg.has('alice')).toBe(true);
+    const repeat = drops(0);
+    expect(repeat).toContain(4253);
+    expect(repeat).not.toContain(9027);
+  });
+
+  it('監獄的頭目與同名魔物共享卡片，魔女另掉寵物蛋', () => {
+    for (const [id, card] of [['rybio', 4194], ['injustice', 4268]] as const) {
+      expect(defeat('gl_prison1', id).map(p => p.itemId)).toContain(card);
+      expect(defeat('gl_prison1', id + '_boss', { monster: monster(id + '_boss', 'mini') })
+        .map(p => p.itemId)).toContain(card);
+    }
+    expect(defeat('gl_prison1', 'zealotus', { monster: monster('zealotus', 'mvp') })
+      .map(p => p.itemId)).toEqual(expect.arrayContaining([4277, 9026]));
+  });
+
   it.each([
     ['toy_factory', 'stormy_knight', 'mvp', 18725],
     ['toy_factory', 'hatii', 'mini', 2311],
@@ -430,10 +451,10 @@ describe('狩獵入口的指定掉落', () => {
     expect(defeat(stage, id, { monster: target, isStory: true }).map(p => p.itemId)).not.toContain(itemId);
     expect(huntPool('hunt_byalan', id, true).equipment.map(row => row.id)).not.toContain(itemId);
     expect(listHuntSources(true).filter(row => row.id === itemId).map(row => row.stageId))
-      // 鐘塔管理者也掉落 2108，因此這件裝備有兩個來源。
-      .toEqual(itemId === 2108 ? [stage, 'clock_tower'] : [stage]);
-    // 鐘塔屬於基礎關卡，其管理者同樣掉落 2108。
-    expect(listHuntSources(false).some(row => row.id === itemId && row.stageId !== 'clock_tower')).toBe(false);
+      .toEqual(itemId === 2108 ? [stage, 'clock_tower', 'gl_knt01'] : [stage]);
+    // 關閉擴充後仍可在鐘塔與古城騎士團取得 2108。
+    expect(listHuntSources(false).filter(row => row.id === itemId).map(row => row.stageId))
+      .toEqual(itemId === 2108 ? ['clock_tower', 'gl_knt01'] : []);
   });
 
   // 依 T54 的上游來源逐一核對。裝備順序會影響同一種子擲骰的結果。

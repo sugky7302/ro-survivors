@@ -55,6 +55,9 @@
       "babyDesertWolf": "Corrida do Lobinho",
       "bonGun": "Selo da Tumba",
       "catONineTail": "Garra Espectral",
+      "alice": "Cuidados da criada",
+      "aliza": "Cura de Aliza da Mansão",
+      "zealotus": "Grilhões da bruxa",
       "darkSnakeLord": "Olhar do Rei Serpente",
       "dokebi": "Martelada de Brasas",
       "drops": "Salto Ardente",
@@ -101,6 +104,9 @@
       "babyDesertWolf": "Filhote de Lobo do Deserto",
       "bonGun": "Bongun",
       "catONineTail": "Gato de Nove Caudas",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus",
       "darkSnakeLord": "Senhor Serpente Maligno",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -130,6 +136,9 @@
       "babyDesertWolf": "Filhote de Lobo do Deserto",
       "bonGun": "Bongun",
       "catONineTail": "Gato de Nove Caudas",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus",
       "darkSnakeLord": "Senhor Serpente Maligno",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -172,6 +181,7 @@
     "agi": "AGI",
     "armor": "Defesa",
     "castHaste": "Velocidade de conjuração",
+    "critMult": "Dano crítico",
     "critChance": "Crítico",
     "damageMult": "Dano",
     "damageReduction": "Redução de dano",
@@ -272,5 +282,14 @@
   },
   "willow": {
     "name": "Salgueiro"
+  },
+  "alice": {
+    "name": "Alice"
+  },
+  "aliza": {
+    "name": "Aliza"
+  },
+  "zealotus": {
+    "name": "Zealotus"
   }
 }

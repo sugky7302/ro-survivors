@@ -2,7 +2,7 @@ import type { DamageElement, HitModifiers } from './damage-factors';
 
 /** 首領樹傳遞的是資料表中的招式鍵。未指定魔法的近身招式與衝撞保留物理判定。 */
 const SPELLS: Readonly<Partial<Record<DamageElement, readonly string[]>>> = {
-  fire: ['Fuego fatuo', 'Fuego de zorro', 'Abanico de llamas', 'Luna de fuego', 'Aliento de fuego', 'Lluvia de brasas'],
+  fire: ['battle.glastT4.darkIllusion3', 'Fuego fatuo', 'Fuego de zorro', 'Abanico de llamas', 'Luna de fuego', 'Aliento de fuego', 'Lluvia de brasas'],
   water: ['Marejada', 'Remolino', 'Oleaje', 'Estallido glacial', 'Lanza de hielo', 'Nova gélida', 'Ventisca',
     'battle.announcement.lakeFlood', 'battle.announcement.lakeWhirlpool', 'battle.deepTide.rings',
     'battle.deepTide.lanes', 'battle.deepTide.doubleRing', 'battle.deepTide.pillars'],
@@ -10,7 +10,8 @@ const SPELLS: Readonly<Partial<Record<DamageElement, readonly string[]>>> = {
   holy: ['Luz sagrada', 'Juicio del cielo'],
   earth: ['Terremoto', 'Terremoto por cuadrantes', 'battle.maya.tremor'],
   poison: ['Marea venenosa', 'Trazos venenosos', 'Peste de cloaca'],
-  dark: ['Bola oscura', 'Tormenta oscura', 'Maldición de la momia', 'battle.bossAttack.darkMeteors',
+  dark: ['battle.glastT4.whisperBoss2', 'battle.glastT4.injusticeBoss1', 'battle.glastT4.injusticeBoss3',
+    'Bola oscura', 'Tormenta oscura', 'Maldición de la momia', 'battle.bossAttack.darkMeteors',
     'battle.bossAttack.darkWave', 'battle.bossAttack.darkJudgment', 'battle.bossAttack.moonlessNight'],
 };
 

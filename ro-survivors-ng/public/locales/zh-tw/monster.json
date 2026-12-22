@@ -705,5 +705,59 @@
   },
   "labHunter": {
     "name": "闇●獵人"
+  },
+  "hallRideword": {
+    "name": "飛行魔書"
+  },
+  "raydric": {
+    "name": "幽靈劍士"
+  },
+  "raydricArcher": {
+    "name": "幽靈弓箭手"
+  },
+  "alice": {
+    "name": "愛麗絲女僕"
+  },
+  "hallKhalitzburg": {
+    "name": "卡利斯格"
+  },
+  "whisperBoss": {
+    "name": "巨大白幽靈"
+  },
+  "mightyRaydric": {
+    "name": "雄壯幽靈劍士"
+  },
+  "darkIllusion": {
+    "name": "迷幻之王"
+  },
+  "skelPrisoner": {
+    "name": "邪骸戰俘"
+  },
+  "zombiePrisoner": {
+    "name": "腐屍戰俘"
+  },
+  "prisonCramp": {
+    "name": "藍鼠"
+  },
+  "prisonHunterFly": {
+    "name": "赤蒼蠅"
+  },
+  "injustice": {
+    "name": "邪惡使者"
+  },
+  "rybio": {
+    "name": "瑞比歐"
+  },
+  "phendark": {
+    "name": "阿修羅狂戰士"
+  },
+  "rybioBoss": {
+    "name": "瑞比歐"
+  },
+  "injusticeBoss": {
+    "name": "邪惡使者"
+  },
+  "zealotus": {
+    "name": "艾斯恩魔女"
   }
 }

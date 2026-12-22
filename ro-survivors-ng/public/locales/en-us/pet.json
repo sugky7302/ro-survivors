@@ -55,6 +55,9 @@
       "babyDesertWolf": "Wolf Pup Sprint",
       "bonGun": "Graveward Seal",
       "catONineTail": "Spectral Claw",
+      "alice": "Maid’s Care",
+      "aliza": "Aliza’s Remedy",
+      "zealotus": "Witch’s Shackles",
       "darkSnakeLord": "Serpent King’s Gaze",
       "dokebi": "Ember Mallet",
       "drops": "Searing Hop",
@@ -101,6 +104,9 @@
       "babyDesertWolf": "Baby Desert Wolf",
       "bonGun": "Bongun",
       "catONineTail": "Cat O' Nine Tails",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus",
       "darkSnakeLord": "Evil Snake Lord",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -130,6 +136,9 @@
       "babyDesertWolf": "Baby Desert Wolf",
       "bonGun": "Bongun",
       "catONineTail": "Cat O' Nine Tails",
+      "alice": "Alice",
+      "aliza": "Aliza",
+      "zealotus": "Zealotus",
       "darkSnakeLord": "Evil Snake Lord",
       "dokebi": "Dokebi",
       "drops": "Drops",
@@ -172,6 +181,7 @@
     "agi": "AGI",
     "armor": "Defense",
     "castHaste": "Cast Speed",
+    "critMult": "Critical damage",
     "critChance": "Critical",
     "damageMult": "Damage",
     "damageReduction": "Damage reduction",
@@ -272,5 +282,14 @@
   },
   "willow": {
     "name": "Willow"
+  },
+  "alice": {
+    "name": "Alice"
+  },
+  "aliza": {
+    "name": "Aliza"
+  },
+  "zealotus": {
+    "name": "Zealotus"
   }
 }

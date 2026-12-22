@@ -705,5 +705,59 @@
   },
   "labHunter": {
     "name": "Dark Hunter"
+  },
+  "hallRideword": {
+    "name": "Rideword"
+  },
+  "raydric": {
+    "name": "Raydric"
+  },
+  "raydricArcher": {
+    "name": "Raydric Archer"
+  },
+  "alice": {
+    "name": "Alice"
+  },
+  "hallKhalitzburg": {
+    "name": "Khalitzburg"
+  },
+  "whisperBoss": {
+    "name": "Giant Whisper"
+  },
+  "mightyRaydric": {
+    "name": "Mighty Raydric"
+  },
+  "darkIllusion": {
+    "name": "Dark Illusion"
+  },
+  "skelPrisoner": {
+    "name": "Skeleton Prisoner"
+  },
+  "zombiePrisoner": {
+    "name": "Zombie Prisoner"
+  },
+  "prisonCramp": {
+    "name": "Cramp"
+  },
+  "prisonHunterFly": {
+    "name": "Hunter Fly"
+  },
+  "injustice": {
+    "name": "Injustice"
+  },
+  "rybio": {
+    "name": "Rybio"
+  },
+  "phendark": {
+    "name": "Phendark"
+  },
+  "rybioBoss": {
+    "name": "Rybio"
+  },
+  "injusticeBoss": {
+    "name": "Injustice"
+  },
+  "zealotus": {
+    "name": "Zealotus"
   }
 }

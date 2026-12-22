@@ -40,6 +40,7 @@ export const formationAtoms = [
   z.strictObject({ id, type: z.literal('AimedCones'), count, intervalMs: ms, cone: formationParams.cone }),
   z.strictObject({ id, type: z.literal('PursuitSpin'), windupMs: stepped, spin: formationParams.spin }),
   z.strictObject({ id, type: z.literal('LineFan'), offsets: z.array(z.number()).min(1).max(16),
+    randomSector: positive.optional(), intervalMs: ms.optional(), delayMs: ms.optional(),
     length: positive, width: positive, ...damage }),
   z.strictObject({ id, type: z.literal('ThrowBlade'), length: positive, width: positive,
     windupMs: ms, flight: formationParams.flight }),

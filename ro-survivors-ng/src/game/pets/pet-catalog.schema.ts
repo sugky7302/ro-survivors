@@ -6,17 +6,18 @@ export const petIdSchema = z.enum([
   'spore', 'poison_spore', 'poporing', 'smokie', 'dokebi',
   'nine_tail', 'willow', 'angeling', 'munak', 'bon_gun',
   'sohee', 'hyegun', 'cat_o_nine_tail', 'moonlight', 'petite',
-  'goblin_leader', 'dark_snake_lord',
+  'goblin_leader', 'dark_snake_lord', 'alice', 'aliza', 'zealotus',
 ]);
 const stat = z.enum([
   'luk', 'critChance', 'damageMult', 'str', 'vit', 'maxHp',
   'int', 'haste', 'regen', 'flee', 'dex', 'damageReduction',
   'agi', 'castHaste', 'maxHpPct', 'potionMult', 'armor', 'regenMoving',
-  'speedMult',
+  'speedMult', 'critMult',
 ]);
 const bonus = z.strictObject({stat, value: z.number()}).readonly();
 const pet = z.strictObject({
   id: petIdSchema, egg: z.number().int().positive(), acc: z.number().int().positive().optional(),
+  battleBonuses: z.literal(true).optional(),
   bonuses: z.array(bonus).readonly(), accessorySprite: z.boolean().optional(),
   from: petIdSchema.optional(), secret: z.boolean().optional(), scale: z.number().positive().optional(),
 }).readonly();

@@ -301,5 +301,15 @@
     "craft": "Used for: {use}",
     "useRefine": "blacksmith refining",
     "useAffix": "blacksmith affix crafting"
+  },
+  "glKnt01": {
+    "name": "Glast Heim Chivalry 1F",
+    "place": "South Hall",
+    "description": "Sidestep between the lances. Move diagonally when they cross. Leave the circles before the meteors land."
+  },
+  "glPrison1": {
+    "name": "Glast Heim Underprison 2F",
+    "place": "Cell Block",
+    "description": "Leave the wedge before Zealotus's whip crosses it, and stand between the chains thrown around the boss."
   }
 }

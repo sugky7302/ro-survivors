@@ -107,7 +107,7 @@ const atom = z.discriminatedUnion('type', [
   z.strictObject({ id, type: z.literal('ParallelLines'), angles: z.array(z.number()).min(1).max(16),
     lanes: count, spacing: positive, length: positive, width: positive, intervalMs: ms, laneGapMs: ms,
     windupMs: ms, multiplier: amount, style: z.enum(['jadeLine', 'ghostLine', 'quiet', 'shamanLine']),
-    sharedShift: z.boolean().optional(), trueDamage: ratio.positive().optional(), leadImpact: leadImpactSchema.optional(),
+    centered: z.boolean().optional(), sharedShift: z.boolean().optional(), trueDamage: ratio.positive().optional(), leadImpact: leadImpactSchema.optional(),
     centerEffect: centerEffectSchema.optional() }),
   z.strictObject({ id, type: z.literal('CircleRings'),
     rings: z.array(z.strictObject({ distance: positive, count })).min(1).max(16),

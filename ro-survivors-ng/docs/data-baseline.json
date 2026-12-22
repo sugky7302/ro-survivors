@@ -4,16 +4,16 @@
     "source": "src/game/monsters/data/monsters.data.json",
     "field": "monsters",
     "mode": "numbers",
-    "count": 1289,
-    "sha256": "3669f2d82946fcbec74c8a4accd41b01a7bf7494b48f9d8afc4b60bc85a52e93"
+    "count": 1421,
+    "sha256": "bd419b2190743b690fc2bd724b30af8d0297709e00ce3816336bbb3e171f8aec"
   },
   {
     "id": "monster.attributes",
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "numbers",
-    "count": 183,
-    "sha256": "15e36ea245e45bc23b5c23ccc351c08668aa081318e2cca2cdc5c86ff5fffa31"
+    "count": 201,
+    "sha256": "77d7f0ad99f0a386602e4c27958b3af06c09e0992d503d023721500e78e6da0c"
   },
   {
     "id": "monster.cards",
@@ -84,8 +84,8 @@
     "source": "src/game/stages/data/stages.data.json",
     "field": "stages",
     "mode": "numbers",
-    "count": 697,
-    "sha256": "81ad827c3ea05ac87a432517d2433b51622d019a595a258548995caca9ea59cf"
+    "count": 791,
+    "sha256": "10f31e59ea8866f0fb70c1091eef1ccc6faa2649cb4119c383eb671ccc2e8dc0"
   },
   {
     "id": "stage.expanded",
@@ -116,16 +116,16 @@
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog.CARD_CATALOG",
     "mode": "numbers",
-    "count": 509,
-    "sha256": "5b467fdc4d713bc0b0d5204b7d3b8799ba10ba8d5e13afcfc2b0522a87f4c359"
+    "count": 545,
+    "sha256": "c4178938c1e26536dad105edd7995a3f4c083bde0b3bba23b9dfee180c357c5c"
   },
   {
     "id": "pet.catalog",
     "source": "src/game/pets/data/pet-catalog.data.json",
     "field": "catalog.PET_DEFINITIONS",
     "mode": "numbers",
-    "count": 100,
-    "sha256": "929c8f0ec54fc9e3d41ef830c3dcc95e8b8a0490b15f0a46179d0676f49ad43a"
+    "count": 113,
+    "sha256": "799a1a101d50907ca1289e95b18c22be50411ab45e264206539e5e6ee54ae521"
   },
   {
     "id": "achievement.catalog",
@@ -133,7 +133,7 @@
     "field": "catalog.ACHIEVEMENT_DEFINITIONS",
     "mode": "numbers",
     "count": 334,
-    "sha256": "fc578f9d6d6ed91be86008484e8edc6fbc4b0925dc5e26d2f5d33a0eef9eaaa0"
+    "sha256": "0dd5b005446c186938fecf3941e50252bedb0a60bf95e223520c0fae40d91902"
   },
   {
     "id": "battle.monsterGear",
@@ -196,8 +196,8 @@
     "source": "src/game/monsters/data/monster-attributes.data.json",
     "field": "attributes",
     "mode": "values",
-    "count": 183,
-    "sha256": "da6e9f99ec26319fed489012b9331ff218577f376f7e390c2f81f56a8f8c4a2a"
+    "count": 201,
+    "sha256": "a51c1cc0f853182399343c0790d4b02ab26c54e9053cd32579ca87c86e2cffbd"
   },
   {
     "id": "character.jobReferences",
@@ -364,8 +364,8 @@
     "source": "src/game/saves/run-session/data/snapshot-stages.data.json",
     "field": "stages",
     "mode": "values",
-    "count": 24,
-    "sha256": "e16c15199f6e72d2dd00c209dae1231334470645f367e8a11f214dd1ab9b6d26"
+    "count": 26,
+    "sha256": "8863cf98e7c942f7898f26da92475fb0b52ce3f64886a21a0eb47f50dd7b86b7"
   },
   {
     "id": "d6.equipment",
@@ -396,8 +396,8 @@
     "source": "src/game/cards/data/cards.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 518,
-    "sha256": "d2896027d3643ee1dc31ce8a3ee4e9dc2ad879a096b5810410568ecb25152cb6"
+    "count": 554,
+    "sha256": "ee1de797d6e101faa18736f79738843b45dcfd3e6f1951cdc77151699aac6bdc"
   },
   {
     "id": "d6.expanded-cards",
@@ -437,15 +437,15 @@
     "field": "catalog",
     "mode": "values",
     "count": 1,
-    "sha256": "3a12be64d88b9b5a5bcdc54f42b4630930db329231880dc77f5bea34cc746d01"
+    "sha256": "a727db235265db25c63e73c26585f5a3350bf4a7463f6d039643a04f0db08a13"
   },
   {
     "id": "d6.pet-training",
     "source": "src/game/pets/data/pet-training.data.json",
     "field": "catalog",
     "mode": "numbers",
-    "count": 91,
-    "sha256": "f207198fbe1f1aa5cd237b95fc889f6dde1a020257541fef400c1d453676dbff"
+    "count": 101,
+    "sha256": "f400fafcbf87f2ce4c1bfd305e31f2395a05415817e473a62773ac6e48edbaae"
   },
   {
     "id": "d6.cosmetic-catalog",
@@ -461,7 +461,7 @@
     "field": "catalog",
     "mode": "values",
     "count": 3,
-    "sha256": "991802443d58731bec86c3ec3c20b8172aef3bc66dbf1431934e95669ab9bb70"
+    "sha256": "3fea89f52b60ee4c9269b635c3411ceb83dc9a439c76f796d613e3148c5ad897"
   },
   {
     "id": "d6.inventory-options",

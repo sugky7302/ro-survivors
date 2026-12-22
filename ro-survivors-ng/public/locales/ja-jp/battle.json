@@ -1702,5 +1702,24 @@
     "strafe": "Double Strafe",
     "arrowShower": "Arrow Shower",
     "volley": "Hunter's Volley"
+  },
+  "glastT4": {
+    "whisperBoss1": "亡霊の叫び",
+    "whisperBoss2": "鬼火",
+    "mightyRaydric1": "衛兵突撃",
+    "mightyRaydric2": "衛兵の薙ぎ払い",
+    "darkIllusion1": "幻影突撃",
+    "darkIllusion2": "幻影の槍陣",
+    "darkIllusion3": "メテオストーム",
+    "darkIllusion4": "十字槍陣",
+    "rybioBoss1": "ソニックブロー",
+    "rybioBoss2": "リビオの咆哮",
+    "rybioBoss3": "地獄の踏みつけ",
+    "injusticeBoss1": "闇の波動",
+    "injusticeBoss2": "監房へ戻れ！",
+    "injusticeBoss3": "足枷",
+    "zealotus1": "鞭打ち",
+    "zealotus2": "鎖の舞",
+    "zealotus3": "テレポート"
   }
 }

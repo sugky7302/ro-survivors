@@ -46,7 +46,10 @@
               "moonlight",
               "petite",
               "goblin_leader",
-              "dark_snake_lord"
+              "dark_snake_lord",
+              "alice",
+              "aliza",
+              "zealotus"
             ]
           },
           "additionalProperties": {
@@ -127,7 +130,10 @@
             "moonlight",
             "petite",
             "goblin_leader",
-            "dark_snake_lord"
+            "dark_snake_lord",
+            "alice",
+            "aliza",
+            "zealotus"
           ]
         }
       },

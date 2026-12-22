@@ -146,7 +146,583 @@
     { "kind": "gear", "id": 5017, "rate": 250, "monster": "dark_lord", "entries": ["hunt_glast_heim"] },
     { "kind": "gear", "id": 2614, "rate": 150, "monster": "dark_lord", "entries": ["hunt_glast_heim"] },
     { "kind": "gear", "id": 1613, "rate": 150, "monster": "dark_lord", "entries": ["hunt_glast_heim"] },
-    { "kind": "gear", "id": 2255, "rate": 100, "monster": "dark_lord", "entries": ["hunt_glast_heim"] }
+    { "kind": "gear", "id": 2255, "rate": 100, "monster": "dark_lord", "entries": ["hunt_glast_heim"] },
+    {
+      "kind": "gear",
+      "id": 2367,
+      "rate": 20,
+      "monster": "hall_rideword",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2679,
+      "rate": 10,
+      "monster": "hall_rideword",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2507,
+      "rate": 20,
+      "monster": "raydric",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2614,
+      "rate": 10,
+      "monster": "raydric",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2515,
+      "rate": 20,
+      "monster": "raydric_archer",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2678,
+      "rate": 10,
+      "monster": "raydric_archer",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2418,
+      "rate": 20,
+      "monster": "alice",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2679,
+      "rate": 10,
+      "monster": "alice",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2353,
+      "rate": 20,
+      "monster": "hall_khalitzburg",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2614,
+      "rate": 10,
+      "monster": "hall_khalitzburg",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2509,
+      "rate": 200,
+      "monster": "whisper_boss",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1648,
+      "rate": 150,
+      "monster": "whisper_boss",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2616,
+      "rate": 100,
+      "monster": "whisper_boss",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1166,
+      "rate": 200,
+      "monster": "mighty_raydric",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2108,
+      "rate": 150,
+      "monster": "mighty_raydric",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1722,
+      "rate": 100,
+      "monster": "mighty_raydric",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1477,
+      "rate": 250,
+      "monster": "dark_illusion",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1189,
+      "rate": 200,
+      "monster": "dark_illusion",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2114,
+      "rate": 150,
+      "monster": "dark_illusion",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2615,
+      "rate": 100,
+      "monster": "dark_illusion",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1416,
+      "rate": 30,
+      "monster": "skel_prisoner",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2288,
+      "rate": 15,
+      "monster": "skel_prisoner",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1304,
+      "rate": 30,
+      "monster": "zombie_prisoner",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2212,
+      "rate": 15,
+      "monster": "zombie_prisoner",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 13104,
+      "rate": 30,
+      "monster": "prison_cramp",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2292,
+      "rate": 15,
+      "monster": "prison_cramp",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2286,
+      "rate": 15,
+      "monster": "prison_hunter_fly",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 5089,
+      "rate": 15,
+      "monster": "prison_hunter_fly",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1135,
+      "rate": 30,
+      "monster": "injustice",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 5113,
+      "rate": 15,
+      "monster": "injustice",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1555,
+      "rate": 30,
+      "monster": "rybio",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2297,
+      "rate": 15,
+      "monster": "rybio",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1954,
+      "rate": 25,
+      "monster": "phendark",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1905,
+      "rate": 25,
+      "monster": "phendark",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1131,
+      "rate": 200,
+      "monster": "rybio_boss",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1913,
+      "rate": 150,
+      "monster": "rybio_boss",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 5090,
+      "rate": 100,
+      "monster": "rybio_boss",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1133,
+      "rate": 200,
+      "monster": "injustice_boss",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1416,
+      "rate": 150,
+      "monster": "injustice_boss",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2268,
+      "rate": 100,
+      "monster": "injustice_boss",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1964,
+      "rate": 250,
+      "monster": "zealotus",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1138,
+      "rate": 200,
+      "monster": "zealotus",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 1416,
+      "rate": 150,
+      "monster": "zealotus",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "gear",
+      "id": 2263,
+      "rate": 100,
+      "monster": "zealotus",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4185,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "hall_rideword",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4133,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "raydric",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4187,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "raydric_archer",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4253,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "alice",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4136,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "hall_khalitzburg",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4303,
+      "chance": 0.01,
+      "boost": true,
+      "monster": "whisper_boss",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4133,
+      "chance": 0.01,
+      "boost": true,
+      "monster": "mighty_raydric",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4169,
+      "chance": 0.01,
+      "boost": true,
+      "monster": "dark_illusion",
+      "entries": [
+        "hunt_gl_knt01"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4222,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "skel_prisoner",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4275,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "zombie_prisoner",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4296,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "prison_cramp",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4115,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "prison_hunter_fly",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4268,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "injustice",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4194,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "rybio",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4329,
+      "chance": 0.001,
+      "boost": true,
+      "monster": "phendark",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4194,
+      "chance": 0.01,
+      "boost": true,
+      "monster": "rybio_boss",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4268,
+      "chance": 0.01,
+      "boost": true,
+      "monster": "injustice_boss",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    },
+    {
+      "kind": "card",
+      "id": 4277,
+      "chance": 0.01,
+      "boost": true,
+      "monster": "zealotus",
+      "entries": [
+        "hunt_gl_prison1"
+      ]
+    }
   ],
   "dropAliases": {
     "tide_sentry": "king_dramoh",

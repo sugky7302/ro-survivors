@@ -55,6 +55,9 @@
       "babyDesertWolf": "幼狼疾行",
       "bonGun": "守墓印記",
       "catONineTail": "九尾靈爪",
+      "alice": "女僕照護",
+      "aliza": "愛麗莎的療癒",
+      "zealotus": "魔女枷鎖",
       "darkSnakeLord": "蛇影凝視",
       "dokebi": "鬼火敲擊",
       "drops": "熱砂跳擊",
@@ -101,6 +104,9 @@
       "babyDesertWolf": "沙漠幼狼",
       "bonGun": "妖道",
       "catONineTail": "狂暴月夜貓",
+      "alice": "愛麗絲女僕",
+      "aliza": "愛麗莎",
+      "zealotus": "艾斯恩魔女",
       "darkSnakeLord": "蛇王",
       "dokebi": "土人",
       "drops": "土波利",
@@ -130,6 +136,9 @@
       "babyDesertWolf": "沙漠幼狼",
       "bonGun": "妖道",
       "catONineTail": "狂暴月夜貓",
+      "alice": "愛麗絲女僕",
+      "aliza": "愛麗莎",
+      "zealotus": "艾斯恩魔女",
       "darkSnakeLord": "蛇王",
       "dokebi": "土人",
       "drops": "土波利",
@@ -172,6 +181,7 @@
     "agi": "AGI",
     "armor": "護甲",
     "castHaste": "詠唱速度",
+    "critMult": "爆擊傷害",
     "critChance": "暴擊",
     "damageMult": "傷害",
     "damageReduction": "傷害減免",
@@ -272,5 +282,14 @@
   },
   "willow": {
     "name": "樹精"
+  },
+  "alice": {
+    "name": "愛麗絲女僕"
+  },
+  "aliza": {
+    "name": "愛麗莎"
+  },
+  "zealotus": {
+    "name": "艾斯恩魔女"
   }
 }

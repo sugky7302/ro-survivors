@@ -50,7 +50,10 @@
                   "moonlight",
                   "petite",
                   "goblin_leader",
-                  "dark_snake_lord"
+                  "dark_snake_lord",
+                  "alice",
+                  "aliza",
+                  "zealotus"
                 ]
               },
               "egg": {
@@ -62,6 +65,10 @@
                 "type": "integer",
                 "exclusiveMinimum": 0,
                 "maximum": 9007199254740991
+              },
+              "battleBonuses": {
+                "type": "boolean",
+                "const": true
               },
               "bonuses": {
                 "readOnly": true,
@@ -91,7 +98,8 @@
                         "potionMult",
                         "armor",
                         "regenMoving",
-                        "speedMult"
+                        "speedMult",
+                        "critMult"
                       ]
                     },
                     "value": {
@@ -137,7 +145,10 @@
                   "moonlight",
                   "petite",
                   "goblin_leader",
-                  "dark_snake_lord"
+                  "dark_snake_lord",
+                  "alice",
+                  "aliza",
+                  "zealotus"
                 ]
               },
               "secret": {

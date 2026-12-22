@@ -59,6 +59,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
   dex: 'wiki.guide.label0Dex',
   luk: 'wiki.guide.label0Luk',
   critChance: 'wiki.guide.label0DeCritico',
+  critMult: 'wiki.guide.petCritDamage',
   damageMult: 'wiki.guide.label0DeDano',
   maxHp: 'wiki.guide.label0HpMaximo',
   haste: 'wiki.guide.label0DeCeleridad',
@@ -74,7 +75,7 @@ const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
 };
 
 const percentPetBonuses = new Set<PetBonus['stat']>([
-  'critChance', 'damageMult', 'flee', 'damageReduction', 'maxHpPct', 'potionMult', 'speedMult',
+  'critChance', 'critMult', 'damageMult', 'flee', 'damageReduction', 'maxHpPct', 'potionMult', 'speedMult',
 ]);
 
 /** 顯示百科索引及各章節的查詢內容。 */
