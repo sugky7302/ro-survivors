@@ -186,6 +186,17 @@ export function pickerSkillEffects(
       ...(annotation && { annotation }),
     });
   }
+  const upgradeBefore = beforeSkill?.upgradeDamage;
+  const upgradeAfter = afterSkill?.upgradeDamage;
+  // 升級卡增傷由張數決定，不在卡片詞綴內，需另列本張帶來的增量。
+  if (upgradeBefore !== undefined && upgradeAfter !== undefined && upgradeAfter - upgradeBefore > 1e-8) {
+    effectRows.push({
+      label: translate('battle.damage.upgradeCardBonus'),
+      amount: formatSignedStatValue((upgradeAfter - upgradeBefore) * 100, locale, 'percent'),
+      current: formatSignedStatValue(upgradeBefore * 100, locale, 'percent'),
+      after: formatSignedStatValue(upgradeAfter * 100, locale, 'percent'),
+    });
+  }
   return { effectRows, lines };
 }
 

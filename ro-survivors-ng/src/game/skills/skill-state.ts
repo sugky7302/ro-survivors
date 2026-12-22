@@ -14,6 +14,8 @@ export interface BattleSkillTooltipStats {
   readonly gearLevel?: BattleSkillLevelBreakdown;
   readonly damagePerHit: number;
   readonly damageBonus: number;
+  /** 二轉或進階技能的升級卡增傷。已併入每擊傷害與傷害加成。 */
+  readonly upgradeDamage?: number;
   /** 此技能自己的局內升級卡加總，供卡片與技能說明顯示。 */
   readonly cardUpgrades?: BattleSkillModDelta;
   /** 此技能的傷害卡經遞減後貢獻的加成。 */

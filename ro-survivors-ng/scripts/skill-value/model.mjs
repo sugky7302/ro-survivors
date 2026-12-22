@@ -65,7 +65,7 @@ const CAST_OVERRIDES = { fire_wall: 2, thunderstorm: 1, soul_strike: 1, aqua_ben
 const ADVANCED_HITS = {
   advanced_spiral: { hits: 5 }, advanced_shield_chain: { hits: 5 }, advanced_falcon_assault: { hits: 5 },
   advanced_chain_crush: { hits: 7.8 }, advanced_napalm_vulcan: { hits: 5 },
-  advanced_martyr: { main: 1.4, other: 0.7 }, advanced_pressure: { main: 1.05 },
+  advanced_martyr: { main: 1.8, other: 1.26 }, advanced_pressure: { main: 1.05 },
   advanced_magic_crasher: { main: 1, other: 0.5 }, advanced_soul_rend: { main: 1, other: 0.4 },
   advanced_glacier_fist: { main: 1, other: 0.65 }, advanced_cart_termination: { main: 1.5, other: 1 },
   advanced_investigate: { main: 1.05 }, advanced_tarot: { main: 1.05, other: 1.05 },
@@ -125,7 +125,8 @@ export function skillScore(spec, env, mods = {}, p = PARAMS) {
   }
   if (!(dmgBase > 0)) { dmgBase = 14; note.push('資料無傷害，沿用預設 14'); }
   const scale = env.standaloneSkillDamageScale(spec.id, spec.dmgScale);
-  const potency = dmgBase * scale * (1 + (mods.dmg ?? 0));
+  // 二轉與進階技能在 0 張升級卡時已有基礎增傷。
+  const potency = dmgBase * scale * (1 + (mods.dmg ?? 0)) * (1 + env.skillCardDamageBonus(spec.id, 0));
   const area = 1 + (mods.area ?? 0);
   const count = (key, fallback) => (lv(key) ?? spec[key] ?? fallback);
   const splash = lv('splash') ?? spec.splash;

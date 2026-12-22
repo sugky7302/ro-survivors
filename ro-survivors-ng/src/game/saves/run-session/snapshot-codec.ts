@@ -100,6 +100,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['bossLootRules'] !== undefined && value['bossLootRules'] !== 1) return false;
   if (value['arenaChallengeRules'] !== undefined && value['arenaChallengeRules'] !== 1) return false;
   if (value['standaloneBalanceRules'] !== undefined && value['standaloneBalanceRules'] !== 1) return false;
+  if (value['combatBalanceRules'] !== undefined && value['combatBalanceRules'] !== 1) return false;
   if (value['dynamicLevelRules'] !== undefined && value['dynamicLevelRules'] !== 1) return false;
   if (value['monsterLevelRules'] !== undefined && value['monsterLevelRules'] !== 1) return false;
   if (value['expansionGearRules'] !== undefined && value['expansionGearRules'] !== 1) return false;

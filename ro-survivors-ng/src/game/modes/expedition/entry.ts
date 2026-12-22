@@ -35,7 +35,7 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
     return {
       character, stash, stageId, isStory: false, expandedContent, pets: input.pets, wornCosmetics: input.wornCosmetics,
       difficulty: { ...DEFAULT_DIFFICULTY, bank: difficulty.bank, pace: difficulty.pace },
-      bossPhaseRules: 1, standaloneBalanceRules: true, expansionGearRules: true,
+      bossPhaseRules: 1, standaloneBalanceRules: true, combatBalanceRules: true, expansionGearRules: true,
     };
   }
   const newHunt = !resuming && entry.mode === WorldEntryMode.Hunt;
@@ -59,7 +59,7 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
     achievementProgress: input.achievements,
     character, stash, stageId,
     difficulty: story || endless ? DEFAULT_DIFFICULTY : difficulty,
-    isStory: story, useIncense: story ? false : useIncense, expandedContent, standaloneBalanceRules: true, dynamicLevelRules: false, monsterLevelRules: true,
+    isStory: story, useIncense: story ? false : useIncense, expandedContent, standaloneBalanceRules: true, combatBalanceRules: true, dynamicLevelRules: false, monsterLevelRules: true,
     expansionGearRules: true,
     pets: input.pets,
     wornCosmetics: input.wornCosmetics,

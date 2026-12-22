@@ -55,7 +55,8 @@ export function damageSkillAtomArea(
     if (targets.length === 0) return;
     const hit = { monster: targets[0]!, rawDamage: source.rawDamage, skillId: source.skillId,
       isBasic: source.isBasic, element: source.element, hitFlags: source.hitFlags,
-      hitContext: source.hitContext, numberSeries: source.series, fromX: x, fromY: y, part: options?.part };
+      hitContext: source.hitContext, numberSeries: source.series, fromX: options?.knockFrom?.x ?? x, fromY: options?.knockFrom?.y ?? y,
+      part: options?.part };
     for (const monster of targets) {
       hit.monster = monster;
       this.damageMonsterWithPipeline(hit);
@@ -239,6 +240,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     deadTargetMultiHitRules: this.deadTargetMultiHitRules,
     projectileTargetsRules: this.projectileTargetsRules,
     multiTargetRules: this.multiTargetRules,
+    combatBalanceRules: this.config.combatBalanceRules,
     skillAtoms: this.skillAtomsRules ? this.atomHost : undefined,
     skillAtomsRules: this.skillAtomsRules || undefined,
     rng: this.rng,

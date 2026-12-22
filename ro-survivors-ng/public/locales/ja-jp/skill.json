@@ -881,7 +881,7 @@
   },
   "lordOfVermilion": {
     "name": "ロードオブヴァーミリオン",
-    "tooltipDescription": "広大な範囲に雷が降り続く：何度も命中し、敵を暗闇にすることがある。",
+    "tooltipDescription": "広大な範囲に雷が降り続く：何度も命中し、敵を暗闇にすることがある。各ヒットは詠唱範囲全体に当たる。",
     "originalName": "Lord of Vermilion"
   },
   "lullaby": {
@@ -919,7 +919,7 @@
   },
   "meteorStorm": {
     "name": "メテオストーム",
-    "tooltipDescription": "敵の集団にランダムで隕石が降り注ぐ：それぞれ範囲で炸裂し、スタンさせることがある。",
+    "tooltipDescription": "敵の集団にランダムで隕石が降り注ぐ：それぞれ範囲で炸裂し、スタンさせることがある。各ヒットは詠唱範囲全体に当たる。",
     "originalName": "Meteor Storm"
   },
   "mildWind": {
@@ -1150,7 +1150,7 @@
   },
   "stormGust": {
     "name": "ストームガスト",
-    "tooltipDescription": "集団に巨大な吹雪：押し返す氷の連撃で、凍結させることがある。",
+    "tooltipDescription": "集団に巨大な吹雪：押し返す氷の連撃で、凍結させることがある。各ヒットは詠唱範囲全体に当たる。",
     "originalName": "Storm Gust"
   },
   "summonFlora": {
@@ -1547,7 +1547,7 @@
   "advancedMartyr": {
     "name": "Martyr's Reckoning",
     "originalName": "Martyr's Reckoning",
-    "tooltipDescription": "Above 35% HP, spend 5% max HP to blast a target and nearby enemies. Each HP spent adds one point of damage. Nearby enemies take 70% damage.",
+    "tooltipDescription": "HPが35%より高いとき、最大HPの5%を消費して対象と周囲の敵を攻撃する。消費HP1につき基礎ダメージが2増加する（上限なし）。周囲の敵には70%のダメージ。",
     "mastery": {
       "1": "Damage +8%, cooldown haste +3.",
       "2": "Damage +16%, cooldown haste +6.",

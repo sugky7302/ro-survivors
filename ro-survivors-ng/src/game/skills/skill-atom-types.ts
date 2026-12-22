@@ -80,7 +80,8 @@ export type SkillAtomTask =
   | { readonly kind: 'pulse'; readonly source: AtomDamageSource; readonly wave: number;
       readonly radius: number; readonly scatter?: number; readonly sound: boolean }
   | { readonly kind: 'areaHit'; readonly source: AtomDamageSource; readonly radius: number;
-      readonly fx: string; readonly durationMs: number; readonly scatter?: { readonly area: number; readonly factor: number } }
+      readonly fx: string; readonly durationMs: number; /** `cover` 表示以施放中心命中整個施放範圍，隨機落點只決定特效與擊退。 */
+      readonly scatter?: { readonly area: number; readonly factor: number; readonly cover?: true } }
   | { readonly kind: 'coneVolley'; readonly source: AtomDamageSource; readonly radius: number;
       readonly angle: number; readonly halfAngle: number; readonly fx: string; readonly sound?: string }
   | { readonly kind: 'showFx'; readonly x: number; readonly y: number; readonly radius: number;
@@ -113,5 +114,7 @@ export interface SkillAtomImpactHost {
     readonly thunderstormWave?: number;
     readonly part?: string;
     readonly cone?: { readonly angle: number; readonly halfAngle: number };
+    /** 擊退來源。省略時使用範圍中心。 */
+    readonly knockFrom?: { readonly x: number; readonly y: number };
   }): void;
 }

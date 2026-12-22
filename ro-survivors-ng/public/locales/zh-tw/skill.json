@@ -881,7 +881,7 @@
   },
   "lordOfVermilion": {
     "name": "怒雷強擊",
-    "tooltipDescription": "在大範圍內降下無盡雷電：多次打擊並可能致盲敵人。",
+    "tooltipDescription": "在大範圍內降下無盡雷電：多次打擊並可能致盲敵人。每一擊命中整個施放範圍。",
     "originalName": "Lord of Vermilion"
   },
   "lullaby": {
@@ -919,7 +919,7 @@
   },
   "meteorStorm": {
     "name": "隕石術",
-    "tooltipDescription": "隕石隨機落在一群敵人身上：每顆都會範圍爆炸並可能暈眩。",
+    "tooltipDescription": "隕石隨機落在一群敵人身上：每顆都會範圍爆炸並可能暈眩。每一擊命中整個施放範圍。",
     "originalName": "Meteor Storm"
   },
   "mildWind": {
@@ -1150,7 +1150,7 @@
   },
   "stormGust": {
     "name": "暴風雪",
-    "tooltipDescription": "在敵群上降下巨大暴風雪：多次冰擊，擊退並可能冰凍。",
+    "tooltipDescription": "在敵群上降下巨大暴風雪：多次冰擊，擊退並可能冰凍。每一擊命中整個施放範圍。",
     "originalName": "Storm Gust"
   },
   "summonFlora": {
@@ -1547,7 +1547,7 @@
   "advancedMartyr": {
     "name": "捨命攻擊",
     "originalName": "Martyr's Reckoning",
-    "tooltipDescription": "生命高於 35% 時，消耗最大 HP 的 5% 轟擊目標及周圍敵人，每消耗 1 HP 追加 1 點傷害。周圍敵人受到主目標傷害的 70%。",
+    "tooltipDescription": "生命高於 35% 時，消耗最大 HP 的 5% 轟擊目標及周圍敵人。每消耗 1 HP，追加 2 點基礎傷害，無上限。周圍敵人受到主目標傷害的 70%。",
     "mastery": {
       "1": "傷害 +8%，冷卻加速 +3。",
       "2": "傷害 +16%，冷卻加速 +6。",

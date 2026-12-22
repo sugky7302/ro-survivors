@@ -41,3 +41,23 @@ it('增益與異常依有效套用時間排序，只為有效期及實際層數�
   });
   expect(statuses.find(({ id }) => id === 'damage')?.stacks).toBeUndefined();
 });
+
+it('同一素質的重疊增益保留各自倒數，並標示實際生效值', () => {
+  const statuses = buildPlayerStatusHud({
+    ...player(),
+    buffs: [
+      { id: 'cloaking.damage', value: .2, durationMs: 6000, remainingMs: 4000, stacks: 1 },
+      { id: 'advanced_katar_mastery.damage', value: .12, durationMs: 10000, remainingMs: 9000, stacks: 1 },
+      { id: 'advanced_deadly_poison.damage', value: .2, durationMs: 8000, remainingMs: 7000, stacks: 1 },
+      { id: 'speed', value: .1, durationMs: 5000, remainingMs: 4000, stacks: 1 },
+    ],
+  }, translate);
+  /** 取出指定增益的重疊說明。 */
+  const note = (id: string) => statuses.find((status) => status.id === id)!.tooltip!.body!.rows!
+    .find((row) => row.label === 'hud.runTooltip.effective')?.value;
+  expect(statuses).toHaveLength(4);
+  expect(note('cloaking.damage')).toBeUndefined();
+  expect(note('advanced_katar_mastery.damage')).toBe('hud.runTooltip.higherApplies:{"value":"20%"}');
+  expect(note('advanced_deadly_poison.damage')).toBe('hud.runTooltip.notStacked');
+  expect(note('speed')).toBeUndefined();
+});

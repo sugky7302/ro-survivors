@@ -881,7 +881,7 @@
   },
   "lordOfVermilion": {
     "name": "Lord of Vermilion",
-    "tooltipDescription": "Endless lightning over a huge area: hits many times and may blind enemies.",
+    "tooltipDescription": "Endless lightning over a huge area: hits many times and may blind enemies. Every hit covers the whole cast area.",
     "originalName": "Lord of Vermilion"
   },
   "lullaby": {
@@ -919,7 +919,7 @@
   },
   "meteorStorm": {
     "name": "Meteor Storm",
-    "tooltipDescription": "Meteors fall at random on a group of enemies: each one bursts in an area and may stun.",
+    "tooltipDescription": "Meteors fall at random on a group of enemies: each one bursts in an area and may stun. Every hit covers the whole cast area.",
     "originalName": "Meteor Storm"
   },
   "mildWind": {
@@ -1150,7 +1150,7 @@
   },
   "stormGust": {
     "name": "Storm Gust",
-    "tooltipDescription": "Huge blizzard on a group: many ice hits that push back and may freeze.",
+    "tooltipDescription": "Huge blizzard on a group: many ice hits that push back and may freeze. Every hit covers the whole cast area.",
     "originalName": "Storm Gust"
   },
   "summonFlora": {
@@ -1547,7 +1547,7 @@
   "advancedMartyr": {
     "name": "Martyr's Reckoning",
     "originalName": "Martyr's Reckoning",
-    "tooltipDescription": "Above 35% HP, spend 5% max HP to blast a target and nearby enemies. Each HP spent adds one point of damage. Nearby enemies take 70% damage.",
+    "tooltipDescription": "Above 35% HP, spend 5% of max HP to strike a target and nearby enemies. Each HP spent adds 2 base damage with no cap. Nearby enemies take 70% damage.",
     "mastery": {
       "1": "Damage +8%, cooldown haste +3.",
       "2": "Damage +16%, cooldown haste +6.",

@@ -19,7 +19,9 @@ const rules = load('src/game/talents/talent.rules.ts');
 const { TALENT_EFFECT_DETAILS } = load('src/game/talents/talent-effects.catalog.ts');
 const { getJobSkillPool } = load('src/game/skills/job-skill-pool.catalog.ts');
 
-const env = { ACTIVE_SKILL_SPECS, skillLevelValue, standaloneSkillDamageScale, ZERO_DAMAGE_SKILL_IDS, ADVANCED_SKILLS };
+const { skillCardDamageBonus } = load('src/game/skills/rules/skill-card-damage.ts');
+
+const env = { skillCardDamageBonus, ACTIVE_SKILL_SPECS, skillLevelValue, standaloneSkillDamageScale, ZERO_DAMAGE_SKILL_IDS, ADVANCED_SKILLS };
 
 // 1. 技能分數
 const rows = [];

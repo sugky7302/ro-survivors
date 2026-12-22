@@ -50,7 +50,7 @@ export function practiceBattleConfig(practice: PracticeConfig): BattleInitConfig
   const { character, stash, pets, cosmetics, expandedContent, stageId } = practice;
   return {
     character, stash, pets, wornCosmetics: cosmetics, expandedContent, stageId,
-    difficulty: DEFAULT_DIFFICULTY, standaloneBalanceRules: true, expansionGearRules: true,
+    difficulty: DEFAULT_DIFFICULTY, standaloneBalanceRules: true, combatBalanceRules: true, expansionGearRules: true,
     training: true, talentGrowthRules: true, mvpSkillRules: true,
     starSkillRules: (character.promotion ?? character.job) === 'star_gladiator',
     dodgeCounterRules: hasCounterKick(character.job), phasedSkills: true, bossPhaseRules: 1,

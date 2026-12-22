@@ -29,6 +29,7 @@ import {
 import type { RuntimeSkillSlot, SkillExecutionHost, SkillUpgrades } from './skill-execution-host';
 import type { SkillBuffs, SkillDerivedPower, SkillStats } from './skill-host-values';
 import { getActiveSkillSpec } from './skill-slots';
+import { skillCardDamageBonus } from './rules/skill-card-damage';
 import { standaloneSkillDamageScale } from './rules/standalone-balance';
 import { getEffectVal, skillBaseCastTime } from './rules/skill-values';
 
@@ -258,7 +259,10 @@ export function skillTooltipStats(
   derived: SkillDerivedPower,
   buffs: SkillBuffs,
   easyMode: boolean,
-  options: { readonly expeditionAgi?: number; readonly overflowRules?: boolean; readonly multiTargetRules?: boolean } = {},
+  options: {
+    readonly expeditionAgi?: number; readonly overflowRules?: boolean; readonly multiTargetRules?: boolean;
+    readonly combatBalanceRules?: boolean;
+  } = {},
 ): BattleSkillTooltipStats | undefined {
   const { overflowRules = false, multiTargetRules = true } = options;
   const spec = getActiveSkillSpec(boltCastId(slot.id, derived));
@@ -273,7 +277,8 @@ export function skillTooltipStats(
     ? basicAttackOverflowForStats(spec, stats, buffs, mods.cdBonus) : undefined;
   const effectiveCardDamage = easyMode ? slot.mods.dmg
     : diminishCurve(up.dmg, DIMINISH_SKILL_MODS.dmg) - diminishCurve(up.dmg - slot.mods.dmg, DIMINISH_SKILL_MODS.dmg);
-  const totalDamageFactor = stats.damageMult * mods.dmgFactor;
+  const upgradeDamage = options.combatBalanceRules ? skillCardDamageBonus(slot.id, slot.history.length) : 0;
+  const totalDamageFactor = stats.damageMult * mods.dmgFactor * (1 + upgradeDamage);
   const projectileCounts = spec.type === SkillType.Projectile ? effectiveProjectileCounts(spec, stats, mods) : undefined;
   const reach = mods.reachFactor * stats.reachMult;
   const castSeconds = timing ? timing.castMs / 1000 : castTimeSeconds(skillBaseCastTime(spec), spec.castKind, stats.dex + stats.int / 2, stats.castHaste);
@@ -281,6 +286,7 @@ export function skillTooltipStats(
     ...(gearLevel && { gearLevel }),
     damagePerHit: Math.max(0, spec.dmgBase * totalDamageFactor),
     damageBonus: totalDamageFactor - 1,
+    ...(upgradeDamage > 0 && { upgradeDamage }),
     cardUpgrades: slot.mods,
     effectiveCardDamage,
     cooldownMs: attack?.cooldownMs ?? (timing ? timing.actionMs + timing.cooldownMs : undefined) ?? computeSkillCooldownMs(slot, spec, stats, derived, buffs, easyMode, up),

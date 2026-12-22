@@ -22747,7 +22747,7 @@
         "katar"
       ],
       "statPerRank": {
-        "damageMult": 0.03
+        "damageMult": 0.05
       },
       "nameKey": "talent.assassin0P0.name",
       "descriptionKeys": [

@@ -1,7 +1,7 @@
 import { resolveAssetUrl } from '@web/adapters/assets';
 import type { Translator } from '@web/adapters/locale';
 import type { PlayerStatusHudView } from '@web/ui/battle-hud';
-import type { BattleBuffState, BattlePlayerStatusState } from '@game/stages';
+import { getActiveSkillSpec, type BattleBuffState, type BattlePlayerStatusState } from '@game/stages';
 import type { BattlePlayerState } from '@game/presentation';
 
 /** 玩家增益的效果欄位對應戰鬥執行器中的數值單位。 */
@@ -97,8 +97,33 @@ function statusRows(remainingMs: number, stacks: number, t: Translator, charges 
   return rows;
 }
 
-/** 顯示增益的實際有效數值與剩餘時間。 */
-function buffView(buff: BattleBuffState, t: Translator): PlayerStatusHudView | undefined {
+/**
+ * 說明同一素質有多個來源時，這一筆增益是否實際生效。
+ * 規則同模擬器：一般增益加總後，與各獨立來源取最高值。完美武器對首領與菁英另有加成，不標示未生效。
+ * @returns 生效或沒有獨立來源競爭時回傳 undefined。
+ */
+function overlapNote(buff: BattleBuffState, buffs: readonly BattleBuffState[], t: Translator): string | undefined {
+  const stat = buff.id.slice(buff.id.indexOf('.') + 1);
+  const active = buffs.filter(other => other.remainingMs > 0 && other.stacks > 0);
+  const sourced = active.filter(other => other.id.endsWith('.' + stat));
+  const general = active.filter(other => other.id === stat);
+  if (!sourced.length || sourced.length + general.length < 2 || buff.id === 'weapon_perfection.' + stat) return undefined;
+  const sum = general.reduce((total, other) => total + other.value, 0);
+  const best = Math.max(sum, ...sourced.map(other => other.value));
+  const isGeneral = buff.id === stat;
+  const own = isGeneral ? sum : buff.value;
+  if (own < best) {
+    return t('hud.runTooltip.higherApplies', { value: Math.round(best * 1000) / 10 + '%' });
+  }
+  // 同值時只算一個來源。一般增益優先，其次是清單中的第一個獨立來源。
+  const winner = sum === best ? stat : sourced.find(other => other.value === best)?.id;
+  return buff.id === winner ? undefined : t('hud.runTooltip.notStacked');
+}
+
+/** 顯示增益的數值、剩餘時間，以及重疊時實際是否生效。 */
+function buffView(
+  buff: BattleBuffState, buffs: readonly BattleBuffState[], t: Translator,
+): PlayerStatusHudView | undefined {
   const effect = BUFF_EFFECTS[buff.id.slice(buff.id.indexOf('.') + 1)];
   if (!effect || buff.remainingMs <= 0 || buff.stacks <= 0) return undefined;
   const [key, format, icon] = effect;
@@ -112,6 +137,13 @@ function buffView(buff: BattleBuffState, t: Translator): PlayerStatusHudView | u
       value: format === 'percent' ? Math.round(value * 1000) / 10 + '%' : String(Math.round(value * 10) / 10),
     });
   }
+  const dot = buff.id.indexOf('.');
+  if (dot > 0) {
+    const source = getActiveSkillSpec(buff.id.slice(0, dot));
+    if (source) rows.push({ label: t('hud.runTooltip.source'), value: t(source.name) });
+  }
+  const note = overlapNote(buff, buffs, t);
+  if (note) rows.push({ label: t('hud.runTooltip.effective'), value: note });
   return {
     id: buff.id,
     labelKey,
@@ -155,7 +187,7 @@ export function buildPlayerStatusHud(
   t: Translator,
 ): PlayerStatusHudView[] {
   const entries: TimedStatusView[] = [...player.buffs].reverse().flatMap((buff) => {
-    const view = buffView(buff, t);
+    const view = buffView(buff, player.buffs, t);
     return view ? [{ view, ageMs: Math.max(0, buff.durationMs - buff.remainingMs) }] : [];
   });
   for (const status of [...(player.statuses ?? [])].reverse()) {

@@ -119,6 +119,7 @@ export interface LocalTowerReplay {
   readonly monsterScalingRules?: 1;
   /** 1.4.0 單機技能平衡版本，舊重播省略。 */
   readonly standaloneBalanceRules?: 1;
+  readonly combatBalanceRules?: 1;
   /** 錄製時使用擴充遭遇的新裝備掉落表。舊重播省略。 */
   readonly expansionGearRules?: 1;
   /** 本局投射物目標數為同時瞄準的不同敵人數（原作 `Gt.fire`）。缺少欄位時沿用單一瞄準。 */

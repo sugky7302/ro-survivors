@@ -68,6 +68,7 @@ export function expeditionConfigs(
     chestRerollRules: replay.chestRerollRules === 1,
     bossLootRules: replay.bossLootRules === 1,
     standaloneBalanceRules: replay.standaloneBalanceRules === 1,
+    combatBalanceRules: replay.combatBalanceRules === 1,
     expansionGearRules: replay.expansionGearRules === 1,
     affixPoolRules: replay.affixPoolRules === 1 || replay.affixPoolRules === 2 ? replay.affixPoolRules : false,
     affixTierRules: replay.affixTierRules === 1,

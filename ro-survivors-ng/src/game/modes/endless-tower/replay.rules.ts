@@ -177,6 +177,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['nativeEncounterRules'] === 1 ? { nativeEncounterRules: 1 } : {}),
         ...(item['monsterScalingRules'] === 1 ? { monsterScalingRules: 1 } : {}),
         ...(item['standaloneBalanceRules'] === 1 ? { standaloneBalanceRules: 1 } : {}),
+        ...(item['combatBalanceRules'] === 1 ? { combatBalanceRules: 1 } : {}),
         ...(item['expansionGearRules'] === 1 ? { expansionGearRules: 1 } : {}),
         ...(item['projectileTargetsRules'] === 1 ? { projectileTargetsRules: 1 } : {}),
         ...(item['multiTargetRules'] === 1 ? { multiTargetRules: 1 } : {}),

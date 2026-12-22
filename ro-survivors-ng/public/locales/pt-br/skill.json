@@ -881,7 +881,7 @@
   },
   "lordOfVermilion": {
     "name": "Ira de Thor",
-    "tooltipDescription": "Raios sem parar sobre uma área enorme: atingem muitas vezes e podem cegar os inimigos.",
+    "tooltipDescription": "Raios sem parar sobre uma área enorme: atingem muitas vezes e podem cegar os inimigos. Cada golpe cobre toda a área de conjuração.",
     "originalName": "Lord of Vermilion"
   },
   "lullaby": {
@@ -919,7 +919,7 @@
   },
   "meteorStorm": {
     "name": "Chuva de Meteoros",
-    "tooltipDescription": "Meteoros caem ao acaso sobre um grupo de inimigos: cada um explode em área e pode atordoar.",
+    "tooltipDescription": "Meteoros caem ao acaso sobre um grupo de inimigos: cada um explode em área e pode atordoar. Cada golpe cobre toda a área de conjuração.",
     "originalName": "Meteor Storm"
   },
   "mildWind": {
@@ -1150,7 +1150,7 @@
   },
   "stormGust": {
     "name": "Nevasca",
-    "tooltipDescription": "Nevasca enorme sobre um grupo: muitos golpes de gelo que empurram e podem congelar.",
+    "tooltipDescription": "Nevasca enorme sobre um grupo: muitos golpes de gelo que empurram e podem congelar. Cada golpe cobre toda a área de conjuração.",
     "originalName": "Storm Gust"
   },
   "summonFlora": {
@@ -1547,7 +1547,7 @@
   "advancedMartyr": {
     "name": "Martyr's Reckoning",
     "originalName": "Martyr's Reckoning",
-    "tooltipDescription": "Above 35% HP, spend 5% max HP to blast a target and nearby enemies. Each HP spent adds one point of damage. Nearby enemies take 70% damage.",
+    "tooltipDescription": "Acima de 35% de HP, gasta 5% do HP máximo para atingir um alvo e os inimigos próximos. Cada HP gasto adiciona 2 de dano base, sem limite. Os inimigos próximos recebem 70% do dano.",
     "mastery": {
       "1": "Damage +8%, cooldown haste +3.",
       "2": "Damage +16%, cooldown haste +6.",

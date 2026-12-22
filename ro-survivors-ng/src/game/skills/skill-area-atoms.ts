@@ -4,6 +4,9 @@ import type { AtomDamageSource, SkillAtomImpactHost, SkillAtomTask } from './ski
 import { selectSkillConeAngle } from './skill-cone-targets';
 import { createDamageNumberSeries, type SkillExecutionHost } from './skill-execution-host';
 
+/** 每一擊涵蓋整個施放範圍的地面技能（上游 e966d126）。特效與擊退仍以隨機落點為準。 */
+export const FULL_AREA_SKILL_IDS: ReadonlySet<string> = new Set(['storm_gust', 'lord_of_vermilion', 'meteor_storm']);
+
 /** 散布型範圍技在落擊期間的地面範圍提示特效。 */
 export const SCATTER_AREA_FX = 'fx_scatter_area';
 export const SCATTER_AREA_TAIL_MS = 300;
@@ -38,7 +41,9 @@ export function scheduleAreaPulses(
     host.emitFx(x, y, waveBaseRadius + area.scatterRadius, SCATTER_AREA_FX, firstMs + (hits - 1) * gapMs + SCATTER_AREA_TAIL_MS);
   }
   const series = hits > 1 ? createDamageNumberSeries(host, firstMs + (hits - 1) * gapMs) : undefined;
-  const scatter = scatterArea === undefined ? undefined : { area: scatterArea, factor: areaFactor };
+  const cover = host.combatBalanceRules && FULL_AREA_SKILL_IDS.has(spec.id);
+  const scatter = scatterArea === undefined ? undefined
+    : { area: scatterArea, factor: areaFactor, ...(cover && { cover: true as const }) };
   const fx = atom.fx ?? `fx_${spec.id}`;
   const durationMs = atom.durationMs ?? 450;
   const firstSource = { ...source, fromX: x, fromY: y, series };
@@ -67,6 +72,12 @@ export function hitAreaPulse(task: Extract<SkillAtomTask, { kind: 'areaHit' }>, 
   }
   if (task.scatter === undefined) host.emitFx(x, y, task.radius, SCATTER_AREA_FX, HIT_AREA_MS);
   host.emitFx(x, y, task.radius, task.fx, task.durationMs);
+  if (task.scatter?.cover) {
+    // 傷害涵蓋施放中心起的整個散布範圍，擊退仍由本波落點推開。
+    host.damageArea(task.source, task.source.fromX, task.source.fromY,
+      task.radius + task.scatter.area * task.scatter.factor, { knockFrom: { x, y } });
+    return;
+  }
   host.damageArea(task.source, x, y, task.radius);
 }
 

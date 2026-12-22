@@ -45,7 +45,7 @@ const atom = z.discriminatedUnion('kind', [
   }) }),
   z.strictObject({ kind: z.literal('hitFeedback'), targetId: id, hurtSound: key.optional(), event: damageFeedback }),
   z.strictObject({ kind: z.literal('areaHit'), source: damage, radius: n, fx: key, durationMs: n,
-    scatter: z.strictObject({ area: n, factor: n }).optional() }),
+    scatter: z.strictObject({ area: n, factor: n, cover: z.literal(true).optional() }).optional() }),
   z.strictObject({ kind: z.literal('coneVolley'), ...cone, sound: key.optional() }),
   z.strictObject({ kind: z.literal('projectile'), projectile: z.strictObject({
     ...projectile, skillAtom: z.literal(true), pierce: n, leadShield: z.boolean().optional(),

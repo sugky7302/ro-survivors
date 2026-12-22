@@ -51,7 +51,8 @@ export function getSkillTooltipStats(this: BattleStatProjection, id: string): Re
   const { stats, derived } = boltCastId(id, this.derived) !== id ? convertedBoltStats(this.derived) ?? this : this;
   const info = slot && skillTooltipStats(
     slot, this.skills, stats, derived, this.getBuffSnapshot(), this.difficulty.easy === 1,
-    { expeditionAgi: this.config.phasedSkills ? stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules },
+    { expeditionAgi: this.config.phasedSkills ? stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules,
+      combatBalanceRules: this.config.combatBalanceRules },
   );
   return info && id === 'psi_mantle' ? withPsiMantleShield(info, this.stats) : info;
 }
@@ -109,7 +110,7 @@ export function previewPickerChoice(this: BattleStatProjection, choice: BattlePi
     const skills = slot ? this.skills.map((skill) => skill === slot ? projected : skill) : [...this.skills, projected];
     const after = boltCastId(targetId, this.derived) !== targetId ? convertedBoltStats(this.derived) ?? before : before;
     const modified = skillTooltipStats(projected, skills, after.stats, after.derived, this.getBuffSnapshot(),
-      this.difficulty.easy === 1, { expeditionAgi: this.config.phasedSkills ? after.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules });
+      this.difficulty.easy === 1, { expeditionAgi: this.config.phasedSkills ? after.stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules, combatBalanceRules: this.config.combatBalanceRules });
     if (modified) {
       const skill = { before: this.getSkillTooltipStats(targetId), after: targetId === 'psi_mantle' ? withPsiMantleShield(modified, after.stats) : modified };
       return { skill };
@@ -139,6 +140,7 @@ function statInputs(
     expandedContent: host.expandedContent,
     secondJobSkillRules: host.secondJobSkillRules,
     standaloneBalanceRules: host.config.standaloneBalanceRules,
+    combatBalanceRules: !!host.config.combatBalanceRules,
   };
 }
 

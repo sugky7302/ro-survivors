@@ -148,6 +148,8 @@ export interface ComputedBattleStats {
 export interface ComputeStatsInput {
   /** 啟用新版技能威力及成長。 */
   readonly standaloneBalanceRules?: boolean;
+  /** 只有明確傳入 false 的舊單局沿用 2.6.0 前的天賦數值；局外查詢省略即採新值。 */
+  readonly combatBalanceRules?: boolean;
   /** 套用新版戰鬥的一階暴擊基礎值。 */
   readonly overflowRules?: boolean;
   /** 一般出征採用 S2 技能池時才合成新二轉節點。 */
@@ -424,7 +426,10 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
         }
       }
     } else if (node.statPerRank) {
-      for (const [k, v] of Object.entries(node.statPerRank)) {
+      // 舊續玩與舊重播的拳刃修練維持每級 3%。
+      const perRank = talentId === 'assassin.0.p0' && input.combatBalanceRules === false
+        ? { damageMult: 0.03 } : node.statPerRank;
+      for (const [k, v] of Object.entries(perRank)) {
         if (k === 'boltConduit' || k === 'allColdBolt') {
           ext[k] = (ext[k] ?? 0) | v;
         } else if (k === 'elemConverge') {
