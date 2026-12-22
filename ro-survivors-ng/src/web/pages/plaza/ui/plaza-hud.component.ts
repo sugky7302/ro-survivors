@@ -31,7 +31,11 @@ export interface ProjectedNpcHead {
           <div class="lobby-name self" data-player-label>{{ name }}</div>
         }
         @for (npc of npcs(); track npc.id) {
-          <div class="lobby-name npc" [attr.data-npc-label]="npc.id">{{ npc.nameKey | translate }}</div>
+          <div class="lobby-name npc" [attr.data-npc-label]="npc.id">{{ npc.nameKey | translate }}
+              @if (alertNpcIds().includes(npc.id)) {
+                <b data-npc-alert [attr.aria-label]="'npc.mail.alert' | translate">！</b>
+              }
+            </div>
         }
       </div>
 
@@ -313,6 +317,8 @@ export interface ProjectedNpcHead {
 export class PlazaHudComponent {
   readonly southGate = input(false);
   readonly npcs = input<readonly PlazaNpc[]>([]);
+  /** 名稱旁顯示驚嘆號的 NPC。 */
+  readonly alertNpcIds = input<readonly string[]>([]);
   readonly playerName = input<string | undefined>(undefined);
   readonly nearNpcId = input<string | undefined>(undefined);
   readonly promptLabel = input('Hablar');

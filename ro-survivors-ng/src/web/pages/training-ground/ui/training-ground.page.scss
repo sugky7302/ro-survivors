@@ -39,7 +39,7 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 h1, h2, p { margin-block: 0; }
 p + p { margin-block-start: 0.25rem; }
 
-.summary, .command, .history {
+.summary, .command, .history, .timed-test {
   margin-block: 0.8rem;
   padding: 0.75rem 1rem;
   background: var(--ro-panel, #fff);
@@ -47,7 +47,10 @@ p + p { margin-block-start: 0.25rem; }
   border-radius: 0.6rem;
 }
 
-.summary h2 { margin-block-end: 0.25rem; }
+.summary h2, .timed-test h2 { margin-block-end: 0.25rem; }
+.timed-test button { margin-inline-end: 0.5rem; }
+.timed-test textarea { display: block; inline-size: 100%; }
+.test-bins { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 a { color: inherit; }
 .command { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
 input, button { font: inherit; color: inherit; }

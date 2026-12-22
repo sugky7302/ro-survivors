@@ -1,5 +1,5 @@
 import { cellCenter, type WalkGrid } from '@engine';
-import { PLAZA_NPCS, type PlazaNpc } from './npc-registry';
+import { PLAZA_NPCS, POSTMAN_NPC, type PlazaNpc } from './npc-registry';
 
 const CELL_SIZE = 32;
 const WORLD_SIZE = 200 * CELL_SIZE * 2;
@@ -32,11 +32,12 @@ const NPC_SLOTS: ReadonlyArray<readonly [id: string, dx: number, dy: number, fac
   ['vendor', 9, -4, 3],
   ['librarian', -4, -1, 5],
   ['armory', 4, -1, 3],
+  ['postman', 9, -1, 3],
 ];
 
 /** 使用廣場既有服務與語系鍵。無盡之塔的管理員留在中心廣場。 */
 export const SOUTH_GATE_NPCS: readonly PlazaNpc[] = NPC_SLOTS.flatMap(([id, dx, dy, direction]) => {
-  const npc = PLAZA_NPCS.find((entry) => entry.id === id);
+  const npc = id === POSTMAN_NPC.id ? POSTMAN_NPC : PLAZA_NPCS.find((entry) => entry.id === id);
   return npc ? [{
     ...npc,
     roX: (GATE_LINE + dx) * CELL_SIZE - WORLD_SIZE / 2,

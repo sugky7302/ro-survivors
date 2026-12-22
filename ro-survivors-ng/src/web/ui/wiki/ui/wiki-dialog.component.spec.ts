@@ -49,7 +49,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
 
   fixture.detectChanges();
   expect(element.querySelector('.ro-window-close')).toBeNull();
-  expect(element.querySelectorAll('.wk-nav-card')).toHaveLength(19);
+  expect(element.querySelectorAll('.wk-nav-card')).toHaveLength(23);
   expect(element.querySelector('[data-section="collection"]')?.textContent).toContain('收藏商店專屬');
   expect(element.querySelectorAll('.wk-step-card')).toHaveLength(7);
   expect(element.querySelector('.wk-banner h3')?.textContent).toContain('歡迎來到圖書館');
@@ -80,7 +80,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
 
   fixture.componentRef.setInput('initialSection', 'plaza');
   fixture.detectChanges();
-  expect(element.querySelectorAll('.wk-npc')).toHaveLength(10);
+  expect(element.querySelectorAll('.wk-npc')).toHaveLength(12);
   expect(element.querySelector('.wk-npc')?.textContent).toContain('遠征隊長');
   expect(element.textContent).toContain('每個角色可儲存 3 組預設組合');
   expect(element.textContent).not.toContain('需要帳號');

@@ -65,6 +65,7 @@ import { PlazaScene, directionFromMove } from '@web/adapters/plaza';
 import { PlazaHudComponent } from './plaza-hud.component';
 import { ArmoryDialogComponent } from './armory-dialog.component';
 import { BlacksmithDialogComponent } from '../dialogs/blacksmith';
+import { hasUnreadMail, MailboxDialogComponent } from '../dialogs/mailbox';
 import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@web/ui/wiki';
 import { StageSelectDialogComponent, type StageLaunchEvent } from '../dialogs/stage-select';
 import { TowerkeeperComponent } from '../dialogs/towerkeeper';
@@ -91,6 +92,7 @@ const TownWindow = {
   Presets: 'presets',
   Character: 'character',
   Options: 'options',
+  Mailbox: 'mailbox',
   Suspended: 'suspended',
   SkipStory: 'skip-story',
 } as const;
@@ -102,6 +104,7 @@ const NPC_WINDOWS = {
   smith: TownWindow.Smith, librarian: TownWindow.Wiki,
   captain: TownWindow.Stages, tower: TownWindow.Tower, vendor: TownWindow.Shop, petkeeper: TownWindow.Petkeeper,
   stylist: TownWindow.Cosmetics, chronicle: TownWindow.Achievements, armory: TownWindow.Armory, kafra: TownWindow.Presets,
+  postman: TownWindow.Mailbox,
 } as const;
 
 const PLAYER_SPEED = 320;
@@ -116,6 +119,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
     ChatLogComponent, PlazaHudComponent,
     ArmoryDialogComponent,
     BlacksmithDialogComponent,
+    MailboxDialogComponent,
     WikiDialogComponent,
     StageSelectDialogComponent,
     TowerkeeperComponent,
@@ -134,6 +138,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
       <plaza-hud
         [npcs]="plazaNpcs()"
         [southGate]="southGate()"
+        [alertNpcIds]="alertNpcIds()"
         [playerName]="activeCharacter()?.name"
         [nearNpcId]="nearNpcId()"
         [promptLabel]="promptLabel()"
@@ -203,6 +208,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               (closed)="closeWindow()"
             />
           }
+          @case ('mailbox') { <ro-mailbox-dialog (closed)="closeWindow()" /> }
           @case ('skip-story') {
             @if (skipStoryId(); as storyId) {
               <ro-story-reward [character]="character" [stageId]="storyId" [canCancel]="true"
@@ -306,6 +312,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   readonly southGate = input(false);
   protected readonly plazaNpcs = computed(() => this.southGate() ? SOUTH_GATE_NPCS : PLAZA_NPCS);
+  /** 頭上顯示驚嘆號的 NPC。開關視窗時重新讀取郵差的已讀狀態。 */
+  protected readonly alertNpcIds = computed<readonly string[]>(() =>
+    this.activeWindow() !== 'mailbox' && hasUnreadMail(this.storage) ? ['postman'] : []);
   /** 此存檔是否已領取特殊副本（Ms008）獎品；已領取時選單卡片顯示為已通關。 */
   protected readonly specialPrizeClaimed = computed(() => this.stash().unlocks.includes(MS008_PRIZE_UNLOCK));
   protected readonly nearNpcId = signal<string | undefined>(undefined);

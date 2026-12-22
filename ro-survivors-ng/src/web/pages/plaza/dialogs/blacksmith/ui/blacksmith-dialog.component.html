@@ -23,6 +23,21 @@
             </button>
           }
         </div>
+        @if (filter() === 'armor') {
+          <div class="inv-filters work-parts" role="group" [attr.aria-label]="'npc.blacksmith.batch.parts' | translate">
+            <button type="button" class="inv-chip" data-part="" [class.active]="part() === null"
+              [attr.aria-pressed]="part() === null" (click)="selectPart(null)">{{ 'npc.inventory.filter.all' | translate }}</button>
+            @for (tab of partTabs(); track tab.slot) {
+              <button type="button" class="inv-chip" [attr.data-part]="tab.slot" [class.active]="part() === tab.slot"
+                [attr.aria-pressed]="part() === tab.slot" [disabled]="!tab.count && part() !== tab.slot"
+                (click)="selectPart(tab.slot)">{{ tab.nameKey | translate }} <small>{{ tab.count }}</small></button>
+            }
+          </div>
+        }
+        <label class="work-mine">
+          <input type="checkbox" data-mine [checked]="mineOnly()" #mine (change)="setMineOnly(mine.checked)" />
+          {{ 'npc.blacksmith.batch.mine' | translate }}
+        </label>
         <div class="cand-list work-gear-list">
           @for (gear of candidateItems(); track gear.uid) {
             @let tooltip = gearTooltip(gear);
@@ -257,6 +272,29 @@
                 <strong>{{ 'npc.workshop.ownedCount' | translate: { count: info.oreOwned } }}</strong>
               </div>
             }
+            @if (info && targetOptions().length) {
+              <div class="wk-row batch-row">
+                <label for="smith-target">{{ 'npc.blacksmith.batch.target' | translate }}</label>
+                <select id="smith-target" #goal [disabled]="!!batch()" (change)="chooseTarget(goal.value)">
+                  @if (info.currentLevel >= safeLevel) {
+                    <option value="" [selected]="target() === null">{{ 'npc.blacksmith.batch.choose' | translate }}</option>
+                  }
+                  @for (level of targetOptions(); track level) {
+                    <option [value]="level" [selected]="(batch()?.goal ?? target()) === level">+{{ level }}</option>
+                  }
+                </select>
+              </div>
+              @if (batch()) {
+                <button type="button" roButton data-batch-stop (click)="stopBatch()">
+                  {{ 'npc.blacksmith.batch.stop' | translate: { n: info.currentLevel } }}
+                </button>
+              } @else {
+                <button type="button" roButton data-batch-start
+                  [disabled]="target() === null || !info.canRefine || saving()" (click)="startBatch()">
+                  {{ 'npc.blacksmith.batch.start' | translate }}
+                </button>
+              }
+            }
           }
           @case ('upgrade') {
             @if (draft) {
@@ -282,6 +320,23 @@
               <p class="ro-shortage">{{ 'npc.blacksmith.upgrade.dismantleBlocked' | translate }}</p>
             }
           }
+        }
+      }
+      @if (activeTab() === 'refine') {
+        @if (batchReport().entries.length) {
+          <div class="batch-report" data-batch-report>
+            <p>{{ 'npc.blacksmith.batch.total' | translate: { count: batchReport().entries.length, kafra: batchReport().kafra } }}</p>
+            @for (ore of spentOres(); track ore.name) {
+              <p>{{ ore.name }} ×{{ ore.count }}</p>
+            }
+            <ol reversed>
+              @for (entry of batchReport().entries.slice().reverse(); track entry.attempt) {
+                <li [value]="entry.attempt" [class.ro-shortage]="!entry.success">
+                  {{ (entry.success ? 'npc.blacksmith.batch.success' : 'npc.blacksmith.batch.fail') | translate: { from: entry.from, to: entry.to } }}
+                </li>
+              }
+            </ol>
+          </div>
         }
       }
       <div class="wk-spacer"></div>
@@ -339,7 +394,7 @@
       }
       @case ('refine') {
         <button type="button" roButton variant="primary" data-refine
-          [disabled]="!preview()?.canRefine || saving()" (click)="onRefineClick()">
+          [disabled]="!preview()?.canRefine || saving() || !!batch()" (click)="onRefineClick()">
           @if (preview(); as info) {
             {{ 'npc.blacksmith.refineTo' | translate: { n: info.nextLevel } }}
           } @else {

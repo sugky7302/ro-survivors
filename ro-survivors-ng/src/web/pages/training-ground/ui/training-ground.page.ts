@@ -14,10 +14,11 @@ import { ArenaPanelClock, buildHudView, buildStatView } from '@web/ui/arena-pane
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { readPracticeConfig } from '../api/read-practice-config';
 import {
-  CHEAT_USAGE, parseCheatCommand, PRACTICE_COMMANDS, practiceBattleConfig, practiceCommand, practiceIntent,
+  CHEAT_USAGE, getActiveSkillSpec, parseCheatCommand, PRACTICE_COMMANDS, practiceBattleConfig, practiceCommand, practiceIntent,
   practiceStats, type BattleSimulator, type PracticeConfig, type TrainingIntent,
 } from '@game/stages';
 import { TrainingHitLog } from '../model/training-hit-log';
+import { TimedTest, type TimedTestReport } from '../model/timed-test';
 import { trainingPageOptions } from '../model/training-page-options';
 
 /** 使用獨立場次與角色複本訓練。離頁時由場次宿主釋放畫布，不建立存檔或結算。 */
@@ -53,6 +54,11 @@ export class TrainingGroundPage {
   protected readonly preview = this.config && practiceStats(this.config);
   protected readonly toolsView = signal(this.config && trainingPageOptions(this.config));
   protected readonly status = signal<{ readonly key: string; readonly args?: Record<string, string> } | null>(null);
+  private timedTest: TimedTest | undefined;
+  protected readonly testReport = signal<TimedTestReport | null>(null);
+  /** 剪貼簿不可用時顯示供手動複製的全文。 */
+  protected readonly manualCopy = signal('');
+  protected readonly copied = signal(false);
 
   /** 讀取角色複本。沒有有效角色時回角色選擇。 */
   private load(): PracticeConfig | undefined {
@@ -85,6 +91,7 @@ export class TrainingGroundPage {
       requestPause: () => this.statView() ? this.toggleStats() : this.togglePause(),
       onHide: () => { if (!this.paused()) this.togglePause(); },
       onPaint: state => {
+        this.sampleTest(state);
         this.hud?.paintCooldowns(state.player.skills);
         this.refresh(state);
       },
@@ -132,6 +139,79 @@ export class TrainingGroundPage {
     const tools = this.toolsView();
     if (tools && (tools.status !== 'ready' || tools.level !== state.player.level)) {
       this.toolsView.set({ ...tools, status: 'ready', level: state.player.level });
+    }
+  }
+
+  /** 測試進行中鎖定訓練設定，避免中途改配置污染統計。 */
+  protected testing(): boolean {
+    const report = this.testReport();
+    return !!report && !report.done;
+  }
+
+  /** 以目前配置開始五分鐘測試。暫停中會先繼續。 */
+  protected startTest(): void {
+    const arena = this.host.session();
+    if (!arena?.visible() || !arena.simulator || !arena.state) return;
+    if (this.paused()) this.togglePause();
+    const { wave, damageLog } = arena.state;
+    this.timedTest = new TimedTest(wave.elapsedMs, damageLog);
+    this.manualCopy.set('');
+    this.copied.set(false);
+    this.status.set(null);
+    this.testReport.set(this.timedTest.sample(wave.elapsedMs, damageLog));
+  }
+
+  /** 放棄測試並清除結果，訓練局照常進行。 */
+  protected cancelTest(): void {
+    this.timedTest = undefined;
+    this.testReport.set(null);
+    this.manualCopy.set('');
+  }
+
+  /** 秒數或完成狀態改變時更新畫面，時間到即暫停。 */
+  private sampleTest(state: BattleState): void {
+    if (!this.timedTest || this.testReport()?.done) return;
+    const report = this.timedTest.sample(state.wave.elapsedMs, state.damageLog);
+    const previous = this.testReport();
+    if (previous && previous.remainingSec === report.remainingSec && !report.done) return;
+    this.testReport.set(report);
+    if (report.done && !this.paused()) this.togglePause();
+  }
+
+  /** 傷害來源的顯示名稱鍵。 */
+  protected skillName(skillId: string): string {
+    return getActiveSkillSpec(skillId)?.name ?? skillId;
+  }
+
+  /** 剩餘時間的分秒格式。 */
+  protected clock(seconds: number): string {
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  /** 組出可貼到其他地方的純文字統計。 */
+  private reportText(config: PracticeConfig, report: TimedTestReport): string {
+    const t = (key: string) => this.translate.t(key);
+    const round = (value: number) => String(Math.round(value));
+    return [
+      t('training.test.title'),
+      config.character.name + ' · ' + t(this.jobName(config)),
+      t('training.test.total') + ' ' + round(report.total),
+      'DPS ' + round(report.dps),
+      t('training.test.bins') + ' ' + report.bins.map(round).join(' / '),
+      ...report.skills.map(skill => t(this.skillName(skill.skillId)) + ' ' + round(skill.damage)),
+    ].join('\n');
+  }
+
+  /** 複製最終統計。剪貼簿被拒絕時改顯示全文。 */
+  protected async copyReport(config: PracticeConfig): Promise<void> {
+    const report = this.testReport();
+    if (!report?.done) return;
+    const text = this.reportText(config, report);
+    try {
+      await navigator.clipboard.writeText(text);
+      this.copied.set(true);
+    } catch {
+      this.manualCopy.set(text);
     }
   }
 
@@ -184,12 +264,14 @@ export class TrainingGroundPage {
 
   /** 將已驗證的工具操作交給訓練模式。 */
   protected onIntent(intent: TrainingIntent): void {
+    if (this.testing()) return this.status.set({ key: 'training.test.locked' });
     this.apply(simulator => practiceIntent(simulator, intent));
   }
 
   /** 沿用指令語法，說明清單只列出訓練局可用的指令。 */
   protected onCommand(event: SubmitEvent, text: string): void {
     event.preventDefault();
+    if (this.testing()) return this.status.set({ key: 'training.test.locked' });
     if (!text.trimStart().startsWith('/')) {
       this.status.set({ key: 'training.errors.invalidCommand' });
       return;

@@ -1,4 +1,13 @@
 {
+  "mail": {
+    "title": "南門郵箱",
+    "unread": "未讀",
+    "choose": "請選擇一封信。",
+    "failed": "無法開啟公告信，請稍後再試。",
+    "alert": "有未讀信件",
+    "welcomeTitle": "郵差的問候",
+    "welcomeBody": "冒險者，你好！我在普隆德拉南門替你收著版本公告。看到我名字旁的驚嘆號，就表示還有信沒讀。同一份存檔的角色共用這個信箱。"
+  },
   "mvp": {
     "extract": "萃取 MVP 印記",
     "loss": "萃取會消耗原裝備。每條崇高詞綴各取得一枚印記，卡片退回倉庫。",
@@ -80,6 +89,23 @@
     "shortDust": "寶石粉不足"
   },
   "blacksmith": {
+    "batch": {
+      "parts": "防具部位",
+      "mine": "只看本職業可穿戴",
+      "target": "連續精煉目標",
+      "choose": "請選擇",
+      "start": "連續精煉",
+      "stop": "停止（目前 +{n}）",
+      "stopped": "已停止連續精煉。",
+      "reached": "已達目標 +{n}。",
+      "noOre": "礦石不足，連續精煉已停止。",
+      "noKafra": "卡普拉點數不足，連續精煉已停止。",
+      "blocked": "這件裝備需先完成其他操作，連續精煉已停止。",
+      "changed": "裝備或存檔狀態已改變，連續精煉已停止。",
+      "total": "共精煉 {count} 次，花費卡普拉點數 {kafra}。",
+      "success": "+{from} → +{to} 成功",
+      "fail": "+{from} 失敗，裝備保留"
+    },
     "rerollBoard": {
       "rangeTitle": "重擲範圍",
       "lockedChip": "固定",
@@ -203,6 +229,7 @@
     "kafraAmount": "{n} 卡普拉點數"
   },
   "interact": {
+    "postman": "查看信件",
     "trainingGround": "進入訓練場",
     "armory": "與武器商人交談",
     "captain": "與隊長交談",
@@ -265,6 +292,7 @@
     }
   },
   "names": {
+    "postman": "南門郵差",
     "trainingGround": "訓練場波利",
     "armory": "武器商人",
     "captain": "遠征隊長",

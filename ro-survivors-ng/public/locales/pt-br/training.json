@@ -1,4 +1,18 @@
 {
+  "test": {
+    "dps": "DPS",
+    "title": "Teste de 5 minutos",
+    "start": "Começar teste",
+    "stop": "Cancelar teste",
+    "close": "Fechar resultados",
+    "again": "Testar de novo",
+    "total": "Dano total",
+    "bins": "Dano a cada 30 s",
+    "copy": "Copiar resultados",
+    "copied": "Copiado",
+    "manual": "Copie manualmente",
+    "locked": "As configurações ficam bloqueadas durante o teste."
+  },
   "showData": "Ver dados",
   "history": {
     "sources": "Detalhes dos fatores",

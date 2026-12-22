@@ -11,8 +11,8 @@ import {
 } from '../index';
 
 describe('web/ui/wiki 目錄、搜尋與計算機純規則', () => {
-  it('包含 19 個單機章節，並引用完整實體目錄', () => {
-    expect(WIKI_SECTIONS).toHaveLength(19);
+  it('包含 23 個單機章節，並引用完整實體目錄', () => {
+    expect(WIKI_SECTIONS).toHaveLength(23);
     expect(WIKI_SECTIONS.some((s) => s.id === 'collection')).toBe(true);
     expect(WIKI_SECTIONS.some((s) => String(s.id) === 'jewels')).toBe(false);
     expect(WIKI_SECTIONS.some((s) => (s.id as string) === 'online')).toBe(false);

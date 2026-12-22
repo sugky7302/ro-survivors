@@ -33,6 +33,42 @@
       }
     </section>
     <aside class="dock" [class.expanded]="toolsOpen()">
+      <section class="timed-test" aria-labelledby="timed-test-title">
+        <h2 id="timed-test-title">{{ 'training.test.title' | translate }}</h2>
+        @if (testReport(); as report) {
+          @if (!report.done) {
+            <p role="timer" data-test-remaining>{{ clock(report.remainingSec) }}</p>
+          }
+          <p>{{ 'training.test.total' | translate }} {{ report.total.toFixed(0) }} · {{ 'training.test.dps' | translate }} {{ report.dps.toFixed(0) }}</p>
+          @if (report.done) {
+            <p>{{ 'training.test.bins' | translate }}</p>
+            <ol class="test-bins">
+              @for (value of report.bins; track $index) { <li>{{ value.toFixed(0) }}</li> }
+            </ol>
+            <ul>
+              @for (skill of report.skills; track skill.skillId) {
+                <li>{{ skillName(skill.skillId) | translate }} {{ skill.damage.toFixed(0) }}</li>
+              }
+            </ul>
+            <button type="button" data-test-copy (click)="copyReport(practice)">
+              {{ (copied() ? 'training.test.copied' : 'training.test.copy') | translate }}
+            </button>
+            @if (manualCopy(); as text) {
+              <label>{{ 'training.test.manual' | translate }}
+                <textarea readonly rows="6" [value]="text"></textarea>
+              </label>
+            }
+            <button type="button" (click)="startTest()">{{ 'training.test.again' | translate }}</button>
+          }
+          <button type="button" data-test-cancel (click)="cancelTest()">
+            {{ (report.done ? 'training.test.close' : 'training.test.stop') | translate }}
+          </button>
+        } @else {
+          <button type="button" data-test-start [disabled]="!host.session()?.visible()" (click)="startTest()">
+            {{ 'training.test.start' | translate }}
+          </button>
+        }
+      </section>
       <div [hidden]="toolsOpen()">
         <section class="summary" aria-labelledby="training-character">
           <h2 id="training-character">{{ practice.character.name }}</h2>

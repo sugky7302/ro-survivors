@@ -1,5 +1,5 @@
 /**
- * 遊戲內百科目錄與搜尋引擎（20 個單機章節）。
+ * 遊戲內百科目錄與章節搜尋引擎。
  * 來源對齊：docs/wiki/PLAN.md 與 build/main-B5fPZH1M.js (D0)。
  */
 
@@ -33,6 +33,10 @@ export const WikiSectionId = {
   Pets: 'pets',
   More: 'more',
   Tower: 'tower',
+  Monsters: 'monsters',
+  Talents: 'talents',
+  Events: 'events',
+  Saves: 'saves',
 } as const;
 
 /** 百科導覽與內文共用的章節識別碼。 */
@@ -92,7 +96,7 @@ export interface WikiCalcOutput {
   readonly castHaste: number;
 }
 
-/** 20 個單機適用百科章節（依原作 D0 順序，排除純線上 online 章節） */
+/** 單機適用百科章節。前段依原作 D0 順序，後段為資料圖鑑與存檔說明。 */
 export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
   {
     id: 'start',
@@ -138,6 +142,10 @@ export const WIKI_SECTIONS: readonly WikiSectionMeta[] = [
     keywords: ["Logros e historia", 'more', 'save', 'json', 'export', '存檔', '匯出', '單機', '成就'],
   },
   { id: 'tower', titleKey: 'wiki.guide.endlessTower', keywords: ["Endless Tower", 'tower', 'endless', '魔物終結塔', '無盡'] },
+  { id: 'monsters', titleKey: 'wiki.atlas.monsters', keywords: ['bestiary', 'monster', 'element', '魔物', '怪物', '弱點'] },
+  { id: 'talents', titleKey: 'wiki.atlas.talents', keywords: ['talent', '天賦'] },
+  { id: 'events', titleKey: 'wiki.atlas.events', keywords: ['festival', 'season', 'maya', 'ms008', '活動', '特殊副本', '蟻后'] },
+  { id: 'saves', titleKey: 'wiki.atlas.saves', keywords: ['save', 'backup', 'json', '存檔', '備份', '匯出'] },
 ];
 
 /** 全形轉半形與小寫正規化（供多語系檢索使用） */

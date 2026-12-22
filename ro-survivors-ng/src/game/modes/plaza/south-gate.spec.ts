@@ -10,8 +10,10 @@ describe('南門據點', () => {
       expect(map.filter(npc => npc.id === 'smith')).toHaveLength(1);
       expect(map.some(npc => npc.id === 'jeweler')).toBe(false);
     }
+    // 郵差只在南門。
     expect(SOUTH_GATE_NPCS.map(({ id }) => id).sort()).toEqual(
-      PLAZA_NPCS.filter(({ id }) => id !== 'tower' && id !== TRAINING_GROUND_NPC_ID).map(({ id }) => id).sort(),
+      [...PLAZA_NPCS.filter(({ id }) => id !== 'tower' && id !== TRAINING_GROUND_NPC_ID).map(({ id }) => id), 'postman']
+        .sort(),
     );
     const engine = new TownEngine(SOUTH_GATE.worldWidth, SOUTH_GATE.worldHeight, SOUTH_GATE_NPCS,
       () => true, SOUTH_GATE.movement);
