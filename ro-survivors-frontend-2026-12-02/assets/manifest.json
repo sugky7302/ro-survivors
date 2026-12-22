@@ -2362,8 +2362,6 @@
     "ant_hell": "bgm/ant_hell.mp3",
     "clock_tower": "bgm/clock_tower.mp3",
     "biolab_b1": "bgm/biolab_b1.mp3"
-    "clock_tower": "bgm/clock_tower.mp3",
-    "biolab_b1": "bgm/biolab_b1.mp3"
   },
   "maps": {
     "prt_fild08": "maps/prt_fild08/map.json",
