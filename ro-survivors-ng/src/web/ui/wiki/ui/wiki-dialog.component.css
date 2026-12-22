@@ -219,7 +219,7 @@ ro-wiki-dialog {
     filter: drop-shadow(0 4px 4px #17213b70);
   }
 
-  .wk-select { display: none; }
+  .wk-chapter-select { display: none; }
   .wk-results {
     flex: none;
     max-height: 40%;
@@ -249,7 +249,7 @@ ro-wiki-dialog {
   @media (max-width: 720px) {
     .wiki-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     .wk-nav { display: none; }
-    .wk-select { display: block; width: 100%; min-height: 40px; font: inherit; color: var(--ro-text);
+    .wk-chapter-select { display: block; width: 100%; min-height: 40px; font: inherit; color: var(--ro-text);
       background: var(--ro-surface); border: 1px solid var(--ro-line); border-radius: 10px; }
     .wk-results { max-height: 30dvh; }
     .wk-banner { height: 120px; }

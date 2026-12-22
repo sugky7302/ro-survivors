@@ -115,7 +115,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
           />
-          <select class="wk-select" [attr.aria-label]="'wiki.atlas.chapter' | translate" #chapter
+          <select class="wk-chapter-select" [attr.aria-label]="'wiki.atlas.chapter' | translate" #chapter
             (change)="openSelected(chapter.value)">
             @for (sec of allSections; track sec.id) {
               <option [value]="sec.id" [selected]="activeSection() === sec.id">{{ sectionTitle(sec.id) }}</option>

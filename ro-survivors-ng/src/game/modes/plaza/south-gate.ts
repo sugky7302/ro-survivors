@@ -32,7 +32,7 @@ const NPC_SLOTS: ReadonlyArray<readonly [id: string, dx: number, dy: number, fac
   ['vendor', 9, -4, 3],
   ['librarian', -4, -1, 5],
   ['armory', 4, -1, 3],
-  ['postman', 9, -1, 3],
+  ['postman', 9, 1, 3],
 ];
 
 /** 使用廣場既有服務與語系鍵。無盡之塔的管理員留在中心廣場。 */
