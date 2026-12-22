@@ -1,4 +1,88 @@
 {
+  "2236": {
+    "wardrobeName": "聖誕帽"
+  },
+  "5381": {
+    "wardrobeName": "聖誕波利帽子"
+  },
+  "5382": {
+    "wardrobeName": "鈴鐺髮帶"
+  },
+  "5384": {
+    "wardrobeName": "雙絨球聖誕帽"
+  },
+  "5738": {
+    "wardrobeName": "雪人帽子"
+  },
+  "5742": {
+    "wardrobeName": "魯道夫的聖誕帽"
+  },
+  "18671": {
+    "wardrobeName": "聖誕麋鹿髮飾"
+  },
+  "19413": {
+    "wardrobeName": "雪花飄飄帽"
+  },
+  "19955": {
+    "wardrobeName": "閃閃發光聖誕樹"
+  },
+  "19686": {
+    "wardrobeName": "聖誕玩偶髮箍"
+  },
+  "19976": {
+    "wardrobeName": "貓咪聖誕帽"
+  },
+  "20222": {
+    "wardrobeName": "藍色雙絨球聖誕帽"
+  },
+  "31132": {
+    "wardrobeName": "聖誕花環帽"
+  },
+  "19685": {
+    "wardrobeName": "閃亮的聖誕波利帽子"
+  },
+  "400232": {
+    "wardrobeName": "愁眉苦臉雪人"
+  },
+  "5811": {
+    "wardrobeName": "聖誕老人鬍鬚"
+  },
+  "31908": {
+    "wardrobeName": "聖誕鹿角頭飾"
+  },
+  "400558": {
+    "wardrobeName": "雪人DIY"
+  },
+  "400585": {
+    "wardrobeName": "聖誕雪人帽"
+  },
+  "20269": {
+    "wardrobeName": "白狐狸耳鈴鐺髮帶"
+  },
+  "5610": {
+    "wardrobeName": "冰晶耳翅"
+  },
+  "420428": {
+    "wardrobeName": "雪花氣息"
+  },
+  "19543": {
+    "wardrobeName": "天狼保暖毛帽"
+  },
+  "31620": {
+    "wardrobeName": "雪狐"
+  },
+  "400708": {
+    "wardrobeName": "狼將軍帽"
+  },
+  "31179": {
+    "wardrobeName": "野狼假面"
+  },
+  "20071": {
+    "wardrobeName": "嘴刁灰狼"
+  },
+  "18903": {
+    "wardrobeName": "冰霜玫瑰"
+  },
   "growth": {
     "more": "{tag} 最終傷害 +{percent}%",
     "attackRate": "ASPD +{percent}%",

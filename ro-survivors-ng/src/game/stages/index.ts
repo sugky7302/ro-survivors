@@ -63,7 +63,7 @@ export {
   type CheatParseResult, CHEAT_USAGE, parseCheatCommand, type CheatStat, type CheatCommand,
 } from '../modes/commands/cheat-commands';
 export {
-  FESTIVAL_RECIPES, redeemFestivalCosmetic, type FestivalFragmentIndex, FESTIVAL_FRAGMENT_INDICES, FESTIVAL_INCENSE_ID, FESTIVAL_INCENSE_COSTS,
+  SNOW_RECIPES, redeemSnowCosmetic, craftStocking, FESTIVAL_RECIPES, redeemFestivalCosmetic, type FestivalFragmentIndex, FESTIVAL_FRAGMENT_INDICES, FESTIVAL_INCENSE_ID, FESTIVAL_INCENSE_COSTS,
   FESTIVAL_INCENSE_CHANCE, FESTIVAL_BASE_RARE_CHANCE, FESTIVAL_FRAGMENT_IDS,
   isFestivalActive, getFestivalBalances, craftFestivalIncense, consumeFestivalIncense,
 } from '../modes/festival/festival.rules';

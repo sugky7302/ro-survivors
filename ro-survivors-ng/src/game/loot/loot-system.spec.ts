@@ -100,6 +100,16 @@ function rolls(overrides: Partial<Parameters<typeof rollMonsterDeathDrops>[0]> =
   });
 }
 
+it('卡崙蛋僅由雪夜祭卡崙掉落，已取得的蛋不再掉落', () => {
+  const input = { stageId: 'snow_festival', isSeason: true, monster: monster('garm', 'mvp'), rng: () => 0 };
+  expect(rolls(input).pickups).toEqual(expect.arrayContaining([
+    expect.objectContaining({ kind: 'egg', itemId: 9150 }), expect.objectContaining({ kind: 'card', itemId: 94324 }),
+  ]));
+  for (const override of [{ stageId: 'louyang' }, { noEgg: new Set(['garm']) }, { monster: monster('garm_baby', 'normal') }]) {
+    expect(rolls({ ...input, ...override }).pickups.some(p => p.kind === 'egg')).toBe(false);
+  }
+});
+
 const cardId = MONSTER_CARD_DROPS['poring']!;
 
 describe('舊制掉落詞條下限', () => {

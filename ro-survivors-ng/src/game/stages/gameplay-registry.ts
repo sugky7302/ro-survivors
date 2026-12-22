@@ -40,12 +40,14 @@ export const gameplayStages: readonly StageModule[] = [
   goblinThroneStage,
   pyramidStage,
   louyangStage,
+  { id: 'snow_festival' },
 ];
 
 export const stageRegistry = createStageRegistry(gameplayStages);
 
 /** 場地可以掛接同一節慶首領執行器，並獨立開啟稀有首領儀式。 */
 const festivalStages = createStageRegistry<Pick<StageModule, 'id'> & { readonly activity: FestivalActivity }>([
+  { id: 'snow_festival', activity: { ...festivalActivity, rare: festivalRareHooks } },
   { id: 'louyang', activity: { ...festivalActivity, rare: festivalRareHooks } },
   { id: 'mvp_arena', activity: festivalActivity },
   { id: 'endless', activity: festivalActivity },

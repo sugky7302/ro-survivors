@@ -134,6 +134,13 @@
       ]
     },
     {
+      "worldId": "international", "regionId": "lutie", "locationId": "xmas",
+      "position": [0.72, 0.28],
+      "entries": [
+        {"floorId": "festival", "entryId": "festival_xmas", "stageId": "snow_festival", "mode": "festival"}
+      ]
+    },
+    {
       "worldId": "midgard", "regionId": "prontera", "locationId": "plaza",
       "position": [0.642, 0.557],
       "entries": [

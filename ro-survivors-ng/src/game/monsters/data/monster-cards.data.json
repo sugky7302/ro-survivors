@@ -703,6 +703,90 @@
       "cardId": 4330,
       "slot": "headgear",
       "tier": 1
+    },
+    {
+      "monsterId": "cookie_xmas",
+      "cardId": 4235,
+      "slot": "headgear",
+      "tier": 4
+    },
+    {
+      "monsterId": "marin",
+      "cardId": 4196,
+      "slot": "weapon",
+      "tier": 4
+    },
+    {
+      "monsterId": "garm_baby",
+      "cardId": 4323,
+      "slot": "weapon",
+      "tier": 4
+    },
+    {
+      "monsterId": "xmas_cookie",
+      "cardId": 4293,
+      "slot": "shoes",
+      "tier": 4
+    },
+    {
+      "monsterId": "xmas_cruiser",
+      "cardId": 4297,
+      "slot": "accessory",
+      "tier": 4
+    },
+    {
+      "monsterId": "mystcase",
+      "cardId": 4206,
+      "slot": "garment",
+      "tier": 4
+    },
+    {
+      "monsterId": "xmas_jakk",
+      "cardId": 4109,
+      "slot": "headgear",
+      "tier": 4
+    },
+    {
+      "monsterId": "xmas_ice_titan",
+      "cardId": 4417,
+      "slot": "armor",
+      "tier": 4
+    },
+    {
+      "monsterId": "snowier",
+      "cardId": 4415,
+      "slot": "garment",
+      "tier": 4
+    },
+    {
+      "monsterId": "antonio",
+      "cardId": 4243,
+      "slot": "shield",
+      "tier": 4
+    },
+    {
+      "monsterId": "xmas_goblin",
+      "cardId": 95101,
+      "slot": "shoes",
+      "tier": 4
+    },
+    {
+      "monsterId": "xmas_orc",
+      "cardId": 95102,
+      "slot": "shield",
+      "tier": 4
+    },
+    {
+      "monsterId": "knight_of_windstorm",
+      "cardId": 94318,
+      "slot": "weapon",
+      "tier": 4
+    },
+    {
+      "monsterId": "garm",
+      "cardId": 94324,
+      "slot": "accessory",
+      "tier": 4
     }
   ]
 }

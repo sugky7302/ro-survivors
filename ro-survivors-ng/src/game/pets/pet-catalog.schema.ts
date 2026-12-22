@@ -6,7 +6,7 @@ export const petIdSchema = z.enum([
   'spore', 'poison_spore', 'poporing', 'smokie', 'dokebi',
   'nine_tail', 'willow', 'angeling', 'munak', 'bon_gun',
   'sohee', 'hyegun', 'cat_o_nine_tail', 'moonlight', 'petite',
-  'goblin_leader', 'dark_snake_lord',
+  'goblin_leader', 'dark_snake_lord', 'garm',
 ]);
 const stat = z.enum([
   'luk', 'critChance', 'damageMult', 'str', 'vit', 'maxHp',

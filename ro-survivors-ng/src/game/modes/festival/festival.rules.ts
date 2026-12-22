@@ -9,6 +9,26 @@ import type { AccountStash } from '../../inventory/account-stash';
 
 export { FESTIVAL_FRAGMENT_IDS };
 
+export const SNOW_GIFTS = [12355, 22685, 7036] as const;
+export const WISH_STOCKING = 7219;
+
+/** 依雪夜祭擊殺紀錄核發禮物。雙人組須一同擊敗才計一份。 */
+export function snowGifts(kills: Readonly<Record<string, number>>): readonly number[] {
+  const regular = ['xmas_jakk', 'xmas_ice_titan', 'snowier', 'antonio'].filter(id => kills[id]).length;
+  return [regular + Number(!!kills['xmas_goblin'] && !!kills['xmas_orc']),
+    Number(!!kills['knight_of_windstorm']), Number(!!kills['garm'])];
+}
+
+/** 使用同種類的禮物製作一隻許願襪。庫存不足時不變更倉庫。 */
+export function craftStocking(stash: AccountStash, index: FestivalFragmentIndex): AccountStash {
+  const id = SNOW_GIFTS[index];
+  const remaining = (stash.materials[id] ?? 0) - FESTIVAL_INCENSE_COSTS[index];
+  if (remaining < 0) return stash;
+  const materials = { ...stash.materials, [id]: remaining, [WISH_STOCKING]: (stash.materials[WISH_STOCKING] ?? 0) + 1 };
+  if (!remaining) delete materials[id];
+  return { ...stash, materials };
+}
+
 /** 沿用舊存檔的三種色號，決定碎片、兌換項目與香火成本。 */
 export type FestivalFragmentIndex = 0 | 1 | 2;
 
@@ -70,8 +90,11 @@ export function isFestivalActive(options: FestivalAvailabilityOptions = {}): boo
 }
 
 /** 合成或兌換時才消耗舊物品，讀取餘額不改寫存檔。 */
-export function getFestivalBalances(stash: AccountStash): FestivalBalances {
+export function getFestivalBalances(stash: AccountStash, stageId?: string): FestivalBalances {
   const m = stash.materials;
+  if (stageId === 'snow_festival') return {
+    fragments: [m[12355] ?? 0, m[22685] ?? 0, m[7036] ?? 0], incense: m[WISH_STOCKING] ?? 0,
+  };
   return {
     fragments: FESTIVAL_FRAGMENT_INDICES.map(index =>
       (m[FESTIVAL_FRAGMENT_IDS[index]] ?? 0) + (m[FESTIVAL_BALL_IDS[index]] ?? 0)) as [number, number, number],
@@ -104,16 +127,15 @@ export function craftFestivalIncense(
   };
 }
 
-/**
- * 進入花燈節關卡（louyang）並勾選點香時消耗 1 支香火（對應 bundle useLocalFestivalIncense）。
- */
-export function consumeFestivalIncense(stash: AccountStash): FestivalConsumeIncenseOutcome {
-  const owned = stash.materials[FESTIVAL_INCENSE_ID] ?? 0;
+/** 進場時只消耗所選節慶的儀式物品。 */
+export function consumeFestivalIncense(stash: AccountStash, stageId?: string): FestivalConsumeIncenseOutcome {
+  const itemId = stageId === 'snow_festival' ? WISH_STOCKING : FESTIVAL_INCENSE_ID;
+  const owned = stash.materials[itemId] ?? 0;
   if (owned <= 0) return { ok: false, stash };
   const nextMaterials: Record<number, number> = { ...stash.materials };
   const remaining = owned - 1;
-  if (remaining > 0) nextMaterials[FESTIVAL_INCENSE_ID] = remaining;
-  else delete nextMaterials[FESTIVAL_INCENSE_ID];
+  if (remaining > 0) nextMaterials[itemId] = remaining;
+  else delete nextMaterials[itemId];
   return { ok: true, stash: { ...stash, materials: nextMaterials } };
 }
 
@@ -124,6 +146,24 @@ export const FESTIVAL_RECIPES = FESTIVAL_FRAGMENT_INDICES.map(index => ({
   ...FESTIVAL_FRAGMENT_RECIPES[index]!,
   choices: festivalCosmeticIds(index).filter(id => !REGION_ACHIEVEMENTS.some(goal => goal.reward === id)),
 }));
+
+/** 雪夜祭每份禮物可選一件所屬系列的造型。 */
+export const SNOW_RECIPES = FESTIVAL_FRAGMENT_INDICES.map(index => ({
+  index, choices: festivalCosmeticIds(index + 3),
+}));
+
+/** 只在首次取得造型時消耗一份對應禮物。 */
+export function redeemSnowCosmetic(stash: AccountStash, cosmetics: CosmeticCollection, id: number) {
+  const recipe = SNOW_RECIPES.find(row => row.choices.includes(id));
+  if (!recipe) return;
+  const gift = SNOW_GIFTS[recipe.index];
+  const count = stash.materials[gift] ?? 0;
+  if (count < 1 || cosmetics.owned.includes(id)) return;
+  const materials = { ...stash.materials };
+  if (count === 1) delete materials[gift];
+  else materials[gift] = count - 1;
+  return { cosmetics: grantCosmetics(cosmetics, [id]), stash: { ...stash, materials } };
+}
 
 /** 呼叫前須確認餘額足夠。一次抵扣舊庫存並將剩餘數量存為碎片。 */
 function spendFragments(stash: AccountStash, index: FestivalFragmentIndex, amount: number): Record<number, number> {

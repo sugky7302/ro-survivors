@@ -3,6 +3,10 @@
   "$source": "soul_linker-JI7_ZzFw.js 的 Zt、bG、x0 與原作卡片素材。",
   "catalog": {
     "CARD_ART_ALIASES": {
+      "95101": 4060,
+      "95102": 4066,
+      "94318": 4318,
+      "94324": 4324,
       "94147": 4147,
       "94148": 4147,
       "95061": 4060,
@@ -48,6 +52,334 @@
       }
     ],
     "CARD_CATALOG": {
+      "4235": {
+        "id": 4235,
+        "name": "card.4235.name",
+        "englishName": "card.4235.name",
+        "monster": "cookie_xmas",
+        "compound": "headgear",
+        "tier": 4,
+        "image": "cards/4235.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "vit",
+                "value": 1
+              },
+              {
+                "stat": "xmasCookieHeal",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4235.effect.1"
+          }
+        ]
+      },
+      "4196": {
+        "id": 4196,
+        "name": "card.4196.name",
+        "englishName": "card.4196.name",
+        "monster": "marin",
+        "compound": "weapon",
+        "tier": 4,
+        "image": "cards/4196.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "xmasChillChance",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4196.effect.1"
+          }
+        ]
+      },
+      "4323": {
+        "id": 4323,
+        "name": "card.4323.name",
+        "englishName": "card.4323.name",
+        "monster": "garm_baby",
+        "compound": "weapon",
+        "tier": 4,
+        "image": "cards/4323.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "xmasFrozenDamage",
+                "value": 0.25
+              }
+            ],
+            "text": "card.4323.effect.1"
+          }
+        ]
+      },
+      "4293": {
+        "id": 4293,
+        "name": "card.4293.name",
+        "englishName": "card.4293.name",
+        "monster": "xmas_cookie",
+        "compound": "shoes",
+        "tier": 4,
+        "image": "cards/4293.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "speedMult",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4293.effect.1"
+          }
+        ]
+      },
+      "4297": {
+        "id": 4297,
+        "name": "card.4297.name",
+        "englishName": "card.4297.name",
+        "monster": "xmas_cruiser",
+        "compound": "accessory",
+        "tier": 4,
+        "image": "cards/4297.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "xmasRangedPhysicalDamage",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4297.effect.1"
+          }
+        ]
+      },
+      "4206": {
+        "id": 4206,
+        "name": "card.4206.name",
+        "englishName": "card.4206.name",
+        "monster": "mystcase",
+        "compound": "garment",
+        "tier": 4,
+        "image": "cards/4206.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "flee",
+                "value": 0.02
+              },
+              {
+                "stat": "zenyMult",
+                "value": 0.15
+              }
+            ],
+            "text": "card.4206.effect.1"
+          }
+        ]
+      },
+      "4109": {
+        "id": 4109,
+        "name": "card.4109.name",
+        "englishName": "card.4109.name",
+        "monster": "xmas_jakk",
+        "compound": "headgear",
+        "tier": 4,
+        "image": "cards/4109.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "critChance",
+                "value": 0.03
+              },
+              {
+                "stat": "xmasPumpkin",
+                "value": 1
+              }
+            ],
+            "text": "card.4109.effect.1"
+          }
+        ]
+      },
+      "4417": {
+        "id": 4417,
+        "name": "card.4417.name",
+        "englishName": "card.4417.name",
+        "monster": "xmas_ice_titan",
+        "compound": "armor",
+        "tier": 4,
+        "image": "cards/4417.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "vit",
+                "value": 2
+              },
+              {
+                "stat": "xmasIceGuard",
+                "value": 0.1
+              }
+            ],
+            "text": "card.4417.effect.1"
+          }
+        ]
+      },
+      "4415": {
+        "id": 4415,
+        "name": "card.4415.name",
+        "englishName": "card.4415.name",
+        "monster": "snowier",
+        "compound": "garment",
+        "tier": 4,
+        "image": "cards/4415.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHpPct",
+                "value": 0.08
+              }
+            ],
+            "text": "card.4415.effect.1"
+          }
+        ]
+      },
+      "4243": {
+        "id": 4243,
+        "name": "card.4243.name",
+        "englishName": "card.4243.name",
+        "monster": "antonio",
+        "compound": "shield",
+        "tier": 4,
+        "image": "cards/4243.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageReduction",
+                "value": 0.03
+              },
+              {
+                "stat": "xmasGiftHeal",
+                "value": 0.05
+              }
+            ],
+            "text": "card.4243.effect.1"
+          }
+        ]
+      },
+      "95101": {
+        "id": 95101,
+        "name": "card.95101.name",
+        "englishName": "card.95101.name",
+        "monster": "xmas_goblin",
+        "compound": "shoes",
+        "tier": 4,
+        "image": "cards/4060.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "agi",
+                "value": 2
+              },
+              {
+                "stat": "xmasSnowball",
+                "value": 0.05
+              }
+            ],
+            "text": "card.95101.effect.1"
+          }
+        ]
+      },
+      "95102": {
+        "id": 95102,
+        "name": "card.95102.name",
+        "englishName": "card.95102.name",
+        "monster": "xmas_orc",
+        "compound": "shield",
+        "tier": 4,
+        "image": "cards/4066.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "str",
+                "value": 1
+              },
+              {
+                "stat": "armor",
+                "value": 1
+              },
+              {
+                "stat": "lowHpDamage",
+                "value": 0.05
+              },
+              {
+                "stat": "xmasLowHpGuard",
+                "value": 0.1
+              }
+            ],
+            "text": "card.95102.effect.1"
+          }
+        ]
+      },
+      "94318": {
+        "id": 94318,
+        "name": "card.94318.name",
+        "englishName": "card.94318.name",
+        "monster": "knight_of_windstorm",
+        "compound": "weapon",
+        "tier": 4,
+        "image": "cards/4318.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "damageMult",
+                "value": 0.1
+              },
+              {
+                "stat": "xmasStormGust",
+                "value": 0.03
+              }
+            ],
+            "text": "card.94318.effect.1"
+          }
+        ]
+      },
+      "94324": {
+        "id": 94324,
+        "name": "card.94324.name",
+        "englishName": "card.94324.name",
+        "monster": "garm",
+        "compound": "accessory",
+        "tier": 4,
+        "image": "cards/4324.png",
+        "bonuses": [
+          {
+            "effects": [
+              {
+                "stat": "maxHpPct",
+                "value": 0.04
+              },
+              {
+                "stat": "speedMult",
+                "value": 0.05
+              },
+              {
+                "stat": "xmasHowl",
+                "value": 1
+              }
+            ],
+            "text": "card.94324.effect.1"
+          }
+        ]
+      },
       "99002": {
         "id": 99002,
         "name": "card.99002.name",

@@ -17,6 +17,7 @@ const expansionStageBannerPaths: ReadonlyMap<string, string> = new Map([
   // 1.4：迷宮與獸人村改用原作的關卡封面。
   ['maze', 'stages/labyrinth.jpg'],
   ['orc_village', 'stages/orc_village.jpg'],
+  ['snow_festival', 'stages/xmas.jpg'],
   ['toy_factory', '../expansion/stages/xmas.jpg'],
   ['deep_tide_rift', 'stages/byalan.jpg'],
 ]);

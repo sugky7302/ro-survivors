@@ -88,9 +88,12 @@
       </div>
       @if (service() === 'festival') {
         <section class="stg-sec">
-          <p>{{ 'stage.journey.festival' | translate }}</p>
+          @if (current().entry.stageId === 'snow_festival') {
+            <ro-sprite-preview sprite="npc_santa" [width]="64" [height]="78" />
+          }
+          <p>{{ (current().entry.stageId === 'snow_festival' ? 'stage.xmas.santa' : 'stage.journey.festival') | translate }}</p>
           @if (stash(); as inventory) {
-            <ro-festival-offerings [stash]="inventory" [(incense)]="incense" [cosmetics]="cosmetics()" (changed)="offeringsChanged.emit($event)" />
+            <ro-festival-offerings [stageId]="current().entry.stageId" [stash]="inventory" [(incense)]="incense" [cosmetics]="cosmetics()" (changed)="offeringsChanged.emit($event)" />
           }
         </section>
       }

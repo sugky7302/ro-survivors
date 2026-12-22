@@ -541,7 +541,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   // 單機元宵節依原作保留蛇王蛋的掉落例外。
   const petDef = PET_CATALOG.find((p) => p.id === monster.defId);
   const allowsPetEgg = petDef && (seasonalLoot
-    ? seasonalLoot.allowsEgg(petDef.id, Boolean(resolveFestivalActivity(input.stageId)?.rare))
+    ? input.stageId === 'snow_festival' ? petDef.id === 'garm' && isMvp
+      : seasonalLoot.allowsEgg(petDef.id, Boolean(resolveFestivalActivity(input.stageId)?.rare))
     : !petDef.secret);
   if (
     petDef &&

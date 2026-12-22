@@ -188,7 +188,7 @@ export class StageSelectDialogComponent {
     const festival = entry.mode === WorldEntryMode.Festival;
     if (!status.canEnter || (!this.special() && !festival)) return;
     const stash = this.stash();
-    const useIncense = festival && this.incense() && !!stash && getFestivalBalances(stash).incense > 0;
+    const useIncense = festival && this.incense() && !!stash && getFestivalBalances(stash, entry.stageId).incense > 0;
     this.launched.emit({ stageId: entry.stageId, isStory: false, difficulty: this.diffRepo.load(true), useIncense });
   }
 
@@ -275,7 +275,7 @@ export class StageSelectDialogComponent {
       .filter(entry => entry.mode !== WorldEntryMode.Festival || isFestivalActive())
       .map(entry => ({
         entry, status: evaluateWorldEntry(progress, entry),
-        levels: entry.mode === WorldEntryMode.Festival ? this.festivalLevel : entry.gate?.levels,
+        levels: entry.stageId === 'louyang' ? this.festivalLevel : entry.gate?.levels,
       }));
   });
 

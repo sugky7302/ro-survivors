@@ -1,4 +1,88 @@
 {
+  "2236": {
+    "wardrobeName": "サンタの帽子"
+  },
+  "5381": {
+    "wardrobeName": "サンタポリン帽"
+  },
+  "5382": {
+    "wardrobeName": "鈴のリボン"
+  },
+  "5384": {
+    "wardrobeName": "ぼんぼりサンタ帽"
+  },
+  "5738": {
+    "wardrobeName": "雪だるま帽"
+  },
+  "5742": {
+    "wardrobeName": "ルドルフのサンタ帽"
+  },
+  "18671": {
+    "wardrobeName": "ルドルフのカチューシャ"
+  },
+  "19413": {
+    "wardrobeName": "雪の結晶のティアラ"
+  },
+  "19955": {
+    "wardrobeName": "ミニクリスマスツリー"
+  },
+  "19686": {
+    "wardrobeName": "サンタ人形のカチューシャ"
+  },
+  "19976": {
+    "wardrobeName": "猫のサンタ帽"
+  },
+  "20222": {
+    "wardrobeName": "青いぼんぼりサンタ帽"
+  },
+  "31132": {
+    "wardrobeName": "クリスマスリースの帽子"
+  },
+  "19685": {
+    "wardrobeName": "光るサンタポリン"
+  },
+  "400232": {
+    "wardrobeName": "つぶれた雪だるま"
+  },
+  "5811": {
+    "wardrobeName": "サンタのひげ"
+  },
+  "31908": {
+    "wardrobeName": "鹿角の紳士帽"
+  },
+  "400558": {
+    "wardrobeName": "手作り雪だるま"
+  },
+  "400585": {
+    "wardrobeName": "クリスマス雪だるま帽"
+  },
+  "20269": {
+    "wardrobeName": "白狐耳の鈴リボン"
+  },
+  "5610": {
+    "wardrobeName": "氷の翼の耳"
+  },
+  "420428": {
+    "wardrobeName": "冷たい吐息"
+  },
+  "19543": {
+    "wardrobeName": "狼のフード"
+  },
+  "31620": {
+    "wardrobeName": "雪ギツネ"
+  },
+  "400708": {
+    "wardrobeName": "狼将軍の帽子"
+  },
+  "31179": {
+    "wardrobeName": "狼の仮面"
+  },
+  "20071": {
+    "wardrobeName": "くわえたワーグ"
+  },
+  "18903": {
+    "wardrobeName": "凍てつくバラ"
+  },
   "growth": {
     "more": "{tag} 最終ダメージ +{percent}%",
     "attackRate": "ASPD +{percent}%",

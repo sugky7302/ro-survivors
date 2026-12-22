@@ -372,6 +372,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     const beforeCards = stats.damageMult;
     for (const cardId of instance.cards) {
       if (!cardId) continue;
+      if ((cardId === 94318 || cardId === 94324) && equippedCardIds.includes(cardId)) continue;
       equippedCardIds.push(cardId);
       const card =
         getCardById(cardId) ?? (input.expandedContent ? getExpandedCardById(cardId) : undefined);

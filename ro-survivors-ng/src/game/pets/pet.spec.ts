@@ -9,8 +9,8 @@ import type { PetCollection } from './index';
 const empty: PetCollection = { pets: {} };
 
 describe('寵物規則', () => {
-  it('保留 27 種寵物與 4 條進化關係，並隱藏尚未解鎖的寵物', () => {
-    expect(PET_CATALOG).toHaveLength(27);
+  it('保留 28 種寵物與 4 條進化關係，並隱藏尚未解鎖的寵物', () => {
+    expect(PET_CATALOG).toHaveLength(28);
     expect(PET_CATALOG.filter(({ from }) => from)).toHaveLength(4);
     expect(visiblePetDefinitions(empty)).toHaveLength(26);
     const granted = grantPet(empty, 'dark_snake_lord', 123);

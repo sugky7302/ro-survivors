@@ -651,7 +651,7 @@ it('世界分頁保留選取入口。區域直接出發，南門無塔樓入口'
   click('[data-location="sunken_ship"]');
   click('[data-entry="story_sunken_story"]');
   click('[data-world="international"]');
-  expect(root.querySelectorAll('[data-location]')).toHaveLength(1);
+  expect(root.querySelectorAll('[data-location]')).toHaveLength(2);
   expect(root.querySelector('[data-location="louyang"]')).toBeTruthy();
   expect(root.querySelector('[data-action="region"]')).toBeTruthy();
   click('[data-world="midgard"]');
@@ -721,6 +721,20 @@ it('從共享物品反查兩個入口，跳轉後只顯示該區掉落且不略�
   expect(root.querySelector('[data-drop="2402"]')).toBeNull();
   expect(root.querySelector('[data-drop="4041"]')).toBeNull();
   expect(root.querySelector<HTMLButtonElement>('[data-action="depart"]')!.disabled).toBe(true);
+});
+
+it('聖誕老人提供全部雪夜祭造型，零裝備分數可掛襪出發', () => {
+  const { root, fixture, click } = setup();
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  fixture.componentRef.setInput('gearScore', 0);
+  fixture.componentRef.setInput('stash', { materials: { 7219: 1 } });
+  click('[data-world="international"]');
+  click('[data-location="xmas"]');
+  expect(root.querySelectorAll('[data-costume]')).toHaveLength(28);
+  click('ro-festival-offerings input');
+  click('[data-action="region"]');
+  expect(launch).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'snow_festival', useIncense: true }));
 });
 
 it('洛陽直接出發前核對裝備分數，區域內列出自選造型及兩個成就', () => {

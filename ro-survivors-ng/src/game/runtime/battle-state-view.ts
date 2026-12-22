@@ -44,7 +44,7 @@ export function getState(this: BattleStateView): BattleState {
   for (const m of this.monsters) {
     if (!m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp)) activeBossIds.push(m.id);
   }
-  const festival = viewFestivalRare(this.waveState.festivalRare, this.elapsedMs);
+  const festival = viewFestivalRare(this.waveState.festivalRare, this.elapsedMs, this.waveState.script.stageId);
   const nextBoss = this.config.training ? undefined : this.waveState.script.bosses[this.waveState.nextBossIndex] ?? festival?.nextBoss;
 
   const player: BattlePlayerState = {

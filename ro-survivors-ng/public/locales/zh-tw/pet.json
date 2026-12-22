@@ -55,6 +55,7 @@
       "babyDesertWolf": "幼狼疾行",
       "bonGun": "守墓印記",
       "catONineTail": "九尾靈爪",
+      "garm": "霜牙緩速",
       "darkSnakeLord": "蛇影凝視",
       "dokebi": "鬼火敲擊",
       "drops": "熱砂跳擊",
@@ -101,6 +102,7 @@
       "babyDesertWolf": "沙漠幼狼",
       "bonGun": "妖道",
       "catONineTail": "狂暴月夜貓",
+      "garm": "卡崙寶寶",
       "darkSnakeLord": "蛇王",
       "dokebi": "土人",
       "drops": "土波利",
@@ -130,6 +132,7 @@
       "babyDesertWolf": "沙漠幼狼",
       "bonGun": "妖道",
       "catONineTail": "狂暴月夜貓",
+      "garm": "卡崙寶寶",
       "darkSnakeLord": "蛇王",
       "dokebi": "土人",
       "drops": "土波利",
@@ -192,6 +195,7 @@
   "catONineTail": {
     "name": "狂暴月夜貓"
   },
+  "garm": { "name": "卡崙寶寶" },
   "darkSnakeLord": {
     "name": "蛇王"
   },

@@ -84,6 +84,13 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   this.coldBoltIceHitEmitted = false;
   this.training?.tick(this);
   this.elapsedMs += clampedDtMs;
+  const gift = this.derived.ext['xmasGiftHeal'];
+  if (gift && this.elapsedMs % 20000 < clampedDtMs) {
+    this.pickups.push({
+      id: this.nextEntityId++, kind: 'meat', x: this.playerX + 70, y: this.playerY, value: this.stats.maxHp * gift,
+      magnetizing: false, vacuum: false, dead: false,
+    });
+  }
   if (this.waveState.fieldRoute && this.elapsedMs >= FIELD_DEADLINE_MS - 1e-6) {
     this.elapsedMs = FIELD_DEADLINE_MS;
     // 截止前已擊殺 MVP 的撿寶寬限期仍算勝利，逾時則只保留一般掉落。

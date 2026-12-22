@@ -32,3 +32,24 @@ it('只在洛陽解鎖限定成就，碎片和造型同局入帳，重複擊殺�
   expect(arena.cosmetics?.owned ?? []).not.toContain(5312);
   expect(planRunSettlement({ ...input, mode: RunMode.Training })).toBeUndefined();
 });
+
+it('雪夜祭結算依擊殺紀錄發放三種禮物，其他關卡不共用這份獎勵', () => {
+  const character = createCharacter({
+    name: '旅人', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
+  }, { id: 'snow', createdAt: 1, characters: [] });
+  const rewards = {
+    stage: 'snow_festival', win: true, level: 5, kills: 4, baseExp: 2, jobExp: 2, time: 860,
+    gear: [], cards: [], eggs: [9150], mvps: ['knight_of_windstorm', 'garm'],
+    killsBy: { xmas_goblin: 1, xmas_orc: 1, knight_of_windstorm: 1, garm: 1 },
+  };
+  const input = {
+    characterId: 'snow', roster: [character], stash: normalizeAccountStash(), pets: parsePetCollection({}),
+    cosmetics: parseCosmeticCollection({}), settledIds: new Set<string>(), now: 1, makeUid: () => 'gear',
+    mode: RunMode.Expedition, rewards,
+  };
+  const result = planRunSettlement(input)!;
+  expect(result.stash.materials).toMatchObject({ 12355: 1, 22685: 1, 7036: 1 });
+  expect(result.pets?.pets['garm']).toBeDefined();
+  const factory = planRunSettlement({ ...input, rewards: { ...rewards, stage: 'toy_factory', eggs: [] } })!;
+  expect(factory.stash.materials).toEqual({});
+});

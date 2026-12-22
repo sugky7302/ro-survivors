@@ -19,7 +19,7 @@ import {
 } from '../combat/battle-constants';
 import { monsterHitModifiers } from '../combat/monster-hit';
 import type { HitModifiers } from '../combat/damage-factors';
-import { type ActiveBuffSnapshot, computeMonsterDamageToPlayer } from '../combat/damage-pipeline';
+import { type ActiveBuffSnapshot, computeMonsterDamageToPlayer, isPlayerLowHp } from '../combat/damage-pipeline';
 import { runHurtHooks, resolveAutoGuardBlock, resolveKaupeCounter } from '../talents/talent-hooks';
 import { skillCastVolume } from '../skills/battle-skill-audio';
 import { counterPlayerHit } from '../skills/skill-executor';
@@ -116,12 +116,14 @@ export function hurtPlayer(
       ? { ...buffs, flee: buffs.flee * statusMods.fleeMult }
       : buffs;
 
+  const snow = this.derived.ext;
+  const snowGuard = isPlayerLowHp(this.hp, this.stats.maxHp, this.derived.berserk) ? snow['xmasLowHpGuard'] : 0;
   const res = computeMonsterDamageToPlayer({
     rawDamage: effectiveRawDamage,
     modifiers: modifiers ?? monsterHitModifiers(skillKey, kind === 'ranged' ? attackerDefId : undefined),
     trueDamage,
     attackerWeakFactor: attacker && attacker.statuses.weakMs > 0 ? attacker.statuses.weakFactor : 0,
-    stats: effectiveStats,
+    stats: snowGuard ? { ...effectiveStats, damageReduction: effectiveStats.damageReduction + snowGuard } : effectiveStats,
     buffs: effectiveBuffs,
     shield: this.shield,
     expandedContent: this.expandedContent,
@@ -198,6 +200,20 @@ export function hurtPlayer(
     ? { kind: melee ? 'melee' : kind ?? 'boss', monsterId: attackerDefId, skillKey }
     : { kind: kind === 'meteor' ? 'meteor' : 'hazard' };
   if (hpDamage > 0) {
+    if (melee && attacker?.tier === MonsterTier.Normal && snow['xmasIceGuard'] && this.rng() < snow['xmasIceGuard']) {
+      attacker.statuses.freezeMs = Math.max(attacker.statuses.freezeMs, 2000);
+    }
+    const line = this.stats.maxHp * 0.3;
+    if (snow['xmasHowl'] && !this.gearEffectState.cooldowns['snowHowl'] &&
+      this.hp > line && this.hp - hpDamage <= line && this.hp > hpDamage) {
+      this.gearEffectState.cooldowns['snowHowl'] = 60000;
+      this.invulnMs = 2000;
+      for (const mob of this.monsters) {
+        if (!mob.dead && mob.tier === MonsterTier.Normal && Math.hypot(mob.x - this.playerX, mob.y - this.playerY) <= 300) {
+          mob.statuses.freezeMs = Math.max(mob.statuses.freezeMs, 3000);
+        }
+      }
+    }
     const curse = this.derived.ext['nightmareCurseChance'];
     if (attacker && !attacker.dead && curse && this.rng() < curse) {
       const status = attacker.statuses;

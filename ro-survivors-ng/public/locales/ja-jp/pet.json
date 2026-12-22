@@ -55,6 +55,7 @@
       "babyDesertWolf": "子狼の疾走",
       "bonGun": "墓守の封印",
       "catONineTail": "九尾の霊爪",
+      "garm": "氷牙の鈍足",
       "darkSnakeLord": "蛇王のまなざし",
       "dokebi": "鬼火の一撃",
       "drops": "熱砂の跳撃",
@@ -101,6 +102,7 @@
       "babyDesertWolf": "子デザートウルフ",
       "bonGun": "ボンゴン",
       "catONineTail": "キャットナインテール",
+      "garm": "ガルムベビー",
       "darkSnakeLord": "エビルスネークロード",
       "dokebi": "ドケビ",
       "drops": "ドロップス",
@@ -130,6 +132,7 @@
       "babyDesertWolf": "子デザートウルフ",
       "bonGun": "ボンゴン",
       "catONineTail": "キャットナインテール",
+      "garm": "ガルムベビー",
       "darkSnakeLord": "エビルスネークロード",
       "dokebi": "ドケビ",
       "drops": "ドロップス",
@@ -192,6 +195,7 @@
   "catONineTail": {
     "name": "キャットナインテール"
   },
+  "garm": { "name": "ガルムベビー" },
   "darkSnakeLord": {
     "name": "エビルスネークロード"
   },
