@@ -267,6 +267,7 @@
   "panel": {
     "equipmentOwner": "{name}　Nv. {level} {job}",
     "equipmentTitle": "Equipamento do personagem",
+    "statusTitle": "Status do personagem",
     "backToProntera": "Voltar para Prontera",
     "changeGear": "Trocar equipamento",
     "gearscore": "Gearscore",
@@ -280,16 +281,23 @@
   },
   "stats": {
     "allocationHint": "+: aumentar · clique direito em +: aumentar 10 · −: diminuir",
+    "allocationHintTouch": "+: aumentar · toque longo em +: aumentar 10 · −: diminuir",
+    "base": "Base",
     "cooldownSuffix": "de recarga",
     "cost": "custo",
     "damageSuffix": "de dano",
+    "groupAttack": "Ataque",
+    "groupReward": "Recompensas",
+    "groupSurvival": "Sobrevivência",
+    "groupTempo": "Ritmo",
     "inARun": "Em uma partida",
     "instant": "instantâneo",
     "max": "máx.",
     "pointsLeft": "Pontos restantes:",
     "resetStats": "Redefinir atributos",
     "scale": "escala",
-    "stats": "Atributos"
+    "stats": "Atributos",
+    "withEquipment": "Com equipamento"
   },
   "expedition": {
     "activeSlots": "Espaços ativos",

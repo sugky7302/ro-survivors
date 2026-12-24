@@ -273,6 +273,7 @@
   "panel": {
     "equipmentOwner": "{name}　Lv. {level} {job}",
     "equipmentTitle": "角色裝備",
+    "statusTitle": "角色狀態",
     "backToProntera": "返回普隆德拉",
     "changeGear": "更換裝備",
     "gearscore": "裝備分數",
@@ -286,16 +287,23 @@
   },
   "stats": {
     "allocationHint": "+：提升 · 在 + 上按右鍵：提升 10 · −：降低",
+    "allocationHintTouch": "+：提升 · 長按 +：提升 10 · −：降低",
+    "base": "基礎",
     "cooldownSuffix": "冷卻",
     "cost": "費用",
     "damageSuffix": "傷害",
+    "groupAttack": "攻擊",
+    "groupReward": "收益",
+    "groupSurvival": "生存",
+    "groupTempo": "節奏",
     "inARun": "本局中",
     "instant": "瞬發",
     "max": "最大",
     "pointsLeft": "剩餘點數：",
     "resetStats": "重置素質",
     "scale": "比例",
-    "stats": "素質"
+    "stats": "素質",
+    "withEquipment": "含裝備"
   },
   "expedition": {
     "activeSlots": "主動技能格",

@@ -210,12 +210,12 @@ ro-character-panel {
   }
 }
 
-ro-character-panel:has(> :is(.cp-inventory, .cp-equipment)) {
+ro-character-panel:has(> :is(.cp-inventory, .cp-equipment, .cp-status)) {
   display: flex;
   flex-direction: column;
 }
 
-ro-character-panel .panel-window:is(.cp-inventory, .cp-equipment) {
+ro-character-panel .panel-window:is(.cp-inventory, .cp-equipment, .cp-status) {
   margin: auto;
   max-width: 1080px;
   max-height: 730px;
@@ -325,6 +325,12 @@ ro-character-panel .panel-window:is(.cp-inventory, .cp-equipment) {
     .cp-foot { flex-wrap: wrap; justify-content: space-between; }
     .cp-lv, .tab-btn { font-size: var(--fs-sm); }
   }
+}
+
+ro-character-panel .panel-window.cp-status {
+  /* 狀態分頁自行分欄，整個分頁區一起捲動。 */
+  .cp-tab-body { display: block; }
+  ro-stats-tab { display: grid; }
 }
 
 ro-character-panel .panel-window.cp-equipment {

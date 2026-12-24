@@ -116,14 +116,17 @@ import { TalentsTabComponent } from './talents-tab.component';
   template: `
     @let equipment = activeTab() === 'equip';
     @let inventory = activeTab() === 'inv';
+    @let status = activeTab() === 'stats';
     <ro-window
       class="panel-window"
-      [class.cp-fixed-actions]="activeTab() === 'stats' || activeTab() === 'talents'"
+      [class.cp-fixed-actions]="status || activeTab() === 'talents'"
       [class.cp-inventory]="inventory"
       [class.cp-equipment]="equipment"
+      [class.cp-status]="status"
       [windowTitle]="inventory ? ('character.inventory.windowTitle' | translate)
-        : equipment ? ('character.panel.equipmentTitle' | translate) : panelTitle()"
-      [closable]="inventory || equipment"
+        : equipment ? ('character.panel.equipmentTitle' | translate)
+        : status ? ('character.panel.statusTitle' | translate) : panelTitle()"
+      [closable]="inventory || equipment || status"
       [closeLabel]="'global.close' | translate"
       (closed)="closed.emit()"
     >
@@ -131,8 +134,8 @@ import { TalentsTabComponent } from './talents-tab.component';
         @if (equipment) {
           <span class="cp-owner" [title]="baseExpText()">{{ equipmentOwner() }}</span>
           <ng-container [ngTemplateOutlet]="progress" />
-        } @else if (inventory) {
-          <span class="cp-owner">{{ panelTitle() }}</span>
+        } @else if (inventory || status) {
+          <span class="cp-owner">{{ status ? equipmentOwner() : panelTitle() }}</span>
           <span class="cp-wallet">{{ inventoryBalance() }}</span>
         }
       </ng-container>
@@ -166,7 +169,7 @@ import { TalentsTabComponent } from './talents-tab.component';
           </div>
         </div>
       </ng-template>
-      @if (!inventory && !equipment) {
+      @if (!inventory && !equipment && !status) {
         <ng-container [ngTemplateOutlet]="progress" />
       }
 
@@ -284,7 +287,7 @@ import { TalentsTabComponent } from './talents-tab.component';
       </ng-template>
 
       <div roWindowFooter class="btn-row pad cp-foot">
-        @if (activeTab() === 'inv') {
+        @if (inventory || status) {
           <ng-container [ngTemplateOutlet]="progress" />
         }
         <button type="button" roButton (click)="closed.emit()">

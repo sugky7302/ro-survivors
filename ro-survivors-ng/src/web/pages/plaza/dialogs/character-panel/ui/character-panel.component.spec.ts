@@ -585,7 +585,7 @@ describe('CharacterPanelComponent', () => {
     expect(points()).toBe(before);
   });
 
-  it('狀態分頁顯示雷達頂點、緊湊配點按鈕、兩欄清單及捲動區外的重置列', async () => {
+  it('狀態分頁顯示雷達頂點、配點按鈕、四組共 24 項能力值、重置鈕與頁尾進度', async () => {
     const { fixture } = await createFixture({ level: 2, equipped: { weapon: 'w1' } }, {
       inventory: [{ uid: 'w1', itemId: 1104, cards: [], affixes: [{ stat: 'str', value: 3 }] }],
     });
@@ -596,20 +596,25 @@ describe('CharacterPanelComponent', () => {
     const compactText = (node: Element | null) => node?.textContent?.replace(/\s+/g, ' ').trim();
     expect(radar.querySelectorAll('.radar-label')).toHaveLength(6);
     const str = radar.querySelector('.radar-label[data-stat="str"]')!;
-    expect(compactText(str)).toMatch(/^STR\s*1\s*\+3$/);
-    expect(compactText(radar.querySelector('.radar-scale'))).toContain('0–20');
+    expect(compactText(str)).toBe('STR');
+    expect(compactText(root.querySelector('.radar-scale'))).toContain('0–20');
     expect(compactText(root.querySelector('.status-left b'))).toBe('51');
 
     const row = root.querySelector('#cp-prim [data-stat="str"]')!;
     expect(Array.from(row.querySelectorAll('button.small'), compactText)).toEqual(['−', '+']);
+    expect(compactText(row.querySelector('.prim-val'))).toBe('1');
+    expect(compactText(row.querySelector('.prim-bonus'))).toBe('+3');
     expect(compactText(row.querySelector('.prim-cost'))).toMatch(/ 2$/);
-    expect(root.querySelectorAll('#cp-derived .derived-item:has(> dt + dd)')).toHaveLength(9);
-    expect(root.querySelectorAll('#cp-stats.stat-strip .stat-chip')).toHaveLength(18);
+    expect(root.querySelectorAll('#cp-derived .derived-item:has(> dt + dd)')).toHaveLength(24);
+    expect(root.querySelectorAll('#cp-derived .stat-group')).toHaveLength(4);
+    const labels = Array.from(root.querySelectorAll('#cp-derived dt'), compactText);
+    expect(new Set(labels).size).toBe(24);
 
-    const reset = root.querySelector('.cp-tab-scroll + .cp-reset-row')!;
-    expect(reset.querySelector('.muted')?.textContent).toContain('10');
+    const reset = root.querySelector('.status-foot')!;
+    expect(reset.querySelector('.hint-mouse')?.textContent).toContain('10');
+    expect(reset.querySelector('.hint-touch')?.textContent).toContain('10');
     expect(reset.querySelector('#cp-stat-reset')).toBeTruthy();
-    expect(root.querySelector('.panel-window.cp-fixed-actions > .cp-foot')).toBeTruthy();
+    expect(root.querySelector('.panel-window.cp-status > .cp-foot .cp-header')).toBeTruthy();
   });
 
   it('一轉天賦樹上方顯示已花點數及鎖定的二轉按鈕，重置列放在捲動區外', async () => {
