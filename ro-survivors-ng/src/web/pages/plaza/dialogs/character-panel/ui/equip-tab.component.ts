@@ -1,9 +1,8 @@
-import { compareGearStats } from './gear-comparison';
 /**
  * 角色面板 — 裝備分頁（#cp-tab-equip）。
  * 對齊原作 main-B5fPZH1M.js 的 `z()` / `D()` / `R()`：
  * 左 5 格（頭頂、頭中、護甲、披肩、飾品）、右 5 格（頭下、武器、盾牌、鞋子、飾品）、
- * 中間只有紙娃娃；下方為「當前裝備（部位 · 已裝備）／比較／此欄位 (n)」。
+ * 左欄為紙娃娃與裝備欄、下接角色六項屬性；右側為「目前裝備／換裝比較」，下方為可替換裝備。
  */
 
 import {
@@ -16,16 +15,17 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
+import { gearStatTotals } from './gear-comparison';
 import { ItemPagesComponent, itemPages } from './item-pages.component';
 import { NgTemplateOutlet } from '@angular/common';
 import type { AccountStash, GearInstance, WornCosmetics } from '@game/inventory';
-import type { Character } from '@game/characters';
+import { PRIMARY_STATS, type Character } from '@game/characters';
 import {
   canEquipInSlot, getCardSlotCount,
   getEquipmentById, canJobEquipItem, findOtherHolderName, canManageGearSockets,
 } from '@game/equipment';
 import {
-  buildKeyedGearAffixLines, formatGearAffixLine, formatKeyedGearName,
+  buildKeyedGearAffixLines, formatGearAffixLine, formatGearStatEffect, formatKeyedGearName, gearAffixOrder,
   gearBaseStatsSummary, gearMetaText, gearSlotId, GEAR_SLOT_LABEL_KEYS,
 } from '@web/ui/item';
 import { getRarityByIndex } from '@web/shared/rarity';
@@ -57,22 +57,20 @@ const RIGHT_SLOT_IDS: readonly EquipmentSlotId[] = [
   'acc2',
 ];
 
-/** 裝備欄位的翻譯 key。 */
-/** 欄位顯示名稱沿用裝備提示的共用對照表。 */
-const SLOT_LABEL_KEYS = GEAR_SLOT_LABEL_KEYS;
+/** 沿用裝備提示的部位名稱，並在可分別穿戴的飾品欄標示編號。 */
+const SLOT_LABEL_KEYS = {
+  ...GEAR_SLOT_LABEL_KEYS,
+  acc1: 'character.inventory.browse.acc1',
+  acc2: 'character.inventory.browse.acc2',
+};
 
-/** 呈現裝備欄的品名與數值。空欄沒有裝備提示。 */
+/** 呈現裝備欄的圖示、品名與提示。空欄沒有裝備提示。 */
 interface SlotCardVm {
   readonly id: EquipmentSlotId;
   readonly labelKey: string;
   readonly gear: GearInstance | null;
   readonly name: string;
   readonly tooltip: QualityTooltipContent | null;
-  readonly rarityCls: string;
-  readonly score: number;
-  readonly filledCards: number;
-  readonly maxCards: number;
-  readonly socketText: string;
 }
 
 /** 呈現可放入選取欄位的裝備、比較分數及詳細提示。 */
@@ -87,7 +85,17 @@ interface CandidateGearVm {
   readonly isEquippedHere: boolean;
 }
 
-/** 顯示已裝備欄與候選裝備，並從實際裝備資料提供比較與提示。 */
+/** 基礎攻防在比較列中的固定順序。 */
+const BASE_STAT_KEYS: readonly string[] = ['ATK', 'MATK', 'DEF'];
+
+/** 一項有差異的屬性。現值與候選值各自包含數字與屬性名稱。 */
+interface ComparisonRowVm {
+  readonly current: string;
+  readonly next: string;
+  readonly delta: string;
+  readonly up: boolean;
+}
+
 @Component({
   selector: 'ro-equip-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -103,6 +111,8 @@ export class EquipTabComponent {
   readonly character = input.required<Character>();
   readonly wornCosmetics = input<WornCosmetics>({});
   readonly stash = input.required<AccountStash>();
+  /** 全身裝備分數，由角色面板計算後傳入。 */
+  readonly totalGearScore = input(0);
   /** 插卡時原地取代已穿戴詳情。 */
   readonly socketPanel = input<TemplateRef<unknown> | null>(null);
   readonly otherCharacters = input<
@@ -117,6 +127,7 @@ export class EquipTabComponent {
   readonly unequipSlot = output<EquipmentSlotId>();
   readonly stripAll = output<void>();
   readonly stripEquippedCards = output<number>();
+  readonly stripGearCards = output<string>();
   readonly readGear = output<string>();
   readonly openSocketCards = output<string>();
   readonly selectedSlotChanged = output<void>();
@@ -125,6 +136,7 @@ export class EquipTabComponent {
   readonly hoveredCandidateUid = signal<string | null>(null);
 
   readonly avatarDirection = signal(0);
+  protected readonly primaryStats = PRIMARY_STATS;
 
   rotateAvatar(): void {
     this.avatarDirection.update((direction) => (direction + 1) % 8);
@@ -143,33 +155,14 @@ export class EquipTabComponent {
     const uid = char.equipped[slotId];
     const gear = uid ? (this.stash().inventory.find((g) => g.uid === uid) ?? null) : null;
     if (!gear) {
-      return {
-        id: slotId,
-        labelKey: SLOT_LABEL_KEYS[slotId],
-        gear: null,
-        name: '',
-        tooltip: null,
-        rarityCls: 'r0',
-        score: 0,
-        filledCards: 0,
-        maxCards: 0,
-        socketText: '',
-      };
+      return { id: slotId, labelKey: SLOT_LABEL_KEYS[slotId], gear: null, name: '', tooltip: null };
     }
-    const filledCards = gear.cards.filter((c) => c !== null).length;
-    const maxCards = getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
-    const name = this.displayName(gear);
     return {
       id: slotId,
       labelKey: SLOT_LABEL_KEYS[slotId],
       gear,
-      name,
+      name: this.displayName(gear),
       tooltip: this.gearTooltip(gear, slotId),
-      rarityCls: getRarityByIndex(gear.quality ?? 0).cls,
-      score: computeGearInstanceScore(gear, char.job),
-      filledCards,
-      maxCards,
-      socketText: maxCards > 0 ? '◆'.repeat(filledCards) + '◇'.repeat(maxCards - filledCards) : '',
     };
   }
 
@@ -199,7 +192,7 @@ export class EquipTabComponent {
       .sort((a, b) => b.score - a.score);
   });
 
-  readonly pager = itemPages(24, () => this.candidates().length, () => this.character().id + '/' + this.selectedSlot());
+  readonly pager = itemPages(4, () => this.candidates().length, () => this.character().id + '/' + this.selectedSlot());
   /** 只替目前頁面建立屬性提示，避免替倉庫內每件裝備重算比較文字。 */
   readonly visibleCandidates = computed<readonly CandidateGearVm[]>(() => {
     const first = this.pager.offset();
@@ -223,12 +216,56 @@ export class EquipTabComponent {
     return null;
   });
 
-  /** 對齊原作 `B7` / `T`：比對目前穿戴與候選裝備的基礎攻防及詞條差值，產出 Ganas（▲）／Pierdes（▼）。 */
-  readonly comparisonDelta = computed<{ readonly gain: readonly string[]; readonly lose: readonly string[] } | null>(() => {
+  /** 目前穿戴與候選裝備的差異屬性。基礎攻防排在詞條之前。 */
+  readonly comparisonRows = computed<readonly ComparisonRowVm[]>(() => {
     const cand = this.comparedCandidate();
-    if (!cand) return null;
-    const cur = this.currentEquippedGear();
-    return compareGearStats(cur, cand.gear, (key) => this.i18n.t(key));
+    if (!cand) return [];
+    const current = gearStatTotals(this.currentEquippedGear());
+    const next = gearStatTotals(cand.gear);
+    /** 基礎攻防優先，其餘依共用詞綴順序排列。 */
+    const order = (key: string) => BASE_STAT_KEYS.includes(key)
+      ? BASE_STAT_KEYS.indexOf(key) : BASE_STAT_KEYS.length + gearAffixOrder(key);
+    return [...new Set([...current.keys(), ...next.keys()])]
+      .map((key) => ({ key, from: current.get(key) ?? 0, to: next.get(key) ?? 0 }))
+      .filter(({ from, to }) => Math.abs(to - from) >= 1e-6)
+      .sort((a, b) => order(a.key) - order(b.key))
+      .map(({ key, from, to }) => {
+        const up = to > from;
+        // 差值欄只取數量與單位，屬性名稱已在左側兩欄。
+        const amount = this.statText(key, Math.abs(to - from)).match(/\d+(?:[.,]\d+)?\s*%?/)?.[0];
+        return {
+          current: this.statText(key, from), next: this.statText(key, to), up,
+          delta: amount ? `${up ? '+' : '−'}${amount}` : up ? '▲' : '▼',
+        };
+      });
+  });
+
+  /** 將數值與屬性名稱格式化為單一字串。基礎攻防取整數。 */
+  private statText(key: string, value: number): string {
+    const text = BASE_STAT_KEYS.includes(key)
+      ? `+${Math.round(Math.abs(value))} ${key}`
+      : formatGearStatEffect(key, Math.abs(value), (k) => this.i18n.t(k));
+    return value < 0 ? text.replace('+', '−') : text;
+  }
+
+  /** 已穿戴裝備的詳情。空孔合併成一個數量，避免多孔裝備擠壓操作列。 */
+  readonly equippedDetail = computed(() => {
+    const gear = this.currentEquippedGear();
+    if (!gear) return null;
+    const footer = this.gearDetail(gear);
+    const rows = footer.rows.filter((row) => row.filled);
+    const base = this.baseStatsSummary(gear);
+    const baseLines = base ? base.split(' · ') : [];
+    const affixes = this.affixLines(gear);
+    return {
+      gear,
+      score: footer.badge,
+      footer: { rows },
+      emptySockets: footer.rows.length - rows.length,
+      baseLines,
+      affixes,
+      attributeCount: baseLines.length + affixes.length,
+    };
   });
 
   /** 清除上一欄位的詳情。重選同欄位時保留目前鑲嵌。 */

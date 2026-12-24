@@ -364,7 +364,8 @@ describe('CharacterPanelComponent', () => {
     const tabs = el.querySelectorAll('[role="tab"]');
     expect(tabs.length).toBe(8);
     expect(fixture.componentInstance.activeTab()).toBe('equip');
-    expect(el.querySelector('.gs-total')).toBeTruthy();
+    expect(el.querySelector('.cp-tabrow .gs-total')).toBeNull();
+    expect(el.querySelector('.avatar-gs')?.textContent).toContain('總 GS');
 
     const tabsByContent = [
       'ro-equip-tab', 'ro-expedition-tab', 'ro-inv-tab', 'ro-cards-tab', 'ro-pet-roster',
@@ -373,6 +374,7 @@ describe('CharacterPanelComponent', () => {
     for (const [index, selector] of tabsByContent.entries()) {
       selectTab(fixture, index);
       expect(el.querySelector(selector)).toBeTruthy();
+      expect(el.querySelectorAll('.avatar-gs, .gs-total')).toHaveLength(1);
       expect(el.querySelectorAll('[role="tab"]')[index].getAttribute('aria-selected')).toBe('true');
       expect(el.querySelector('[data-points="stats"]')?.textContent?.trim()).toBe('剩餘點數： 80');
       expect(el.querySelector('[data-points="talents"]')?.textContent?.trim()).toBe('10 天賦點數');
@@ -431,6 +433,24 @@ describe('CharacterPanelComponent', () => {
     click(fixture, '[data-uid="w2"]');
     expect(root.querySelectorAll('[role="tab"].has-new')).toHaveLength(0);
     expect(events.at(-1)?.stash.inventory[2].isNew).toBe(true);
+  });
+
+  it('裝備詳情只移除本件卡片，取消時保留所有卡槽', async () => {
+    const { fixture } = await createFixture({ equipped: { armor: 'a1', weapon: 'w1' } }, {
+      inventory: [
+        { uid: 'a1', itemId: 2357, cards: [4001] },
+        { uid: 'w1', itemId: 1104, cards: [4004] },
+      ],
+      cards: {},
+    });
+    const events = bindChanges(fixture);
+    click(fixture, '[data-strip-gear-cards]');
+    await answer(fixture, 'cancel');
+    expect(events).toHaveLength(0);
+    click(fixture, '[data-strip-gear-cards]');
+    await answer(fixture, 'confirm');
+    expect(events[0].stash.inventory.map(gear => gear.cards)).toEqual([[4001], [null]]);
+    expect(events[0].stash.cards).toEqual({ 4004: 1 });
   });
 
   it('C4 確認後拔除身上全部卡片並退回帳號卡冊，產出合法存檔結構', async () => {
@@ -730,17 +750,18 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelector('.ps-note')?.textContent?.trim()).toBeTruthy();
   });
 
-  it('異動裝備與點數時頁首 Gearscore 與點數即時重算；素質加減停用邊界與衍生屬性 ▲/▼ 及天賦鎖定提示生效', async () => {
+  it('異動裝備與點數時角色總 GS 與點數即時重算；素質加減停用邊界與衍生屬性 ▲/▼ 及天賦鎖定提示生效', async () => {
     const { fixture, character } = await createFixture({ level: 1, jobLevel: 10 });
     const root: HTMLElement = fixture.nativeElement;
     bindChanges(fixture);
 
-    // 1. 頁首 Gearscore 隨穿戴裝備即時重算
-    const gsBefore = root.querySelector('.gs-total')?.textContent?.trim();
+    // 1. 人物下方的總 GS 隨穿戴裝備即時重算。
+    const gsBefore = root.querySelector('.avatar-gs')?.textContent?.trim();
     fixture.componentInstance.onEquipToSlot('w1', 'weapon');
     fixture.detectChanges();
-    const gsAfter = root.querySelector('.gs-total')?.textContent?.trim();
+    const gsAfter = root.querySelector('.avatar-gs')?.textContent?.trim();
     expect(gsAfter).not.toBe(gsBefore);
+    expect(gsAfter).toContain(String(fixture.componentInstance.totalGearScore()));
 
     // 2. 素質分頁：數值為 1 時 − 按鈕停用；+ STR 後剩餘點數減少且受影響的衍生屬性顯示 ▲，− STR 後顯示 ▼
     selectTab(fixture, 6);
@@ -798,14 +819,21 @@ describe('CharacterPanel 分頁視窗與返回操作', () => {
     expect(close).toHaveBeenCalledOnce();
     selectTab(fixture, 0);
     expect(root.querySelector('.cp-wallet')).toBeNull();
+    expect(root.querySelector('.cp-equipment .ro-title-text')?.textContent).toContain('角色裝備');
+    expect(root.querySelector('.ro-title .cp-header')).toBeTruthy();
+    expect(root.querySelector('.ro-title .cp-owner')?.textContent).toContain('Nova');
+    click(fixture, '.ro-window-close');
+    expect(close).toHaveBeenCalledTimes(2);
+    selectTab(fixture, 1);
+    expect(root.querySelector('.cp-equipment')).toBeNull();
     expect(root.querySelector('.ro-window-close')).toBeNull();
     expect(root.querySelector('.ro-body .cp-header')).toBeTruthy();
   });
 
-  it('無右上角關閉鈕，返回鈕在頁尾', async () => {
+  it('裝備頁提供右上角關閉鈕並保留頁尾返回鈕', async () => {
     const { fixture } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.ro-window-close')).toBeNull();
+    expect(root.querySelector('.ro-window-close')).toBeTruthy();
     const foot = root.querySelector('.cp-foot');
     expect(foot).toBeTruthy();
     expect(foot!.textContent).toContain('Volver a Prontera');

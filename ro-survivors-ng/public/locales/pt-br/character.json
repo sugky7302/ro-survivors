@@ -265,6 +265,8 @@
     }
   },
   "panel": {
+    "equipmentOwner": "{name}　Nv. {level} {job}",
+    "equipmentTitle": "Equipamento do personagem",
     "backToProntera": "Voltar para Prontera",
     "changeGear": "Trocar equipamento",
     "gearscore": "Gearscore",

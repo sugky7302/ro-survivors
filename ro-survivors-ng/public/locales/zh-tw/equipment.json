@@ -3008,6 +3008,14 @@
     "vit": "體力之"
   },
   "panel": {
+    "emptySlot": "未裝備",
+    "removeGearCards": "將這件裝備上的 {count} 張卡片移回卡冊嗎？",
+    "currentGear": "目前裝備",
+    "totalGs": "總 GS {score}",
+    "basicStats": "基本屬性",
+    "attributeCount": "{count} 項屬性",
+    "swapComparison": "換裝比較",
+    "replaceable": "可替換{slot}",
     "addCards": "插卡",
     "clickToRotate": "點擊以旋轉",
     "comparison": "比較",

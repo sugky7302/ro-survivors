@@ -3008,6 +3008,14 @@
     "vit": "da Vitalidade"
   },
   "panel": {
+    "emptySlot": "Vazio",
+    "removeGearCards": "Devolver todas as cartas deste item ao álbum ({count})?",
+    "currentGear": "Equipado",
+    "totalGs": "GS total {score}",
+    "basicStats": "Atributos básicos",
+    "attributeCount": "Atributos: {count}",
+    "swapComparison": "Comparar",
+    "replaceable": "Opções · {slot}",
     "addCards": "Adicionar cartas",
     "clickToRotate": "Clique para girar",
     "comparison": "Comparação",
