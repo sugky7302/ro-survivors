@@ -207,6 +207,27 @@
     "yourGear": "Tu equipo"
   },
   "inventory": {
+    "discardTag": {
+      "missing": "No disponible",
+      "protected": "Protegido",
+      "equipped": "Equipado",
+      "equippedByOther": "En uso por otro personaje",
+      "anotherOwner": "Exclusivo de otro personaje",
+      "cardOverflow": "Álbum lleno"
+    },
+    "windowTitle": "Inventario del personaje",
+    "heading": "Mi inventario",
+    "sortLabel": "Ordenar",
+    "allTiers": "Todos los rangos",
+    "attributes": "Atributos del equipo",
+    "sockets": "Ranuras de cartas",
+    "availableCards": "Cartas disponibles",
+    "returnHint": "La carta volverá a tu colección.",
+    "replaceHint": "Elige otra carta para sustituir la actual.",
+    "insertHint": "Elige una carta para la ranura {n}.",
+    "scoreOrder": "Por puntuación de equipo",
+    "jobs": "Clases compatibles",
+    "slot": "Ranura {n}",
     "browse": {
       "previous": "Página anterior",
       "next": "Página siguiente",

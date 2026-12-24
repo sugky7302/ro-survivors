@@ -1,5 +1,3 @@
-import { compareGearStats } from './gear-comparison';
-import { equipGearItem, expeditionGearPreview } from '@game/equipment';
 /**
  * 角色面板 — 背包分頁（#cp-tab-inv）。
  * 使用 @game/inventory 的 filterAndSortInventory 與分類／排序常數，提供篩選、檢視、穿戴、保護、拆卡與販賣操作。
@@ -7,6 +5,7 @@ import { equipGearItem, expeditionGearPreview } from '@game/equipment';
 
 import {
   ChangeDetectionStrategy,
+  ViewEncapsulation,
   ChangeDetectorRef,
   Component,
   computed,
@@ -33,7 +32,7 @@ import {
   findOtherHolderName, canManageGearSockets,
 } from '@game/equipment';
 import {
-  formatKeyedGearName, translateItemAssetName, gearBaseStatsSummary, gearMetaText, GEAR_SLOT_LABEL_KEYS, buildKeyedGearAffixLines, formatGearAffixLine,
+  formatKeyedGearName, translateItemAssetName, gearBaseStatsSummary, gearMetaText, buildKeyedGearAffixLines, formatGearAffixLine,
 } from '@web/ui/item';
 import { getRarityByIndex } from '@web/shared/rarity';
 import { EQUIPMENT_SLOTS, EquipmentSlotId, isHeadGearSlot } from '@game/items';
@@ -44,6 +43,7 @@ import {
   RoWindowComponent, type QualityTooltipContent,
 } from '@web/ui/controls';
 import { buildGearDetailFooter, buildGearTooltip, computeGearInstanceScore } from '@web/ui/inspect-gear';
+import { getJob } from '@game/jobs';
 import { getSkill } from '@game/skills';
 
 /** 鐵匠精煉使用的礦石編號。 */
@@ -58,11 +58,25 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
     <div class="browse-layout">
       <div class="inv-box inv-main">
         <div class="box-title">
-          <span>{{ 'character.tabs.inventory' | translate }}</span>
-          <span class="kafra">{{ stash().kafra }} {{ 'npc.currency.kafra' | translate }}</span>
+          <h2>{{ 'character.inventory.heading' | translate }} <span class="inv-count">{{ queryResult().items.length }}</span></h2>
+          <div class="inv-filters">
+            <label>
+              <input type="checkbox" #mine [checked]="onlyCurrentJob()"
+                (change)="onlyCurrentJob.set(mine.checked); tierFilter.set(null)" />
+              {{ 'character.inventory.onlyMyJob' | translate }}
+            </label>
+            @if (category() !== 'mats') {
+              <div class="inv-sort">
+                <label>
+                  <input type="checkbox" #onlyUnread [disabled]="newGearCount() === 0" [checked]="onlyNew() && newGearCount() > 0"
+                    (change)="onlyNew.set(onlyUnread.checked)" />
+                  {{ 'character.inventory.onlyNew' | translate }} <small>{{ newGearCount() }}</small>
+                </label>
+              </div>
+            }
+          </div>
         </div>
-
-        <div class="inv-filters">
+        <div class="inv-categories">
           @for (cat of categories; track cat.id) {
             <button
               type="button"
@@ -76,35 +90,12 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
                 ? 'character.inventory.browse.shieldOrWeapon' : 'character.inventory.category.' + cat.id) | translate }} <small>{{ categoryCounts()[cat.id] }}</small>
             </button>
           }
-          <label>
-            <input type="checkbox" #mine [checked]="onlyCurrentJob()"
-              (change)="onlyCurrentJob.set(mine.checked); tierFilter.set(null)" />
-            {{ 'character.inventory.onlyMyJob' | translate }}
-          </label>
         </div>
 
         @if (category() !== 'mats') {
-          <div class="bulk-controls">
-            @if (!bulkMode()) {
-              @for (mode of bulkModes; track mode) {
-                <button type="button" roButton size="small" [attr.data-bulk-mode]="mode" (click)="startBulk(mode)">
-                  {{ ('character.bulk.' + mode) | translate }}
-                </button>
-              }
-            } @else {
-              <button type="button" roButton size="small" data-bulk-all (click)="selectAllBulk()">{{ 'character.bulk.all' | translate }}</button>
-              <button type="button" roButton size="small" data-bulk-clear (click)="bulkIds.set([])">{{ 'character.bulk.clear' | translate }}</button>
-              <button type="button" roButton size="small" data-bulk-exit (click)="startBulk(null)">{{ 'character.bulk.exit' | translate }}</button>
-              <span>{{ 'character.bulk.selected' | translate }} {{ picked().length }}
-                @if (bulkMode() === 'sell') { · {{ 'character.bulk.price' | translate }} {{ bulkPrice() }} }
-              </span>
-              <button type="button" roButton size="small" data-bulk-review [disabled]="!picked().length" (click)="reviewBulk()">
-                {{ ('character.bulk.' + bulkMode()) | translate }}
-              </button>
-            }
-          </div>
           <div class="inv-controls">
             <div class="inv-sort">
+              <span>{{ 'character.inventory.sortLabel' | translate }}</span>
               @for (opt of sortOptions; track opt.id) {
                 <button
                   type="button"
@@ -116,12 +107,16 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
                   {{ ('character.inventory.sort.' + opt.id) | translate }}
                 </button>
               }
-              <label>
-                <input type="checkbox" #onlyUnread [disabled]="newGearCount() === 0" [checked]="onlyNew() && newGearCount() > 0"
-                  (change)="onlyNew.set(onlyUnread.checked)" />
-                {{ 'character.inventory.onlyNew' | translate }} <small>{{ newGearCount() }}</small>
-              </label>
             </div>
+            @if (availableTiers().length > 1) {
+              <select class="inv-tier" #tier [attr.aria-label]="'character.inventory.sort.tier' | translate"
+                (change)="tierFilter.set(tier.value ? +tier.value : null)">
+                <option value="" [selected]="effectiveTier() === null">{{ 'character.inventory.allTiers' | translate }}</option>
+                @for (t of availableTiers(); track t) {
+                  <option [value]="t" [selected]="effectiveTier() === t">T{{ t }}</option>
+                }
+              </select>
+            }
             @if (category() === 'head') {
               <div class="inv-sort">
                 <button type="button" class="pill-btn small" data-head="all" [class.active]="!headSlot()"
@@ -133,28 +128,6 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
                   </button>
                 }
               </div>
-            }
-            @if (availableTiers().length > 1) {
-            <div class="inv-sort">
-              <button
-                type="button"
-                class="pill-btn small"
-                [class.active]="tierFilter() === null"
-                (click)="tierFilter.set(null)"
-              >
-                  {{ 'character.inventory.category.all' | translate }}
-              </button>
-              @for (t of availableTiers(); track t) {
-                <button
-                  type="button"
-                  class="pill-btn small"
-                  [attr.data-tier]="t" [class.active]="tierFilter() === t"
-                  (click)="tierFilter.set(t)"
-                >
-                  <span class="quality-name" [attr.data-quality]="t - 1">T{{ t }}</span>
-                </button>
-              }
-            </div>
             }
           </div>
         }
@@ -178,8 +151,6 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
               }
             </div>
           } @else {
-            <ro-item-pages [index]="pager.index()" [count]="pager.pages()"
-              (pageChange)="pager.index.set($event); selectedUid.set(null); grid.scrollTop = 0" />
             <div class="item-grid" #grid>
               @for (gear of visibleGear(); track gear.uid) {
                 <button
@@ -202,6 +173,29 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
                 <div class="muted-empty">—</div>
               }
             </div>
+            <div class="inv-bottom">
+              <div class="bulk-controls">
+                @if (!bulkMode()) {
+                  @for (mode of bulkModes; track mode) {
+                    <button type="button" roButton size="small" [attr.data-bulk-mode]="mode" (click)="startBulk(mode)">
+                      {{ ('character.bulk.' + mode) | translate }}
+                    </button>
+                  }
+                } @else {
+                  <button type="button" roButton size="small" data-bulk-all (click)="selectAllBulk()">{{ 'character.bulk.all' | translate }}</button>
+                  <button type="button" roButton size="small" data-bulk-clear (click)="bulkIds.set([])">{{ 'character.bulk.clear' | translate }}</button>
+                  <button type="button" roButton size="small" data-bulk-exit (click)="startBulk(null)">{{ 'character.bulk.exit' | translate }}</button>
+                  <span>{{ 'character.bulk.selected' | translate }} {{ picked().length }}
+                    @if (bulkMode() === 'sell') { · {{ 'character.bulk.price' | translate }} {{ bulkPrice() }} }
+                  </span>
+                  <button type="button" roButton size="small" data-bulk-review [disabled]="!picked().length" (click)="reviewBulk()">
+                    {{ ('character.bulk.' + bulkMode()) | translate }}
+                  </button>
+                }
+              </div>
+              <ro-item-pages [index]="pager.index()" [count]="pager.pages()"
+                (pageChange)="pager.index.set($event); selectedUid.set(null); grid.scrollTop = 0" />
+            </div>
           }
         }
       </div>
@@ -215,81 +209,59 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
         } @else if (socketPanel(); as panel) {
           <ng-container [ngTemplateOutlet]="panel" />
         } @else if (selectedGear(); as gear) {
+          @let detail = gearDetail(gear);
+          @let discard = discardCheck(gear);
           <div class="detail-head">
-            <b class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</b>
+            <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" size="large" />
+            <div>
+              <h2 class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</h2>
+              <div class="detail-meta gear-meta">{{ gearMeta(gear) }}</div>
+            </div>
+            <span class="detail-tags">
+              @if (discard.reason; as reason) {
+                <span class="inv-count discard-tag" data-discard-reason>
+                  {{ ('character.inventory.discardTag.' + reason) | translate }}
+                </span>
+              }
+              <span class="detail-badge inv-count">{{ detail.badge }}</span>
+            </span>
           </div>
-          <div class="detail-meta gear-meta">{{ gearMeta(gear) }}</div>
-          @if (baseStatsText(gear); as stats) {
-            <div class="detail-meta base-stats">{{ stats }}</div>
-          }
-          @if (affixLines(gear); as lines) {
-            @if (lines.length) {
-              <ul class="bonus-list" role="list">
-                @for (line of lines; track $index) {
-                  <li [class.accent]="line.source === 'fixed'">{{ affixLineText(line) }}</li>
-                }
-              </ul>
+          <h3>{{ 'character.inventory.attributes' | translate }}</h3>
+          <div class="inv-stats">
+            @if (baseStatsText(gear); as stats) {
+              <div class="detail-meta base-stats">{{ stats }}</div>
             }
-          }
-          <ro-detail-footer [details]="gearDetail(gear)" />
-          @for (comparison of gearComparisons(); track comparison.slotId) {
-            <section class="gear-comparison" [attr.data-gear-comparison]="comparison.slotId">
-              <b>{{ 'equipment.panel.equipped' | translate }} · {{ comparison.slotLabel | translate }} · {{ displayName(comparison.current) }}</b>
-              <div class="score-delta" [class.up]="comparison.score > 0" [class.down]="comparison.score < 0">GS {{ comparison.score > 0 ? '+' : '' }}{{ comparison.score }}</div>
-              @for (line of comparison.gain; track $index) {
-                <div class="up">{{ 'equipment.panel.youGain' | translate }} · {{ line }}</div>
-              }
-              @for (line of comparison.lose; track $index) {
-                <div class="down">{{ 'equipment.panel.youLose' | translate }} · {{ line.startsWith('+') ? line.slice(1) : line }}</div>
-              }
-              @if (!comparison.gain.length && !comparison.lose.length) {
-                <div>{{ 'equipment.panel.noStatChanges' | translate }}</div>
-              }
-            </section>
-          }
-          @for (comparison of buildChanges(); track comparison.slot) {
-            <details data-build-change>
-              <summary>{{ 'character.buildChange.title' | translate }}
-                @if (equipTargets().length > 1) { · {{ ('character.inventory.browse.' + comparison.slot) | translate }} }
-              </summary>
-              @for (line of comparison.rows; track line.key) {
-                <div>{{ ('character.buildChange.' + line.key) | translate }} {{ line.before }} → {{ line.after }}</div>
-              }
-            </details>
-          }
-          <div class="detail-actions">
-            @if (conversionFor(gear) && !holderOf(gear.uid)) {
-              <button type="button" roButton size="small" data-open-conversion (click)="openConversion(gear)">
-                {{ 'equipment.forge.convert' | translate }}
-              </button>
-            }
-            @if (isEquippedByCurrent(gear.uid)) {
-              <button type="button" roButton size="small" variant="primary" data-gear-primary
-                (click)="unequipItem.emit(gear.uid)">{{ 'equipment.actions.unequip' | translate }}</button>
-            } @else {
-              @for (target of equipTargets(); track target.slotId) {
-                <button type="button" roButton size="small" variant="primary" data-gear-primary
-                  [attr.data-equip-slot]="target.slotId" (click)="equipItem.emit({ uid: gear.uid, slotId: target.slotId })">
-                  {{ 'equipment.actions.equip' | translate }}
-                  @if (equipTargets().length > 1) {
-                    · {{ ('character.inventory.browse.' + target.slotId) | translate }}
-                    <small class="replacement">{{ target.current
-                      ? ('character.inventory.browse.replace' | translate: { name: displayName(target.current) })
-                      : ('character.inventory.browse.empty' | translate) }}</small>
+            @if (affixLines(gear); as lines) {
+              @if (lines.length) {
+                <ul class="bonus-list" role="list">
+                  @for (line of lines; track $index) {
+                    <li [class.accent]="line.source === 'fixed'">{{ affixLineText(line) }}</li>
                   }
-                </button>
-              } @empty {
-                <button type="button" roButton size="small" disabled>{{ 'equipment.actions.equip' | translate }}</button>
+                </ul>
               }
             }
-            <button
-              type="button"
-              roButton
-              size="small"
-              (click)="toggleProtect.emit({ uid: gear.uid, safe: !gear.safe })"
-            >
-              {{ 'character.inventory.protect' | translate }}
-            </button>
+          </div>
+          @if (detail.rows.length) {
+            <div class="inv-slot-heading">
+              <h3>{{ 'character.inventory.sockets' | translate }}
+                <span class="inv-count">{{ filledCards(gear) }} / {{ detail.rows.length }}</span>
+              </h3>
+              @if (gear.forge !== undefined ? canEditSockets(gear) : maxCards(gear) > 0) {
+                <button
+                  type="button"
+                  roButton
+                  size="small"
+                  [attr.data-open-card-socket]="gear.uid"
+                  (click)="openSocketCards.emit(gear.uid)"
+                >
+                  {{ 'card.socket.title' | translate }}
+                </button>
+              }
+            </div>
+            <ro-detail-footer [details]="{ rows: detail.rows }" />
+          }
+          <div class="inv-slot-heading">
+            <small>{{ jobNames(gear) }}</small>
             @if (gear.forge === undefined && filledCards(gear) > 0) {
               <button
                 type="button"
@@ -300,43 +272,70 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
                 {{ 'card.socket.remove' | translate }}
               </button>
             }
-            @if (gear.forge !== undefined ? canEditSockets(gear) : maxCards(gear) > 0) {
+          </div>
+          <div class="detail-actions">
+            @if (conversionFor(gear) && !holderOf(gear.uid)) {
+              <button type="button" roButton size="small" data-open-conversion (click)="openConversion(gear)">
+                {{ 'equipment.forge.convert' | translate }}
+              </button>
+            }
+            <div class="equip-actions">
+              @if (isEquippedByCurrent(gear.uid)) {
+                <button type="button" roButton size="small" variant="primary" data-gear-primary
+                  (click)="unequipItem.emit(gear.uid)">{{ 'equipment.actions.unequip' | translate }}</button>
+              } @else {
+                @for (target of equipTargets(); track target.slotId) {
+                  <button type="button" roButton size="small" variant="primary" data-gear-primary
+                    [attr.data-equip-slot]="target.slotId" (click)="equipItem.emit({ uid: gear.uid, slotId: target.slotId })">
+                    <span>
+                      {{ 'equipment.actions.equip' | translate }}
+                      @if (equipTargets().length > 1) {
+                        · {{ ('character.inventory.browse.' + target.slotId) | translate }}
+                      }
+                    </span>
+                    @if (equipTargets().length > 1) {
+                      <small class="replacement">{{ target.current
+                        ? ('character.inventory.browse.replace' | translate: { name: displayName(target.current) })
+                        : ('character.inventory.browse.empty' | translate) }}</small>
+                    }
+                  </button>
+                } @empty {
+                  <button type="button" roButton size="small" disabled>{{ 'equipment.actions.equip' | translate }}</button>
+                }
+              }
+            </div>
+            <div class="management-actions">
               <button
                 type="button"
                 roButton
                 size="small"
-                [attr.data-open-card-socket]="gear.uid"
-                (click)="openSocketCards.emit(gear.uid)"
+                [attr.aria-pressed]="!!gear.safe"
+                (click)="toggleProtect.emit({ uid: gear.uid, safe: !gear.safe })"
               >
-                {{ 'card.socket.title' | translate }}
+                {{ 'character.inventory.protect' | translate }}
               </button>
-            }
-            <button
-              type="button"
-              roButton
-              size="small"
-              variant="danger"
-              [disabled]="!!gear.safe || isStarter(gear.itemId) || !!holderOf(gear.uid) || isEquippedByCurrent(gear.uid)"
-              (click)="sellItem.emit(gear.uid)"
-            >
-              {{ 'character.inventory.sell' | translate }} ({{ sellPrice(gear) }})
-            </button>
-            <!-- 使用者 2026-12-08：裝備丟棄（不能販賣的新手裝備也能丟）。 -->
-            <button
-              type="button"
-              roButton
-              size="small"
-              data-discard
-              [disabled]="!canDiscard(gear)"
-              [attr.title]="discardBlockKey(gear) ? (discardBlockKey(gear)! | translate) : null"
-              (click)="openDiscard(gear)"
-            >
-              {{ 'equipment.discard.action' | translate }}
-            </button>
+              <button
+                type="button"
+                roButton
+                size="small"
+                data-discard
+                [disabled]="!discard.canDiscard"
+                (click)="openDiscard(gear)"
+              >
+                {{ 'equipment.discard.action' | translate }}
+              </button>
+              <button
+                type="button"
+                roButton
+                size="small"
+                variant="danger"
+                [disabled]="!!gear.safe || isStarter(gear.itemId) || !!holderOf(gear.uid) || isEquippedByCurrent(gear.uid)"
+                (click)="sellItem.emit(gear.uid)"
+              >
+                {{ 'character.inventory.sell' | translate }} ({{ sellPrice(gear) }})
+              </button>
+            </div>
           </div>
-          @if (discardBlockKey(gear); as reason) {
-            <p class="discard-reason ro-shortage" data-discard-reason>{{ reason | translate }}</p>
-          }
         } @else {
           <div class="empty-note">{{ 'character.inventory.selectItemHint' | translate }}</div>
         }
@@ -460,233 +459,375 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
       }
     </dialog>
   `,
+  encapsulation: ViewEncapsulation.None,
   styles: `
-    .conversion-dialog,
-    :is(.bulk-dialog, .discard-dialog) {
-      width: min(570px, calc(100vw - 24px));
-      padding: 0;
-      border: 0;
+    ro-inv-tab {
+      display: block;
+      height: 100%;
       color: var(--ro-text);
-      background: transparent;
-    }
+      font-size: 14px;
+      line-height: 1.4;
 
-    .conversion-dialog:modal,
-    :is(.bulk-dialog, .discard-dialog):modal {
-      overscroll-behavior: contain;
-    }
-
-    .conversion-dialog::backdrop,
-    :is(.bulk-dialog, .discard-dialog)::backdrop {
-      overflow: hidden;
-      overscroll-behavior: contain;
-      background: rgb(15 20 40 / 0.56);
-    }
-
-    .conversion-dialog h1,
-    :is(.bulk-dialog, .discard-dialog) h1 {
-      margin: 0 0 6px;
-      font-size: 1.25rem;
-    }
-
-    .conversion-dialog :is(p, fieldset) {
-      margin: 0 0 8px;
-    }
-
-    .conversion-dialog label {
-      display: inline-flex;
-      align-items: center;
-      margin-inline-end: 10px;
-    }
-
-    .conversion-actions {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px;
-    }
-
-    .browse-layout {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 10px;
-      align-items: start;
-    }
-
-    .inv-box.quality-card { background: var(--item-card-surface); color: var(--item-card-text); }
-    .inv-box {
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--ro-surface);
-      border: 1px solid var(--ro-line);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .browse-detail {
-      position: sticky;
-      top: 0;
-    }
-
-    .box-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 900;
-      color: var(--ro-blue-3);
-      font-size: var(--fs-sm);
-      border-bottom: 1px solid var(--ro-line);
-      padding-bottom: 4px;
-    }
-
-    .kafra {
-      font-size: var(--fs-xs);
-      color: var(--ro-gold);
-    }
-
-    .inv-filters,
-    .inv-sort {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .inv-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .pill-btn {
-      border: 1px solid var(--ro-line);
-      background: var(--ro-panel);
-      color: var(--ro-text);
-      font: inherit;
-      font-size: var(--fs-xs);
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .pill-btn.active {
-      background: var(--ro-blue-fill);
-      border-color: var(--ro-blue-3);
-      color: #fff;
-    }
-
-    .replacement { display: block; white-space: normal; font-weight: 400; }
-    .item-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
-      gap: 6px;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-
-    .grid-cell {
-      position: relative;
-      height: 46px;
-      border-radius: 9px;
-      border: 1px solid var(--ro-slot-border);
-      background: var(--ro-slot);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 10px;
-    }
-
-    .grid-cell img {
-      width: 28px;
-      height: 28px;
-      image-rendering: pixelated;
-    }
-
-    .gear-cell {
-      padding: 0;
-      border: 0;
-      background: transparent;
-    }
-
-    .gear-cell ro-gear-icon { --gear-icon-size: 100%; }
-    .bulk-controls { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-    .bulk-list { max-height: 24vh; overflow: auto; }
-    .gear-cell:disabled { opacity: .55; }
-    .gear-cell[aria-pressed=true]::after { content: '✓'; position: absolute; top: 0; left: 0; background: #245896; color: white; }
-    .gear-cell.sel { outline: 2px solid var(--ro-blue-2); }
-    .gear-cell.equipped:not(.sel) { outline: 1px solid var(--success); }
-
-    .badge {
-      position: absolute;
-      right: 2px;
-      bottom: 1px;
-      font-size: 10px;
-      font-weight: 900;
-      color: var(--ro-blue-3);
-    }
-
-    .empty-note {
-      color: var(--ro-muted);
-      font-size: var(--fs-sm);
-      padding: 4px;
-    }
-
-    .gear-comparison, ro-detail-footer + [data-build-change] { margin-block-start: 1em; }
-    .gear-comparison {
-      display: grid;
-      gap: 4px;
-      font-size: var(--fs-xs);
-      overflow-wrap: anywhere;
-    }
-    .score-delta { font-weight: 900; }
-    .gear-comparison .up { color: var(--success); }
-    .gear-comparison .down { color: var(--danger); }
-    .detail-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .detail-meta {
-      font-size: var(--fs-xs);
-      color: var(--ro-muted);
-    }
-
-    .gear-meta {
-      overflow-wrap: break-word;
-    }
-
-    .bonus-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      font-size: var(--fs-xs);
-      color: var(--ro-text);
-    }
-
-    .bonus-list li.accent {
-      color: var(--ro-blue-3);
-      font-weight: 800;
-    }
-
-    .detail-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .muted-empty {
-      color: var(--ro-muted);
-      font-size: var(--fs-sm);
-    }
-
-    :is(.r0, .r1, .r2, .r3, .r4, .r5) { color: var(--quality-light-ink); }
-
-    @media (max-width: 720px) {
-      .browse-layout {
-        grid-template-columns: 1fr;
+      .conversion-dialog,
+      :is(.bulk-dialog, .discard-dialog) {
+        width: min(570px, calc(100vw - 24px));
+        padding: 0;
+        border: 0;
+        color: var(--ro-text);
+        background: transparent;
       }
+
+      .conversion-dialog:modal,
+      :is(.bulk-dialog, .discard-dialog):modal {
+        overscroll-behavior: contain;
+      }
+
+      .conversion-dialog::backdrop,
+      :is(.bulk-dialog, .discard-dialog)::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background: rgb(15 20 40 / 0.56);
+      }
+
+      .conversion-dialog h1,
+      :is(.bulk-dialog, .discard-dialog) h1 {
+        margin: 0 0 6px;
+        font-size: 1.25rem;
+      }
+
+      .conversion-dialog :is(p, fieldset) {
+        margin: 0 0 8px;
+      }
+
+      .conversion-dialog label {
+        display: inline-flex;
+        align-items: center;
+        margin-inline-end: 10px;
+      }
+
+      .conversion-actions {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px;
+      }
+
+      .browse-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 59fr) minmax(0, 41fr);
+        min-height: 100%;
+      }
+
+      .inv-box {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        gap: 10px;
+        padding: 16px 20px;
+        overflow-wrap: anywhere;
+      }
+
+      .inv-main { border-inline-end: 1px solid var(--ro-line); }
+      .browse-detail { padding-inline: 22px; gap: 12px; background: transparent; }
+      h2, h3 { margin: 0; font-size: 18px; }
+      h3 { font-size: 15px; }
+      small, .detail-meta, .inv-sort > span { color: var(--ro-muted); font-size: 13px; }
+
+      .box-title, .inv-controls, .inv-bottom, .inv-slot-heading, .sock-remove-bar,
+      .inv-filters, .inv-categories, .inv-sort, .bulk-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .box-title, .inv-controls, .inv-bottom, .inv-slot-heading, .sock-remove-bar {
+        justify-content: space-between;
+      }
+
+      .inv-count {
+        display: inline-block;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 9px;
+        background: var(--ro-selected);
+        color: var(--ro-blue-2);
+        vertical-align: middle;
+      }
+
+      .inv-filters { gap: 16px; }
+      .inv-filters label { cursor: pointer; color: var(--ro-muted); }
+      .inv-filters label:has(:checked), .inv-filters small { color: var(--ro-blue-2); }
+      .inv-filters input { margin: 0 4px 0 0; accent-color: var(--ro-blue-fill); }
+      .inv-categories, .inv-sort { gap: 5px; }
+      .pill-btn, .inv-tier {
+        min-height: 30px;
+        border: 1px solid var(--ro-line);
+        border-radius: 18px;
+        padding: 0 8px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ro-text);
+        background: var(--ro-panel-2);
+        cursor: pointer;
+      }
+
+      .pill-btn small { color: inherit; }
+      .pill-btn:disabled, .gear-cell:disabled { opacity: .55; cursor: default; }
+      .pill-btn:enabled:hover, .gear-cell:enabled:hover { border-color: var(--ro-blue-1); }
+      .pill-btn.active, .detail-actions [aria-pressed="true"], .sock-remove-bar button {
+        background: linear-gradient(var(--ro-blue-1), var(--ro-blue-fill));
+        border-color: var(--ro-blue-fill);
+        color: white;
+        text-shadow: 0 1px 1px #284989;
+      }
+
+      .inv-tier, .inv-bottom button, .detail-actions button, .sock-heading button, .sock-remove-bar button {
+        min-height: 34px;
+        border-radius: 10px;
+        padding: 0 15px;
+        font-size: 14px;
+      }
+
+      .inv-tier, .inv-bottom button, .detail-actions button:not(.primary, [aria-pressed="true"]), .sock-heading button {
+        border: 1px solid light-dark(#a8bce5, var(--ro-border));
+        background: linear-gradient(var(--ro-surface), var(--ro-panel-2));
+        color: var(--ro-text);
+        text-shadow: none;
+      }
+
+      .inv-bottom [data-bulk-mode="discard"], .detail-actions button[data-discard] {
+        color: var(--danger);
+      }
+
+      .item-grid {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .grid-cell {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: 49px;
+        padding: 0;
+        border: 1px solid light-dark(#bdcce7, var(--ro-slot-border));
+        border-radius: 10px;
+        background: linear-gradient(150deg, var(--ro-surface), var(--ro-panel-2));
+        cursor: pointer;
+      }
+
+      .grid-cell.sel {
+        border-color: var(--ro-blue-2);
+        background: var(--ro-selected);
+        box-shadow: inset 0 0 0 2px var(--ro-surface);
+      }
+
+      .gear-cell ro-gear-icon {
+        --gear-icon-size: 100%;
+        background: none;
+        border: 0;
+        box-shadow: none;
+      }
+
+      .grid-cell img, .gear-cell ro-gear-icon img {
+        width: 28px;
+        height: 28px;
+        image-rendering: pixelated;
+      }
+
+      .gear-cell ro-gear-icon .blocked {
+        inline-size: 24px;
+        block-size: 24px;
+        border-width: 2px;
+        inset: auto 3px 3px auto;
+      }
+
+      .gear-cell ro-gear-icon .refine { color: var(--ro-blue-3); background: transparent; }
+      .gear-cell ro-gear-icon .fresh { top: 5px; right: 5px; }
+      .gear-cell ro-gear-icon:has(.locked) .fresh { right: 16px; }
+      .gear-cell[aria-pressed=true]::after { content: '✓'; position: absolute; top: 0; left: 0; background: #245896; color: white; }
+      .mat-cell .badge { position: absolute; right: 2px; bottom: 1px; font-size: 10px; font-weight: 900; }
+      .inv-bottom { margin-top: auto; padding-top: 3px; }
+      .bulk-list { max-height: 24vh; overflow: auto; }
+      .muted-empty { grid-column: 1 / -1; text-align: center; }
+      .detail-head, .browse-detail .sock-gear-head {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin: 0;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--ro-line);
+      }
+
+      .detail-head { flex-wrap: wrap; }
+      .detail-head > div { flex: 1 1 120px; min-width: 0; }
+      .sock-gear-head > div { flex: 1; min-width: 0; }
+      .detail-tags {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-inline-start: auto;
+        max-width: 100%;
+      }
+
+      .discard-tag {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: center;
+        color: light-dark(#a82230, #ffd4d8);
+        background: light-dark(#ffe3e6, #632631);
+        box-shadow: inset 0 0 0 1px light-dark(#efb0b7, #a54958);
+      }
+      .detail-head ro-gear-icon, .sock-gear-head ro-gear-icon {
+        --gear-icon-size: 52px;
+        border-radius: 11px;
+        background: var(--ro-slot);
+        border-color: var(--ro-slot-border);
+      }
+
+      .inv-stats, .sock-remove-bar {
+        padding: 12px;
+        border-radius: 11px;
+        background: var(--ro-panel);
+        border: 1px solid var(--ro-line);
+      }
+
+      .inv-stats:empty { display: none; }
+      .base-stats, .bonus-list { color: var(--ro-text); font-size: 14px; }
+      .bonus-list { margin: 0; padding: 0; list-style: none; }
+      .bonus-list li.accent { color: var(--ro-blue-3); font-weight: 700; }
+      .inv-slot-heading button {
+        padding: 2px;
+        border: none;
+        background: none;
+        color: var(--ro-blue-2);
+        box-shadow: none;
+        font-size: 14px;
+      }
+
+      [data-open-card-socket]::after, .sock-cand::after { content: ' ›'; color: var(--ro-blue-2); }
+      .detail-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        margin-top: auto;
+        border-top: 1px solid var(--ro-line);
+        padding-top: 12px;
+      }
+
+      .equip-actions, .management-actions {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .detail-actions button.ro-btn.small {
+        margin: 0;
+        min-width: 0;
+        padding: 5px 6px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .detail-actions .replacement { color: inherit; font-weight: 400; font-size: 12px; }
+      .browse-detail ro-card-socket-panel { display: flex; flex-direction: column; gap: 12px; }
+      .browse-detail .sock-heading, .browse-detail .sock-remove-bar { margin: 0; }
+      .browse-detail .sock-heading h2, .sock-gear-head b { font-size: 18px; }
+      .browse-detail ro-card-socket-panel small { display: block; }
+      .browse-detail .detail-rows, .browse-detail .sock-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+        gap: 8px;
+        margin: 0;
+      }
+
+      .browse-detail .slot-row {
+        min-height: 58px;
+        padding: 8px;
+        border-radius: 11px;
+        border: 1px solid var(--ro-line);
+        background: linear-gradient(var(--ro-surface), var(--ro-panel-2));
+        font-size: 13px;
+        box-shadow: none;
+        flex-wrap: wrap;
+      }
+
+      .browse-detail .slot-row[aria-pressed="true"] { background: var(--ro-selected); }
+      .browse-detail .slot-row .card, .browse-detail .slot-row .card img {
+        width: 28px;
+        height: 35px;
+        border-radius: 4px;
+        object-fit: cover;
+      }
+
+      .browse-detail .slot-label { white-space: pre-line; }
+      .browse-detail .slot-row .slot-bonus { max-width: 100%; font-size: 12px; }
+      .browse-detail .sock-candidates { gap: 6px; }
+      .browse-detail .sock-cand {
+        flex-wrap: nowrap;
+        gap: 10px;
+        min-height: 58px;
+        padding: 7px 12px;
+        border-radius: 11px;
+        font-size: 14px;
+        background: var(--ro-surface);
+      }
+
+      .sock-cand img { width: 32px; height: 40px; border-radius: 4px; object-fit: cover; }
+      .candidate-copy { min-width: 0; flex: 1; }
+      .candidate-copy small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
+      .sock-cand .muted-small { white-space: nowrap; font-size: 12px; }
+      /* 清單與詳情各自捲動，避免多孔裝備或長詞綴把批量操作推到畫面外。 */
+      @media (min-width: 881px) and (min-height: 531px) {
+        .browse-layout { height: 100%; grid-template-rows: minmax(0, 1fr); }
+        .inv-box { overflow-y: auto; min-height: 0; scroll-padding-bottom: 68px; }
+        .inv-box > * { flex-shrink: 0; }
+        /* 多目標或轉換預覽可能佔用多行，隨詳情捲動以免遮住卡槽。 */
+        .inv-bottom, .detail-actions:where(:not(:has([data-open-conversion], .equip-actions > :nth-child(2)))) {
+          position: sticky;
+          bottom: -16px;
+          padding-block: 10px 16px;
+          margin-bottom: -16px;
+          background: var(--ro-panel);
+          z-index: 1;
+        }
+      }
+
+      @media (max-height: 680px) {
+        .browse-detail .detail-actions { position: static; margin-bottom: 0; padding-bottom: 0; }
+      }
+
+      @media (max-width: 880px) {
+        .browse-layout { grid-template-columns: minmax(0, 1fr); }
+        .inv-box { padding: 12px; border: none; }
+        .inv-main { border-bottom: 1px solid var(--ro-line); }
+        .item-grid { grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); max-height: 324px; overflow: auto; }
+      }
+    }
+
+    /* 提示由角色視窗的浮層承載，只在背包開啟時套用。 */
+    ro-character-panel:has(ro-inv-tab) .panel-overlays .tooltip.detail-tooltip {
+      width: min(276px, calc(100vw - 16px));
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      box-shadow: 0 7px 20px #29377330;
+
+      .tooltip-title { font-size: 15px; }
+      .tooltip-lines, .tooltip-footer { border-top: 1px solid var(--ro-line); padding-top: 9px; }
+      .tooltip-lines li + li { margin-top: 5px; }
+      .tooltip-heading small { font-size: 12px; }
+      .tooltip-footer .slot-row { font-size: 12px; border: 0; background: none; box-shadow: none; padding: 2px 0; }
+      .tooltip-footer .slot-bonus { max-inline-size: 60%; }
     }
   `,
 })
@@ -767,12 +908,6 @@ export class InvTabComponent {
   /** 能不能丟這件裝備。 */
   protected canDiscard(gear: GearInstance): boolean {
     return this.discardCheck(gear).canDiscard;
-  }
-
-  /** 不能丟時回傳原因語言 key（給按鈕的 tooltip 與說明行）。 */
-  protected discardBlockKey(gear: GearInstance): string | null {
-    const reason = this.discardCheck(gear).reason;
-    return reason ? `equipment.discard.reason.${reason}` : null;
   }
 
   /** 丟棄後是否要兩段確認（稀有以上、精煉 +1 以上或鑲嵌東西）。 */
@@ -1029,36 +1164,6 @@ export class InvTabComponent {
     }));
   });
 
-  /** 只列出會換下裝備的目標欄位，保留雙持與雙飾品各自的差值。 */
-  readonly gearComparisons = computed(() => {
-    const gear = this.selectedGear();
-    if (!gear) return [];
-    return this.equipTargets().flatMap(({ slotId, current }) => current ? [{
-      slotId, current, slotLabel: this.equipTargets().length > 1 ? 'character.inventory.browse.' + slotId : GEAR_SLOT_LABEL_KEYS[slotId],
-      score: this.scoreOf(gear) - this.scoreOf(current),
-      ...compareGearStats(current, gear, key => this.i18n.t(key)),
-    }] : []);
-  });
-
-  /** 預覽選定實例取代不同欄位時的差異，不改動穿戴或天賦點數。 */
-  readonly buildChanges = computed(() => {
-    const gear = this.selectedGear();
-    const targets = this.equipTargets();
-    if (!gear || !targets.length) return [];
-    const hero = this.character();
-    const stash = this.stash();
-    const before = expeditionGearPreview(hero, stash);
-    const keys = ['hit', 'interval', 'dps', 'aspd', 'meteor', 'discovery', 'gold', 'explorer'] as const;
-    return targets.flatMap(({ slotId }) => {
-      const result = equipGearItem(hero, stash, gear.uid, slotId, this.otherCharacters());
-      if (!result.ok) return [];
-      const after = expeditionGearPreview(result.character, stash);
-      const rows = keys.filter(key => before[key] !== after[key]).map(key =>
-        ({ key, before: before[key], after: after[key] }));
-      return rows.length ? [{ slot: slotId, rows }] : [];
-    });
-  });
-
   /** 從目前素材清單取得裝備圖示，缺少素材時交給預設圖示。 */
   itemIcon(itemId: number): string | null {
     const manifest = this.manifestService.manifest();
@@ -1122,6 +1227,14 @@ export class InvTabComponent {
     return gearMetaText(gear, key => this.i18n.t(key), undefined, { hideTier: true });
   }
 
+  /** 裝備僅限特定職業時，列出可用職業供玩家比較。 */
+  protected jobNames(gear: GearInstance): string {
+    const jobs = getEquipmentById(gear.itemId)?.jobs;
+    if (!jobs?.length) return '';
+    const names = jobs.map(job => this.i18n.t(getJob(job)?.nameKey ?? job));
+    return this.i18n.t('character.inventory.jobs') + '　' + names.join(' · ');
+  }
+
   /** 顯示基礎攻防，與副標分行。 */
   protected readonly baseStatsText = gearBaseStatsSummary;
 
@@ -1130,14 +1243,16 @@ export class InvTabComponent {
     return def ? def.bonuses.map((b) => b.text) : [];
   }
 
-  /** 整理裝備本身的屬性。 */
   /**
    * 背包格子的完整裝備提示：與角色視窗裝備欄共用同一份建構器，
    * 內容包含品質、部位、GS、屬性、裝備效果與插槽。
    */
   gearTooltip(gear: GearInstance): QualityTooltipContent {
-    return buildGearTooltip(gear, this.currentJob(), this.manifestService.manifest(),
+    const tip = buildGearTooltip(gear, this.currentJob(), this.manifestService.manifest(),
       (key, args) => this.i18n.t(key, args), this.i18n.locale());
+    const jobs = this.jobNames(gear);
+    if (!jobs) return tip;
+    return { ...tip, body: { ...tip.body, note: [tip.body?.note, jobs].filter(Boolean).join(' · ') } };
   }
 
   /** 目前職業是否能穿戴。背包格子用它決定是否蓋上禁止圖示。 */
@@ -1147,8 +1262,14 @@ export class InvTabComponent {
 
   /** 回傳背包明細與提示共用的孔位圖示及 GS 標籤。 */
   protected gearDetail(gear: GearInstance) {
-    return buildGearDetailFooter(gear, this.scoreOf(gear), this.manifestService.manifest(),
+    const detail = buildGearDetailFooter(gear, this.scoreOf(gear), this.manifestService.manifest(),
       (key, args) => this.i18n.t(key, args), this.i18n.locale());
+    return {
+      ...detail,
+      rows: detail.rows.map((row, index) => ({
+        ...row, label: this.i18n.t('character.inventory.slot', { n: index + 1 }) + '\n' + row.label,
+      })),
+    };
   }
 
   affixLines(gear: GearInstance) {

@@ -57,9 +57,27 @@ describe('共用裝備提示', () => {
     const emptyKey = 'equipment.tooltip.emptyCardSlot';
     expect(i18n(emptyKey)).not.toBe(emptyKey);
     expect(root.querySelector('[data-shape="card"][data-filled="false"]')?.textContent).toContain(i18n(emptyKey));
-    expect(root.querySelector('.detail-badge')?.textContent).toBe(i18n('equipment.tooltip.gsBadge', {
+    expect(root.querySelectorAll('.detail-badge')).toHaveLength(1);
+    expect(root.querySelector('.tooltip-heading .tooltip-title + .detail-badge')?.textContent).toBe(i18n('equipment.tooltip.gsBadge', {
       score: computeGearInstanceScore(relic, 'mage'),
     }));
+  });
+
+  it('無孔長名稱裝備只在名稱右側顯示分數，切換非裝備提示後徽章仍在底部', () => {
+    const fixture = TestBed.createComponent(RoTooltipContentComponent);
+    const root: HTMLElement = fixture.nativeElement;
+    const title = '長名稱裝備'.repeat(12);
+    const detailFooter = { rows: [], badge: 'GS 1234' };
+    fixture.componentRef.setInput('content', { title, body: { gearItemId: 1104, detailFooter } });
+    fixture.detectChanges();
+    expect(root.querySelector('.gear-heading .tooltip-title')?.textContent).toBe(title);
+    expect(root.querySelector('.tooltip-title + .detail-badge')?.textContent).toBe('GS 1234');
+    expect(root.querySelector('.tooltip-footer')).toBeNull();
+
+    fixture.componentRef.setInput('content', { title: '卡片', body: { detailFooter: { rows: [], badge: '×2' } } });
+    fixture.detectChanges();
+    expect(root.querySelector('.tooltip-heading .detail-badge')).toBeNull();
+    expect(root.querySelector('.tooltip-footer .detail-badge')?.textContent).toBe('×2');
   });
 
   it('舊最高品質以遺物顯示，沒有攻防的裝備省略該列', () => {

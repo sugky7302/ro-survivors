@@ -207,6 +207,27 @@
     "yourGear": "Your gear"
   },
   "inventory": {
+    "discardTag": {
+      "missing": "Missing",
+      "protected": "Protected",
+      "equipped": "Equipped",
+      "equippedByOther": "Equipped by another character",
+      "anotherOwner": "Bound to another character",
+      "cardOverflow": "Card album full"
+    },
+    "windowTitle": "Character inventory",
+    "heading": "My inventory",
+    "sortLabel": "Sort",
+    "allTiers": "All tiers",
+    "attributes": "Equipment stats",
+    "sockets": "Card slots",
+    "availableCards": "Available cards",
+    "returnHint": "Removed cards return to your collection.",
+    "replaceHint": "Choose another card to replace this one.",
+    "insertHint": "Choose a card below for slot {n}.",
+    "scoreOrder": "Sorted by gear score",
+    "jobs": "Usable by",
+    "slot": "Slot {n}",
     "browse": {
       "previous": "Previous page",
       "next": "Next page",

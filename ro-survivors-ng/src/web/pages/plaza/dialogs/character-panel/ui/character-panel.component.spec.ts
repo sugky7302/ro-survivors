@@ -778,7 +778,30 @@ describe('CharacterPanelComponent', () => {
   });
 });
 
-describe('CharacterPanel 版面（原作全畫面、無 ×、返回鈕置中）', () => {
+describe('CharacterPanel 分頁視窗與返回操作', () => {
+  it('背包將角色進度移至頁尾，餘額隨倉庫更新，切換分頁後還原', async () => {
+    const { fixture, stash } = await createFixture();
+    const root: HTMLElement = fixture.nativeElement;
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    selectTab(fixture, 2);
+    expect(root.querySelector('.ro-title-text')?.textContent).toContain('角色背包');
+    expect(root.querySelector('.ro-title .cp-owner')?.textContent).toContain('Nova');
+    expect(root.querySelector('.ro-title .cp-wallet')?.textContent).toContain('500 卡普拉點數');
+    expect(root.querySelectorAll('.cp-foot .cp-exp')).toHaveLength(2);
+    expect(root.querySelectorAll('.cp-header')).toHaveLength(1);
+    fixture.componentRef.setInput('stash', { ...stash, kafra: 700 });
+    fixture.detectChanges();
+    expect(root.querySelector('.cp-wallet')?.textContent).toContain('700 卡普拉點數');
+    const close = vi.fn();
+    fixture.componentInstance.closed.subscribe(close);
+    click(fixture, '.ro-window-close');
+    expect(close).toHaveBeenCalledOnce();
+    selectTab(fixture, 0);
+    expect(root.querySelector('.cp-wallet')).toBeNull();
+    expect(root.querySelector('.ro-window-close')).toBeNull();
+    expect(root.querySelector('.ro-body .cp-header')).toBeTruthy();
+  });
+
   it('無右上角關閉鈕，返回鈕在頁尾', async () => {
     const { fixture } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;

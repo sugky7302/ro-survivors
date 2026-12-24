@@ -12,13 +12,16 @@ import type { QualityTooltipContent } from './overlay.types';
   template: `
     @let tip = content();
     @let gearItemId = tip.body?.gearItemId;
+    @let footer = tip.body?.detailFooter;
+    @let gearScore = tip.title && gearItemId != null ? footer?.badge : undefined;
     @if (tip.title) {
       <div class="tooltip-heading" [class.detail]="tip.body">
         @if (gearItemId != null) {
           <ro-gear-icon [itemId]="gearItemId" [quality]="tip.quality" size="small" />
         } @else if (tip.body?.icon; as icon) { <img [src]="icon" alt="" [class.quality-icon]="tip.quality != null" [attr.data-quality]="tip.quality" /> }
-        <div>
+        <div [class.gear-heading]="gearScore">
           <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}@if (tip.body?.quantity != null) {<span class="tooltip-qty">×{{ tip.body?.quantity }}</span>}</div>
+          @if (gearScore) { <span class="detail-badge">{{ gearScore }}</span> }
           @if (tip.body?.subtitle; as subtitle) { <small>{{ subtitle }}</small> }
         </div>
       </div>
@@ -56,8 +59,8 @@ import type { QualityTooltipContent } from './overlay.types';
       </dl>
     }
     <ng-content />
-    @if (tip.body?.detailFooter; as footer) {
-      <ro-detail-footer class="tooltip-footer" [details]="footer" />
+    @if (footer && (!gearScore || footer.rows.length)) {
+      <ro-detail-footer class="tooltip-footer" [details]="gearScore ? { rows: footer.rows } : footer" />
     }
     @if (tip.body?.restriction; as restriction) {
       <p class="tooltip-restriction">{{ restriction }}</p>
@@ -72,6 +75,27 @@ import type { QualityTooltipContent } from './overlay.types';
     }
 
     .tooltip-title.quality-name { color: var(--quality-text); }
+    .gear-heading {
+      display: grid;
+      flex: 1;
+      min-inline-size: 0;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 6px;
+    }
+    .gear-heading .tooltip-title,
+    .gear-heading small { grid-column: 1; }
+    .gear-heading .detail-badge {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      padding: 2px 8px;
+      border-radius: 9px;
+      background: var(--ro-selected);
+      color: var(--ro-blue-2);
+      font-size: var(--fs-md);
+      font-weight: 700;
+      white-space: nowrap;
+    }
     .tooltip-heading.detail { display: flex; align-items: center; gap: 8px; }
     .tooltip-heading img { inline-size: 26px; block-size: 26px; object-fit: contain; image-rendering: pixelated; }
     .tooltip-heading img.quality-icon { padding: 2px; border: 1px solid var(--quality-border); border-radius: 5px; }
