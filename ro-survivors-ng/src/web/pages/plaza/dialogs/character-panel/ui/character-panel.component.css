@@ -210,12 +210,12 @@ ro-character-panel {
   }
 }
 
-ro-character-panel:has(> :is(.cp-inventory, .cp-equipment)) {
+ro-character-panel:has(> :is(.cp-inventory, .cp-cards, .cp-equipment)) {
   display: flex;
   flex-direction: column;
 }
 
-ro-character-panel .panel-window:is(.cp-inventory, .cp-equipment) {
+ro-character-panel .panel-window:is(.cp-inventory, .cp-cards, .cp-equipment) {
   margin: auto;
   max-width: 1080px;
   max-height: 730px;
@@ -327,7 +327,7 @@ ro-character-panel .panel-window:is(.cp-inventory, .cp-equipment) {
   }
 }
 
-ro-character-panel .panel-window.cp-equipment {
+ro-character-panel .panel-window:is(.cp-equipment, .cp-cards) {
   .cp-tab-body { container-type: inline-size; }
   > .ro-title { min-height: 54px; }
   .cp-header {
@@ -376,4 +376,19 @@ ro-character-panel .panel-window.cp-equipment {
     .cp-owner { min-width: 40px; }
     .cp-header .points-pill { white-space: normal; }
   }
+}
+
+ro-character-panel .cp-cards .sock-row {
+  .slot-row {
+    min-height: 38px;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 13px;
+    border-color: var(--ro-line);
+    background: var(--ro-panel);
+    box-shadow: none;
+  }
+  .slot-row[aria-pressed='true'] { background: var(--ro-selected); }
+  .card, .card img { inline-size: 22px; block-size: 29px; object-fit: cover; }
+  .slot-bonus { max-width: 56%; font-size: var(--fs-md); }
 }

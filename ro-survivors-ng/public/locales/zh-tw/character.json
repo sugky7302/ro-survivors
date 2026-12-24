@@ -42,6 +42,13 @@
     "explorer": "探索套裝件數"
   },
   "cards": {
+    "windowTitle": "角色卡片冊",
+    "album": "卡片冊",
+    "kinds": "{count} 種",
+    "owned": "持有 {count} 張",
+    "details": "卡片詳情",
+    "compatible": "可插卡的裝備",
+    "removeCard": "卸下卡片",
     "empty": "沒有卡片。每種怪物都會掉落自己的卡片。",
     "emptyFilter": "沒有這類物品。",
     "emptySocket": "你沒有適合這類裝備的卡片。"

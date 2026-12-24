@@ -42,6 +42,13 @@
     "explorer": "Piezas de explorador"
   },
   "cards": {
+    "windowTitle": "Cartas del personaje",
+    "album": "Álbum",
+    "kinds": "{count} tipos",
+    "owned": "{count} cartas",
+    "details": "Detalles de la carta",
+    "compatible": "Equipo compatible",
+    "removeCard": "Quitar carta",
     "empty": "Sin cartas. Cada monstruo puede soltar la suya.",
     "emptyFilter": "Nada de este tipo.",
     "emptySocket": "No tienes cartas que encajen en este tipo de equipo."

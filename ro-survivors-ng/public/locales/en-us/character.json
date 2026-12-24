@@ -42,6 +42,13 @@
     "explorer": "Explorer pieces"
   },
   "cards": {
+    "windowTitle": "Character Cards",
+    "album": "Card album",
+    "kinds": "{count} types",
+    "owned": "{count} cards",
+    "details": "Card details",
+    "compatible": "Compatible gear",
+    "removeCard": "Remove card",
     "empty": "No cards. Every monster can drop its own.",
     "emptyFilter": "Nothing of this kind.",
     "emptySocket": "You don't have cards that fit this kind of gear."

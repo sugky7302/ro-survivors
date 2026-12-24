@@ -42,6 +42,13 @@
     "explorer": "探索セット数"
   },
   "cards": {
+    "windowTitle": "キャラクターカード",
+    "album": "カード帳",
+    "kinds": "{count} 種類",
+    "owned": "所持 {count} 枚",
+    "details": "カード詳細",
+    "compatible": "装着可能な装備",
+    "removeCard": "カードを外す",
     "empty": "カードがありません。モンスターはそれぞれ自分のカードをドロップすることがあります。",
     "emptyFilter": "この種類のものはありません。",
     "emptySocket": "この種類の装備に挿せるカードがありません。"

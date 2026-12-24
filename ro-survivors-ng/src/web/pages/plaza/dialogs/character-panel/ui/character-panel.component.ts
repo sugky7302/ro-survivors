@@ -116,19 +116,22 @@ import { TalentsTabComponent } from './talents-tab.component';
   template: `
     @let equipment = activeTab() === 'equip';
     @let inventory = activeTab() === 'inv';
+    @let album = activeTab() === 'cards';
     <ro-window
       class="panel-window"
       [class.cp-fixed-actions]="activeTab() === 'stats' || activeTab() === 'talents'"
       [class.cp-inventory]="inventory"
       [class.cp-equipment]="equipment"
+      [class.cp-cards]="album"
       [windowTitle]="inventory ? ('character.inventory.windowTitle' | translate)
+        : album ? ('character.cards.windowTitle' | translate)
         : equipment ? ('character.panel.equipmentTitle' | translate) : panelTitle()"
-      [closable]="inventory || equipment"
+      [closable]="inventory || album || equipment"
       [closeLabel]="'global.close' | translate"
       (closed)="closed.emit()"
     >
       <ng-container roWindowHeaderExtra>
-        @if (equipment) {
+        @if (equipment || album) {
           <span class="cp-owner" [title]="baseExpText()">{{ equipmentOwner() }}</span>
           <ng-container [ngTemplateOutlet]="progress" />
         } @else if (inventory) {
@@ -166,7 +169,7 @@ import { TalentsTabComponent } from './talents-tab.component';
           </div>
         </div>
       </ng-template>
-      @if (!inventory && !equipment) {
+      @if (!inventory && !album && !equipment) {
         <ng-container [ngTemplateOutlet]="progress" />
       }
 
@@ -272,7 +275,8 @@ import { TalentsTabComponent } from './talents-tab.component';
       <ng-template #socketPanel>
         @if (socketGear(); as gear) {
           <ro-card-socket-panel
-            [inventoryView]="activeTab() === 'inv'"
+            [inventoryView]="inventory"
+            [albumView]="album"
             [gear]="gear"
             [stock]="stash().cards"
             [job]="character().job"

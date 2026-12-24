@@ -42,6 +42,13 @@
     "explorer": "Peças de explorador"
   },
   "cards": {
+    "windowTitle": "Cartas do personagem",
+    "album": "Álbum",
+    "kinds": "{count} tipos",
+    "owned": "{count} cartas",
+    "details": "Detalhes da carta",
+    "compatible": "Equipamento compatível",
+    "removeCard": "Remover carta",
     "empty": "Sem cartas. Cada monstro pode deixar a sua.",
     "emptyFilter": "Nada desse tipo.",
     "emptySocket": "Você não tem cartas que encaixem neste tipo de equipamento."

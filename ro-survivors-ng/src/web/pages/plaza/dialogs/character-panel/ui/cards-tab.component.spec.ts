@@ -12,6 +12,7 @@ import { useLocaleFixtures } from '@web/adapters/locale/testing';
 
 useLocaleFixtures();
 
+/** 建立不寫入瀏覽器儲存區的測試用儲存埠。 */
 function memoryStorage() {
   const map = new Map<string, string>();
   return {
@@ -67,7 +68,7 @@ it('卡片冊 8 種部位篩選顯示張數且停用空分類', async () => {
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
-      { provide: AssetManifestService, useValue: { manifest: () => null } },
+      { provide: AssetManifestService, useValue: { manifest: () => null, resolveUrl: (path: string) => path, base: () => '' } },
     ],
   });
   await TestBed.inject(TranslateService).setLocale('es');
@@ -106,7 +107,7 @@ it('卡片冊只列出已獲得的擴充卡片，未獲得的卡片不預先列�
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
-      { provide: AssetManifestService, useValue: { manifest: () => null } },
+      { provide: AssetManifestService, useValue: { manifest: () => null, resolveUrl: (path: string) => path, base: () => '' } },
     ],
   });
   const i18n = TestBed.inject(TranslateService);
@@ -160,7 +161,7 @@ it('沒有任何卡片時卡片冊與插卡清單顯示原作的空狀態文字'
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
-      { provide: AssetManifestService, useValue: { manifest: () => null } },
+      { provide: AssetManifestService, useValue: { manifest: () => null, resolveUrl: (path: string) => path, base: () => '' } },
     ],
   });
   const i18n = TestBed.inject(TranslateService);
@@ -188,7 +189,7 @@ it('擴充內容開啟時，原作 #4024 浮游生物卡片於效果下方顯示
   TestBed.configureTestingModule({
     providers: [
       { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
-      { provide: AssetManifestService, useValue: { manifest: () => null } },
+      { provide: AssetManifestService, useValue: { manifest: () => null, resolveUrl: (path: string) => path, base: () => '' } },
     ],
   });
   const i18n = TestBed.inject(TranslateService);
@@ -218,4 +219,41 @@ it('擴充內容開啟時，原作 #4024 浮游生物卡片於效果下方顯示
   expanded.setEnabled(false);
   fixture.detectChanges();
   expect(root.querySelector('.bonus-list .exp-extra-line')).toBeNull();
+});
+
+it('標題顯示種類與總張數，相容裝備列出部位、卡槽並送出插卡事件', async () => {
+  TestBed.configureTestingModule({ providers: [
+    { provide: LOCAL_STORAGE_PORT, useValue: memoryStorage() },
+    { provide: AssetManifestService, useValue: { manifest: () => null, resolveUrl: (path: string) => path, base: () => '' } },
+  ] });
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
+  TestBed.inject(ExpandedContentSetting).setEnabled(false);
+  await i18n.preloadDomains(['card', 'character', 'equipment']);
+  const fixture = TestBed.createComponent(CardsTabComponent);
+  fixture.componentRef.setInput('character', normalizeCharacter({
+    id: 'cards-compat', name: 'Compat', slot: 0, job: 'swordsman', record: {},
+    look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 },
+    equipped: { armor: 'arm-1' },
+  }));
+  fixture.componentRef.setInput('stash', normalizeAccountStash({
+    inventory: [{ uid: 'arm-1', itemId: 2357, quality: 2, cards: [4001, null] }],
+    cards: { 4001: 2, 4004: 3 },
+  }));
+  fixture.detectChanges();
+
+  const root: HTMLElement = fixture.nativeElement;
+  const component = fixture.componentInstance;
+  expect(component.ownedCopies()).toBe(5);
+  expect(root.querySelector('.album .heading')?.textContent)
+    .toContain(i18n.t('character.cards.owned', { count: 5 }));
+  const [row] = component.compatibleRows();
+  expect(row?.slotLabelKey).toBeTruthy();
+  expect(row?.sockets.startsWith('◆◇')).toBe(true);
+  expect(root.querySelector('.sockets')?.getAttribute('aria-label')).toBe(`1 / ${row?.total}`);
+
+  const opened: string[] = [];
+  component.openSocketForGear.subscribe((uid) => opened.push(uid));
+  root.querySelector<HTMLButtonElement>('[data-open-card-socket="arm-1"]')!.click();
+  expect(opened).toEqual(['arm-1']);
 });

@@ -113,6 +113,11 @@ describe('CharacterPanelComponent', () => {
     bindChanges(fixture);
     selectTab(fixture, tab);
     click(fixture, tab === 2 ? '[data-uid="armor"]' : '[data-card-id="4001"]');
+    if (tab === 3) {
+      expect(root.querySelector('.cp-cards .ro-title-text')?.textContent).toContain(i18n.t('character.cards.windowTitle'));
+      expect(root.querySelector('.cp-cards .ro-title .cp-owner')).toBeTruthy();
+      expect(root.querySelector('.cp-cards .ro-window-close')).toBeTruthy();
+    }
     const opener = [...root.querySelectorAll<HTMLButtonElement>('button')].find(
       (button) => button.textContent?.trim() === i18n.t('card.socket.title'),
     );
@@ -133,6 +138,16 @@ describe('CharacterPanelComponent', () => {
     expect(row?.textContent).toContain('×2');
     expect(root.querySelector('.sock-overlay')).toBeNull();
     expect(root.querySelector('ro-card-socket-panel')?.closest(tab === 2 ? 'ro-inv-tab' : 'ro-cards-tab')).toBeTruthy();
+    if (tab === 3) {
+      expect(root.querySelector('.card-cell[data-card-id="4001"] .qty-badge')?.textContent).toContain('×2');
+      click(fixture, '.sock-row button');
+      expect(root.querySelector('.sock-remove-bar b')?.textContent).toContain(cardName);
+      click(fixture, '.sock-remove-bar button');
+      expect(fixture.componentInstance.stash().cards[4001]).toBe(3);
+      expect(root.querySelector('.card-cell[data-card-id="4001"] .qty-badge')?.textContent).toContain('×3');
+      click(fixture, '.sock-heading button');
+      expect(root.querySelector('.card-title')?.textContent).toContain(cardName);
+    }
   });
 
   it('裝備頁開關插卡時保留比較與候選欄，並可在插卡時比較裝備', async () => {
