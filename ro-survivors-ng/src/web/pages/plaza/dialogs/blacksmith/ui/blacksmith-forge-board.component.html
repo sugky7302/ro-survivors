@@ -1,71 +1,84 @@
 <div class="board" data-fp-workshop>
   <ro-blacksmith-forge-stage class="bench" [slots]="stageSlots()" [selected]="selected()" [itemId]="itemId()"
     [quality]="gear().quality ?? 0" [qualityName]="qualityName()" [itemName]="itemName()" [itemMeta]="meta()" [caption]="caption()"
-    [fp]="fpState()" (pick)="select($event)" />
+    [fp]="fpState()" (pick)="select($event)">
+    <ng-content select="[stageTool]" ngProjectAs="[stageTool]" />
+  </ro-blacksmith-forge-stage>
   <aside class="ops" data-forge-ops>
-    @if (current(); as slot) {
-      @if (slot.kind === 'affix') {
-        <h2>{{ text(slot.affix!) }} <span class="tier-chip" [style.--t]="'var(--ro-blue-2)'">T{{ slot.tier }}</span></h2>
-        <div class="sub">{{ 'npc.fp.cost' | translate: { count: fp() } }}</div>
-        <div class="ladder" aria-hidden="true">
-          @for (n of steps; track n) {
-            <div class="st" [class.done]="n < slot.tier" [class.cur]="n === slot.tier"
-              [class.nxt]="slot.upgrade && n === slot.tier + 1"><i>{{ n }}</i>{{ 'T' + n }}</div>
-          }
-        </div>
-        @if (slot.upgrade; as up) {
-          <div class="box" data-upgrade-range>
-            <div class="k">{{ 'npc.fp.board.afterLabel' | translate }}</div>
-            <div class="v"><span class="up-arrow">{{ '↑ T' + up.affix.tier }}</span> {{ range(up) }}</div>
+    <div class="ops-body">
+      @if (current(); as slot) {
+        @if (slot.kind === 'affix') {
+          <h2 class="wide">{{ text(slot.affix!) }} <span class="tier-chip">T{{ slot.tier }}</span></h2>
+          <div class="ladder wide" aria-hidden="true">
+            @for (n of steps; track n) {
+              <div class="st" [class.done]="n < slot.tier" [class.cur]="n === slot.tier"
+                [class.nxt]="slot.upgrade && n === slot.tier + 1"><i>{{ n }}</i>{{ 'T' + n }}</div>
+            }
           </div>
-        }
-        @if (slot.reroll; as re) {
-          <div class="box">
-            <div class="k">{{ 'npc.fp.board.sameLabel' | translate }}</div>
-            <div class="v">T{{ re.affix.tier }} {{ range(re) }}</div>
-          </div>
-        }
-        @if (slot.upgrade || slot.reroll) {
-          <div class="cost">
-            <div class="box"><div class="k">{{ 'npc.fp.board.fpLabel' | translate }}</div><b>1</b></div>
-            <div class="box" [class.short]="!(slot.upgrade ?? slot.reroll)!.owned">
-              <div class="k">{{ 'npc.fp.board.shardLabel' | translate }}</div>
-              <b>×{{ (slot.upgrade ?? slot.reroll)!.owned }}</b>
+          @if (slot.upgrade || slot.reroll) {
+            <div class="pairs">
+              @if (slot.upgrade; as up) {
+                <div class="box good" data-upgrade-range>
+                  <div class="k">{{ 'npc.fp.board.afterLabel' | translate }}{{ ' · T' + up.affix.tier }}</div>
+                  <div class="v">{{ range(up) }}</div>
+                </div>
+              }
+              @if (slot.reroll; as re) {
+                <div class="box">
+                  <div class="k">{{ 'npc.fp.board.sameLabel' | translate }}{{ ' · T' + re.affix.tier }}</div>
+                  <div class="v">{{ range(re) }}</div>
+                </div>
+              }
             </div>
-          </div>
-        } @else {
-          <p>{{ 'npc.fp.none' | translate }}</p>
-        }
-        <div class="spacer"></div>
-        @if (slot.upgrade; as up) {
-          <button type="button" roButton variant="primary" class="big-btn" data-fp-action="upgrade" [attr.data-shard]="up.shard"
-            [disabled]="!canPay(up)" (click)="apply.emit(up)">{{ 'npc.fp.board.upTo' | translate: { tier: up.affix.tier } }}</button>
-        }
-        @if (slot.reroll; as re) {
-          <button type="button" roButton class="sec-btn" data-fp-action="reroll" [attr.data-shard]="re.shard"
-            [disabled]="!canPay(re)" (click)="apply.emit(re)">{{ 'npc.fp.reroll' | translate }}</button>
-        }
-      } @else {
-        <h2>{{ 'npc.fp.board.addTitle' | translate }}</h2>
-        <div class="sub">{{ 'npc.fp.cost' | translate: { count: fp() } }}</div>
-        <div class="op-row">
-          @for (add of slot.adds; track add.shard) {
-            <div class="box add-card">
-              <div class="v">{{ name(add) }}</div>
-              <div class="k">{{ 'npc.fp.board.addRange' | translate: { tier: add.affix.tier, range: range(add) } }}</div>
-              <div class="k" [class.ro-shortage]="!add.owned">{{ 'npc.fp.board.stock' | translate: { count: add.owned } }}</div>
-              <button type="button" roButton class="sec-btn" data-fp-action="add" [attr.data-shard]="add.shard"
-                [disabled]="!canPay(add)" (click)="apply.emit(add)">{{ 'npc.fp.add' | translate }}</button>
+            @let owned = (slot.upgrade ?? slot.reroll)!.owned;
+            <div class="pairs costs">
+              <div class="cost" [class.short]="!fp()"><span>{{ 'npc.fp.board.fpLabel' | translate }}</span>
+                <span>{{ 'npc.blacksmith.upgrade.balance' | translate: { cost: 1, owned: fp() } }}</span></div>
+              <div class="cost" [class.short]="!owned"><span>{{ 'npc.fp.board.shardLabel' | translate }}</span>
+                <span>{{ 'npc.blacksmith.upgrade.balance' | translate: { cost: 1, owned } }}</span></div>
             </div>
-          } @empty {
+          } @else {
             <p>{{ 'npc.fp.none' | translate }}</p>
           }
-        </div>
+        } @else {
+          <h2>{{ 'npc.fp.board.addTitle' | translate }}</h2>
+          <div class="cost" [class.short]="!fp()"><span>{{ 'npc.fp.board.fpLabel' | translate }}</span>
+            <span>{{ 'npc.blacksmith.upgrade.balance' | translate: { cost: 1, owned: fp() } }}</span></div>
+          <div class="op-row">
+            @for (add of slot.adds; track add.shard) {
+              <div class="box add-card">
+                <div class="v">{{ name(add) }}</div>
+                <div class="k">{{ 'npc.fp.board.addRange' | translate: { tier: add.affix.tier, range: range(add) } }}</div>
+                <div class="k" [class.ro-shortage]="!add.owned">{{ 'npc.fp.board.stock' | translate: { count: add.owned } }}</div>
+                <button type="button" roButton class="sec-btn" data-fp-action="add" [attr.data-shard]="add.shard"
+                  [disabled]="!canPay(add)" (click)="apply.emit(add)">{{ 'npc.fp.add' | translate }}</button>
+              </div>
+            } @empty {
+              <p>{{ 'npc.fp.none' | translate }}</p>
+            }
+          </div>
+        }
+      } @else {
+        <h2>{{ 'npc.fp.board.pick' | translate }}</h2>
+        <p class="sub">{{ 'npc.fp.board.pickHint' | translate }}</p>
       }
-    } @else {
-      <h2>{{ 'npc.fp.board.pick' | translate }}</h2>
-      <p class="sub">{{ 'npc.fp.board.pickHint' | translate }}</p>
-    }
-    <div class="hint" role="status">{{ message() || ('npc.fp.board.hint' | translate) }}</div>
+    </div>
+    <div class="ops-foot">
+      @if (current(); as slot) {
+        @if (slot.kind === 'affix') {
+          <div class="actions">
+            @if (slot.upgrade; as up) {
+              <button type="button" roButton variant="primary" class="big-btn" data-fp-action="upgrade" [attr.data-shard]="up.shard"
+                [disabled]="!canPay(up)" (click)="apply.emit(up)">{{ 'npc.fp.board.upTo' | translate: { tier: up.affix.tier } }}</button>
+            }
+            @if (slot.reroll; as re) {
+              <button type="button" roButton class="sec-btn" data-fp-action="reroll" [attr.data-shard]="re.shard"
+                [disabled]="!canPay(re)" (click)="apply.emit(re)">{{ 'npc.fp.reroll' | translate }}</button>
+            }
+          </div>
+        }
+      }
+      <div class="hint" role="status">{{ message() || (current() ? ('npc.fp.board.hint' | translate) : '') }}</div>
+    </div>
   </aside>
 </div>

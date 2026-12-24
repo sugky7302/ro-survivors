@@ -32,14 +32,14 @@ import {
   getBlacksmithRefinePreview, 
   settleForgeAffix, payForgeLock, payForgeReroll, settleForgeReroll, isRefinableGear, performLocalRefine,
   type BlacksmithRefineOutcome, FORGE_LOCK_KAFRA_COST, forgeRerollKafraCost, blacksmithDismantleDust, dismantleShardPool, hasDismantleReward,
-  blacksmithUpgradeDraft, canDismantleGear, dismantleBlacksmithGear, performBlacksmithUpgrade, canJobEquipItem,
+  blacksmithUpgradeDraft, canDismantleGear, dismantleBlacksmithGear, performBlacksmithUpgrade, canJobEquipItem, type GearUpgradeDraft,
   getSafeRefineLevel,
 } from '@game/equipment';
 import {
   addRefineStep, BATCH_REFINE_DELAY_MS, defaultRefineTarget, EMPTY_BATCH_REPORT, refineTargets,
   type BatchRefineReport,
 } from '../model/batch-refine';
-import { formatAffix, formatForgeSkillAffix, formatSlotGearAffix, gearMetaText } from '@web/ui/item';
+import { formatAffix, formatForgeSkillAffix, gearMetaText } from '@web/ui/item';
 import { GearSlotKind } from '@game/items';
 import { buildGearTooltip, computeGearInstanceScore } from '@web/ui/inspect-gear';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@web/adapters/assets';
@@ -53,6 +53,9 @@ import { BlacksmithUpgradePanelComponent } from './blacksmith-upgrade-panel.comp
 import { compactRange } from './forge-range';
 import { BlacksmithRerollBoardComponent, type RerollModel } from './blacksmith-reroll-board.component';
 import { BlacksmithForgeBoardComponent } from './blacksmith-forge-board.component';
+import { BlacksmithBaseBoardComponent } from './blacksmith-base-board.component';
+import { BlacksmithUpgradeResultComponent } from './blacksmith-upgrade-result.component';
+import { gearAffixText } from './affix-text';
 
 /** 保存一次精煉所更新的角色與庫存。 */
 export interface BlacksmithChangeEvent {
@@ -144,9 +147,9 @@ interface SmithTab {
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RoGearIconComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent],
+  imports: [NgTemplateOutlet, RoGearIconComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent, BlacksmithBaseBoardComponent, BlacksmithUpgradeResultComponent],
   templateUrl: './blacksmith-dialog.component.html',
-  styleUrls: ['../../../../../shared/styles/ro-workshop.css', './blacksmith-dialog.component.css'],
+  styleUrls: ['../../../../../shared/styles/ro-workshop.css', './blacksmith-bench.css', './blacksmith-dialog.component.css'],
 })
 /** 以同一個庫存更新提交扣款或選擇已保存的詞條。 */
 export class BlacksmithDialogComponent {
@@ -158,8 +161,15 @@ export class BlacksmithDialogComponent {
   promote(gear: GearInstance, branch: NonNullable<BaseProgress['branch']>): void {
     if (this.batch() || this.saving() || gear !== this.selectedGear()) return;
     const next = promoteBase(this.stash(), gear, branch, this.character().id, this.otherCharacters());
-    if (next) this.emitStash(next);
+    if (!next) return;
+    this.baseOpen.set(false);
+    this.emitStash(next);
   }
+
+  /** 玩家在精煉未滿時主動開啟基底升階。 */
+  readonly baseOpen = signal(false);
+  /** 窄畫面是否展開裝備清單。未選取裝備時一律展開。 */
+  readonly pickerOpen = signal(false);
 
   /** 原作 `j$`：依角色記住上次選取的物品。 */
   private static readonly lastSelection = new Map<string, string>();
@@ -536,6 +546,19 @@ export class BlacksmithDialogComponent {
     return gear ? getBlacksmithRefinePreview(gear, this.stash()) : null;
   });
 
+  /** 精煉已達目前階級上限。 */
+  readonly refineFull = computed(() => {
+    const info = this.preview();
+    return !!info && info.currentLevel >= info.maxLevel;
+  });
+
+  /** 精煉已滿時直接改做基底升階，避免顯示無法執行的精煉。未滿時由玩家開啟。 */
+  readonly basePromotion = computed(() => {
+    const gear = this.selectedGear();
+    return this.activeTab() === 'refine' && !!gear && !this.batch() &&
+      promotionBranches(gear).length > 0 && (this.refineFull() || this.baseOpen());
+  });
+
   /** 在鑄造頁預覽已升階裝備的逐條重擲與已付費候選。 */
   readonly tieredForge = computed(() => {
     const gear = this.selectedGear();
@@ -560,11 +583,9 @@ export class BlacksmithDialogComponent {
         index: slot.index, kind: 'affix' as const, tier: slot.affix.tier,
         name: this.tieredForgeAffixText(slot.affix), text: this.tieredForgeAffixText(slot.affix),
         range: this.tieredForgeRange(slot.affix, slot.min, slot.max),
-        badge: locks.includes(slot.index) ? undefined : { tone: 'lock' as const, text: t('npc.blacksmith.layout.lock') },
       }))
       : forge!.state.rolls.map((roll, index) => ({
         index, kind: 'affix' as const, name: this.forgeAffixText(rule!, roll), text: this.forgeAffixText(rule!, roll),
-        badge: undefined,
       }));
     let choice: RerollModel['choice'];
     if (craft?.pending) {
@@ -597,7 +618,7 @@ export class BlacksmithDialogComponent {
       itemId: gear.itemId, quality: gear.quality ?? 0, name: this.displayName(gear), meta: this.gearMeta(gear),
       quota: t('equipment.forge.craftQuota', { rerolls: this.rerollsLeft(used), locks: locks.length }),
       slots, locks, lockCost: this.lockCost, rerollCost: this.rerollCost(quality), kafra: this.stash().kafra,
-      canReroll: this.canPayReroll(quality, used), lockedText: t('npc.blacksmith.rerollBoard.locked'),
+      canReroll: this.canPayReroll(quality, used), ore: { name: this.oreName(FORGE_REROLL_ORE), owned: this.stash().materials[FORGE_REROLL_ORE] ?? 0 },
       shortage: shortageKey ? t(shortageKey) : undefined, choice, qualityName: this.qualityName(gear.quality ?? 0),
       ...this.rerollPrimary(craft, forge, choice !== undefined, quality, used ?? 0),
     };
@@ -643,6 +664,27 @@ export class BlacksmithDialogComponent {
       ? blacksmithUpgradeDraft(gear, this.character().id, this.otherCharacters()) : undefined;
   });
 
+  /** 剛完成的升階報價。切換裝備、分頁或按下繼續後清除。 */
+  private readonly paidUpgrade = signal<GearUpgradeDraft<GearInstance> | null>(null);
+
+  /** 只在庫存確實保存新品質後顯示結果，避免保存失敗時誤報成功。 */
+  readonly upgradeResult = computed(() => {
+    const draft = this.paidUpgrade();
+    const gear = draft && this.stash().inventory.find(item => item.uid === draft.gear.uid);
+    return draft && gear && gear.quality === draft.quality ? { draft, gear } : null;
+  });
+
+  /** 結果畫面顯示的裝備。升到最高品質後已不在候選清單。 */
+  readonly upgraded = computed(() => this.activeTab() === 'upgrade' ? this.upgradeResult()?.gear ?? null : null);
+
+  /** 離開結果畫面。裝備已無法再升階時回到選擇狀態，並在窄畫面展開清單。 */
+  closeUpgradeResult(): void {
+    this.paidUpgrade.set(null);
+    this.selectedUid.set(null);
+    BlacksmithDialogComponent.lastSelection.delete(this.character().id);
+    this.pickerOpen.set(false);
+  }
+
   /** 資源足夠且每組選齊才可結算。 */
   readonly canUpgrade = computed(() => {
     const draft = this.upgrade();
@@ -670,6 +712,7 @@ export class BlacksmithDialogComponent {
     const stash = performBlacksmithUpgrade(this.stash(), this.character(), this.otherCharacters(),
       draft.gear.uid, draft.quality, this.upgradeChoices());
     if (stash) {
+      this.paidUpgrade.set(draft);
       this.upgradeChoices.set({});
       this.emitStash(stash);
     }
@@ -746,7 +789,15 @@ export class BlacksmithDialogComponent {
     this.selectedChoice.set(null);
     this.rerollIndex.set(null);
     this.upgradeChoices.set({});
+    this.leaveSubview();
     this.lastMessage.set(null);
+  }
+
+  /** 切換裝備或分頁時離開基底升階與升階結果，並收合窄畫面的清單。 */
+  private leaveSubview(): void {
+    this.baseOpen.set(false);
+    this.pickerOpen.set(false);
+    this.paidUpgrade.set(null);
   }
 
   selectFilter(id: SmithFilter): void {
@@ -768,6 +819,7 @@ export class BlacksmithDialogComponent {
     this.selectedChoice.set(null);
     this.rerollIndex.set(null);
     this.upgradeChoices.set({});
+    this.leaveSubview();
     this.selectedUid.set(uid);
     BlacksmithDialogComponent.lastSelection.set(this.character().id, uid);
     this.lastMessage.set(null);
@@ -812,10 +864,16 @@ export class BlacksmithDialogComponent {
     return computeGearInstanceScore(gear, this.character().job);
   }
 
+  /** 窄畫面裝備列的摘要，列出品質、基礎階級與裝備分數。 */
+  protected pickMeta(gear: GearInstance): string {
+    return [this.gearMeta(gear).split(' · ')[0], gear.baseProgress ? `T${gear.baseProgress.tier}` : '', `GS ${this.gearScore(gear)}`]
+      .filter(Boolean).join(' · ');
+  }
+
   /** 顯示目前裝備的品質與實際部位。品質沿用裝備目前的數值。 */
   protected gearMeta(gear: GearInstance): string {
     const translate = (key: string) => this.i18n.translate(key);
-    if (this.activeTab() === 'upgrade' || this.activeTab() === 'dismantle' || this.tieredForge()) {
+    if (this.activeTab() === 'upgrade' || this.activeTab() === 'dismantle' || this.basePromotion() || this.tieredForge()) {
       return gearMetaText(gear, translate, undefined, { hideTier: true });
     }
     const [quality, tier, slot] = gearMetaText(gear, translate).split(' · ');
@@ -864,10 +922,8 @@ export class BlacksmithDialogComponent {
   /** 沿用選取裝備的詞綴格式。升階後的鑄造值已包含應用的倍率。 */
   protected tieredForgeAffixText(affix: GearAffix): string {
     const gear = this.selectedGear();
-    const format = gear?.affixPoolRules !== undefined && !readForgeState(gear)
-      ? formatSlotGearAffix : formatAffix;
-    return format(affix, 1, (key, args) => this.i18n.t(key, args),
-      (id) => `skill.${localeKeySegment(id)}.name`);
+    if (gear) return gearAffixText(gear, affix, this.i18n);
+    return formatAffix(affix, 1, (key, args) => this.i18n.t(key, args), (id) => `skill.${localeKeySegment(id)}.name`);
   }
 
   /** 依語系顯示同階範圍。上下限的顯示值相同時只列一次。 */
@@ -875,11 +931,6 @@ export class BlacksmithDialogComponent {
     const low = this.tieredForgeAffixText({ ...affix, value: min });
     const high = this.tieredForgeAffixText({ ...affix, value: max });
     return compactRange(low, high, (min, max) => this.i18n.t('npc.blacksmith.upgrade.range', { min, max }));
-  }
-
-  /** 取得同一套鑄造費用所用的礦石名稱。 */
-  protected tieredForgeOreName(): string {
-    return this.oreName(FORGE_REROLL_ORE);
   }
 
   /** 顯示剩餘的實際換詞次數。 */

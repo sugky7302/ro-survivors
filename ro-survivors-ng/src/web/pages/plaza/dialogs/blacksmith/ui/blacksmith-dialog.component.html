@@ -12,7 +12,20 @@
   </div>
 
 <ng-template #layout>
-  <div class="work-layout">
+  @let shown = upgraded() ?? selectedGear();
+  <div class="work-layout" [class.picked]="shown && !pickerOpen()">
+    @if (shown) {
+      <div class="work-pick quality-name" [attr.data-quality]="shown.quality ?? 0" data-picked>
+        <ro-gear-icon [itemId]="shown.itemId" [quality]="shown.quality" />
+        <span class="work-pick-copy">
+          <b class="work-card-name">{{ displayName(shown) }}</b>
+          <small>{{ pickMeta(shown) }}</small>
+        </span>
+        <button type="button" roButton data-change-gear [attr.aria-expanded]="pickerOpen()" (click)="pickerOpen.set(!pickerOpen())">
+          {{ (pickerOpen() ? 'global.close' : 'npc.blacksmith.layout.change') | translate }}
+        </button>
+      </div>
+    }
     <aside class="work-sidebar">
         <h2 class="work-heading">{{ 'npc.shop.equipment' | translate }}</h2>
         <div class="inv-filters">
@@ -86,9 +99,14 @@
       @if (activeTab() === 'forge') {
       <div class="smith-panel" role="tabpanel" [attr.aria-label]="activeLabel()" [attr.data-work-tab]="activeTab()">
         @if (activeTab() === 'forge' && gear && gear.baseProgress) {
+          <ro-blacksmith-forge-board [gear]="gear" [offers]="fpOptions()" [saving]="saving()"
+            [itemName]="displayName(gear)" [itemId]="gear.itemId" [qualityName]="qualityName(gear.quality ?? 0)"
+            [message]="lastMessage()?.text ?? ''" (apply)="applyFp(gear, $event)">
+            <div stageTool>
           @if (gear.mvpOrigin === 'exalted') {
-            <details class="work-box" data-extraction>
+            <details class="mvp-tool" data-extraction>
               <summary>{{ 'npc.mvp.extract' | translate }}</summary>
+              <div class="mvp-panel">
               <p>{{ 'npc.mvp.loss' | translate }}</p>
               @for (mark of sources(); track mark.id) {
                 <div data-extract-preview>{{ tieredForgeAffixText(mark.affix) }}</div>
@@ -100,10 +118,12 @@
               } @else {
                 <p>{{ 'npc.mvp.blocked' | translate }}</p>
               }
+              </div>
             </details>
           } @else if (gear.baseProgress.tier === 3) {
-            <details class="work-box" data-graft>
+            <details class="mvp-tool" data-graft>
               <summary>{{ 'npc.mvp.graft' | translate }}</summary>
+              <div class="mvp-panel">
               <label>{{ 'npc.mvp.mark' | translate }}
                 <select #marks (change)="imprintId.set(marks.value)">
                   <option value="" [selected]="!chosenImprint()">—</option>
@@ -127,11 +147,11 @@
                   <p>{{ 'npc.mvp.blocked' | translate }}</p>
                 }
               }
+              </div>
             </details>
           }
-          <ro-blacksmith-forge-board [gear]="gear" [offers]="fpOptions()" [saving]="saving()"
-            [itemName]="displayName(gear)" [itemId]="gear.itemId" [qualityName]="qualityName(gear.quality ?? 0)"
-            [message]="lastMessage()?.text ?? ''" (apply)="applyFp(gear, $event)" />
+            </div>
+          </ro-blacksmith-forge-board>
         } @else if (rerollModel(); as model) {
           <ro-blacksmith-reroll-board [model]="model" [target]="rerollIndex()" [choice]="selectedChoice()" [saving]="saving()"
             [message]="lastMessage()?.text ?? ''" (setTarget)="rerollIndex.set($event)" (toggleLock)="onForgeLock($event)"
@@ -140,6 +160,18 @@
           <p class="work-muted">{{ (activeTab() === 'refine' ? 'npc.blacksmith.chooseGear' : 'npc.blacksmith.chooseEquipment') | translate }}</p>
         }
       </div>
+      } @else if (activeTab() === 'upgrade' && upgradeResult(); as result) {
+        <ro-blacksmith-upgrade-result role="tabpanel" [attr.aria-label]="activeLabel()" data-work-tab="upgrade" data-upgrade-result
+          [draft]="result.draft" [gear]="result.gear" [name]="displayName(result.gear)" [job]="character().job"
+          [forgeDust]="stash().forgeDust ?? 0" [kafra]="stash().kafra" (next)="closeUpgradeResult()" />
+      } @else if (upgrade(); as draft) {
+        <ro-blacksmith-upgrade-panel role="tabpanel" [attr.aria-label]="activeLabel()" data-work-tab="upgrade" data-upgrade-panel
+          [draft]="draft" [name]="displayName(draft.gear)" [forgeDust]="stash().forgeDust ?? 0" [kafra]="stash().kafra"
+          [job]="character().job" [saving]="saving()" [(choices)]="upgradeChoices" (confirm)="onUpgrade()" />
+      } @else if (gear && basePromotion()) {
+        <ro-blacksmith-base-board role="tabpanel" [attr.aria-label]="activeLabel()" data-work-tab="refine"
+          [gear]="gear" [name]="displayName(gear)" [meta]="gearMeta(gear)" [stones]="stash().baseStones ?? {}"
+          [full]="refineFull()" [saving]="saving()" [message]="lastMessage()?.text ?? ''" (promote)="promote(gear, $event)" (back)="baseOpen.set(false)" />
       } @else {
         <ng-container *ngTemplateOutlet="bench" />
       }
@@ -150,22 +182,19 @@
 <ng-template #bench>
   @let gear = selectedGear();
   @let info = preview();
-  @let draft = upgrade();
   <div class="wk" role="tabpanel" [attr.aria-label]="activeLabel()" [attr.data-work-tab]="activeTab()">
     <section class="wk-stage">
       @if (gear) {
-        <div class="wk-pair">
-          <div class="wk-card quality-card" [attr.data-quality]="gear.quality ?? 0">
-            <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" size="large" />
-            <b class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</b>
-            <small class="gear-meta">{{ gearMeta(gear) }}</small>
-            <ro-detail-footer [details]="{ rows: [], badge: ('equipment.tooltip.gsBadge' | translate: { score: gearScore(gear) }) }" />
-          </div>
-          <div class="wk-mid" aria-hidden="true">
-            <span class="wk-arrow">{{ activeTab() === 'dismantle' ? '🔨' : '➜' }}</span>
-          </div>
-          @switch (activeTab()) {
-            @case ('refine') {
+        <div class="wk-head">
+          <div class="wk-pair">
+            <div class="wk-card quality-card" [attr.data-quality]="gear.quality ?? 0">
+              <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" size="large" />
+              <b class="quality-name" [attr.data-quality]="gear.quality ?? 0">{{ displayName(gear) }}</b>
+              <small class="gear-meta">{{ gearMeta(gear) }}</small>
+              <ro-detail-footer [details]="{ rows: [], badge: ('equipment.tooltip.gsBadge' | translate: { score: gearScore(gear) }) }" />
+            </div>
+            <span class="wk-arrow" aria-hidden="true">{{ activeTab() === 'dismantle' ? '🔨' : '➜' }}</span>
+            @if (activeTab() === 'refine') {
               @if (info) {
                 <div class="wk-card ghost quality-card" [attr.data-quality]="gear.quality ?? 0">
                   <ro-gear-icon [itemId]="gear.itemId" [quality]="gear.quality" size="large" />
@@ -178,42 +207,23 @@
                   }
                 </div>
               }
-            }
-            @case ('upgrade') {
-              @if (draft) {
-                <div class="wk-card ghost quality-card" [attr.data-quality]="draft.quality">
-                  <ro-gear-icon [itemId]="gear.itemId" [quality]="draft.quality" size="large" />
-                  <b class="quality-name" [attr.data-quality]="draft.quality">{{ displayName(gear) }}</b>
-                  <small>{{ qualityName(draft.quality) }}</small>
-                </div>
-              }
-            }
-            @default {
+            } @else {
               <div class="wk-card ghost">
                 <span class="wk-big" aria-hidden="true">✦</span>
                 <b>{{ 'npc.blacksmith.upgrade.forgeDust' | translate }}</b>
                 @if (dismantleDust(gear) > 0) { <span class="wk-gain ref-gain">×{{ dismantleDust(gear) }}</span> }
               </div>
             }
-          }
-        </div>
-
-        @switch (activeTab()) {
-          @case ('refine') {
+          </div>
+          @if (activeTab() === 'refine') {
             @if (gear.baseProgress; as base) {
-              <section class="wk-banner" data-base-tier>
+              <section class="wk-banner" data-base-banner>
                 <span>{{ (base.tier === 3 ? 'npc.baseTier.heading' : 'npc.baseTier.headingNext') | translate: { tier: base.tier, next: base.tier + 1 } }}
                   @if (base.branch) { · {{ ('npc.baseTier.' + base.branch) | translate }} }</span>
                 <span class="wk-dim">{{ 'npc.baseTier.progress' | translate: { level: gear.refine ?? 0, max: info?.maxLevel ?? 0, fp: base.fp, fpMax: limits[base.tier].fp } }}</span>
-                @if (base.tier !== 3) {
-                  @let target = base.tier === 1 ? 2 : 3;
-                  @let stones = stash().baseStones?.[target] ?? 0;
-                  <span>{{ 'npc.baseTier.stone' | translate: { tier: target, count: stones } }}</span>
-                  @for (branch of branches(gear); track branch) {
-                    <button type="button" roButton [attr.data-promote]="branch" [disabled]="saving() || !stones"
-                      (click)="promote(gear, branch)">{{ 'npc.baseTier.promote' | translate: { tier: target, branch: (('npc.baseTier.' + branch) | translate) } }}</button>
-                  }
-                } @else {
+                @if (branches(gear).length) {
+                  <button type="button" roButton data-base-open [disabled]="!!batch()" (click)="baseOpen.set(true)">{{ 'npc.baseTier.open' | translate }}</button>
+                } @else if (base.tier === 3) {
                   <span>{{ 'npc.baseTier.top' | translate }}</span>
                 }
               </section>
@@ -230,88 +240,79 @@
                 @if (stash().forgeDust; as dust) { · {{ 'npc.blacksmith.layout.forgeDust' | translate: { count: dust } }} }
               </div>
             }
-          }
-          @case ('upgrade') {
-            @if (draft) {
-              <ro-blacksmith-upgrade-panel class="wk-upgrade" data-upgrade-panel
-                [draft]="draft" [forgeDust]="stash().forgeDust ?? 0" [kafra]="stash().kafra"
-                [job]="character().job" [(choices)]="upgradeChoices" />
+          } @else if (dismantleShardAffixes(gear); as shardAffixes) {
+            @if (shardAffixes.length) {
+              <p class="wk-dim" data-dismantle-shards>{{ 'npc.blacksmith.upgrade.dismantleShardReward' | translate }}</p>
+              <ul class="wk-chips">
+                @for (text of shardAffixes; track $index) { <li>{{ text }}</li> }
+              </ul>
             }
           }
-          @case ('dismantle') {
-            @if (dismantleShardAffixes(gear); as shardAffixes) {
-              @if (shardAffixes.length) {
-                <p class="wk-dim" data-dismantle-shards>{{ 'npc.blacksmith.upgrade.dismantleShardReward' | translate }}</p>
-                <ul class="wk-chips">
-                  @for (text of shardAffixes; track $index) { <li>{{ text }}</li> }
-                </ul>
-              }
-            }
-          }
-        }
+        </div>
       } @else if (candidates().length) {
-        <p class="wk-dim">{{ (activeTab() === 'refine' ? 'npc.blacksmith.chooseGear' : 'npc.blacksmith.chooseEquipment') | translate }}</p>
+        <div class="wk-head">
+          <p class="wk-dim">{{ (activeTab() === 'refine' ? 'npc.blacksmith.chooseGear' : 'npc.blacksmith.chooseEquipment') | translate }}</p>
+        </div>
       }
     </section>
 
     <aside class="wk-ops">
       @if (gear) {
-        @switch (activeTab()) {
-          @case ('refine') {
-            @if (info) {
-              <h2>{{ 'npc.blacksmith.layout.refineTarget' | translate: { level: info.nextLevel } }}</h2>
-              <div class="success-rate" [class.risky]="info.successRate < 100">
-                <span>{{ 'npc.blacksmith.layout.successRate' | translate }}</span><b>{{ info.successRate }}%</b>
-              </div>
-              <div class="wk-row" [class.short]="stash().kafra < info.kafra">
-                <span>{{ 'npc.workshop.cost' | translate }}</span>
-                <strong>{{ 'npc.workshop.kafra' | translate: { count: info.kafra } }}</strong>
-              </div>
-              <div class="wk-row" [class.short]="info.oreOwned < info.oreCount">
-                <span>{{ oreName(info.ore) }} ×{{ info.oreCount }}</span>
-                <strong>{{ 'npc.workshop.ownedCount' | translate: { count: info.oreOwned } }}</strong>
-              </div>
+      <div class="wk-side">
+        @if (activeTab() === 'refine') {
+          @if (info) {
+            <h2>{{ 'npc.blacksmith.layout.refineTarget' | translate: { level: info.nextLevel } }}</h2>
+            <div class="success-rate" [class.risky]="info.successRate < 100">
+              <span>{{ 'npc.blacksmith.layout.successRate' | translate }}</span><b>{{ info.successRate }}%</b>
+            </div>
+            <div class="wk-row" [class.short]="stash().kafra < info.kafra">
+              <span>{{ 'npc.workshop.cost' | translate }}</span>
+              <strong>{{ 'npc.workshop.kafra' | translate: { count: info.kafra } }}</strong>
+            </div>
+            <div class="wk-row" [class.short]="info.oreOwned < info.oreCount">
+              <span>{{ oreName(info.ore) }} ×{{ info.oreCount }}</span>
+              <strong>{{ 'npc.workshop.ownedCount' | translate: { count: info.oreOwned } }}</strong>
+            </div>
+          }
+          @if (info && targetOptions().length) {
+            <div class="wk-row batch-row">
+              <label for="smith-target">{{ 'npc.blacksmith.batch.target' | translate }}</label>
+              <select id="smith-target" #goal [disabled]="!!batch()" (change)="chooseTarget(goal.value)">
+                @if (info.currentLevel >= safeLevel) {
+                  <option value="" [selected]="target() === null">{{ 'npc.blacksmith.batch.choose' | translate }}</option>
+                }
+                @for (level of targetOptions(); track level) {
+                  <option [value]="level" [selected]="(batch()?.goal ?? target()) === level">+{{ level }}</option>
+                }
+              </select>
+            </div>
+            @if (batch()) {
+              <button type="button" roButton data-batch-stop (click)="stopBatch()">
+                {{ 'npc.blacksmith.batch.stop' | translate: { n: info.currentLevel } }}
+              </button>
+            } @else {
+              <button type="button" roButton data-batch-start
+                [disabled]="target() === null || !info.canRefine || saving()" (click)="startBatch()">
+                {{ 'npc.blacksmith.batch.start' | translate }}
+              </button>
             }
-            @if (info && targetOptions().length) {
-              <div class="wk-row batch-row">
-                <label for="smith-target">{{ 'npc.blacksmith.batch.target' | translate }}</label>
-                <select id="smith-target" #goal [disabled]="!!batch()" (change)="chooseTarget(goal.value)">
-                  @if (info.currentLevel >= safeLevel) {
-                    <option value="" [selected]="target() === null">{{ 'npc.blacksmith.batch.choose' | translate }}</option>
-                  }
-                  @for (level of targetOptions(); track level) {
-                    <option [value]="level" [selected]="(batch()?.goal ?? target()) === level">+{{ level }}</option>
-                  }
-                </select>
-              </div>
-              @if (batch()) {
-                <button type="button" roButton data-batch-stop (click)="stopBatch()">
-                  {{ 'npc.blacksmith.batch.stop' | translate: { n: info.currentLevel } }}
-                </button>
-              } @else {
-                <button type="button" roButton data-batch-start
-                  [disabled]="target() === null || !info.canRefine || saving()" (click)="startBatch()">
-                  {{ 'npc.blacksmith.batch.start' | translate }}
-                </button>
+          }
+          @if (batchReport().entries.length) {
+            <div class="batch-report" data-batch-report>
+              <p>{{ 'npc.blacksmith.batch.total' | translate: { count: batchReport().entries.length, kafra: batchReport().kafra } }}</p>
+              @for (ore of spentOres(); track ore.name) {
+                <p>{{ ore.name }} ×{{ ore.count }}</p>
               }
-            }
+              <ol reversed>
+                @for (entry of batchReport().entries.slice().reverse(); track entry.attempt) {
+                  <li [value]="entry.attempt" [class.ro-shortage]="!entry.success">
+                    {{ (entry.success ? 'npc.blacksmith.batch.success' : 'npc.blacksmith.batch.fail') | translate: { from: entry.from, to: entry.to } }}
+                  </li>
+                }
+              </ol>
+            </div>
           }
-          @case ('upgrade') {
-            @if (draft) {
-              <h2>{{ 'npc.blacksmith.upgrade.target' | translate: { quality: qualityName(draft.quality) } }}</h2>
-              <dl class="wk-costs">
-                <div class="wk-row" data-upgrade-currency="dust" [class.short]="(stash().forgeDust ?? 0) < draft.dust">
-                  <dt>{{ 'npc.blacksmith.upgrade.forgeDust' | translate }}</dt>
-                  <dd [class.ro-shortage]="(stash().forgeDust ?? 0) < draft.dust">{{ 'npc.blacksmith.upgrade.balance' | translate: { cost: draft.dust, owned: stash().forgeDust ?? 0 } }}</dd>
-                </div>
-                <div class="wk-row" data-upgrade-currency="kafra" [class.short]="stash().kafra < draft.kafra">
-                  <dt>{{ 'npc.currency.kafra' | translate }}</dt>
-                  <dd [class.ro-shortage]="stash().kafra < draft.kafra">{{ 'npc.blacksmith.upgrade.balance' | translate: { cost: draft.kafra, owned: stash().kafra } }}</dd>
-                </div>
-              </dl>
-            }
-          }
-          @case ('dismantle') {
+        } @else {
             <h2>{{ 'npc.blacksmith.upgrade.dismantle' | translate }}</h2>
             @if (dismantleDust(gear) > 0) {
               <div class="wk-row"><span>{{ 'npc.blacksmith.upgrade.forgeDust' | translate }}</span><strong>×{{ dismantleDust(gear) }}</strong></div>
@@ -319,88 +320,51 @@
             @if (!canDismantle()) {
               <p class="ro-shortage">{{ 'npc.blacksmith.upgrade.dismantleBlocked' | translate }}</p>
             }
+        }
+      </div>
+      }
+      @if (gear || activeTab() !== 'upgrade') {
+      <div class="wk-foot">
+        @let error = lastMessage();
+        @let shortage = footerHasShortage();
+        <p class="wk-hint" role="status" [class.ro-shortage]="error ? !error.ok : shortage">
+          <span>
+            @if (lastMessage(); as message) {
+              {{ message.text }}
+            } @else if (activeTab() === 'refine' && preview(); as info) {
+              @let missingKafra = info.kafra - stash().kafra;
+              @if (info.oreOwned < info.oreCount) {
+                {{ 'npc.workshop.shortMaterial' | translate }}
+              } @else if (missingKafra > 0) {
+                {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
+              } @else {
+                {{ (sectionKey() + '.description') | translate }}
+              }
+            } @else {
+              {{ (sectionKey() + '.description') | translate }}
+            }
+          </span>
+        </p>
+        @switch (activeTab()) {
+          @case ('dismantle') {
+            <button type="button" roButton variant="primary" data-dismantle
+              [disabled]="!canDismantle() || saving()" (click)="onDismantle()">
+              {{ 'npc.blacksmith.upgrade.dismantle' | translate }}
+            </button>
+          }
+          @case ('refine') {
+            <button type="button" roButton variant="primary" data-refine
+              [disabled]="!preview()?.canRefine || saving() || !!batch()" (click)="onRefineClick()">
+              @if (preview(); as info) {
+                {{ 'npc.blacksmith.refineTo' | translate: { n: info.nextLevel } }}
+              } @else {
+                {{ 'npc.blacksmith.refine' | translate }}
+              }
+            </button>
           }
         }
+      </div>
       }
-      @if (activeTab() === 'refine') {
-        @if (batchReport().entries.length) {
-          <div class="batch-report" data-batch-report>
-            <p>{{ 'npc.blacksmith.batch.total' | translate: { count: batchReport().entries.length, kafra: batchReport().kafra } }}</p>
-            @for (ore of spentOres(); track ore.name) {
-              <p>{{ ore.name }} ×{{ ore.count }}</p>
-            }
-            <ol reversed>
-              @for (entry of batchReport().entries.slice().reverse(); track entry.attempt) {
-                <li [value]="entry.attempt" [class.ro-shortage]="!entry.success">
-                  {{ (entry.success ? 'npc.blacksmith.batch.success' : 'npc.blacksmith.batch.fail') | translate: { from: entry.from, to: entry.to } }}
-                </li>
-              }
-            </ol>
-          </div>
-        }
-      }
-      <div class="wk-spacer"></div>
-      <div class="work-foot"><ng-container *ngTemplateOutlet="foot" /></div>
     </aside>
   </div>
-</ng-template>
-
-<ng-template #foot>
-    @let error = lastMessage();
-    @let shortage = footerHasShortage();
-    <p class="work-foot-note work-muted" role="status" [class.ro-shortage]="error ? !error.ok : shortage">
-      <span aria-hidden="true">ⓘ</span>
-      <span>
-        @if (lastMessage(); as message) {
-          {{ message.text }}
-        } @else if (activeTab() === 'upgrade' && upgrade(); as draft) {
-          @let dustMissing = draft.dust - (stash().forgeDust ?? 0);
-          @let kafraMissing = draft.kafra - stash().kafra;
-          @if (dustMissing > 0) {
-            {{ 'npc.blacksmith.upgrade.missingDust' | translate: { count: dustMissing } }}
-          }
-          @if (kafraMissing > 0) {
-            {{ 'npc.workshop.missingKafra' | translate: { count: kafraMissing } }}
-          }
-          @if (dustMissing <= 0 && kafraMissing <= 0) {
-            {{ (sectionKey() + '.description') | translate }}
-          }
-        } @else if (activeTab() === 'refine' && preview(); as info) {
-          @let missingKafra = info.kafra - stash().kafra;
-          @if (info.oreOwned < info.oreCount) {
-            {{ 'npc.workshop.shortMaterial' | translate }}
-          } @else if (missingKafra > 0) {
-            {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra } }}
-          } @else {
-            {{ (sectionKey() + '.description') | translate }}
-          }
-        } @else {
-          {{ (sectionKey() + '.description') | translate }}
-        }
-      </span>
-    </p>
-    @switch (activeTab()) {
-      @case ('upgrade') {
-        <button type="button" roButton variant="primary" data-upgrade
-          [disabled]="!canUpgrade() || saving()" (click)="onUpgrade()">
-          {{ 'npc.blacksmith.upgrade.title' | translate }}
-        </button>
-      }
-      @case ('dismantle') {
-        <button type="button" roButton variant="primary" data-dismantle
-          [disabled]="!canDismantle() || saving()" (click)="onDismantle()">
-          {{ 'npc.blacksmith.upgrade.dismantle' | translate }}
-        </button>
-      }
-      @case ('refine') {
-        <button type="button" roButton variant="primary" data-refine
-          [disabled]="!preview()?.canRefine || saving() || !!batch()" (click)="onRefineClick()">
-          @if (preview(); as info) {
-            {{ 'npc.blacksmith.refineTo' | translate: { n: info.nextLevel } }}
-          } @else {
-            {{ 'npc.blacksmith.refine' | translate }}
-          }
-        </button>
-      }
-    }
 </ng-template>

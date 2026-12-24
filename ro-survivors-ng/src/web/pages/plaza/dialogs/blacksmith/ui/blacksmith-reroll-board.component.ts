@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { TranslatePipe } from '@web/adapters/locale';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective } from '@web/ui/controls';
 import { BlacksmithForgeStageComponent, type StageSlot } from './blacksmith-forge-stage.component';
 
@@ -15,8 +15,9 @@ export interface RerollModel {
   readonly lockCost: number;
   readonly rerollCost: number;
   readonly kafra: number;
+  /** 重擲消耗的礦石名稱與持有數。每次固定消耗一個。 */
+  readonly ore: { readonly name: string; readonly owned: number };
   readonly canReroll: boolean;
-  readonly lockedText: string;
   readonly qualityName: string;
   readonly primaryLabel: string;
   readonly primaryDisabled: boolean;
@@ -48,13 +49,20 @@ export class BlacksmithRerollBoardComponent {
   readonly primary = output<void>();
   readonly message = input('');
 
+  private readonly i18n = inject(TranslateService);
+
+  /** 只有已鎖定的詞綴標示鎖定，其餘明確標示未鎖定。有階級時在範圍前列出階級。 */
   protected readonly view = computed(() => this.model().slots.map((slot): StageSlot => ({
     ...slot,
-    locked: this.model().locks.includes(slot.index),
-    badge: this.model().locks.includes(slot.index) ? { tone: 'lock', text: this.model().lockedText } : slot.badge,
+    range: slot.range && slot.tier
+      ? this.i18n.t('npc.fp.board.range', { tier: slot.tier, range: slot.range }) : slot.range,
+    badge: this.isLocked(slot.index)
+      ? { tone: 'lock', text: this.i18n.t('npc.blacksmith.rerollBoard.locked') }
+      : { tone: 'open', text: this.i18n.t('npc.blacksmith.rerollBoard.unlocked') },
   })));
   protected readonly selected = computed(() => this.model().slots.find(s => s.index === this.target()));
 
+  /** 判斷詞綴是否已付費鎖定。 */
   protected isLocked(index: number): boolean {
     return this.model().locks.includes(index);
   }

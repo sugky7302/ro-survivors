@@ -19,7 +19,6 @@
     "replace": "上書きを確定"
   },
   "fp": {
-    "cost": "残り {count} FP · 1回につき1 FPと対応する欠片1個を消費",
     "stock": "T{tier} · 欠片 {count}/1",
     "add": "追加",
     "upgrade": "強化",
@@ -32,7 +31,6 @@
       "shardLabel": "対応する欠片",
       "hint": "1回につき FP 1 と対応する欠片 1 枚を消費します",
       "fp": "鍛造ポイント FP {count}/{max}",
-      "slots": "アフィックス {count}/{max}",
       "empty": "空きスロット",
       "emptyHint": "選ぶとアフィックスを追加",
       "wait": "先に前のスロットを埋めてください",
@@ -51,7 +49,9 @@
       "rerollRange": "T{tier} のまま {range} を振り直し",
       "addTitle": "アフィックスを追加",
       "addRange": "T{tier} {range}",
-      "aria": "アフィックスノード"
+      "aria": "アフィックスノード",
+      "maxed": "最高",
+      "itemMeta": "基礎 T{tier} · アフィックス {count}/{max}"
     }
   },
   "baseTier": {
@@ -63,7 +63,33 @@
     "heading": "基礎ティア T{tier}",
     "headingNext": "基礎ティア T{tier}（T{next}へ昇級可能）",
     "progress": "精錬 +{level}/{max}　鍛造ポイント {fp}/{fpMax}",
-    "top": "最高ティアです"
+    "top": "最高ティアです",
+    "ready": "精錬上限に到達、T{tier}へ昇級可能",
+    "early": "T{tier}へ昇級可能",
+    "open": "基礎昇級を見る",
+    "back": "精錬に戻る",
+    "choose": "昇級の系統を選択",
+    "fixed": "昇級の系統",
+    "powerHint": "ダメージを上げる",
+    "speedHint": "ASPDを上げる",
+    "defenseHint": "防御を上げる",
+    "powerBonus": "ダメージ +{value}%",
+    "speedBonus": "ASPD +{value}",
+    "defenseBonus": "防御 +{value}%",
+    "atRefine": "+{level}で {bonus}",
+    "keepBranch": "T3へ昇級しても同じ系統のままです。",
+    "item": "項目",
+    "now": "現在 T{tier}",
+    "next": "昇級後 T{tier}",
+    "refineCap": "精錬上限",
+    "affixSlots": "アフィックス枠",
+    "cardSlots": "カードスロット",
+    "graftSlots": "MVP刻印の接合",
+    "refineBonus": "+{level} 精錬ボーナス",
+    "none": "なし",
+    "kept": "精錬値・アフィックス・カードはすべて維持されます。",
+    "stoneName": "昇級石 T{tier}",
+    "missingStone": "昇級石 T{tier} があと1個必要です。"
   },
   "armory": {
     "collectionEquipment": "コレクション装備",
@@ -108,16 +134,15 @@
     },
     "rerollBoard": {
       "rangeTitle": "再抽選の範囲",
-      "lockedChip": "固定",
       "lockHint": "ロックした詞綴は再抽選で変わりません（最大 2 つ）",
       "lockThis": "この詞綴をロック",
-      "metalCost": "＋レベル2の金属 1 個",
       "rerollBtn": "再抽選（未ロック {count} 個）",
       "rerollCost": "再抽選の費用",
       "hint": "再抽選後に元のアフィックスか新しい結果を選べます",
       "pick": "アフィックスを選択",
       "pickHint": "ノードを選ぶと固定できます。下の「再抽選」の対象にもなります。",
-      "locked": "固定中"
+      "locked": "固定中",
+      "unlocked": "未固定"
     },
     "blocked": {
       "owner": "他のキャラクターが所持・装備中",
@@ -143,7 +168,6 @@
       "aboveCap": "装備レベルの上限超過。現在の値を維持します。",
       "structure": "昇格後：固定効果 {fixed} 個、ランダム効果 {random} 個",
       "inherited": "さらに継承効果 {count} 個を維持します",
-      "newFixed": "新しい固定効果",
       "chooseMinor": "小効果を選択",
       "chooseGameplay": "プレイスタイルを変える効果を選択",
       "scoreChange": "GS {before} → {after}",
@@ -162,7 +186,25 @@
       "dismantleShardConfirm": "詞綴の欠片もランダムで1つ得ます。",
       "dismantleConfirmShard": "{name}を分解します。挿したカードはアルバムに戻ります。",
       "dismantleBlocked": "装備と保護を解除してください。未確定の効果や旧装備の変換も完了してください。",
-      "dismantleConfirm": "{name}を分解して鍛造の粉を {count} 個獲得しますか？カードはアルバムに戻ります。"
+      "dismantleConfirm": "{name}を分解して鍛造の粉を {count} 個獲得しますか？カードはアルバムに戻ります。",
+      "chosen": "選択済み",
+      "unchosen": "未選択",
+      "stillNeed": "未選択：{names}",
+      "needAffix": "新しい追加効果",
+      "needMinor": "小効果",
+      "needGameplay": "プレイスタイルを変える効果",
+      "kept": "精錬値・カード・スロットはすべて維持されます。",
+      "added": "追加",
+      "done": "昇格成功",
+      "doneTo": "{quality}に昇格しました",
+      "was": "昇格前",
+      "changes": "アフィックスの変化",
+      "score": "装備スコア",
+      "gained": "獲得した効果",
+      "spent": "使用した{name}",
+      "spentLeft": "{cost} · 残り {left}",
+      "next": "ほかの装備を昇格",
+      "atTop": "この装備は最高品質です"
     },
     "layout": {
       "refineTarget": "今回の精錬 +{level}",
@@ -174,9 +216,9 @@
       "rates": "精錬成功率一覧",
       "missingMaterial": "{name}があと{count}個必要です",
       "forgePreview": "鋳造プレビュー",
-      "lock": "固定",
       "unlock": "固定を解除",
-      "rerollSelect": "再抽選"
+      "rerollSelect": "再抽選",
+      "change": "変更"
     },
     "chooseEquipment": "装備を選んでください。",
     "work": {

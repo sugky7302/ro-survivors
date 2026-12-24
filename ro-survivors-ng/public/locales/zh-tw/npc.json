@@ -19,7 +19,6 @@
     "replace": "確認覆蓋"
   },
   "fp": {
-    "cost": "剩餘 {count} FP · 每次消耗 1 FP 和 1 枚對應碎片",
     "stock": "T{tier} · 碎片 {count}/1",
     "add": "新增",
     "upgrade": "升級",
@@ -32,7 +31,6 @@
       "shardLabel": "對應碎片",
       "hint": "每次操作消耗 1 FP 和 1 枚對應碎片",
       "fp": "鍛造點數 FP {count}／{max}",
-      "slots": "詞綴 {count}/{max}",
       "empty": "空詞綴槽",
       "emptyHint": "點選後新增詞綴",
       "wait": "先填滿前面的槽",
@@ -51,7 +49,9 @@
       "rerollRange": "保持 T{tier}，重擲 {range}",
       "addTitle": "新增詞綴",
       "addRange": "T{tier} {range}",
-      "aria": "詞綴節點"
+      "aria": "詞綴節點",
+      "maxed": "已達最高",
+      "itemMeta": "基礎階級 T{tier} · 詞綴 {count}／{max}"
     }
   },
   "baseTier": {
@@ -63,7 +63,33 @@
     "heading": "基礎階級 T{tier}",
     "headingNext": "基礎階級 T{tier}，可升階為 T{next}",
     "progress": "精煉 +{level}/{max}　鍛造點 {fp}/{fpMax}",
-    "top": "已是最高階級"
+    "top": "已是最高階級",
+    "ready": "精煉已滿，可升階為 T{tier}",
+    "early": "可升階為 T{tier}",
+    "open": "查看基底升階",
+    "back": "返回精煉",
+    "choose": "選擇升階分支",
+    "fixed": "升階分支",
+    "powerHint": "提高傷害",
+    "speedHint": "提高 ASPD",
+    "defenseHint": "提高防禦",
+    "powerBonus": "傷害 +{value}%",
+    "speedBonus": "ASPD +{value}",
+    "defenseBonus": "防禦 +{value}%",
+    "atRefine": "+{level} 時 {bonus}",
+    "keepBranch": "選定後，升到 T3 也沿用此分支。",
+    "item": "項目",
+    "now": "目前 T{tier}",
+    "next": "升階後 T{tier}",
+    "refineCap": "精煉上限",
+    "affixSlots": "詞綴槽",
+    "cardSlots": "卡片孔",
+    "graftSlots": "MVP 印記嫁接",
+    "refineBonus": "+{level} 精煉加成",
+    "none": "無",
+    "kept": "精煉、詞綴與卡片都會保留。",
+    "stoneName": "升階石 T{tier}",
+    "missingStone": "還缺 1 個升階石 T{tier}。"
   },
   "armory": {
     "collectionEquipment": "收藏裝備",
@@ -108,16 +134,15 @@
     },
     "rerollBoard": {
       "rangeTitle": "重擲範圍",
-      "lockedChip": "固定",
       "lockHint": "鎖定的詞綴重擲時不會改變（最多 2 條）",
       "lockThis": "鎖定此詞綴",
-      "metalCost": "＋1 個級數二金屬",
       "rerollBtn": "重擲（未鎖定 {count} 條）",
       "rerollCost": "重擲費用",
       "hint": "重擲後可選擇保留原詞綴或採用新結果",
       "pick": "選擇詞綴",
       "pickHint": "點選節點，可鎖定該詞綴，或把它當成下方「重擲」的目標。",
-      "locked": "已鎖定"
+      "locked": "已鎖定",
+      "unlocked": "未鎖定"
     },
     "blocked": {
       "owner": "其他角色持有或穿著",
@@ -143,7 +168,6 @@
       "aboveCap": "已超出此等級上限，保留原值",
       "structure": "升階後有 {fixed} 條固定詞綴、{random} 條隨機詞綴",
       "inherited": "另保留 {count} 條繼承詞綴",
-      "newFixed": "新增固定詞綴",
       "chooseMinor": "選擇小幅效果",
       "chooseGameplay": "選擇改變玩法的效果",
       "scoreChange": "GS {before} → {after}",
@@ -162,7 +186,25 @@
       "dismantleShardConfirm": "同時隨機取得 1 個詞綴碎片。",
       "dismantleConfirmShard": "分解{name}。已插入的卡片將退回卡冊。",
       "dismantleBlocked": "請先卸下裝備並解除保護。若有待選詞綴或舊裝轉換，請先完成。",
-      "dismantleConfirm": "分解{name}可取得 {count} 個鑄造粉塵。已插入的卡片將退回卡冊。"
+      "dismantleConfirm": "分解{name}可取得 {count} 個鑄造粉塵。已插入的卡片將退回卡冊。",
+      "chosen": "已選",
+      "unchosen": "尚未選擇",
+      "stillNeed": "還需選擇：{names}",
+      "needAffix": "新詞綴",
+      "needMinor": "小幅效果",
+      "needGameplay": "改變玩法的效果",
+      "kept": "精煉、卡片與孔位都會保留。",
+      "added": "新增",
+      "done": "升階成功",
+      "doneTo": "已升階至{quality}",
+      "was": "升階前",
+      "changes": "詞綴變化",
+      "score": "裝備分數",
+      "gained": "獲得的效果",
+      "spent": "已使用{name}",
+      "spentLeft": "{cost} · 剩餘 {left}",
+      "next": "繼續升階其他裝備",
+      "atTop": "此裝備已是最高品質"
     },
     "layout": {
       "refineTarget": "本次精煉至 +{level}",
@@ -174,9 +216,9 @@
       "rates": "精煉機率一覽",
       "missingMaterial": "材料不足，還差 {count} 個{name}",
       "forgePreview": "鑄造預覽",
-      "lock": "鎖定",
       "unlock": "解除鎖定",
-      "rerollSelect": "重擲"
+      "rerollSelect": "重擲",
+      "change": "更換"
     },
     "chooseEquipment": "選擇一件裝備。",
     "work": {

@@ -19,7 +19,6 @@
     "replace": "Confirmar cambio"
   },
   "fp": {
-    "cost": "{count} FP · Coste de 1 FP y 1 fragmento correspondiente",
     "stock": "T{tier} · Fragmentos {count}/1",
     "add": "Añadir",
     "upgrade": "Mejorar",
@@ -32,7 +31,6 @@
       "shardLabel": "Fragmentos",
       "hint": "Cada acción cuesta 1 FP y 1 fragmento correspondiente",
       "fp": "Puntos de forja FP {count}/{max}",
-      "slots": "Afijos {count}/{max}",
       "empty": "Ranura de afijo vacía",
       "emptyHint": "Elige para añadir un afijo",
       "wait": "Rellena antes la ranura anterior",
@@ -51,7 +49,9 @@
       "rerollRange": "Mantiene T{tier}, repite {range}",
       "addTitle": "Añadir un afijo",
       "addRange": "T{tier} {range}",
-      "aria": "Nodo de afijo"
+      "aria": "Nodo de afijo",
+      "maxed": "Al máximo",
+      "itemMeta": "Base T{tier} · Afijos {count}/{max}"
     }
   },
   "baseTier": {
@@ -63,7 +63,33 @@
     "heading": "Nivel base T{tier}",
     "headingNext": "Nivel base T{tier}, puede subir a T{next}",
     "progress": "Refinado +{level}/{max}  Puntos de forja {fp}/{fpMax}",
-    "top": "Nivel máximo alcanzado"
+    "top": "Nivel máximo alcanzado",
+    "ready": "Refinado al máximo, listo para subir a T{tier}",
+    "early": "Puede subir a T{tier}",
+    "open": "Ver ascenso de base",
+    "back": "Volver a refinar",
+    "choose": "Elige una rama",
+    "fixed": "Rama de ascenso",
+    "powerHint": "Aumenta el daño",
+    "speedHint": "Aumenta la ASPD",
+    "defenseHint": "Aumenta la defensa",
+    "powerBonus": "Daño +{value}%",
+    "speedBonus": "ASPD +{value}",
+    "defenseBonus": "Defensa +{value}%",
+    "atRefine": "En +{level}: {bonus}",
+    "keepBranch": "Esta rama se mantiene al subir a T3.",
+    "item": "Concepto",
+    "now": "Actual T{tier}",
+    "next": "Después T{tier}",
+    "refineCap": "Límite de refinado",
+    "affixSlots": "Ranuras de afijo",
+    "cardSlots": "Ranuras de carta",
+    "graftSlots": "Injertos de marca MVP",
+    "refineBonus": "Bono de refinado +{level}",
+    "none": "Ninguno",
+    "kept": "Se conservan el refinado, los afijos y las cartas.",
+    "stoneName": "Piedra de ascenso T{tier}",
+    "missingStone": "Falta 1 piedra de ascenso T{tier}."
   },
   "armory": {
     "collectionEquipment": "Equipo de colección",
@@ -108,16 +134,15 @@
     },
     "rerollBoard": {
       "rangeTitle": "Rango del cambio",
-      "lockedChip": "Fijo",
       "lockHint": "Los afijos bloqueados no cambian (máx. 2)",
       "lockThis": "Bloquear este afijo",
-      "metalCost": "+ 1 metal de nivel 2",
       "rerollBtn": "Cambiar ({count} sin bloquear)",
       "rerollCost": "Coste de repetir",
       "hint": "Tras repetir puedes conservar el afijo anterior o el nuevo",
       "pick": "Elige un afijo",
       "pickHint": "Elige un nodo para bloquearlo o usarlo como objetivo del botón de repetir de abajo.",
-      "locked": "Bloqueado"
+      "locked": "Bloqueado",
+      "unlocked": "Sin bloquear"
     },
     "blocked": {
       "owner": "Lo tiene o lleva otro personaje",
@@ -143,7 +168,6 @@
       "aboveCap": "Supera el límite del nivel del equipo. Se conserva el valor.",
       "structure": "Tras la mejora: {fixed} afijos fijos y {random} aleatorios",
       "inherited": "{count} afijos heredados adicionales",
-      "newFixed": "Nuevos afijos fijos",
       "chooseMinor": "Elige un efecto menor",
       "chooseGameplay": "Elige un efecto que cambia la forma de jugar",
       "scoreChange": "GS {before} → {after}",
@@ -162,7 +186,25 @@
       "dismantleShardConfirm": "También recibes 1 fragmento de afijo aleatorio.",
       "dismantleConfirmShard": "Desmontar {name}. Las cartas encajadas vuelven al álbum.",
       "dismantleBlocked": "Quita el equipo y su protección. Completa las elecciones y la conversión pendientes.",
-      "dismantleConfirm": "¿Desmontar {name} para recibir {count} de polvo de forja? Las cartas engarzadas volverán al álbum."
+      "dismantleConfirm": "¿Desmontar {name} para recibir {count} de polvo de forja? Las cartas engarzadas volverán al álbum.",
+      "chosen": "Elegido",
+      "unchosen": "Sin elegir",
+      "stillNeed": "Falta elegir: {names}",
+      "needAffix": "afijo nuevo",
+      "needMinor": "efecto menor",
+      "needGameplay": "efecto de juego",
+      "kept": "Se conservan el refinado, las cartas y las ranuras.",
+      "added": "Nuevo",
+      "done": "Mejora completada",
+      "doneTo": "Mejorado a {quality}",
+      "was": "Antes",
+      "changes": "Cambios de afijos",
+      "score": "Puntuación de equipo",
+      "gained": "Efectos obtenidos",
+      "spent": "{name}: usado",
+      "spentLeft": "{cost} · Quedan {left}",
+      "next": "Mejorar otro equipo",
+      "atTop": "Este equipo ya tiene la calidad máxima"
     },
     "layout": {
       "refineTarget": "Refinar a +{level}",
@@ -174,9 +216,9 @@
       "rates": "Probabilidades de refinado",
       "missingMaterial": "Faltan {count} × {name}",
       "forgePreview": "Vista previa de la forja",
-      "lock": "Bloquear",
       "unlock": "Desbloquear",
-      "rerollSelect": "Cambiar"
+      "rerollSelect": "Cambiar",
+      "change": "Cambiar"
     },
     "chooseEquipment": "Elige una pieza de equipo.",
     "work": {
