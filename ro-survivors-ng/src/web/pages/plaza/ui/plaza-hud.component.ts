@@ -6,11 +6,23 @@ import {
   Output,
   ViewChild,
   input,
+  computed,
 } from '@angular/core';
 import { TranslatePipe } from '@web/adapters/locale';
+import {
+  activeAdvancement, advancedJobNameKey, BASE_LEVEL_CAP, baseExperienceToNext,
+  characterJob, jobExperienceToNext, jobLevelLimit, type Character,
+} from '@game/characters';
+import { getJob } from '@game/jobs';
 import type { PlazaNpc } from '@game/stages';
 import { layoutNpcLabels, type NpcLabelCandidate, type ScreenPoint } from '@renderer';
 
+/** 將角色經驗換算為進度條寬度，滿級時即使經驗歸零也顯示全滿。 */
+function experiencePercent(current: number, needed: number, capped: boolean): number {
+  return capped ? 100 : Math.min(100, Math.max(0, current / Math.max(1, needed) * 100));
+}
+
+/** 表示 NPC 頭頂在畫布中的投影，供浮動標籤定位。 */
 export interface ProjectedNpcHead {
   readonly id: string;
   readonly x: number;
@@ -27,7 +39,7 @@ export interface ProjectedNpcHead {
     <div id="lobby-ui" class="plaza-hud" [class.south-gate]="southGate()"
       (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()">
       <div id="lobby-labels" #labelsContainer>
-        @if (playerName(); as name) {
+        @if (character()?.name; as name) {
           <div class="lobby-name self" data-player-label>{{ name }}</div>
         }
         @for (npc of npcs(); track npc.id) {
@@ -39,6 +51,28 @@ export interface ProjectedNpcHead {
         }
       </div>
 
+      @if (profile(); as player) {
+        <div class="town-profile">
+          <span class="town-portrait" aria-hidden="true">
+            @if (portraitUrl(); as portrait) {
+              <img [src]="portrait" alt="" />
+            } @else {
+              {{ player.initial }}
+            }
+          </span>
+          <div class="town-identity">
+            <strong>{{ player.name }}</strong>
+            <span>{{ player.jobKey | translate }}</span>
+          </div>
+          @for (row of player.levels; track row.key) {
+            <div class="town-level">
+              <span>{{ row.key | translate }} {{ row.level }}</span>
+              <span class="town-track"><span [style.width.%]="row.percent"></span></span>
+              <span>{{ row.percent.toFixed(1) }}%</span>
+            </div>
+          }
+        </div>
+      }
       <header id="lobby-heading">
         <div id="lobby-place">
           <b>{{ (southGate() ? 'plaza.hud.southGate' : 'plaza.hud.prontera') | translate }}</b>
@@ -83,6 +117,7 @@ export interface ProjectedNpcHead {
       }
     </div>
   `,
+  styleUrl: './town-profile.css',
   styles: [
     `
       #lobby-ui {
@@ -319,7 +354,30 @@ export class PlazaHudComponent {
   readonly npcs = input<readonly PlazaNpc[]>([]);
   /** 名稱旁顯示驚嘆號的 NPC。 */
   readonly alertNpcIds = input<readonly string[]>([]);
-  readonly playerName = input<string | undefined>(undefined);
+  readonly character = input<Character>();
+  readonly portraitUrl = input('');
+  protected readonly profile = computed(() => {
+    const hero = this.character();
+    if (!hero) return undefined;
+    const advanced = activeAdvancement(hero);
+    const job = getJob(hero.promotion ?? hero.job);
+    const rank = characterJob(hero.job)?.rank ?? 1;
+    // 舊存檔中已轉職的一轉角色無法再累積原職業經驗。
+    const locked = hero.promotion && rank === 1;
+    return {
+      name: hero.name,
+      initial: Array.from(hero.name)[0],
+      jobKey: advanced ? advancedJobNameKey(advanced)
+        : (hero.look.gender === 'f' ? job?.femaleNameKey : undefined) ?? job?.nameKey ?? hero.job,
+      levels: [
+        { key: 'plaza.hud.baseLevel', level: hero.level,
+          percent: experiencePercent(hero.exp, baseExperienceToNext(hero.level), hero.level >= BASE_LEVEL_CAP) },
+        { key: 'plaza.hud.jobLevel', level: hero.jobLevel,
+          percent: locked ? 0 : experiencePercent(hero.jobExp, jobExperienceToNext(hero.jobLevel, hero),
+            hero.jobLevel >= jobLevelLimit(hero, rank)) },
+      ],
+    };
+  });
   readonly nearNpcId = input<string | undefined>(undefined);
   readonly promptLabel = input('Hablar');
 

@@ -1,5 +1,7 @@
 {
   "hud": {
+    "baseLevel": "Base Lv",
+    "jobLevel": "Job Lv",
     "southGate": "プロンテラ南門",
     "goSouthGate": "南門へ",
     "returnToPlaza": "広場へ戻る",

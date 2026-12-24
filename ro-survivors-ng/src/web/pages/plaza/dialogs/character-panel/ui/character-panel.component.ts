@@ -1,9 +1,8 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import { ExpeditionTabComponent } from './expedition-tab.component';
 /**
  * 角色綜合面板主元件（web/pages/plaza/dialogs/character-panel，對齊原作 #charpanel）。
- * 提供 Base/Job 進度、Gearscore、八個分頁、配裝方案與 ESC 關閉。
+ * 提供 Base/Job 等級、Gearscore、八個分頁、配裝方案與 ESC 關閉。
  */
 
 import {
@@ -19,10 +18,11 @@ import {
   model,
   output,
   signal,
+  viewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import {
-  baseExperienceToNext, canRaiseStat, initialStats, jobExperienceToNext,
+  canRaiseStat, initialStats,
   remainingStatPoints,
   STAT_MINIMUM,
   type Character, type PrimaryStat, saveTalentLoadout, deleteTalentLoadout, validTalentLoadout,
@@ -93,7 +93,6 @@ import { TalentsTabComponent } from './talents-tab.component';
   encapsulation: ViewEncapsulation.None,
   providers: [OverlayService],
   imports: [
-    NgTemplateOutlet,
     OverlayHostComponent,
     RoWindowComponent,
     RoTabsComponent,
@@ -123,55 +122,22 @@ import { TalentsTabComponent } from './talents-tab.component';
       [class.cp-inventory]="inventory"
       [class.cp-equipment]="equipment"
       [class.cp-cards]="album"
-      [windowTitle]="inventory ? ('character.inventory.windowTitle' | translate)
-        : album ? ('character.cards.windowTitle' | translate)
-        : equipment ? ('character.panel.equipmentTitle' | translate) : panelTitle()"
-      [closable]="inventory || album || equipment"
-      [closeLabel]="'global.close' | translate"
-      (closed)="closed.emit()"
+      [windowTitle]="panelTitle()"
     >
-      <ng-container roWindowHeaderExtra>
-        @if (equipment || album) {
-          <span class="cp-owner" [title]="baseExpText()">{{ equipmentOwner() }}</span>
-          <ng-container [ngTemplateOutlet]="progress" />
-        } @else if (inventory) {
-          <span class="cp-owner">{{ panelTitle() }}</span>
-          <span class="cp-wallet">{{ inventoryBalance() }}</span>
+      <div roWindowHeaderExtra class="cp-header">
+        @if (statPointsLeft() > 0) {
+          <button type="button" class="points-pill" data-points="stats" (click)="onTabChange('stats')">
+            {{ 'character.panel.statsLeft' | translate: { n: statPointsLeft() } }}
+          </button>
         }
-      </ng-container>
-
-      <ng-template #progress>
-        <div class="cp-header">
-          <b class="cp-lv">Base Lv {{ character().level }}</b>
-          <div class="bar exp cp-exp" [title]="baseExpText()">
-            <div [style.width.%]="baseExpPct()"></div>
-          </div>
-          <div class="muted exp-text">{{ baseExpText() }}</div>
-          <div class="cp-points">
-            @if (statPointsLeft() > 0) {
-              <button type="button" class="points-pill" data-points="stats" (click)="onTabChange('stats')">
-                {{ 'character.stats.pointsLeft' | translate }} {{ statPointsLeft() }}
-              </button>
-            }
-          </div>
-
-          <b class="cp-lv cp-job-level" [title]="jobExpText()">Job Lv {{ character().jobLevel }}</b>
-          <div class="bar exp job cp-exp" [title]="jobExpText()">
-            <div [style.width.%]="jobExpPct()"></div>
-          </div>
-          <div class="muted exp-text">{{ jobExpText() }}</div>
-          <div class="cp-points">
-            @if (talentPointsLeft() > 0) {
-              <button type="button" class="points-pill" data-points="talents" (click)="onTabChange('talents')">
-                {{ talentPointsText() }}
-              </button>
-            }
-          </div>
-        </div>
-      </ng-template>
-      @if (!inventory && !album && !equipment) {
-        <ng-container [ngTemplateOutlet]="progress" />
-      }
+        @if (talentPointsLeft() > 0) {
+          <button type="button" class="points-pill" data-points="talents" (click)="onTabChange('talents')">
+            {{ 'character.panel.talentsLeft' | translate: { n: talentPointsLeft() } }}
+          </button>
+        }
+        <span class="cp-wallet">{{ inventoryBalance() }}</span>
+        <span class="gs-total">{{ 'character.panel.gs' | translate: { n: totalGearScore() } }}</span>
+      </div>
 
       <div class="cp-tabrow">
         <ro-tabs
@@ -179,12 +145,6 @@ import { TalentsTabComponent } from './talents-tab.component';
           [activeId]="activeTab()"
           (activeIdChange)="onTabChange($event)"
         />
-        @if (!equipment) {
-          <div class="gs-total">
-            <span>{{ 'character.panel.gearscore' | translate }}</span>
-            <b>{{ totalGearScore() }}</b>
-          </div>
-        }
       </div>
 
       <div class="cp-tab-body">
@@ -196,7 +156,6 @@ import { TalentsTabComponent } from './talents-tab.component';
           }
           @case ('equip') {
             <ro-equip-tab
-              [totalGearScore]="totalGearScore()"
               [socketPanel]="socketGear() ? socketPanel : null"
               [character]="character()"
               [stash]="stash()"
@@ -288,12 +247,20 @@ import { TalentsTabComponent } from './talents-tab.component';
       </ng-template>
 
       <div roWindowFooter class="btn-row pad cp-foot">
-        @if (activeTab() === 'inv') {
-          <ng-container [ngTemplateOutlet]="progress" />
+        @if (expeditionTab(); as tab) {
+          @if (expeditionDraft()) {
+            <span class="cp-pending" role="status">
+              {{ 'character.expedition.pending' | translate: {
+                core: (tab.coreName() | translate), count: tab.plan().banished.length
+              } }}
+            </span>
+          }
+          <div class="cp-actions">
+            <button type="button" roButton (click)="expeditionDraft.set(undefined)">{{ 'global.cancel' | translate }}</button>
+            <button type="button" roButton variant="primary" (click)="tab.save()">{{ 'character.expedition.apply' | translate }}</button>
+          </div>
         }
-        <button type="button" roButton (click)="closed.emit()">
-          {{ 'character.panel.backToProntera' | translate }}
-        </button>
+        <button type="button" roButton class="cp-close" (click)="closed.emit()">{{ 'global.close' | translate }}</button>
       </div>
     </ro-window>
 
@@ -378,31 +345,17 @@ export class CharacterPanelComponent {
     isValidClothDye: (cloth) => this.canUsePresetDye(cloth),
   }));
 
+  protected readonly expeditionTab = viewChild(ExpeditionTabComponent);
   protected readonly inventoryBalance = computed(() =>
-    this.i18n.t('npc.currency.kafraAmount', { n: this.stash().kafra.toLocaleString(this.i18n.locale()) }),
+    this.i18n.t('character.panel.wallet', { n: this.stash().kafra.toLocaleString(this.i18n.locale()) }),
   );
 
-  protected readonly equipmentOwner = computed(() => {
-    const character = this.character();
-    return this.i18n.t('character.panel.equipmentOwner', {
-      name: character.name, level: character.level, job: this.jobDisplayName(character),
+  readonly panelTitle = computed(() => {
+    const hero = this.character();
+    return this.i18n.t('character.panel.identity', {
+      name: hero.name, job: this.jobDisplayName(hero), level: hero.level, jobLevel: hero.jobLevel,
     });
   });
-
-  readonly panelTitle = computed(
-    () => `${this.character().name} · ${this.jobDisplayName(this.character())}`,
-  );
-
-  readonly baseExpNeeded = computed(() => Math.max(1, baseExperienceToNext(this.character().level)));
-  readonly jobExpNeeded = computed(() => Math.max(1, jobExperienceToNext(this.character().jobLevel, this.character())));
-  readonly baseExpText = computed(() => `${this.character().exp} / ${this.baseExpNeeded()} EXP`);
-  readonly jobExpText = computed(() => `${this.character().jobExp} / ${this.jobExpNeeded()} EXP`);
-  readonly baseExpPct = computed(() =>
-    Math.min(100, Math.round((this.character().exp / this.baseExpNeeded()) * 100)),
-  );
-  readonly jobExpPct = computed(() =>
-    Math.min(100, Math.round((this.character().jobExp / this.jobExpNeeded()) * 100)),
-  );
 
   readonly statPointsLeft = computed(() =>
     remainingStatPoints(this.character().level, this.character().stats),
@@ -415,12 +368,6 @@ export class CharacterPanelComponent {
       this.character().talents,
     ),
   );
-
-  readonly talentPointsText = computed(() => {
-    const n = this.talentPointsLeft();
-    const key = n === 1 ? 'talent.panel.point' : 'talent.panel.points';
-    return this.i18n.translate(key, { n });
-  });
 
   readonly totalGearScore = computed(() =>
     computeCharacterGearScore(this.character(), this.stash()),

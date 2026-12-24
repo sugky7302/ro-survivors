@@ -272,6 +272,11 @@
     }
   },
   "panel": {
+    "identity": "{name} · {job} · Base Lv {level} / Job Lv {jobLevel}",
+    "statsLeft": "残りポイント {n}",
+    "talentsLeft": "残り才能ポイント {n}",
+    "wallet": "カプラポイント {n}",
+    "gs": "GS {n}",
     "equipmentOwner": "{name}　Lv. {level} {job}",
     "equipmentTitle": "キャラクター装備",
     "backToProntera": "プロンテラに戻る",
@@ -299,6 +304,7 @@
     "stats": "ステータス"
   },
   "expedition": {
+    "pending": "未適用の変更：コアは{core}、除外済み {count} 件",
     "activeSlots": "アクティブ枠",
     "basic": "通常攻撃",
     "points": "才能 使用済み／残り",

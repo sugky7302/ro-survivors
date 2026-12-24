@@ -114,9 +114,9 @@ describe('CharacterPanelComponent', () => {
     selectTab(fixture, tab);
     click(fixture, tab === 2 ? '[data-uid="armor"]' : '[data-card-id="4001"]');
     if (tab === 3) {
-      expect(root.querySelector('.cp-cards .ro-title-text')?.textContent).toContain(i18n.t('character.cards.windowTitle'));
-      expect(root.querySelector('.cp-cards .ro-title .cp-owner')).toBeTruthy();
-      expect(root.querySelector('.cp-cards .ro-window-close')).toBeTruthy();
+      expect(root.querySelector('.cp-cards .ro-title-text')?.textContent).toContain(fixture.componentInstance.panelTitle());
+      expect(root.querySelector('.cp-cards .ro-title .cp-header')).toBeTruthy();
+      expect(root.querySelector('.cp-cards .cp-close')).toBeTruthy();
     }
     const opener = [...root.querySelectorAll<HTMLButtonElement>('button')].find(
       (button) => button.textContent?.trim() === i18n.t('card.socket.title'),
@@ -316,14 +316,16 @@ describe('CharacterPanelComponent', () => {
     choice.value = '流星';
     choice.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    click(fixture, 'ro-expedition-tab .actions button');
+    expect(root.querySelector('.cp-pending')).toBeTruthy();
+    click(fixture, '.cp-foot .cp-actions button');
+    expect(root.querySelector('.cp-pending')).toBeNull();
     expect(choice.value).toBe('');
     expect(changes).toHaveLength(1);
     choice.value = '流星';
     choice.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     click(fixture, '[data-core="firebolt"]');
-    click(fixture, 'ro-expedition-tab .actions button:last-child');
+    click(fixture, '.cp-foot .cp-actions button:last-child');
     expect(changes[1].character.expedition).toEqual({ talentLoadout: '流星', core: 'firebolt', banished: [] });
     expect(changes[1].character.talents).toEqual({});
   });
@@ -343,10 +345,10 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelector('ro-loadout-presets-dialog')).toBeTruthy();
     click(fixture, '.preset-backdrop');
     expect(changes).toHaveLength(0);
-    click(fixture, 'ro-expedition-tab .actions button');
+    click(fixture, '.cp-foot .cp-actions button');
     expect(root.querySelector('[data-core][aria-pressed=true]')).toBeNull();
     click(fixture, '[data-core="firebolt"]');
-    click(fixture, 'ro-expedition-tab .actions button:last-child');
+    click(fixture, '.cp-foot .cp-actions button:last-child');
     expect(changes.map(change => change.character.expedition)).toEqual([{ core: 'firebolt', banished: [] }]);
     expect(character.expedition).toBeUndefined();
   });
@@ -380,7 +382,7 @@ describe('CharacterPanelComponent', () => {
     expect(tabs.length).toBe(8);
     expect(fixture.componentInstance.activeTab()).toBe('equip');
     expect(el.querySelector('.cp-tabrow .gs-total')).toBeNull();
-    expect(el.querySelector('.avatar-gs')?.textContent).toContain('總 GS');
+    expect(el.querySelector('.ro-title .gs-total')?.textContent).toContain('GS ');
 
     const tabsByContent = [
       'ro-equip-tab', 'ro-expedition-tab', 'ro-inv-tab', 'ro-cards-tab', 'ro-pet-roster',
@@ -391,8 +393,8 @@ describe('CharacterPanelComponent', () => {
       expect(el.querySelector(selector)).toBeTruthy();
       expect(el.querySelectorAll('.avatar-gs, .gs-total')).toHaveLength(1);
       expect(el.querySelectorAll('[role="tab"]')[index].getAttribute('aria-selected')).toBe('true');
-      expect(el.querySelector('[data-points="stats"]')?.textContent?.trim()).toBe('剩餘點數： 80');
-      expect(el.querySelector('[data-points="talents"]')?.textContent?.trim()).toBe('10 天賦點數');
+      expect(el.querySelector('[data-points="stats"]')?.textContent?.trim()).toBe('剩餘點數 80');
+      expect(el.querySelector('[data-points="talents"]')?.textContent?.trim()).toBe('剩餘天賦 10');
     }
   });
 
@@ -405,9 +407,9 @@ describe('CharacterPanelComponent', () => {
     const availableStats = { ...initialStats(), str: 16, dex: 6 };
     const cases = [
       { stats: spentStats, talents: { [firstTalent.id]: 1 }, visible: [] },
-      { stats: spentStats, talents: {}, visible: ['1 天賦點數'] },
-      { stats: availableStats, talents: { [firstTalent.id]: 1 }, visible: ['剩餘點數： 3'] },
-      { stats: availableStats, talents: {}, visible: ['剩餘點數： 3', '1 天賦點數'] },
+      { stats: spentStats, talents: {}, visible: ['剩餘天賦 1'] },
+      { stats: availableStats, talents: { [firstTalent.id]: 1 }, visible: ['剩餘點數 3'] },
+      { stats: availableStats, talents: {}, visible: ['剩餘點數 3', '剩餘天賦 1'] },
     ];
 
     for (const { stats, talents, visible } of cases) {
@@ -771,10 +773,10 @@ describe('CharacterPanelComponent', () => {
     bindChanges(fixture);
 
     // 1. 人物下方的總 GS 隨穿戴裝備即時重算。
-    const gsBefore = root.querySelector('.avatar-gs')?.textContent?.trim();
+    const gsBefore = root.querySelector('.ro-title .gs-total')?.textContent?.trim();
     fixture.componentInstance.onEquipToSlot('w1', 'weapon');
     fixture.detectChanges();
-    const gsAfter = root.querySelector('.avatar-gs')?.textContent?.trim();
+    const gsAfter = root.querySelector('.ro-title .gs-total')?.textContent?.trim();
     expect(gsAfter).not.toBe(gsBefore);
     expect(gsAfter).toContain(String(fixture.componentInstance.totalGearScore()));
 
@@ -815,43 +817,27 @@ describe('CharacterPanelComponent', () => {
 });
 
 describe('CharacterPanel 分頁視窗與返回操作', () => {
-  it('背包將角色進度移至頁尾，餘額隨倉庫更新，切換分頁後還原', async () => {
-    const { fixture, stash } = await createFixture();
+  it('八個分頁共用角色等級、即時餘額與唯一的頁尾關閉操作', async () => {
+    const { fixture, stash, character } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     await TestBed.inject(TranslateService).setLocale('zh-TW');
-    selectTab(fixture, 2);
-    expect(root.querySelector('.ro-title-text')?.textContent).toContain('角色背包');
-    expect(root.querySelector('.ro-title .cp-owner')?.textContent).toContain('Nova');
-    expect(root.querySelector('.ro-title .cp-wallet')?.textContent).toContain('500 卡普拉點數');
-    expect(root.querySelectorAll('.cp-foot .cp-exp')).toHaveLength(2);
-    expect(root.querySelectorAll('.cp-header')).toHaveLength(1);
-    fixture.componentRef.setInput('stash', { ...stash, kafra: 700 });
-    fixture.detectChanges();
-    expect(root.querySelector('.cp-wallet')?.textContent).toContain('700 卡普拉點數');
     const close = vi.fn();
     fixture.componentInstance.closed.subscribe(close);
-    click(fixture, '.ro-window-close');
+    for (let index = 0; index < 8; index++) {
+      selectTab(fixture, index);
+      const title = root.querySelector('.panel-window > .ro-title .ro-title-text')?.textContent;
+      expect(title).toContain(character.name);
+      expect(title).toContain(`Base Lv ${character.level} / Job Lv ${character.jobLevel}`);
+      expect(root.querySelector('.ro-title .cp-wallet')?.textContent).toContain('卡普拉點數 500');
+      expect(root.querySelector('.ro-window-close, .cp-exp')).toBeNull();
+      expect(root.querySelectorAll('.cp-foot .cp-close')).toHaveLength(1);
+      expect(root.querySelectorAll('.cp-foot .cp-actions')).toHaveLength(index === 1 ? 1 : 0);
+    }
+    fixture.componentRef.setInput('stash', { ...stash, kafra: 700 });
+    fixture.detectChanges();
+    expect(root.querySelector('.cp-wallet')?.textContent).toContain('卡普拉點數 700');
+    click(fixture, '.cp-foot .cp-close');
     expect(close).toHaveBeenCalledOnce();
-    selectTab(fixture, 0);
-    expect(root.querySelector('.cp-wallet')).toBeNull();
-    expect(root.querySelector('.cp-equipment .ro-title-text')?.textContent).toContain('角色裝備');
-    expect(root.querySelector('.ro-title .cp-header')).toBeTruthy();
-    expect(root.querySelector('.ro-title .cp-owner')?.textContent).toContain('Nova');
-    click(fixture, '.ro-window-close');
-    expect(close).toHaveBeenCalledTimes(2);
-    selectTab(fixture, 1);
-    expect(root.querySelector('.cp-equipment')).toBeNull();
-    expect(root.querySelector('.ro-window-close')).toBeNull();
-    expect(root.querySelector('.ro-body .cp-header')).toBeTruthy();
-  });
-
-  it('裝備頁提供右上角關閉鈕並保留頁尾返回鈕', async () => {
-    const { fixture } = await createFixture();
-    const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.ro-window-close')).toBeTruthy();
-    const foot = root.querySelector('.cp-foot');
-    expect(foot).toBeTruthy();
-    expect(foot!.textContent).toContain('Volver a Prontera');
   });
 });
 
