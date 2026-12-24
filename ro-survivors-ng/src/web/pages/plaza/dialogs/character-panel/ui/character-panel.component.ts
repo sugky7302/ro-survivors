@@ -70,8 +70,7 @@ import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import {
   OverlayHostComponent, OverlayService,
   RoButtonDirective,
-  RoTabsComponent, RoWindowComponent,
-  type RoTabItem,
+  RoWindowComponent,
 } from '@web/ui/controls';
 import { equipmentNameKey } from '@web/ui/item';
 import { LoadoutPresetsDialogComponent } from '@web/ui/loadout-presets';
@@ -80,6 +79,7 @@ import { PetRosterComponent } from '@web/ui/manage-pets';
 import { gearCardSlots } from '../model/card-panel-details';
 import type { CharacterPanelChangeEvent, CharacterPanelTab } from '../model/character-panel.types';
 import { CardSocketPanelComponent } from './card-socket-panel.component';
+import { CharacterHeaderComponent } from './character-header.component';
 import { CardsTabComponent } from './cards-tab.component';
 import { EquipTabComponent } from './equip-tab.component';
 import { InvTabComponent } from './inv-tab.component';
@@ -95,7 +95,7 @@ import { TalentsTabComponent } from './talents-tab.component';
   imports: [
     OverlayHostComponent,
     RoWindowComponent,
-    RoTabsComponent,
+    CharacterHeaderComponent,
     RoButtonDirective,
     TranslatePipe,
     EquipTabComponent,
@@ -122,30 +122,13 @@ import { TalentsTabComponent } from './talents-tab.component';
       [class.cp-inventory]="inventory"
       [class.cp-equipment]="equipment"
       [class.cp-cards]="album"
-      [windowTitle]="panelTitle()"
     >
-      <div roWindowHeaderExtra class="cp-header">
-        @if (statPointsLeft() > 0) {
-          <button type="button" class="points-pill" data-points="stats" (click)="onTabChange('stats')">
-            {{ 'character.panel.statsLeft' | translate: { n: statPointsLeft() } }}
-          </button>
-        }
-        @if (talentPointsLeft() > 0) {
-          <button type="button" class="points-pill" data-points="talents" (click)="onTabChange('talents')">
-            {{ 'character.panel.talentsLeft' | translate: { n: talentPointsLeft() } }}
-          </button>
-        }
-        <span class="cp-wallet">{{ inventoryBalance() }}</span>
-        <span class="gs-total">{{ 'character.panel.gs' | translate: { n: totalGearScore() } }}</span>
-      </div>
-
-      <div class="cp-tabrow">
-        <ro-tabs
-          [tabs]="tabItems()"
-          [activeId]="activeTab()"
-          (activeIdChange)="onTabChange($event)"
-        />
-      </div>
+      <ro-character-header
+        [title]="panelTitle()" [activeTab]="activeTab()" [hasNewEquip]="hasNewEquip()"
+        [statPointsLeft]="statPointsLeft()" [talentPointsLeft]="talentPointsLeft()"
+        [kafra]="stash().kafra" [totalGearScore]="totalGearScore()"
+        (tabChange)="onTabChange($event)"
+      />
 
       <div class="cp-tab-body">
         @switch (activeTab()) {
@@ -346,10 +329,6 @@ export class CharacterPanelComponent {
   }));
 
   protected readonly expeditionTab = viewChild(ExpeditionTabComponent);
-  protected readonly inventoryBalance = computed(() =>
-    this.i18n.t('character.panel.wallet', { n: this.stash().kafra.toLocaleString(this.i18n.locale()) }),
-  );
-
   readonly panelTitle = computed(() => {
     const hero = this.character();
     return this.i18n.t('character.panel.identity', {
@@ -377,20 +356,6 @@ export class CharacterPanelComponent {
     hasNewEquipmentForCharacter(this.character(), this.stash()),
   );
 
-  readonly tabItems = computed<readonly RoTabItem[]>(() => {
-    const hasNew = this.hasNewEquip();
-    return [
-      { id: 'equip', label: this.i18n.translate('character.tabs.equipment'), hasNew },
-      { id: 'expedition', label: this.i18n.translate('character.tabs.expedition') },
-      { id: 'inv', label: this.i18n.translate('character.tabs.inventory'), hasNew },
-      { id: 'cards', label: this.i18n.translate('character.tabs.cards') },
-      { id: 'pets', label: this.i18n.translate('character.tabs.pets') },
-      { id: 'cos', label: this.i18n.translate('character.tabs.cosmetics') },
-      { id: 'stats', label: this.i18n.translate('character.tabs.status') },
-      { id: 'talents', label: this.i18n.translate('character.tabs.job') },
-    ];
-  });
-
   /** 優先關閉配裝視窗或插卡面板，再由外層對話框處理角色視窗的 Escape。原生確認視窗自行處理 Escape。 */
   onNestedEscape(event: Event): void {
     if (event.defaultPrevented || this.overlay.activeDialog()) return;
@@ -408,9 +373,9 @@ export class CharacterPanelComponent {
   }
 
   /** 切換分頁時結束目前分頁的插卡操作。 */
-  onTabChange(tabId: string): void {
+  onTabChange(tabId: CharacterPanelTab): void {
     if (tabId !== this.activeTab()) this.resetSocketPanel();
-    this.activeTab.set(tabId as CharacterPanelTab);
+    this.activeTab.set(tabId);
   }
 
   /** 標記裝備已閱。背包選取新裝備時回到一般詳情。 */

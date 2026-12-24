@@ -398,6 +398,22 @@ describe('CharacterPanelComponent', () => {
     }
   });
 
+  it('共用浮起式分頁可用鍵盤首尾循環，切換時沿用同一個角色標頭', async () => {
+    const { fixture } = await createFixture();
+    const root: HTMLElement = fixture.nativeElement;
+    const header = root.querySelector('ro-character-header')!;
+    const tabs = header.querySelectorAll<HTMLButtonElement>('.tabs.raised [role="tab"]');
+    expect(tabs).toHaveLength(8);
+    for (const [key, index] of [['ArrowLeft', 7], ['ArrowRight', 0], ['End', 7], ['Home', 0]] as const) {
+      header.querySelector('[aria-selected="true"]')!.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      fixture.detectChanges();
+      expect(root.querySelector('ro-character-header')).toBe(header);
+      expect(header.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+      expect(tabs[index].getAttribute('aria-selected')).toBe('true');
+      expect(document.activeElement).toBe(tabs[index]);
+    }
+  });
+
   it('各自依點數隱藏零值，八個分頁均顯示剩餘點數', async () => {
     const { fixture, character } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
@@ -825,7 +841,7 @@ describe('CharacterPanel 分頁視窗與返回操作', () => {
     fixture.componentInstance.closed.subscribe(close);
     for (let index = 0; index < 8; index++) {
       selectTab(fixture, index);
-      const title = root.querySelector('.panel-window > .ro-title .ro-title-text')?.textContent;
+      const title = root.querySelector('ro-character-header .ro-title-text')?.textContent;
       expect(title).toContain(character.name);
       expect(title).toContain(`Base Lv ${character.level} / Job Lv ${character.jobLevel}`);
       expect(root.querySelector('.ro-title .cp-wallet')?.textContent).toContain('卡普拉點數 500');

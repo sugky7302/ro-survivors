@@ -16,43 +16,7 @@ ro-character-panel {
     box-shadow: none;
   }
 
-  .panel-window > .ro-title {
-    flex: none;
-    min-height: 54px;
-    padding: 8px 20px;
-    font-size: 18px;
-    letter-spacing: normal;
-  }
-
-  .panel-window > .ro-title::before { display: none; }
-  .panel-window > .ro-title .ro-title-text { white-space: normal; overflow-wrap: anywhere; }
-
-  .cp-header, .cp-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .cp-header > * {
-    padding: 5px 14px;
-    min-width: 92px;
-    border-radius: 999px;
-    border: none;
-    background: light-dark(#f0f5ff, var(--ro-panel));
-    color: light-dark(#3055a6, var(--ro-blue-3));
-    text-align: center;
-    text-shadow: none;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 20px;
-    white-space: nowrap;
-  }
-
-  .points-pill { cursor: pointer; min-width: 108px; }
-  .cp-wallet { min-width: 150px; }
-  .points-pill:focus-visible { outline: 2px solid white; outline-offset: 2px; }
-  .points-pill:hover { background: var(--ro-selected); }
+  .cp-actions { display: flex; align-items: center; gap: 8px; }
 
   .panel-window > .ro-body {
     display: flex;
@@ -60,33 +24,6 @@ ro-character-panel {
     flex: 1;
     padding: 0;
     overflow: hidden;
-  }
-
-  .cp-tabrow { flex: none; padding: 6px 16px 0; border-bottom: 1px solid var(--ro-line); }
-  .cp-tabrow .tabs {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 3px;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-  }
-
-  .cp-tabrow .tab-btn {
-    padding: 5px 3px;
-    min-height: 38px;
-    overflow-wrap: anywhere;
-    white-space: normal;
-    border: 0;
-    border-radius: 11px 11px 0 0;
-    font-size: 14px;
-  }
-
-  .cp-tabrow .tab-btn[aria-selected="true"] {
-    background: var(--ro-selected);
-    color: var(--ro-blue-3);
-    box-shadow: none;
   }
 
   .cp-tab-body { flex: 1; min-height: 0; overflow: auto; }
@@ -124,13 +61,6 @@ ro-character-panel {
   }
 
   @media (max-width: 880px) {
-    .panel-window > .ro-title { flex-wrap: wrap; padding: 6px 10px; gap: 5px; font-size: 15px; }
-    .panel-window > .ro-title .ro-title-text { flex-basis: 100%; }
-    .cp-header { flex-wrap: wrap; gap: 4px; }
-    .cp-header > * { min-width: 0; padding: 2px 8px; }
-    .cp-tabrow { padding: 4px 6px 0; }
-    .cp-tabrow .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .cp-tabrow .tab-btn { min-height: 29px; font-size: var(--fs-sm); }
     .panel-window > .cp-foot { padding: 5px 8px; gap: 5px; }
     .cp-foot button { min-width: 0; padding-inline: 9px; }
     .cp-actions { gap: 5px; flex-wrap: wrap; }
@@ -139,8 +69,6 @@ ro-character-panel {
   @media (max-height: 530px) {
     .panel-window > .ro-body { display: block; overflow: auto; }
     .panel-window .cp-tab-body { overflow: visible; }
-    .panel-window > .ro-title .ro-title-text { flex-basis: 260px; }
-    .cp-tabrow .tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   }
 
   .panel-window.cp-fixed-actions {
