@@ -3011,6 +3011,8 @@
     "emptySlot": "Vazio",
     "removeGearCards": "Devolver todas as cartas deste item ao álbum ({count})?",
     "currentGear": "Equipado",
+    "totalGs": "GS total {score}",
+    "basicStats": "Atributos básicos",
     "attributeCount": "Atributos: {count}",
     "swapComparison": "Comparar",
     "replaceable": "Opções · {slot}",

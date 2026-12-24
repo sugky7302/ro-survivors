@@ -2,7 +2,7 @@
  * 角色面板 — 裝備分頁（#cp-tab-equip）。
  * 對齊原作 main-B5fPZH1M.js 的 `z()` / `D()` / `R()`：
  * 左 5 格（頭頂、頭中、護甲、披肩、飾品）、右 5 格（頭下、武器、盾牌、鞋子、飾品）、
- * 中間放紙娃娃；下方為「目前裝備／換裝比較／可替換裝備」。版面依核准的裝備頁設計。
+ * 左欄為紙娃娃與裝備欄、下接角色六項屬性；右側為「目前裝備／換裝比較」，下方為可替換裝備。
  */
 
 import {
@@ -19,7 +19,7 @@ import { gearStatTotals } from './gear-comparison';
 import { ItemPagesComponent, itemPages } from './item-pages.component';
 import { NgTemplateOutlet } from '@angular/common';
 import type { AccountStash, GearInstance, WornCosmetics } from '@game/inventory';
-import type { Character } from '@game/characters';
+import { PRIMARY_STATS, type Character } from '@game/characters';
 import {
   canEquipInSlot, getCardSlotCount,
   getEquipmentById, canJobEquipItem, findOtherHolderName, canManageGearSockets,
@@ -64,18 +64,13 @@ const SLOT_LABEL_KEYS = {
   acc2: 'character.inventory.browse.acc2',
 };
 
-/** 呈現裝備欄的品名與數值。空欄沒有裝備提示。 */
+/** 呈現裝備欄的圖示、品名與提示。空欄沒有裝備提示。 */
 interface SlotCardVm {
   readonly id: EquipmentSlotId;
   readonly labelKey: string;
   readonly gear: GearInstance | null;
   readonly name: string;
   readonly tooltip: QualityTooltipContent | null;
-  readonly rarityCls: string;
-  readonly score: number;
-  readonly filledCards: number;
-  readonly maxCards: number;
-  readonly socketText: string;
 }
 
 /** 呈現可放入選取欄位的裝備、比較分數及詳細提示。 */
@@ -97,6 +92,7 @@ const BASE_STAT_KEYS: readonly string[] = ['ATK', 'MATK', 'DEF'];
 interface ComparisonRowVm {
   readonly current: string;
   readonly next: string;
+  readonly delta: string;
   readonly up: boolean;
 }
 
@@ -115,6 +111,8 @@ export class EquipTabComponent {
   readonly character = input.required<Character>();
   readonly wornCosmetics = input<WornCosmetics>({});
   readonly stash = input.required<AccountStash>();
+  /** 全身裝備分數，由角色面板計算後傳入。 */
+  readonly totalGearScore = input(0);
   /** 插卡時原地取代已穿戴詳情。 */
   readonly socketPanel = input<TemplateRef<unknown> | null>(null);
   readonly otherCharacters = input<
@@ -138,6 +136,7 @@ export class EquipTabComponent {
   readonly hoveredCandidateUid = signal<string | null>(null);
 
   readonly avatarDirection = signal(0);
+  protected readonly primaryStats = PRIMARY_STATS;
 
   rotateAvatar(): void {
     this.avatarDirection.update((direction) => (direction + 1) % 8);
@@ -156,33 +155,14 @@ export class EquipTabComponent {
     const uid = char.equipped[slotId];
     const gear = uid ? (this.stash().inventory.find((g) => g.uid === uid) ?? null) : null;
     if (!gear) {
-      return {
-        id: slotId,
-        labelKey: SLOT_LABEL_KEYS[slotId],
-        gear: null,
-        name: '',
-        tooltip: null,
-        rarityCls: 'r0',
-        score: 0,
-        filledCards: 0,
-        maxCards: 0,
-        socketText: '',
-      };
+      return { id: slotId, labelKey: SLOT_LABEL_KEYS[slotId], gear: null, name: '', tooltip: null };
     }
-    const filledCards = gear.cards.filter((c) => c !== null).length;
-    const maxCards = getCardSlotCount(gear.itemId, gear.quality ?? 0, gear);
-    const name = this.displayName(gear);
     return {
       id: slotId,
       labelKey: SLOT_LABEL_KEYS[slotId],
       gear,
-      name,
+      name: this.displayName(gear),
       tooltip: this.gearTooltip(gear, slotId),
-      rarityCls: getRarityByIndex(gear.quality ?? 0).cls,
-      score: computeGearInstanceScore(gear, char.job),
-      filledCards,
-      maxCards,
-      socketText: maxCards > 0 ? '◆'.repeat(filledCards) + '◇'.repeat(maxCards - filledCards) : '',
     };
   }
 
@@ -212,7 +192,7 @@ export class EquipTabComponent {
       .sort((a, b) => b.score - a.score);
   });
 
-  readonly pager = itemPages(24, () => this.candidates().length, () => this.character().id + '/' + this.selectedSlot());
+  readonly pager = itemPages(4, () => this.candidates().length, () => this.character().id + '/' + this.selectedSlot());
   /** 只替目前頁面建立屬性提示，避免替倉庫內每件裝備重算比較文字。 */
   readonly visibleCandidates = computed<readonly CandidateGearVm[]>(() => {
     const first = this.pager.offset();
@@ -249,9 +229,15 @@ export class EquipTabComponent {
       .map((key) => ({ key, from: current.get(key) ?? 0, to: next.get(key) ?? 0 }))
       .filter(({ from, to }) => Math.abs(to - from) >= 1e-6)
       .sort((a, b) => order(a.key) - order(b.key))
-      .map(({ key, from, to }) => ({
-        current: this.statText(key, from), next: this.statText(key, to), up: to > from,
-      }));
+      .map(({ key, from, to }) => {
+        const up = to > from;
+        // 差值欄只取數量與單位，屬性名稱已在左側兩欄。
+        const amount = this.statText(key, Math.abs(to - from)).match(/\d+(?:[.,]\d+)?\s*%?/)?.[0];
+        return {
+          current: this.statText(key, from), next: this.statText(key, to), up,
+          delta: amount ? `${up ? '+' : '−'}${amount}` : up ? '▲' : '▼',
+        };
+      });
   });
 
   /** 將數值與屬性名稱格式化為單一字串。基礎攻防取整數。 */

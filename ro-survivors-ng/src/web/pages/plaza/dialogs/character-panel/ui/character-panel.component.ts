@@ -176,10 +176,12 @@ import { TalentsTabComponent } from './talents-tab.component';
           [activeId]="activeTab()"
           (activeIdChange)="onTabChange($event)"
         />
-        <div class="gs-total">
-          <span>{{ 'character.panel.gearscore' | translate }}</span>
-          <b>{{ totalGearScore() }}</b>
-        </div>
+        @if (!equipment) {
+          <div class="gs-total">
+            <span>{{ 'character.panel.gearscore' | translate }}</span>
+            <b>{{ totalGearScore() }}</b>
+          </div>
+        }
       </div>
 
       <div class="cp-tab-body">
@@ -191,6 +193,7 @@ import { TalentsTabComponent } from './talents-tab.component';
           }
           @case ('equip') {
             <ro-equip-tab
+              [totalGearScore]="totalGearScore()"
               [socketPanel]="socketGear() ? socketPanel : null"
               [character]="character()"
               [stash]="stash()"

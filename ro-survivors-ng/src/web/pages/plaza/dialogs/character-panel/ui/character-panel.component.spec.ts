@@ -364,7 +364,8 @@ describe('CharacterPanelComponent', () => {
     const tabs = el.querySelectorAll('[role="tab"]');
     expect(tabs.length).toBe(8);
     expect(fixture.componentInstance.activeTab()).toBe('equip');
-    expect(el.querySelector('.gs-total')).toBeTruthy();
+    expect(el.querySelector('.cp-tabrow .gs-total')).toBeNull();
+    expect(el.querySelector('.avatar-gs')?.textContent).toContain('總 GS');
 
     const tabsByContent = [
       'ro-equip-tab', 'ro-expedition-tab', 'ro-inv-tab', 'ro-cards-tab', 'ro-pet-roster',
@@ -373,6 +374,7 @@ describe('CharacterPanelComponent', () => {
     for (const [index, selector] of tabsByContent.entries()) {
       selectTab(fixture, index);
       expect(el.querySelector(selector)).toBeTruthy();
+      expect(el.querySelectorAll('.avatar-gs, .gs-total')).toHaveLength(1);
       expect(el.querySelectorAll('[role="tab"]')[index].getAttribute('aria-selected')).toBe('true');
       expect(el.querySelector('[data-points="stats"]')?.textContent?.trim()).toBe('剩餘點數： 80');
       expect(el.querySelector('[data-points="talents"]')?.textContent?.trim()).toBe('10 天賦點數');
@@ -748,17 +750,18 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelector('.ps-note')?.textContent?.trim()).toBeTruthy();
   });
 
-  it('異動裝備與點數時頁首 Gearscore 與點數即時重算；素質加減停用邊界與衍生屬性 ▲/▼ 及天賦鎖定提示生效', async () => {
+  it('異動裝備與點數時角色總 GS 與點數即時重算；素質加減停用邊界與衍生屬性 ▲/▼ 及天賦鎖定提示生效', async () => {
     const { fixture, character } = await createFixture({ level: 1, jobLevel: 10 });
     const root: HTMLElement = fixture.nativeElement;
     bindChanges(fixture);
 
-    // 1. 頁首 Gearscore 隨穿戴裝備即時重算
-    const gsBefore = root.querySelector('.gs-total')?.textContent?.trim();
+    // 1. 人物下方的總 GS 隨穿戴裝備即時重算。
+    const gsBefore = root.querySelector('.avatar-gs')?.textContent?.trim();
     fixture.componentInstance.onEquipToSlot('w1', 'weapon');
     fixture.detectChanges();
-    const gsAfter = root.querySelector('.gs-total')?.textContent?.trim();
+    const gsAfter = root.querySelector('.avatar-gs')?.textContent?.trim();
     expect(gsAfter).not.toBe(gsBefore);
+    expect(gsAfter).toContain(String(fixture.componentInstance.totalGearScore()));
 
     // 2. 素質分頁：數值為 1 時 − 按鈕停用；+ STR 後剩餘點數減少且受影響的衍生屬性顯示 ▲，− STR 後顯示 ▼
     selectTab(fixture, 6);

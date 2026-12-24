@@ -3,34 +3,25 @@
     type="button"
     class="equip-slot"
     [class.sel]="selectedSlot() === slot.id"
+    [class.empty]="!slot.gear"
     [attr.data-slot]="slot.id"
+    [attr.aria-label]="(slot.labelKey | translate) + ' · ' + (slot.gear ? slot.name : ('equipment.panel.emptySlot' | translate))"
+    [attr.aria-pressed]="selectedSlot() === slot.id"
     [roQualityTooltip]="slot.tooltip"
     (click)="selectSlot(slot.id)"
     (contextmenu)="onSlotContextMenu($event, slot)"
   >
     @if (slot.gear; as gear) {
       <ro-gear-icon class="slot-icon" [itemId]="gear.itemId" [quality]="gear.quality" />
-    } @else {
-      <span class="empty-slot-icon" aria-hidden="true">+</span>
-    }
-    <span class="slot-info">
-      <span class="lbl">{{ slot.labelKey | translate }}</span>
-      @if (slot.gear) {
-        <span class="item-name" [class]="slot.rarityCls">{{ slot.name }}</span>
-      } @else {
-        <span class="item-empty">{{ 'equipment.panel.emptySlot' | translate }}</span>
+      @if (gear.refine) {
+        <span class="slot-refine">+{{ gear.refine }}</span>
       }
-    </span>
-    @if (slot.gear) {
-      <span class="slot-side">
-        @if (slot.socketText) {
-          <span class="cards">{{ slot.socketText }}</span>
-        }
-        <span class="slot-gs">{{ slot.score }}</span>
-      </span>
+    } @else {
+      <span aria-hidden="true">+</span>
     }
   </button>
 </ng-template>
+
 <div class="equip-layout">
   <div class="equip-col">
     @for (slot of leftSlots(); track slot.id) {
@@ -40,17 +31,11 @@
 
   <div class="equip-center">
     <button class="avatar-turn" type="button" [attr.aria-label]="'equipment.panel.clickToRotate' | translate" (click)="rotateAvatar()">
-      <span class="rotate-mark" aria-hidden="true">↻</span>
       <ro-character-paperdoll [character]="character()" [inventory]="stash().inventory"
-        [worn]="wornCosmetics()" [direction]="avatarDirection()" />
+        [worn]="wornCosmetics()" [direction]="avatarDirection()" [width]="230" [height]="280" />
     </button>
     <span class="muted">{{ 'equipment.panel.clickToRotate' | translate }}</span>
-    @if (equippedCardCount(); as count) {
-      <button type="button" roButton size="small" data-testid="strip-equipped-cards"
-        (click)="stripEquippedCards.emit(count)">
-        {{ 'equipment.panel.removeAllCards' | translate }}
-      </button>
-    }
+    <strong class="avatar-gs">{{ 'equipment.panel.totalGs' | translate: { score: totalGearScore() } }}</strong>
   </div>
 
   <div class="equip-col">
@@ -58,6 +43,26 @@
       <ng-container [ngTemplateOutlet]="slotCard" [ngTemplateOutletContext]="{ $implicit: slot }" />
     }
   </div>
+</div>
+
+<div class="inv-box stats-box">
+  <div class="box-head">
+    <span class="box-title">{{ 'equipment.panel.basicStats' | translate }}</span>
+    @if (equippedCardCount(); as count) {
+      <button type="button" roButton size="small" data-testid="strip-equipped-cards"
+        (click)="stripEquippedCards.emit(count)">
+        {{ 'equipment.panel.removeAllCards' | translate }}
+      </button>
+    }
+  </div>
+  <dl class="stat-grid">
+    @for (stat of primaryStats; track stat) {
+      <div [attr.data-stat]="stat">
+        <dt>{{ 'attribute.stat.' + stat | translate }}</dt>
+        <dd>{{ character().stats[stat] }}</dd>
+      </div>
+    }
+  </dl>
 </div>
 
 <div class="eq-work">
@@ -70,8 +75,8 @@
         <span class="muted">
           {{ selectedSlotLabelKey() | translate }}
           @if (equippedDetail(); as detail) {
-            @if (detail.attributeCount > 2) {
-              · {{ 'equipment.panel.attributeCount' | translate: { count: detail.attributeCount } }} ↕
+            @if (detail.attributeCount > 0) {
+              · {{ 'equipment.panel.attributeCount' | translate: { count: detail.attributeCount } }} @if (detail.attributeCount > 7) { ↕ }
             }
           }
         </span>
@@ -159,7 +164,7 @@
                 <span>{{ row.current }}</span>
                 <span aria-hidden="true">→</span>
                 <span>{{ row.next }}</span>
-                <i [attr.aria-label]="(row.up ? 'equipment.panel.youGain' : 'equipment.panel.youLose') | translate" role="img">{{ row.up ? '▲' : '▼' }}</i>
+                <i [attr.aria-label]="((row.up ? 'equipment.panel.youGain' : 'equipment.panel.youLose') | translate) + ' ' + row.delta" role="img">{{ row.delta }}</i>
               </li>
             }
           </ul>

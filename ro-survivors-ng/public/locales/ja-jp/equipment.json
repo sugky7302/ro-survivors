@@ -3011,6 +3011,8 @@
     "emptySlot": "未装備",
     "removeGearCards": "この装備のカード {count} 枚をカード帳に戻しますか？",
     "currentGear": "装備中",
+    "totalGs": "合計 GS {score}",
+    "basicStats": "基本能力値",
     "attributeCount": "能力値 {count} 件",
     "swapComparison": "装備比較",
     "replaceable": "候補 · {slot}",

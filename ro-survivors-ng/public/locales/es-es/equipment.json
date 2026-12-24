@@ -3344,6 +3344,8 @@
     "emptySlot": "Vacío",
     "removeGearCards": "¿Devolver al álbum todas las cartas de este objeto ({count})?",
     "currentGear": "Equipo actual",
+    "totalGs": "GS total {score}",
+    "basicStats": "Atributos básicos",
     "attributeCount": "Atributos: {count}",
     "swapComparison": "Comparar",
     "replaceable": "Opciones · {slot}",

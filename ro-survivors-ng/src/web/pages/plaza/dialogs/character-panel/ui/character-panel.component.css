@@ -328,6 +328,7 @@ ro-character-panel .panel-window:is(.cp-inventory, .cp-equipment) {
 }
 
 ro-character-panel .panel-window.cp-equipment {
+  .cp-tab-body { container-type: inline-size; }
   > .ro-title { min-height: 54px; }
   .cp-header {
     flex: none;

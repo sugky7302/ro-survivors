@@ -3011,6 +3011,8 @@
     "emptySlot": "Empty",
     "removeGearCards": "Return all cards on this item to your album ({count})?",
     "currentGear": "Equipped",
+    "totalGs": "Total GS {score}",
+    "basicStats": "Base stats",
     "attributeCount": "Stats: {count}",
     "swapComparison": "Compare",
     "replaceable": "Options · {slot}",
