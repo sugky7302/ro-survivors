@@ -1,0 +1,78 @@
+@let quote = draft();
+<div class="wk">
+  <section class="wk-stage">
+    <div class="wk-head">
+      <h2 class="wk-title" role="status">◆ {{ 'npc.blacksmith.upgrade.done' | translate }} ◆</h2>
+      <div class="wk-pair">
+        <div class="wk-card flat quality-card" [attr.data-quality]="quote.gear.quality ?? 0">
+          <ro-gear-icon [itemId]="quote.gear.itemId" [quality]="quote.gear.quality" size="large" />
+          <span class="wk-copy">
+            <b class="quality-name">{{ name() }}</b>
+            <small>{{ qualityName(quote.gear.quality ?? 0) }}</small>
+            <span class="wk-note">GS {{ beforeScore() }}</span>
+          </span>
+        </div>
+        <span class="wk-arrow" aria-hidden="true">➜</span>
+        <div class="wk-card flat quality-card" [attr.data-quality]="gear().quality ?? 0">
+          <ro-gear-icon [itemId]="gear().itemId" [quality]="gear().quality" size="large" />
+          <span class="wk-copy">
+            <b class="quality-name">{{ name() }}</b>
+            <small>{{ qualityName(gear().quality ?? 0) }}</small>
+            <span class="wk-note">GS {{ afterScore() }}
+              @if (afterScore() > beforeScore()) { ▲{{ afterScore() - beforeScore() }} }</span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="wk-body">
+      <table class="wk-table">
+        <caption>{{ 'npc.blacksmith.upgrade.changes' | translate }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'npc.blacksmith.upgrade.was' | translate }}</th>
+            <th scope="col">{{ 'npc.blacksmith.upgrade.after' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of changes(); track $index) {
+            <tr>
+              <th scope="row">
+                @if (row.before) { {{ affixText(row.before) }} } @else { <span class="wk-new">{{ 'npc.blacksmith.upgrade.added' | translate }}</span> }
+              </th>
+              <td><b [class.up]="row.raised">{{ affixText(row.after) }} @if (row.raised && row.before) { ▲ }</b></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="wk-ops">
+    <div class="wk-side">
+      <h2>{{ 'npc.blacksmith.upgrade.doneTo' | translate: { quality: qualityName(gear().quality ?? 0) } }}</h2>
+      <div class="wk-row"><span>{{ 'npc.blacksmith.upgrade.score' | translate }}</span>
+        <span>{{ 'npc.blacksmith.upgrade.scoreChange' | translate: { before: beforeScore(), after: afterScore() } }}</span></div>
+      @if (effects().length) {
+        <section class="wk-options">
+          <strong>{{ 'npc.blacksmith.upgrade.gained' | translate }}</strong>
+          @for (item of effects(); track item.name) {
+            <div class="wk-option plain"><span>
+              <strong>{{ ('equipment.' + item.name) | translate }}</strong>
+              <small>{{ ('equipment.' + item.desc) | translate }}</small>
+            </span></div>
+          }
+        </section>
+      }
+      <div class="wk-row"><span>{{ 'npc.blacksmith.upgrade.spent' | translate: { name: ('npc.blacksmith.upgrade.forgeDust' | translate) } }}</span>
+        <span>{{ 'npc.blacksmith.upgrade.spentLeft' | translate: { cost: quote.dust, left: forgeDust() } }}</span></div>
+      <div class="wk-row"><span>{{ 'npc.blacksmith.upgrade.spent' | translate: { name: ('npc.currency.kafra' | translate) } }}</span>
+        <span>{{ 'npc.blacksmith.upgrade.spentLeft' | translate: { cost: quote.kafra, left: kafra() } }}</span></div>
+    </div>
+    <div class="wk-foot">
+      @if (atTop()) { <p class="wk-hint">{{ 'npc.blacksmith.upgrade.atTop' | translate }}</p> }
+      <button type="button" roButton variant="primary" data-upgrade-next (click)="next.emit()">
+        {{ 'npc.blacksmith.upgrade.next' | translate }}
+      </button>
+    </div>
+  </aside>
+</div>
