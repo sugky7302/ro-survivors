@@ -271,6 +271,8 @@
     }
   },
   "panel": {
+    "equipmentOwner": "{name}　Lv. {level} {job}",
+    "equipmentTitle": "角色裝備",
     "backToProntera": "返回普隆德拉",
     "changeGear": "更換裝備",
     "gearscore": "裝備分數",

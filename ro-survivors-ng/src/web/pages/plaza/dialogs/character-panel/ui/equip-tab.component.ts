@@ -1,9 +1,8 @@
-import { compareGearStats } from './gear-comparison';
 /**
  * 角色面板 — 裝備分頁（#cp-tab-equip）。
  * 對齊原作 main-B5fPZH1M.js 的 `z()` / `D()` / `R()`：
  * 左 5 格（頭頂、頭中、護甲、披肩、飾品）、右 5 格（頭下、武器、盾牌、鞋子、飾品）、
- * 中間只有紙娃娃；下方為「當前裝備（部位 · 已裝備）／比較／此欄位 (n)」。
+ * 中間放紙娃娃；下方為「目前裝備／換裝比較／可替換裝備」。版面依核准的裝備頁設計。
  */
 
 import {
@@ -16,6 +15,7 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
+import { gearStatTotals } from './gear-comparison';
 import { ItemPagesComponent, itemPages } from './item-pages.component';
 import { NgTemplateOutlet } from '@angular/common';
 import type { AccountStash, GearInstance, WornCosmetics } from '@game/inventory';
@@ -25,7 +25,7 @@ import {
   getEquipmentById, canJobEquipItem, findOtherHolderName, canManageGearSockets,
 } from '@game/equipment';
 import {
-  buildKeyedGearAffixLines, formatGearAffixLine, formatKeyedGearName,
+  buildKeyedGearAffixLines, formatGearAffixLine, formatGearStatEffect, formatKeyedGearName, gearAffixOrder,
   gearBaseStatsSummary, gearMetaText, gearSlotId, GEAR_SLOT_LABEL_KEYS,
 } from '@web/ui/item';
 import { getRarityByIndex } from '@web/shared/rarity';
@@ -57,9 +57,12 @@ const RIGHT_SLOT_IDS: readonly EquipmentSlotId[] = [
   'acc2',
 ];
 
-/** 裝備欄位的翻譯 key。 */
-/** 欄位顯示名稱沿用裝備提示的共用對照表。 */
-const SLOT_LABEL_KEYS = GEAR_SLOT_LABEL_KEYS;
+/** 沿用裝備提示的部位名稱，並在可分別穿戴的飾品欄標示編號。 */
+const SLOT_LABEL_KEYS = {
+  ...GEAR_SLOT_LABEL_KEYS,
+  acc1: 'character.inventory.browse.acc1',
+  acc2: 'character.inventory.browse.acc2',
+};
 
 /** 呈現裝備欄的品名與數值。空欄沒有裝備提示。 */
 interface SlotCardVm {
@@ -87,7 +90,16 @@ interface CandidateGearVm {
   readonly isEquippedHere: boolean;
 }
 
-/** 顯示已裝備欄與候選裝備，並從實際裝備資料提供比較與提示。 */
+/** 基礎攻防在比較列中的固定順序。 */
+const BASE_STAT_KEYS: readonly string[] = ['ATK', 'MATK', 'DEF'];
+
+/** 一項有差異的屬性。現值與候選值各自包含數字與屬性名稱。 */
+interface ComparisonRowVm {
+  readonly current: string;
+  readonly next: string;
+  readonly up: boolean;
+}
+
 @Component({
   selector: 'ro-equip-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -117,6 +129,7 @@ export class EquipTabComponent {
   readonly unequipSlot = output<EquipmentSlotId>();
   readonly stripAll = output<void>();
   readonly stripEquippedCards = output<number>();
+  readonly stripGearCards = output<string>();
   readonly readGear = output<string>();
   readonly openSocketCards = output<string>();
   readonly selectedSlotChanged = output<void>();
@@ -223,12 +236,50 @@ export class EquipTabComponent {
     return null;
   });
 
-  /** 對齊原作 `B7` / `T`：比對目前穿戴與候選裝備的基礎攻防及詞條差值，產出 Ganas（▲）／Pierdes（▼）。 */
-  readonly comparisonDelta = computed<{ readonly gain: readonly string[]; readonly lose: readonly string[] } | null>(() => {
+  /** 目前穿戴與候選裝備的差異屬性。基礎攻防排在詞條之前。 */
+  readonly comparisonRows = computed<readonly ComparisonRowVm[]>(() => {
     const cand = this.comparedCandidate();
-    if (!cand) return null;
-    const cur = this.currentEquippedGear();
-    return compareGearStats(cur, cand.gear, (key) => this.i18n.t(key));
+    if (!cand) return [];
+    const current = gearStatTotals(this.currentEquippedGear());
+    const next = gearStatTotals(cand.gear);
+    /** 基礎攻防優先，其餘依共用詞綴順序排列。 */
+    const order = (key: string) => BASE_STAT_KEYS.includes(key)
+      ? BASE_STAT_KEYS.indexOf(key) : BASE_STAT_KEYS.length + gearAffixOrder(key);
+    return [...new Set([...current.keys(), ...next.keys()])]
+      .map((key) => ({ key, from: current.get(key) ?? 0, to: next.get(key) ?? 0 }))
+      .filter(({ from, to }) => Math.abs(to - from) >= 1e-6)
+      .sort((a, b) => order(a.key) - order(b.key))
+      .map(({ key, from, to }) => ({
+        current: this.statText(key, from), next: this.statText(key, to), up: to > from,
+      }));
+  });
+
+  /** 將數值與屬性名稱格式化為單一字串。基礎攻防取整數。 */
+  private statText(key: string, value: number): string {
+    const text = BASE_STAT_KEYS.includes(key)
+      ? `+${Math.round(Math.abs(value))} ${key}`
+      : formatGearStatEffect(key, Math.abs(value), (k) => this.i18n.t(k));
+    return value < 0 ? text.replace('+', '−') : text;
+  }
+
+  /** 已穿戴裝備的詳情。空孔合併成一個數量，避免多孔裝備擠壓操作列。 */
+  readonly equippedDetail = computed(() => {
+    const gear = this.currentEquippedGear();
+    if (!gear) return null;
+    const footer = this.gearDetail(gear);
+    const rows = footer.rows.filter((row) => row.filled);
+    const base = this.baseStatsSummary(gear);
+    const baseLines = base ? base.split(' · ') : [];
+    const affixes = this.affixLines(gear);
+    return {
+      gear,
+      score: footer.badge,
+      footer: { rows },
+      emptySockets: footer.rows.length - rows.length,
+      baseLines,
+      affixes,
+      attributeCount: baseLines.length + affixes.length,
+    };
   });
 
   /** 清除上一欄位的詳情。重選同欄位時保留目前鑲嵌。 */

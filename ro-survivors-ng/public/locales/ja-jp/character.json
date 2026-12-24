@@ -265,6 +265,8 @@
     }
   },
   "panel": {
+    "equipmentOwner": "{name}　Lv. {level} {job}",
+    "equipmentTitle": "キャラクター装備",
     "backToProntera": "プロンテラに戻る",
     "changeGear": "装備変更",
     "gearscore": "ギアスコア",

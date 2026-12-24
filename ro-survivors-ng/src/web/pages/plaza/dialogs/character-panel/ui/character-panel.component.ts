@@ -114,17 +114,24 @@ import { TalentsTabComponent } from './talents-tab.component';
     '(keydown.escape)': 'onNestedEscape($event)',
   },
   template: `
+    @let equipment = activeTab() === 'equip';
+    @let inventory = activeTab() === 'inv';
     <ro-window
       class="panel-window"
       [class.cp-fixed-actions]="activeTab() === 'stats' || activeTab() === 'talents'"
-      [class.cp-inventory]="activeTab() === 'inv'"
-      [windowTitle]="activeTab() === 'inv' ? ('character.inventory.windowTitle' | translate) : panelTitle()"
-      [closable]="activeTab() === 'inv'"
+      [class.cp-inventory]="inventory"
+      [class.cp-equipment]="equipment"
+      [windowTitle]="inventory ? ('character.inventory.windowTitle' | translate)
+        : equipment ? ('character.panel.equipmentTitle' | translate) : panelTitle()"
+      [closable]="inventory || equipment"
       [closeLabel]="'global.close' | translate"
       (closed)="closed.emit()"
     >
       <ng-container roWindowHeaderExtra>
-        @if (activeTab() === 'inv') {
+        @if (equipment) {
+          <span class="cp-owner" [title]="baseExpText()">{{ equipmentOwner() }}</span>
+          <ng-container [ngTemplateOutlet]="progress" />
+        } @else if (inventory) {
           <span class="cp-owner">{{ panelTitle() }}</span>
           <span class="cp-wallet">{{ inventoryBalance() }}</span>
         }
@@ -145,7 +152,7 @@ import { TalentsTabComponent } from './talents-tab.component';
             }
           </div>
 
-          <b class="cp-lv">Job Lv {{ character().jobLevel }}</b>
+          <b class="cp-lv cp-job-level" [title]="jobExpText()">Job Lv {{ character().jobLevel }}</b>
           <div class="bar exp job cp-exp" [title]="jobExpText()">
             <div [style.width.%]="jobExpPct()"></div>
           </div>
@@ -159,7 +166,7 @@ import { TalentsTabComponent } from './talents-tab.component';
           </div>
         </div>
       </ng-template>
-      @if (activeTab() !== 'inv') {
+      @if (!inventory && !equipment) {
         <ng-container [ngTemplateOutlet]="progress" />
       }
 
@@ -194,6 +201,7 @@ import { TalentsTabComponent } from './talents-tab.component';
               (selectedSlotChanged)="resetSocketPanel()"
               (stripAll)="onStripAll()"
               (stripEquippedCards)="onStripEquippedCards($event)"
+              (stripGearCards)="confirmStripGearCards($event)"
               (readGear)="onReadGear($event)"
               (openSocketCards)="openSocketPanel($event)"
             />
@@ -367,6 +375,13 @@ export class CharacterPanelComponent {
     this.i18n.t('npc.currency.kafraAmount', { n: this.stash().kafra.toLocaleString(this.i18n.locale()) }),
   );
 
+  protected readonly equipmentOwner = computed(() => {
+    const character = this.character();
+    return this.i18n.t('character.panel.equipmentOwner', {
+      name: character.name, level: character.level, job: this.jobDisplayName(character),
+    });
+  });
+
   readonly panelTitle = computed(
     () => `${this.character().name} · ${this.jobDisplayName(this.character())}`,
   );
@@ -535,6 +550,20 @@ export class CharacterPanelComponent {
     if (next !== this.character()) {
       this.stateChanged.emit({ character: next, stash: this.stash() });
     }
+  }
+
+  /** 僅移除確認時的單件裝備卡片。等待期間若換角、換裝或卡槽異動，取消此次操作。 */
+  protected async confirmStripGearCards(uid: string): Promise<void> {
+    const characterId = this.character().id;
+    const gear = this.stash().inventory.find(item => item.uid === uid);
+    if (!gear || gear.forge !== undefined) return;
+    const count = gear.cards.filter(Boolean).length;
+    if (!count || !(await this.confirm('card.socket.remove', 'card.socket.remove',
+      'equipment.panel.removeGearCards', { count }))) return;
+    const character = this.character();
+    if (character.id !== characterId || !Object.values(character.equipped).includes(uid) ||
+        this.stash().inventory.find(item => item.uid === uid) !== gear) return;
+    this.onStripCardsFromGear(uid);
   }
 
   async onStripEquippedCards(count: number): Promise<void> {

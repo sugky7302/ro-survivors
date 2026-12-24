@@ -433,6 +433,24 @@ describe('CharacterPanelComponent', () => {
     expect(events.at(-1)?.stash.inventory[2].isNew).toBe(true);
   });
 
+  it('裝備詳情只移除本件卡片，取消時保留所有卡槽', async () => {
+    const { fixture } = await createFixture({ equipped: { armor: 'a1', weapon: 'w1' } }, {
+      inventory: [
+        { uid: 'a1', itemId: 2357, cards: [4001] },
+        { uid: 'w1', itemId: 1104, cards: [4004] },
+      ],
+      cards: {},
+    });
+    const events = bindChanges(fixture);
+    click(fixture, '[data-strip-gear-cards]');
+    await answer(fixture, 'cancel');
+    expect(events).toHaveLength(0);
+    click(fixture, '[data-strip-gear-cards]');
+    await answer(fixture, 'confirm');
+    expect(events[0].stash.inventory.map(gear => gear.cards)).toEqual([[4001], [null]]);
+    expect(events[0].stash.cards).toEqual({ 4004: 1 });
+  });
+
   it('C4 確認後拔除身上全部卡片並退回帳號卡冊，產出合法存檔結構', async () => {
     const { fixture } = await createFixture({ equipped: { armor: 'a1', weapon: 'w1' } }, {
       inventory: [
@@ -798,14 +816,21 @@ describe('CharacterPanel 分頁視窗與返回操作', () => {
     expect(close).toHaveBeenCalledOnce();
     selectTab(fixture, 0);
     expect(root.querySelector('.cp-wallet')).toBeNull();
+    expect(root.querySelector('.cp-equipment .ro-title-text')?.textContent).toContain('角色裝備');
+    expect(root.querySelector('.ro-title .cp-header')).toBeTruthy();
+    expect(root.querySelector('.ro-title .cp-owner')?.textContent).toContain('Nova');
+    click(fixture, '.ro-window-close');
+    expect(close).toHaveBeenCalledTimes(2);
+    selectTab(fixture, 1);
+    expect(root.querySelector('.cp-equipment')).toBeNull();
     expect(root.querySelector('.ro-window-close')).toBeNull();
     expect(root.querySelector('.ro-body .cp-header')).toBeTruthy();
   });
 
-  it('無右上角關閉鈕，返回鈕在頁尾', async () => {
+  it('裝備頁提供右上角關閉鈕並保留頁尾返回鈕', async () => {
     const { fixture } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.ro-window-close')).toBeNull();
+    expect(root.querySelector('.ro-window-close')).toBeTruthy();
     const foot = root.querySelector('.cp-foot');
     expect(foot).toBeTruthy();
     expect(foot!.textContent).toContain('Volver a Prontera');

@@ -3008,6 +3008,12 @@
     "vit": "of Vitality"
   },
   "panel": {
+    "emptySlot": "Empty",
+    "removeGearCards": "Return all cards on this item to your album ({count})?",
+    "currentGear": "Equipped",
+    "attributeCount": "Stats: {count}",
+    "swapComparison": "Compare",
+    "replaceable": "Options · {slot}",
     "addCards": "Add cards",
     "clickToRotate": "Click to rotate",
     "comparison": "Comparison",

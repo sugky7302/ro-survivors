@@ -3008,6 +3008,12 @@
     "vit": "(体力)"
   },
   "panel": {
+    "emptySlot": "未装備",
+    "removeGearCards": "この装備のカード {count} 枚をカード帳に戻しますか？",
+    "currentGear": "装備中",
+    "attributeCount": "能力値 {count} 件",
+    "swapComparison": "装備比較",
+    "replaceable": "候補 · {slot}",
     "addCards": "カードを挿す",
     "clickToRotate": "クリックで回転",
     "comparison": "比較",

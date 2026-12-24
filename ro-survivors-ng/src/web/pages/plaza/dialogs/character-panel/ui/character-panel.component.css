@@ -210,12 +210,12 @@ ro-character-panel {
   }
 }
 
-ro-character-panel:has(> .cp-inventory) {
+ro-character-panel:has(> :is(.cp-inventory, .cp-equipment)) {
   display: flex;
   flex-direction: column;
 }
 
-ro-character-panel .panel-window.cp-inventory {
+ro-character-panel .panel-window:is(.cp-inventory, .cp-equipment) {
   margin: auto;
   max-width: 1080px;
   max-height: 730px;
@@ -324,5 +324,55 @@ ro-character-panel .panel-window.cp-inventory {
     .cp-header { flex-basis: min(100%, 360px); }
     .cp-foot { flex-wrap: wrap; justify-content: space-between; }
     .cp-lv, .tab-btn { font-size: var(--fs-sm); }
+  }
+}
+
+ro-character-panel .panel-window.cp-equipment {
+  > .ro-title { min-height: 54px; }
+  .cp-header {
+    flex: none;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 10px;
+    background: var(--ro-panel);
+    border-radius: 9px;
+    text-shadow: none;
+    letter-spacing: normal;
+  }
+
+  .cp-header .cp-exp, .cp-lv:not(.cp-job-level), .cp-points:empty { display: none; }
+  .cp-job-level { order: -1; font-size: var(--fs-md); }
+
+  .socket-area .slot-row {
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 13px;
+  }
+
+  .socket-area .slot-row .card,
+  .socket-area .slot-row .card img {
+    inline-size: 22px;
+    block-size: 29px;
+    object-fit: cover;
+  }
+
+  .socket-area .slot-row .slot-bonus { font-size: var(--fs-md); max-width: 60%; }
+
+  .cp-foot { justify-content: center; padding-block: 8px; }
+  .cp-foot > button { margin: 0; min-height: 34px; }
+
+  @media (min-width: 881px) {
+    .cp-tabrow { min-height: 49px; padding-top: 5px; }
+    .tab-btn { padding-block: 9px; }
+  }
+
+  @media (max-width: 880px) {
+    > .ro-title { flex-wrap: wrap; padding-block: 6px; }
+    .cp-header { order: 1; flex: 1 0 100%; justify-content: center; flex-wrap: wrap; gap: 4px; }
+    .cp-owner { min-width: 40px; }
+    .cp-header .points-pill { white-space: normal; }
   }
 }

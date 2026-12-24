@@ -81,8 +81,11 @@ describe('ro-equip-tab 原作裝備分頁', () => {
 
     const root: HTMLElement = fixture.nativeElement;
     const listTitle = Array.from(root.querySelectorAll('.box-title'))[2];
-    expect(listTitle?.textContent).toContain('Para esta ranura');
-    expect(listTitle?.textContent).toContain('(1)');
+    const i18n = TestBed.inject(TranslateService);
+    expect(listTitle?.textContent).toContain(i18n.t('equipment.panel.replaceable', {
+      slot: i18n.t(component.selectedSlotLabelKey()),
+    }));
+    expect(listTitle?.querySelector('.count-badge')?.textContent).toBe('1');
   });
 
   it('詳細欄順序：主要數值在詞綴清單之前（原作 p(P) → Ri()）', async () => {
@@ -92,7 +95,7 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     fixture.detectChanges();
 
     const root: HTMLElement = fixture.nativeElement;
-    const detail = root.querySelector('.eq-info')!;
+    const detail = root.querySelector('.attr-box')!;
     const baseIndex = Array.from(detail.children).findIndex((el) => el.classList.contains('base-stats'));
     const listIndex = Array.from(detail.children).findIndex((el) => el.classList.contains('bon-list'));
     expect(baseIndex).toBeGreaterThanOrEqual(0);
@@ -121,10 +124,10 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('.bon-list')?.textContent).toContain('◆ +1.1% Área');
     expect(root.querySelector('.bon-list')?.textContent).toContain('◇ +3 STR');
-    expect(root.querySelector('.eq-info [data-shape="card"][data-filled="true"]')).toBeTruthy();
-    expect(root.querySelectorAll('.eq-info [data-shape="card"]').length).toBe(2);
-    expect(root.querySelector('.eq-info ro-detail-footer')?.lastElementChild?.textContent)
-      .toBe(`GS ${component.scoreOf(gear)}`);
+    expect(root.querySelectorAll('.socket-area [data-shape="card"][data-filled="true"]')).toHaveLength(1);
+    expect(root.querySelector('.empty-sockets')?.textContent).toContain('× 1');
+    expect(root.querySelectorAll('.equipped-box .score-badge')).toHaveLength(1);
+    expect(root.querySelector('.equipped-box .score-badge')?.textContent).toBe(`GS ${component.scoreOf(gear)}`);
   });
 
   it('懸停或點選候選裝備時顯示 Gearscore 差值與 Ganas/Pierdes 屬性增減', async () => {
@@ -140,11 +143,34 @@ describe('ro-equip-tab 原作裝備分頁', () => {
 
     expect(component.comparedCandidate()?.gear.uid).toBe('w2');
     expect(root.querySelector('.cmp-head .diff-pill')).toBeTruthy();
-    const delta = component.comparisonDelta()!;
-    expect(delta.gain.length + delta.lose.length).toBeGreaterThan(0);
-    expect(delta.lose).toContain('+2.2% Crítico');
-    expect(root.querySelector('.cmp-sec.down')?.textContent).toContain('+2.2% Crítico');
-    expect(root.querySelector('.cmp-sec.up, .cmp-sec.down')).toBeTruthy();
+    const rows = component.comparisonRows();
+    expect(rows).toContainEqual({ current: '+2.2% Crítico', next: '+0% Crítico', up: false });
+    expect(root.querySelectorAll('.cmp-rows li')).toHaveLength(rows.length);
+    expect(root.querySelector('.cmp-rows li.down')).toBeTruthy();
+  });
+});
+
+describe('ro-equip-tab 目前裝備操作', () => {
+  it('屬性一行一條，插卡、拔卡與卸下送出對應事件', async () => {
+    const { fixture } = await setup();
+    const component = fixture.componentInstance;
+    const root: HTMLElement = fixture.nativeElement;
+    const events: unknown[] = [];
+    component.openSocketCards.subscribe((uid) => events.push(['open', uid]));
+    component.stripGearCards.subscribe((uid) => events.push(['strip', uid]));
+    component.unequipSlot.subscribe((slot) => events.push(['unequip', slot]));
+
+    const detail = component.equippedDetail()!;
+    const attributes = root.querySelector<HTMLElement>('.attr-box')!;
+    expect(attributes.tabIndex).toBe(0);
+    expect(attributes.querySelectorAll('.base-stats > div, .bon-list li')).toHaveLength(detail.attributeCount);
+    expect(attributes.querySelector('.socket-area, .gear-actions')).toBeNull();
+    expect(root.querySelector('.equipped-box .box-head')?.textContent).toContain('↕');
+
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.gear-actions button')];
+    expect(buttons).toHaveLength(3);
+    buttons.forEach((button) => button.click());
+    expect(events).toEqual([['open', 'w1'], ['strip', 'w1'], ['unequip', 'weapon']]);
   });
 });
 

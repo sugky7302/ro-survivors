@@ -11,14 +11,14 @@
     @if (slot.gear; as gear) {
       <ro-gear-icon class="slot-icon" [itemId]="gear.itemId" [quality]="gear.quality" />
     } @else {
-      <span class="empty-slot-icon" aria-hidden="true"></span>
+      <span class="empty-slot-icon" aria-hidden="true">+</span>
     }
     <span class="slot-info">
       <span class="lbl">{{ slot.labelKey | translate }}</span>
       @if (slot.gear) {
         <span class="item-name" [class]="slot.rarityCls">{{ slot.name }}</span>
       } @else {
-        <span class="item-empty">—</span>
+        <span class="item-empty">{{ 'equipment.panel.emptySlot' | translate }}</span>
       }
     </span>
     @if (slot.gear) {
@@ -40,9 +40,11 @@
 
   <div class="equip-center">
     <button class="avatar-turn" type="button" [attr.aria-label]="'equipment.panel.clickToRotate' | translate" (click)="rotateAvatar()">
+      <span class="rotate-mark" aria-hidden="true">↻</span>
       <ro-character-paperdoll [character]="character()" [inventory]="stash().inventory"
         [worn]="wornCosmetics()" [direction]="avatarDirection()" />
     </button>
+    <span class="muted">{{ 'equipment.panel.clickToRotate' | translate }}</span>
     @if (equippedCardCount(); as count) {
       <button type="button" roButton size="small" data-testid="strip-equipped-cards"
         (click)="stripEquippedCards.emit(count)">
@@ -59,94 +61,113 @@
 </div>
 
 <div class="eq-work">
-  <div class="inv-box">
-    @if (!socketPanel()) {
-      <div class="box-title">{{ selectedSlotLabelKey() | translate }} · {{ 'equipment.panel.equipped' | translate }}</div>
-    }
+  <div class="inv-box equipped-box">
     @if (socketPanel(); as panel) {
       <ng-container [ngTemplateOutlet]="panel" />
-    } @else if (currentEquippedGear(); as eq) {
-      <div class="eq-item">
-        <ro-gear-icon class="equipped-icon" [itemId]="eq.itemId" [quality]="eq.quality" size="large" />
-        <div class="eq-info">
-          <div class="eq-name">
-            <b [class]="rarityClsOf(eq)">{{ displayName(eq) }}</b>
-          </div>
-          <span class="muted">{{ metaText(eq) }}</span>
-          @if (baseStatsSummary(eq); as stats) {
-            <div class="base-stats">{{ stats }}</div>
-          }
-          @if (affixLines(eq); as lines) {
-            @if (lines.length) {
-              <ul class="bon-list" role="list">
-                @for (line of lines; track $index) {
-                  <li [class.accent]="line.source === 'fixed'">{{ affixLineText(line) }}</li>
-                }
-              </ul>
+    } @else {
+      <div class="box-head">
+        <span class="box-title">{{ 'equipment.panel.currentGear' | translate }}</span>
+        <span class="muted">
+          {{ selectedSlotLabelKey() | translate }}
+          @if (equippedDetail(); as detail) {
+            @if (detail.attributeCount > 2) {
+              · {{ 'equipment.panel.attributeCount' | translate: { count: detail.attributeCount } }} ↕
             }
           }
-          <ro-detail-footer [details]="gearDetail(eq)">
-            <div class="gear-actions">
-              @if (eq.forge !== undefined ? canEditSockets(eq) : maxCardSlots(eq) > 0) {
-                <button type="button" roButton size="small" variant="primary" [attr.data-open-card-socket]="eq.uid" (click)="openSocketCards.emit(eq.uid)">
-                  {{ 'equipment.panel.addCards' | translate }}
-                </button>
-              }
-              @if (eq.forge === undefined && filledCardCount(eq) > 0) {
-                <button type="button" roButton size="small" (click)="stripEquippedCards.emit(filledCardCount(eq))">
-                  {{ 'card.socket.remove' | translate }}
-                </button>
-              }
-              <button type="button" roButton size="small" (click)="unequipSlot.emit(selectedSlot())">
-                {{ 'equipment.actions.unequip' | translate }}
-              </button>
-            </div>
-          </ro-detail-footer>
-        </div>
+        </span>
       </div>
-    } @else {
-      <div class="empty-note">{{ 'equipment.panel.nothingEquippedInThisSlot' | translate }}</div>
+      @if (equippedDetail(); as detail) {
+        <div class="item-head">
+          <ro-gear-icon class="slot-icon" [itemId]="detail.gear.itemId" [quality]="detail.gear.quality" />
+          <div class="item-title eq-info">
+            <b [class]="rarityClsOf(detail.gear)">{{ displayName(detail.gear) }}</b>
+            <span class="muted">{{ metaText(detail.gear) }}</span>
+          </div>
+          <span class="score-badge">{{ detail.score }}</span>
+        </div>
+        <div class="attr-box" tabindex="0" role="group" [attr.aria-label]="'equipment.panel.attributeCount' | translate: { count: detail.attributeCount }">
+          @if (detail.baseLines.length) {
+            <div class="base-stats">
+              @for (line of detail.baseLines; track $index) {
+                <div>◆ {{ line }}</div>
+              }
+            </div>
+          }
+          @if (detail.affixes.length) {
+            <ul class="bon-list" role="list">
+              @for (line of detail.affixes; track $index) {
+                <li [class.accent]="line.source === 'fixed'">{{ affixLineText(line) }}</li>
+              }
+            </ul>
+          }
+        </div>
+        <div class="socket-area">
+          <ro-detail-footer [details]="detail.footer" />
+          @if (detail.emptySockets) {
+            <div class="empty-sockets muted">◇ {{ 'equipment.tooltip.emptyCardSlot' | translate }} × {{ detail.emptySockets }}</div>
+          }
+        </div>
+        <div class="gear-actions">
+          @if (detail.gear.forge !== undefined ? canEditSockets(detail.gear) : maxCardSlots(detail.gear) > 0) {
+            <button type="button" roButton size="small" variant="primary" [attr.data-open-card-socket]="detail.gear.uid" (click)="openSocketCards.emit(detail.gear.uid)">
+              {{ 'equipment.panel.addCards' | translate }}
+            </button>
+          }
+          @if (detail.gear.forge === undefined && filledCardCount(detail.gear) > 0) {
+            <button type="button" roButton size="small" data-strip-gear-cards (click)="stripGearCards.emit(detail.gear.uid)">
+              {{ 'card.socket.remove' | translate }}
+            </button>
+          }
+          <button type="button" roButton size="small" data-unequip (click)="unequipSlot.emit(selectedSlot())">
+            {{ 'equipment.actions.unequip' | translate }}
+          </button>
+        </div>
+      } @else {
+        <div class="empty-note">{{ 'equipment.panel.nothingEquippedInThisSlot' | translate }}</div>
+      }
     }
   </div>
 
-  <div class="inv-box">
-    <div class="box-title">{{ 'equipment.panel.comparison' | translate }}</div>
+  <div class="inv-box comparison-box">
+    <div class="box-head">
+      <span class="box-title">{{ 'equipment.panel.swapComparison' | translate }}</span>
+      <span class="muted">{{ selectedSlotLabelKey() | translate }}</span>
+    </div>
     @if (comparedCandidate(); as cand) {
-      <div class="cmp-head">
-        {{ 'equipment.panel.ifYouSwitchTo' | translate }}
-        <b [class]="cand.rarityCls">{{ cand.name }}</b>
-        <span class="diff-pill" [class.pos]="cand.diff > 0" [class.neg]="cand.diff < 0">
-          {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
-        </span>
-      </div>
-      <div class="base-stats">{{ baseStatsSummary(cand.gear) }}</div>
-      @if (comparisonDelta(); as delta) {
-        @if (delta.gain.length === 0 && delta.lose.length === 0) {
-          <div class="muted">{{ 'equipment.panel.noStatChanges' | translate }}</div>
+      <div class="box-scroll">
+        <div class="cmp-head">
+          <div class="item-head">
+            <ro-gear-icon class="slot-icon" [itemId]="cand.gear.itemId" [quality]="cand.gear.quality" />
+            <div class="item-title">
+              <b [class]="cand.rarityCls">{{ cand.name }}</b>
+              <span class="muted">{{ metaText(cand.gear) }}</span>
+            </div>
+            <span class="score-badge">{{ 'equipment.tooltip.gsBadge' | translate: { score: cand.score } }}</span>
+          </div>
+          <div class="score-row">
+            <b>{{ 'equipment.tooltip.score' | translate }}</b>
+            <span>{{ cand.score - cand.diff }} → {{ cand.score }}</span>
+            <span class="diff-pill" [class.pos]="cand.diff > 0" [class.neg]="cand.diff < 0">
+              {{ cand.diff > 0 ? '+' : '' }}{{ cand.diff }}
+            </span>
+          </div>
+        </div>
+        @if (comparisonRows().length) {
+          <ul class="cmp-rows" role="list">
+            @for (row of comparisonRows(); track $index) {
+              <li [class.up]="row.up" [class.down]="!row.up">
+                <span>{{ row.current }}</span>
+                <span aria-hidden="true">→</span>
+                <span>{{ row.next }}</span>
+                <i [attr.aria-label]="(row.up ? 'equipment.panel.youGain' : 'equipment.panel.youLose') | translate" role="img">{{ row.up ? '▲' : '▼' }}</i>
+              </li>
+            }
+          </ul>
         } @else {
-          @if (delta.gain.length > 0) {
-            <div class="cmp-sec up">
-              <b>{{ 'equipment.panel.youGain' | translate }}</b>
-              <ul>
-                @for (line of delta.gain; track $index) {
-                  <li><i>▲</i> {{ line }}</li>
-                }
-              </ul>
-            </div>
-          }
-          @if (delta.lose.length > 0) {
-            <div class="cmp-sec down">
-              <b>{{ 'equipment.panel.youLose' | translate }}</b>
-              <ul>
-                @for (line of delta.lose; track $index) {
-                  <li><i>▼</i> {{ line }}</li>
-                }
-              </ul>
-            </div>
-          }
+          <div class="muted">{{ 'equipment.panel.noStatChanges' | translate }}</div>
         }
-      }
-      <ro-detail-footer [details]="cand.tooltip.body?.detailFooter" />
+        <ro-detail-footer [details]="{ rows: cand.tooltip.body?.detailFooter?.rows ?? [] }" />
+      </div>
     } @else {
       <div class="cmp-hint">
         {{ 'equipment.panel.comparisonHint' | translate }}
@@ -154,10 +175,15 @@
     }
   </div>
 
-  <div class="inv-box">
-    <div class="box-title">{{ 'equipment.panel.forThisSlot' | translate }} ({{ candidates().length }})</div>
-    <ro-item-pages [index]="pager.index()" [count]="pager.pages()"
-      (pageChange)="pager.index.set($event); hoveredCandidateUid.set(null); grid.scrollTop = 0" />
+  <div class="inv-box candidate-box">
+    <div class="box-head">
+      <span class="box-title">
+        {{ 'equipment.panel.replaceable' | translate: { slot: (selectedSlotLabelKey() | translate) } }}
+        <span class="count-badge">{{ candidates().length }}</span>
+      </span>
+      <ro-item-pages [index]="pager.index()" [count]="pager.pages()"
+        (pageChange)="pager.index.set($event); hoveredCandidateUid.set(null); grid.scrollTop = 0" />
+    </div>
     <div class="cand-list" #grid>
       @for (cand of visibleCandidates(); track cand.gear.uid) {
         <div
@@ -176,20 +202,22 @@
           <ro-gear-icon class="slot-icon" [itemId]="cand.gear.itemId" [quality]="cand.gear.quality" />
           <div class="cand-info">
             <b [class]="cand.rarityCls">{{ cand.name }}</b>
-            <small>{{ cand.holder ? ('equipment.panel.wornBy' | translate: { who: cand.holder }) : (selectedSlotLabelKey() | translate) }}</small>
-          </div>
-          <div class="cand-side">
-            <span class="gs">GS <b>{{ cand.score }}</b>
+            <small>
+              GS {{ cand.score }}
               @if (cand.diff !== 0) {
-                <i [class]="cand.diff > 0 ? 'up' : 'down'">{{ cand.diff > 0 ? '▲' : '▼' }}{{ cand.diff > 0 ? cand.diff : -cand.diff }}</i>
+                <i [class]="cand.diff > 0 ? 'up' : 'down'">{{ cand.diff > 0 ? '▲' : '▼' }} {{ cand.diff > 0 ? cand.diff : -cand.diff }}</i>
               }
-            </span>
-            @if (!cand.holder) {
-              <button type="button" roButton size="small" class="cand-eq" (click)="onEquipCandidate(cand)">
-                {{ 'equipment.actions.equip' | translate }}
-              </button>
-            }
+              @if (cand.holder) {
+                · {{ 'equipment.panel.wornBy' | translate: { who: cand.holder } }}
+              }
+            </small>
           </div>
+          @if (!cand.holder) {
+            <button type="button" roButton size="small" class="cand-eq"
+              [variant]="hoveredCandidateUid() === cand.gear.uid ? 'primary' : 'default'" (click)="onEquipCandidate(cand)">
+              {{ 'equipment.actions.equip' | translate }}
+            </button>
+          }
         </div>
       } @empty {
         <div class="empty-note">{{ 'equipment.panel.emptyCandidates' | translate }}</div>
