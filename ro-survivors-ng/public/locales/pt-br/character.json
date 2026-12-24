@@ -207,6 +207,27 @@
     "yourGear": "Seu equipamento"
   },
   "inventory": {
+    "discardTag": {
+      "missing": "Indisponível",
+      "protected": "Protegido",
+      "equipped": "Equipado",
+      "equippedByOther": "Em uso por outro personagem",
+      "anotherOwner": "Exclusivo de outro personagem",
+      "cardOverflow": "Álbum cheio"
+    },
+    "windowTitle": "Inventário do personagem",
+    "heading": "Meu inventário",
+    "sortLabel": "Ordenar",
+    "allTiers": "Todos os níveis",
+    "attributes": "Atributos do equipamento",
+    "sockets": "Espaços de cartas",
+    "availableCards": "Cartas disponíveis",
+    "returnHint": "A carta voltará para sua coleção.",
+    "replaceHint": "Escolha outra carta para substituir a atual.",
+    "insertHint": "Escolha uma carta para o espaço {n}.",
+    "scoreOrder": "Por pontuação de equipamento",
+    "jobs": "Classes compatíveis",
+    "slot": "Espaço {n}",
     "browse": {
       "previous": "Página anterior",
       "next": "Próxima página",

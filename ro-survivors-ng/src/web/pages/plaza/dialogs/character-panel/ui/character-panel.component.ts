@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import { ExpeditionTabComponent } from './expedition-tab.component';
 /**
@@ -92,6 +93,7 @@ import { TalentsTabComponent } from './talents-tab.component';
   encapsulation: ViewEncapsulation.None,
   providers: [OverlayService],
   imports: [
+    NgTemplateOutlet,
     OverlayHostComponent,
     RoWindowComponent,
     RoTabsComponent,
@@ -115,38 +117,51 @@ import { TalentsTabComponent } from './talents-tab.component';
     <ro-window
       class="panel-window"
       [class.cp-fixed-actions]="activeTab() === 'stats' || activeTab() === 'talents'"
-      [windowTitle]="panelTitle()"
-      [closable]="false"
+      [class.cp-inventory]="activeTab() === 'inv'"
+      [windowTitle]="activeTab() === 'inv' ? ('character.inventory.windowTitle' | translate) : panelTitle()"
+      [closable]="activeTab() === 'inv'"
       [closeLabel]="'global.close' | translate"
       (closed)="closed.emit()"
     >
-      <div class="cp-header">
-        <b class="cp-lv">Base Lv {{ character().level }}</b>
-        <div class="bar exp cp-exp">
-          <div [style.width.%]="baseExpPct()"></div>
-        </div>
-        <div class="muted exp-text">{{ baseExpText() }}</div>
-        <div class="cp-points">
-          @if (statPointsLeft() > 0) {
-            <button type="button" class="points-pill" data-points="stats" (click)="onTabChange('stats')">
-              {{ 'character.stats.pointsLeft' | translate }} {{ statPointsLeft() }}
-            </button>
-          }
-        </div>
+      <ng-container roWindowHeaderExtra>
+        @if (activeTab() === 'inv') {
+          <span class="cp-owner">{{ panelTitle() }}</span>
+          <span class="cp-wallet">{{ inventoryBalance() }}</span>
+        }
+      </ng-container>
 
-        <b class="cp-lv">Job Lv {{ character().jobLevel }}</b>
-        <div class="bar exp job cp-exp">
-          <div [style.width.%]="jobExpPct()"></div>
+      <ng-template #progress>
+        <div class="cp-header">
+          <b class="cp-lv">Base Lv {{ character().level }}</b>
+          <div class="bar exp cp-exp" [title]="baseExpText()">
+            <div [style.width.%]="baseExpPct()"></div>
+          </div>
+          <div class="muted exp-text">{{ baseExpText() }}</div>
+          <div class="cp-points">
+            @if (statPointsLeft() > 0) {
+              <button type="button" class="points-pill" data-points="stats" (click)="onTabChange('stats')">
+                {{ 'character.stats.pointsLeft' | translate }} {{ statPointsLeft() }}
+              </button>
+            }
+          </div>
+
+          <b class="cp-lv">Job Lv {{ character().jobLevel }}</b>
+          <div class="bar exp job cp-exp" [title]="jobExpText()">
+            <div [style.width.%]="jobExpPct()"></div>
+          </div>
+          <div class="muted exp-text">{{ jobExpText() }}</div>
+          <div class="cp-points">
+            @if (talentPointsLeft() > 0) {
+              <button type="button" class="points-pill" data-points="talents" (click)="onTabChange('talents')">
+                {{ talentPointsText() }}
+              </button>
+            }
+          </div>
         </div>
-        <div class="muted exp-text">{{ jobExpText() }}</div>
-        <div class="cp-points">
-          @if (talentPointsLeft() > 0) {
-            <button type="button" class="points-pill" data-points="talents" (click)="onTabChange('talents')">
-              {{ talentPointsText() }}
-            </button>
-          }
-        </div>
-      </div>
+      </ng-template>
+      @if (activeTab() !== 'inv') {
+        <ng-container [ngTemplateOutlet]="progress" />
+      }
 
       <div class="cp-tabrow">
         <ro-tabs
@@ -246,6 +261,7 @@ import { TalentsTabComponent } from './talents-tab.component';
       <ng-template #socketPanel>
         @if (socketGear(); as gear) {
           <ro-card-socket-panel
+            [inventoryView]="activeTab() === 'inv'"
             [gear]="gear"
             [stock]="stash().cards"
             [job]="character().job"
@@ -257,6 +273,9 @@ import { TalentsTabComponent } from './talents-tab.component';
       </ng-template>
 
       <div roWindowFooter class="btn-row pad cp-foot">
+        @if (activeTab() === 'inv') {
+          <ng-container [ngTemplateOutlet]="progress" />
+        }
         <button type="button" roButton (click)="closed.emit()">
           {{ 'character.panel.backToProntera' | translate }}
         </button>
@@ -343,6 +362,10 @@ export class CharacterPanelComponent {
     ownedPets: this.effectiveOwnedPets(),
     isValidClothDye: (cloth) => this.canUsePresetDye(cloth),
   }));
+
+  protected readonly inventoryBalance = computed(() =>
+    this.i18n.t('npc.currency.kafraAmount', { n: this.stash().kafra.toLocaleString(this.i18n.locale()) }),
+  );
 
   readonly panelTitle = computed(
     () => `${this.character().name} · ${this.jobDisplayName(this.character())}`,

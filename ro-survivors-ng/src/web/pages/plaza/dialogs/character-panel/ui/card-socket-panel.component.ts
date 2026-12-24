@@ -31,8 +31,12 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
     </header>
 
     <div class="sock-gear-head" tabindex="0" [roQualityTooltip]="gearTooltip()">
-      <ro-gear-icon [itemId]="gear().itemId" [quality]="gear().quality" size="small" />
-      <b>{{ gearName() }}</b>
+      <ro-gear-icon [itemId]="gear().itemId" [quality]="gear().quality" [size]="inventoryView() ? 'large' : 'small'" />
+      <div>
+        <b class="quality-name" [attr.data-quality]="gear().quality ?? 0">{{ gearName() }}</b>
+        @if (inventoryView()) { <small>{{ gearTooltip().body?.subtitle }}</small> }
+      </div>
+      @if (inventoryView()) { <span class="inv-count">{{ gearTooltip().body?.detailFooter?.badge }}</span> }
     </div>
 
     <div class="sock-row">
@@ -47,9 +51,23 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
 
     @if (activeCard() !== null) {
       <div class="sock-remove-bar">
+        @if (inventoryView()) {
+          <div>
+            <b>{{ cardName(activeCard()!) }}</b>
+            <small>{{ 'character.inventory.returnHint' | translate }}</small>
+          </div>
+        }
         <button type="button" roButton size="small" (click)="removed.emit(activeIndex())">
           {{ 'equipment.actions.unequip' | translate }}
         </button>
+      </div>
+    } @else if (inventoryView()) {
+      <small>{{ 'character.inventory.insertHint' | translate: { n: activeIndex() + 1 } }}</small>
+    }
+    @if (inventoryView()) {
+      <div class="inv-slot-heading">
+        <h3>{{ 'character.inventory.availableCards' | translate }} <span class="inv-count">{{ candidates().length }}</span></h3>
+        <small>{{ (activeCard() === null ? 'character.inventory.scoreOrder' : 'character.inventory.replaceHint') | translate }}</small>
       </div>
     }
     <div class="sock-candidates">
@@ -61,7 +79,11 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
           [roQualityTooltip]="tooltip(entry.card.id)"
           (click)="insert(entry.card.id)"
         >
-          <span class="quality-name" [attr.data-quality]="entry.card.tier - 1">{{ cardName(entry.card.id) }}</span>
+          @if (entry.preview?.icon; as art) { <img [src]="art" alt="" /> }
+          <span class="candidate-copy">
+            <span class="quality-name" [attr.data-quality]="entry.card.tier - 1">{{ cardName(entry.card.id) }}</span>
+            @if (entry.preview?.bonus; as bonus) { <small>{{ bonus }}</small> }
+          </span>
           <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
         </button>
       } @empty {
@@ -156,6 +178,7 @@ export class CardSocketPanelComponent {
   private readonly expandedContent = inject(ExpandedContentSetting);
   private readonly heading = viewChild<ElementRef<HTMLHeadingElement>>('heading');
 
+  readonly inventoryView = input(false);
   readonly gear = input.required<GearInstance>();
   readonly stock = input.required<AccountStash['cards']>();
   readonly job = input.required<Character['job']>();
@@ -164,9 +187,11 @@ export class CardSocketPanelComponent {
   readonly removed = output<number>();
 
   protected readonly slots = computed(() => gearCardSlots(this.gear()));
-  protected readonly slotRows = computed(() => this.slots().map(
-    (id) => cardSlotRow(id, this.manifest.manifest(), (key, args) => this.i18n.t(key, args)),
-  ));
+  protected readonly slotRows = computed(() => this.slots().map((id, index) => {
+    const row = cardSlotRow(id, this.manifest.manifest(), (key, args) => this.i18n.t(key, args));
+    if (!this.inventoryView()) return row;
+    return { ...row, label: this.i18n.t('character.inventory.slot', { n: index + 1 }) + '\n' + row.label };
+  }));
   protected readonly selectedIndex = signal<number | null>(null);
   protected readonly activeIndex = computed(() => {
     const selected = this.selectedIndex();
@@ -193,7 +218,12 @@ export class CardSocketPanelComponent {
 
     return cards
       .filter((card) => (stock[card.id] ?? 0) > 0 && canCardFitGearSlot(card, def.slot))
-      .map((card) => ({ card, count: stock[card.id] ?? 0, score: scoreCard(card, job) }))
+      .map((card) => ({
+        card, count: stock[card.id] ?? 0, score: scoreCard(card, job),
+        preview: this.inventoryView()
+          ? cardSlotRow(card.id, this.manifest.manifest(), (key, args) => this.i18n.t(key, args))
+          : null,
+      }))
       .sort((a, b) => b.score - a.score);
   });
 

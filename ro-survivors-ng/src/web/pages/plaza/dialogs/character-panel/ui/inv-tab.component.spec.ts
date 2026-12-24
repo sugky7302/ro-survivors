@@ -74,7 +74,7 @@ it('C5 四種排序正常運作，並保留階級、本職與僅新裝備篩選'
   expect(uids()).toEqual(['tier']);
 });
 
-it('C5 不預選物品、已裝備 E 徽章、卡普拉文字與詞綴明細', async () => {
+it('C5 不預選物品、已裝備 E 徽章、背包標題與詞綴明細', async () => {
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('es');
   await i18n.preloadDomains(['character', 'equipment', 'attribute', 'card', 'skill', 'npc']);
@@ -93,8 +93,8 @@ it('C5 不預選物品、已裝備 E 徽章、卡普拉文字與詞綴明細', a
   // 不預選
   expect(fixture.componentInstance.selectedGear()).toBeNull();
   expect(root.querySelector('.browse-detail')?.textContent).toContain('Selecciona un objeto');
-  // 卡普拉文字
-  expect(root.querySelector('.kafra')?.textContent).toContain('Puntos Kafra');
+  expect(root.querySelector('.box-title h2')?.textContent).toContain('Mi inventario');
+  expect(root.querySelector('.box-title .inv-count')?.textContent).toBe('2');
   // E 徽章
   expect(root.querySelector('[data-uid="w1"] ro-gear-icon .equipped')?.textContent).toBe('E');
   // 選取已裝備武器
@@ -146,34 +146,69 @@ it('裝備丟棄：一般裝備一段確認、貴重裝備兩段確認、取消�
   expect(dialog()?.open).toBe(false);
 });
 
-it('裝備丟棄：穿戴中的裝備按鈕停用並顯示原因', async () => {
+it('穿戴中只在 GS 左側顯示標籤，停用丟棄且不顯示額外提示', async () => {
   const { root, click } = await setup(
     { inventory: [{ uid: 'worn', itemId: 2357, cards: [] }] },
-    { armor: 'worn' },
+    { armor: 'worn' }, 'zh-TW',
   );
   click('[data-uid="worn"]');
   expect(root.querySelector<HTMLButtonElement>('[data-discard]')!.disabled).toBe(true);
-  expect(root.querySelector('[data-discard-reason]')?.textContent?.trim()).toBeTruthy();
+  const tag = root.querySelector<HTMLElement>('.detail-head [data-discard-reason]')!;
+  expect(tag.textContent?.trim()).toBe('穿戴中');
+  expect(tag.hasAttribute('title')).toBe(false);
+  expect(tag.hasAttribute('aria-label')).toBe(false);
+  expect(root.querySelector('[data-discard][title]')).toBeNull();
+  expect(root.textContent).not.toContain('請先卸下再丟棄');
+  expect(tag.nextElementSibling?.classList.contains('detail-badge')).toBe(true);
+  expect(root.querySelectorAll('[data-discard-reason]')).toHaveLength(1);
   // 點下去也不會開視窗。
   root.querySelector<HTMLButtonElement>('[data-discard]')!.click();
   expect(root.querySelector<HTMLDialogElement>('.discard-dialog')?.open).toBeFalsy();
 });
 
-it('雙飾品分別比較已穿戴裝備，GS 在比較前，操作按鈕在比較後', async () => {
+it('不同丟棄限制只顯示當前標籤，改選一般物品後清除', async () => {
+  const { fixture, root, click } = await setup({
+    inventory: [
+      { uid: 'locked', itemId: 2357, cards: [], safe: true },
+      { uid: 'other', itemId: 2357, cards: [] },
+      { uid: 'full', itemId: 2357, cards: [4001] },
+      { uid: 'free', itemId: 2357, cards: [] },
+    ],
+    cards: { 4001: Number.MAX_SAFE_INTEGER },
+  }, {}, 'zh-TW');
+  fixture.componentRef.setInput('otherCharacters', [{ id: 'ally', name: '隊友', equipped: { armor: 'other' } }]);
+  fixture.detectChanges();
+  for (const [uid, label] of [['locked', /保護/], ['other', /其他|他人/], ['full', /滿/]] as const) {
+    click(`[data-uid="${uid}"]`);
+    expect(root.querySelector('.detail-head [data-discard-reason]')?.textContent).toMatch(label);
+    expect(root.querySelectorAll('[data-discard-reason]')).toHaveLength(1);
+    expect(root.querySelector('[data-discard-reason][title], [data-discard][title]')).toBeNull();
+    expect(root.querySelector<HTMLButtonElement>('[data-discard]')?.disabled).toBe(true);
+  }
+  click('[data-uid="free"]');
+  expect(root.querySelector('[data-discard-reason]')).toBeNull();
+  expect(root.querySelector<HTMLButtonElement>('[data-discard]')?.disabled).toBe(false);
+});
+
+it('雙飾品保留兩個穿戴目標與物品分數，不列出換裝比較', async () => {
   const { root, click } = await setup({ inventory: [
     { uid: 'left', itemId: 2609, cards: [] },
     { uid: 'right', itemId: 2608, cards: [] },
     { uid: 'candidate', itemId: 2607, cards: [] },
   ] }, { acc1: 'left', acc2: 'right' }, 'zh-TW');
   click('[data-uid="candidate"]');
-  const rows = Array.from(root.querySelectorAll('[data-gear-comparison]'));
-  expect(rows.map(row => row.getAttribute('data-gear-comparison'))).toEqual(['acc1', 'acc2']);
-  expect(rows[0].textContent).toContain('飾品 1');
-  expect(rows[1].textContent).toContain('飾品 2');
-  const score = root.querySelector('.browse-detail .detail-badge')!;
-  const actions = root.querySelector('.browse-detail .detail-actions')!;
-  expect(score.compareDocumentPosition(rows[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(rows[1].compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(root.querySelector('.browse-detail .detail-badge')?.textContent).toContain('GS');
+  expect(Array.from(root.querySelectorAll('[data-equip-slot]'), button => button.getAttribute('data-equip-slot')))
+    .toEqual(['acc1', 'acc2']);
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('.detail-actions button:not([data-open-conversion])')];
+  expect(buttons.map(button => button.textContent?.trim())).toEqual([
+    expect.stringContaining('飾品 1'), expect.stringContaining('飾品 2'),
+    '保護', '丟棄', expect.stringContaining('販賣'),
+  ]);
+  expect(buttons[0].parentElement).toBe(buttons[1].parentElement);
+  expect(buttons[2].parentElement).toBe(buttons[3].parentElement);
+  expect(buttons[3].parentElement).toBe(buttons[4].parentElement);
+  expect(root.querySelector('[data-gear-comparison], [data-build-change]')).toBeNull();
 });
 
 it('精煉鐵盾的背包詳情與格子提示都顯示傳說與盾牌', async () => {
@@ -211,7 +246,7 @@ it.each(['zh-TW', 'en'])('背包在 %s 將孔位與 GS 同步至提示及右側�
   const gear = fixture.componentInstance.selectedGear()!;
   const detail = root.querySelector('.browse-detail ro-detail-footer')!;
   expect(detail.querySelector('[data-shape="card"][data-filled="true"]')).toBeTruthy();
-  expect(detail.lastElementChild?.textContent).toBe(fixture.componentInstance.gearTooltip(gear).body?.detailFooter?.badge);
+  expect(root.querySelector('.detail-head .detail-badge')?.textContent).toBe(fixture.componentInstance.gearTooltip(gear).body?.detailFooter?.badge);
 });
 
 it.each([
@@ -230,13 +265,7 @@ it.each([
 
   click('[data-uid="selected"]');
   const primary = root.querySelector<HTMLButtonElement>('[data-gear-primary]')!;
-  const comparison = root.querySelector('[data-gear-comparison]');
-  expect(Boolean(comparison)).toBe(equippedUid === 'other-copy');
-  if (comparison) {
-    expect(comparison.textContent).toContain('GS 0');
-    expect(comparison.previousElementSibling?.tagName).toBe('RO-DETAIL-FOOTER');
-    expect(comparison.compareDocumentPosition(primary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  }
+  expect(root.querySelector('[data-gear-comparison], [data-build-change]')).toBeNull();
   expect(primary.textContent?.trim()).toBe(expected);
   expect(primary.disabled).toBe(false);
   expect(root.querySelector<HTMLButtonElement>('[data-discard]')?.disabled).toBe(worn);
@@ -257,17 +286,20 @@ it('六千件背包每頁最多 48 件，改篩選回首頁，切到末頁只建
   root.querySelector<HTMLButtonElement>('[data-uid]')!.click();
   fixture.detectChanges();
   expect(root.querySelectorAll('.gear-cell.sel')).toHaveLength(1);
-  expect(root.querySelector('select')?.selectedIndex).toBe(1);
-  click('[data-tier="2"]');
-  expect(root.querySelector('select')?.selectedIndex).toBe(0);
-  const select = root.querySelector('select')!;
+  expect(root.querySelector<HTMLSelectElement>('ro-item-pages select')?.selectedIndex).toBe(1);
+  const tier = root.querySelector<HTMLSelectElement>('.inv-tier')!;
+  tier.value = '2';
+  tier.dispatchEvent(new Event('change', { bubbles: true }));
+  fixture.detectChanges();
+  expect(root.querySelector<HTMLSelectElement>('ro-item-pages select')?.selectedIndex).toBe(0);
+  const select = root.querySelector<HTMLSelectElement>('ro-item-pages select')!;
   select.selectedIndex = 2;
   select.dispatchEvent(new Event('change', { bubbles: true }));
   fixture.detectChanges();
   expect(root.querySelectorAll('[data-uid]')).toHaveLength(4);
   fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: inventory.slice(6) }));
   fixture.detectChanges();
-  expect(root.querySelector('select')?.selectedIndex).toBe(1);
+  expect(root.querySelector<HTMLSelectElement>('ro-item-pages select')?.selectedIndex).toBe(1);
   expect(root.querySelectorAll('[data-uid]')).toHaveLength(46);
 });
 
@@ -276,9 +308,12 @@ it('頭飾依上中下與階級交叉查詢，不縮減整個頭部的分類計�
     itemId: Object.values(EQUIPMENT_CATALOG).find(def => def.slot === slot)!.id,
     uid: slot + tier, cards: [], tier,
   })));
-  const { root, click } = await setup({ inventory });
+  const { root, click, fixture } = await setup({ inventory });
   click('[data-category="head"]');
-  click('[data-tier="2"]');
+  const tier = root.querySelector<HTMLSelectElement>('.inv-tier')!;
+  tier.value = '2';
+  tier.dispatchEvent(new Event('change', { bubbles: true }));
+  fixture.detectChanges();
   for (const slot of ['head_top', 'head_mid', 'head_low']) {
     click('[data-head="' + slot + '"]');
     expect(root.querySelectorAll('[data-uid]')).toHaveLength(1);
@@ -290,14 +325,17 @@ it('頭飾依上中下與階級交叉查詢，不縮減整個頭部的分類計�
   expect(root.querySelectorAll('[data-uid]')).toHaveLength(3);
 });
 
-it('換裝比較分開列出固定攻速、卡片念咒和幸運收益', async () => {
+it('背包詳情保留物品詞綴與卡槽，不顯示已裝備屬性或換裝差異', async () => {
   const { root, click } = await setup({ inventory: [
     { uid: 'old', itemId: 1104, cards: [4142] },
     { uid: 'new', itemId: 1104, cards: [99001], affixes: [{ stat: 'luk', value: 10 }] },
   ] }, { weapon: 'old' }, 'zh-TW');
   click('[data-uid="new"]');
-  const text = root.querySelector('[data-build-change]')?.textContent;
-  for (const label of ['ASPD', '命中隕石術', '尋寶加成', '金幣加成']) expect(text).toContain(label);
+  const detail = root.querySelector('.browse-detail')!;
+  expect(detail.querySelector('.bonus-list')?.textContent).toContain('10');
+  expect(detail.querySelector('ro-gear-socket-row')).toBeTruthy();
+  expect(detail.textContent).not.toMatch(/換裝差異|已裝備 ·|獲得 ·|失去 ·|GS [+-]/);
+  expect(detail.querySelector('details, [data-gear-comparison]')).toBeNull();
 });
 
 it('材料格提供名稱、持有數量、說明與用途的提示', async () => {

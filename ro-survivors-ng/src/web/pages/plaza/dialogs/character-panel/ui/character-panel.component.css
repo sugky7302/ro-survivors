@@ -209,3 +209,120 @@ ro-character-panel {
     }
   }
 }
+
+ro-character-panel:has(> .cp-inventory) {
+  display: flex;
+  flex-direction: column;
+}
+
+ro-character-panel .panel-window.cp-inventory {
+  margin: auto;
+  max-width: 1080px;
+  max-height: 730px;
+  border: 1px solid var(--ro-border);
+  border-radius: 16px;
+
+  > .ro-title {
+    flex: none;
+    min-height: 64px;
+    padding-inline: 20px;
+    gap: 14px;
+    font-size: var(--fs-xl);
+  }
+
+  .ro-title-text { flex: 0 1 auto; }
+  .cp-owner {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fs-lg);
+  }
+
+  .cp-wallet {
+    padding: 7px 14px;
+    border-radius: 9px;
+    color: var(--ro-text);
+    background: var(--ro-panel);
+    text-shadow: none;
+    font-size: var(--fs-lg);
+    letter-spacing: normal;
+  }
+
+  > .ro-body {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .cp-tabrow {
+    flex: none;
+    padding: 8px 20px 0;
+    margin: 0;
+    border-bottom: 1px solid var(--ro-line);
+  }
+
+  .tabs, .gs-total, .cp-header {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .tab-btn {
+    padding-block: 10px;
+    border-radius: 10px 10px 0 0;
+    border-bottom: 3px solid transparent;
+    font-size: var(--fs-lg);
+  }
+
+  .tab-btn[aria-selected="true"] {
+    background: var(--ro-selected);
+    color: var(--ro-blue-3);
+    border-color: var(--ro-blue-2);
+    box-shadow: none;
+  }
+
+  .cp-tab-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .cp-foot {
+    flex: none;
+    justify-content: space-between;
+    padding: 9px 20px;
+    background: var(--ro-panel-2);
+  }
+
+  .cp-header {
+    margin: 0;
+    flex: 1;
+    grid-template-columns: auto minmax(40px, 112px) auto auto minmax(40px, 112px) auto;
+    justify-content: start;
+    column-gap: 10px;
+  }
+
+  .gs-total, .gs-total b, .cp-lv { font-size: var(--fs-lg); color: var(--ro-blue-3); }
+  .cp-exp { height: 7px; }
+  .exp-text { display: none; }
+  .cp-points { justify-self: start; }
+
+  @media (max-width: 880px) {
+    .cp-header { grid-template-columns: auto 1fr auto; }
+    .cp-tabrow, .cp-foot { padding: 6px 10px; }
+    .tab-btn { padding-block: 4px; }
+    > .ro-title { min-height: 48px; padding-inline: 10px; gap: 8px; }
+    .cp-wallet { padding: 5px 8px; font-size: var(--fs-xs); }
+  }
+
+  @media (max-width: 580px), (max-height: 530px) {
+    > .ro-body { display: block; overflow: auto; }
+    .cp-tab-body { overflow: visible; }
+    .cp-header { flex-basis: min(100%, 360px); }
+    .cp-foot { flex-wrap: wrap; justify-content: space-between; }
+    .cp-lv, .tab-btn { font-size: var(--fs-sm); }
+  }
+}

@@ -207,6 +207,27 @@
     "yourGear": "自分の装備"
   },
   "inventory": {
+    "discardTag": {
+      "missing": "装備なし",
+      "protected": "保護中",
+      "equipped": "装備中",
+      "equippedByOther": "他のキャラが装備中",
+      "anotherOwner": "他のキャラ専用",
+      "cardOverflow": "カード帳が満杯"
+    },
+    "windowTitle": "キャラクターの所持品",
+    "heading": "所持品",
+    "sortLabel": "並び順",
+    "allTiers": "全ランク",
+    "attributes": "装備性能",
+    "sockets": "カードスロット",
+    "availableCards": "使用可能なカード",
+    "returnHint": "外したカードはカード帳に戻ります。",
+    "replaceHint": "他のカードを選ぶと入れ替わります",
+    "insertHint": "下からスロット {n} に挿すカードを選んでください。",
+    "scoreOrder": "装備スコア順",
+    "jobs": "装備可能な職業",
+    "slot": "スロット {n}",
     "browse": {
       "previous": "前のページ",
       "next": "次のページ",
