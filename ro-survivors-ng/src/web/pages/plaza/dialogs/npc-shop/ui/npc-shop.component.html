@@ -1,247 +1,304 @@
 <dialog #dialog [attr.aria-label]="'npc.names.vendor' | translate" (cancel)="close($event)">
-  <ro-window class="shop-window" [windowTitle]="'npc.names.vendor' | translate">
-    <div class="shop-top">
-      <ro-tabs
-        [tabs]="tabs()"
-        [(activeId)]="tab"
-        [ariaLabel]="'npc.names.vendor' | translate"
-      />
-      <span id="shop-kafra" class="kafra">{{ points(current().stash.kafra) }}</span>
-    </div>
-    @if (current().error) {
-      <p class="ro-shortage" role="alert">{{ current().error | translate }}</p>
-    }
-    @if (confirmation(); as sale) {
-      <div class="info-panel confirmation">
-        <p>
-          {{
-            (sale.count === 1
-              ? 'npc.shop.confirmSellOne'
-              : 'npc.shop.confirmSellMany'
-            ) | translate: { n: sale.count, price: points(sale.total) }
-          }}
-        </p>
-        @if (sale.highRarity > 0) {
+  <ro-window class="shop-window work-window" [windowTitle]="'npc.names.vendor' | translate"
+    [closable]="true" [padded]="false" (closed)="close()">
+    <span roWindowHeaderExtra class="wallet">{{ points(current().stash.kafra) }}</span>
+    <div class="shop-content">
+      @if (!confirmation()) {
+        <ro-tabs id="shop-tabs" appearance="raised" [tabs]="tabs()" [activeId]="tab()"
+          [ariaLabel]="'npc.names.vendor' | translate" (activeIdChange)="switchTab($event)" />
+      }
+      @if (current().error) {
+        <p class="warn-note" role="alert">{{ current().error | translate }}</p>
+      }
+      @if (confirmation(); as sale) {
+        <section class="confirmation">
+          <h2 id="shop-confirm-title" tabindex="-1">{{ 'npc.shop.confirmAction' | translate }}</h2>
           <p class="warn-note">
-            {{
-              (sale.highRarity === 1
-                ? 'npc.shop.sellHighRarityOne'
-                : 'npc.shop.sellHighRarityMany'
-              ) | translate: { n: sale.highRarity }
-            }}
+            {{ (sale.count === 1 ? 'npc.shop.confirmSellOne' : 'npc.shop.confirmSellMany')
+              | translate: { n: sale.count, price: points(sale.total) } }}
           </p>
-        }
-        @if (sale.withJewels > 0) {
-          <p class="warn-note">
-            {{
-              (sale.withJewels === 1
-                ? 'npc.shop.sellWithJewelsOne'
-                : 'npc.shop.sellWithJewelsMany'
-              ) | translate: { n: sale.withJewels }
-            }}
-          </p>
-        }
-      </div>
-    } @else if (tab() === 'sell') {
-      <div id="shop-sell">
-        <div id="shop-filters" class="inv-filters" role="group" [attr.aria-label]="'npc.shop.equipment' | translate">
-          @for (category of categoryChips(); track category.id) {
-            <button
-              type="button"
-              class="inv-chip"
-              [class.active]="selectedCategory() === category.id"
-              [attr.aria-pressed]="selectedCategory() === category.id"
-              [disabled]="category.count === 0 && category.id !== 'all'"
-              (click)="selectCategory(category.id)"
-            >
-              {{ category.key | translate }} <small>{{ category.count }}</small>
-            </button>
+          @if (sale.highRarity) {
+            <p class="warn-note">{{ 'npc.shop.sellHighRarityMany' | translate: { n: sale.highRarity } }}</p>
           }
-        </div>
-        @if (tierChips().length > 0) {
-          <div id="shop-tiers" class="shop-quality">
-            <span class="muted">{{ 'npc.shop.tierFilter' | translate }}</span>
-            @for (tier of tierChips(); track tier.tier) {
-              <button
-                type="button"
-                class="inv-chip q-chip"
-                [attr.data-quality]="tier.tier - 1"
-                [class.active]="selectedTiers().has(tier.tier)"
-                [attr.aria-pressed]="selectedTiers().has(tier.tier)"
-                (click)="changeTier(tier.tier)"
-              >
-                {{ tier.tier }} <small>{{ tier.count }}</small>
+          @if (sale.withJewels) {
+            <p class="warn-note">{{ 'npc.shop.sellWithJewelsMany' | translate: { n: sale.withJewels } }}</p>
+          }
+          <p class="shop-note">{{ 'npc.shop.returnSocketedCards' | translate }}</p>
+          <p class="shop-note">{{ 'npc.shop.balanceAfter' | translate: { amount: points(current().stash.kafra + sale.total) } }}</p>
+          <details>
+            <summary>{{ 'npc.shop.details' | translate }}</summary>
+            <ng-container *ngTemplateOutlet="saleLines" />
+          </details>
+        </section>
+      } @else if (tab() === 'sell') {
+        <section id="shop-sell" class="trade-panel" role="tabpanel" [attr.aria-label]="'npc.shop.sell' | translate">
+          <div class="sell-heading">
+            <h2>{{ 'npc.shop.sellableCount' | translate: { n: sellableVisibleCount() } }}</h2>
+            @if (!inventoryEmpty()) {
+              <div class="sell-tools">
+                <button roButton type="button" aria-controls="shop-filter-panel"
+                  [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
+                  {{ 'npc.shop.filters' | translate }} <span aria-hidden="true">▾</span>
+                </button>
+                <details class="batch-select">
+                  <summary>{{ 'npc.shop.batchSelect' | translate }}</summary>
+                  <div id="shop-quality" class="batch-options">
+                    <button roButton type="button" data-q="all" [attr.aria-pressed]="allVisiblePicked()"
+                      [disabled]="!sellableVisibleCount()" (click)="toggleAllSellable()">
+                      @if (allVisiblePicked()) { <span aria-hidden="true">✓</span> }
+                      {{ 'npc.shop.selectAll' | translate }} <small>{{ sellableVisibleCount() }}</small>
+                    </button>
+                    <span>{{ 'npc.shop.selectByQuality' | translate }}</span>
+                    @for (quality of qualityChips(); track quality.index) {
+                      <button roButton type="button" [attr.data-quality]="quality.index"
+                        [attr.aria-pressed]="quality.allPicked" [disabled]="!quality.count"
+                        (click)="toggleQuality(quality.index)">
+                        @if (quality.allPicked) { <span aria-hidden="true">✓</span> }
+                        {{ quality.key | translate }} <small>{{ quality.count }}</small>
+                      </button>
+                    }
+                  </div>
+                </details>
+                <button roButton type="button" data-q="none" [disabled]="!quote().count"
+                  (click)="clearSelection()">{{ 'npc.shop.clearSelection' | translate }}</button>
+              </div>
+              <button class="details-toggle" type="button" roButton
+                aria-controls="shop-details" [attr.aria-expanded]="detailsOpen()"
+                (click)="detailsOpen.set(!detailsOpen())">
+                {{ 'npc.shop.details' | translate }}
               </button>
             }
           </div>
-        }
-        <div id="shop-quality" class="shop-quality">
-          <span class="muted">{{ 'npc.shop.selectByQuality' | translate }}</span>
-          @for (quality of qualityChips(); track quality.index) {
-            <button
-              type="button"
-              class="inv-chip q-chip"
-              [class.active]="quality.allPicked"
-              [attr.data-quality]="quality.index"
-              [disabled]="quality.count === 0"
-              (click)="toggleQuality(quality.index)"
-            >
-              {{ quality.key | translate }} <small>{{ quality.count }}</small>
-            </button>
-          }
-          <button
-            type="button"
-            class="inv-chip"
-            data-q="all"
-            [class.active]="allVisiblePicked()"
-            [disabled]="sellableVisibleCount() === 0"
-            (click)="toggleAllSellable()"
-          >
-            {{ 'npc.shop.selectAll' | translate }} <small>{{ sellableVisibleCount() }}</small>
-          </button>
-          @if (quote().count > 0) {
-            <button type="button" class="inv-chip" data-q="none" (click)="clearSelection()">
-              {{ 'npc.shop.clearSelection' | translate }}
-            </button>
-          }
-        </div>
-        <div id="shop-items" class="item-grid shop-grid">
-          @for (row of visibleGear(); track row.gear.uid) {
-            <button
-              type="button"
-              class="item-cell shop-cell"
-              [attr.data-quality]="row.quality"
-              [class.picked]="selectedGear().has(row.gear.uid)"
-              [class.worn]="!!row.wornBy"
-              [class.safe]="row.safe"
-              [attr.aria-pressed]="selectedGear().has(row.gear.uid)"
-              [roQualityTooltip]="row.tooltip"
-              [attr.aria-description]="row.tooltip.body?.restriction ?? null"
-              [attr.aria-label]="(row.item.name | translate) + ' · ' + points(itemPrice(row.gear))"
-              (click)="toggleGear(row.gear.uid)"
-            >
-              <ro-gear-icon [itemId]="row.item.id" [quality]="row.quality" size="small"
-                [blocked]="!!row.tooltip.body?.restriction"
-                [equipped]="!!row.wornBy" [refine]="row.gear.refine ?? 0" [locked]="row.safe" />
-              <span class="price">{{ formatNum(itemPrice(row.gear)) }}</span>
-            </button>
-          }
-          @for (row of visibleCards(); track row.id) {
-            @let pickedQty = selectedCards().get(row.id) ?? 0;
-            <button
-              type="button"
-              class="item-cell shop-cell"
-              [class.picked]="pickedQty > 0"
-              [attr.data-card]="row.id"
-              [attr.data-quality]="row.tier - 1"
-              [attr.aria-label]="(row.name | translate) + ' · ' + points(cardPrice(row.id))"
-              [attr.title]="(row.name | translate) + ' · ' + points(cardPrice(row.id))"
-              (click)="cycleCard(row.id, row.count, row.name)"
-            >
-              <img [src]="cardIcon()" alt="" />
-              <span class="qty">{{ pickedQty ? pickedQty + '/' + row.count : row.count }}</span>
-              <span class="price">{{ formatNum(cardPrice(row.id)) }}</span>
-            </button>
-          }
-          @if (visibleGear().length === 0 && visibleCards().length === 0) {
-            <div class="empty-note">{{ 'npc.shop.emptyCategory' | translate }}</div>
-          }
-        </div>
-        <div id="shop-info" class="info-panel" role="status">
-          @if (message()) {
-            <span>{{ message() }}</span>
+          @if (inventoryEmpty()) {
+            <div class="empty-note">
+              <p>{{ 'npc.shop.emptyBackpack' | translate }}</p>
+              <button roButton type="button" (click)="switchTab('buy')">{{ 'npc.trade.buy' | translate }}</button>
+            </div>
           } @else {
-            <span class="muted">{{
-              'npc.shop.sellHint'
-                | translate
-            }}</span>
-          }
-        </div>
-      </div>
-    } @else {
-      <div id="shop-buy">
-        <div class="ore-list">
-          @for (ore of ores; track ore.id) {
-            <div class="ore-row">
-              <img [src]="oreIcon(ore.id)" alt="" />
-              <div class="ore-detail">
-                <b>{{ ore.label | translate }}</b
-                ><small>{{ ore.hintKey | translate }}</small>
-              </div>
-              <span class="qty-tag">{{
-                'npc.inventory.ownedAmount' | translate: { n: formatNum(current().stash.materials[ore.id] ?? 0) }
-              }}</span>
-              <div class="ore-buy">
-                @for (quantity of quantities; track quantity) {
-                  @let price = orePrice(ore.id) * quantity;
-                  @let shortKafra = current().stash.kafra < price;
-                  <button
-                    roButton
-                    size="small"
-                    type="button"
-                    [disabled]="shortKafra"
-                    [attr.aria-describedby]="shortKafra ? 'shop-short-kafra' : null"
-                    [attr.aria-label]="
-                      ('npc.trade.buy' | translate) +
-                      ' ×' +
-                      quantity +
-                      ' · ' +
-                      points(price)
-                    "
-                    (click)="buy(ore.id, quantity)"
-                  >
-                    ×{{ quantity }} · <span [class.ro-shortage]="shortKafra">{{ formatNum(price) }}</span>
-                  </button>
+            <div class="sell-columns" [class.filters-open]="filtersOpen()">
+              <aside id="shop-filter-panel" class="filters">
+                <div id="shop-filters" role="group" [attr.aria-label]="'npc.shop.filters' | translate">
+                  @for (category of categoryChips(); track category.id) {
+                    <button type="button" class="inv-chip" [class.active]="selectedCategory() === category.id"
+                      [attr.aria-pressed]="selectedCategory() === category.id"
+                      [disabled]="category.count === 0 && category.id !== 'all' && category.id !== selectedCategory()"
+                      (click)="selectCategory(category.id)">
+                      {{ category.key | translate }} <small>{{ category.count }}</small>
+                    </button>
+                  }
+                </div>
+                @if (tierChips().length) {
+                  <div id="shop-tiers" role="group" [attr.aria-label]="'npc.shop.tierFilter' | translate">
+                    <small>{{ 'npc.shop.tierFilter' | translate }}</small>
+                    @for (tier of tierChips(); track tier.tier) {
+                      <button roButton size="small" type="button" [attr.aria-pressed]="selectedTiers().has(tier.tier)"
+                        (click)="changeTier(tier.tier)">
+                        @if (selectedTiers().has(tier.tier)) { <span aria-hidden="true">✓</span> }
+                        {{ tier.tier }} <small>· {{ tier.count }}</small>
+                      </button>
+                    }
+                  </div>
                 }
+                @if (selectedCategory() !== 'all' || selectedTiers().size) {
+                  <button roButton size="small" type="button" (click)="resetFilters()">{{ 'npc.shop.resetFilters' | translate }}</button>
+                }
+              </aside>
+              <div class="items">
+                @if (!sellableVisibleCount() && !visibleCards().length) {
+                  <p class="empty-note">{{ (!visibleGear().length && (selectedCategory() !== 'all' || selectedTiers().size)
+                    ? 'npc.shop.emptyCategory' : 'npc.shop.noSellable') | translate }}</p>
+                }
+                <div id="shop-items" class="shop-grid">
+                  @for (row of visibleGear(); track row.gear.uid) {
+                    @let picked = selectedGear().has(row.gear.uid) && !row.blocked;
+                    <button type="button" class="shop-cell" [class.picked]="picked" [class.worn]="!!row.wornBy"
+                      [attr.aria-pressed]="picked" [attr.aria-disabled]="row.blocked || null"
+                      [attr.data-gear]="row.gear.uid" [roQualityTooltip]="row.tooltip"
+                      (click)="toggleGear(row.gear.uid)">
+                      <span class="item-name">
+                        <ro-gear-icon [itemId]="row.item.id" [quality]="row.quality" size="small"
+                          [blocked]="!!row.tooltip.body?.restriction" [equipped]="!!row.wornBy"
+                          [refine]="row.gear.refine ?? 0" [locked]="row.safe" />
+                        <b>{{ row.name }}</b>
+                      </span>
+                      <small>{{ ('npc.inventory.quality.' + row.quality) | translate }} · {{ 'npc.shop.tierNumber' | translate: { n: row.tier } }}</small>
+                      <span class="item-state">
+                        @if (row.reserved) {
+                          {{ 'npc.shop.workshopReserved' | translate }}
+                        } @else if (row.wornBy) {
+                          {{ 'npc.shop.wornStatus' | translate: { who: row.wornBy } }}
+                        } @else if (row.safe) {
+                          {{ 'npc.shop.protectedStatus' | translate }}
+                        } @else if (row.blocked) {
+                          {{ 'npc.shop.unavailable' | translate }}
+                        } @else {
+                          {{ (picked ? 'npc.shop.pickedStatus' : 'npc.shop.sellableStatus') | translate }} ·
+                          <span class="price">{{ formatNum(itemPrice(row.gear)) }}</span>
+                        }
+                      </span>
+                    </button>
+                  }
+                  @for (row of visibleCards(); track row.id) {
+                    @let pickedQty = selectedCards().get(row.id) ?? 0;
+                    <div class="card-cell" [class.picked]="pickedQty > 0">
+                      <button type="button" class="shop-cell" [attr.data-card]="row.id"
+                        [attr.aria-pressed]="pickedQty > 0"
+                        [attr.aria-label]="(row.name | translate) + ' · ' + ('npc.shop.sellCount' | translate: { k: pickedQty, have: row.count }) + ' · ' + points(cardPrice(row.id))"
+                        (click)="cycleCard(row.id, row.count, row.name)">
+                        <span class="item-name"><img [src]="cardIcon(row.id)" alt="" /> <b>{{ row.name | translate }}</b></span>
+                        <small>
+                          <span class="qty">{{ pickedQty ? pickedQty + '/' + row.count : row.count }}</span> ·
+                          <span class="price">{{ formatNum(cardPrice(row.id)) }}</span>
+                          {{ 'npc.shop.perCard' | translate }}
+                        </small>
+                        <span class="item-state">
+                          {{ (pickedQty > 0 ? 'npc.shop.selectedMany' : 'npc.shop.sellableStatus') | translate: { n: pickedQty } }}
+                          @if (pickedQty > 0) { · {{ formatNum(pickedQty * cardPrice(row.id)) }} }
+                        </span>
+                      </button>
+                      @if (pickedQty) {
+                        <ng-container *ngTemplateOutlet="cardQuantity; context: { $implicit: row, selected: pickedQty }" />
+                      }
+                    </div>
+                  }
+                </div>
               </div>
+              <aside id="shop-details" class="sale-details" [class.expanded]="detailsOpen()" [attr.aria-label]="'npc.shop.details' | translate">
+                <h2>{{ 'npc.shop.details' | translate }}</h2>
+                <p>{{ 'npc.shop.selectionCounts' | translate: {
+                  gear: quote().gear.length, cards: quote().count - quote().gear.length
+                } }}</p>
+                <ng-container *ngTemplateOutlet="saleLines" />
+                @if (quote().highRarity) {
+                  <p class="warn-note">{{ 'npc.shop.sellHighRarityMany' | translate: { n: quote().highRarity } }}</p>
+                }
+                @if (quote().withJewels) {
+                  <p class="warn-note">{{ 'npc.shop.sellWithJewelsMany' | translate: { n: quote().withJewels } }}</p>
+                }
+                @for (card of saleCards(); track card.id) {
+                  <p>{{ card.name | translate }} · {{ 'npc.shop.unitPrice' | translate: { n: formatNum(cardPrice(card.id)) } }}</p>
+                  <ng-container *ngTemplateOutlet="cardQuantity; context: { $implicit: card, selected: card.selected }" />
+                }
+                <p class="shop-note">{{ 'npc.shop.balanceAfter' | translate: { amount: points(current().stash.kafra + quote().total) } }}</p>
+              </aside>
             </div>
           }
-        </div>
-        <div class="info-panel" role="status">
-          @if (hasUnaffordableOre()) {
-            <span id="shop-short-kafra" class="ro-shortage">{{ 'npc.workshop.shortKafra' | translate }}</span>
+        </section>
+      } @else {
+        <section id="shop-buy" class="trade-panel buy" role="tabpanel" [attr.aria-label]="'npc.trade.buy' | translate">
+          @if (restock(); as stock) {
+            <div class="shop-note">
+              <h2>{{ workshop()?.name }} · {{ stock.label | translate }}</h2>
+              <p>{{ (stock.reroll ? 'npc.shop.rerollOreProgress' : 'npc.shop.restockProgress') | translate: { owned: stock.owned, required: stock.count } }}</p>
+              @if (stock.oreShortfall) {
+                <p>{{ 'npc.shop.restockShortfall' | translate: { amount: points(stock.oreShortfall) } }}</p>
+              }
+              <p>{{ (stock.reroll ? 'npc.shop.rerollCost' : 'npc.shop.refineCost') | translate: { amount: points(stock.operationCost) } }}</p>
+              @if (stock.operationShortfall) {
+                <p>{{ (stock.reroll ? 'npc.shop.restockRerollShortfall' : 'npc.shop.restockRefineShortfall') | translate: { amount: points(stock.operationShortfall) } }}</p>
+              }
+            </div>
           }
-          @if (message()) {
-            <span>{{ message() }}</span>
-          } @else {
-            <span class="muted">{{
-              'npc.shop.oreHint'
-                | translate
-            }}</span>
-          }
-        </div>
-      </div>
-    }
-    <div roWindowFooter class="btn-row pad">
-      <span id="shop-total" class="shop-total">
-        @if (tab() === 'sell' && quote().count > 0) {
-          {{
-            (quote().count === 1 ? 'npc.shop.selectedOne' : 'npc.shop.selectedMany')
-              | translate: { n: quote().count }
-          }}
-          · <b>{{ formatNum(quote().total) }}</b> {{ 'npc.currency.kafra' | translate }}
-        }
-      </span>
-      <span class="spacer"></span>
-      <button id="shop-close" roButton type="button" (click)="close()">
-        {{ (confirmation() ? 'global.cancel' : 'global.close') | translate }}
-      </button>
-      @if (confirmation(); as sale) {
-        <button id="shop-sell-btn" roButton variant="danger" type="button" (click)="confirmSale(sale)">
-          {{ 'npc.shop.sell' | translate }}
-        </button>
-      } @else if (tab() === 'sell') {
-        <button
-          id="shop-sell-btn"
-          roButton
-          variant="primary"
-          type="button"
-          [disabled]="!quote().count"
-          (click)="confirmation.set(quote())"
-        >
-          {{ 'npc.shop.sell' | translate }}
-        </button>
+          <div class="ore-list">
+            @for (ore of ores(); track ore.id) {
+              <div class="ore-row" [class.target-ore]="restock()?.id === ore.id">
+                <div class="ore-detail">
+                  <img [src]="oreIcon(ore.id)" alt="" />
+                  <div>
+                    <b>{{ ore.label | translate }}</b>
+                    <small>{{ ore.hintKey | translate }} ·
+                      {{ 'npc.inventory.ownedAmount' | translate: { n: formatNum(ore.owned) } }}</small>
+                  </div>
+                </div>
+                <div class="ore-buttons">
+                  @for (offer of ore.offers; track offer.quantity) {
+                    <button roButton type="button" [attr.data-buy-ore]="ore.id" [attr.data-quantity]="offer.quantity"
+                      [disabled]="!!offer.shortfall || !!current().error"
+                      [attr.aria-describedby]="offer.shortfall ? 'ore-shortage-' + ore.id + '-' + offer.quantity : null"
+                      [attr.aria-label]="('npc.trade.buy' | translate) + ' ' + (ore.label | translate) + ' ×' + offer.quantity + ' · ' + points(offer.price)"
+                      (click)="buy(offer, $event)">
+                      ×{{ offer.quantity }} · {{ points(offer.price) }}
+                    </button>
+                  }
+                </div>
+                @if (ore.offers[0].shortfall || ore.offers[1].shortfall) {
+                  <div class="ore-shortfalls">
+                    @for (offer of ore.offers; track offer.quantity) {
+                      @if (offer.shortfall) {
+                        <small [id]="'ore-shortage-' + ore.id + '-' + offer.quantity"
+                          [attr.data-ore-shortage]="ore.id + '-' + offer.quantity">
+                          {{ 'npc.shop.oreShortfall' | translate: { n: offer.quantity, amount: points(offer.shortfall) } }}
+                        </small>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </section>
       }
+      <p id="shop-info" class="shop-message" role="status">{{ message() }}</p>
+    </div>
+    <div roWindowFooter class="shop-footer">
+      @if (tab() === 'sell') {
+        <div id="shop-total">
+          @let total = confirmation() ?? quote();
+          <b>{{ (total.count === 1 ? 'npc.shop.selectedOne' : 'npc.shop.selectedMany') | translate: { n: total.count } }}</b>
+          <span>{{ points(total.total) }}</span>
+          @if (!confirmation() && !inventoryEmpty()) {
+            <button class="mobile-details-toggle" type="button" aria-controls="shop-details"
+              [attr.aria-expanded]="detailsOpen()" (click)="detailsOpen.set(!detailsOpen())">
+              {{ 'npc.shop.details' | translate }}
+            </button>
+          }
+        </div>
+      }
+      <div class="footer-actions">
+        @if (confirmation(); as sale) {
+          <button id="shop-close" roButton type="button" (click)="close()">{{ 'global.cancel' | translate }}</button>
+          <button id="shop-sell-btn" roButton variant="primary" type="button" (click)="confirmSale(sale, $event)">
+            {{ 'npc.shop.confirmAction' | translate }}
+          </button>
+        } @else {
+          @if (workshop(); as origin) {
+            <button roButton type="button" data-return-workshop (click)="close()">
+              {{ 'npc.shop.returnToGear' | translate: { name: origin.name } }}
+            </button>
+          }
+          @if (tab() === 'sell') {
+            <button id="shop-sell-btn" roButton variant="primary" type="button"
+              [disabled]="!quote().count || !!current().error" (click)="startSale(quote())">
+              {{ 'npc.shop.sell' | translate }}
+            </button>
+          }
+        }
+      </div>
     </div>
   </ro-window>
 </dialog>
+
+<ng-template #saleLines>
+  <ul class="sale-lines">
+    @for (row of saleGear(); track row.gear.uid) {
+      <li>{{ row.name }} <b>{{ points(itemPrice(row.gear)) }}</b></li>
+    }
+    @for (card of saleCards(); track card.id) {
+      <li>{{ card.name | translate }} ×{{ card.selected }} <b>{{ points(cardPrice(card.id) * card.selected) }}</b></li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #cardQuantity let-row let-selected="selected">
+  @let name = (row.name | translate);
+  <div class="card-quantity">
+    <button roButton size="small" type="button" [attr.aria-label]="'npc.shop.removeCard' | translate: { name }"
+      (click)="setCardQuantity(row.id, row.count, row.name, selected - 1)">−</button>
+    <input type="number" inputmode="numeric" min="0" [max]="row.count" [value]="selected"
+      [attr.aria-label]="'npc.shop.cardQuantity' | translate: { name, max: row.count }"
+      (change)="setCardQuantity(row.id, row.count, row.name, $any($event.target).valueAsNumber)" />
+    <span aria-hidden="true">/ {{ row.count }}</span>
+    <button roButton size="small" type="button" [attr.aria-label]="'npc.shop.addCard' | translate: { name }"
+      [disabled]="selected >= row.count" (click)="setCardQuantity(row.id, row.count, row.name, selected + 1)">+</button>
+  </div>
+</ng-template>

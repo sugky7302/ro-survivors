@@ -178,3 +178,11 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
 .batch-report { max-height: 180px; overflow-y: auto; }
 .batch-report p { margin: 2px 0; }
 .batch-report ol { margin: 4px 0 0; padding-left: 2.5em; }
+
+.workshop-visit-notice {
+  padding: 6px 12px;
+  margin: 0;
+  color: var(--ro-text);
+  background: var(--ro-panel);
+}
+.workshop-visit-notice p { margin: 0 0 5px; }

@@ -52,6 +52,66 @@ async function setup() {
 }
 
 describe('ro-blacksmith-dialog 原作版面', () => {
+  it('升階缺兩種資源時可分流，分解保留原裝備並還原升階草稿', async () => {
+    const { fixture, character, stash } = await setup();
+    const storage = TestBed.inject(LOCAL_STORAGE_PORT);
+    fixture.componentRef.setInput('character', { ...character, id: 'dust-visit-smith', equipped: {} });
+    fixture.componentRef.setInput('stash', {
+      ...stash, kafra: 0, forgeDust: 0,
+      inventory: [
+        ...stash.inventory.map((gear) => gear.uid === 'w1'
+          ? { ...gear, quality: ForgeQuality.Legendary, affixes: [{ stat: 'str', value: 3, tier: 1 }] }
+          : gear),
+        { uid: 'salvage', itemId: 1104, quality: ForgeQuality.Epic, cards: [] },
+      ],
+    });
+    const smith = fixture.componentInstance;
+    const root: HTMLElement = fixture.nativeElement;
+    try {
+      smith.selectTab('upgrade');
+      smith.selectFilter('weapon');
+      smith.selectGear('w1');
+      fixture.detectChanges();
+      const option = root.querySelector<HTMLInputElement>('[data-choice-group] input[type="radio"]')!;
+      option.click();
+      fixture.detectChanges();
+      expect(root.querySelector('[data-supply-kafra]')).not.toBeNull();
+      root.querySelector<HTMLButtonElement>('[data-supply-dust]')!.click();
+      fixture.detectChanges();
+      expect(root.querySelector('button[data-uid="w1"]')).toBeNull();
+      expect(root.querySelector('[data-blocked][data-uid="w1"]')?.textContent).toContain('taller');
+      root.querySelector<HTMLButtonElement>('button[data-uid="salvage"]')!.click();
+      fixture.detectChanges();
+      root.querySelector<HTMLButtonElement>('[data-return-from-dismantle]')!.click();
+      fixture.detectChanges();
+      expect(smith.selectedGear()?.uid).toBe('w1');
+      expect(smith.filter()).toBe('weapon');
+      expect(root.querySelector<HTMLInputElement>('[data-choice-group] input[type="radio"]')?.checked).toBe(true);
+    } finally {
+      storage.remove('ro-survivors:blacksmith-tab');
+    }
+  });
+
+  it('從缺礦精煉開啟商人購買頁，離開後仍在同一件裝備且未精煉', async () => {
+    const { fixture, stash } = await setup();
+    fixture.componentRef.setInput('stash', { ...stash, materials: {} });
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[data-supply-ore]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(root.querySelector('ro-npc-shop #shop-buy')).not.toBeNull();
+    expect(root.querySelector('ro-npc-shop [data-buy-ore="1010"]')).not.toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-return-workshop]')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('ro-npc-shop')).toBeNull();
+    expect(root.querySelector('.cand[data-uid="w1"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector<HTMLButtonElement>('[data-refine]')?.disabled).toBe(true);
+    expect(fixture.componentInstance.selectedGear()?.refine).toBe(3);
+  });
+
   it('職業限制只標示不能穿戴的裝備，仍可選取加工', async () => {
     const { fixture, stash } = await setup();
     fixture.componentRef.setInput('stash', {

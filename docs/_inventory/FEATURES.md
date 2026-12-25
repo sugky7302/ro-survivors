@@ -72,8 +72,8 @@
 
 | # | slug | 功能 | FSD | 單機 | 證據來源 |
 |---|---|---|---|---|---|
-| D1 | `npc-shop` | 出售裝備換 Kafra 點數、購買礦石 | `widgets` 加 `features/npc-shop` | 簡化（只留本機分支） | t26 #23、t28 #16 |
-| D2 | `blacksmith` | 精煉、安全門檻、爆裝警告 | `features/refine-gear` | 保留 | t27 §8.4、t28 #17 |
+| D1 | `npc-shop` | 篩選並批次出售裝備與卡片換卡普拉點數，以共用報價購買礦石 | `widgets` 加 `features/npc-shop` | 簡化（只留本機分支） | t26 #23、t28 #16 |
+| D2 | `blacksmith` | 精煉、安全門檻、爆裝警告、原位補礦與缺料來源 | `features/refine-gear` | 保留 | t27 §8.4、t28 #17 |
 | D3 | `jeweler` | 寶石合成、打洞、鑲嵌、粉塵 | `entities/jewel` 加 `features/jewel-crafting` | 保留 | t28 #18 |
 | D4 | `pets` | 寵物收藏、攜帶、親密度、配件、進化 | `entities/pet` 加 `features/manage-pets` | 保留 | t26 #21、t28 #19 |
 | D5 | `cosmetics` | 外觀收藏、穿戴、造型師 | `entities/cosmetics` 加 `features/customize-look` | 保留 | t26 #22、t28 #20 |
