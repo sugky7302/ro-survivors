@@ -1,5 +1,8 @@
 {
   "flow": {
+    "searchLabel": "Buscar",
+    "jobNavigation": "Classes, habilidades e talentos abrem a seção da classe selecionada.",
+    "promotionAction": "Ver requisitos",
     "title": "Enciclopédia",
     "sectionCount": "{n} capítulos",
     "search": "Buscar classes, habilidades e talentos…",

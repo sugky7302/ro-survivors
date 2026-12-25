@@ -24,19 +24,21 @@
   }
 </div>
 <section class="wk-job-summary">
+  @if (selected.icon) {
+    <img class="wk-job-icon" [src]="asset('icons/' + selected.icon + '.png')" alt="" width="44" height="44" />
+  }
   <h2 tabindex="-1" [attr.data-wiki-job-heading]="selected.key" [attr.data-wiki-entry]="selected.key">
-    @if (selected.icon) { <img [src]="asset('icons/' + selected.icon + '.png')" alt="" width="34" height="34" /> }
     {{ selected.name | translate }}
     <small>{{ (selected.job.rank === 2 ? 'job.rank.second' : 'job.rank.first') | translate }}</small>
     @if (!selected.playable) { <small class="wk-dev">{{ 'wiki.guide.inDevelopment' | translate }}</small> }
   </h2>
-  <p>{{ selected.desc | translate }}</p>
+  <p class="wk-job-description">{{ selected.desc | translate }}</p>
   <dl class="wk-job-stats">
     @for (stat of selected.stats; track stat.label) {
       <div><dt>{{ stat.label | translate }}</dt><dd>{{ stat.value }}</dd></div>
     }
   </dl>
-  <p>{{ selected.scaling | translate }}
+  <p class="wk-job-meta">{{ selected.scaling | translate }}
     @if (selected.start) {
       · {{ 'wiki.guide.startingSkill' | translate }}
       {{ ('skill.' + keySegment(selected.start.id) + '.name') | translate }}
@@ -50,14 +52,21 @@
   <ro-wiki-skills [jobId]="selected.job.id" [jobName]="selected.name" [showTypes]="chapter() === 'skills'" />
 </section>
 <section class="wk-job-piece">
-  <h3 tabindex="-1" data-wiki-jump="talents">{{ 'wiki.atlas.talents' | translate }}</h3>
-  <p>{{ 'wiki.flow.readOnly' | translate }}</p>
-  @if (selected.talents[0]; as talent) {
-    <ng-container [ngTemplateOutlet]="talentCard" [ngTemplateOutletContext]="{ $implicit: talent }" />
-    @if (selected.talents.length > 1) {
+  <header class="wk-piece-title">
+    <h3 tabindex="-1" data-wiki-jump="talents">{{ 'wiki.atlas.talents' | translate }}</h3>
+    <p>{{ 'wiki.flow.readOnly' | translate }}</p>
+  </header>
+  @let preview = talentPreviewCount();
+  @if (selected.talents.length) {
+    <div class="wk-talent-preview">
+      @for (card of selected.talents.slice(0, preview); track card.id) {
+        <ng-container [ngTemplateOutlet]="talentCard" [ngTemplateOutletContext]="{ $implicit: card }" />
+      }
+    </div>
+    @if (selected.talents.length > preview) {
       <details class="wk-job-more" [open]="chapter() === 'talents'">
-        <summary>{{ 'wiki.flow.moreTalents' | translate: { n: selected.talents.length - 1 } }}</summary>
-        @for (card of selected.talents.slice(1); track card.id) {
+        <summary>{{ 'wiki.flow.moreTalents' | translate: { n: selected.talents.length - preview } }}</summary>
+        @for (card of selected.talents.slice(preview); track card.id) {
           <ng-container [ngTemplateOutlet]="talentCard" [ngTemplateOutletContext]="{ $implicit: card }" />
         }
       </details>
@@ -67,8 +76,20 @@
   }
 </section>
 @if (selected.base || selected.promotions.length) {
-  <details class="wk-job-piece wk-job-more">
-    <summary>{{ 'wiki.flow.promotion' | translate }}</summary>
+  <details class="wk-job-piece wk-job-more wk-promotion">
+    <summary>
+      <strong>{{ 'wiki.flow.promotion' | translate }}
+        @if (selected.base; as base) { · {{ 'wiki.guide.comesFrom' | translate }} {{ jobName(base) | translate }} }
+      </strong>
+      <span>{{ 'wiki.flow.promotionAction' | translate }} ▾</span>
+    </summary>
+    @if (promotionGate; as gate) {
+      <p>{{ 'wiki.guide.jobLv' | translate }} {{ gate.jobLvMin }} · GS {{ gate.gsMin }}
+        @if (promotionMvpName; as mvp) {
+          · {{ 'wiki.guide.defeatMvp' | translate: { mvp: (mvp | translate) } }}
+        }
+      </p>
+    }
     <p class="wk-p" [innerHTML]="'wiki.guide.atBJobLv0BThePronteraCastleStoryOpensWhereYou' | translate: promotionArgs"></p>
     @if (selected.base; as base) { <p>{{ 'wiki.guide.comesFrom' | translate }} {{ jobName(base) | translate }}</p> }
     @if (selected.promotions.length) {
@@ -82,13 +103,13 @@
 
 <ng-template #talentCard let-talent>
   <article data-talent tabindex="-1" class="wk-job-talent" [attr.data-wiki-entry]="talent.id">
-    <header>
-      @if (talentIcon(talent.icon); as icon) { <img [src]="icon" alt="" width="24" height="24" /> }
-      <b>{{ talent.nameKey | translate }}</b>
+    @if (talentIcon(talent.icon); as icon) { <img [src]="icon" alt="" width="24" height="24" /> }
+    <b>{{ talent.nameKey | translate }}</b>
+    <span class="wk-talent-cost">
       <small>{{ ('talent.pool.filter.' + tiers[talent.rarity]) | translate }}</small>
       <small>{{ 'talent.pool.cost' | translate: { n: talent.cost } }}</small>
       <small>{{ 'wiki.flow.maxRank' | translate: { n: talent.maxRank } }}</small>
-    </header>
+    </span>
     <p>{{ talent.descriptionKey | translate }}</p>
   </article>
 </ng-template>

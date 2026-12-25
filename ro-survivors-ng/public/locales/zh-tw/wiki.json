@@ -1,5 +1,8 @@
 {
   "flow": {
+    "searchLabel": "搜尋",
+    "jobNavigation": "職業、技能與天賦章節直達目前職業的對應段落。",
+    "promotionAction": "查看條件",
     "title": "百科全書",
     "sectionCount": "{n} 個章節",
     "search": "搜尋職業、技能、天賦…",

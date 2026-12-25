@@ -108,6 +108,8 @@ export interface WikiCalcInput {
 
 ## 8. 驗收條件
 
+- [ ] 以 [agy Figma](https://www.figma.com/design/KMhqMFT1r2oZwuMitskTPZ?node-id=5-460) 驗證桌面與手機的職業摘要、技能、天賦清單及轉職條件。
+
 - [ ] 從搜尋結果開啟技能時，完整展開說明，將條目捲到內容區頂端，並標示鍵盤焦點。
 
 - [ ] 可從標題畫面與普隆德拉大廳開啟 `ro-read-wiki`，20 個單機章節（含 `jewels`、無 `online`）皆正常切換。

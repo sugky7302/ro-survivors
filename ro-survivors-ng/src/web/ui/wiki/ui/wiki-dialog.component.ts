@@ -138,10 +138,13 @@ export interface WikiReturn {
       </span>
       <div class="wiki-body">
         <div class="wk-search-row">
-          <input #search type="search" class="wk-search" autocomplete="off" spellcheck="false"
-            [attr.aria-label]="'wiki.guide.searchTheWiki' | translate"
-            [placeholder]="'wiki.flow.search' | translate" [value]="searchQuery()"
-            (input)="onSearchInput($event)" (focus)="showResults.set(true)" />
+          <label class="wk-search-field">
+            <span>{{ 'wiki.flow.searchLabel' | translate }}</span>
+            <input #search type="search" class="wk-search" autocomplete="off" spellcheck="false"
+              [attr.aria-label]="'wiki.guide.searchTheWiki' | translate"
+              [placeholder]="'wiki.flow.search' | translate" [value]="searchQuery()"
+              (input)="onSearchInput($event)" (focus)="showResults.set(true)" />
+          </label>
           <select class="wk-chapter-select" [attr.aria-label]="'wiki.atlas.chapter' | translate" #chapter
             (change)="openSelected(chapter.value)">
             @for (group of groups; track group.label) {
@@ -662,9 +665,12 @@ export interface WikiReturn {
           }
         </section>
       </div>
-      @if (canReturn()) {
+      @if (canReturn() || isJobChapter(activeSection())) {
         <div roWindowFooter class="wk-footer">
-          <button type="button" roButton size="small" (click)="closed.emit()">{{ 'wiki.flow.returnSource' | translate }}</button>
+          @if (canReturn()) {
+            <button type="button" roButton size="small" (click)="closed.emit()">{{ 'wiki.flow.returnSource' | translate }}</button>
+          }
+          <span>{{ 'wiki.flow.jobNavigation' | translate }}</span>
         </div>
       }
     </ro-window>

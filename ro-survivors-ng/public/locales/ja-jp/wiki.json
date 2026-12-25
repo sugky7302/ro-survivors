@@ -1,5 +1,8 @@
 {
   "flow": {
+    "searchLabel": "検索",
+    "jobNavigation": "職業、スキル、才能から選択中の職業の該当箇所に移動できます。",
+    "promotionAction": "条件を見る",
     "title": "百科事典",
     "sectionCount": "全 {n} 章",
     "search": "職業、スキル、才能を検索…",

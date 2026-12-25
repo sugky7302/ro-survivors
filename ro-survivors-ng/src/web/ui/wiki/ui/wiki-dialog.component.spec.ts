@@ -241,6 +241,9 @@ it('職業章切換到騎士後顯示來源職業、生命與坐騎', async () =
   expect(wiki.text('.wk-job-summary')).toMatch(/坐騎\s*大嘴鳥/);
   expect(wiki.text('.wk-job-toolbar')).toContain('劍士');
   expect(wiki.page.querySelector('.wk-job-summary .wk-dev')).toBeNull();
+  expect(wiki.page.querySelectorAll('.wk-talent-preview [data-talent]')).toHaveLength(5);
+  expect(wiki.page.querySelectorAll('[data-talent]').length).toBeGreaterThan(5);
+  expect(wiki.page.querySelector('.wk-promotion summary')?.textContent).toContain('劍士');
 });
 
 it('裝備章顯示階級說明與各級精煉礦石、成功率與強度', async () => {

@@ -1,5 +1,8 @@
 {
   "flow": {
+    "searchLabel": "Search",
+    "jobNavigation": "Jobs, skills, and talents jump to the matching part of the selected job.",
+    "promotionAction": "View requirements",
     "title": "Encyclopedia",
     "sectionCount": "{n} chapters",
     "search": "Search jobs, skills, and talents…",

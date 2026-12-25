@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { isPlayableJob, JOB_LEVEL_CAP } from '@game/characters';
 import { getFirstJobs, getJob, getSecondJobs, JobId, jobTranslationKey, type JobDef } from '@game/jobs';
 import { getSkill } from '@game/skills';
+import { getMonster } from '@game/monsters';
+import { getStageById } from '@game/stages';
 import { AssetManifestService, resolveAssetUrl, resolveManifestIconUrl } from '@web/adapters/assets';
 import { localeKeySegment, TranslatePipe } from '@web/adapters/locale';
 import { QUALITY_ORDER } from '@web/shared/quality-colors';
@@ -51,6 +53,14 @@ export class WikiJobsComponent {
   readonly calculator = output<JobId>();
   readonly characterJob = output<JobId>();
   protected readonly tiers = QUALITY_ORDER;
+  private readonly compactScreen = signal(false);
+  protected readonly talentPreviewCount = computed(() => this.compactScreen() ? 3 : 5);
+  protected readonly promotionGate = getStageById('prt_castle', false);
+  protected readonly promotionMvpName = (() => {
+    const previous = this.promotionGate?.prerequisiteStageId;
+    const mvp = previous && getStageById(previous, false)?.mvp.id;
+    return mvp ? getMonster(mvp)?.name : undefined;
+  })();
   protected readonly jobName = jobTranslationKey;
   protected readonly keySegment = localeKeySegment;
   protected readonly promotionArgs = { 0: JOB_LEVEL_CAP[1], 1: JOB_LEVEL_CAP[2] };
@@ -74,6 +84,16 @@ export class WikiJobsComponent {
       ],
     };
   });
+
+  /** 依目前視窗寬度調整天賦摘要列數；完整圖鑑仍可展開。 */
+  constructor() {
+    if (typeof matchMedia !== 'function') return;
+    const media = matchMedia('(max-width: 720px)');
+    this.compactScreen.set(media.matches);
+    const onChange = (event: MediaQueryListEvent) => this.compactScreen.set(event.matches);
+    media.addEventListener('change', onChange);
+    inject(DestroyRef).onDestroy(() => media.removeEventListener('change', onChange));
+  }
 
   /** 驗證職業選單的值，並保留女性別名所用的檢視鍵。 */
   protected chooseJob(value: string): void {

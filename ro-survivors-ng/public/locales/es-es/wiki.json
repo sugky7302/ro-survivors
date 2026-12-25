@@ -1,5 +1,8 @@
 {
   "flow": {
+    "searchLabel": "Buscar",
+    "jobNavigation": "Profesiones, habilidades y talentos abren la sección correspondiente de la profesión elegida.",
+    "promotionAction": "Ver requisitos",
     "title": "Enciclopedia",
     "sectionCount": "{n} capítulos",
     "search": "Buscar profesiones, habilidades y talentos…",

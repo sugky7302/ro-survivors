@@ -1,3 +1,21 @@
+<div id="wk-skill-list" class="wk-skill-list">
+  @let cards = skillCards();
+  @for (card of cards.slice(0, 3); track card.id) {
+    <ng-container [ngTemplateOutlet]="skillCard" [ngTemplateOutletContext]="{ $implicit: card }" />
+  } @empty {
+    <p class="stg-empty">{{ 'wiki.guide.thisJobHasNoSkillsOfItsOwnYet' | translate }}</p>
+  }
+</div>
+@if (skillCards().length > 3) {
+  <details class="wk-skill-more">
+    <summary>{{ 'wiki.flow.moreSkills' | translate: { n: skillCards().length - 3 } }}</summary>
+    <div class="wk-skill-list">
+      @for (card of skillCards().slice(3); track card.id) {
+        <ng-container [ngTemplateOutlet]="skillCard" [ngTemplateOutletContext]="{ $implicit: card }" />
+      }
+    </div>
+  </details>
+}
 <details class="wk-skill-guide" [open]="showTypes()">
   <summary>{{ 'wiki.guide.upgradesBySkillType' | translate }}</summary>
 <section class="stg-sec wk-box">
@@ -31,24 +49,6 @@
 </section>
 
 </details>
-<div id="wk-skill-list" class="wk-skill-list">
-  @let cards = skillCards();
-  @for (card of cards.slice(0, 3); track card.id) {
-    <ng-container [ngTemplateOutlet]="skillCard" [ngTemplateOutletContext]="{ $implicit: card }" />
-  } @empty {
-    <p class="stg-empty">{{ 'wiki.guide.thisJobHasNoSkillsOfItsOwnYet' | translate }}</p>
-  }
-</div>
-@if (skillCards().length > 3) {
-  <details class="wk-skill-more">
-    <summary>{{ 'wiki.flow.moreSkills' | translate: { n: skillCards().length - 3 } }}</summary>
-    <div class="wk-skill-list">
-      @for (card of skillCards().slice(3); track card.id) {
-        <ng-container [ngTemplateOutlet]="skillCard" [ngTemplateOutletContext]="{ $implicit: card }" />
-      }
-    </div>
-  </details>
-}
 <ng-template #skillCard let-card>
   <details class="wk-skill" [attr.data-sk]="card.id" [attr.data-wiki-entry]="card.id">
     <summary class="wk-skill-head">
