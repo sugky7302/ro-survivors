@@ -8,6 +8,7 @@ import {
   Component,
   ElementRef,
   HostListener,
+  Injector,
   NgZone,
   OnDestroy,
   ViewChild,
@@ -337,6 +338,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   private readonly zone = inject(NgZone);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   private readonly route = inject(ActivatedRoute);
   private readonly characters = inject(CharacterRepository);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
@@ -776,12 +778,21 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected openTowerJob(): void {
     this.towerJobHint.set(true);
     this.openCharacterPanel();
+    this.focusTowerDestination('ro-character-panel [role="tab"][aria-selected="true"]');
   }
 
   /** 從塔守護者查看下一區的對應關卡，由玩家決定是否出發。 */
   protected openTowerStage(stageId: string): void {
     this.towerStageHint.set(stageId);
     this.openStageWindow();
+    this.focusTowerDestination('ro-world-map .pin[aria-pressed="true"]');
+  }
+
+  /** 在同一個對話框切換捷徑頁面後，將焦點交給新頁的作用中項目。 */
+  private focusTowerDestination(selector: string): void {
+    afterNextRender(() => {
+      this.dialogRef?.nativeElement.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+    }, { injector: this.injector });
   }
 
   /** 再次檢查資格與選層範圍，再進入共用的出發流程。 */

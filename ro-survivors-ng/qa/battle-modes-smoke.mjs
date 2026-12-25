@@ -72,6 +72,7 @@ try {
   await cdp.wait(async () => cdp.evaluate(() =>
     Math.abs(document.querySelector('.demo-track').valueAsNumber - 90) < 4));
   const middle = await cdp.evaluate(() => document.querySelector('.demo-track').valueAsNumber);
+  await cdp.evaluate(() => document.querySelector('.demo-track').focus());
   await cdp.pressKey('ArrowLeft');
   await cdp.wait(async () => cdp.evaluate(
     expected => document.querySelector('.demo-track').valueAsNumber === expected, middle - 30));

@@ -13,7 +13,7 @@ describe('地區與首領血條', () => {
     await i18n.preloadDomains(['stage']);
     await i18n.setLocale('zh-TW');
     const name = resolveBattleAreaName('endless', 'endless', (k) => i18n.translate(k));
-    expect(name).toBe('魔物終結塔');
+    expect(name).toBe('無盡之塔');
     expect(name).not.toBe('endless');
   });
 
