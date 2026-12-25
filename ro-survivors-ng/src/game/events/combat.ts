@@ -95,6 +95,8 @@ export interface CombatSoundFeedback {
   readonly limit?: number;
   readonly minIntervalMs?: number;
   readonly voiceKey?: string;
+  /** 已排入武器接觸批次的音效可在接觸後依此偏移起音。 */
+  readonly afterContactMs?: number;
 }
 
 /** 戰鬥結算與首領演出共用的事件，保留命中群組身分。 */

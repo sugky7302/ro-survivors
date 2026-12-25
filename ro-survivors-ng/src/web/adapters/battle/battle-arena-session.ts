@@ -29,7 +29,7 @@ import type { WalkGrid } from '@engine';
 import {
   CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS, playBattleAudio, resolveBattleBgmTrack,
 } from '@web/adapters/audio/battle';
-import { BattleScene } from './lib/battle-visuals';
+import { createBattleScene, type BattleScene } from './lib/battle-visuals';
 import type { BattleSceneDamageNumberOptions, MeleeContactPose } from '@renderer';
 import {
   canBattleClickMove, computeBattleClickPath, findClickWarp, resolveBattleMoveInput,
@@ -157,7 +157,7 @@ export class BattleArenaSession {
     private readonly translate: Pick<TranslateService, 'translate'>,
   ) {
     this.activeReplay.set(options.replay ?? null);
-    this.recordSeed = options.replay?.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+    this.recordSeed = options.replay?.seed ?? options.config.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
     if (!options.replay && options.config.stageId === 'endless') {
       this.recorder = new TowerRecorder(this.recordSeed, Date.now(), SIMULATION_HZ);
     }
@@ -251,7 +251,8 @@ export class BattleArenaSession {
     if (this.driver.signal.aborted) return;
     const canvas = this.elements.canvas;
     const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
-    const scene = new BattleScene(
+    const scene = createBattleScene(
+      () => this.preferences().fxQuality,
       canvas, manifest, mapId, this.options.damageNumbers, size, undefined,
       this.elements.monsterHpCanvas, this.elements.multiCastNotice,
     );

@@ -1,4 +1,8 @@
 {
+  "gunpowderBash": {
+    "name": "Golpe de pólvora",
+    "description": "Con Golpe y Explosión Magnum aprendidos, el primer impacto de Golpe enciende un anillo. Cada enemigo dentro recibe daño de fuego una vez sin retroceso."
+  },
   "echo": {
     "name": "Resonancia de eco",
     "description": {

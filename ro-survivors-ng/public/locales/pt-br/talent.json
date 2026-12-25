@@ -1,4 +1,8 @@
 {
+  "gunpowderBash": {
+    "name": "Golpe de Pólvora",
+    "description": "Com Golpe e Impacto Explosivo aprendidos, o primeiro acerto de Golpe acende um anel no ponto de impacto. Cada inimigo no anel sofre dano de fogo uma vez, sem repulsão."
+  },
   "echo": {
     "name": "Ressonância de eco",
     "description": {

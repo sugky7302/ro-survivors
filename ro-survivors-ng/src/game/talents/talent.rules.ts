@@ -13,6 +13,7 @@ import {
   TALENT_RANK_POINT_CAPS,
 } from './talents.catalog';
 import type { TalentNodeDefinition } from './talents.schema';
+import { GUNPOWDER_BASH } from './gunpowder-bash';
 
 const JOB_TALENTS_CACHE = new Map<JobId, readonly TalentNodeDefinition[]>();
 
@@ -64,7 +65,7 @@ const retiredIds = new Set(Object.values(TALENT_CATALOG).filter(hasOnlyRetiredEf
 
 /** 判斷目錄節點是否可供新配點與抽卡使用。歷史節點仍供舊局還原。 */
 export function isPoolTalent(node: TalentNodeDefinition | undefined): boolean {
-  return !!node && !retiredIds.has(node.id);
+  return !!node && node.id !== GUNPOWDER_BASH.id && !retiredIds.has(node.id);
 }
 
 /** 取得不含進階路線的基礎天賦，供職業圖鑑、試煉與一般試算使用。 */

@@ -15,6 +15,8 @@ import { type ProjectileCarry, type RuntimeProjectile, SKILL_EFFECT_SHAKES } fro
 import { artisanStrike } from '../equipment/gear-effects/gear-effect-runtime';
 import { convertedBoltStats } from './battle-stat-projection';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import { hasGunpowderBashSkills } from '../progression/talent-cards';
+import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSkillHost = Pick<BattleSimulationContext,
@@ -229,6 +231,9 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     aimX: this.aimX,
     aimY: this.aimY,
     ownedSkills: this.skills,
+    ...(this.config.expeditionPlan?.pickedTalents?.[GUNPOWDER_BASH.id] && hasGunpowderBashSkills(this.skills) && {
+      gunpowderBash: true as const,
+    }),
     stats,
     derived,
     ...(converted && { convertedBoltPower: skillProjection(converted) }),

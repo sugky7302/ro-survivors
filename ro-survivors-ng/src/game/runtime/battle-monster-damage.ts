@@ -34,6 +34,7 @@ import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
 import { triggerAt } from './battle-gear-triggers';
 import { convertedBoltStats } from './battle-stat-projection';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import { burstGunpowderBash, GUNPOWDER_BASH_PART } from './battle-gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleMonsterDamage = Pick<BattleSimulationContext,
@@ -46,7 +47,7 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'monsterScalingRules' | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng'
   | 'playerX' | 'playerY' | 'scheduled' | 'secondJobSkillRules'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
-  | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
+  | 'damageMonsterWithPipeline' | 'dealSkillDamage' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules' | 'waveState'
 >;
 
@@ -200,6 +201,11 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }): void {
   const { monster } = params;
   if (!this.canTargetMonster(monster)) return;
+  const contact = params.meleeContact;
+  const triggersGunpowder = params.skillId === 'bash' && contact?.gunpowderBash === 'ready' &&
+    !params.autoCast && !params.hitContext?.copy && !params.hitContext?.extraEcho && !params.hitContext?.triggerOrigin;
+  const isGunpowderDamage = params.skillId === 'magnum' && params.part === GUNPOWDER_BASH_PART;
+  const { x: hitX, y: hitY } = monster;
   // 原作 dmg 0 的技能（`Ye("frost_diver"…, dmg:F(0))`）只套用命中狀態，不造成傷害。
   // 太陽的溫暖本體只建立光環，只有正式區域脈衝可以使用技能處理器設定的傷害。
   const warmthPulse = this.config.starSkillRules && params.zonePulse && params.skillId === 'warmth_sun';
@@ -324,7 +330,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   };
   if (!suppressProcs && result.amount > 0) triggerSnowCards(this, monster, result.amount, result.crit);
   // 版 1 仍即時縮短冷卻。版 2 只刷新計時，步進時讀取當下普攻頻率。
-  if (result.crit) {
+  if (result.crit && !isGunpowderDamage) {
     const spark = applySpark(this.gearEffectState, this.gearEffectIds);
     if (spark > 0 && this.gearEffectRules === 1) {
       for (const slot of this.skills) slot.cooldownMs = Math.max(0, slot.cooldownMs * (1 - spark));
@@ -349,7 +355,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const hindsightCast = params.skillId === 'hindsight' ? HINDSIGHT_BOLT_AUDIO[params.element]?.cast : undefined;
   if (hindsightCast) this.events.push({ type: 'sfx', sound: hindsightCast, volume: skillCastVolume(hindsightCast, 0.3), limit: 3 });
   const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
-  const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
+  const hitSound = isGunpowderDamage ? undefined : battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
     typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
   if (params.skillId === 'soul_strike') {
     this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 30, fx: 'fx_soul_strike_hit' });
@@ -476,6 +482,9 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }
 
   if (endow) this.applyEndowSplash(monster, params.rawDamage);
+  if (triggersGunpowder && contact && hpBeforeHit > monster.hp) {
+    burstGunpowderBash(this, contact, hitX, hitY);
+  }
 }
 
 /** 讓地屬性武器命中時震及鄰近敵人。濺射不觸發額外的裝備或附魔效果。 */
@@ -603,15 +612,18 @@ export function applyRawDamageToMonster(
     ...(part ? { part } : {}),
   };
   if (numberSeries && hitSound) cumulativeHitSounds.set(event, hitSound);
-  const hurtSound = !killed && !status ? monster.def.hurtSound : undefined;
+  const isGunpowderDamage = skillId === 'magnum' && part === GUNPOWDER_BASH_PART;
+  const hurtSound = !killed && !status && !isGunpowderDamage ? monster.def.hurtSound : undefined;
   if (meleeContact) {
     meleeContact.contacts.set(monster.id, { defeated: killed });
     const sound = hitSound ?? meleeContact.fallbackSound;
-    if (sound) meleeContact.events.push(sound);
+    if (sound && !isGunpowderDamage) meleeContact.events.push(sound);
     if (hurtSound) meleeContact.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
     meleeDamageTargets.set(event, monster.id);
     atMeleeContact(event, meleeContact);
-    meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 44, fx: `fx_${skillId}`, durationMs: 320 });
+    if (!isGunpowderDamage && !meleeContact.gunpowderBash) {
+      meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 44, fx: `fx_${skillId}`, durationMs: 320 });
+    }
   }
   if (skillAtom && feedbackDelayMs && feedbackDelayMs > 0) {
     this.atomHost.schedule(feedbackDelayMs, { kind: 'hitFeedback', targetId: monster.id, hurtSound, event });
