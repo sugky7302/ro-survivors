@@ -47,7 +47,7 @@ interface Publication { locale: PublicationLocale; title: string; sectionIds: re
 
 - **localStorage**　`ro-survivors.news-seen` 儲存版本索引中的 `revision` 字串。文件頁可讀取 `ro-survivors:settings.lang`。
 - **v1 存檔**　無對應欄位。
-- 依 `changelog-index.data.json` 的順序讀取 `public/locales/<語系>/changelog/` 中的 `standalone.json` 及 `archive.json`。發布新版本時，同步新增五語系的版本 key 並更新 `revision`。日文與巴葡沿用英文稿。
+- 依 `changelog-index.data.json` 的順序讀取 `public/locales/<語系>/changelog/` 中的 `standalone.json`。發布新版本時，同步新增五語系的版本 key 並更新 `revision`。日文與巴葡沿用英文稿。
 
 ## 5.1 與 my-ro-survivors 對照
 
@@ -95,3 +95,4 @@ interface Publication { locale: PublicationLocale; title: string; sectionIds: re
 | 2026-12-09 | 新增 1.3.0 單機版公告。 | 只列單機相關條目（獵鷹、特殊副本、職業經驗上限、坐騎、Ms008 獎品），省略組隊與 fork 同步提醒。公告索引版本改為 1.3.0，五語系齊備。 | 待提交 | 已實作（第 299 批） |
 | 2026-12-09 | 在最新消息加入重寫版更新。 | 「RO Survivors NG」置於原作前面。「今日更新」取最新 NG 公告。標題和設定使用由 Git 歷史計算的版本。 | 待提交 | 第 301 批 |
 | 2026-12-09 | 標題主畫面只從右上角「最新消息」提供完整更新紀錄。 | 原作設有「今日更新」摘要。新版由工具列開啟公告視窗，開啟時載入 NG 與原作紀錄。 | 待提交 | 已實作（第 338 批） |
+| 2026-12-25 | 最新消息只保留本專案的版本日誌。`0.1.0` 改為單機版版本日誌摘要，最上方寫「從 www.ro-survivors.com 移植」。 | 移除原作各版公告。移植來源網址以安全連結呈現。 | 待提交 | 已實作 |

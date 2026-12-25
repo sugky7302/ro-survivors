@@ -7,7 +7,7 @@ import { ChangelogComponent } from './changelog.component';
 
 useLocaleFixtures();
 
-it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版說明與切換語系並保留已讀', async () => {
+it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至移植版本與切換語系並保留已讀', async () => {
   const values = new Map<string, string>();
   TestBed.configureTestingModule({
     providers: [
@@ -40,15 +40,12 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     root.querySelector<HTMLButtonElement>('.sp-news-btn')!.click();
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body h2')?.textContent).toContain('0.5.0');
+      expect(root.querySelector('.news-body h2')?.textContent).toContain('0.12.2');
     });
 
-    // NG 公告排列在原作紀錄之前，預設停在最新的 NG 版本。
     const tabs = root.querySelectorAll<HTMLButtonElement>('#news-tabs button[role="tab"]');
+    expect(tabs).toHaveLength(6);
     expect(tabs[0].classList.contains('active')).toBe(true);
-    expect([...root.querySelectorAll('.news-series')].map((entry) => entry.textContent?.trim())).toEqual([
-      'RO Survivors NG', 'Original',
-    ]);
     expect(root.querySelector('.news-body .news-tag')).toBeTruthy();
 
     const revision = values.get('ro-survivors.news-seen');
@@ -59,27 +56,23 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至單機版�
     await i18n.setLocale('zh-TW');
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('0.5.0');
+      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('0.12.2');
     });
 
-    const original = root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="5"]')!;
-    original.click();
+    const ported = root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="5"]')!;
+    ported.click();
     fixture.detectChanges();
-    expect(root.querySelector('.news-body h3')?.textContent).toBe('版本更新內容');
-    original.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    const link = root.querySelector<HTMLAnchorElement>('.news-body a')!;
+    expect(link.getAttribute('href')).toBe('https://www.ro-survivors.com');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    ported.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     fixture.detectChanges();
-    expect(root.querySelector('.news-body h2')?.textContent).toContain('1.2.0');
-
-    root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="8"]')!.click();
-    fixture.detectChanges();
-    expect(root.querySelector('.news-body h2')?.textContent).toBe('開源單機版');
-
+    expect(root.querySelector('.news-body h2')?.textContent).toContain('0.12.2');
+    ported.click();
     await i18n.setLocale('ja');
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body[lang="en"] h2')?.textContent).toBe(
-        'Open-source single-player edition',
-      );
+      expect(root.querySelector('.news-body[lang="en"]')?.textContent).toContain('Ported from');
     });
     expect(values.get('ro-survivors.news-seen')).toBe(revision);
     fixture.destroy();

@@ -1,6 +1,20 @@
 {
   "heading": "Novedades de la versión",
   "ngReleases": {
+    "v0p12p2": {
+      "version": "0.12.2",
+      "date": "25 de diciembre de 2026",
+      "changes": {
+        "1": "[Cambio] Ventana de personaje: las ocho pestañas comparten la cabecera y el retrato de la ciudad muestra las dos barras de EXP.",
+        "2": "[Cambio] Equipo y estado: las ranuras rodean al personaje y muestran siete atributos, con retirada de cartas por pieza o completa. En pantallas táctiles, mantén pulsado para repartir puntos.",
+        "3": "[Cambio] Mochila y álbum de cartas: nuevo diseño de mochila, descripciones y álbum. Inserta y retira cartas desde su detalle.",
+        "4": "[Cambio] Mascotas: nueva colección y ficha, con filtro de obtenidas y páginas.",
+        "5": "[Cambio] Preparación de expedición: nuevo diseño con cupo de destierro y temporizador plegable.",
+        "6": "[Cambio] Herrero: nuevo diseño de los talleres de forja y ascenso.",
+        "7": "[Arreglo] Talleres en móvil: las ventanas de forja y ascenso se cierran correctamente.",
+        "8": "[Arreglo] Campo de entrenamiento: corregido el texto del botón del jefe de práctica."
+      }
+    },
     "v0p5p0": {
       "version": "0.5.0",
       "date": "22 de diciembre de 2026",
@@ -56,49 +70,15 @@
     "v0p1p0": {
       "version": "0.1.0",
       "date": "6 de diciembre de 2026",
+      "origin": "Portado desde www.ro-survivors.com",
       "changes": {
-        "1": "[Nuevo] Aventura en solitario: los personajes, el equipo y el progreso se guardan en el navegador. Exporta la partida desde la selección de personaje.",
-        "2": "[Nuevo] Torre sin fin: supera pisos, compra mejoras y consulta las repeticiones locales.",
-        "3": "[Nuevo] Festival de los Faroles: usa incienso, consigue premios y consulta el historial en solitario.",
-        "4": "[Nuevo] Resultados: consulta el botín de la partida y el daño de cada habilidad.",
-        "5": "[Cambio] Aspecto: el equipo, los colores y la mascota que usas en la plaza te acompañan al combate.",
-        "6": "[Arreglo] Refinamiento: si un fallo destruye una pieza, el juego muestra el resultado y retira sus cartas."
-      }
-    }
-  },
-  "releases": {
-    "v1p3p0": {
-      "version": "1.3.0",
-      "date": "8 de diciembre de 2026",
-      "changes": {
-        "1": "[Nuevo] Halcón del hunter: tras aprender Golpe de la tormenta, el halcón descansa en tu hombro y se lanza contra los objetivos al usar sus habilidades.",
-        "2": "[Nuevo] Mazmorra especial: consulta sus reglas, premios y jefes.",
-        "3": "[Cambio] Tope de EXP de job: cada etapa usa ahora la suma de niveles de primer y segundo empleo.",
-        "4": "[Arreglo] Monturas: los Knight y Crusader vuelven a montar su Peco al aprender el talento de montura.",
-        "5": "[Arreglo] Premio de la mazmorra especial: al superarla obtienes la Baphomet Card una vez por partida, y viaja con la exportación e importación de la partida."
-      }
-    },
-    "v1p2p0": {
-      "version": "1.2.0",
-      "date": "7 de diciembre de 2026",
-      "changes": {
-        "1": "[Nuevo] Pirámide de Morroc: nuevo mapa y monstruos, con Osiris como MVP y ataques especiales para los jefes reforzados.",
-        "2": "[Nuevo] Accesos rápidos de combate: cambia al momento el botín reducido, el auto de cartas, el auto de cofres y la velocidad ×1/×2/×3.",
-        "3": "[Mejora] Combate y continuación en la pirámide: mejor persecución rodeando muros, colisiones y avisos de ataque; al continuar se conservan el personaje, el estado de los jefes y el tiempo de recogida que quedaba.",
-        "4": "[Cambio] Experiencia de job: sube el tope de experiencia de job en las etapas finales, como la pirámide, y mejora la subida tras el 2nd job.",
-        "5": "[Cambio] Equilibrio de skills: se refuerzan las patadas del Taekwon y el daño de algunas skills de 2nd job.",
-        "6": "[Arreglo] Botín con velocidad: ×2/×3 ya no reduce el botín de equipo, cartas y huevos de pet.",
-        "7": "[Mejora] Carga de recursos: la pirámide pesa menos y mantiene el mismo aspecto y sonido."
-      }
-    },
-    "v1p1p0": {
-      "version": "1.1.0",
-      "date": "6 de diciembre de 2026",
-      "changes": {
-        "1": "[Nuevo] Jobs ampliados y Endless Tower: Taekwon, Ninja y Gunslinger, con sus skills de 2nd job, talentos y la torre de hasta 60 pisos.",
-        "2": "[Nuevo] Equipo y colección: tienda de colección, creación y rotura de gemas, tintes y la mascota Serpent Lord por desafíos.",
-        "3": "[Nuevo] Copia del save: se puede previsualizar el personaje y el equipo antes de exportar o importar, y el progreso de la torre se guarda con él.",
-        "4": "[Arreglo] Talentos de job: se corrigen los requisitos de desbloqueo de Knight y Crusader."
+        "1": "[Nuevo] Juego de supervivencia: Espadachín, Mago, Arquero, Acólito, Ladrón y Mercader tienen habilidades, talentos y deidades. Elige una carta en cada subida de nivel.",
+        "2": "[Nuevo] Más clases: habilidades y talentos de segundo trabajo, además de Taekwon, Ninja y Pistolero.",
+        "3": "[Nuevo] Mapas: avanza desde los campos de Prontera, el Barco Hundido y Payon hasta Geffen, con minijefes, MVP y modo historia.",
+        "4": "[Nuevo] Equipo y colecciones: equipo por niveles, cartas, refinado, gemas, mascotas, tintes y logros.",
+        "5": "[Nuevo] Retos a largo plazo: la Torre sin Fin hasta el piso 60 y el evento del Festival de los Faroles.",
+        "6": "[Cambio] Equilibrio de clases: se reajustaron casi todas las habilidades y se añadieron elementos y niveles de cartas.",
+        "7": "[Nuevo] Juego sin conexión a cuentas: el progreso se guarda en el navegador y puedes previsualizar, exportar e importar partidas."
       }
     }
   }

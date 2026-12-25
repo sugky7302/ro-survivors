@@ -58,7 +58,7 @@ key `pet.training.title` 放在 `public/locales/zh-tw/pet.json`，檔內省略�
 | `battle.json`、`hud.json` | 戰鬥、HUD、升級選單、暫停結算 |
 | `stage.json`、`map.json` | 選關、地圖、關卡 |
 | `wiki.json`、`achievement.json`、`festival.json`、`tower.json` | 百科、成就、節慶、無盡之塔 |
-| `changelog/standalone.json`、`changelog/archive.json` | 單機版公告與歷史更新紀錄 |
+| `changelog/standalone.json` | NG 版本公告 |
 
 - 單一領域檔超過約 200 KB 時，再依第二段拆成子檔（例如 `skill.json` 拆成 `skill/swordman.json`），key 不變。
 - key 全部使用小寫英文與數字，單字之間用 camelCase，例如 `pet.training.needPet`。

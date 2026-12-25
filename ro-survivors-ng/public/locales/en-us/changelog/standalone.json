@@ -1,6 +1,20 @@
 {
   "heading": "Version highlights",
   "ngReleases": {
+    "v0p12p2": {
+      "version": "0.12.2",
+      "date": "December 25, 2026",
+      "changes": {
+        "1": "[Change] Character window: all eight tabs share one character header, and the town portrait shows both EXP bars.",
+        "2": "[Change] Equipment and status: slots sit on both sides of the character and show seven stats, with separate single-item and full card removal. Hold to allocate stats on touch.",
+        "3": "[Change] Bag and card book: new layouts for the bag, item tooltips and card book. Insert and remove cards from card details.",
+        "4": "[Change] Pets: new collection and detail layouts with an owned filter and pages.",
+        "5": "[Change] Expedition setup: new layout with a banish quota and a collapsible timer.",
+        "6": "[Change] Blacksmith: new layouts for the forge and tier upgrade workshops.",
+        "7": "[Fix] Mobile workshops: the forge and tier upgrade windows now close properly.",
+        "8": "[Fix] Training grounds: corrected the label of the practice boss button."
+      }
+    },
     "v0p5p0": {
       "version": "0.5.0",
       "date": "December 22, 2026",
@@ -56,49 +70,15 @@
     "v0p1p0": {
       "version": "0.1.0",
       "date": "December 6, 2026",
+      "origin": "Ported from www.ro-survivors.com",
       "changes": {
-        "1": "[New] Solo adventure: characters, gear and progress are saved in your browser. Export your save from character selection.",
-        "2": "[New] Endless Tower: climb floors, buy upgrades and watch local replays.",
-        "3": "[New] Lantern Festival: use incense, draw rewards and check your history while playing solo.",
-        "4": "[New] Run results: review your loot and each skill’s damage.",
-        "5": "[Change] Character appearance: your gear, colors and pet carry from town into battle.",
-        "6": "[Fix] Refining: when a failed refine destroys equipment, the game shows the result and clears its cards."
-      }
-    }
-  },
-  "releases": {
-    "v1p3p0": {
-      "version": "1.3.0",
-      "date": "December 8, 2026",
-      "changes": {
-        "1": "[New] Hunter's falcon: after learning Lightning Shock the falcon rests on your shoulder and dives at targets whenever you cast falcon skills.",
-        "2": "[New] Special dungeon: review its rules, prizes and bosses.",
-        "3": "[Change] Job EXP caps: each stage now uses the combined first- and second-job levels.",
-        "4": "[Fix] Mounts: Knights and Crusaders ride their Peco again after taking the mount talent.",
-        "5": "[Fix] Special dungeon prize: clearing it grants the Baphomet Card once per save, and it travels with save export and import."
-      }
-    },
-    "v1p2p0": {
-      "version": "1.2.0",
-      "date": "December 7, 2026",
-      "changes": {
-        "1": "[New] Morroc Pyramid: a new map and monsters, with Osiris as the MVP and special attacks for the reinforced bosses.",
-        "2": "[New] Combat shortcuts: switch reduced loot, card auto, chest auto and ×1/×2/×3 speed on the fly.",
-        "3": "[Improvement] Pyramid combat and resume: better wall-chasing, collisions and attack warnings; continuing keeps the character, boss state and leftover pickup time.",
-        "4": "[Change] Job experience: a higher job EXP cap in late stages such as the pyramid, and a faster climb after the 2nd job.",
-        "5": "[Change] Skill balance: Taekwon kicks are stronger and so is some 2nd job skill damage.",
-        "6": "[Fix] Speed loot: ×2/×3 no longer lowers gear, card and pet egg drops.",
-        "7": "[Improvement] Asset loading: the pyramid is smaller and keeps the same look and sound."
-      }
-    },
-    "v1p1p0": {
-      "version": "1.1.0",
-      "date": "December 6, 2026",
-      "changes": {
-        "1": "[New] Expanded jobs and Endless Tower: Taekwon, Ninja and Gunslinger, with their 2nd job skills, talents and the tower up to floor 60.",
-        "2": "[New] Gear and collecting: collection shop, gem crafting and breaking, dyes and the Serpent Lord pet from challenges.",
-        "3": "[New] Save backup: preview the character and gear before exporting or importing, and the tower progress is saved with it.",
-        "4": "[Fix] Job talents: Knight and Crusader unlock requirements fixed."
+        "1": "[New] Survivor gameplay: Swordman, Mage, Archer, Acolyte, Thief and Merchant each have skills, talents and deities. Pick one card at every level up.",
+        "2": "[New] More classes: second-job skills and talents, plus Taekwon, Ninja and Gunslinger.",
+        "3": "[New] Stages: fight from Prontera Field through the Sunken Ship and Payon up to Geffen, with mini bosses, MVPs and a story mode.",
+        "4": "[New] Gear and collections: tiered equipment, cards, refining, gems, pets, dyes and achievements.",
+        "5": "[New] Long-term challenges: the Endless Tower up to floor 60 and the Lantern Festival event.",
+        "6": "[Change] Class balance: nearly every skill was retuned, with elemental matchups and card tiers added.",
+        "7": "[New] Standalone play: no account needed. Progress stays in your browser, and you can preview, export and import saves."
       }
     }
   }
