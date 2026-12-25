@@ -3,7 +3,8 @@ import type { MeleeContactPose } from '@renderer';
 
 const MAX_ACTION_MS = 350;
 const CONTACT_RATIO = 0.5;
-const AUDIO_FRAME_OFFSET_MS = 8;
+// 預留一個 60 Hz 繪製間隔，音訊可先排程但不可搶在接觸影格出現前。
+const AUDIO_FRAME_OFFSET_MS = 20;
 const FLASH_MS = 120;
 
 /** 同一次出手負責動作和已結算的回饋。所有時間均為瀏覽器呈現時鐘。 */

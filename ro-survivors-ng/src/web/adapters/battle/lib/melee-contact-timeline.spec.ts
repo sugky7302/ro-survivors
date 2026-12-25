@@ -55,7 +55,7 @@ describe('近戰接觸時間軸', () => {
     expect(start.events.some(event => event.type === 'damage' || event.type === 'fx')).toBe(false);
     expect(hasSound(start.events, 'hit_sword')).toBe(false);
     expect(start.audio).toHaveLength(1);
-    expect(start.audio[0]?.audibleAtMs).toBe(1183);
+    expect(start.audio[0]?.audibleAtMs).toBe(1195);
     expect(hasSound(start.audio[0]!.events, 'hit_sword')).toBe(true);
     expect(timeline.scene(state, 1174).monsters.find(monster => monster.id === id)?.hitFlashMs).toBe(0);
     const contact = timeline.frame([], 1175, 350, 1);
@@ -69,7 +69,7 @@ describe('近戰接觸時間軸', () => {
     const { events } = firstStrike(1000);
     const timeline = new MeleeContactTimeline();
     const start = timeline.frame(events, 1000, 140, 1);
-    expect(start.audio[0]?.audibleAtMs).toBe(1078);
+    expect(start.audio[0]?.audibleAtMs).toBe(1090);
     expect(start.audio[0]?.maxDurationMs).toBe(98);
     expect(timeline.frame([], 1066, 140, 1).pose?.contact).toBe(false);
     expect(timeline.frame([], 1083, 140, 1).pose?.contact).toBe(true);
