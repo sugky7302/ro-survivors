@@ -38,7 +38,11 @@ export function adjustedHp(hp: number, previousMax: number, nextMax: number): nu
 
 /** 從開局實值產生角色面板的顯示單位。防禦已含體質，護甲在受擊時獨立扣除。 */
 export function characterStatSummary(input: LoadoutInput) {
-  const { stats, derived } = computeLoadoutStats(input);
+  return summarizeLoadoutStats(computeLoadoutStats(input));
+}
+
+/** 將同一次開局試算轉成面板單位，供配點提示同時保留原始精度。 */
+export function summarizeLoadoutStats({ stats, derived }: ComputedBattleStats) {
   const { str, agi, vit, int, dex, luk } = stats;
   const defense = stats.def;
   /** 以中性傷害預覽防禦與常駐減傷，護甲固定扣值另列。 */

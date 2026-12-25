@@ -1,6 +1,7 @@
+import { OverlayService } from '@web/ui/controls';
 import { TestBed } from '@angular/core/testing';
 import { normalizeAccountStash } from '@game/inventory';
-import { createCharacter, initialStats, type CharacterStats } from '@game/characters';
+import { createCharacter, initialStats, type CharacterStats, type CharacterJobId } from '@game/characters';
 import { TranslateService } from '@web/adapters/locale';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StatsTabComponent } from './stats-tab.component';
@@ -9,10 +10,10 @@ import { useLocaleFixtures } from '@web/adapters/locale/testing';
 useLocaleFixtures();
 
 /** 以指定素質與等級繪製狀態分頁，並擷取每列文字。 */
-function render(stats: CharacterStats, level: number) {
+function render(stats: CharacterStats, level: number, job: CharacterJobId = 'swordsman') {
   const character = {
     ...createCharacter(
-      { name: 'Stat test', job: 'swordsman', slot: 0, look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 }, stats: initialStats() },
+      { name: 'Stat test', job, slot: 0, look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 }, stats: initialStats() },
       { id: 'stat-test', createdAt: 1, characters: [] },
     ),
     level,
@@ -112,5 +113,144 @@ describe('角色面板狀態頁：一次調整 10 點（使用者 2026-12-25）'
     fixture.destroy();
     vi.advanceTimersByTime(600);
     expect(deltas).toEqual([10, 1]);
+  });
+});
+
+describe('素質名稱的加成提示', () => {
+  it.each([false, true])('配裝狀態 %s 時，六項提示都符合加點前後右欄的數字與單位', async (equipped) => {
+    TestBed.configureTestingModule({});
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['character', 'attribute']);
+    const { fixture } = render({ str: 9, agi: 9, vit: 9, int: 9, dex: 9, luk: 9 }, 99);
+    const tab = fixture.componentInstance;
+    const base = tab.character();
+    if (equipped) {
+      const unarmed = tab.derived().atk;
+      const weapon = { uid: 'sword', itemId: 1104, refine: 3, quality: 2, cards: [4001] };
+      fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: [weapon] }));
+      fixture.componentRef.setInput('character', { ...base, equipped: { weapon: weapon.uid } });
+      expect(tab.derived().atk).toBeGreaterThan(unarmed);
+    }
+    const fields = {
+      str: ['meleeAtk'],
+      agi: [null, 'flee'],
+      vit: ['maxHp', 'def', 'mdef'],
+      int: ['matk', 'mdef', 'castSingleMax', 'castAreaMax'],
+      dex: ['rangedAtk', 'castSingleMax', 'castAreaMax'],
+      luk: ['critChance', 'flee'],
+    };
+    /** 擷取右欄呈現的原文，排除配點後才出現的方向符號。 */
+    const panel = () => new Map(tab.derivedGroups().flatMap(group => group.rows.map(row => [row.labelKey, row.text])));
+    tab.adjustStat.subscribe(({ stat, delta }) => {
+      const character = tab.character();
+      const stats = { ...character.stats, [stat]: character.stats[stat] + delta };
+      fixture.componentRef.setInput('character', { ...character, stats });
+    });
+    for (const { stat } of tab.primaryRows()) {
+      const lines = tab.primaryRows().find(row => row.stat === stat)!.tooltip.body!.lines!;
+      const before = panel();
+      tab.applyAdjustment(stat, 1);
+      fixture.detectChanges();
+      expect(tab.character().stats[stat]).toBe(10);
+      const after = panel();
+      fields[stat].forEach((field, index) => {
+        if (!field) return;
+        const key = 'attribute.derived.' + field;
+        expect(lines[index]).toContain(`${before.get(key)} → ${after.get(key)}`);
+      });
+    }
+  });
+
+  it('區分取整隱藏的變化與尚未跨過的門檻', async () => {
+    TestBed.configureTestingModule({});
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['character', 'attribute']);
+    const { fixture } = render({ ...initialStats(), luk: 7, vit: 6 }, 99);
+    const rows = fixture.componentInstance.primaryRows();
+    const agi = rows.find(row => row.stat === 'agi')!.tooltip.body!.lines!;
+    const luk = rows.find(row => row.stat === 'luk')!.tooltip.body!.lines!;
+    const vit = rows.find(row => row.stat === 'vit')!.tooltip.body!.lines!;
+    expect(agi[1]).toContain('0% → 0%（0.2% → 0.4%）');
+    expect(luk[1]).toContain('再加 3 點提升');
+    expect(luk[3]).toContain('1.4% → 1.6%');
+    expect(vit[1]).toContain('再加 2 點提升');
+    expect(vit[2]).toContain('再加 4 點提升');
+    expect(vit[3]).toContain('112% → 114%');
+  });
+
+  it('逐項聚焦時只列出對應能力，Escape 關閉並移除描述關聯', async () => {
+    TestBed.configureTestingModule({});
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['character', 'attribute']);
+    const { root, fixture } = render({ str: 9, agi: 9, vit: 9, int: 9, dex: 9, luk: 9 }, 99);
+    const overlay = TestBed.inject(OverlayService);
+    const rules = {
+      str: ['meleeAtk'],
+      agi: ['aspd', 'flee', 'agiResist'],
+      vit: ['maxHp', 'def', 'vitMdef', 'potion', 'vitResist', 'vitPartial', 'curseDuration'],
+      int: ['matk', 'mdef', 'intSingle', 'intArea', 'intResist', 'intPartial'],
+      dex: ['rangedAtk', 'single', 'area'],
+      luk: ['crit', 'perfect', 'gold', 'discovery', 'lukResist', 'curseChance'],
+    };
+    for (const [stat, keys] of Object.entries(rules)) {
+      const name = root.querySelector<HTMLElement>(`.prim-row[data-stat="${stat}"] .prim-name`)!;
+      expect(name.tabIndex).toBe(0);
+      name.focus();
+      fixture.detectChanges();
+      const tip = overlay.tooltip();
+      expect(tip?.id).toBeTruthy();
+      expect(name.getAttribute('aria-describedby')).toBe(tip?.id);
+      expect(tip?.body?.lines?.map(line => line.split(' · ')[0]))
+        .toEqual(keys.map(key => i18n.t('character.stats.effects.' + key)));
+      if (stat === 'luk') expect(tip?.body?.lines?.[1]).toContain('2% → 3%');
+      name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      expect(overlay.tooltip()).toBeFalsy();
+      expect(name.hasAttribute('aria-describedby')).toBe(false);
+      const label = root.querySelector<SVGTextElement>(`.radar-label[data-stat="${stat}"]`)!;
+      expect(label.hasAttribute('tabindex')).toBe(false);
+      label.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      expect(overlay.tooltip()?.body).toEqual(tip?.body);
+      label.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      expect(overlay.tooltip()).toBeFalsy();
+    }
+  });
+
+  it.each([
+    ['mage', 'int', 'mantle'], ['mage', 'vit', 'hpMantle'], ['acolyte', 'int', 'heal'],
+  ] as const)('%s 的 %s 只列出可學技能的加成', async (job, stat, key) => {
+    TestBed.configureTestingModule({});
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['character', 'attribute']);
+    const { root } = render(initialStats(), 50, job);
+    const name = root.querySelector<HTMLElement>(`.prim-row[data-stat="${stat}"] .prim-name`)!;
+    name.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    const lines = TestBed.inject(OverlayService).tooltip()?.body?.lines;
+    expect(lines).toContain(i18n.t('character.stats.effects.' + key));
+    expect(lines).not.toContain(i18n.t(job === 'mage' ? 'character.stats.effects.heal' : 'character.stats.effects.mantle'));
+  });
+
+  it('觸控滿點素質只顯示目前總值，點外部關閉且不配點', async () => {
+    TestBed.configureTestingModule({});
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['character', 'attribute']);
+    const { root, fixture } = render({ ...initialStats(), str: 99 }, 99);
+    const adjust = vi.fn();
+    fixture.componentInstance.adjustStat.subscribe(adjust);
+    const name = root.querySelector<HTMLElement>('.prim-row[data-stat="str"] .prim-name')!;
+    const overlay = TestBed.inject(OverlayService);
+    name.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    name.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'touch' }));
+    expect(overlay.tooltip()?.body?.lines?.[0]).toContain('近戰 ATK');
+    const melee = fixture.componentInstance.derivedGroups()[0]!.rows[0]!.text;
+    expect(overlay.tooltip()?.body?.lines?.[0]).toContain(' · ' + melee);
+    expect(overlay.tooltip()?.body?.lines?.[0]).not.toContain('→');
+    root.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    expect(overlay.tooltip()).toBeFalsy();
+    expect(adjust).not.toHaveBeenCalled();
   });
 });
