@@ -25,11 +25,10 @@
     }
   },
   "src/web/ui/pause-summary/ui/pause-summary.component.ts": {
-    "reason": "RO 慣用縮寫（原作以字面呈現，不翻譯）：Base Lv / Job Lv / DPS",
+    "reason": "RO 慣用縮寫（原作以字面呈現，不翻譯）：Base Lv / Job Lv",
     "values": {
       "text:· Base Lv": 1,
-      "text:· Job Lv": 1,
-      "text:·  DPS": 2
+      "text:· Job Lv": 1
     }
   }
 }

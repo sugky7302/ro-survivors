@@ -68,7 +68,7 @@
   .quest-progress progress { min-inline-size: 0; flex: 1; accent-color: var(--ro-blue-fill); }
   .quest-summary { font-weight: 700; }
   .story-overlay { position: absolute; z-index: 55; inset: 0; display: grid; align-items: end; justify-items: center; padding: 20px; background: rgb(0 0 0 / 25%); }
-  .in-dialogue > :is(.battle-hud, .tc-pause, .in-battle, .battle-announcements) {
+  :is(.in-dialogue, .in-picker) > :is(.battle-hud, .in-battle) {
     visibility: hidden;
   }
   .picker-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
@@ -137,3 +137,5 @@
 }
 .battle-hud.landscape .tc-pause { right: auto; left: min(calc(60% - 58px), 432px); }
 .battle-hud.compact .battle-stats-panel { max-block-size: none; overflow: visible; }
+
+.battle-hud:not(.compact) :is(.endless-hud, .battle-announcements) { grid-area: auto; }

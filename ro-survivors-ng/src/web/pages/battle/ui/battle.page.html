@@ -1,4 +1,4 @@
-<div class="battle-root" [class.in-dialogue]="dialogue()">
+<div class="battle-root" [class.in-dialogue]="dialogue()" [class.in-picker]="!!picker()">
   <battle-arena-canvas [visible]="sceneVisible()" />
   @if (!sceneVisible() && !error()) {
     <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>

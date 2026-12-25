@@ -628,9 +628,12 @@
 .hud-managed .hud-center {
   grid-area: center;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   min-inline-size: 0;
 }
+
+.hud-managed:not(.hud-compact) .timer-box { grid-area: auto; }
 
 .hud-managed .boss-bar {
   position: static;

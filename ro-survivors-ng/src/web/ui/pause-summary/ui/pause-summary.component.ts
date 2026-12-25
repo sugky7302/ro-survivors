@@ -259,7 +259,7 @@ export interface PauseSummaryView {
             <section class="go-box">
               <div class="go-box-title">
                 <span>{{ 'battle.damage.title' | translate }}</span>
-                <b>{{ fmtDamage(s.totalDamage) }} · {{ fmtDamage(totalDps()) }} DPS</b>
+                <b>{{ fmtDamage(s.totalDamage) }} · {{ fmtDamage(totalDps()) }} {{ 'battle.damage.dps' | translate }}</b>
               </div>
               <div class="dps-list go-dps" data-testid="summary-dps">
                 @if (s.dps.length === 0) {
