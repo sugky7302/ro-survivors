@@ -3,6 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { buildWikiSearchIndex, listBestiary, listEventAtlas, listTalentAtlas, searchWikiEntries } from './wiki-atlas';
 
 describe('百科資料圖鑑', () => {
+  it('斐揚圖鑑收錄苔燈菇的名稱與地屬性', () => {
+    const entry = listBestiary(false).find(row => row.id === 'moss_lantern');
+    expect(entry).toMatchObject({
+      nameKey: 'monster.mossLantern.name', stageKeys: ['stage.payon.name'], boss: false,
+      elementKey: 'monster.attribute.element.earth', elementLevel: 1,
+    });
+  });
+
   it('魔物圖鑑涵蓋每個關卡的頭目', () => {
     const ids = new Set(listBestiary(true).map(row => row.id));
     for (const stage of listStages(true).filter(stage => stage.map)) expect(ids).toContain(stage.mvp.id);

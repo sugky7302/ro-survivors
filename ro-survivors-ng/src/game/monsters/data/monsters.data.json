@@ -724,6 +724,18 @@
       "tier": "normal"
     },
     {
+      "id": "moss_lantern",
+      "name": "monster.mossLantern.name",
+      "level": 21,
+      "hp": 830,
+      "speed": 62,
+      "damage": 12,
+      "exp": 6,
+      "radius": 15,
+      "tier": "normal",
+      "deathSound": "spore_die"
+    },
+    {
       "id": "willow",
       "name": "monster.willow.name",
       "level": 21,

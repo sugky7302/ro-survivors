@@ -82,6 +82,8 @@ export interface ResolvedStageScript {
    * 有值時一般生成與獸潮都從這裡抽，波次池提供血量、傷害與結晶經驗的基準。
    */
   readonly mixPool?: readonly string[];
+  /** 斐揚森林新版狩獵在普通波次中分流魔菇。 */
+  readonly payonMossLantern?: true;
   /** 各波次普通怪物的平均血量、傷害與經驗，供 `mixPool` 模式的縮放（原作 `waveRef`）。 */
   readonly waveRefs?: readonly { readonly hp: number; readonly damage: number; readonly exp: number }[];
   readonly eliteMonsterId?: string;
@@ -244,6 +246,7 @@ export function resolveStageScript(
     defaultPool,
     ...(mixPool && mixPool.length > 0 && { mixPool }),
     ...(waveRefs && { waveRefs }),
+    ...(stageId === 'payon' && huntVersion === 2 && !mixPoolActive && { payonMossLantern: true as const }),
     ...(stage?.eliteMonsterId && { eliteMonsterId: stage.eliteMonsterId }),
   };
 }
@@ -972,12 +975,17 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     state.spawnAcc += dtSec * wave.perSecond * difficulty.count * warmup * fieldCount;
     while (state.spawnAcc >= 1) {
       state.spawnAcc -= 1;
-      const picked = pool[Math.floor(rng() * pool.length)] ?? 'poring';
+      const roll = rng() * pool.length;
+      const slot = Math.floor(roll);
+      let defId = pool[slot] ?? 'poring';
       const isElite = !state.fieldRoute && (!host.isStory || host.escort === true) && elapsedSec >= state.nextEliteAtSec;
-      const defId = isElite && script.eliteMonsterId && pool.includes(script.eliteMonsterId)
-        ? script.eliteMonsterId : picked;
       if (isElite) {
+        if (script.eliteMonsterId && pool.includes(script.eliteMonsterId)) defId = script.eliteMonsterId;
         state.nextEliteAtSec = host.escort ? elapsedSec + 10 : state.nextEliteAtSec + DEFAULT_ELITE_INTERVAL_SEC / eventsMult;
+      } else if (script.payonMossLantern && !host.isStory && elapsedSec >= 30 && elapsedSec < 170
+        && defId === 'spore' && roll - slot < 0.25) {
+        // 只分走魔菇同一槽內的四分之一，保留生怪節奏、其他機率與亂數順序。
+        defId = 'moss_lantern';
       }
       const pt = pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 420, 620, rng);
       if (state.connectedSpawnable && !state.connectedSpawnable(pt.x, pt.y)) continue;

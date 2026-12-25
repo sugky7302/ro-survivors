@@ -110,6 +110,15 @@ it('卡崙蛋僅由雪夜祭卡崙掉落，已取得的蛋不再掉落', () => {
   }
 });
 
+it.each(['spore', 'moss_lantern'])('%s 沿用魔菇蛋及同一個寵物去重鍵', id => {
+  const noEgg = new Set<string>();
+  const input = { stageId: 'payon', monster: monster(id, 'normal'), rng: () => 0, noEgg };
+  const eggs = (result: ReturnType<typeof rolls>) => result.pickups.filter(pickup => pickup.kind === 'egg');
+  expect(eggs(rolls(input))).toMatchObject([{ itemId: 9012 }]);
+  expect(noEgg).toEqual(new Set(['spore']));
+  expect(eggs(rolls({ ...input, monster: monster(id === 'spore' ? 'moss_lantern' : 'spore', 'normal') }))).toEqual([]);
+});
+
 const cardId = MONSTER_CARD_DROPS['poring']!;
 
 describe('舊制掉落詞條下限', () => {

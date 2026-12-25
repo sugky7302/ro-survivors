@@ -483,6 +483,7 @@
     },
     {
       "id": "payon",
+      "huntDropVersion": 2,
       "prerequisiteStageId": "byalan",
       "levels": "21–25",
       "tier": 2,
@@ -490,6 +491,7 @@
       "legacyGsMin": 135,
       "monsters": [
         "spore",
+        "moss_lantern",
         "willow",
         "poporing",
         "snake",

@@ -11,8 +11,9 @@ describe('怪物掉落來源與版本', () => {
     }
   });
 
-  it('深潮別名沿用來源怪物的整份裝備表、順序及專屬卡片', () => {
+  it('掉落別名沿用來源怪物的整份裝備表、順序及專屬卡片', () => {
     for (const [alias, original] of Object.entries({
+      moss_lantern: 'spore',
       tide_sentry: 'king_dramoh', tide_spirit: 'strouf', deep_tide_lord: 'kraken',
     })) {
       expect(MONSTER_GEAR_DROPS[original]?.length).toBeGreaterThan(0);

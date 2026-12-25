@@ -3,7 +3,7 @@ import { eliteMonsterHp, getMonster, isBoss, isMini, isMvp, monstersByTier, scal
 
 describe('monster-rules', () => {
   it('依階級收錄原生、金字塔及蟻群魔物', () => {
-    expect(monstersByTier('normal')).toHaveLength(145);
+    expect(monstersByTier('normal')).toHaveLength(146);
     expect(monstersByTier('mini')).toHaveLength(47);
     expect(monstersByTier('mvp')).toHaveLength(28);
   });

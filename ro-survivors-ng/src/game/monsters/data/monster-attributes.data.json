@@ -537,6 +537,13 @@
       "size": "medium",
       "source": "RO Renewal (Divine Pride / rAthena mob_db) + original jr"
     },
+    "moss_lantern": {
+      "element": "earth",
+      "elementLevel": 1,
+      "race": "plant",
+      "size": "medium",
+      "source": "Custom Payon monster (moss lantern)"
+    },
     "willow": {
       "element": "earth",
       "elementLevel": 1,
