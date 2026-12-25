@@ -38,8 +38,10 @@ import {
     canvas {
       display: block;
       image-rendering: pixelated;
-      max-width: 100%;
+      max-width: var(--slot-preview-max-width, 100%);
       max-height: 100%;
+      width: auto;
+      height: var(--slot-preview-size, auto);
       object-fit: contain;
     }
   `,

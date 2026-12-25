@@ -6,6 +6,7 @@ import {
   computed,
   ElementRef,
   inject,
+  Injector,
   signal,
   viewChild,
 } from '@angular/core';
@@ -14,6 +15,7 @@ import {
   ACHIEVEMENT_CATALOG, normalizeAccountStash, wornCosmetics, type CosmeticCollection, type WornCosmetics,
 } from '@game/inventory';
 import { CharacterRepository } from '@web/adapters/character';
+import { resolveStageBannerUrl } from '@web/adapters/assets';
 import {
   characterNameError, createCharacter, MAX_CHARACTERS, moveCharacter, normalizeCharacter, renameCharacter,
   sortCharacters, type CharacterDraft, type CharacterV1,
@@ -30,7 +32,7 @@ import { RoBrandComponent, RoButtonDirective, RoWindowComponent } from '@web/ui/
 import { EntryBackdropComponent } from '@web/ui/entry-backdrop';
 import { EntryToolbarComponent } from '@web/ui/entry-toolbar';
 import { OptionsComponent } from '@web/ui/options';
-import { ProfileBarComponent } from '../panels/profile-bar';
+import { MonsterPortraitComponent, ProfileBarComponent } from '../panels/profile-bar';
 import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent, type WikiVisit } from '@web/ui/wiki';
 import {
   assignStarterGear,
@@ -60,6 +62,7 @@ const renameErrors = {
     EntryToolbarComponent,
     OptionsComponent,
     ProfileBarComponent,
+    MonsterPortraitComponent,
     WikiDialogComponent,
     RoBrandComponent,
     RoButtonDirective,
@@ -73,6 +76,7 @@ const renameErrors = {
 /** 管理角色欄位及進入廣場的流程。 */
 export class CharactersComponent {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
+  private readonly injector = inject(Injector);
   private readonly repository = inject(CharacterRepository);
   private readonly presets = inject(LocalPresetRepository);
   private readonly router = inject(Router);
@@ -81,6 +85,14 @@ export class CharactersComponent {
   private readonly renameDialog = viewChild.required<ElementRef<HTMLDialogElement>>('renameDialog');
   private readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
   private readonly wiki = viewChild.required<ElementRef<HTMLDialogElement>>('wiki');
+  private readonly rosterGrid = viewChild<ElementRef<HTMLElement>>('rosterGrid');
+  private readonly moreTrigger = viewChild<ElementRef<HTMLButtonElement>>('moreTrigger');
+  private readonly createTrigger = viewChild<ElementRef<HTMLButtonElement>>('createTrigger');
+  private readonly cancelMove = viewChild<ElementRef<HTMLButtonElement>>('cancelMove');
+  private readonly moreDialog = viewChild.required<ElementRef<HTMLDialogElement>>('moreDialog');
+  private dragging = false;
+  protected readonly fieldScene = resolveStageBannerUrl('prontera');
+  protected readonly locale = this.i18n.locale;
   protected readonly maximum = MAX_CHARACTERS;
   protected readonly achievementMaximum = ACHIEVEMENT_CATALOG.length;
   protected readonly characters = signal<readonly CharacterV1[]>([]);
@@ -117,6 +129,7 @@ export class CharactersComponent {
     }));
   });
 
+  /** 進入選角頁時讀取本機名單，並處理從其他頁面帶入的百科定位。 */
   constructor() {
     inject(InstallPrompt);
     // 照原作 jA()：每次進入角色列表預設選取「欄位編號最小且有角色」的那一格。
@@ -148,19 +161,16 @@ export class CharactersComponent {
     }
   }
 
-  protected bodyKey(character: CharacterV1): JobId {
-    return character.promotion ?? (character.job === 'novice' ? JobId.Swordsman : character.job);
-  }
-
   /** 保留角色選擇對女性職業名稱的偏好。 */
   protected jobLabel(character: CharacterV1): string {
     const route = activeAdvancement(character);
     if (route) return this.i18n.t(advancedJobNameKey(route));
-    const id = this.bodyKey(character);
+    const id = character.promotion ?? (character.job === 'novice' ? JobId.Swordsman : character.job);
     const job = getJob(id);
     return job ? this.i18n.t(jobTranslationKey(job, character.look.gender === 'f' && job.femaleNameKey ? 'femaleName' : 'name')) : id;
   }
 
+  /** 從帳號收藏取得指定角色的已穿戴外觀，供名單及選角預覽共用。 */
   protected wornFor(character: CharacterV1): WornCosmetics {
     return wornCosmetics(this.cosmetics(), character.id);
   }
@@ -173,30 +183,51 @@ export class CharactersComponent {
       : this.i18n.t('character.select.timeMinutes', { m: minutes });
   }
 
+  protected readonly visibleSlots = computed(() => this.moving()
+    ? this.slots()
+    : this.slots().filter(item => item.character));
+
+  /** 在一般模式選角，在移動模式以指定格位完成放置或交換。 */
   protected pick(slot: number): void {
+    if (this.loadingFailed() || this.navigating()) return;
     const moving = this.moving();
     if (!moving) {
       this.selectedSlot.set(slot);
       return;
     }
-    this.moveTo(moving, slot);
+    if (this.movingCharacter()?.slot !== slot) this.moveTo(moving, slot);
   }
 
+  /** 用桌面拖曳開始移動，讓所有可放置的格位都能成為落點。 */
   protected beginDrag(event: DragEvent, character: CharacterV1 | undefined): void {
-    if (!character || !event.dataTransfer) return;
+    if (!character || !event.dataTransfer || this.moving() || this.loadingFailed() || this.navigating()) {
+      event.preventDefault();
+      return;
+    }
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData(dragCharacterType, character.id);
+    this.dragging = true;
+    this.moving.set(character.id);
   }
 
+  /** 只接受由本頁面開始的角色拖曳。 */
   protected acceptDrag(event: DragEvent): void {
-    if (event.dataTransfer?.types.includes(dragCharacterType)) event.preventDefault();
+    if (this.dragging && event.dataTransfer?.types.includes(dragCharacterType)) event.preventDefault();
   }
 
+  /** 將拖曳中的角色放入目前欄位。 */
   protected drop(event: DragEvent, slot: number): void {
     const characterId = event.dataTransfer?.getData(dragCharacterType);
-    if (!characterId) return;
+    if (!this.dragging || !characterId || characterId !== this.moving()) return;
     event.preventDefault();
-    this.moveTo(characterId, slot);
+    this.pick(slot);
+  }
+
+  /** 拖曳離開名單或未完成放置時，返回一般選角模式。 */
+  protected finishDrag(): void {
+    if (!this.dragging) return;
+    this.dragging = false;
+    if (this.moving()) this.cancelMovement();
   }
 
   /** 儲存角色在名單中的新欄位。 */
@@ -206,15 +237,19 @@ export class CharactersComponent {
       if (!characters.some(({ id }) => id === characterId)) return;
       this.repository.save(moveCharacter(characters, characterId, slot));
       this.refresh(characterId);
+      this.focusCurrent();
     } catch {
       this.error.set('global.saveChangesFailed');
     }
   }
 
+  /** 保留原有創角流程，將新角色放入編號最小的可用欄位。 */
   protected openCreation(): void {
-    if (this.selected() || this.loadingFailed() || this.moving()) return;
+    if (this.loadingFailed() || this.moving() || this.navigating()) return;
+    const vacant = this.slots().find(({ character }) => !character);
+    if (!vacant) return;
     this.creationError.set('');
-    this.creating.set(this.selectedSlot());
+    this.creating.set(vacant.slot);
   }
 
   /** 建立單機角色並保存初始裝備。 */
@@ -232,17 +267,62 @@ export class CharactersComponent {
       saveRosterWithStash(this.storage, [...stored, assigned.character], assigned.stash);
       this.creating.set(null);
       this.refresh(created.id);
+      this.focusCurrent();
     } catch {
       this.creationError.set('character.create.failed');
     }
   }
 
+  /** 開啟作用於目前角色的操作選單，並依可用空間放置桌面視窗。 */
+  protected openMore(): void {
+    const trigger = this.moreTrigger()?.nativeElement;
+    const dialog = this.moreDialog().nativeElement;
+    if (!trigger || !this.selected() || this.moving() || this.loadingFailed() || this.navigating()) return;
+    dialog.showModal();
+    const rect = trigger.getBoundingClientRect();
+    const viewport = dialog.ownerDocument.documentElement;
+    const left = Math.max(12, Math.min(rect.right + 7, viewport.clientWidth - dialog.offsetWidth - 12));
+    const top = Math.max(12, Math.min(rect.top + 4, viewport.clientHeight - dialog.offsetHeight - 12));
+    dialog.style.setProperty('--more-left', `${left}px`);
+    dialog.style.setProperty('--more-top', `${top}px`);
+  }
+
+  /** 切換成格位檢視，讓鍵盤可直接開始選擇目的地。 */
   protected startMove(): void {
-    this.moving.set(this.moving() ? null : (this.selected()?.id ?? null));
+    const selected = this.selected();
+    if (!selected || this.loadingFailed() || this.navigating()) return;
+    this.moving.set(selected.id);
+    this.error.set('');
+    afterNextRender(() => {
+      const target = this.rosterGrid()?.nativeElement.querySelector<HTMLButtonElement>('.slot:not(.moving)');
+      (target ?? this.cancelMove()?.nativeElement)?.focus();
+    }, { injector: this.injector });
+  }
+
+  /** 離開格位檢視並回到目前角色的操作入口。 */
+  protected cancelMovement(): void {
+    this.dragging = false;
+    this.moving.set(null);
+    this.focusCurrent();
+  }
+
+  /** Escape 從沒有對話框的格位檢視回到一般選角。 */
+  protected cancelMovementFromKeyboard(event: Event): void {
+    if (!this.moving() || (event.target as Element | null)?.closest?.('dialog[open]')) return;
+    event.preventDefault();
+    this.cancelMovement();
+  }
+
+  /** 在名單更新後還原焦點。空清單回到建立角色入口。 */
+  private focusCurrent(): void {
+    afterNextRender(() => {
+      (this.moreTrigger()?.nativeElement ?? this.createTrigger()?.nativeElement)?.focus({ preventScroll: true });
+    }, { injector: this.injector });
   }
 
   /** 依職業與等級重新排列角色欄位。 */
   protected sort(): void {
+    if (this.characters().length < 2 || this.moving() || this.loadingFailed() || this.navigating()) return;
     const selected = this.selected()?.id ?? null;
     try {
       this.repository.save(sortCharacters(this.repository.read()));
@@ -252,6 +332,7 @@ export class CharactersComponent {
     }
   }
 
+  /** 開啟預填現有名稱的改名表單。 */
   protected openRename(): void {
     const selected = this.selected();
     if (!selected) return;
@@ -280,6 +361,7 @@ export class CharactersComponent {
     }
   }
 
+  /** 請玩家確認要刪除的角色，取消按鈕取得初始焦點。 */
   protected openDelete(): void {
     if (!this.selected()) return;
     this.dialogError.set('');
@@ -296,12 +378,14 @@ export class CharactersComponent {
         (id) => this.presets.deleteByCharacterId(id));
       this.deleteDialog().nativeElement.close();
       this.refresh();
+      this.focusCurrent();
     } catch {
       this.dialogError.set('global.saveChangesFailed');
     }
   }
 
   /** 準備選定角色並進入廣場。 */
+  /** 進入城鎮前檢查所選角色的初始裝備，並防止重複啟動。 */
   protected async play(): Promise<void> {
     const selected = this.selected();
     if (!selected || this.moving() || this.navigating() || this.loadingFailed()) return;
@@ -340,6 +424,7 @@ export class CharactersComponent {
     this.wiki().nativeElement.showModal();
   }
 
+  /** 關閉百科並清除外部路由帶入的定位資訊。 */
   protected closeWiki(event?: Event): void {
     event?.preventDefault();
     this.wiki().nativeElement.close();
@@ -347,6 +432,7 @@ export class CharactersComponent {
     this.wikiVisit.set(undefined);
   }
 
+  /** 名單為空時從第 0 格開始，否則選最前面的已用格位。 */
   private firstSlot(characters: readonly CharacterV1[]): number {
     return characters.length ? Math.min(...characters.map(({ slot }) => slot)) : 0;
   }

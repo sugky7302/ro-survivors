@@ -11,8 +11,8 @@ const DEPART = STAGE_DIALOG + ' [data-action="depart"]';
 const ROSTER_SLOT = '#charselect #slots button.slot:not(.empty)';
 const STORY_CONTINUE = 'app-battle battle-story-dialogue dialog[open] button';
 const PICKER = 'level-up-picker .pk-card';
-const SAVE_CONFIRM = 'app-save-transfer dialog[open] [roWindowFooter] button.primary';
-const SAVE_FILE = '#save-transfer-actions input[type="file"]';
+const SAVE_CONFIRM = 'app-save-transfer .save-preview[open] [roWindowFooter] button.primary';
+const SAVE_FILE = 'app-save-transfer input[type="file"]';
 const MOCHI = 'd_mugwort_mochi';
 const LEAD_INS = ['moonlight', 'goblin_king_t', 'osiris', 'baphomet', 'orc_hero'];
 const ORIGINAL_STAGES = [
@@ -390,9 +390,9 @@ async function confirmSaveDownload(cdp, label) {
       delete window.__playThroughSaveTrace;
       return {
         clicks: trace.clicks,
-        previewOpen: Boolean(document.querySelector('app-save-transfer dialog[open]')),
+        previewOpen: Boolean(document.querySelector('app-save-transfer .save-preview[open]')),
         primary: document.querySelector(selector)?.textContent.trim(),
-        status: document.querySelector('app-save-transfer dialog[open] [role="status"]')?.textContent.trim(),
+        status: document.querySelector('app-save-transfer .save-preview[open] [role="status"]')?.textContent.trim(),
       };
     }, SAVE_CONFIRM).catch((error) => ({ evidenceError: error.message }));
     console.log('[SAVE] 點擊後 ' + JSON.stringify({ label, ...after, downloads }));
@@ -402,7 +402,7 @@ async function confirmSaveDownload(cdp, label) {
 async function importArchive(cdp, filename, expectedRoster) {
   await cdp.setFileInputFiles(SAVE_FILE, [filename]);
   await confirmSaveDownload(cdp, '備份並匯入');
-  await cdp.wait('app-save-transfer dialog[open] [role="status"]', load);
+  await cdp.wait('app-save-transfer .save-preview[open] [role="status"]', load);
   const restored = await cdp.evaluate((key) => JSON.parse(localStorage.getItem(key)), ROSTER);
   assert.deepEqual(restored, expectedRoster, '匯入後應恢復原本的角色資料');
 }
@@ -422,9 +422,10 @@ async function saveRoundTrip(cdp, baseUrl, characterId, outDir, shot) {
   assert.ok(LEAD_INS.every((id) => live.hero.mvpsDefeated.includes(id)), '存檔前應有擴充前置擊敗進度');
   assert.ok(EXPEDITIONS.every(({ id }) => live.seen.includes(id)), '出發後應留下四個擴充關卡的已見進度');
 
-  await cdp.click('#save-transfer-actions button:first-of-type');
+  await cdp.click('#open-save-manager');
+  await cdp.click('[data-export-compatible]');
   const download = await confirmSaveDownload(cdp, '下載 JSON');
-  await cdp.wait('app-save-transfer dialog[open]', { ...load, hidden: true });
+  await cdp.wait('app-save-transfer .save-preview[open]', { ...load, hidden: true });
   const archive = JSON.parse(download.content);
   assert.equal(archive.format, 'ro-survivors-save');
   assert.equal(archive.version, 1);
@@ -441,8 +442,8 @@ async function saveRoundTrip(cdp, baseUrl, characterId, outDir, shot) {
   await importArchive(cdp, originalSave, legacy.data[ROSTER]);
   assert.equal(await cdp.evaluate((key) => localStorage.getItem(key), SETTINGS), live.settings);
   await shot(35, 'save-import-original-v1', { characters: legacy.data[ROSTER].length });
-  await cdp.click('app-save-transfer dialog[open] [roWindowFooter] button');
-  await cdp.wait('app-save-transfer dialog[open]', { ...load, hidden: true });
+  await cdp.click('app-save-transfer .save-preview[open] [roWindowFooter] button');
+  await cdp.wait('app-save-transfer .save-preview[open]', { ...load, hidden: true });
 
   await importArchive(cdp, currentSave, archive.data[ROSTER]);
   const restored = await cdp.evaluate((seenKey, settings) => ({

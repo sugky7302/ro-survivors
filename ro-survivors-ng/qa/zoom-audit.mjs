@@ -11,9 +11,9 @@ try {
   await cdp.click('#splash button.sp-submit');
   await cdp.wait('#charselect #slots button.slot:not(.empty)', { timeoutMs: 20000 });
   await cdp.setFileInputFiles('app-save-transfer input[type="file"]', [path.resolve(save)]);
-  await cdp.wait('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type', { timeoutMs: 10000 });
-  await cdp.click('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type');
-  await cdp.wait('app-save-transfer dialog[open]', { hidden: true, timeoutMs: 10000 });
+  await cdp.wait('app-save-transfer .save-preview[open] [roWindowFooter] button:last-of-type', { timeoutMs: 10000 });
+  await cdp.click('app-save-transfer .save-preview[open] [roWindowFooter] button:last-of-type');
+  await cdp.wait('app-save-transfer .save-preview[open]', { hidden: true, timeoutMs: 10000 });
   await cdp.wait('#slots button.slot:not(.empty)', { timeoutMs: 10000 });
   await cdp.click('#slots button.slot:not(.empty)');
   await cdp.wait('#btn-play:not([disabled])', { timeoutMs: 10000 });

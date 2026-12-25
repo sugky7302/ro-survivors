@@ -55,7 +55,7 @@ try {
   await cdp.click('app-legal-page a[href="/credits"]');
   await page('app-credits-page app-legal-notice');
   await cdp.goto(url + '/characters');
-  await page('app-characters-page #slots button.slot.empty');
+  await page('app-characters-page #btn-create');
   assert.equal(await cdp.evaluate(() =>
     document.querySelector('.sp-lang-btn b')?.textContent.toLowerCase()), language);
   console.log('首頁轉址、主題、語系切換與保存、更新紀錄、百科、天賦、法律頁、製作名單和選角通過。');

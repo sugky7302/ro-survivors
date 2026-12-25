@@ -334,7 +334,8 @@ export class ChangelogComponent {
   private readonly userPicked = signal(false);
 
   readonly releases = signal<readonly ReleaseNote[]>([]);
-  protected readonly unread = signal(hasUnreadNews(this.storage));
+  private readonly unreadState = signal(hasUnreadNews(this.storage));
+  readonly unread = this.unreadState.asReadonly();
   protected readonly loading = signal(false);
   protected readonly index = signal(0);
   protected readonly documentLocale = computed(() => publicationLocale(this.i18n.locale()));
@@ -399,7 +400,7 @@ export class ChangelogComponent {
     this.index.set(0);
     this.opened.set(true);
     markNewsRead(this.storage);
-    this.unread.set(false);
+    this.unreadState.set(false);
     this.dialog().nativeElement.showModal();
   }
 

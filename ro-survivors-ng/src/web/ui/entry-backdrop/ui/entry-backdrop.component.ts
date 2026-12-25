@@ -6,6 +6,7 @@ import {
   DOCUMENT,
   ElementRef,
   inject,
+  input,
   NgZone,
   viewChild,
 } from '@angular/core';
@@ -31,10 +32,12 @@ const groups = [
   selector: 'app-entry-backdrop',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="sp-bg" [style.backgroundImage]="background"></div>
+    <div class="sp-bg" [class.static]="staticBackdrop()" [style.backgroundImage]="background"></div>
     <div class="sp-veil"></div>
-    <canvas #walk id="sp-parade" aria-hidden="true"></canvas>
-    <canvas #fly id="sp-parade-fly" aria-hidden="true"></canvas>
+    @if (!staticBackdrop()) {
+      <canvas #walk id="sp-parade" aria-hidden="true"></canvas>
+      <canvas #fly id="sp-parade-fly" aria-hidden="true"></canvas>
+    }
   `,
   styles: `
     :host,
@@ -57,6 +60,7 @@ const groups = [
       inset: -4%;
       animation: drift 38s ease-in-out infinite alternate;
     }
+    .sp-bg.static { animation: none; }
     .sp-veil {
       background: var(
         --entry-veil,
@@ -90,6 +94,7 @@ const groups = [
   `,
 })
 export class EntryBackdropComponent {
+  readonly staticBackdrop = input(false);
   private readonly manifest = inject(AssetManifestService);
   private readonly zone = inject(NgZone);
   private readonly document = inject(DOCUMENT);
@@ -98,8 +103,10 @@ export class EntryBackdropComponent {
   private readonly fly = viewChild.required<ElementRef<HTMLCanvasElement>>('fly');
   protected readonly background = `url("splash/geffen.jpg"), url("${resolveStageBannerUrl('geffen')}")`;
 
+  /** 啟動標題頁的怪物遊行。靜態背景只顯示既有場景。 */
   constructor() {
     afterNextRender(() => this.zone.runOutsideAngular(() => {
+      if (this.staticBackdrop()) return;
       const canvases = [this.walk().nativeElement, this.fly().nativeElement];
       this.destroy.onDestroy(() => {
         for (const canvas of canvases) {

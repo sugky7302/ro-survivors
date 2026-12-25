@@ -88,9 +88,9 @@ async function scan(language, screens) {
     await cdp.wait('#splash button.sp-submit:not([disabled])', { timeoutMs: 30_000 });
     await capture(cdp, screens, 'title', '#splash');
     await cdp.evaluate(() => document.querySelector('#splash button.sp-submit').click());
-    await cdp.wait('#charselect #slots button.slot.empty', { timeoutMs: 25_000 });
+    await cdp.wait('#charselect #btn-create', { timeoutMs: 25_000 });
     await capture(cdp, screens, 'character-select', '#charselect');
-    await cdp.click('#charselect .roster-actions .spacer + button');
+    await cdp.click('#charselect #btn-create');
     await cdp.fill('app-character-create input[type="text"]', 'QA Knight');
     await capture(cdp, screens, 'character-create', 'app-character-create dialog[open]');
     await cdp.click('app-character-create button[type="submit"]');

@@ -9,7 +9,7 @@ const url = 'http://127.0.0.1:' + Number(process.argv[2] ?? 4173);
 const fixture = new URL('../src/web/adapters/save-transfer/test-data/original-browser-export.json', import.meta.url);
 const legacy = JSON.parse(fs.readFileSync(fixture, 'utf8'));
 const roster = 'ro-survivors.characters.v1';
-const dialog = 'app-save-transfer dialog[open]';
+const dialog = 'app-save-transfer .save-preview[open]';
 const browser = await launchChrome({ width: 1280, height: 800 });
 
 /** 等待視窗關閉後再點下一個動作，防止點到前一個畫面的按鈕。 */
@@ -49,6 +49,7 @@ async function history(names) {
 
 try {
   await createBattleTestPlayer(browser, url);
+  await browser.click('#open-save-manager');
   // 剪貼簿替身僅存在於暫時分頁，避免影響使用者的剪貼簿。
   await browser.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
@@ -98,7 +99,7 @@ try {
   await browser.wait(dialog + ' a[download]');
   assert.equal(await current(), 'Legacy Marina');
   await dismiss();
-  await browser.click('#save-transfer-actions button:first-child');
+  await browser.click('[data-export-compatible]');
   await browser.click('[data-code-toggle]');
   await browser.wait('app-save-code textarea');
   const compatible = await browser.evaluate(() => document.querySelector('app-save-code textarea').value);
@@ -107,6 +108,7 @@ try {
   assert.equal(roundTrip.data[roster][0].id, legacy.data[roster][0].id);
   await dismiss();
   await browser.goto(url + '/characters');
+  await browser.click('#open-save-manager');
   await browser.click('[data-history]');
   await history(['QA Knight']);
   await browser.click('[data-restore]');
