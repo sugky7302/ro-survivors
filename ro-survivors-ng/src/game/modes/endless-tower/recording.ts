@@ -53,6 +53,7 @@ export function buildArenaTowerReplay(
     ...(state.phasedSkills && { phasedSkills: state.phasedSkills }),
     ...(state.monsterDefenseRules && { monsterDefenseRules: state.monsterDefenseRules }),
     ...(state.mvpSkillRules && { mvpSkillRules: state.mvpSkillRules }),
+    ...(state.kaahiPostHitHealRules && { kaahiPostHitHealRules: state.kaahiPostHitHealRules }),
     ...(state.dodgeCounterRules && { dodgeCounterRules: state.dodgeCounterRules }),
     ...(state.starSkillRules && { starSkillRules: state.starSkillRules }),
     ...(state.talentGrowthRules && { talentGrowthRules: state.talentGrowthRules }),
