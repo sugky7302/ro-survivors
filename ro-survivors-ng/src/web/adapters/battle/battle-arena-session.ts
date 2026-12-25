@@ -683,7 +683,8 @@ export class BattleArenaSession {
     const visualState = this.interpolation.sample(this.previousBattleState, state, this.renderAlpha);
     const storyFrame = interpolateStoryFrame(this.previousStoryFrame, story?.frame, this.renderAlpha);
     scene.render(this.melee.scene(visualState, now), events, storyFrame, {
-      deltaMs: visualDelta, speed, visibleFrameMs: tick.renderDeltaMs, alpha: this.renderAlpha, melee, contactTargets: meleeDamageTargets,
+      deltaMs: visualDelta, speed, visibleFrameMs: tick.renderDeltaMs, alpha: this.renderAlpha,
+      ...(melee && { melee, contactTargets: meleeDamageTargets }),
     });
   }
 

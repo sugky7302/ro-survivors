@@ -50,6 +50,9 @@ export class MeleeContactTimeline {
 
   /** 新施放先登記動作與音訊。到達指定畫面時，同幀發出接觸姿勢及成功命中的事件。 */
   frame(events: readonly BattleEvent[], now: number, intervalMs: number, speed: number): MeleeFrame {
+    if (!this.pending.length && !events.some(event => legacyMeleeFeedback.has(event) || meleeContacts.has(event))) {
+      return { events, audio: [] };
+    }
     const visible: BattleEvent[] = [];
     const audio: ScheduledContactAudio[] = [];
     for (const event of events) {
