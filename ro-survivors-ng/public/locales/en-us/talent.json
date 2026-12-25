@@ -12,6 +12,7 @@
     }
   },
   "pool": {
+    "cardCount": "Showing {visible}/{total} talent cards",
     "cardsTitle": "Talent cards",
     "selected": "Selected",
     "available": "Available",
@@ -12106,6 +12107,8 @@
     "name": "Stealth"
   },
   "panel": {
+    "expeditionHint": "An expedition can use a different talent loadout",
+    "onlyJob": "Changes apply to {job} talents",
     "selectJob": "Select job",
     "available": "{n} points available",
     "spent": "{job}: {spent}/{budget} spent",

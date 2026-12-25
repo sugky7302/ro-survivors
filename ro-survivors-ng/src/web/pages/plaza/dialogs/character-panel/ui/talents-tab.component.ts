@@ -1,6 +1,7 @@
 import { validTalentLoadout, activeAdvancement, advancedJobNameKey } from '@game/characters';
 import {
   ChangeDetectionStrategy,
+  inject,
   Component,
   computed,
   input,
@@ -17,7 +18,7 @@ import {
   getTotalSpentPoints,
   TALENT_JOB_META
 } from '@game/skills';
-import { TranslatePipe } from '@web/adapters/locale';
+import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective } from '@web/ui/controls';
 import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 
@@ -56,14 +57,9 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
       </button>
       <div class="job-detail">
         {{ 'talent.panel.spent' | translate: { job: label, spent: spentFor(active), budget: budgetFor(active) } }}
-        @for (prior of lineageJobs(); track prior) {
-          @if (prior !== active) {
-            · {{ 'talent.panel.spent' | translate: {
-              job: (jobLabel(prior) | translate), spent: spentFor(prior), budget: budgetFor(prior)
-            } }}
-          }
-        }
+        <span class="job-prior-compact">{{ priorSpent() }}</span>
       </div>
+      <span class="job-expedition">{{ 'talent.panel.expeditionHint' | translate }}</span>
       @if (dirtyLoadout()) {
         <p class="job-note loadout-dirty" role="status">{{ 'character.talentLoadout.unsaved' | translate }}</p>
       }
@@ -111,9 +107,14 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
       [hasShield]="hasShield()"
       (nodeAllocate)="allocateTalent.emit($event)"
       (nodeDeallocate)="deallocateTalent.emit($event)"
-    />
-
-    <p class="job-footer">{{ 'talent.panel.editHint' | translate }}</p>
+    >
+      <div talentBoardFooter class="job-footer">
+        <strong class="job-footer-wide">{{ 'talent.panel.editHint' | translate }}</strong>
+        <span class="job-footer-wide job-footer-prior">{{ priorSpent() }}</span>
+        <strong class="job-footer-compact">{{ 'talent.panel.onlyJob' | translate: { job: label } }}</strong>
+        <span class="job-footer-compact">{{ 'talent.pool.hint' | translate }}</span>
+      </div>
+    </ro-talent-tree-board>
   `,
   styles: `
     :host { gap: 8px; }
@@ -135,10 +136,13 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
     }
     .job-toolbar > select { max-width: min(40%, 18rem); }
     .job-available, .job-detail { color: var(--ro-blue-3); font-size: var(--fs-sm); }
-    .job-detail { order: -1; }
-    .job-toolbar > select { order: -2; }
-    .job-available { order: -1; }
-    .job-toolbar > button { min-width: 0; min-height: 36px; }
+    .job-toolbar > select { order:-3; }
+    .job-detail { order:-2; }
+    .job-available { order:-1; }
+    .job-toolbar > button, .job-toolbar > select { min-width: 0; min-height: 29px; }
+    .job-toolbar > select { background:var(--ro-panel-2); color:var(--ro-blue-3); font-weight:700; }
+    .job-expedition { font-size:var(--fs-xs); color:var(--ro-muted); }
+    .job-prior-compact, .job-footer-compact { display:none; }
     .job-toolbar > .danger {
       color: light-dark(#973b41, #ffc2c2);
       border-color: light-dark(#edcbca, #a76266);
@@ -154,15 +158,20 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
       background: var(--ro-panel-2);
       border-radius: 10px;
     }
-    .job-note, .job-footer { margin: 0; font-size: var(--fs-xs); color: var(--ro-muted); }
-    .job-footer { padding: 8px 10px; border-radius: 10px; background: var(--ro-panel-2); }
+    .job-note { margin:0; font-size:var(--fs-xs); color:var(--ro-muted); }
+    .job-footer { flex:1 1 auto; display:flex; gap:8px; }
+    .job-footer-prior { margin-inline-start:auto; color:var(--ro-muted); }
     .job-board { flex: 1 1 0; min-height: 0; }
     .reset-compact { display: none; }
     @media (max-width: 600px) {
       .job-toolbar { gap: 5px; }
       .job-detail, .loadout-dirty { order: 1; flex-basis: 100%; color: var(--ro-muted); }
-      .reset-compact { display: inline; }
-      .reset-wide { display: none; }
+      .reset-compact { display:inline; }
+      .reset-wide, .job-expedition, .job-footer-wide { display:none; }
+      .job-prior-compact { display:inline; }
+      .job-prior-compact:not(:empty)::before { content:' · '; }
+      .job-footer { display:grid; gap:2px; }
+      .job-footer-compact { display:block; }
     }
     @media (max-height: 530px) {
       .job-board { flex: 1 1 auto; }
@@ -215,6 +224,12 @@ export class TalentsTabComponent {
     computation: ({ job }) => job,
   });
   readonly lineageJobs = computed(() => getJobLineage(this.currentJob()));
+  private readonly i18n = inject(TranslateService);
+  readonly priorSpent = computed(() => this.lineageJobs()
+    .filter(job => job !== this.activeJobId())
+    .map(job => this.i18n.t('talent.panel.spent', {
+      job: this.i18n.t(this.jobLabel(job)), spent: this.spentFor(job), budget: this.budgetFor(job),
+    })).join(' · '));
   readonly showLockedPromotion = computed(() => TALENT_JOB_META[this.currentJob()]?.rank === 1);
 
   /** 僅可切換角色實際擁有的天賦池。 */

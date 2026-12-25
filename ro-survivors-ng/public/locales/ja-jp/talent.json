@@ -12,6 +12,7 @@
     }
   },
   "pool": {
+    "cardCount": "才能カード {visible}／{total} 枚を表示",
     "cardsTitle": "才能カード",
     "selected": "選択済み",
     "available": "選択可能",
@@ -12106,6 +12107,8 @@
     "name": "隠密"
   },
   "panel": {
+    "expeditionHint": "遠征では別の才能構成を指定できます",
+    "onlyJob": "{job}の才能だけを変更します",
     "selectJob": "職業を選択",
     "available": "使用可能 {n} ポイント",
     "spent": "{job}：{spent}／{budget} 使用済み",
