@@ -15,7 +15,7 @@
     "check:data": "node scripts/generate-data-schemas.mjs --check && node scripts/check-data-baseline.mjs",
     "check:architecture": "node scripts/check-boundaries.mjs",
     "test:core": "tsc -p tsconfig.core.json && tsc -p tsconfig.core.spec.json && vitest run --config vitest.core.config.mjs",
-    "check": "pnpm run check:architecture && pnpm run test:core && node --test scripts/check-test-discovery.test.mjs scripts/check-i18n-keys.test.mjs scripts/simulate-expedition.test.mjs scripts/check-static-data.test.mjs scripts/check-theme-contrast.test.mjs scripts/release.test.mjs scripts/version-history.test.mjs && pnpm run build && pnpm test"
+    "check": "pnpm run check:architecture && pnpm run test:core && node --test scripts/check-test-discovery.test.mjs scripts/check-i18n-keys.test.mjs scripts/simulate-expedition.test.mjs scripts/check-static-data.test.mjs scripts/check-theme-contrast.test.mjs scripts/release.test.mjs scripts/version-history.test.mjs scripts/balance-model/model.test.mjs && pnpm run build && pnpm test"
   },
   "private": true,
   "packageManager": "pnpm@12.23.0",

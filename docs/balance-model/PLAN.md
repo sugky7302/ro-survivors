@@ -26,17 +26,18 @@
 
 ## 4. 使用方式
 
-`evaluate.mjs`、`validate.mjs` 與 `model.test.mjs` 目前只存在於本機，尚未納入版本控制。只取用儲存庫內容時，暫時無法重現 [REPORT.md](REPORT.md)。
-
-本機備有腳本時，在 `ro-survivors-ng/` 執行：
+在 `ro-survivors-ng/` 使用 Node.js 26，依序安裝依賴並產生 [REPORT.md](REPORT.md)。同一份依賴也可用來評估草稿、執行模擬及測試。
 
 ```sh
-node scripts/balance-model/evaluate.mjs                  # 重新產生 REPORT.md
+pnpm install --frozen-lockfile
+node scripts/balance-model/evaluate.mjs                 # 更新 REPORT.md 的自動產生區段
 node scripts/balance-model/evaluate.mjs card=新卡.json   # 評估卡片草稿
 node scripts/balance-model/evaluate.mjs item=新裝備.json # 評估裝備草稿
 node scripts/balance-model/validate.mjs 0 1 2            # 以正式模擬核對輸出
 node --test scripts/balance-model/model.test.mjs
 ```
+
+`pnpm run check` 會執行數值模型測試。請將報告的手寫說明放在 `balance-model:start` 與 `balance-model:end` 標記之外。
 
 卡片草稿需要 `id`、`compound`、`tier` 與 `bonuses`。裝備草稿需要 `id`、`slot` 與 `bonuses`，武器另填 `wtype`，並以 `jobs` 限制職業。格式與正式資料相同。遊戲依武器類型、階級與品質計算攻防，不讀取個別裝備的 `base.atk` 與 `base.def`。
 
@@ -56,7 +57,7 @@ node --test scripts/balance-model/model.test.mjs
 
 ## 6. 進度
 
-- [x] 步驟 1：已在本機完成單位、標準配裝、素質、裝備與卡片的模型。
+- [x] 步驟 1：已完成單位、標準配裝、素質、裝備與卡片的模型，並收錄重現報告所需的腳本。
 - [ ] 步驟 2（下一步，使用者已確認優先）：以模擬量測每招實際命中數，完成技能與天賦。與模擬的等級相關須達 0.8。
 - [ ] 步驟 3：怪物、關卡與總模型。以雪夜祭及兩個古城關卡驗收。
 - [ ] 步驟 4：提出修正清單，由使用者審核。
