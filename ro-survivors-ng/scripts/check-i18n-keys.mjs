@@ -1,7 +1,35 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 import { collectKeyUses, translationKeyPattern } from './i18n-key-usage.mjs';
 import { domains, flattenCatalog, localeFolders, readLocaleTree } from './i18n-locales.mjs';
+
+/**
+ * 列出 JSON 原文中同一物件內重複的 key。
+ * JSON.parse 只保留最後一個值且不報錯，所以必須檢查語法樹。
+ */
+function findDuplicateKeys(filename) {
+  const source = ts.parseJsonText(filename, fs.readFileSync(filename, 'utf8'));
+  const duplicates = [];
+
+  /** 走訪語法樹，並以完整 key 路徑記錄重複位置。 */
+  function visit(node, prefix) {
+    if (!ts.isObjectLiteralExpression(node)) {
+      ts.forEachChild(node, (child) => visit(child, prefix));
+      return;
+    }
+    const seen = new Set();
+    for (const property of node.properties) {
+      const key = prefix + property.name.text;
+      const { line } = source.getLineAndCharacterOfPosition(property.getStart(source));
+      if (seen.has(key)) duplicates.push({ key, line: line + 1 });
+      seen.add(key);
+      visit(property.initializer, `${key}.`);
+    }
+  }
+  visit(source, '');
+  return duplicates;
+}
 
 /** 檢查領域索引和各語系的檔案及字串結構。 */
 export function checkI18nKeys(root, uses = collectKeyUses(root)) {
@@ -33,7 +61,15 @@ export function checkI18nKeys(root, uses = collectKeyUses(root)) {
   /** 取得語系的完整 key 集合及實際分檔。 */
   function readLocale(folder, issues) {
     for (const file of expected) {
-      if (!fs.existsSync(path.join(base, folder, file))) report(issues, `${folder}/${file}`, '缺少領域檔。');
+      const filename = path.join(base, folder, file);
+      if (!fs.existsSync(filename)) {
+        report(issues, `${folder}/${file}`, '缺少領域檔。');
+        continue;
+      }
+      // 重複 key 會靜默覆蓋譯文，任何語系都視為錯誤。
+      for (const { key, line } of findDuplicateKeys(filename)) {
+        report(errors, `${folder}/${file}:${line}`, `重複的 key ${key}。`);
+      }
     }
     const directory = path.join(base, folder);
     if (fs.existsSync(directory)) {

@@ -37,9 +37,24 @@ export function sampleTalents(job, spec) {
   return talents;
 }
 
-/** 只用合成角色與合法職業武器。相同種子每次重建倉庫和亂數，避免跨場污染。 */
-export function sample({ job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir,
-  traceBoss, steer, focusBoss, bossMovement, growthLevel, armor, legacyMvp, fixedSkills, legacyStar, dynamic, monsterLevel, fullSet, calibration, coreSkill }, campaign) {
+const SAMPLE_OPTIONS = new Set([
+  'job', 'spec', 'tier', 'difficulty', 'seed', 'stat', 'stageId', 'strategy', 'elixir', 'traceBoss', 'steer',
+  'focusBoss', 'bossMovement', 'growthLevel', 'armor', 'legacyMvp', 'fixedSkills', 'legacyStar', 'dynamic',
+  'monsterLevel', 'fullSet', 'calibration', 'coreSkill',
+]);
+
+/**
+ * 只用合成角色與合法職業武器。相同種子每次重建倉庫和亂數，避免跨場污染。
+ * 傳入未支援的選項會拋出錯誤，避免對照組靜默跑出相同結果。
+ */
+export function sample(options, campaign) {
+  const unknown = Object.keys(options).filter(key => !SAMPLE_OPTIONS.has(key));
+  if (unknown.length) throw Error('不支援的模擬選項 ' + unknown.join(', '));
+  const {
+    job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir, traceBoss, steer,
+    focusBoss, bossMovement, growthLevel, armor, legacyMvp, fixedSkills, legacyStar, dynamic, monsterLevel, fullSet,
+    calibration, coreSkill,
+  } = options;
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
     { id: 'simulation', characters: [], createdAt: 1 });

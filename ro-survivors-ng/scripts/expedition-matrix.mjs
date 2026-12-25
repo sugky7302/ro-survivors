@@ -55,7 +55,9 @@ if (isMainThread) {
 } else {
   parentPort.on('message', task => {
     if (!task) return parentPort.close();
-    const result = sample(task.input);
+    // group 只供彙整分組，不是模擬選項。
+    const { group, ...options } = task.input;
+    const result = sample(options);
     parentPort.postMessage({ ...task, result });
   });
   parentPort.postMessage(null);

@@ -16,8 +16,10 @@ for (const spec of [0, 1, 2]) {
         if (n++ % shards !== index) continue;
         const fixedSkills = variant === 'mixed' ? undefined : { ids, level: 5 };
         const input = { job: 'star_gladiator', growthLevel, spec, seed, bossMovement: 'dodge', variant };
+        // variant 只標記輸出的對照組，不是模擬選項。
+        const { variant: _, ...options } = input;
         const { outcome, bossTrace, level, kills } = sample({
-          ...input, fixedSkills, legacyStar: variant === 'before', strategy: 'mixed',
+          ...options, fixedSkills, legacyStar: variant === 'before', strategy: 'mixed',
           steer: true, armor: true, tier: 2, difficulty: 'normal', traceBoss: { skills: true },
         });
         assert.ok(bossTrace && (outcome === 'victory') === (bossTrace.fight?.remaining === 0));

@@ -439,4 +439,15 @@ describe('結算結果分類', () => {
     expect([again, adjust]).toEqual([1, 1]);
   });
 
+
+  it('練習按鈕的文字帶有首領名稱', async () => {
+    await render(summary(), 'zh-TW');
+    const fixture = TestBed.createComponent(PauseSummaryComponent);
+    fixture.componentRef.setInput('phase', 'victory');
+    fixture.componentRef.setInput('summary', summary());
+    fixture.componentRef.setInput('practiceBoss', '巴風特');
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="summary-practice"]');
+    expect(button?.textContent?.trim()).toBe('練習首領（巴風特）');
+  });
 });
