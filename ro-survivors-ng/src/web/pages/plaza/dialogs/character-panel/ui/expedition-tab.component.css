@@ -1,5 +1,5 @@
 :host { display: block; min-width: 0; width: 100%; }
-.summary, .actions {
+.summary {
   display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin-block: 8px;
 }
 .summary button { margin-inline-start: auto; }
@@ -21,7 +21,6 @@ small { display:block; color:var(--ro-muted); margin:6px 0 10px; font-size:var(-
 .banned b { text-decoration:line-through; }
 .controls .ban[aria-pressed=true] { background:#984048; border-color:#843537; }
 @media (max-width:900px) { .pool { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-.actions { justify-content: end; }
 @media (max-width: 640px) {
   .pool { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary { gap: 4px 8px; font-size: var(--fs-sm); }

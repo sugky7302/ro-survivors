@@ -278,6 +278,11 @@
     }
   },
   "panel": {
+    "identity": "{name} · {job} · Base Lv {level} / Job Lv {jobLevel}",
+    "statsLeft": "Stat points {n}",
+    "talentsLeft": "Talent points {n}",
+    "wallet": "Kafra points {n}",
+    "gs": "GS {n}",
     "equipmentOwner": "{name}　Lv. {level} {job}",
     "equipmentTitle": "Character equipment",
     "backToProntera": "Back to Prontera",
@@ -305,6 +310,7 @@
     "stats": "Stats"
   },
   "expedition": {
+    "pending": "Unsaved changes · Core: {core} · Banished: {count}",
     "activeSlots": "Active slots",
     "basic": "Basic attack",
     "points": "Talents spent / left",

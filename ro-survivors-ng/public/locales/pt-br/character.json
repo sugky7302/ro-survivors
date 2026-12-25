@@ -272,6 +272,11 @@
     }
   },
   "panel": {
+    "identity": "{name} · {job} · Base Lv {level} / Job Lv {jobLevel}",
+    "statsLeft": "Atributos {n}",
+    "talentsLeft": "Talentos {n}",
+    "wallet": "Pontos Kafra {n}",
+    "gs": "GS {n}",
     "equipmentOwner": "{name}　Nv. {level} {job}",
     "equipmentTitle": "Equipamento do personagem",
     "backToProntera": "Voltar para Prontera",
@@ -299,6 +304,7 @@
     "stats": "Atributos"
   },
   "expedition": {
+    "pending": "Alterações pendentes · Núcleo: {core} · Banidas: {count}",
     "activeSlots": "Espaços ativos",
     "basic": "Ataque básico",
     "points": "Talentos usados / livres",

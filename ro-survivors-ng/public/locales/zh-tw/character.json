@@ -278,6 +278,11 @@
     }
   },
   "panel": {
+    "identity": "{name} · {job} · Base Lv {level} / Job Lv {jobLevel}",
+    "statsLeft": "剩餘點數 {n}",
+    "talentsLeft": "剩餘天賦 {n}",
+    "wallet": "卡普拉點數 {n}",
+    "gs": "GS {n}",
     "equipmentOwner": "{name}　Lv. {level} {job}",
     "equipmentTitle": "角色裝備",
     "backToProntera": "返回普隆德拉",
@@ -305,6 +310,7 @@
     "stats": "素質"
   },
   "expedition": {
+    "pending": "未套用變更：核心設為{core}、已放逐 {count} 招",
     "activeSlots": "主動技能格",
     "basic": "普攻",
     "points": "天賦 已用／剩餘",
