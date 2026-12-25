@@ -117,6 +117,39 @@ describe('角色面板狀態頁：一次調整 10 點（使用者 2026-12-25）'
 });
 
 describe('素質名稱的加成提示', () => {
+  it.each([[0.199, '+28.1%', '+19.9%', false], [0.24, '+28.2%', '+24%', true]] as const)(
+    '右側收益顯示裝備原值 %s 的實際掉落尋寶及來源', async (discovery, total, raw, capped) => {
+      TestBed.configureTestingModule({});
+      const i18n = TestBed.inject(TranslateService);
+      await i18n.setLocale('zh-TW');
+      await i18n.preloadDomains(['character', 'attribute']);
+      const { fixture, root } = render({ ...initialStats(), luk: 16 }, 99);
+      const tab = fixture.componentInstance;
+      const stash = normalizeAccountStash({ inventory: [
+        { uid: 'head', itemId: 2207, cards: [], baseProgress: { tier: 2, fp: 6, branch: 'defense' } },
+        { uid: 'cape', itemId: 2502, cards: [], baseProgress: { tier: 2, fp: 6, branch: 'defense' } },
+        { uid: 'ring', itemId: 2614, cards: [], affixes: [{ stat: 'discovery', value: discovery }] },
+      ] });
+      fixture.componentRef.setInput('stash', stash);
+      fixture.componentRef.setInput('character', { ...tab.character(), equipped: {
+        head_top: 'head', garment: 'cape', acc1: 'ring',
+      } });
+      fixture.detectChanges();
+
+      const label = [...root.querySelectorAll<HTMLElement>('#cp-derived dt')]
+        .find(node => node.textContent?.trim() === '掉落尋寶率')!;
+      expect(label.nextElementSibling?.textContent?.trim()).toBe(total);
+      label.focus();
+      fixture.detectChanges();
+      const tooltip = TestBed.inject(OverlayService).tooltip();
+      expect(tooltip?.title).toBe('掉落尋寶率');
+      expect(tooltip?.body?.lines?.slice(0, 2)).toEqual(['LUK 16 · +3.2%', '探索者兩件套 · +5%']);
+      expect(tooltip?.body?.lines?.[2]).toContain('原值 ' + raw);
+      expect(tooltip?.body?.lines?.[2]).toContain(capped ? '已達 +20% 上限' : '採計 +19.9%');
+      expect(tooltip?.body?.lines?.[3]).toContain('不影響選卡、寶箱或結算材料');
+    },
+  );
+
   describe.each([false, true])('探索者套裝與金幣卡片啟用 %s', (withRewards) => {
     it.each([
       [1, 0, 0.3, 0.2],
@@ -195,7 +228,7 @@ describe('素質名稱的加成提示', () => {
       const after = panel();
       fields[stat].forEach((field, index) => {
         if (!field) return;
-        const key = 'attribute.derived.' + field;
+        const key = field === 'discovery' ? 'character.stats.dropDiscovery.title' : 'attribute.derived.' + field;
         expect(lines[index]).toContain(`${before.get(key)} → ${after.get(key)}`);
       });
     }
@@ -242,12 +275,15 @@ describe('素質名稱的加成提示', () => {
       const tip = overlay.tooltip();
       expect(tip?.id).toBeTruthy();
       expect(name.getAttribute('aria-describedby')).toBe(tip?.id);
-      expect(tip?.body?.lines?.map(line => line.split(' · ')[0])).toEqual(keys.map(key => {
+      expect(tip?.body?.lines?.slice(0, keys.length).map(line => line.split(' · ')[0])).toEqual(keys.map(key => {
         const rewardKey = key === 'gold' ? 'attribute.derived.zeny'
           : key === 'discovery' ? 'attribute.derived.discovery' : undefined;
         return i18n.t('character.stats.effects.' + key, rewardKey ? { name: i18n.t(rewardKey) } : undefined);
       }));
-      if (stat === 'luk') expect(tip?.body?.lines?.[1]).toContain('2% → 3%');
+      if (stat === 'luk') {
+        expect(tip?.body?.lines?.[1]).toContain('2% → 3%');
+        expect(tip?.body?.lines?.slice(keys.length)).toHaveLength(4);
+      } else expect(tip?.body?.lines).toHaveLength(keys.length);
       name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
       expect(overlay.tooltip()).toBeFalsy();
       expect(name.hasAttribute('aria-describedby')).toBe(false);

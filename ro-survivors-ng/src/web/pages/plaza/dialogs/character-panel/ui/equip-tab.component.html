@@ -159,11 +159,15 @@
         @if (comparisonRows().length) {
           <ul class="cmp-rows" role="list">
             @for (row of comparisonRows(); track $index) {
-              <li [class.up]="row.up" [class.down]="!row.up">
+              <li [class.up]="row.up === true" [class.down]="row.up === false">
                 <span>{{ row.current }}</span>
                 <span aria-hidden="true">→</span>
                 <span>{{ row.next }}</span>
-                <i [attr.aria-label]="((row.up ? 'equipment.panel.youGain' : 'equipment.panel.youLose') | translate) + ' ' + row.delta" role="img">{{ row.delta }}</i>
+                @if (row.up === undefined) {
+                  <i aria-hidden="true">{{ row.delta }}</i>
+                } @else {
+                  <i [attr.aria-label]="((row.up ? 'equipment.panel.youGain' : 'equipment.panel.youLose') | translate) + ' ' + row.delta" role="img">{{ row.delta }}</i>
+                }
               </li>
             }
           </ul>

@@ -79,7 +79,7 @@ export function expeditionGearPreview(character: Character, stash: AccountStash)
   const trigger = collectGearTriggers(items, true).find(rule => rule.event === 'OnHit' &&
     rule.skill === 'meteor_storm' && rule.cooldownMs === 250);
   const sets = expeditionSets(items);
-  const { zenyMult, discovery } = fieldRewardStats(stats);
+  const { zenyMult, discovery } = fieldRewardStats(stats, 0, 1);
   return {
     hit: Number(hit.toFixed(2)),
     interval: Number(interval.toFixed(2)),

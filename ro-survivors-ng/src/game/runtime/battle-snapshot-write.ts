@@ -102,6 +102,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
     {
       stage: this.waveState.script.stageId,
       ...(this.waveState.fieldRoute && { fieldRoute: { ...this.waveState.fieldRoute } }),
+      ...((hunt || this.waveState.fieldRoute) && this.config.fieldDiscoveryRules === 1 && { fieldDiscoveryRules: 1 as const }),
       ...((this.waveState.fieldRoute || this.damageLogMap.size > 0) && {
         skillCounts: Object.fromEntries(Array.from(this.damageLogMap, ([id, { hits, kills }]) => [id, { hits, kills }])),
       }),

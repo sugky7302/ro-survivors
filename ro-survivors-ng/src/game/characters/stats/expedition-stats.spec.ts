@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expeditionStats, type ExpeditionBaseStats } from './expedition-stats';
+import { expeditionStats, fieldDropDiscovery, type ExpeditionBaseStats } from './expedition-stats';
 
 const base: ExpeditionBaseStats = {
   level: 1, hpAtLevelOne: 100, atk: 80, matk: 100, def: 0, mdef: 0,
@@ -43,5 +43,16 @@ describe('出征六素質', () => {
     expect(after).toMatchObject({ meleeAtk: 220, rangedAtk: 360, matk: 300, aspdBonus: 13, castPoints: 250 });
     expect(before.aspdBonus).toBe(after.aspdBonus);
     expect(before.rangedAtk).toBe(80);
+  });
+});
+
+describe('裝備掉落尋寶', () => {
+  it.each([
+    [0, 0], [0.199, 0.199], [0.20, 0.20], [0.56, 0.20],
+    [-0.10, 0], [NaN, 0], [Infinity, 0], [-Infinity, 0],
+  ])('裝備原值 %s 在新局採計 %s，舊局沿用 LUK 與套裝', (gearDiscovery, appliedGear) => {
+    const stats = { gearDiscovery, luckDiscoveryBonus: 0.21 };
+    expect(fieldDropDiscovery(stats, 1)).toMatchObject({ appliedGear, total: 0.21 + appliedGear });
+    expect(fieldDropDiscovery(stats)).toMatchObject({ appliedGear: 0, total: 0.21 });
   });
 });

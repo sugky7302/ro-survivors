@@ -1,6 +1,7 @@
 import type { RunCheatState } from '../../saves/run-session';
 import { applyTowerUpgradesToStats } from '../../modes/endless-tower/tower-stats';
 import { mitigation } from '../../combat/damage-factors';
+import { fieldDropDiscovery } from './expedition-stats';
 import { computeBattleStats, type ComputeStatsInput, type ComputedBattleStats } from './compute-battle-stats';
 
 /** 開局預覽只接收持久配裝和規則。局內卡片、臨時增益與等級由正式模擬另行提供。 */
@@ -73,7 +74,7 @@ export function summarizeLoadoutStats({ stats, derived }: ComputedBattleStats) {
       haste: stats.haste,
       castHaste: stats.castHaste,
       regen: Math.round(stats.regen * 10) / 10,
-      discoveryPct: Math.round(stats.discovery * 100),
+      discoveryPct: fieldDropDiscovery(stats, 1).total * 100,
       damageMultPct: Math.round(stats.damageMult * 100),
       armor: Math.round(stats.armor * 10) / 10,
       expMultPct: Math.round(stats.expMult * 100),

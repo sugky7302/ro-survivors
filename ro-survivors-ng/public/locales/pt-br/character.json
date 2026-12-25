@@ -362,6 +362,14 @@
       "curseChance": "Resistência a sofrer maldição +1% por ponto",
       "skill": "Dano de habilidades afins +0,5% por ponto"
     },
+    "dropDiscovery": {
+      "title": "Descoberta no saque",
+      "luck": "LUK {points} · {value}",
+      "set": "Explorador (2 peças) · {value}",
+      "gear": "Equipamento · {raw} bruto, {applied} aplicado",
+      "gearCapped": "Equipamento · {raw} bruto, {applied} aplicado (limite de {cap})",
+      "scope": "O bônus do equipamento vale para saques de expedições e caçadas. Não afeta a escolha de cartas, os baús ou os materiais finais."
+    },
     "allocationHint": "+: aumentar · clique direito em +: aumentar 10 · −: diminuir",
     "allocationHintTouch": "+: aumentar · toque longo em +: aumentar 10 · −: diminuir",
     "base": "Base",

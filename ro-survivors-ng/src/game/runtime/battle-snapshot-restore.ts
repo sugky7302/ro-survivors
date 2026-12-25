@@ -94,6 +94,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     forgeSkillRules: Boolean(compatible),
     stageId: snap.stage,
     firstExpedition: !!route,
+    fieldDiscoveryRules: route || hunt ? snap.fieldDiscoveryRules : undefined,
     hunt: hunt ?? undefined,
     bossPhaseRules: snap.bossPhaseRules,
     seed: snap.hunt?.seed ?? savedAtoms?.seed ?? config.seed,

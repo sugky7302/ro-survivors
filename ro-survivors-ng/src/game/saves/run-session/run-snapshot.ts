@@ -70,6 +70,8 @@ export interface RunSnapshotV1 {
   /** 舊檔只有傷害總量，新遠征另存命中與擊殺數以重現結算。 */
   readonly skillCounts?: Readonly<Record<string, { hits: number; kills: number }>>;
   readonly fieldRoute?: import('../../stages/first-expedition').FieldRoute;
+  /** 只有啟用裝備尋寶的遠征與狩獵保存這個版本。 */
+  readonly fieldDiscoveryRules?: 1;
   readonly expeditionPlan?: import('../../equipment/loadouts/expedition').ExpeditionPlan;
   /** 本局使用調降後的前期經驗曲線。缺少欄位時使用原作曲線。 */
   readonly earlyExpRules?: 1;

@@ -59,6 +59,7 @@ export function expeditionConfigs(
     ...config,
     expandedContent,
     towerStartFloor: replay.startFloor,
+    fieldDiscoveryRules: undefined,
     towerMaxFloor: replay.maxFloor,
     seed: replay.seed,
     rng: createBattleReplayRng(replay.seed),
