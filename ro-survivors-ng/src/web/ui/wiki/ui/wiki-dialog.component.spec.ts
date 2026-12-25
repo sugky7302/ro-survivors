@@ -20,6 +20,27 @@ import { WikiDialogComponent } from './wiki-dialog.component';
 
 useLocaleFixtures();
 
+it.each(['pets', 'more'] as const)('從標題畫面開啟 %s 章節時顯示服務不可用的原因', async (section) => {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  const fixture = TestBed.createComponent(WikiDialogComponent);
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.preloadDomains(WIKI_TRANSLATION_DOMAINS);
+  await i18n.setLocale('zh-TW');
+  fixture.componentRef.setInput('initialSection', section);
+  fixture.detectChanges();
+
+  const root: HTMLElement = fixture.nativeElement;
+  const shortcut = root.querySelector('ro-npc-shortcut');
+  expect(shortcut?.querySelector('button')?.disabled).toBe(true);
+  expect(shortcut?.textContent).toContain('進入城鎮後才能使用這項服務。');
+
+  fixture.componentRef.setInput('availableNpcIds', new Set(['librarian']));
+  fixture.detectChanges();
+
+  expect(shortcut?.querySelector('button')?.disabled).toBe(true);
+  expect(shortcut?.textContent).toContain('目前城鎮未提供這項服務。');
+});
+
 it('E 寵物章依原作 it() 與 Re() 格式化掉落率與加成倍率', async () => {
   const fixture = TestBed.createComponent(WikiDialogComponent);
   const wiki = fixture.componentInstance;

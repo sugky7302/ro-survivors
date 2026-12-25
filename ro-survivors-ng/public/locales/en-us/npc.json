@@ -1,4 +1,9 @@
 {
+  "shortcuts": {
+    "open": "Open {name}",
+    "townOnly": "Enter a town to use this service.",
+    "unavailableHere": "This service is unavailable in the current town."
+  },
   "mail": {
     "title": "South Gate Mailbox",
     "unread": "Unread",

@@ -36,7 +36,7 @@ import { TALENT_POINTS_PER_ROW } from '@game/skills';
 import { ExpandedContentSetting } from '@web/adapters/settings';
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@web/adapters/assets';
 import { formatLocale, TranslatePipe, TranslateService } from '@web/adapters/locale';
-import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
+import { NpcShortcutComponent, RoButtonDirective, RoWindowComponent, type NpcShortcutRequest } from '@web/ui/controls';
 import {
   WIKI_DATA_SNAPSHOT,
   WIKI_SECTIONS,
@@ -117,6 +117,7 @@ export interface WikiReturn {
   imports: [
     RoWindowComponent,
     RoButtonDirective,
+    NpcShortcutComponent,
     TranslatePipe,
     WikiChartComponent,
     WikiSpriteComponent,
@@ -559,6 +560,8 @@ export interface WikiReturn {
                 </div>
                 <p class="wk-p">{{ 'wiki.guide.intimacyRisesByPlayingRunsWithThePetAbout3Lon' | translate: petIntimacyArgs() }}</p>
                 <p class="wk-p">{{ 'wiki.guide.whenYouPlaySoloYourPetCommentsOnTheRunItGreet' | translate }}</p>
+                <ro-npc-shortcut npcId="petkeeper" [availableNpcIds]="availableNpcIds()"
+                  (serviceRequested)="npcServiceRequested.emit($event)" />
               </section>
               <section class="stg-sec wk-box">
                 <h4 class="box-title">{{ 'wiki.guide.everyPetLoyalBonusNoAccessory' | translate }}</h4>
@@ -593,6 +596,8 @@ export interface WikiReturn {
                 <h4 class="box-title">{{ 'wiki.guide.achievements' | translate }}</h4>
                 <p class="wk-p">{{ 'wiki.guide.achievementsAreAccountWideMilestonesStagesCle' | translate }}</p>
                 <p class="wk-p">{{ 'wiki.guide.defeatingEachStageBoss200TimesAlsoGivesItsCos' | translate }}</p>
+                <ro-npc-shortcut npcId="chronicle" [availableNpcIds]="availableNpcIds()"
+                  (serviceRequested)="npcServiceRequested.emit($event)" />
                 <div class="wk-table-wrap">
                   <table class="wk-table wk-compact">
                     <thead>
@@ -687,6 +692,8 @@ export class WikiDialogComponent {
   readonly initialJob = input<WikiJobKey>(JobId.Swordsman);
   readonly initialVisit = input<WikiVisit>();
   readonly canOpenCharacter = input(false);
+  readonly availableNpcIds = input<ReadonlySet<string>>();
+  readonly npcServiceRequested = output<NpcShortcutRequest>();
   readonly canReturn = input(false);
   readonly returnCharacterJob = input<JobId>();
   readonly characterJob = output<JobId>();

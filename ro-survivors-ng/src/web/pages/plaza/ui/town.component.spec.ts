@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { ACCOUNT_STASH_STORAGE_KEY, COSMETICS_STORAGE_KEY } from '@game/inventory';
 import { CHARACTER_STORAGE_KEY, CURRENT_LEVEL_RULES, normalizeCharacter, type CharacterV1 } from '@game/characters';
 import { DEFAULT_DIFFICULTY, TOWER_BLOCKS } from '@game/stages';
@@ -52,6 +52,63 @@ function setup(
 afterEach(() => sessionStorage.clear());
 
 describe('TownComponent', () => {
+  it.each([
+    { source: 'character', section: 'pets', service: 'ro-petkeeper', scroll: '.cp-tab-body' },
+    { source: 'character', section: 'job', service: 'ro-achievements', scroll: '.cp-tab-body' },
+    { source: 'wiki', section: 'pets', service: 'ro-petkeeper', scroll: '.wk-detail' },
+    { source: 'wiki', section: 'more', service: 'ro-achievements', scroll: '.wk-detail' },
+  ])('關閉 $service 後回到 $source 的 $section、捲動位置及按鈕', async ({ source, section, service, scroll }) => {
+    vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
+    for (const [method, open] of [['showModal', true], ['close', false]] as const) {
+      const prototype = HTMLDialogElement.prototype;
+      const original = Object.getOwnPropertyDescriptor(prototype, method);
+      Object.defineProperty(prototype, method, {
+        configurable: true, value: function (this: HTMLDialogElement) { this.open = open; },
+      });
+      onTestFinished(() => {
+        if (original) Object.defineProperty(prototype, method, original);
+        else Reflect.deleteProperty(prototype, method);
+      });
+    }
+    const { fixture, town } = setup();
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const sourceDialog = root.querySelector<HTMLDialogElement>('dialog.town-dialog')!;
+    if (source === 'character') town['openCharacterPanel']();
+    else town['interactNpc']('librarian');
+    fixture.detectChanges();
+    const chapter = source === 'wiki'
+      ? sourceDialog.querySelector<HTMLButtonElement>(`[data-section="${section}"]`)
+      : Array.from(sourceDialog.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+        .find(tab => tab.textContent?.includes(`character.tabs.${section}`));
+    chapter!.click();
+    fixture.detectChanges();
+
+    const trigger = sourceDialog.querySelector<HTMLButtonElement>('ro-npc-shortcut button')!;
+    const scrollArea = sourceDialog.querySelector<HTMLElement>(scroll)!;
+    expect(trigger).toBeTruthy();
+    scrollArea.scrollTop = 32;
+    trigger.focus();
+    trigger.click();
+    fixture.detectChanges();
+
+    const npcDialog = root.querySelector<HTMLDialogElement>(`${service} dialog[open]`)!;
+    expect(npcDialog).toBeTruthy();
+    expect(sourceDialog.open).toBe(false);
+    // Node 的原生對話框替身不會移動焦點或在重開時調整捲動。
+    trigger.blur();
+    scrollArea.scrollTop = 0;
+    npcDialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(root.querySelector(`${service} dialog[open]`)).toBeNull();
+    expect(sourceDialog.open).toBe(true);
+    expect(sourceDialog.querySelector('ro-npc-shortcut button')).toBe(trigger);
+    expect(scrollArea.scrollTop).toBe(32);
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('角色視窗已套用介面比例並讓內部提示沿用該比例', () => {
     vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
     const { fixture, town } = setup();
