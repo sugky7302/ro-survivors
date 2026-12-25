@@ -45,7 +45,7 @@
 
 | # | slug | 功能 | FSD | 單機 | 證據來源 |
 |---|---|---|---|---|---|
-| B1 | `title-screen` | 標題、波利遊行、開始按鈕、入口工具列 | `pages/title` | 簡化（移除登入、註冊、維護） | t26 #1、#16、t28 #4 |
+| B1 | `title-screen` | 標題、波利遊行、開始按鈕、入口工具列、玩法展示 | `pages/title` | 簡化（移除登入、註冊、維護）。寬度至少 821px 且高度大於寬度時，採置中的單欄。 | t26 #1、#16、t28 #4、2026-12-25 |
 | B2 | `character-select` | 15 個角色欄位、更名、移動、排序、刪除、個人資料列、頭像 | `pages/character-select` 加 `widgets/profile-bar` | 保留 | t26 #7、#9、t28 #6 |
 | B3 | `character-create` | 姓名、性別、職業、髮型、染色、初始素質、預覽 | `features/character-create` | 保留 | t26 #8、t28 #7 |
 | B4 | `save-transfer` | JSON 匯出、匯入、驗證、備份、回滾 | `features/save-transfer` | 保留 | t26 #10、#11、t28 #34 |

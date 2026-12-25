@@ -335,6 +335,23 @@ dialog::backdrop {
     font-size: 22px;
   }
 }
+@media (min-width: 821px) and (aspect-ratio < 1 / 1) {
+  #splash {
+    --entry-veil: linear-gradient(180deg, rgb(12 16 46 / 0.6), rgb(12 16 46 / 0.46) 42%, rgb(12 16 46 / 0.2));
+  }
+  .sp-stage {
+    flex-direction: column;
+    padding-block-start: 24px;
+  }
+  .sp-lead {
+    width: clamp(360px, 40vw, 520px);
+  }
+  ro-title-showcase {
+    align-self: center;
+    /* 保留標誌、開始按鈕、圖說與頁尾的高度，讓接近正方形的直向視窗也能容納大圖。 */
+    width: min(100%, 1152px, (100dvh - 510px) * 16 / 9);
+  }
+}
 @media (max-width: 820px) {
   /* 手機由上而下：入口按鈕、標誌、開始遊戲、玩法展示、頁尾。 */
   #splash {
