@@ -368,6 +368,14 @@
       "curseChance": "詛咒抗性每點 +1%，只降低機率",
       "skill": "對應素質的技能傷害每點 +0.5%"
     },
+    "dropDiscovery": {
+      "title": "掉落尋寶率",
+      "luck": "LUK {points} · {value}",
+      "set": "探索者兩件套 · {value}",
+      "gear": "裝備 · 原值 {raw}，採計 {applied}",
+      "gearCapped": "裝備 · 原值 {raw}，採計 {applied}（已達 {cap} 上限）",
+      "scope": "裝備加成只適用遠征與狩獵掉落，不影響選卡、寶箱或結算材料。"
+    },
     "allocationHint": "+：提升 · 在 + 上按右鍵：提升 10 · −：降低",
     "allocationHintTouch": "+：提升 · 長按 +：提升 10 · −：降低",
     "base": "基礎",

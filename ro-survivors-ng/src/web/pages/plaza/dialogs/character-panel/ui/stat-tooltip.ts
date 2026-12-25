@@ -8,6 +8,33 @@ import type { QualityTooltipContent } from '@web/ui/controls';
 /** 以正式配裝預覽可提供的數值限制提示列，避免取用缺漏的屬性。 */
 type Preview = ReturnType<typeof previewStatEffects>;
 
+/** 收益保留一位小數，讓低 LUK 的加成也能在面板上顯示。 */
+export function formatRewardPercent(percent: number): string {
+  const rounded = Number(percent.toFixed(1));
+  return (rounded >= 0 ? '+' : '') + rounded + '%';
+}
+
+/** 將正式預覽的尋寶來源和採計上限整理為簡短提示。 */
+export function discoveryTooltip(preview: Preview, i18n: TranslateService): QualityTooltipContent {
+  const { discovery } = preview;
+  /** 來源以與收益欄相同的單位顯示。 */
+  const percent = (value: number) => formatRewardPercent(value * 100);
+  return {
+    title: i18n.t('character.stats.dropDiscovery.title'),
+    body: {
+      lines: [
+        i18n.t('character.stats.dropDiscovery.luck', { points: discovery.luk, value: percent(discovery.luck) }),
+        i18n.t('character.stats.dropDiscovery.set', { value: percent(discovery.set) }),
+        i18n.t(discovery.rawGear >= discovery.cap
+          ? 'character.stats.dropDiscovery.gearCapped' : 'character.stats.dropDiscovery.gear',
+        { raw: percent(discovery.rawGear), applied: percent(discovery.appliedGear), cap: percent(discovery.cap) }),
+        i18n.t('character.stats.dropDiscovery.scope'),
+      ],
+      plainLines: true, maxViewportWidth: 440,
+    },
+  };
+}
+
 /** 讓右欄與配點提示共用取整、倍率、減傷與瞬發的表示方式。 */
 export function formatStatPreview(preview: Preview, display: NumberDisplay, i18n: TranslateService) {
   const d = preview.summary.derived;
@@ -16,14 +43,9 @@ export function formatStatPreview(preview: Preview, display: NumberDisplay, i18n
   /** 秒數保留兩位小數，只有實際耗時為零才算瞬發。 */
   const cast = (seconds: number) => seconds > 0
     ? `${Math.round(seconds * 100) / 100} s` : i18n.t('character.stats.instant');
-  /** 收益保留一位小數，讓低 LUK 的加成也能在面板上顯示。 */
-  const reward = (percent: number) => {
-    const rounded = Number(percent.toFixed(1));
-    return (rounded >= 0 ? '+' : '') + rounded + '%';
-  };
   return {
-    gold: reward(preview.values.gold),
-    discovery: reward(preview.values.discovery),
+    gold: formatRewardPercent(preview.values.gold),
+    discovery: formatRewardPercent(preview.values.discovery),
     meleeAtk: `${num(d.atk)} (${Math.round(d.powerMelee * 100)}%)`,
     rangedAtk: `${num(d.atkRanged)} (${Math.round(d.powerRanged * 100)}%)`,
     matk: `${num(d.matk)} (${Math.round(d.powerMagic * 100)}%)`,
@@ -134,6 +156,7 @@ export function statTooltip(
   }
   if (current.giantWhisper && (stat === 'str' || stat === 'vit' || stat === 'luk')) rule('whisper' + stat);
   if ((stat === 'agi' || stat === 'vit' || stat === 'luk') && current.scaling.has(stat)) rule('skill');
+  if (stat === 'luk') lines.push(...(discoveryTooltip(current, i18n).body?.lines ?? []));
   return {
     title: i18n.t('attribute.stat.' + stat) + ' · ' + i18n.t(next ? 'character.stats.effects.next' : 'character.stats.effects.current'),
     body: { lines, plainLines: true, maxViewportWidth: 440 },

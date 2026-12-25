@@ -131,6 +131,26 @@ describe('ro-equip-tab 原作裝備分頁', () => {
     expect(root.querySelector('.equipped-box .score-badge')?.textContent).toBe(`GS ${component.scoreOf(gear)}`);
   });
 
+  it('以整套配裝比較實際採計的掉落尋寶，超出上限時不顯示收益', async () => {
+    const { fixture, character } = await setup();
+    const i18n = TestBed.inject(TranslateService);
+    const tab = fixture.componentInstance;
+    fixture.componentRef.setInput('character', { ...character, equipped: { acc1: 'one', acc2: 'two' } });
+    fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: [
+      { uid: 'one', itemId: 2614, cards: [], affixes: [{ stat: 'discovery', value: 0.12 }] },
+      { uid: 'two', itemId: 2614, cards: [], affixes: [{ stat: 'discovery', value: 0.10 }] },
+      { uid: 'over', itemId: 2614, cards: [], affixes: [{ stat: 'discovery', value: 0.28 }] },
+      { uid: 'under', itemId: 2614, cards: [], affixes: [{ stat: 'discovery', value: 0.05 }] },
+    ] }));
+    tab.selectSlot('acc2');
+    fixture.detectChanges();
+    const title = i18n.t('character.stats.dropDiscovery.title');
+    tab.onCandidateClick(tab.visibleCandidates().find(c => c.gear.uid === 'over')!);
+    expect(tab.comparisonRows()).toContainEqual({ current: '+20.2% ' + title, next: '+20.2% ' + title, delta: '—', up: undefined });
+    tab.onCandidateClick(tab.visibleCandidates().find(c => c.gear.uid === 'under')!);
+    expect(tab.comparisonRows()).toContainEqual({ current: '+20.2% ' + title, next: '+17.2% ' + title, delta: '−3%', up: false });
+  });
+
   it('懸停或點選候選裝備時顯示 Gearscore 差值與 Ganas/Pierdes 屬性增減', async () => {
     const { fixture } = await setup();
     const component = fixture.componentInstance;

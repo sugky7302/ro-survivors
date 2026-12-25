@@ -59,6 +59,8 @@ export interface BattleTestMonsterSpec {
 export interface BattleInitConfig {
   /** 新版普隆德拉一般遠征使用 15 分鐘腳本，續玩以存檔為準。 */
   readonly firstExpedition?: boolean;
+  /** 首張遠征與狩獵掉裝採計裝備尋寶的版本。續玩缺省表示原規則。 */
+  readonly fieldDiscoveryRules?: 1;
   /** 新遠征使用三段計時。舊重播與續玩以存檔旗標為準。 */
   readonly phasedSkills?: boolean;
   /** 舊場次即使已套用怪物等級縮放，也不追溯套用等級雙防。 */

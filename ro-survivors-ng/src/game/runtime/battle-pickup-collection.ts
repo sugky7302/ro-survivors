@@ -16,6 +16,7 @@ import { createRuntimeMonster } from '../spawning/wave-spawner';
 import { getMonster } from '../monsters/monsters.rules';
 import { createPickerState } from '../progression/picker-system';
 import { coinMagnetExtraZeny, hoardGemMultiplier } from '../equipment/gear-effects/gear-effect-runtime';
+import { fieldDropDiscovery } from '../characters/stats/expedition-stats';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -35,7 +36,8 @@ export function rollGear(this: BattlePickupCollection, uid: string, itemId: numb
   const table = this.config.hunt || this.waveState.fieldRoute ? fieldTable(this.config.hunt?.selection.level) : undefined;
   const fieldBase = table === 4 ? 3 : table;
   return rollDroppedGearInstance({
-    uid, itemId, quality, fixedQuality, fieldBase, discovery: this.stats.luckDiscoveryBonus,
+    uid, itemId, quality, fixedQuality, fieldBase,
+    discovery: fieldDropDiscovery(this.stats, table ? this.config.fieldDiscoveryRules : undefined).total,
     tier: this.waveState.script.stageTier,
     itemLevel: Math.max(1, this.level),
     affixPoolRules: this.affixPoolRules,

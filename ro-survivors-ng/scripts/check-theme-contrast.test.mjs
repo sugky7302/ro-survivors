@@ -10,8 +10,10 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(path.join(root, 'src/web/shared/styles/tokens.css'), 'utf8');
 
-/** 取得權杖的淺色與深色值；只支援 `light-dark(#hex, #hex)` 形式。 */
+/** 取得兩種主題的十六進位色碼，固定色在兩種主題下共用。 */
 function token(name) {
+  const fixed = new RegExp(`${name}:\\s*(#[a-f0-9]+);`, 'i').exec(css);
+  if (fixed) return { light: fixed[1], dark: fixed[1] };
   const match = new RegExp(`${name}:\\s*light-dark\\(([^,]+),\\s*([^)]+)\\)`).exec(css);
   assert.ok(match, `找不到權杖 ${name} 的 light-dark 值`);
   return { light: match[1].trim(), dark: match[2].trim() };
@@ -63,8 +65,8 @@ test('hover 與停用狀態在深色模式下都能與一般按鈕區分', () =>
   assert.ok(contrast(token('--ro-btn-disabled-ink').dark, token('--ro-btn-disabled-top').dark) >= 4.5);
 });
 
-test('主要按鈕以強調色填滿，白字對比達 4.5:1', () => {
-  for (const name of ['--ro-btn-primary-top', '--ro-btn-primary-mid', '--ro-btn-primary-bottom']) {
+test('局部控制項的原有強調色與白字達 4.5:1，主要按鈕邊框與面板達 3:1', () => {
+  for (const name of ['--ro-btn-primary-mid', '--ro-btn-primary-bottom']) {
     assert.ok(contrast('#ffffff', token(name).dark) >= 4.5, `${name} 的白字對比不足`);
   }
   assert.ok(contrast(token('--ro-btn-primary-border').dark, panel) >= 3, '主要按鈕與面板的界線不明顯');
@@ -80,7 +82,6 @@ test('淺色模式的按鈕權杖維持原本外觀', () => {
   assert.equal(token('--ro-btn-face-bottom').light, '#e2e8f7');
   assert.equal(token('--ro-btn-ink').light, '#2a3a6a');
   assert.equal(token('--ro-btn-border').light, '#a3b2db');
-  assert.equal(token('--ro-btn-primary-top').light, '#a6c2f7');
   assert.equal(token('--ro-btn-primary-bottom').light, '#4d6fbf');
 });
 

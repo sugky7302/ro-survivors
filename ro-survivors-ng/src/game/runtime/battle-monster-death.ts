@@ -136,7 +136,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
 
   const table = this.config.hunt || this.waveState.fieldRoute ? fieldTable(this.config.hunt?.selection.level) : undefined;
   const { zenyMult, discovery } = table
-    ? fieldRewardStats(this.stats, elixirBonus(this.runItemSlots, 'greed')) : this.stats;
+    ? fieldRewardStats(this.stats, elixirBonus(this.runItemSlots, 'greed'), this.config.fieldDiscoveryRules) : this.stats;
   this.kills += 1;
   if (this.derived.ext['xmasCookieHeal'] && this.kills % 25 === 0) {
     this.healPlayer(this.stats.maxHp * this.derived.ext['xmasCookieHeal']);

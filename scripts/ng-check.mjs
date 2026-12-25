@@ -7,3 +7,6 @@ for (const args of [['install', '--frozen-lockfile'], ['run', 'check']]) {
   const result = spawnSync('pnpm', args, { cwd, stdio: 'inherit' });
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
+
+const buttonCheck = spawnSync(process.execPath, ['qa/button-contrast.mjs'], { cwd, stdio: 'inherit' });
+if (buttonCheck.status !== 0) process.exit(buttonCheck.status ?? 1);
