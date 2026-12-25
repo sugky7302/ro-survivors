@@ -16,7 +16,7 @@ import {
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@web/adapters/assets';
 import { formatLocale, localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
-import { RoButtonDirective, RoSpritePreviewComponent, RoTabsComponent, RoWindowComponent } from '@web/ui/controls';
+import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@web/ui/controls';
 
 const TAB_KEYS = {
   tower: 'tower.keeper.floor',
@@ -35,7 +35,7 @@ const UPGRADE_GROUPS = [
 /** 在廣場顯示無盡塔進度並處理入塔與強化操作。 */
 @Component({
   selector: 'towerkeeper',
-  imports: [RoWindowComponent, RoTabsComponent, RoSpritePreviewComponent, RoButtonDirective, TranslatePipe, SkillTooltipDirective],
+  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe, SkillTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './towerkeeper.component.html',
   styleUrl: './towerkeeper.component.css',
@@ -91,6 +91,7 @@ export class TowerkeeperComponent {
     stageId: block.id,
     name: block.nameKey,
     mvpId: block.mvpId,
+    mvpName: getMonster(block.mvpId)?.name ?? block.mvpId,
     first: index * TOWER_RULES.floorsPerBlock + 1,
     last: (index + 1) * TOWER_RULES.floorsPerBlock,
   }));
@@ -126,6 +127,11 @@ export class TowerkeeperComponent {
   protected readonly skillPool = computed(() => this.selection().pool);
   protected readonly chosenSkills = computed(() => this.selection().chosen);
   protected readonly slotCount = computed(() => this.fixedSkills().length + this.chosenSkills().length);
+  protected readonly loadoutSkillNames = computed(() => {
+    const names = [...this.fixedSkills(), ...this.chosenSkills()]
+      .map(id => this.i18n.translate(this.skillName(id)));
+    return new Intl.ListFormat(formatLocale(this.i18n.locale(), 'interface'), { type: 'unit' }).format(names);
+  });
   protected readonly skillSlots = computed(() => {
     const selected = [...this.fixedSkills(), ...this.chosenSkills()];
     return Array.from({ length: Math.max(this.skillLimit(), selected.length) }, (_, index) => getSkill(selected[index]));

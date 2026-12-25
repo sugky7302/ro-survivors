@@ -1,6 +1,5 @@
 <ro-window class="tk-window work-window" [windowTitle]="'tower.keeper.endlessTower' | translate"
   [closable]="true" [padded]="false" [closeLabel]="'tower.keeper.close' | translate" (closed)="close.emit()">
-  <ro-sprite-preview roWindowTitleStart class="tk-guardian" sprite="npc_tower" [width]="24" [height]="36" aria-hidden="true" />
   <small roWindowTitleSuffix class="tk-guardian-name">{{ 'tower.keeper.towerGuardian' | translate }}</small>
   <span roWindowHeaderExtra class="tk-wallet" role="status">
     {{ 'tower.keeper.nFreePoints' | translate: { n: number(availablePoints()) } }}
@@ -34,20 +33,20 @@
                 </div>
 
                 <div class="tk-map">
-                  <div class="tk-floor-picker tk-card">
+                  <div class="tk-floor-picker">
                     @if (canEnter()) {
-                        <div class="tk-floor-current">
-                          <strong>{{ currentBlock().name | translate }}</strong>
-                          <label class="tk-floor-input">
-                            <span>{{ 'tower.keeper.floor' | translate }}</span>
-                            <input #floorInput type="number" min="1" [max]="maxFloor()" [value]="selectedFloor()"
-                              (input)="onFloorInput($event)" (change)="floorInput.value = selectedFloor().toString()" />
-                          </label>
-                          <span class="tk-muted">/ {{ maxFloor() }}</span>
-                        </div>
-                        @if (floorSpec(); as spec) {
-                          <p class="tk-floor-time">{{ (spec.mvp ? 'tower.keeper.mvpFloorTime' : 'tower.keeper.normalFloorTime') | translate: { n: spec.seconds } }}</p>
-                        }
+                      <div class="tk-floor-current">
+                        <strong>{{ currentBlock().name | translate }}</strong>
+                        <label class="tk-floor-input">
+                          <span>{{ 'tower.keeper.floor' | translate }}</span>
+                          <input #floorInput type="number" min="1" [max]="maxFloor()" [value]="selectedFloor()"
+                            (input)="onFloorInput($event)" (change)="floorInput.value = selectedFloor().toString()" />
+                        </label>
+                        <span class="tk-muted">/ {{ maxFloor() }}</span>
+                      </div>
+                      @if (floorSpec(); as spec) {
+                        <p class="tk-floor-time">{{ (spec.mvp ? 'tower.keeper.mvpFloorTime' : 'tower.keeper.normalFloorTime') | translate: { n: spec.seconds } }}</p>
+                      }
                     } @else if (!eligible()) {
                       <strong>{{ 'tower.keeper.promotionLocked' | translate }}</strong>
                       <p>{{ 'tower.keeper.onlyCharactersWithA2ndJobCanEnterTheTower' | translate }}</p>
@@ -67,31 +66,61 @@
                         [class.cleared]="cleared" [attr.aria-pressed]="selected" [disabled]="locked"
                         (click)="manualFloor.set(block.first)">
                         <img [src]="blockArt(block.stageId)" alt="" />
-                        <strong>{{ block.name | translate }}</strong>
-                        <span class="tk-floor-meta">
-                          <small>{{ 'tower.keeper.floorsAB' | translate: { a: block.first, b: block.last } }}</small>
+                        <span class="tk-floor-heading">
+                          <strong>{{ block.name | translate }}</strong>
                           @if (selected) {
-                            <span class="tk-state">{{ 'tower.keeper.floorN' | translate: { n: selectedFloor() } }} · {{ 'tower.keeper.selected' | translate }}</span>
+                            <span class="tk-state">{{ 'tower.keeper.floorSelected' | translate: { n: selectedFloor() } }}</span>
                           }
                           @if (!selected || cleared) {
                             <span class="tk-state">{{ (locked ? 'tower.keeper.locked' : cleared ? 'tower.keeper.cleared' : 'tower.keeper.areaOpen') | translate }}</span>
                           }
                         </span>
+                        <span class="tk-floor-meta">
+                          <small>{{ 'tower.keeper.floorsAB' | translate: { a: block.first, b: block.last } }}</small>
+                          <small>{{ 'tower.keeper.bossName' | translate: { name: (block.mvpName | translate) } }}</small>
+                        </span>
                       </button>
                     }
                   </div>
 
-                  @if (eligible() && nextBlock(); as block) {
-                    <div class="tk-next tk-card">
-                      @if (canEnter()) {
-                        <strong>{{ 'tower.keeper.nextArea' | translate: { stage: (block.name | translate) } }}</strong>
-                      }
-                      <p>{{ 'tower.keeper.unlockArea' | translate: { mvp: nextMvpNames(), a: block.first, b: block.last } }}</p>
-                      <button type="button" roButton (click)="viewStage.emit(block.stageId)">
-                        {{ 'tower.keeper.viewRequirements' | translate }}
-                      </button>
-                    </div>
-                  }
+                  <aside class="tk-map-details" [attr.aria-label]="'tower.keeper.challengeSetup' | translate">
+                    @if (canEnter()) {
+                      <section class="tk-card tk-challenge">
+                        <h3>{{ 'tower.keeper.challengeSetup' | translate }}</h3>
+                        <dl>
+                          <dt>{{ 'tower.keeper.regionBoss' | translate }}</dt>
+                          <dd>{{ currentBlock().mvpName | translate }} · {{ 'tower.keeper.floorN' | translate: { n: currentBlock().last } }}</dd>
+                          <dt>{{ 'tower.keeper.skillsForTheTower' | translate }}</dt>
+                          <dd>
+                            {{ 'tower.keeper.challengeSlots' | translate: { n: slotCount(), max: skillLimit() } }}
+                            @if (loadoutSkillNames(); as names) { <span>{{ names }}</span> }
+                          </dd>
+                          <dt>{{ 'tower.keeper.towerUpgrades' | translate }}</dt>
+                          <dd>
+                            {{ 'tower.keeper.spentTowerPoints' | translate: { n: number(progress().spent) } }} ·
+                            {{ 'tower.keeper.nFreePoints' | translate: { n: number(availablePoints()) } }}
+                          </dd>
+                        </dl>
+                      </section>
+                    }
+
+                    @if (eligible() && nextBlock(); as block) {
+                      <section class="tk-next tk-card">
+                        @if (canEnter()) {
+                          <strong>{{ 'tower.keeper.nextArea' | translate: { stage: (block.name | translate) } }}</strong>
+                        }
+                        <p>{{ 'tower.keeper.unlockArea' | translate: { mvp: nextMvpNames(), a: block.first, b: block.last } }}</p>
+                        <button type="button" roButton (click)="viewStage.emit(block.stageId)">
+                          {{ 'tower.keeper.viewRequirements' | translate }}
+                        </button>
+                      </section>
+                    }
+                    <section class="tk-card tk-rules-reminder">
+                      <h3>{{ 'tower.keeper.rulesReminder' | translate }}</h3>
+                      <p>{{ 'tower.keeper.challengeRulesSummary' | translate }}</p>
+                    </section>
+                  </aside>
+
                 </div>
               }
 
@@ -202,7 +231,7 @@
     @if (activeTab() === 'tower' && canEnter() && floorSpec(); as spec) {
       <footer class="tk-actions">
         <span>
-          {{ 'tower.keeper.floorN' | translate: { n: selectedFloor() } }}
+          {{ 'tower.keeper.floorSelected' | translate: { n: selectedFloor() } }}
           <span class="tk-footer-time"> · {{ (spec.mvp ? 'tower.keeper.mvpFloorTime' : 'tower.keeper.normalFloorTime') | translate: { n: spec.seconds } }}</span>
         </span>
         <button type="button" roButton variant="primary" class="tk-enter" (click)="enterTower.emit(selectedFloor())">
