@@ -184,7 +184,10 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
               <ro-wiki-sprite [sprite]="sprite" [width]="132" [height]="156" />
             }
           </header>
-          @switch (activeSection()) {
+          @switch (displayedSection()) {
+            @case (null) {
+              <div class="wk-tip info" role="status">{{ 'wiki.atlas.noResults' | translate }}</div>
+            }
             @case ('start') {
               <section class="stg-sec wk-box">
                 <h4 class="box-title">{{ 'wiki.guide.theGameLoop' | translate }}</h4>
@@ -600,13 +603,13 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
             }
 
             @case ('monsters') {
-              <ro-wiki-atlas section="monsters" [searchQuery]="searchQuery()" />
+              <ro-wiki-atlas section="monsters" [searchQuery]="searchQuery()" [chapterMatches]="activeChapterMatches()" />
             }
             @case ('talents') {
-              <ro-wiki-atlas section="talents" [searchQuery]="searchQuery()" />
+              <ro-wiki-atlas section="talents" [searchQuery]="searchQuery()" [chapterMatches]="activeChapterMatches()" />
             }
             @case ('events') {
-              <ro-wiki-atlas section="events" [searchQuery]="searchQuery()" />
+              <ro-wiki-atlas section="events" [searchQuery]="searchQuery()" [chapterMatches]="activeChapterMatches()" />
             }
             @case ('saves') {
               <ro-wiki-atlas section="saves" />
@@ -871,6 +874,26 @@ export class WikiDialogComponent {
       this.searchIndex = { expanded, rows: buildWikiSearchIndex(expanded) };
     }
     return searchWikiEntries(this.searchIndex.rows, query, key => this.i18n.translate(key));
+  });
+
+  protected readonly activeChapterMatches = computed(() =>
+    this.visibleSections().some(section => section.id === this.activeSection()),
+  );
+
+  /** 章內搜尋可命中跨章索引未收錄的欄位，由章節自行判斷是否有結果。 */
+  protected readonly displayedSection = computed(() => {
+    const section = this.activeSection();
+    switch (section) {
+      case 'equip':
+      case 'collection':
+      case 'cards':
+      case 'monsters':
+      case 'talents':
+      case 'events':
+        return section;
+      default:
+        return this.visibleSections().length || this.searchResults().length ? section : null;
+    }
   });
 
   /** 窄螢幕以下拉選單切換章節。 */

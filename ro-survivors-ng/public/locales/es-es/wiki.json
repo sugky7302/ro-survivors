@@ -25,6 +25,7 @@
     "savesWarning": "Si borras los datos del sitio, se borra la partida. Expórtala antes.",
     "chapter": "Capítulo",
     "results": "Resultados",
+    "noResults": "No se encontraron resultados.",
     "postmanDesc": "Entrega los avisos de versión en la Puerta Sur.",
     "trainingDesc": "Practica habilidades y haz pruebas de tiempo en la plaza sin tocar tu partida."
   },

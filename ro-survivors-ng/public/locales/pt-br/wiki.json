@@ -25,6 +25,7 @@
     "savesWarning": "Apagar os dados do site no navegador apaga o save. Exporte antes.",
     "chapter": "Capítulo",
     "results": "Resultados",
+    "noResults": "Nenhum resultado encontrado.",
     "postmanDesc": "Entrega os avisos de versão no Portão Sul.",
     "trainingDesc": "Treine habilidades e faça testes cronometrados na praça sem mexer no save."
   },

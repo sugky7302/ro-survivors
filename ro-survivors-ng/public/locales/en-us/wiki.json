@@ -25,6 +25,7 @@
     "savesWarning": "Clearing the site data in your browser deletes the save. Export it first.",
     "chapter": "Chapter",
     "results": "Search results",
+    "noResults": "No results found.",
     "postmanDesc": "Delivers the update announcements at the South Gate.",
     "trainingDesc": "Practise skills and run timed tests in the plaza without touching your save."
   },

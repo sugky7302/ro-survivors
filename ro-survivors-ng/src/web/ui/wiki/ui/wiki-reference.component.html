@@ -1,4 +1,6 @@
-@if (section() === 'equip' || section() === 'collection') {
+@if (noMatches()) {
+  <div class="wk-tip info" role="status">{{ 'wiki.atlas.noResults' | translate }}</div>
+} @else if (section() === 'equip' || section() === 'collection') {
   <section class="stg-sec wk-box">
     @if (section() === 'collection') {
       <p class="wk-p">{{ 'wiki.guide.collectionEquipmentHint' | translate }}</p>

@@ -22,7 +22,10 @@ export type WikiAtlasSection = (typeof WikiAtlasSection)[keyof typeof WikiAtlasS
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
   template: `
-    @switch (section()) {
+    @switch (noMatches() ? null : section()) {
+      @case (null) {
+        <div class="wk-tip info" role="status">{{ 'wiki.atlas.noResults' | translate }}</div>
+      }
       @case ('monsters') {
         <section class="stg-sec wk-box">
           <h4 class="box-title">{{ 'wiki.atlas.monsters' | translate }} <span class="wk-count">{{ monsters().length }}</span></h4>
@@ -54,7 +57,7 @@ export type WikiAtlasSection = (typeof WikiAtlasSection)[keyof typeof WikiAtlasS
       }
       @case ('talents') {
         @for (group of talents(); track group.jobKey) {
-          <details class="stg-sec wk-box" [open]="!!searchQuery()">
+          <details class="stg-sec wk-box" [open]="!!normalizedQuery()">
             <summary class="box-title">{{ group.jobKey | translate }} <span class="wk-count">{{ group.talents.length }}</span></summary>
             <ul>
               @for (talent of group.talents; track talent.id) {
@@ -98,9 +101,12 @@ export class WikiAtlasComponent {
 
   readonly section = input.required<WikiAtlasSection>();
   readonly searchQuery = input('');
+  /** 章節名稱或關鍵字命中時，沒有相符條目仍可瀏覽整章。 */
+  readonly chapterMatches = input(false);
 
+  protected readonly normalizedQuery = computed(() => normalizeWikiQuery(this.searchQuery()));
   private readonly matches = computed(() => {
-    const tokens = normalizeWikiQuery(this.searchQuery()).split(/\s+/).filter(Boolean);
+    const tokens = this.normalizedQuery().split(/\s+/);
     return (...keys: readonly string[]): boolean => {
       const haystack = normalizeWikiQuery(keys.map(key => this.i18n.t(key)).join(' '));
       return tokens.every(token => haystack.includes(token));
@@ -109,24 +115,37 @@ export class WikiAtlasComponent {
 
   private readonly bestiary = computed(() => listBestiary(this.expanded.enabled()));
 
-  /** 搜尋字未命中任何列時顯示完整清單，避免以章節名搜尋後得到空頁。 */
+  /** 空白查詢或僅命中章節時提供完整清單。 */
   private narrow<T>(rows: readonly T[], keys: (row: T) => readonly string[]): readonly T[] {
+    if (!this.normalizedQuery()) return rows;
     const match = this.matches();
     const hits = rows.filter(row => match(...keys(row)));
-    return hits.length ? hits : rows;
+    return hits.length || !this.chapterMatches() ? hits : rows;
   }
 
   protected readonly monsters = computed(() =>
     this.narrow(this.bestiary(), row => [row.nameKey, ...row.stageKeys]));
 
   protected readonly talents = computed(() => {
+    const groups = listTalentAtlas();
+    if (!this.normalizedQuery()) return groups;
     const match = this.matches();
-    const hits = listTalentAtlas()
+    const hits = groups
       .map(group => ({ ...group, talents: group.talents.filter(talent => match(group.jobKey, talent.nameKey)) }))
       .filter(group => group.talents.length);
-    return hits.length ? hits : listTalentAtlas();
+    return hits.length || !this.chapterMatches() ? hits : groups;
   });
 
   protected readonly events = computed(() =>
     this.narrow(listEventAtlas(this.expanded.enabled()), row => [row.nameKey, ...row.bossKeys, ...row.monsterKeys]));
+
+  protected readonly noMatches = computed(() => {
+    if (!this.normalizedQuery()) return false;
+    switch (this.section()) {
+      case 'monsters': return !this.monsters().length;
+      case 'talents': return !this.talents().length;
+      case 'events': return !this.events().length;
+      case 'saves': return false;
+    }
+  });
 }

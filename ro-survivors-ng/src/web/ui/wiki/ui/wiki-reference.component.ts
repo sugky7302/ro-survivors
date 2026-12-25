@@ -172,12 +172,13 @@ export class WikiReferenceComponent {
 
   readonly section = input.required<'equip' | 'cards' | 'collection'>();
   readonly searchQuery = input<string>('');
+  protected readonly normalizedQuery = computed(() => normalizeWikiQuery(this.searchQuery()));
 
   protected readonly selectedEquipSlot = signal<GearSlotKind>('weapon');
   protected readonly selectedCardSlot = signal<CardCompoundSlot>('weapon');
 
   protected readonly equipTabs = computed(() => {
-    const query = normalizeWikiQuery(this.searchQuery());
+    const query = this.normalizedQuery();
     const collection = this.section() === 'collection';
     return EQUIP_SLOT_ORDER.map((slot) => {
       const groups = this.buildEquipSlotGroups(slot, query, collection);
@@ -191,7 +192,7 @@ export class WikiReferenceComponent {
   });
 
   protected readonly cardTabs = computed(() => {
-    const query = normalizeWikiQuery(this.searchQuery());
+    const query = this.normalizedQuery();
     return CARD_SLOT_TABS.map(({ slot, labelKey }) => {
       const cards = this.buildCardSlotItems(slot, query);
       return { slot, labelKey, count: cards.length, cards };
@@ -202,6 +203,10 @@ export class WikiReferenceComponent {
     const tabs = this.cardTabs();
     return tabs.find((tab) => tab.slot === this.selectedCardSlot()) ?? tabs[0] ?? null;
   });
+
+  protected readonly noMatches = computed(() =>
+    !!this.normalizedQuery() && (this.section() === 'cards' ? !this.activeCardTab() : !this.activeEquipTab()),
+  );
 
 
   protected cardArtUrl(cardId: number): string {
