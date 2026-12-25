@@ -65,6 +65,8 @@ export interface BattleInitConfig {
   readonly monsterDefenseRules?: boolean;
   /** 保存職業專屬 MVP 倍率，舊場次缺省時沿用首領通用倍率。 */
   readonly mvpSkillRules?: boolean;
+  /** 啟用時凱阿希在非致死受擊結算後回血。 */
+  readonly kaahiPostHitHealRules?: boolean;
   /** 只有啟用預警反擊的場次才將離開傷害區視為還擊踢觸發條件。 */
   readonly dodgeCounterRules?: boolean;
   /** 保存拳聖光環脈衝與流星追擊版本，舊場次缺省時沿用原規則。 */

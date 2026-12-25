@@ -185,6 +185,7 @@ export function hurtPlayer(
     this.buildTalentHookHost(trueDamage ? buffs : { ...buffs, autoguard: 0 }),
     res.hpDamage,
     attacker ? this.toHitHookTarget(attacker) : undefined,
+    this.config.kaahiPostHitHealRules,
   );
   if (hurt.kaizelSaved) return res.shieldAbsorbed > 0;
   let hpDamage = hurt.damage;
@@ -331,6 +332,7 @@ export function hurtPlayer(
   if (hpDamage > 0 && this.hp > 0) {
     this.tryTriggerYggdrasilBrew();
   }
+  if (hurt.kaahiHeal !== undefined) this.healPlayer(hurt.kaahiHeal);
   return lostHp > 0 || res.shieldAbsorbed > 0;
 }
 

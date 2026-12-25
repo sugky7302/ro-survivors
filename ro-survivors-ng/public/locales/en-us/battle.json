@@ -190,7 +190,12 @@
     "stats": "Stats",
     "talents": "Talents",
     "towerSkills": "Tower skills",
-    "towerUpgrades": "Tower upgrades"
+    "towerUpgrades": "Tower upgrades",
+    "playReplay": "Play",
+    "pauseReplay": "Pause",
+    "playbackSpeed": "Playback speed",
+    "return": "Back",
+    "combo": "Combo"
   },
   "minimap": { "close": "Close minimap", "open": "Open minimap" },
   "damage": {
