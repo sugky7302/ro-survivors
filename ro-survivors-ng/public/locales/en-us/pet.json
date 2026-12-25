@@ -265,6 +265,15 @@
     "name": "Rocker"
   },
   "roster": {
+    "collection": "Pet collection",
+    "details": "Pet details",
+    "all": "All",
+    "owned": "Owned",
+    "missing": "Missing",
+    "following": "Following",
+    "prev": "Previous page",
+    "next": "Next page",
+    "empty": "No matching pets",
     "intimacy": "Intimacy",
     "leaveAtHome": "Leave at home",
     "takeAlong": "Take along",

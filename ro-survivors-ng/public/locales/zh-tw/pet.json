@@ -265,6 +265,15 @@
     "name": "搖滾蝗蟲"
   },
   "roster": {
+    "collection": "寵物收藏",
+    "details": "寵物詳情",
+    "all": "全部",
+    "owned": "已取得",
+    "missing": "未取得",
+    "following": "隨行中",
+    "prev": "上一頁",
+    "next": "下一頁",
+    "empty": "沒有符合條件的寵物",
     "intimacy": "親密度",
     "leaveAtHome": "留在家裡",
     "takeAlong": "攜帶",

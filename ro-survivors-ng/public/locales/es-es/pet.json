@@ -265,6 +265,15 @@
     "name": "Rocker"
   },
   "roster": {
+    "collection": "Colección de mascotas",
+    "details": "Detalles de la mascota",
+    "all": "Todas",
+    "owned": "Obtenidas",
+    "missing": "Faltantes",
+    "following": "En compañía",
+    "prev": "Página anterior",
+    "next": "Página siguiente",
+    "empty": "No hay mascotas que coincidan",
     "intimacy": "Intimidad",
     "leaveAtHome": "Dejar en casa",
     "takeAlong": "Llevar",
