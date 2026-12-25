@@ -77,6 +77,7 @@ try {
   await cdp.wait(async () => cdp.evaluate(
     expected => document.querySelector('.demo-track').valueAsNumber === expected, middle - 30));
   // 重用同一個 Angular 頁面與畫布。舊局已暫停，新局必須自行推進並清空舊面板。
+  await cdp.evaluate(() => document.querySelector('.demo-track').blur());
   await cdp.pressKey('c');
   await cdp.wait('battle-stat-window', timeout);
   await cdp.evaluate(() => {
