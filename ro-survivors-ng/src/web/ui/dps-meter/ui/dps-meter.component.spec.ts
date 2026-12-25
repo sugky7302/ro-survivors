@@ -29,6 +29,20 @@ describe('DpsMeterComponent', () => {
     expect(root.querySelector('.dps-total')?.textContent).toContain('1.5K');
   });
 
+  it('抽屜以整列開啟詳情，總計交由外部標題列顯示', async () => {
+    await TestBed.configureTestingModule({ imports: [DpsMeterComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(DpsMeterComponent);
+    fixture.componentRef.setInput('view', view());
+    fixture.componentRef.setInput('embedded', true);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.dps-total')).toBeNull();
+    root.querySelector<HTMLElement>('.dps-val')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.dps-detail')?.textContent).toContain('Bash');
+    expect(root.querySelector('.dps-list')?.hasAttribute('hidden')).toBe(true);
+  });
+
   it('切換原始數字時還原總傷害、技能傷害、DPS 與最高單擊', async () => {
     const storage = { keys: () => [], read: () => null, write: () => undefined, remove: () => undefined };
     await TestBed.configureTestingModule({

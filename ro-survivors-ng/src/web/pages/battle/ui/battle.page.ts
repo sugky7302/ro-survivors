@@ -45,7 +45,7 @@ import { buildSummaryLootItems } from '../model/loot/summary-loot';
 import { StoryDialogueComponent } from './story-dialogue/story-dialogue.component';
 import { DemoBarComponent } from './demo-bar/demo-bar.component';
 import { LevelUpPickerComponent, type PickerView } from '@web/ui/level-up-picker';
-import { BattleHudComponent, resolveBattleHudLayout, type BattleHudDrawer, type BattleHudView } from '@web/ui/battle-hud';
+import { battleHudUiScale, BattleHudComponent, resolveBattleHudLayout, type BattleHudDrawer, type BattleHudView } from '@web/ui/battle-hud';
 import { DropRevealComponent, type DropRevealItemView } from '@web/ui/drop-reveal';
 import { DpsMeterComponent, type DpsView } from '@web/ui/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@web/ui/pause-summary';
@@ -144,7 +144,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly showOptions = signal(false);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly viewportWidth = signal(this.document.defaultView?.innerWidth ?? 0);
   protected readonly hudLayout = signal(this.readHudLayout());
+  protected readonly hudUiScale = computed(() => battleHudUiScale(this.hudLayout(), this.viewportWidth()));
   protected readonly compactHud = computed(() => this.hudLayout() !== 'desktop');
   protected readonly activeDrawer = signal<BattleHudDrawer | null>(null);
 
@@ -158,6 +160,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   @HostListener('window:resize')
   protected onViewportResize(): void {
     const next = this.readHudLayout();
+    this.viewportWidth.set(this.document.defaultView?.innerWidth ?? 0);
     if ((next === 'desktop') !== (this.hudLayout() === 'desktop')) {
       this.activeDrawer.set(null);
       this.closeStatsWindow();

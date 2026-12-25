@@ -97,7 +97,7 @@
 | E10 | `loot` | 掉落、拾取範圍、限時撿寶、稀有掉落揭曉、zeny、素材 | `features/loot` | 保留 | t27 §7.1、§7.3、t28 #15 |
 | E11 | `run-items` | 局內藥水、靈藥、祝福、料理 | `entities/run-item` | 保留 | t27 §7.2 |
 | E12 | `combo` | 連擊計分、最佳連擊 | `features/combo` | 保留 | t27 §5.3 |
-| E13 | `battle-hud` | HP 與獨立護盾、EXP、Buff、技能列、計時、小地圖、任務進度、局內素質、窄版抽屜 | `widgets/battle-hud` | 保留 | t27 §14、t28 #11 |
+| E13 | `battle-hud` | HP 與緊接的護盾、EXP、Buff、技能列、計時、小地圖、任務進度、局內素質、窄版抽屜及大直向縮放 | `widgets/battle-hud` | 保留 | t27 §14、t28 #11 |
 | E14 | `dps-meter` | 四欄即時傷害、來源詳情、結算傷害摘要、整場時間 DPS | `widgets/dps-meter` | 簡化（移除組隊模式） | t26 #24 |
 | E15 | `pause-summary` | 暫停、自動暫停、結算畫面 | `widgets/pause-menu` 加 `widgets/run-summary` | 保留 | t27 §15、t28 #15 |
 | E16 | `run-snapshot` | 未完成關卡快照、繼續、捨棄 | `entities/run-session` 加 `features` | 保留 | t26 #4、`run.v1.*` |

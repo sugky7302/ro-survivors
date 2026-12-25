@@ -47,7 +47,7 @@
 }
 
 .pk-inner {
-  --pk-scale: var(--ui, 1);
+  --pk-scale: var(--battle-ui-scale, var(--ui, 1));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -236,7 +236,7 @@
   .pk-card:hover:not(.focused) { z-index: 1; transform: translateY(-8px) scale(1.04); }
 }
 
-.pk-badge, .pk-mark { position: absolute; font-weight: 900; }
+.pk-badge { position: absolute; font-weight: 900; }
 
 .pk-key {
   position: absolute;
@@ -291,8 +291,9 @@
 }
 
 .pk-mark {
-  top: -8px;
-  right: 14px;
+  align-self: center;
+  margin-block-start: 4px;
+  font-weight: 900;
   padding: 1px 7px;
   border: 1px solid light-dark(#f0c75a, var(--ro-border));
   border-radius: 999px;
@@ -426,6 +427,7 @@
   .pk-art { margin: 0; }
   .pk-badge { left: 16px; transform: none; }
   .pk-title-band { justify-content: flex-start; }
+  .pk-mark { align-self: flex-start; }
   .pk-key { top: 6px; left: 6px; }
   .pk-card:has(.pk-art) .pk-art { margin-block-start: 8px; }
   .pk-ornament > :nth-child(2) { visibility: hidden; }
@@ -498,11 +500,7 @@
   #lu-sockets .skill-slot, #lu-sockets .run-slot { min-inline-size: 44px; min-block-size: 44px; }
 }
 
-@media (orientation: portrait) and (min-width: 761px) {
-  .pk-inner { --pk-scale: 1.75; }
-  #pk-cards { inline-size: min(460px, calc((100vw - 48px) / var(--pk-scale))); }
+@media (orientation: portrait) and (min-width: 821px) {
+  #pk-cards { inline-size: min(460px, calc(100vw / var(--pk-scale) - 24px)); }
   :is(.pk-acts, #pk-bar) .pk-act { min-block-size: 44px; }
-}
-@media (orientation: portrait) and (min-width: 1100px) {
-  .pk-inner { --pk-scale: 2.5; }
 }

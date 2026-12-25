@@ -322,13 +322,13 @@ export interface PauseSummaryView {
       @media (max-width: 760px), (max-height: 520px) {
         .pause-btns button, .btn-row button { min-block-size: 44px; }
       }
-      @media (orientation: portrait) and (min-width: 761px) {
-        .small-window { zoom: 1.8; }
-        .pause-btns button { min-block-size: 44px; }
+      :host(.tall-layout) .overlay > ro-window {
+        zoom: var(--battle-ui-scale, 1);
+        max-inline-size: calc(100vw / var(--battle-ui-scale, 1) - 24px);
+        max-block-size: calc(var(--battle-fit-height) - 20px);
       }
-      @media (orientation: portrait) and (min-width: 1100px) {
-        .small-window { zoom: 2.4; }
-      }
+      :host(.tall-layout) :is(.pause-btns, .btn-row) button { min-block-size: 44px; }
+      :host(.tall-layout) ::ng-deep .overlay > ro-window > .ro-body { overflow-y: auto; }
       /* 結算視窗占 90% 視窗，雙欄：左欄大綱／經驗／傷害，右欄固定寬度放戰利品與卡片。 */
       .summary-window { width: calc(90vw / var(--ui, 1)); height: calc(90dvh / var(--ui, 1)); max-height: calc(90dvh / var(--ui, 1)); }
       :host ::ng-deep .summary-window > .ro-body { flex: 1; overflow: hidden; }
@@ -336,6 +336,13 @@ export interface PauseSummaryView {
       .go-left, .go-right { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
       .go-left { overflow-y: auto; }
       .go-right-loot { flex: 1; min-height: 0; }
+      :host(.tall-layout) .summary-window {
+        width: calc(100vw / var(--battle-ui-scale, 1) - 24px);
+        height: auto;
+      }
+      :host(.tall-layout) .go-stats { display: flex; flex-direction: column; height: auto; }
+      :host(.tall-layout) .go-left { overflow: visible; }
+      :host(.tall-layout) .go-right-loot { flex: none; max-height: 360px; }
       @media (max-width: 960px) {
         .summary-window { height: auto; }
         :host ::ng-deep .summary-window > .ro-body { overflow-y: auto; }

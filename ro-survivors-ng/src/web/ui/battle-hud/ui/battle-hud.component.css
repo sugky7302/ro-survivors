@@ -193,10 +193,28 @@
   pointer-events: none;
 }
 
-.bar.hp > .shield-fill { border-inline-start: 1px solid #fff9; }
+/* 護盾多畫出 1px 底層，讓 1px 以下的像素取整也不會在接合處露出軌道。 */
+.bar.hp:has(> .shield-fill) > div:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  z-index: 1;
+}
+
+.shield-fill::before,
+.pb-shield::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  inset-inline-start: -1px;
+  background: inherit;
+}
+
+.player-bar { overflow: hidden; }
+.pb-fill { z-index: 1; }
 
 .hp-text {
   position: absolute;
+  z-index: 2;
   inset: 0;
   display: grid;
   place-items: center;
@@ -672,8 +690,8 @@
 
 .hud-compact {
   --ui: 1;
-  --hud-left: max(8px, env(safe-area-inset-left));
-  --hud-right: max(8px, env(safe-area-inset-right));
+  --hud-left: max(12px, env(safe-area-inset-left));
+  --hud-right: max(12px, env(safe-area-inset-right));
   --hud-top: max(6px, env(safe-area-inset-top));
   --dock-size: 46px;
   --skill-size: 49px;
@@ -708,19 +726,30 @@
 }
 .hud-compact .hud-center { display: contents; }
 .hud-compact .boss-bar { grid-area: boss; inline-size: min(100%, 360px); }
-.hud-compact .basic-info { inline-size: auto; padding-inline-start: 5px; }
+.hud-compact .basic-info { inline-size: auto; padding: 5px 0 5px 5px; }
+.hud-compact .basic-info-row { align-items: flex-start; }
 .hud-compact .hud-portrait { inline-size: 43px; block-size: 43px; }
 .hud-compact .hud-lv { padding: 0 3px; bottom: -5px; font-size: 10px; }
 .hud-compact #lv { font-size: inherit; }
-.hud-compact .hud-bars { padding: 0 2px 3px 6px; margin: 0; background: transparent; border: 0; box-shadow: none; }
-.hud-compact .hud-name { display: flex; align-items: baseline; gap: 4px; padding: 2px 4px; margin: 0; border-radius: 5px; font-size: var(--fs-xs); }
+.hud-compact .hud-bars { padding: 0 0 0 6px; margin: 0; background: transparent; border: 0; box-shadow: none; }
+.hud-compact .hud-name { display: flex; align-items: baseline; gap: 4px; padding: 1px 5px; margin: 0; border-radius: 5px; font-size: var(--fs-xs); line-height: 1.15; }
 .hud-compact .hud-identity { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .hud-compact .hud-name :is(.timer, .chip) {
   background: none; border: 0; box-shadow: none; padding: 0; color: inherit; text-shadow: inherit;
 }
 .hud-compact .hud-name .timer { font-size: inherit; letter-spacing: 0; }
 .hud-compact .hud-name #kills { margin-inline-start: auto; }
-.hud-compact .hud-name #zeny img { inline-size: 12px; block-size: 12px; }
+.hud-compact .hud-name #zeny {
+  display: inline-block;
+  color: #fff;
+}
+.hud-compact .hud-name #zeny img {
+  display: inline-block;
+  vertical-align: -.16em;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: .22em;
+}
 .hud-compact .hud-name small { margin-inline-start: 2px; font-size: var(--fs-xs); }
 .hud-compact .bar.hp { block-size: 19px; margin-block-start: 3px; }
 .hud-compact .hud-exp { margin-block-start: 2px; line-height: 1.1; font-size: 9px; }
@@ -740,7 +769,13 @@
 .hud-compact .timer-countdown { padding-inline: 4px; font-size: var(--fs-xs); }
 .hud-compact .hud-chips { inline-size: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; }
 .hud-compact .chip { display: inline-flex; gap: 3px; white-space: nowrap; padding: 1px 4px; font-size: var(--fs-xs); }
-.hud-compact #chest-cost { margin: 0; padding: 0; border: 0; }
+.hud-compact #chest-cost {
+  color: var(--ro-blue-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hud-compact #chest-cost.ro-shortage { color: var(--ro-shortage); }
 .hud-compact #weather { color: var(--ro-text); text-shadow: none; font-size: inherit; }
 .hud-compact .hud-chips:empty { display: none; }
 .hud-compact .bank-btn { min-block-size: 44px; white-space: normal; }
@@ -797,16 +832,45 @@
 }
 .hud-drawer > header {
   display: flex;
-  padding-block: 0;
-  min-height: 44px;
   align-items: center;
-  justify-content: space-between;
-  color: white;
+  gap: 7px;
+  min-block-size: 44px;
+  padding: 0 0 0 12px;
+  color: #fff;
   text-shadow: var(--outline);
-  padding-inline-start: 12px;
 }
 .hud-drawer > header::before { display: none; }
-.hud-drawer > header button { margin: 0; min-inline-size: 44px; min-block-size: 44px; }
+.hud-drawer-title {
+  flex: none;
+  font-size: var(--fs-md);
+}
+.hud-damage-total {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.hud-drawer > header .ro-window-close {
+  align-self: stretch;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: color-mix(in srgb, var(--ro-surface) 18%, transparent);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.hud-drawer > header .ro-window-close:hover {
+  background: color-mix(in srgb, var(--ro-surface) 34%, transparent);
+}
+.hud-drawer.damage-drawer .hud-drawer-body { padding: 0; }
 .hud-drawer-body {
   overflow: auto;
   overscroll-behavior: contain;
@@ -829,10 +893,31 @@
 
 .hud-landscape {
   --rail-width: 64px;
+  --landscape-top-width: min(60vw, 490px);
+  --landscape-drawer-width: min(34vw, 340px);
+  --landscape-field-width: 100%;
   --dock-offset: var(--hud-bottom);
   --drawer-offset: calc(var(--hud-bottom) + var(--skill-size) + 5px);
 }
-.hud-landscape .hud-top-layout { inline-size: min(60%, 490px); }
+.hud-landscape .hud-top-layout {
+  box-sizing: border-box;
+  inline-size: calc(100% - var(--rail-width) - 4px);
+}
+.hud-landscape .hud-top-layout::before {
+  inline-size: calc(var(--landscape-top-width) - var(--hud-left) - 2px);
+}
+.hud-landscape .basic-info {
+  max-inline-size: calc(var(--landscape-top-width) - var(--hud-left) - 54px);
+}
+.hud-landscape:has(.hud-drawer) {
+  --landscape-field-width: calc(100% - var(--landscape-drawer-width) - 5px);
+}
+.hud-landscape .boss-bar {
+  --landscape-boss-width: min(360px, var(--landscape-field-width));
+  inline-size: var(--landscape-boss-width);
+  justify-self: start;
+  margin-inline-start: calc((var(--landscape-field-width) - var(--landscape-boss-width)) / 2);
+}
 .hud-landscape .hud-dock {
   grid-auto-flow: row;
   inset: var(--hud-top) var(--hud-right) auto auto;
@@ -840,17 +925,25 @@
 }
 .hud-landscape .hud-drawer {
   inset-inline: auto calc(var(--hud-right) + var(--rail-width) + 5px);
-  inline-size: min(34%, 340px);
+  inline-size: var(--landscape-drawer-width);
   max-block-size: min(68dvh, 315px);
 }
+.hud-landscape .damage-drawer { --battle-dps-list-height: 120px; }
 .hud-landscape .hud-drawer .hud-map { inline-size: min(100%, 178px); }
 
+/* 大直向視窗的個別介面共用一個倍率。場景內的血條仍用原有世界座標。 */
 .hud-tall {
-  --dock-size: clamp(58px, 7.4vw, 100px);
-  --skill-size: clamp(65px, 7vw, 100px);
+  --ui: var(--battle-ui-scale, 1);
+  --hud-bottom: max(2px, env(safe-area-inset-bottom));
+  --dock-size: 44px;
+  --skill-size: 48px;
+  --dock-offset: calc(var(--hud-bottom) + var(--dock-size) + 1px);
+  --drawer-offset: calc(var(--dock-offset) + var(--skill-size) + 1px);
 }
-.hud.hud-tall > .hud-top { zoom: 1.45; }
-@media (min-width: 1100px) { .hud.hud-tall > .hud-top { zoom: 2; } }
-.hud-tall .hud-drawer { max-block-size: min(27dvh, calc(50dvh - var(--drawer-offset) - 60px)); }
-.hud-tall .hud-dock button, .hud-tall .hud-drawer > header { font-size: var(--fs-lg); }
-.hud-tall .hud-drawer > header button { min-block-size: 54px; min-inline-size: 54px; }
+.hud-tall .hud-drawer {
+  max-block-size: max(101px, min(232px, calc(var(--battle-fit-height) / 2 - var(--drawer-offset) - 29px)));
+}
+.hud-tall .damage-drawer {
+  --battle-dps-head-height: 22px;
+  --battle-dps-list-height: clamp(54px, calc(var(--battle-fit-height) / 2 - 176px), 182px);
+}

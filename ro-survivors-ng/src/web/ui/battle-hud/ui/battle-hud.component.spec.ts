@@ -84,6 +84,21 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('[data-testid="hud-player-statuses"]')).toBeTruthy();
   });
 
+  it('窄版將本局傷害總計置於標題列，其他抽屜不顯示傷害總計', async () => {
+    const fixture = await render({});
+    fixture.componentRef.setInput('layout', 'portrait');
+    fixture.componentRef.setInput('drawer', 'damage');
+    fixture.componentRef.setInput('damageTotals', { totalDamage: 21140, totalDps: 41 });
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const header = root.querySelector('.hud-drawer > header')!;
+    expect(header.querySelector('.hud-damage-total')?.textContent).toMatch(/21.14K.*41 DPS/);
+    expect(header.querySelector('.ro-window-close')?.getAttribute('type')).toBe('button');
+    fixture.componentRef.setInput('drawer', 'quest');
+    fixture.detectChanges();
+    expect(root.querySelector('.hud-damage-total')).toBeNull();
+  });
+
   it('HP 低於 25% 時 HP 條加上 low（原作 k<25）', async () => {
     const low = await render({ hp: 24, maxHp: 100 });
     expect(low.nativeElement.querySelector('[data-testid="hud-hp"]').classList.contains('low')).toBe(true);

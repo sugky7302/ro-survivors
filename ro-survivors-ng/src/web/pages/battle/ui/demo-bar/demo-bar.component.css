@@ -146,6 +146,8 @@
 }
 
 :host(.tall-replay) .demo-bar {
-  bottom: calc(clamp(58px, 7.4vw, 100px) + clamp(65px, 7vw, 100px) + 9px + max(8px, env(safe-area-inset-bottom)));
-  font-size: var(--fs-lg);
+  zoom: var(--battle-ui-scale, 1);
+  bottom: calc(102px + env(safe-area-inset-bottom));
+  width: calc(100vw / var(--battle-ui-scale, 1) - 20px);
+  max-height: min(200px, calc(var(--battle-fit-height) * .42));
 }

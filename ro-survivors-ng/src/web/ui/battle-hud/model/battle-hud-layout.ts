@@ -23,8 +23,14 @@ export type BattleHudDrawer = (typeof BattleHudDrawer)[keyof typeof BattleHudDra
 
 /** 以實際 CSS 視窗尺寸判斷 HUD 版型，適用滑鼠遠端檢視。 */
 export function resolveBattleHudLayout(width: number, height: number): BattleHudLayout {
-  if (width <= 760 || (width <= 1024 && height <= 520)) {
+  if (width >= 821 && height > width) return 'tall';
+  if (width <= 820 || (width <= 1024 && height <= 520)) {
     return height >= width ? 'portrait' : 'landscape';
   }
-  return height > width ? 'tall' : 'desktop';
+  return 'desktop';
+}
+
+/** 以 390 CSS px 的可見寬度為準，放大遠端檢視的戰鬥介面。其他視窗沿用原有倍率。 */
+export function battleHudUiScale(layout: BattleHudLayout, width: number): number | null {
+  return layout === BattleHudLayout.Tall ? width / 390 : null;
 }

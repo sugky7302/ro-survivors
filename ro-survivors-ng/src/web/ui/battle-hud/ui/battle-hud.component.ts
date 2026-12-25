@@ -283,10 +283,18 @@ const MAX_BOSS_ROWS = 6;
           (toggle)="toggleStats.emit()" />
       } @else {
         @if (drawer(); as panel) {
-          <aside class="hud-drawer" id="battle-hud-drawer" [attr.aria-label]="('hud.drawer.' + panel) | translate">
+          <aside class="hud-drawer" [class.damage-drawer]="panel === 'damage'" id="battle-hud-drawer" [attr.aria-label]="('hud.drawer.' + panel) | translate">
             <header class="ro-title">
-              {{ ('hud.drawer.' + panel) | translate }}
-              <button roButton type="button" [attr.aria-label]="'hud.drawer.close' | translate" (click)="closeDrawer.emit()">×</button>
+              <span class="hud-drawer-title">{{ ('hud.drawer.' + panel) | translate }}</span>
+              @if (panel === 'damage') {
+                @if (damageTotals()) {
+                  <span class="hud-damage-total">
+                    {{ damageTotalText() }}@if (damageDpsText(); as dps) { · {{ dps }} {{ 'battle.damage.dps' | translate }} }
+                  </span>
+                }
+              }
+              <button class="ro-window-close" type="button" [attr.aria-label]="'hud.drawer.close' | translate"
+                (click)="closeDrawer.emit()">×</button>
             </header>
             <div class="hud-drawer-body">
               @switch (panel) {
@@ -338,6 +346,14 @@ export class BattleHudComponent {
   readonly layout = input<BattleHudLayout>();
   /** 由戰鬥頁控制的目前抽屜。 */
   readonly drawer = input<BattleHudDrawer | null>(null);
+  /** 窄版傷害抽屜的標題列使用同一份取樣資料。 */
+  readonly damageTotals = input<{ readonly totalDamage: number; readonly totalDps?: number }>();
+  protected readonly damageTotalText = computed(() => this.damageNumber(this.damageTotals()?.totalDamage ?? 0));
+  protected readonly damageDpsText = computed(() => {
+    const dps = this.damageTotals()?.totalDps;
+    return dps === undefined ? null : this.damageNumber(dps);
+  });
+
   /** 回放模式省略戰鬥聊天。 */
   readonly replay = input(false);
   /** 請求開關指定抽屜。 */
@@ -358,6 +374,11 @@ export class BattleHudComponent {
 
   private readonly preferences = inject(PlayerPreferencesRepository);
   protected readonly bottomBar = viewChild(BattleHudBottomBarComponent);
+
+  /** 讓傷害標題列和桌面表格使用相同的縮寫門檻。 */
+  private damageNumber(value: number): string {
+    return formatCompactNumber(value, this.preferences.preferences().numberDisplay, 1_000);
+  }
 
   /** 將冷卻取樣傳給已掛載的技能欄。 */
   paintCooldowns(skills: readonly CooldownSample[]): void {

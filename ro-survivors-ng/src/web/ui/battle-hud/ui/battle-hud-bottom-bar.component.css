@@ -221,6 +221,7 @@
 }
 
 .compact-skillbar {
+  zoom: var(--battle-ui-scale, 1);
   inset: auto calc(var(--hud-right) + 65px) var(--dock-offset) var(--hud-left);
   transform: none;
   min-block-size: var(--skill-size);
@@ -238,6 +239,7 @@
 .compact-skillbar .skill-slot .lvl { background: var(--ro-blue-fill); }
 
 .hud-items-toggle {
+  zoom: var(--battle-ui-scale, 1);
   position: absolute;
   inset: auto var(--hud-right) var(--dock-offset) auto;
   min-block-size: var(--skill-size);
@@ -261,8 +263,6 @@
   inset-inline-end: calc(var(--hud-right) + var(--rail-width) + 5px);
 }
 
-:host-context(.hud-tall) .hud-items-toggle { inline-size: 120px; font-size: var(--fs-md); }
-:host-context(.hud-tall) .compact-skillbar { inset-inline-end: calc(var(--hud-right) + 125px); }
 
 .drawer-items {
   position: static;

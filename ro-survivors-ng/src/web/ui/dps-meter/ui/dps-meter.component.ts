@@ -26,10 +26,12 @@ interface DpsRowModel {
         @if (rows().length === 0) {
           <div class="dps-empty" data-testid="dps-empty">{{ 'battle.damage.empty' | translate }}</div>
         } @else {
-          <div class="dps-total" data-testid="dps-total">
-            <span>{{ 'battle.damage.total' | translate }}</span>
-            <b>{{ compactTotal() }}@if (totalDpsText(); as totalDps) { · {{ totalDps }} {{ 'battle.damage.dps' | translate }} }</b>
-          </div>
+          @if (!embedded()) {
+            <div class="dps-total" data-testid="dps-total">
+              <span>{{ 'battle.damage.total' | translate }}</span>
+              <b>{{ compactTotal() }}@if (totalDpsText(); as totalDps) { · {{ totalDps }} {{ 'battle.damage.dps' | translate }} }</b>
+            </div>
+          }
           <div class="dps-list" [hidden]="embedded() && selectedKey()" (mouseleave)="hoveredKey.set(null)">
             <table [attr.aria-label]="'battle.damage.title' | translate">
               <thead>
@@ -97,10 +99,16 @@ interface DpsRowModel {
     ro-window { max-block-size: var(--dps-window-height, none); }
     ro-window.embedded { border: 0; box-shadow: none; background: transparent; }
     .dps { display: grid; gap: 5px; padding: 6px; color: var(--ro-text); font-size: var(--fs-sm); }
-    .embedded .dps { padding: 0; }
+    .embedded .dps { padding: 0; font-size: 13px; }
     .dps-empty { font-size: var(--fs-sm); }
     .dps-list { max-block-size: var(--dps-list-height, 132px); overflow: auto; overscroll-behavior: contain; }
-    .embedded .dps-list { max-block-size: 19dvh; touch-action: pan-y; }
+    .embedded .dps-list { max-block-size: var(--battle-dps-list-height, 184px); touch-action: pan-y; }
+    .embedded .dps-row { height: 32px; cursor: pointer; }
+    .embedded .dps-row:nth-child(even):not(:hover, :focus-within, .active) td { background: var(--ro-panel-2); }
+    .embedded th { block-size: var(--battle-dps-head-height, 24px); box-sizing: border-box; padding-block: 0; }
+    .embedded .dps-name { padding-block: 0; }
+    .embedded .dps-name button { min-block-size: 31px; }
+    .embedded .dps-val { font-weight: 700; }
     table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
     th { position: sticky; top: 0; z-index: 1; background: var(--ro-panel-2); color: var(--ro-blue-3); }
     :is(th, td) { padding: 3px 4px; text-align: end; overflow-wrap: anywhere; }
@@ -112,9 +120,10 @@ interface DpsRowModel {
       display: block; min-block-size: 28px; width: 100%; padding: 0; font: inherit; font-weight: 700;
       color: inherit; text-align: start; border: 0; background: none; cursor: pointer; overflow-wrap: anywhere;
     }
-    .embedded .dps-name button, .embedded .dps-detail-head button { min-block-size: 44px; min-inline-size: 44px; }
+    .embedded .dps-detail-head button { min-block-size: 44px; min-inline-size: 44px; }
     .dps-fill { position: absolute; inset: auto auto 2px 0; block-size: 2px; background: var(--ro-blue-fill); pointer-events: none; }
     .dps-total { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; font-weight: 700; }
+    .embedded .dps-detail, .embedded .dps-empty { margin: 5px 8px; }
     .dps-detail { padding: 5px 8px; border-radius: 6px; background: var(--ro-panel-2); }
     .dps-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .dps-detail-rows { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
