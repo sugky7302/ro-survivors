@@ -3,7 +3,7 @@
   @if (!sceneVisible() && !error()) {
     <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
   }
-  <battle-hud #hud class="battle-hud" [class.compact]="compactHud()" [class.landscape]="hudLayout() === 'landscape'" [class.dps-open]="dpsVisible()" [view]="hudView()" [damageTotals]="activeDrawer() === 'damage' ? dpsView() : undefined"
+  <battle-hud #hud class="battle-hud" [class.compact]="compactHud()" [class.dps-open]="dpsVisible()" [view]="hudView()" [damageTotals]="activeDrawer() === 'damage' ? dpsView() : undefined"
     [layout]="hudLayout()" [drawer]="activeDrawer()" [replay]="!!activeReplay()"
     (bank)="pressBank()" (toggleDps)="toggleDps()" (toggleStats)="toggleStatsWindow()"
     (runStats)="toggleStatsWindow()" (toggleDrawer)="toggleDrawer($event)" (closeDrawer)="closeDrawer()">
