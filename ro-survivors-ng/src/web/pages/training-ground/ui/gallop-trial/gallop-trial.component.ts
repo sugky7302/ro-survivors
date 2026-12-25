@@ -174,8 +174,25 @@ export class GallopTrialComponent {
     if (panel) this.toggleDrawer(panel);
   }
 
-  /** 桌面直接開啟小地圖旁的本局傷害面板。 */
+  /** 接上正式戰鬥的 C 與 K 操作。暫停及結算視窗取得操作權時停用快捷鍵。 */
+  @HostListener('window:keydown', ['$event'])
+  protected onKeydown(event: KeyboardEvent): void {
+    if (!this.visible() || this.paused() || this.report() || event.defaultPrevented ||
+        event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === 'c' || key === 'k') {
+      event.preventDefault();
+      if (key === 'c') this.toggleStats();
+      else this.toggleDps();
+    }
+  }
+
+  /** 依版型開啟小地圖旁的本局傷害面板或抽屜。 */
   protected toggleDps(): void {
+    if (this.compact()) {
+      this.toggleDrawer('damage');
+      return;
+    }
     this.desktopDpsOpen.update(open => !open);
     this.refreshHud(this.host.session()?.state ?? null, true);
   }

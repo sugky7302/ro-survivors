@@ -95,6 +95,13 @@ async function verifyDevelopment(browser, size, mode) {
         await page.locator(`[data-battle-panel="${panel}"]`).click();
         await page.locator('#battle-hud-drawer').waitFor({ state: 'hidden' });
       }
+    } else {
+      for (const [key, panel] of [['c', 'battle-stat-window'], ['k', 'dps-meter']]) {
+        await page.keyboard.press(key);
+        await page.locator(panel).waitFor({ state: 'visible' });
+        await page.keyboard.press(key);
+        await page.locator(panel).waitFor({ state: 'hidden' });
+      }
     }
     await page.locator('.tc-pause').click();
     await capture(page, size, 'paused', '.pause-actions button:last-child');
