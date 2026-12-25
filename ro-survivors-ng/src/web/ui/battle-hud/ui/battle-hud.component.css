@@ -957,6 +957,8 @@
   --drawer-offset: calc(var(--dock-offset) + var(--skill-size) + 1px);
 }
 .hud-tall .hud-drawer {
+  /* 讓道具精煉等級定位在各自的槽位內，避免被抽屜邊緣裁切。 */
+  --battle-drawer-item-position: relative;
   max-block-size: max(101px, min(232px, calc(var(--battle-fit-height) / 2 - var(--drawer-offset) - 29px)));
 }
 .hud-tall .damage-drawer {

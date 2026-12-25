@@ -165,6 +165,35 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     slot, nameKey, itemId: null, icon: '', quality: null, qualityCls: '', level: 0, state: 'empty',
   });
 
+  it('大直向的局內道具列只隨抽屜縮放，並沿用手機道具尺寸', async () => {
+    const fixture = await render({ runItemSlotViews: [
+      emptySlot('bag1', 'skill.picker.items'),
+      emptySlot('bag2', 'skill.picker.items'),
+      {
+        ...emptySlot('bag3', 'skill.picker.items'), state: 'filled', itemId: 'potion',
+        icon: 'assets/items/501.png', quality: 0, qualityCls: 'r0',
+      },
+    ] });
+    const root: HTMLElement = fixture.nativeElement;
+    const scale = 1340 / 390;
+    root.style.setProperty('--battle-ui-scale', String(scale));
+    fixture.componentRef.setInput('layout', 'tall');
+    fixture.componentRef.setInput('drawer', 'items');
+    fixture.detectChanges();
+
+    const drawer = root.querySelector<HTMLElement>('#battle-hud-drawer')!;
+    const items = drawer.querySelector<HTMLElement>('#runitems')!;
+    const slot = items.querySelector<HTMLElement>('[data-slot="bag3"]')!;
+    const icon = slot.querySelector<HTMLImageElement>('img')!;
+    expect(Number(getComputedStyle(drawer).zoom)).toBeCloseTo(scale);
+    expect(getComputedStyle(items).zoom).toBe('1');
+    expect(getComputedStyle(items).gap).toBe('3px');
+    expect(getComputedStyle(icon).width).toBe('20px');
+    expect(getComputedStyle(slot).borderRadius).toBe('8px');
+    expect(getComputedStyle(slot).position).toBe('relative');
+    expect(slot.querySelector('.lvl')?.textContent).toBe('+0');
+  });
+
   it('df() 依四個固定槽位順序顯示品質、+等級、空格與鎖定說明', async () => {
     const runItemSlotViews: RunItemSlotHudView[] = [
       {
