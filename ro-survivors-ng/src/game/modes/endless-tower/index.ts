@@ -19,6 +19,7 @@ export {
   towerFloorSpec,
   towerKillScore,
   towerMaximumFloor,
+  towerUnlockMvpIds,
   towerPointReward,
 } from './floors.rules';
 export {

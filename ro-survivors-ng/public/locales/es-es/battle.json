@@ -190,7 +190,12 @@
     "stats": "Stats",
     "talents": "Talentos",
     "towerSkills": "Skills de la torre",
-    "towerUpgrades": "Mejoras de la torre"
+    "towerUpgrades": "Mejoras de la torre",
+    "playReplay": "Reproducir",
+    "pauseReplay": "Pausar",
+    "playbackSpeed": "Velocidad de reproducción",
+    "return": "Volver",
+    "combo": "Combo"
   },
   "minimap": { "close": "Cerrar minimapa", "open": "Abrir minimapa" },
   "damage": {
@@ -914,7 +919,7 @@
     "goldenChargeX57a8a115": "Embestida dorada",
     "ambushX4420a658": "Emboscada",
     "enchantedPeachTreeCardXe8c5804d": "Enchanted Peach Tree Card",
-    "endlessTowerX6d3e7ac8": "Endless Tower",
+    "endlessTowerX6d3e7ac8": "Torre Infinita",
     "enterDrakeSRoomX1edbd784": "Entra en la sala de Drake",
     "venomSpitXd77335ff": "Escupitajo venenoso",
     "spinningSwordX59b94b4a": "Espada giratoria",

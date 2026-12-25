@@ -61,19 +61,23 @@ try {
   const original = await cdp.evaluate(progress);
   await cdp.goto(battle + 'endless&replayId=qa-legacy');
   await cdp.wait('#demo-bar .demo-play', timeout);
-  await cdp.wait(async () => cdp.evaluate(() => parseFloat(document.querySelector('.demo-track i')?.style.width) > 0), timeout);
+  await cdp.wait(async () => cdp.evaluate(() => document.querySelector('.demo-track')?.valueAsNumber > 0), timeout);
   await cdp.click('.demo-play');
   await cdp.wait(200);
-  const paused = await cdp.evaluate(() => document.querySelector('.demo-track i').style.width);
+  const paused = await cdp.evaluate(() => document.querySelector('.demo-track').valueAsNumber);
   await cdp.wait(300);
-  assert.equal(await cdp.evaluate(() => document.querySelector('.demo-track i').style.width), paused);
+  assert.equal(await cdp.evaluate(() => document.querySelector('.demo-track').valueAsNumber), paused);
   // 取六秒樣本的中點，避開測試角色在較長錄製中提前戰敗的情況。
   await cdp.click('.demo-track');
   await cdp.wait(async () => cdp.evaluate(() =>
-    Math.abs(parseFloat(document.querySelector('.demo-track i').style.width) - 50) < 2));
+    Math.abs(document.querySelector('.demo-track').valueAsNumber - 90) < 4));
+  const middle = await cdp.evaluate(() => document.querySelector('.demo-track').valueAsNumber);
+  await cdp.evaluate(() => document.querySelector('.demo-track').focus());
   await cdp.pressKey('ArrowLeft');
-  await cdp.wait(async () => cdp.evaluate(() => parseFloat(document.querySelector('.demo-track i').style.width) === 0));
+  await cdp.wait(async () => cdp.evaluate(
+    expected => document.querySelector('.demo-track').valueAsNumber === expected, middle - 30));
   // 重用同一個 Angular 頁面與畫布。舊局已暫停，新局必須自行推進並清空舊面板。
+  await cdp.evaluate(() => document.querySelector('.demo-track').blur());
   await cdp.pressKey('c');
   await cdp.wait('battle-stat-window', timeout);
   await cdp.evaluate(() => {
@@ -85,7 +89,7 @@ try {
   });
   await cdp.wait(async () => cdp.evaluate(() =>
     !document.querySelector('battle-stat-window') &&
-    parseFloat(document.querySelector('.demo-track i')?.style.width) > 0), timeout);
+    document.querySelector('.demo-track')?.valueAsNumber > 0), timeout);
   assert.ok(await cdp.evaluate(() => {
     const canvases = document.querySelectorAll('battle-arena-canvas .battle-canvas');
     return canvases.length === 1 && canvases[0] === window.previousBattleCanvas;
