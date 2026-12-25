@@ -39,6 +39,7 @@ import {
 import { boltCastId, computeEffectiveSkillMod, mergeSkillHitFlags, effectiveProjectileCounts, getEffectVal } from './skill-modifiers';
 import { usesMarketCry, scaledSkillArea, planSkillArea, planSkillZone, skillZoneCenter } from './skill-area-plans';
 import { executeDedicatedSkill } from './dedicated-skill-casts';
+import { withDirectMeleeContact } from './direct-melee-contact';
 import { executeArrowShower, executeDoubleStrafe } from './skill-projectile-casts';
 
 /** Conduit 的位元依火、水、風排列，對齊原作 Zh 和 wk。 */
@@ -171,6 +172,7 @@ export function executeActiveSkill(
     return executeSecondJobSkill(spec, host, slot, rawDamage, hitFlags, radius, eff.durationFactor, groundCast);
   }
 
+  host = withDirectMeleeContact(host, spec);
   const impacts = host.skillAtoms;
   const program = impacts && getSkillProgram(spec.id, host.skillAtomsRules ?? 1);
   const multiTargetBonus = host.multiTargetRules ? eff.targetsBonus : 0;

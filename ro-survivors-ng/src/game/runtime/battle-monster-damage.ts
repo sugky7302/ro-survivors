@@ -1,3 +1,4 @@
+import { atMeleeContact, legacyMeleeFeedback, meleeDamageTargets, type MeleeContact } from '../events/melee-contact';
 import { activateBossFury, limitBossDamage } from '../bosses/boss-phases';
 import { drainWithHunterFly, orcDamageFactor } from '../cards/regional-effects';
 import { queryTalentExt } from '../characters/stats/compute-battle-stats';
@@ -187,6 +188,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     readonly damagePart?: string;
     readonly numberSeries?: DamageNumberSeries;
     readonly feedbackDelayMs?: number;
+    readonly meleeContact?: MeleeContact;
     readonly skillAtom?: true;
     readonly hitContext?: SkillHitContext;
     readonly autoCast?: boolean;
@@ -354,6 +356,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }
   const hitSoundEvent = hitSound && { type: 'sfx' as const, ...hitSound };
   if (hitSoundEvent) {
+    if (params.meleeContact) legacyMeleeFeedback.add(hitSoundEvent);
     this.emitSkillHitSound(hitSoundEvent, params.skillId, params.feedbackDelayMs, params.skillAtom);
   }
   if (guardReduction > 0) this.bossAttacks.markGuardHit(monster, this.elapsedMs);
@@ -364,7 +367,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const baseDamage = result.damageBeforeOverflow ?? result.amount;
   this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
     undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs,
-    params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom, convertedBolt);
+    params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom, convertedBolt, params.meleeContact);
   if (!suppressProcs && this.gearTriggers.length && hpBeforeHit > monster.hp) {
     triggerAt(this, TriggerEvent.OnHit, monster.x, monster.y);
   }
@@ -533,7 +536,11 @@ export function presentMonsterHit(
     }
   }
   this.events.push(event);
-  if (hurtSound) this.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
+  if (hurtSound) {
+    const sound = { type: 'sfx' as const, sound: hurtSound, volume: 0.3, limit: 3 };
+    if (legacyMeleeFeedback.has(event)) legacyMeleeFeedback.add(sound);
+    this.events.push(sound);
+  }
 }
 
 /** 更新怪物生命與戰鬥統計，致死時保留轉換來源供擊殺效果判定。 */
@@ -554,6 +561,7 @@ export function applyRawDamageToMonster(
     hitSound?: Extract<BattleEvent, { type: 'sfx' }>,
     skillAtom?: true,
     convertedBolt?: boolean,
+    meleeContact?: MeleeContact,
   ): void {
   if (!this.canTargetMonster(monster) || amount <= 0) return;
   // 持續傷害、反射與追加命中可直接進入此處，必須按當前血量重新判斷。
@@ -596,6 +604,15 @@ export function applyRawDamageToMonster(
   };
   if (numberSeries && hitSound) cumulativeHitSounds.set(event, hitSound);
   const hurtSound = !killed && !status ? monster.def.hurtSound : undefined;
+  if (meleeContact) {
+    meleeContact.contacts.set(monster.id, { defeated: killed });
+    const sound = hitSound ?? meleeContact.fallbackSound;
+    if (sound) meleeContact.events.push(sound);
+    if (hurtSound) meleeContact.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
+    meleeDamageTargets.set(event, monster.id);
+    atMeleeContact(event, meleeContact);
+    meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 44, fx: `fx_${skillId}`, durationMs: 320 });
+  }
   if (skillAtom && feedbackDelayMs && feedbackDelayMs > 0) {
     this.atomHost.schedule(feedbackDelayMs, { kind: 'hitFeedback', targetId: monster.id, hurtSound, event });
   } else {
@@ -603,7 +620,7 @@ export function applyRawDamageToMonster(
   }
 
   if (killed) {
-    this.killMonster(monster, suppressProcs, convertedBolt);
+    this.killMonster(monster, suppressProcs, convertedBolt, meleeContact);
   } else if (this.config.bossPhaseRules && activateBossFury(monster, this.waveState.script.stageTier, this.elapsedMs)) {
     this.bossAttacks.cancel(monster);
   } else {

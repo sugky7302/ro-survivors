@@ -8,6 +8,7 @@ import { SessionEvents, type TickState } from '@web/adapters/game-session';
 import { BattleInterpolation } from '@renderer';
 import { CumulativeHitPitch } from '@web/adapters/audio/battle';
 import { BattleArenaSession } from './battle-arena-session';
+import { MeleeContactTimeline } from './lib/melee-contact-timeline';
 
 const frame: TickState = { alpha: 0.5, elapsedMs: 10, deltaMs: 10, renderDeltaMs: 10, fixedSteps: 0, running: true };
 
@@ -34,7 +35,7 @@ function setUp(expandedContent = false) {
     render(tick: TickState): void;
     state: ReturnType<typeof simulator.getState>;
   }, {
-    state: initial, driver: new AbortController(), events: new SessionEvents(),
+    state: initial, driver: new AbortController(), events: new SessionEvents(), melee: new MeleeContactTimeline(),
     simulator,
     scene: { render: renderScene },
     battleSfx: { playSfx },
