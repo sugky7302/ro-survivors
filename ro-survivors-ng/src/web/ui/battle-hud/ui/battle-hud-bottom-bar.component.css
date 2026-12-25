@@ -148,6 +148,11 @@
   height: 24px;
 }
 
+.run-slot {
+  /* 道具列移入抽屜後，各槽位仍須提供精煉等級的定位基準。 */
+  position: relative;
+}
+
 .run-slot .lvl {
   position: absolute;
   right: 1px;
@@ -277,5 +282,4 @@
   min-block-size: 44px;
   border-radius: 8px;
 }
-.drawer-items .run-slot { position: var(--battle-drawer-item-position, static); }
 .drawer-items .run-slot img { width: 20px; height: 20px; }

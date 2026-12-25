@@ -190,9 +190,35 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(getComputedStyle(items).gap).toBe('3px');
     expect(getComputedStyle(icon).width).toBe('20px');
     expect(getComputedStyle(slot).borderRadius).toBe('8px');
-    expect(getComputedStyle(slot).position).toBe('relative');
-    expect(slot.querySelector('.lvl')?.textContent).toBe('+0');
   });
+
+  it.each(['portrait', 'landscape', 'tall', 'desktop'] as const)(
+    '%s 版型的兩個 +0 分別定位在各自道具格的右下角', async layout => {
+      const filledSlots = (['bag1', 'bag3'] as const).map(slot => ({
+        ...emptySlot(slot, 'skill.picker.items'), state: 'filled' as const, itemId: 'potion',
+        icon: 'assets/items/501.png', quality: 0, qualityCls: 'r0',
+      }));
+      const fixture = await render({
+        runItemSlotViews: [filledSlots[0], emptySlot('bag2', 'skill.picker.items'), filledSlots[1]],
+      });
+      const root: HTMLElement = fixture.nativeElement;
+      fixture.componentRef.setInput('layout', layout);
+      fixture.componentRef.setInput('drawer', layout === 'desktop' ? null : 'items');
+      fixture.detectChanges();
+
+      const list = root.querySelector<HTMLElement>('#runitems')!;
+      const badges = [...list.querySelectorAll<HTMLElement>('.lvl')];
+      expect(badges).toEqual([
+        list.querySelector('[data-slot="bag1"] > .lvl'),
+        list.querySelector('[data-slot="bag3"] > .lvl'),
+      ]);
+      for (const badge of badges) {
+        expect(badge.textContent).toBe('+0');
+        expect(getComputedStyle(badge.parentElement!).position).toBe('relative');
+        expect(getComputedStyle(badge)).toMatchObject({ position: 'absolute', right: '1px', bottom: '0px' });
+      }
+    },
+  );
 
   it('df() 依四個固定槽位順序顯示品質、+等級、空格與鎖定說明', async () => {
     const runItemSlotViews: RunItemSlotHudView[] = [
