@@ -23,10 +23,10 @@ describe('玩家血條顏色與護盾', () => {
     expect(hpBarTone(0)).toEqual({ h: 0, s: 100, l: 62 });
   });
 
-  it('頭像滿血時保留腳下血條的色相與飽和度，逐漸加深八個亮度百分點', () => {
-    expect(avatarHpBarTone(1)).toEqual({ ...hpBarTone(1), l: 48 });
-    expect(avatarHpBarTone(0.875)).toEqual({ ...hpBarTone(0.875), l: hpBarTone(0.875).l - 4 });
-    expect(avatarHpBarTone(0.751).l).toBeCloseTo(hpBarTone(0.751).l, 3);
+  it('頭像由四分之三血平順加深至滿血，保留共用色相與飽和度', () => {
+    expect(avatarHpBarTone(1)).toEqual({ ...hpBarTone(1), l: 44 });
+    expect(avatarHpBarTone(0.875)).toEqual({ ...hpBarTone(0.875), l: hpBarTone(0.875).l - 6 });
+    expect(avatarHpBarTone(0.7505).l).toBeCloseTo(hpBarTone(0.7505).l, 3);
     for (const ratio of [0.75, 0.6, 0.5, 0.35, 0.25, 0.18]) {
       expect(avatarHpBarTone(ratio)).toEqual(hpBarTone(ratio));
     }

@@ -9,7 +9,7 @@ const fullHealthTone: HpBarTone = { h: 140, s: 88, l: 56 };
 const greenHealthTone: HpBarTone = { h: 114, s: 88, l: 54 };
 const yellowHealthTone: HpBarTone = { h: 53, s: 100, l: 54 };
 const lowHealthTone: HpBarTone = { h: 0, s: 100, l: 62 };
-const avatarFullHealthDarkening = 8;
+const avatarFullHealthDarkening = 12;
 
 /** 沿相鄰色相之間的高飽和度區間插值，避免過渡色變灰。 */
 function interpolateHpBarTone(from: HpBarTone, to: HpBarTone, progress: number): HpBarTone {

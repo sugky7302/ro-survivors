@@ -127,7 +127,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('[data-testid="hud-hp-text"]')?.textContent?.trim()).toBe('100 / 100 +25');
 
     for (const [fillSelector, shieldSelector, lightness] of [
-      ['.bar.hp > div:first-child', '[data-testid="hud-shield"]', '48%'],
+      ['.bar.hp > div:first-child', '[data-testid="hud-shield"]', '44%'],
       ['#player-bar .pb-fill', '[data-testid="hud-player-shield"]', '56%'],
     ]) {
       const fill = root.querySelector<HTMLElement>(fillSelector)!;
