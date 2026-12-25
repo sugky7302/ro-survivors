@@ -3,29 +3,19 @@
   min-inline-size: 0;
 }
 
+/* 整張卡片就是目前項目，因此套用浮起選取樣式。深色的圖說列帶選取底色。 */
 .showcase {
+  position: relative;
+  container-type: inline-size;
   overflow: hidden;
-  border: 1px solid var(--ro-border);
+  border: 1px solid light-dark(#6f8fd8, var(--ro-blue-1));
   border-radius: 18px;
-  background: var(--ro-panel);
-  box-shadow: 0 16px 38px rgb(24 38 78 / 24%);
-}
-
-.showcase-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-block-size: 44px;
-  padding: 4px 12px 4px 16px;
-  background: linear-gradient(light-dark(#e4ecff, var(--ro-panel-2)), light-dark(#c3d4f5, var(--ro-selected)));
-  color: var(--ro-blue-3);
-}
-
-.showcase-heading h2 {
-  margin: 0;
-  font-size: clamp(15px, 1.6vw, 20px);
-  font-weight: 900;
+  background: light-dark(#fff, var(--ro-selected));
+  color: var(--ro-text);
+  box-shadow:
+    0 1px 2px rgb(30 56 116 / 0.18),
+    0 4px 9px rgb(30 56 116 / 0.2),
+    0 16px 40px rgb(8 14 44 / 0.45);
 }
 
 .showcase-body {
@@ -46,6 +36,8 @@
 }
 
 .slide {
+  display: flex;
+  flex-direction: column;
   flex: 0 0 100%;
   min-inline-size: 0;
   scroll-snap-align: center;
@@ -77,22 +69,37 @@
 }
 
 .caption {
-  padding: 12px 16px 4px;
-  color: var(--ro-text);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-block-size: 88px;
+  padding: 10px 14px 6px;
+}
+
+.label {
+  color: var(--ro-muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
 }
 
 .caption h3 {
-  margin: 0 0 3px;
-  color: var(--ro-blue-3);
-  font-size: clamp(16px, 1.7vw, 22px);
+  margin: 0;
+  color: var(--act, var(--ro-blue-3));
+  font-size: clamp(17px, 1.3vw, 23px);
   font-weight: 900;
+  line-height: 1.3;
 }
 
 .caption p {
   margin: 0;
-  font-size: clamp(13px, 1.18vw, 16px);
-  line-height: 1.4;
+  font-size: clamp(14px, 0.85vw, 16px);
+  line-height: 1.45;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .arrows {
@@ -103,37 +110,46 @@
   align-items: center;
   inset: 0 0 auto;
   aspect-ratio: 16 / 9;
-  padding-inline: 9px;
+  padding-inline: 12px;
   box-sizing: border-box;
   pointer-events: none;
 }
 
-.arrows button,
-.rotation {
+.arrows button.ro-btn,
+button.rotation.ro-btn {
   display: inline-grid;
   place-items: center;
-  min-inline-size: 40px;
-  min-block-size: 40px;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
   margin: 0;
   padding: 0;
+  border: 1px solid var(--rim, var(--ro-border));
+  background: var(--face, var(--ro-panel));
+  box-shadow: var(--raised, none);
+  color: var(--act, var(--ro-blue-3));
 }
 
-.arrows button {
+.arrows button.ro-btn {
   border-radius: 50%;
-  background: var(--ro-panel);
   pointer-events: auto;
 }
 
-.arrows button:hover,
-.rotation:hover {
-  background: white;
+button.rotation.ro-btn {
+  border-radius: 12px;
+}
+
+.arrows button.ro-btn:hover,
+button.rotation.ro-btn:hover {
+  border-color: var(--ro-btn-hover-border);
+  background: var(--face-hover, var(--ro-hover));
 }
 
 .chevron {
   inline-size: 9px;
   block-size: 9px;
-  border: solid var(--ro-blue-3);
-  border-width: 0 2px 2px 0;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
   transform: translateX(1px) rotate(135deg);
 }
 
@@ -144,51 +160,83 @@
 .pause-icon {
   inline-size: 5px;
   block-size: 12px;
-  border-inline: 2px solid var(--ro-blue-3);
+  border-inline: 3px solid currentColor;
 }
 
 .resume-icon {
   margin-inline-start: 2px;
   border-block: 6px solid transparent;
-  border-inline-start: 9px solid var(--ro-blue-3);
+  border-inline-start: 9px solid currentColor;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 8px;
 }
 
 .markers {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 2px;
-  padding: 4px;
+  min-inline-size: 0;
 }
 
 .marker {
   display: grid;
   place-items: center;
-  border: 0;
+  flex: 0 1 36px;
+  inline-size: 36px;
+  min-inline-size: 30px;
+  block-size: 44px;
   padding: 0;
-  min-inline-size: 32px;
-  min-block-size: 32px;
+  border: 1px solid transparent;
+  border-radius: 14px;
   background: transparent;
   cursor: pointer;
 }
 
 .marker::before {
   content: '';
-  inline-size: 8px;
-  block-size: 8px;
-  border: 1px solid var(--ro-blue-2);
+  inline-size: 7px;
+  block-size: 7px;
+  border: 2px solid var(--ro-blue-2);
   border-radius: 999px;
 }
 
-.marker[aria-current="true"]::before {
-  inline-size: 19px;
-  background: var(--ro-blue-fill);
+.marker:hover {
+  background: light-dark(#dbe7ff, var(--ro-hover));
 }
 
-.showcase-track:focus-visible,
-.showcase button:focus-visible {
-  outline: 3px solid var(--ro-blue-2);
-  outline-offset: -3px;
+.marker[aria-current='true'] {
+  border-color: light-dark(#6f8fd8, var(--ro-blue-1));
+  background: light-dark(#fff, var(--ro-selected));
+  box-shadow: var(--raised, none);
+}
+
+.marker[aria-current='true']::before {
+  inline-size: 18px;
+  border-color: var(--act, var(--ro-blue-fill));
+  background: var(--act, var(--ro-blue-fill));
+}
+
+.marker:focus-visible:not([aria-current='true']) {
+  background: light-dark(#eaf0fa, var(--ro-panel-2));
+}
+
+/* 大圖取得焦點時，外框畫在整張卡片上，避免被捲動區裁掉。 */
+.showcase-track:focus-visible {
+  outline: none;
+}
+
+.showcase:has(.showcase-track:focus-visible),
+.showcase button:focus-visible,
+.arrows button.ro-btn:focus-visible,
+button.rotation.ro-btn:focus-visible {
+  outline: 3px solid #ffd659;
+  outline-offset: 2px;
+  box-shadow: var(--focus-halo, none);
 }
 
 .sr-only {
@@ -201,15 +249,21 @@
   white-space: nowrap;
 }
 
-@media (pointer: coarse) {
-  .arrows button,
-  .rotation {
-    min-inline-size: 44px;
-    min-block-size: 44px;
+/* 展示區夠寬時，圓點與暫停併入圖說列右側。 */
+@container (min-width: 660px) {
+  .caption {
+    padding: 12px 312px 12px 20px;
   }
 
-  .marker {
-    min-inline-size: 36px;
-    min-block-size: 36px;
+  .controls {
+    position: absolute;
+    inset-block-end: 22px;
+    inset-inline-end: 14px;
+    padding: 0;
+  }
+
+  .arrows button.ro-btn {
+    inline-size: 52px;
+    block-size: 52px;
   }
 }
