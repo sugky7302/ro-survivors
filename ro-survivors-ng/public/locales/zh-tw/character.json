@@ -1,5 +1,8 @@
 {
   "talentLoadout": {
+    "unsaved": "天賦配置有未儲存變更",
+    "confirmApplyNamed": "套用「{name}」會取代整個職系的目前配點。",
+    "confirmDeleteNamed": "刪除「{name}」會一併清除出征配置中的同名引用。",
     "title": "天賦配置",
     "current": "目前配點",
     "name": "配置名稱",

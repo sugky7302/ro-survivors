@@ -12,7 +12,19 @@
     }
   },
   "pool": {
+    "cardCount": "Exibindo {visible}/{total} cartas de talento",
+    "cardsTitle": "Cartas de talento",
+    "selected": "Selecionada",
+    "available": "Disponível",
+    "unavailable": "Indisponível",
+    "shortfall": "Faltam {n} pontos",
+    "refund": "Recuperar pontos",
     "filter": {
+      "defaultSort": "Ordem padrão",
+      "allRarities": "Todas as raridades",
+      "allStatuses": "Todos os estados",
+      "toggle": "Ordenar e filtrar",
+      "clear": "Limpar filtros",
       "sort": "Ordenar por",
       "default": "Padrão",
       "name": "Nome",
@@ -11978,12 +11990,14 @@
     "name": "Minério"
   },
   "calculator": {
+    "readOnly": "Os pontos desta página servem apenas para simulação. Seu personagem permanece como está.",
+    "returnWiki": "Voltar à enciclopédia",
     "addPoints": "Pôr pontos",
     "backToTheGame": "Voltar ao jogo",
     "editHint": "Selecione novamente para recuperar os pontos.",
     "finalTalent": "Talento final",
     "firstJobHint": "50 pontos de talento (um por Nv de Classe), distribuídos como quiser entre os três ramos.",
-    "heading": "Talentos da classe",
+    "heading": "Simulador de talentos",
     "inDevelopment": "Em desenvolvimento",
     "introduction": "Use pontos de classe para liberar cartas. O efeito começa ao escolher a carta na partida.",
     "learnsASkill": "Aprende uma habilidade",
@@ -12095,6 +12109,17 @@
     "name": "Furtividade"
   },
   "panel": {
+    "expeditionHint": "A expedição pode usar outra configuração de talentos",
+    "onlyJob": "As alterações afetam os talentos de {job}",
+    "selectJob": "Selecionar classe",
+    "available": "{n} pontos disponíveis",
+    "spent": "{job}: {spent}/{budget} gastos",
+    "resetJob": "Redefinir {job}",
+    "confirmResetJob": "Você receberá de volta {points} pontos de {job}. Os pontos disponíveis passarão de {before} para {after}. As outras classes manterão seus talentos.",
+    "noPromotion": "Segunda classe indisponível",
+    "promotionLocked": "Segunda classe bloqueada",
+    "promotionHint": "Conclua a história de promoção no Castelo de Prontera para distribuir talentos da segunda classe.",
+    "editHint": "Selecione uma carta para gastar pontos. Selecione-a de novo, clique com Shift ou com o botão direito para recuperá-los.",
     "allocationHint": "Selecione novamente para recuperar os pontos.",
     "confirmReset": "Redefinir todos os talentos? Você recuperará todos os pontos.",
     "point": "{n} ponto de talento",

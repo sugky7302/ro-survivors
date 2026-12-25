@@ -111,6 +111,26 @@ it('顯示分組與重置報價，取消時保留點數，確認後才請求重�
   expect(reset).toHaveBeenCalledOnce();
 });
 
+it('樓層頁依遊戲資料顯示首領、配技與強化，切換區域時更新首領', async () => {
+  const { element, click } = await setup();
+  const challenge = () => element.querySelector('.tk-challenge')?.textContent?.replace(/\s+/g, ' ');
+  expect(element.querySelector('.tk-floor')?.textContent).toContain('波利之王');
+  expect(challenge()).toContain('波利之王');
+  expect(challenge()).toContain('第 10 層');
+  expect(challenge()).toContain('0/5');
+  expect(challenge()).toContain('19');
+  click('.tk-floor:nth-child(2)');
+  expect(challenge()).toContain('黃金蟲');
+  expect(challenge()).toContain('第 20 層');
+  click('[role="tab"]:nth-child(2)');
+  const skill = element.querySelector<HTMLButtonElement>('[data-skill]:not(:disabled)')!;
+  const name = skill.querySelector('b')!.textContent!.trim();
+  click(`[data-skill="${skill.dataset['skill']}"]`);
+  click('[role="tab"]:first-child');
+  expect(challenge()).toContain('1/5');
+  expect(challenge()).toContain(name);
+});
+
 it('紀錄分頁區分可播放場次和仍保留的角色最佳樓層', async () => {
   const { fixture, element, click } = await setup();
   const replay = vi.fn();

@@ -214,7 +214,7 @@
     (cancel)="closeWiki($event)"
   >
     @if (showWiki()) {
-      <ro-wiki-dialog (closed)="closeWiki()" />
+      <ro-wiki-dialog [initialVisit]="wikiVisit()" (closed)="closeWiki()" />
     }
   </dialog>
 </main>

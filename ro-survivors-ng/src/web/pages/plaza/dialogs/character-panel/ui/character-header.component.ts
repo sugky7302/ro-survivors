@@ -25,6 +25,7 @@ import type { CharacterPanelTab } from '../model/character-panel.types';
         <span class="cp-wallet">{{ inventoryBalance() }}</span>
         <span class="gs-total">{{ 'character.panel.gs' | translate: { n: totalGearScore() } }}</span>
       </div>
+      <ng-content select="[characterHeaderAction]" />
     </header>
     <ro-tabs class="cp-tabrow" appearance="raised" [tabs]="tabItems()" [activeId]="activeTab()"
       (activeIdChange)="selectTab($event)" />

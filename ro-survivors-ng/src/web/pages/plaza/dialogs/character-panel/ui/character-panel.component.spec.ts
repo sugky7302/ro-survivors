@@ -80,6 +80,17 @@ function selectTab(fixture: ComponentFixture<CharacterPanelComponent>, index: nu
   fixture.detectChanges();
 }
 
+/** 透過角色面板職業選單切換天賦池。 */
+function selectTalentJob(fixture: ComponentFixture<CharacterPanelComponent>, value: string): HTMLSelectElement {
+  const root: HTMLElement = fixture.nativeElement;
+  const job = root.querySelector<HTMLSelectElement>('[data-testid="talent-job"]')!;
+  job.value = value;
+  job.dispatchEvent(new Event('change'));
+  fixture.detectChanges();
+  return job;
+}
+
+/** 回覆角色面板目前的確認對話框。 */
 async function answer(fixture: ComponentFixture<CharacterPanelComponent>, action: string): Promise<void> {
   const overlay = fixture.debugElement.injector.get(OverlayService);
   expect(overlay.activeDialog()?.request.actions.some(({ id }) => id === action)).toBe(true);
@@ -303,12 +314,15 @@ describe('CharacterPanelComponent', () => {
     const changes = bindChanges(fixture);
     const root: HTMLElement = fixture.nativeElement;
     selectTab(fixture, 7);
+    expect(root.querySelector('ro-talents-tab .loadouts input')).toBeNull();
+    click(fixture, '[data-testid="toggle-talent-loadouts"]');
     const name = root.querySelector<HTMLInputElement>('ro-talents-tab .loadouts input')!;
     name.value = '流星';
     name.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     click(fixture, 'ro-talents-tab .loadouts button');
     expect(changes[0].character.talentLoadouts).toEqual([{ name: '流星', talents }]);
+    expect(root.querySelector('[data-testid="toggle-talent-loadouts"]')?.textContent).toContain('流星');
     fixture.componentRef.setInput('character', { ...changes[0].character, talents: {} });
     fixture.detectChanges();
     selectTab(fixture, 1);
@@ -650,24 +664,21 @@ describe('CharacterPanelComponent', () => {
     expect(root.querySelector('.panel-window.cp-fixed-actions > .cp-foot')).toBeTruthy();
   });
 
-  it('一轉天賦樹上方顯示已花點數及鎖定的二轉按鈕，重置列放在捲動區外', async () => {
+  it('一轉天賦樹上方顯示花費與鎖定原因，重置放在職業工具列', async () => {
     const { fixture } = await createFixture({ jobLevel: 3, talents: { 'swordsman.0.tempered': 1, 'swordsman.0.coup': 1 } });
     const root: HTMLElement = fixture.nativeElement;
     selectTab(fixture, 7);
 
-    const [firstJob, secondJob] = root.querySelectorAll<HTMLButtonElement>('.tree-jobs > button');
-    expect(firstJob.getAttribute('aria-pressed')).toBe('true');
-    expect(firstJob.querySelector('.pts-tag')?.textContent?.trim()).toBe('1/3');
+    const job = root.querySelector<HTMLSelectElement>('[data-testid="talent-job"]')!;
+    expect(job.value).toBe('swordsman');
+    expect(job.options[1].disabled).toBe(true);
+    expect(root.querySelector('.job-detail')?.textContent).toMatch(/1\s*[／/]\s*3/);
+    expect(root.querySelector('.job-note:not(.loadout-dirty)')?.textContent)
+      .toContain(TestBed.inject(TranslateService).t('talent.panel.promotionHint'));
     expect(root.querySelector('[data-talent-id="swordsman.0.tempered"]')).toBeNull();
     expect(root.querySelector('[data-talent-id="swordsman.0.coup"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(secondJob.disabled).toBe(true);
-    expect(secondJob.querySelector('.tree-lock')?.textContent).toBe('🔒');
-    expect(firstJob.parentElement?.nextElementSibling?.tagName).toBe('RO-TALENT-TREE-BOARD');
-
-    const reset = root.querySelector('.cp-tab-scroll + .cp-reset-row')!;
-    expect(reset.querySelector('.muted')?.textContent?.trim()).toBeTruthy();
-    expect(reset.querySelector<HTMLButtonElement>('#cp-reset')?.disabled).toBe(false);
-    expect(root.querySelector('.panel-window.cp-fixed-actions > .cp-foot')).toBeTruthy();
+    expect(root.querySelector<HTMLButtonElement>('.job-toolbar [data-testid="reset-talents"]')?.disabled).toBe(false);
+    expect(root.querySelector('ro-character-header .cp-job-close')).toBeTruthy();
   });
 
   it('重置素質可以點擊，且只在已配點時更新角色', async () => {
@@ -691,7 +702,7 @@ describe('CharacterPanelComponent', () => {
     const events = bindChanges(fixture);
     selectTab(fixture, 7);
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.tree-jobs > button:last-child')?.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector<HTMLSelectElement>('[data-testid="talent-job"]')?.value).toBe('knight');
     expect(root.querySelector('.spec-btn')).toBeNull();
     for (const branch of [0, 1, 2]) {
       const node = getJobTalents('knight').find(n => n.branch === branch && n.row === 0)!;
@@ -705,26 +716,24 @@ describe('CharacterPanelComponent', () => {
     const { fixture, character } = await createFixture({ promotion: 'knight', jobLevel: 20, talents: {} });
     const events = bindChanges(fixture);
     const root: HTMLElement = fixture.nativeElement;
-    const previousJob = '.tree-jobs > button:first-child';
-    const currentJob = '.tree-jobs > button:last-child';
     selectTab(fixture, 7);
-    click(fixture, previousJob);
+    const job = selectTalentJob(fixture, 'swordsman');
 
     const node = root.querySelector<HTMLElement>('[data-talent-id="swordsman.0.coup"]')!;
     node.click();
     fixture.detectChanges();
     expect(events.at(-1)?.character.talents['swordsman.0.coup']).toBeGreaterThan(0);
-    expect(root.querySelector(previousJob)?.getAttribute('aria-pressed')).toBe('true');
+    expect(job.value).toBe('swordsman');
 
     node.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
     expect(events).toHaveLength(2);
     expect(events.at(-1)?.character.talents['swordsman.0.coup'] ?? 0).toBe(0);
-    expect(root.querySelector(previousJob)?.getAttribute('aria-pressed')).toBe('true');
+    expect(job.value).toBe('swordsman');
 
     fixture.componentRef.setInput('character', { ...character, id: 'c-ui-2' });
     fixture.detectChanges();
-    expect(root.querySelector(currentJob)?.getAttribute('aria-pressed')).toBe('true');
+    expect(job.value).toBe('knight');
   });
 
   it('舊進階角色不需購買第二專精即可投入螺旋擊刺', async () => {
@@ -733,7 +742,7 @@ describe('CharacterPanelComponent', () => {
     }, { kafra: 200 });
     const events = bindChanges(fixture);
     selectTab(fixture, 7);
-    click(fixture, '.job-switch .pill-btn:last-child');
+    selectTalentJob(fixture, 'knight');
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('[data-testid=reset-specialization]')).toBeNull();
     click(fixture, '[data-talent-id="advanced_spiral.mastery"]');
@@ -748,17 +757,37 @@ describe('CharacterPanelComponent', () => {
       talents: { [first.id]: 2, [second.id]: 1 } }, { kafra: 199 });
     const events = bindChanges(fixture);
     selectTab(fixture, 7);
-    click(fixture, '.job-switch .pill-btn:first-child');
+    selectTalentJob(fixture, 'swordsman');
     click(fixture, '[data-testid="reset-talents"]');
     await answer(fixture, 'confirm');
     expect(events.at(-1)?.character.talents).toEqual({ [second.id]: 1 });
     expect(events.at(-1)?.stash.kafra).toBe(199);
-    click(fixture, '.job-switch .pill-btn:last-child');
+    selectTalentJob(fixture, 'knight');
     click(fixture, '[data-testid="reset-talents"]');
     await answer(fixture, 'confirm');
     expect(events.at(-1)?.stash.kafra).toBe(199);
     expect(events.at(-1)?.character.talents).toEqual({});
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('.spec-btn')).toHaveLength(0);
+  });
+
+  it('重置確認列出所選職業與點數，換角後捨棄原操作', async () => {
+    const { fixture, character } = await createFixture({
+      promotion: 'knight', jobLevel: 20, talents: { 'swordsman.0.coup': 2 },
+    });
+    const events = bindChanges(fixture);
+    const i18n = TestBed.inject(TranslateService);
+    selectTab(fixture, 7);
+    selectTalentJob(fixture, 'swordsman');
+    click(fixture, '[data-testid="reset-talents"]');
+    const message = fixture.debugElement.injector.get(OverlayService).activeDialog()?.request.message;
+    expect(message).toContain(i18n.t('job.swordsman.name'));
+    expect(message).toContain('2');
+    expect(message).toContain('48');
+    expect(message).toContain('50');
+    fixture.componentRef.setInput('character', { ...character, id: 'c-ui-2' });
+    fixture.detectChanges();
+    await answer(fixture, 'confirm');
+    expect(events).toHaveLength(0);
   });
 
   it('C10 角色面板連接五格本機方案，可儲存、確認覆寫、改名、載入與清空', async () => {
@@ -865,7 +894,7 @@ describe('CharacterPanelComponent', () => {
 });
 
 describe('CharacterPanel 分頁視窗與返回操作', () => {
-  it('八個分頁共用角色等級、即時餘額與唯一的頁尾關閉操作', async () => {
+  it('八個分頁共用角色等級、即時餘額與唯一的關閉操作', async () => {
     const { fixture, stash, character } = await createFixture();
     const root: HTMLElement = fixture.nativeElement;
     await TestBed.inject(TranslateService).setLocale('zh-TW');
@@ -878,13 +907,13 @@ describe('CharacterPanel 分頁視窗與返回操作', () => {
       expect(title).toContain(`Base Lv ${character.level} / Job Lv ${character.jobLevel}`);
       expect(root.querySelector('.ro-title .cp-wallet')?.textContent).toContain('卡普拉點數 500');
       expect(root.querySelector('.ro-window-close, .cp-exp')).toBeNull();
-      expect(root.querySelectorAll('.cp-foot .cp-close')).toHaveLength(1);
+      expect(root.querySelectorAll('.cp-foot .cp-close, .cp-job-close')).toHaveLength(1);
       expect(root.querySelectorAll('.cp-foot .cp-actions')).toHaveLength(index === 1 ? 1 : 0);
     }
     fixture.componentRef.setInput('stash', { ...stash, kafra: 700 });
     fixture.detectChanges();
     expect(root.querySelector('.cp-wallet')?.textContent).toContain('卡普拉點數 700');
-    click(fixture, '.cp-foot .cp-close');
+    click(fixture, '.cp-job-close');
     expect(close).toHaveBeenCalledOnce();
   });
 });

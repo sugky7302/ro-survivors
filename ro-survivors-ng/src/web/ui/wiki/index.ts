@@ -1,4 +1,5 @@
-export { WikiDialogComponent } from './ui/wiki-dialog.component';
+export { WikiDialogComponent, type WikiReturn, type WikiVisit } from './ui/wiki-dialog.component';
+export type { WikiJobKey } from './model/wiki-atlas';
 
 export {
   WIKI_DATA_SNAPSHOT,

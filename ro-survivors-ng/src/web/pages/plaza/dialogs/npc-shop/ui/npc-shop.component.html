@@ -122,7 +122,7 @@
                         <b>{{ row.name }}</b>
                       </span>
                       <small>{{ ('npc.inventory.quality.' + row.quality) | translate }} · {{ 'npc.shop.tierNumber' | translate: { n: row.tier } }}</small>
-                      <span class="item-state">
+                      <span class="item-state" [class.unavailable]="row.blocked">
                         @if (row.reserved) {
                           {{ 'npc.shop.workshopReserved' | translate }}
                         } @else if (row.wornBy) {
@@ -179,7 +179,11 @@
                   <p>{{ card.name | translate }} · {{ 'npc.shop.unitPrice' | translate: { n: formatNum(cardPrice(card.id)) } }}</p>
                   <ng-container *ngTemplateOutlet="cardQuantity; context: { $implicit: card, selected: card.selected }" />
                 }
-                <p class="shop-note">{{ 'npc.shop.balanceAfter' | translate: { amount: points(current().stash.kafra + quote().total) } }}</p>
+                <div class="sale-totals">
+                  <strong>{{ 'npc.shop.saleTotal' | translate: { amount: points(quote().total) } }}</strong>
+                  <b>{{ 'npc.shop.balanceAfter' | translate: { amount: points(current().stash.kafra + quote().total) } }}</b>
+                  <small>{{ 'npc.shop.balanceBefore' | translate: { amount: points(current().stash.kafra) } }}</small>
+                </div>
               </aside>
             </div>
           }

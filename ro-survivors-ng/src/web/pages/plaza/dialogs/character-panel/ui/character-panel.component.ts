@@ -58,7 +58,8 @@ import { EquipmentSlotId, socketCard, stripAllCards, unsocketCard } from '@game/
 import { getJob, jobTranslationKey, type JobId } from '@game/jobs';
 import {
   allocateTalent, deallocateTalent,
-  getJobLineage, getRemainingTalentPoints, getTalentById, resetJobTalents,
+  getJobLineage, getRemainingTalentPoints, getTalentById, getTalentPointsBudget,
+  getTotalSpentPoints, resetJobTalents,
 } from '@game/skills';
 import { bestClearedTowerFloor } from '@game/stages';
 import { AssetManifestService } from '@web/adapters/assets';
@@ -116,19 +117,26 @@ import { TalentsTabComponent } from './talents-tab.component';
     @let equipment = activeTab() === 'equip';
     @let inventory = activeTab() === 'inv';
     @let album = activeTab() === 'cards';
+    @let talents = activeTab() === 'talents';
     <ro-window
       class="panel-window"
       [class.cp-fixed-actions]="activeTab() === 'stats' || activeTab() === 'talents'"
       [class.cp-inventory]="inventory"
       [class.cp-equipment]="equipment"
       [class.cp-cards]="album"
+      [class.cp-job]="talents"
     >
       <ro-character-header
         [title]="panelTitle()" [activeTab]="activeTab()" [hasNewEquip]="hasNewEquip()"
         [statPointsLeft]="statPointsLeft()" [talentPointsLeft]="talentPointsLeft()"
         [kafra]="stash().kafra" [totalGearScore]="totalGearScore()"
         (tabChange)="onTabChange($event)"
-      />
+      >
+        @if (talents) {
+          <button characterHeaderAction type="button" class="cp-job-close"
+            [attr.aria-label]="'global.close' | translate" (click)="closed.emit()">×</button>
+        }
+      </ro-character-header>
 
       <div class="cp-tab-body">
         @switch (activeTab()) {
@@ -209,6 +217,9 @@ import { TalentsTabComponent } from './talents-tab.component';
               (allocateTalent)="onAllocateTalent($event)"
               (deallocateTalent)="onDeallocateTalent($event)"
               (resetTalents)="onResetTalents($event)"
+              [initialJob]="initialTalentJob()"
+              [canBrowseJob]="canBrowseJob()"
+              (browseJob)="browseJob.emit($event)"
             />
           }
         }
@@ -229,7 +240,7 @@ import { TalentsTabComponent } from './talents-tab.component';
         }
       </ng-template>
 
-      <div roWindowFooter class="btn-row pad cp-foot">
+      @if (!talents) { <div roWindowFooter class="btn-row pad cp-foot">
         @if (expeditionTab(); as tab) {
           @if (expeditionDraft()) {
             <span class="cp-pending" role="status">
@@ -244,7 +255,7 @@ import { TalentsTabComponent } from './talents-tab.component';
           </div>
         }
         <button type="button" roButton class="cp-close" (click)="closed.emit()">{{ 'global.close' | translate }}</button>
-      </div>
+      </div> }
     </ro-window>
 
     @if (presetsOpen()) {
@@ -302,6 +313,10 @@ export class CharacterPanelComponent {
     return progress?.kills ?? {};
   });
   readonly activeTab = model<CharacterPanelTab>('equip');
+  readonly initialTalentJob = input<JobId>();
+  readonly canBrowseJob = input(false);
+  readonly browseJob = output<JobId>();
+
   private readonly talentJob = computed(() => this.character().promotion ?? this.character().job);
 
   readonly stateChanged = output<CharacterPanelChangeEvent>();
@@ -646,7 +661,7 @@ export class CharacterPanelComponent {
     if (!item || (action === 'apply' && !validTalentLoadout(hero, item))) return;
     const key = 'character.talentLoadout.';
     if (!(await this.confirm(key + 'title', key + action,
-      key + (action === 'apply' ? 'confirmApply' : 'confirmDelete'))) || this.character() !== hero) return;
+      key + (action === 'apply' ? 'confirmApplyNamed' : 'confirmDeleteNamed'), { name })) || this.character() !== hero) return;
     const character = action === 'apply' ? { ...hero, talents: { ...item.talents } } : deleteTalentLoadout(hero, name);
     const draft = this.expeditionDraft();
     if (action === 'delete' && draft?.talentLoadout === name) {
@@ -682,9 +697,24 @@ export class CharacterPanelComponent {
     const before = this.character();
     const job = this.talentJob();
     if (!getJobLineage(job).includes(jobId)) return;
-    if (!(await this.confirm('talent.actions.reset', 'talent.actions.confirmReset', 'talent.panel.confirmReset'))) return;
+    const points = getTotalSpentPoints(before.talents, jobId);
+    if (points === 0) return;
+    const target = getJob(jobId);
+    const advanced = jobId === job && activeAdvancement(before);
+    const name = advanced ? advancedJobNameKey(advanced) :
+      (before.look.gender === 'f' ? target?.femaleNameKey : undefined) ?? target?.nameKey ?? jobId;
+    const args = {
+      job: this.i18n.t(name),
+      points,
+      before: getRemainingTalentPoints(job, before.jobLevel, before.talents, jobId, before),
+      after: getTalentPointsBudget(job, before.jobLevel, jobId, before),
+    };
+    if (!(await this.confirm('talent.panel.resetJob', 'talent.panel.resetJob', 'talent.panel.confirmResetJob',
+      args, { job: args.job }))) return;
     const char = this.character();
     if (char.id !== before.id || this.talentJob() !== job) return;
+    if (getTotalSpentPoints(char.talents, jobId) !== points ||
+      getTalentPointsBudget(job, char.jobLevel, jobId, char) !== args.after) return;
     const nextTalents = resetJobTalents(char.talents, jobId);
     this.stateChanged.emit({
       character: { ...char, talents: nextTalents },
@@ -749,17 +779,19 @@ export class CharacterPanelComponent {
     return isStylistLookAllowed(manifest, character, { ...character.look, cloth }, dyes, bestClearedTowerFloor(roster));
   }
 
+  /** 開啟目前角色視窗的確認對話框，取消或關閉皆回傳 false。 */
   private async confirm(
     title: string,
     action: string,
     message: string,
     args?: Readonly<Record<string, string | number>>,
+    actionArgs?: Readonly<Record<string, string | number>>,
   ): Promise<boolean> {
     const answer = await this.overlay.openDialog({
-      title: this.i18n.translate(title),
+      title: this.i18n.translate(title, actionArgs),
       message: this.i18n.translate(message, args).replaceAll(/<\/?b>/g, ''),
       actions: [
-        { id: 'confirm', label: this.i18n.translate(action), primary: true },
+        { id: 'confirm', label: this.i18n.translate(action, actionArgs), primary: true },
         { id: 'cancel', label: this.i18n.translate('global.cancel') },
       ],
     });

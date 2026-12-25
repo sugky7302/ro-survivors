@@ -31,7 +31,7 @@
         <h4 class="box-title">{{ group.headingKey | translate }} <span class="wk-count">{{ group.count }}</span></h4>
         <div class="wk-gears">
           @for (item of group.items; track item.id) {
-            <article class="wk-gear">
+            <article class="wk-gear" [attr.data-wiki-entry]="item.groupIds.join(' ')" tabindex="-1">
               <ro-gear-icon [itemId]="item.id" size="small" />
               <div class="wk-gear-body">
                 <b>
@@ -91,7 +91,7 @@
       <h4 class="box-title">{{ tab.labelKey | translate }} <span class="wk-count">{{ tab.count }}</span></h4>
       <div class="wk-gears">
         @for (card of tab.cards; track card.id) {
-          <article class="wk-gear wk-card" [attr.data-card-id]="card.id">
+          <article class="wk-gear wk-card" [attr.data-card-id]="card.id" [attr.data-wiki-entry]="card.id" tabindex="-1">
             <img [src]="cardArtUrl(card.id)" alt="" width="36" height="48" loading="lazy" />
             <div class="wk-gear-body">
               <b class="quality-name" [attr.data-quality]="card.tier - 1">{{ card.displayName }}</b>

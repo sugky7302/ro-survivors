@@ -31,7 +31,7 @@ import { EntryBackdropComponent } from '@web/ui/entry-backdrop';
 import { EntryToolbarComponent } from '@web/ui/entry-toolbar';
 import { OptionsComponent } from '@web/ui/options';
 import { ProfileBarComponent } from '../panels/profile-bar';
-import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@web/ui/wiki';
+import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent, type WikiVisit } from '@web/ui/wiki';
 import {
   assignStarterGear,
   deleteRosterCharacter,
@@ -95,6 +95,7 @@ export class CharactersComponent {
   protected readonly creating = signal<number | null>(null);
   protected readonly options = signal(false);
   protected readonly showWiki = signal(false);
+  protected readonly wikiVisit = signal(this.router.currentNavigation()?.extras.state?.['wikiVisit'] as WikiVisit | undefined);
   protected readonly error = signal('');
   protected readonly dialogError = signal('');
   protected readonly creationError = signal('');
@@ -119,7 +120,10 @@ export class CharactersComponent {
   constructor() {
     inject(InstallPrompt);
     // 照原作 jA()：每次進入角色列表預設選取「欄位編號最小且有角色」的那一格。
-    afterNextRender(() => this.refresh());
+    afterNextRender(() => {
+      this.refresh();
+      if (this.wikiVisit()) void this.openWiki();
+    });
   }
 
   /** 重新讀取角色與帳號資料，並保留指定的選取。 */
@@ -340,6 +344,7 @@ export class CharactersComponent {
     event?.preventDefault();
     this.wiki().nativeElement.close();
     this.showWiki.set(false);
+    this.wikiVisit.set(undefined);
   }
 
   private firstSlot(characters: readonly CharacterV1[]): number {

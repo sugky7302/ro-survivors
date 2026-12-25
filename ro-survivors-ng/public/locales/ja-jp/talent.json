@@ -12,7 +12,19 @@
     }
   },
   "pool": {
+    "cardCount": "才能カード {visible}／{total} 枚を表示",
+    "cardsTitle": "才能カード",
+    "selected": "選択済み",
+    "available": "選択可能",
+    "unavailable": "選択不可",
+    "shortfall": "あと {n} ポイント必要",
+    "refund": "ポイントを戻す",
     "filter": {
+      "defaultSort": "既定の順序",
+      "allRarities": "すべてのレア度",
+      "allStatuses": "すべての解放状態",
+      "toggle": "並べ替えと絞り込み",
+      "clear": "絞り込みを解除",
       "sort": "並び順",
       "default": "標準",
       "name": "名前",
@@ -11978,12 +11990,14 @@
     "name": "鉱石"
   },
   "calculator": {
+    "readOnly": "ここで使うポイントは試算用です。キャラクターの割り振りは変わりません。",
+    "returnWiki": "百科事典に戻る",
     "addPoints": "振る",
     "backToTheGame": "ゲームに戻る",
     "editHint": "再選択でポイントを返還します。",
     "finalTalent": "最終タレント",
     "firstJobHint": "タレントポイント50（ジョブLv 1ごとに1）、3つのツリーに自由に振り分けられます。",
-    "heading": "職業タレントプール",
+    "heading": "才能シミュレーター",
     "inDevelopment": "開発中",
     "introduction": "Jobポイントでカードを解放し、冒険中のレベルアップで選ぶと効果が発動します。",
     "learnsASkill": "スキルを習得",
@@ -12095,6 +12109,17 @@
     "name": "隠密"
   },
   "panel": {
+    "expeditionHint": "遠征では別の才能構成を指定できます",
+    "onlyJob": "{job}の才能だけを変更します",
+    "selectJob": "職業を選択",
+    "available": "使用可能 {n} ポイント",
+    "spent": "{job}：{spent}／{budget} 使用済み",
+    "resetJob": "{job}をリセット",
+    "confirmResetJob": "{job}に割り振った {points} ポイントを返還します。使用可能ポイントは {before} から {after} になります。他の職業の割り振りはそのままです。",
+    "noPromotion": "現在は二次職なし",
+    "promotionLocked": "二次職は未解放",
+    "promotionHint": "プロンテラ城の転職ストーリーを完了すると、二次職の才能にポイントを割り振れます。",
+    "editHint": "カードを選択するとポイントを使います。再選択、Shift キーを押しながらクリック、または右クリックでポイントを戻せます。",
     "allocationHint": "再選択でポイントを返還します。",
     "confirmReset": "タレントをすべてリセットしますか？ ポイントはすべて戻ります。",
     "point": "タレントポイント{n}",

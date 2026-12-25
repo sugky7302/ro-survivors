@@ -136,6 +136,11 @@ describe('NpcShopComponent', () => {
     expect(cardCell?.querySelector('.qty')?.textContent?.trim()).toBe('1/2');
     expect(el.querySelector('#shop-total')?.textContent).toContain('已選 1 件');
     expect(el.querySelector('#shop-total')?.textContent).toContain('150');
+    const receipt = el.querySelector('#shop-details .sale-totals')?.textContent;
+    expect(receipt).toContain('150');
+    expect(receipt).toContain('406');
+    expect(receipt).toContain('256');
+    expect(el.querySelector('.shop-cell.worn')?.textContent).toContain('穿戴中');
 
     // 點擊全部選取會一併標記可賣裝備
     selectAll?.click();

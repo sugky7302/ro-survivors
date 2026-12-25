@@ -28,7 +28,7 @@ import { isLocale, localeOptions, TranslatePipe, TranslateService } from '@web/a
         {{ 'global.wiki' | translate }}
       </button>
       <a class="sp-news-btn sp-dl-btn" id="talents-btn" routerLink="/talents">
-        {{ 'global.talents' | translate }}
+        {{ 'global.talentCalculator' | translate }}
       </a>
       <app-changelog />
       <div class="sp-lang" id="sp-lang" #langRoot>

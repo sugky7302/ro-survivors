@@ -12,7 +12,19 @@
     }
   },
   "pool": {
+    "cardCount": "Se muestran {visible}/{total} cartas de talento",
+    "cardsTitle": "Cartas de talento",
+    "selected": "Elegida",
+    "available": "Disponible",
+    "unavailable": "No disponible",
+    "shortfall": "Faltan {n} puntos",
+    "refund": "Recuperar puntos",
     "filter": {
+      "defaultSort": "Orden predeterminado",
+      "allRarities": "Todas las rarezas",
+      "allStatuses": "Todos los estados",
+      "toggle": "Ordenar y filtrar",
+      "clear": "Quitar filtros",
       "sort": "Ordenar por",
       "default": "Predeterminado",
       "name": "Nombre",
@@ -11978,12 +11990,14 @@
     "name": "Mena"
   },
   "calculator": {
+    "readOnly": "Los puntos de esta página son solo para la simulación. Tu personaje se conserva tal cual.",
+    "returnWiki": "Volver a la enciclopedia",
     "addPoints": "Poner puntos",
     "backToTheGame": "Volver al juego",
     "editHint": "Vuelve a elegir para recuperar los puntos.",
     "finalTalent": "Talento final",
     "firstJobHint": "50 puntos de talento (uno por cada Job Lv), repartidos como quieras entre sus tres ramas.",
-    "heading": "Reserva de talentos",
+    "heading": "Simulador de talentos",
     "inDevelopment": "En desarrollo",
     "introduction": "Gasta puntos de oficio para desbloquear cartas. El efecto se activa al elegir la carta en la partida.",
     "learnsASkill": "Aprende una skill",
@@ -12095,6 +12109,17 @@
     "name": "Sigilo"
   },
   "panel": {
+    "expeditionHint": "La expedición puede usar otro conjunto de talentos",
+    "onlyJob": "Solo se modifican los talentos de {job}",
+    "selectJob": "Elegir profesión",
+    "available": "{n} puntos disponibles",
+    "spent": "{job}: {spent}/{budget} gastados",
+    "resetJob": "Reiniciar {job}",
+    "confirmResetJob": "Recuperarás {points} puntos de {job}. Los puntos disponibles pasarán de {before} a {after}. Se mantienen los talentos de las demás profesiones.",
+    "noPromotion": "Segunda profesión sin opción disponible",
+    "promotionLocked": "Segunda profesión bloqueada",
+    "promotionHint": "Completa la historia de ascenso del castillo de Prontera para asignar talentos de segunda profesión.",
+    "editHint": "Selecciona una carta para gastar puntos. Selecciónala de nuevo, haz clic con Shift o usa el botón derecho para recuperarlos.",
     "allocationHint": "Vuelve a elegir para recuperar los puntos.",
     "confirmReset": "¿Reiniciar todos los talentos? Recuperas todos los puntos.",
     "point": "{n} punto de talento",

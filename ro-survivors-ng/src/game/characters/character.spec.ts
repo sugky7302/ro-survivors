@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BASE_LEVEL_CAP, CHARACTER_JOB_REFERENCES, DEFAULT_CHARACTER_LOOK, baseExperienceToNext, characterJob, characterNameError,
   PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM, canRaiseStat,
-  createCharacter, grantExperience, initialStats, isCharacterRosterV1, jobExperienceToNext,
+  createCharacter, grantExperience, initialStats, isCharacterRosterV1, isPlayableJob, jobExperienceToNext,
   moveCharacter, normalizeCharacter, remainingStatPoints, removeCharacter, renameCharacter, rollStartingStats, settleCharacterRun,
   sortCharacters, statBudget, statUpgradeCost,
 } from './index';
@@ -22,8 +22,10 @@ describe('角色規則', () => {
     expect(CHARACTER_JOB_REFERENCES.filter(({ rank }) => rank === 2)).toHaveLength(14);
     expect(characterJob('swordsman')?.starterItemIds).toEqual([1101, 2101, 2301]);
     expect(() => createCharacter({ ...draft, job: 'knight' }, context)).toThrow();
+    expect(isPlayableJob('knight')).toBe(true);
     for (const job of ['taekwon', 'ninja', 'gunslinger'] as const) {
       expect(createCharacter({ ...draft, job }, context).job).toBe(job);
+      expect(isPlayableJob(job)).toBe(true);
     }
   });
 

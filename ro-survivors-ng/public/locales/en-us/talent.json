@@ -12,7 +12,19 @@
     }
   },
   "pool": {
+    "cardCount": "Showing {visible}/{total} talent cards",
+    "cardsTitle": "Talent cards",
+    "selected": "Selected",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "shortfall": "Need {n} more points",
+    "refund": "Refund",
     "filter": {
+      "defaultSort": "Default sort",
+      "allRarities": "All rarities",
+      "allStatuses": "All unlock statuses",
+      "toggle": "Sort and filter",
+      "clear": "Clear filters",
       "sort": "Sort by",
       "default": "Default",
       "name": "Name",
@@ -11978,12 +11990,14 @@
     "name": "Ore"
   },
   "calculator": {
+    "readOnly": "Points spent here are for simulation only. Your character stays unchanged.",
+    "returnWiki": "Return to encyclopedia",
     "addPoints": "Add points",
     "backToTheGame": "Back to the game",
     "editHint": "Select again to refund.",
     "finalTalent": "Final talent",
     "firstJobHint": "50 talent points (one per Job Lv), spread however you like across its three branches.",
-    "heading": "Talent pool",
+    "heading": "Talent Calculator",
     "inDevelopment": "In development",
     "introduction": "Spend Job points to unlock cards. Effects start when you pick the card during a run.",
     "learnsASkill": "Learns a skill",
@@ -12095,6 +12109,17 @@
     "name": "Stealth"
   },
   "panel": {
+    "expeditionHint": "An expedition can use a different talent loadout",
+    "onlyJob": "Changes apply to {job} talents",
+    "selectJob": "Select job",
+    "available": "{n} points available",
+    "spent": "{job}: {spent}/{budget} spent",
+    "resetJob": "Reset {job}",
+    "confirmResetJob": "Refund {points} points spent on {job}. Available points will change from {before} to {after}. Other jobs keep their allocations.",
+    "noPromotion": "No second job available",
+    "promotionLocked": "Second job locked",
+    "promotionHint": "Complete the Prontera Castle promotion story to allocate second-job talents.",
+    "editHint": "Select a card to spend points. Select it again, Shift-click, or right-click to refund.",
     "allocationHint": "Select again to refund.",
     "confirmReset": "Reset all talents? You get all points back.",
     "point": "{n} talent point",

@@ -1,13 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import {
-  CARD_CATALOG, EXPANDED_CARD_CATALOG, getCardArtworkPath, getOriginalCardExpandedStatusInflicts,
+  CARD_CATALOG, getCardArtworkPath, getOriginalCardExpandedStatusInflicts,
   isExpandedCard, listExpandedCards, type CardCompoundSlot, EQUIPMENT_SLOTS, GearSlotKind,
 } from '@game/items';
 import { buildKeyedGearAffixLines, formatGearAffixLine, equipmentGroupId } from '@web/ui/item';
-import { formatItemDisplayName, COLLECTION_EQUIPMENT_IDS, EQUIPMENT_CATALOG, isRelicItem } from '@game/equipment';
+import { formatItemDisplayName, EQUIPMENT_CATALOG } from '@game/equipment';
 import { getFirstJobs, getSecondJobs, jobTranslationKey } from '@game/jobs';
 import { getMonster } from '@game/monsters';
-import { FESTIVAL_RECIPES, getStageEncounters, getWorldEntryForStage, huntPool, listStages } from '@game/stages';
+import { getStageEncounters, listStages } from '@game/stages';
 import { stageTranslationKey } from '@web/ui/stage';
 import { getJobLineage } from '@game/skills';
 import { ExpandedContentSetting } from '@web/adapters/settings';
@@ -16,12 +16,7 @@ import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters
 import { RoGearIconComponent } from '@web/ui/controls';
 import { WEAPON_TYPE_LABELS } from '../model/wiki-equipment-labels';
 import { normalizeWikiQuery } from '../model/wiki.catalog';
-
-interface DropEntry {
-  readonly stageIndex: number;
-  readonly mob: string | null;
-  readonly boss: boolean;
-}
+import { getWikiCardDrops, getWikiEquipDrops, wikiReferenceEquipmentIds, type DropEntry } from '../model/wiki-atlas';
 
 const EQUIP_SLOT_ORDER: readonly GearSlotKind[] = [
   'weapon',
@@ -47,110 +42,6 @@ const CARD_SLOT_TABS: readonly { readonly slot: CardCompoundSlot; readonly label
 
 const WEAPON_TYPE_ORDER = Object.keys(WEAPON_TYPE_LABELS);
 
-/** 使用目前狩獵波次與首領的實際掉落表，略過僅供舊存檔還原的名單。 */
-function indexHuntDrops(
-  stageId: string, stageIndex: number, expanded: boolean, kind: 'gear' | 'card',
-  add: (id: number, source: DropEntry) => void,
-): void {
-  const entry = getWorldEntryForStage(stageId, expanded);
-  if (!entry?.gate) return;
-  const { monsters, minis, mvp } = entry.gate;
-  const bosses = new Set([...minis.map(m => m.id), mvp.id]);
-  for (const mob of new Set([...monsters, ...bosses])) {
-    const source = { stageIndex, mob, boss: bosses.has(mob) };
-    const pool = huntPool(entry.entryId, mob, expanded);
-    if (kind === 'gear') {
-      for (const item of pool.equipment) add(item.id, source);
-    } else if (pool.cardId) add(pool.cardId, source);
-  }
-}
-
-/** 建立裝備掉落索引（對齊原作 `eK()`；擴充開啟時納入擴充關卡與頭目掉寶）。 */
-function buildEquipmentDropIndex(expanded: boolean): ReadonlyMap<number, readonly DropEntry[]> {
-  const index = new Map<number, DropEntry[]>();
-  const encounters = getStageEncounters(expanded);
-  const add = (itemId: number, entry: DropEntry) => {
-    const def = EQUIPMENT_CATALOG[itemId];
-    if (!def || def.starter || isRelicItem(itemId)) return;
-    let list = index.get(itemId);
-    if (!list) {
-      list = [];
-      index.set(itemId, list);
-    }
-    if (!list.some((x) => x.stageIndex === entry.stageIndex && x.mob === entry.mob)) {
-      list.push(entry);
-    }
-  };
-
-  listStages(expanded).forEach((stage, stageIndex) => {
-    if (!stage.map) return;
-    if (stage.huntEncounter) return indexHuntDrops(stage.id, stageIndex, expanded, 'gear', add);
-    for (const mobId of stage.monsters) {
-      for (const itemId of encounters[mobId]?.gear ?? []) {
-        add(itemId, { stageIndex, mob: mobId, boss: false });
-      }
-    }
-    for (const bossId of [...stage.minis.map((m) => m.id), stage.mvp.id]) {
-      for (const itemId of encounters[bossId]?.gear ?? []) {
-        add(itemId, { stageIndex, mob: bossId, boss: true });
-      }
-    }
-    if (stage.reward) {
-      add(stage.reward, { stageIndex, mob: null, boss: false });
-    }
-  });
-
-  return index;
-}
-
-/** 建立卡片掉落索引（對齊原作 `sK()`；擴充開啟時納入擴充關卡與頭目掉寶）。 */
-function buildCardDropIndex(expanded: boolean): ReadonlyMap<number, readonly DropEntry[]> {
-  const index = new Map<number, DropEntry[]>();
-  const encounters = getStageEncounters(expanded);
-  const add = (cardId: number, entry: DropEntry) => {
-    if (!CARD_CATALOG[cardId] && !(expanded && EXPANDED_CARD_CATALOG[cardId])) return;
-    let list = index.get(cardId);
-    if (!list) {
-      list = [];
-      index.set(cardId, list);
-    }
-    if (!list.some((x) => x.stageIndex === entry.stageIndex && x.mob === entry.mob)) {
-      list.push(entry);
-    }
-  };
-
-  listStages(expanded).forEach((stage, stageIndex) => {
-    if (!stage.map) return;
-    if (stage.huntEncounter) return indexHuntDrops(stage.id, stageIndex, expanded, 'card', add);
-    if (stage.season) {
-      for (const mobId of stage.monsters) {
-        const cardId = encounters[mobId]?.card;
-        if (cardId) add(cardId, { stageIndex, mob: mobId, boss: false });
-      }
-      for (const { sources } of FESTIVAL_RECIPES) {
-        for (const { id: mob, cardId } of sources) {
-          if (cardId) add(cardId, { stageIndex, mob, boss: true });
-        }
-      }
-      return;
-    }
-    for (const mobId of stage.monsters) {
-      const cardId = encounters[mobId]?.card;
-      if (cardId) add(cardId, { stageIndex, mob: mobId, boss: false });
-    }
-    for (const bossId of [...stage.minis.map((m) => m.id), stage.mvp.id]) {
-      const cardId = encounters[bossId]?.card;
-      if (cardId) add(cardId, { stageIndex, mob: bossId, boss: true });
-    }
-  });
-
-  return index;
-}
-
-const EQUIP_DROP_INDEX_BASE = buildEquipmentDropIndex(false);
-const EQUIP_DROP_INDEX_EXPANDED = buildEquipmentDropIndex(true);
-const CARD_DROP_INDEX_BASE = buildCardDropIndex(false);
-const CARD_DROP_INDEX_EXPANDED = buildCardDropIndex(true);
 const CONTROLLABLE_JOBS = getFirstJobs().flatMap((job) => [job, ...getSecondJobs(job.id)]);
 
 function slotNameKey(slot: GearSlotKind): string {
@@ -172,10 +63,20 @@ export class WikiReferenceComponent {
 
   readonly section = input.required<'equip' | 'cards' | 'collection'>();
   readonly searchQuery = input<string>('');
+  readonly entryId = input<string>();
   protected readonly normalizedQuery = computed(() => normalizeWikiQuery(this.searchQuery()));
 
-  protected readonly selectedEquipSlot = signal<GearSlotKind>('weapon');
-  protected readonly selectedCardSlot = signal<CardCompoundSlot>('weapon');
+  protected readonly selectedEquipSlot = linkedSignal({
+    source: () => this.entryId(),
+    computation: (id, previous): GearSlotKind =>
+      (id && EQUIPMENT_CATALOG[Number(id)]?.slot) || previous?.value || GearSlotKind.Weapon,
+  });
+  protected readonly selectedCardSlot = linkedSignal({
+    source: () => this.entryId(),
+    computation: (id, previous): CardCompoundSlot =>
+      (id && this.cardTabs().find(tab => tab.cards.some(card => String(card.id) === id))?.slot)
+        || previous?.value || 'weapon',
+  });
 
   protected readonly equipTabs = computed(() => {
     const query = this.normalizedQuery();
@@ -188,7 +89,7 @@ export class WikiReferenceComponent {
 
   protected readonly activeEquipTab = computed(() => {
     const tabs = this.equipTabs();
-    return tabs.find((tab) => tab.slot === this.selectedEquipSlot()) ?? tabs[0] ?? null;
+    return tabs.find(tab => tab.slot === this.selectedEquipSlot()) ?? tabs[0] ?? null;
   });
 
   protected readonly cardTabs = computed(() => {
@@ -201,7 +102,7 @@ export class WikiReferenceComponent {
 
   protected readonly activeCardTab = computed(() => {
     const tabs = this.cardTabs();
-    return tabs.find((tab) => tab.slot === this.selectedCardSlot()) ?? tabs[0] ?? null;
+    return tabs.find(tab => tab.slot === this.selectedCardSlot()) ?? tabs[0] ?? null;
   });
 
   protected readonly noMatches = computed(() =>
@@ -218,10 +119,8 @@ export class WikiReferenceComponent {
   private buildEquipSlotGroups(slot: GearSlotKind, query: string, collection: boolean) {
     const expanded = this.expandedContent.enabled();
     const stages = listStages(expanded);
-    const equipDrops = expanded ? EQUIP_DROP_INDEX_EXPANDED : EQUIP_DROP_INDEX_BASE;
-    const ids = (collection
-      ? COLLECTION_EQUIPMENT_IDS.filter((id) => !equipDrops.has(id) && !EQUIPMENT_CATALOG[id]?.starter)
-      : [...equipDrops.keys()])
+    const equipDrops = getWikiEquipDrops(expanded);
+    const ids = wikiReferenceEquipmentIds(expanded, collection)
       .filter((id) => EQUIPMENT_CATALOG[id]?.slot === slot)
       .sort((a, b) => a - b);
 
@@ -240,7 +139,7 @@ export class WikiReferenceComponent {
     const cards = [...byKey.values()]
       .map((groupIds) => this.buildEquipCard(groupIds, expanded, collection))
       .filter((card) => {
-        if (!query) return true;
+        if (!query || card.groupIds.some(id => String(id) === this.entryId())) return true;
         const hay = normalizeWikiQuery(`${card.displayName} ${card.englishName} ${slot} ${card.sourcesText} ${card.jobsText}`);
         return hay.includes(query);
       });
@@ -270,7 +169,7 @@ export class WikiReferenceComponent {
   /** 整理同名裝備的詞綴及各掉落關卡。 */
   private buildEquipCard(groupIds: readonly number[], expanded: boolean, collection: boolean) {
     const stages = listStages(expanded);
-    const equipDrops = expanded ? EQUIP_DROP_INDEX_EXPANDED : EQUIP_DROP_INDEX_BASE;
+    const equipDrops = getWikiEquipDrops(expanded);
     const firstId = groupIds[0];
     const def = EQUIPMENT_CATALOG[firstId];
     const allDrops = groupIds.flatMap((id) => equipDrops.get(id) ?? []);
@@ -319,6 +218,7 @@ export class WikiReferenceComponent {
       : [];
     return {
       id: firstId,
+      groupIds,
       wtype: def.wtype ?? '',
       displayName,
       englishName: this.assets.manifest()?.items[firstId]?.name ?? displayName,
@@ -336,7 +236,7 @@ export class WikiReferenceComponent {
   private buildCardSlotItems(slot: CardCompoundSlot, query: string) {
     const expanded = this.expandedContent.enabled();
     const stages = listStages(expanded);
-    const cardDrops = expanded ? CARD_DROP_INDEX_EXPANDED : CARD_DROP_INDEX_BASE;
+    const cardDrops = getWikiCardDrops(expanded);
     const earliestStage = (cardId: number) =>
       Math.min(...(cardDrops.get(cardId) ?? []).map((d) => d.stageIndex));
 
@@ -419,7 +319,7 @@ export class WikiReferenceComponent {
 
     // 百科是圖鑑：仍列出全部卡片（含擴充卡片），只是不再標示「擴充」。
     return [...baseItems, ...expandedItems].filter((card) => {
-      if (!query) return true;
+      if (!query || String(card.id) === this.entryId()) return true;
       const hay = normalizeWikiQuery(
         `${card.displayName} ${card.englishName} ${card.bonusText} ${card.expandedExtraText} ${card.stageDrops.map((s) => s.sources).join(' ')}`,
       );

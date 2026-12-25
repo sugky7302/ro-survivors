@@ -59,27 +59,27 @@
 |---|---|---|---|---|---|
 | C1 | `jobs` | 9 個一轉、18 個二轉、轉職流程 | `entities/job` 加 `features/job-change` | 保留 | t27 §3 |
 | C2 | `skills` | 職業技能資料、冷卻、範圍、投射物、成長曲線 | `entities/skill` | 保留 | t27 §4.1 |
-| C3 | `character-panel` | 角色綜合面板的分頁框架 | `widgets/character-panel` | 保留 | t28 #9 |
+| C3 | `character-panel` | 角色綜合面板的八個分頁、職業配點與天賦配置 | `widgets/character-panel` | 保留 | t28 #9 |
 | C4 | `equipment` | 10 個裝備欄位、稀有度、武器類型、裝備比較、裝備分數 | `entities/item` 加 `features/equip-gear` | 保留 | t27 §8.1、§8.2、t28 #9 |
 | C5 | `inventory` | 共享倉庫、篩選、排序 | `entities/account-stash` | 保留 | t28 #9、`account.v1` |
 | C6 | `cards` | 卡片收藏、插卡、拔卡 | `entities/card` 加 `features/socket-card` | 保留 | t27 §8.3、t28 #9 |
 | C7 | `stats` | 六維素質配點、衍生屬性、雷達圖、重置 | `features/allocate-stats` | 保留 | t28 #9 |
 | C8 | `talents` | 每職 3 分支天賦樹、二轉專精、重置 | `entities/talent` 加 `features/talent-tree` | 保留 | t27 §9.1、t28 #9 |
-| C9 | `talent-calculator` | 獨立天賦模擬器頁面（`talents.html`） | `pages/talent-calculator` | 保留 | t27 §9.2、t28 #37 |
+| C9 | `talent-calculator` | 獨立天賦試算、職業網址與返回百科（`/talents`） | `pages/talent-calculator` | 保留 | t27 §9.2、t28 #37 |
 | C10 | `loadout-presets` | 裝備與寵物配置方案 | `features/loadout-presets` | 保留 | t28 #10 |
 
 ## D. 城鎮 NPC 功能
 
 | # | slug | 功能 | FSD | 單機 | 證據來源 |
 |---|---|---|---|---|---|
-| D1 | `npc-shop` | 篩選並批次出售裝備與卡片換卡普拉點數，以共用報價購買礦石 | `widgets` 加 `features/npc-shop` | 簡化（只留本機分支） | t26 #23、t28 #16 |
+| D1 | `npc-shop` | 篩選並批次出售裝備與卡片換卡普拉點數，以共用報價購買礦石 | `widgets` 加 `features/npc-shop` | 桌面三欄保留商品密度，手機兩欄。明細顯示成交前後餘額，工坊可原位補礦。 | t26 #23、t28 #16、[agy 版交易介面](../npc-shop/PLAN.md#11-agy-版交易介面) |
 | D2 | `blacksmith` | 精煉、安全門檻、爆裝警告、原位補礦與缺料來源 | `features/refine-gear` | 保留 | t27 §8.4、t28 #17 |
 | D3 | `jeweler` | 寶石合成、打洞、鑲嵌、粉塵 | `entities/jewel` 加 `features/jewel-crafting` | 保留 | t28 #18 |
 | D4 | `pets` | 寵物收藏、攜帶、親密度、寵物管理員培育與技能 | `entities/pet` 加 `features/manage-pets` | 保留 | t26 #21、t28 #19 |
 | D5 | `cosmetics` | 外觀收藏、穿戴、造型師 | `entities/cosmetics` 加 `features/customize-look` | 保留 | t26 #22、t28 #20 |
 | D6 | `achievements` | 事蹟記錄者、成就分類與排序、未完成篩選、點數與永久強化 | `entities/achievement` 加 `features/achievement-perks` | 保留 | t26 #20、t28 #21 |
 | D7 | `festival` | 遠征節慶區、指定魔物碎片兌換與區域成就造型 | `game/modes/festival` 與遠征地圖 | 移除轉蛋 | t28 #22 |
-| D8 | `wiki` | 遊戲內百科、搜尋、公式計算機 | `widgets/in-game-wiki` | 保留 | t28 #23 |
+| D8 | `wiki` | 23 個百科章節、搜尋定位、職業技能與唯讀天賦、公式計算機 | `widgets/in-game-wiki` | 保留 | t28 #23 |
 
 ## E. 關卡與戰鬥
 
@@ -101,7 +101,7 @@
 | E14 | `dps-meter` | 即時 DPS 面板、結算傷害摘要 | `widgets/dps-meter` | 簡化（移除組隊模式） | t26 #24 |
 | E15 | `pause-summary` | 暫停、自動暫停、結算畫面 | `widgets/pause-menu` 加 `widgets/run-summary` | 保留 | t27 §15、t28 #15 |
 | E16 | `run-snapshot` | 未完成關卡快照、繼續、捨棄 | `entities/run-session` 加 `features` | 保留 | t26 #4、`run.v1.*` |
-| E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 樓層、技能、強化與紀錄四頁常駐。強化分組，重置須確認。只播放本機重播，時間軸支援鍵盤。 | t27 §6.3、§10、t28 #14、[無盡之塔改版](../endless-tower/PLAN.md#10-使用者決定與偏離原作) |
+| E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 四頁常駐。樓層顯示六區首領與目前配置。強化分組，重置須確認。本機重播時間軸支援鍵盤。 | t27 §6.3、§10、t28 #14、[agy 版樓層介面](../endless-tower/PLAN.md#11-agy-版樓層介面) |
 | E18 | `overflow-mechanics` | 暴擊率、普攻速度與雙重詠唱的溢出 | `entities/character` 加 `pages/battle` | 已完成 | [第 229 批計畫](../overflow-mechanics/PLAN.md) |
 | E19 | `chat-log` | 廣場與戰鬥的本機訊息、測試指令與作弊局續玩 | `entities/chat-log`、`features/cheat-commands`、`widgets/chat-log` | 本機功能 | [第 239 批計畫](../chat-log/PLAN.md) |
 | E20 | `battle-arena` | 戰鬥模擬、戰場畫面與關卡模組，供戰鬥頁和訓練場共用 | `widgets/battle-arena` | 本機重構 | [計畫](../battle-arena/PLAN.md) |
