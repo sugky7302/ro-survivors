@@ -61,7 +61,7 @@ async function verifyDevelopment(browser, size, mode) {
     if (mode === 'choose') await page.locator('[data-mode="on"]').click();
     await page.waitForFunction(() => {
       const host = document.querySelector('ro-gallop-trial');
-      const component = window.ng?.getComponent(host);
+      const component = host && window.ng?.getComponent(host);
       return component?.visible() && component.host.session()?.input;
     });
     await page.locator('#hud-portrait').waitFor({ state: 'visible' });
