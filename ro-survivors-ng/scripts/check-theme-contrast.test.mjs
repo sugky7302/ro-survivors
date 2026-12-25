@@ -97,8 +97,16 @@ test('淺色只有優秀使用較亮的強調色，且在白底與卡片漸層�
   }
 });
 
-test('淺色升級卡的大字和圖示外圈使用品質強調色', () => {
+test('升級卡的大字及外圈標記階級，內文對底色至少 4.5:1', () => {
   const picker = readFileSync(path.join(root, 'src/web/ui/level-up-picker/ui/level-up-picker.component.css'), 'utf8');
-  assert.match(picker, /:host-context\(\[data-theme='light'\]\)[^{]+:is\(\.pk-name, \.pk-level\)\s*\{\s*color: var\(--quality-accent\);\s*\}/);
+  assert.match(picker, /\.pk-name\s*\{\s*color: var\(--quality-panel-ink\);/);
+  assert.match(picker, /\.pk-card\s*\{[^}]*color: var\(--ro-text\);/);
+  for (const mode of ['light', 'dark']) {
+    assert.ok(contrast(token('--ro-text')[mode], token('--ro-field')[mode]) >= 4.5);
+  }
+  const palette = readFileSync(path.join(root, 'src/web/shared/styles/quality-colors.css'), 'utf8');
+  for (const [, tint] of palette.matchAll(/--quality-\w+-bg: light-dark\((#[0-9a-f]{6}),/g)) {
+    assert.ok(contrast(token('--ro-text').light, tint) >= 4.5);
+  }
   assert.match(picker, /\.pk-art\s*\{[^}]*border: 1px solid var\(--quality-accent\);/);
 });

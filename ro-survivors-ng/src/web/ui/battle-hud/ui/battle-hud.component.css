@@ -827,7 +827,7 @@
 .hud-landscape {
   --rail-width: 64px;
   --dock-offset: var(--hud-bottom);
-  --drawer-offset: var(--hud-bottom);
+  --drawer-offset: calc(var(--hud-bottom) + var(--skill-size) + 5px);
 }
 .hud-landscape .hud-top-layout { inline-size: min(60%, 490px); }
 .hud-landscape .hud-dock {

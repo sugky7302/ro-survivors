@@ -146,9 +146,9 @@ describe('PauseSummaryComponent', () => {
   });
 
   it.each([
-    ['compact', '1.25M · 1.25M DPS', '1M · 33.97K DPS'],
-    ['raw', '1250000 · 1250000 DPS', '999995 · 33970 DPS'],
-  ] as const)('結算依 %s 模式顯示本局傷害，金幣維持全域門檻', async (numberDisplay, total, row) => {
+    ['compact', '1.25M · 1.25M DPS', '1M', '33.97K'],
+    ['raw', '1250000 · 1250000 DPS', '999995', '33970'],
+  ] as const)('結算依 %s 模式顯示本局傷害，金幣維持全域門檻', async (numberDisplay, total, damage, rate) => {
     const root = await render(summary({
       elapsedMs: 1_000,
       totalDamage: 1_250_000,
@@ -157,8 +157,9 @@ describe('PauseSummaryComponent', () => {
     }), 'zh-TW', numberDisplay);
     const dps = root.querySelector('[data-testid="summary-dps"]')!;
     expect(dps.previousElementSibling?.querySelector('b')?.textContent).toBe(total);
-    expect(dps.querySelector('.dps-val small')?.textContent).toBe(row);
-    expect(dps.querySelector('.dps-val b')?.textContent).toBe('80%');
+    expect(dps.querySelector('.dps-val')?.textContent).toBe(damage);
+    expect(dps.querySelector('.dps-rate')?.textContent).toBe(rate);
+    expect(dps.querySelector('.dps-share')?.textContent).toBe('80%');
     const zeny = [...root.querySelectorAll('.go-chip')].find(
       (chip) => chip.querySelector('span')?.textContent?.includes('金幣'),
     );

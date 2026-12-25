@@ -660,7 +660,7 @@ describe('選單出現動畫（使用者 2026-12-08）', () => {
     expect(getComputedStyle(aura).visibility).toBe('visible');
   });
 
-  it('減少動態效果時只做 150 ms 淡入，不縮放也不旋轉', async () => {
+  it('減少動態效果時使用靜態卡面並保留誤觸防護', async () => {
     // 測試環境預設沒有 matchMedia，這裡模擬系統開啟「減少動態效果」。
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query === '(prefers-reduced-motion: reduce)',
@@ -678,10 +678,8 @@ describe('選單出現動畫（使用者 2026-12-08）', () => {
     expect(dialog.classList.contains('motion-reduced')).toBe(true);
     const slot = root.querySelector<HTMLElement>('.pk-slot')!;
     const style = getComputedStyle(slot);
-    expect(style.animationName).toBe('fade-in');
-    expect(style.animationDuration).toBe('0.15s');
-    expect(style.animationDelay).toBe('0s');
-    // 只剩淡入：沒有 scale/rotate 的 transform（動畫不帶 transform，計算值維持 none 或單位矩陣）。
+    expect(style.animationName).toBe('none');
+    expect(dialog.classList.contains('pk-revealing')).toBe(true);
     expect(['none', '', 'matrix(1, 0, 0, 1, 0, 0)'].includes(style.transform)).toBe(true);
 
     vi.advanceTimersByTime(150);

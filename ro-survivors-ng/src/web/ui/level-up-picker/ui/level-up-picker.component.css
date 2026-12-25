@@ -35,15 +35,15 @@
 
 /* 合成層只在進場期間保留，卡片的靜態陰影隨整張卡一起縮放。 */
 .pk-revealing :is(.pk-head, #lu-sockets, .pk-slot) { will-change: transform, opacity; }
-.pk-revealing.motion-reduced :is(.pk-head, #lu-sockets, .pk-slot) { will-change: opacity; }
+.pk-revealing.motion-reduced :is(.pk-head, #lu-sockets, .pk-slot) { will-change: auto; }
 
 /* 動畫期間卡片不接受點擊（誤觸防護），點擊與快捷鍵在 TS 另有一道檢查。 */
 .pk-revealing .pk-card { pointer-events: none; }
 
-/* 減少動態效果：只保留 150 ms 淡入，不縮放也不旋轉。 */
+/* 減少動態效果時直接呈現靜態卡面，仍保留誤觸防護。 */
 #picker.motion-reduced::before,
 .motion-reduced :is(.pk-head, #lu-sockets, .pk-slot) {
-  animation: fade-in var(--pk-fade-ms, 150ms) ease-out both;
+  animation: none;
 }
 
 .pk-inner {
@@ -70,7 +70,7 @@
   font-weight: 900;
   letter-spacing: 1px;
   color: #fff;
-  text-shadow: 0 2px #0b1226, 0 0 18px #7fb2ffcc, var(--outline);
+  text-shadow: 0 2px #0b1226, 0 0 18px var(--ro-blue-1), var(--outline);
 }
 
 #pk-gain {
@@ -82,7 +82,7 @@
   font-size: var(--fs-md);
   font-weight: 800;
   color: var(--ro-blue-3);
-  background: light-dark(#f0f6ffeb, color-mix(in srgb, var(--ro-surface) 92.2%, transparent));
+  background: var(--hud-panel);
 }
 
 #pk-gain span { color: var(--ro-blue-1); }
@@ -99,7 +99,7 @@
   padding: 6px 8px;
   border: 1px solid var(--ro-line);
   border-radius: 12px;
-  background: light-dark(#f0f6ffeb, color-mix(in srgb, var(--ro-surface) 92.2%, transparent));
+  background: var(--hud-panel);
 }
 
 #lu-sockets > span { font-weight: 800; color: var(--ro-blue-2); }
@@ -325,13 +325,13 @@
   justify-content: center;
   gap: 2px 6px;
 }
-.pk-name { color: var(--ro-blue-3); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
+.pk-name { color: var(--quality-panel-ink); font-size: var(--pk-name-size, var(--fs-xl)); font-weight: 900; line-height: 1.2; }
 .pk-card-kind { color: var(--ro-text); font-size: var(--fs-xs); font-weight: 700; }
 .pk-sub { color: var(--ro-text); font-size: var(--fs-md); font-weight: 800; }
 
 .pk-copy:has(.pk-tags) { flex-grow: 1; align-self: stretch; }
 .pk-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; color: var(--ro-blue-3); }
-.pk-tag { padding: 2px 8px; border-radius: 12px; background: #648cec20; font-size: var(--fs-sm, 12px); line-height: 1.5; }
+.pk-tag { padding: 2px 8px; border-radius: 12px; background: var(--ro-panel-2); font-size: var(--fs-sm, 12px); line-height: 1.5; }
 .pk-lines { display: flex; flex-direction: column; gap: var(--pk-line-gap, 6px); margin-top: var(--pk-line-margin, 4px); padding-top: var(--pk-line-padding, 10px); border-top: 1px solid var(--pk-divider); font-size: var(--pk-line-size, var(--fs-md)); font-weight: 700; line-height: 1.4; }
 
 
@@ -385,7 +385,7 @@
 /* 縮放只留原作一層 `zoom: var(--ui)`（main-hOcO6pzu.css @81243）；原本再加的
    `--pk-viewport-scale` 會與它相乘（1280×800 時 1.32），卡片過大而超出畫面下緣。 */
 
-@media (max-width: 720px) and (orientation: portrait) {
+@media (orientation: portrait) {
   .pk-inner {
     --pk-title-size: 24px;
     --pk-art-size: 64px;
@@ -496,4 +496,13 @@
   .pk-card .pk-name { font-size: max(15px, var(--pk-name-size, var(--fs-lg))); }
   .pk-card :is(.pk-lines, .pk-effects) { font-size: max(13px, var(--pk-line-size, var(--fs-sm))); line-height: 1.4; }
   #lu-sockets .skill-slot, #lu-sockets .run-slot { min-inline-size: 44px; min-block-size: 44px; }
+}
+
+@media (orientation: portrait) and (min-width: 761px) {
+  .pk-inner { --pk-scale: 1.75; }
+  #pk-cards { inline-size: min(460px, calc((100vw - 48px) / var(--pk-scale))); }
+  :is(.pk-acts, #pk-bar) .pk-act { min-block-size: 44px; }
+}
+@media (orientation: portrait) and (min-width: 1100px) {
+  .pk-inner { --pk-scale: 2.5; }
 }
