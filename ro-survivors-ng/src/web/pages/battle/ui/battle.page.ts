@@ -745,14 +745,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (this.state && panel === 'damage') this.throttleHud(this.state, true);
   }
 
-  /** 只在焦點會隨內容一併移除時，將焦點交回抽屜的開關。 */
+  /** 關閉道具抽屜時回焦至底部按鈕。其他抽屜僅在焦點位於抽屜內時回焦。 */
   protected closeDrawer(): void {
     const panel = this.activeDrawer();
     if (!panel) return;
     const focusInDrawer = this.document.activeElement?.closest('#battle-hud-drawer');
     this.activeDrawer.set(null);
     this.setStatsOpen(false);
-    if (focusInDrawer) this.document.querySelector<HTMLElement>(`[data-battle-panel="${panel}"]`)?.focus();
+    if (panel === 'items' || focusInDrawer) this.document.querySelector<HTMLElement>(`[data-battle-panel="${panel}"]`)?.focus();
   }
 
   /** 開關角色視窗；開啟時才向模擬器讀取最新分項。 */

@@ -31,6 +31,7 @@ const MAX_BOSS_ROWS = 6;
  */
 @Component({
   selector: 'battle-hud',
+  host: { '(document:click)': 'dismissItemsOutside($event)' },
   imports: [
     NgTemplateOutlet, TranslatePipe, RoButtonDirective, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
     BattleHudStatsButtonComponent,
@@ -94,6 +95,7 @@ const MAX_BOSS_ROWS = 6;
                   @if (compact()) { <ng-container [ngTemplateOutlet]="chestCost" /> }
                 </div>
               </div>
+              <ng-content select="[battleHudPause]" />
             </div>
             @if (!compact()) {
               <ng-container [ngTemplateOutlet]="quest" />
@@ -154,7 +156,6 @@ const MAX_BOSS_ROWS = 6;
             </div>
           }
         </div>
-        <ng-content select="[battleHudPause]" />
       </div>
 
       @if (!managed()) {
@@ -283,19 +284,22 @@ const MAX_BOSS_ROWS = 6;
           (toggle)="toggleStats.emit()" />
       } @else {
         @if (drawer(); as panel) {
-          <aside class="hud-drawer" [class.damage-drawer]="panel === 'damage'" id="battle-hud-drawer" [attr.aria-label]="('hud.drawer.' + panel) | translate">
-            <header class="ro-title">
-              <span class="hud-drawer-title">{{ ('hud.drawer.' + panel) | translate }}</span>
-              @if (panel === 'damage') {
-                @if (damageTotals()) {
-                  <span class="hud-damage-total">
-                    {{ damageTotalText() }}@if (damageDpsText(); as dps) { · {{ dps }} {{ 'battle.damage.dps' | translate }} }
-                  </span>
+          <aside class="hud-drawer" [class.items-drawer]="panel === 'items'"
+            [class.damage-drawer]="panel === 'damage'" id="battle-hud-drawer" [attr.aria-label]="('hud.drawer.' + panel) | translate">
+            @if (panel !== 'items') {
+              <header class="ro-title">
+                <span class="hud-drawer-title">{{ ('hud.drawer.' + panel) | translate }}</span>
+                @if (panel === 'damage') {
+                  @if (damageTotals()) {
+                    <span class="hud-damage-total">
+                      {{ damageTotalText() }}@if (damageDpsText(); as dps) { · {{ dps }} {{ 'battle.damage.dps' | translate }} }
+                    </span>
+                  }
                 }
-              }
-              <button class="ro-window-close" data-ro-tooltip-avoid type="button" [attr.aria-label]="'hud.drawer.close' | translate"
-                (click)="closeDrawer.emit()">×</button>
-            </header>
+                <button class="ro-window-close" data-ro-tooltip-avoid type="button" [attr.aria-label]="'hud.drawer.close' | translate"
+                  (click)="closeDrawer.emit()">×</button>
+              </header>
+            }
             <div class="hud-drawer-body">
               @switch (panel) {
                 @case ('map') { <ng-container [ngTemplateOutlet]="map" /> }
@@ -360,6 +364,16 @@ export class BattleHudComponent {
   readonly toggleDrawer = output<BattleHudDrawer>();
   /** 關閉抽屜並由頁面還原操作焦點。 */
   readonly closeDrawer = output<void>();
+
+  /** 點擊道具抽屜外部時要求關閉，開關本身交由底部按鈕處理。 */
+  protected dismissItemsOutside(event: MouseEvent): void {
+    if (this.drawer() !== 'items') return;
+    const target = event.target;
+    if (target instanceof Element && !target.closest('#battle-hud-drawer, [data-battle-panel="items"]')) {
+      this.closeDrawer.emit();
+    }
+  }
+
   protected readonly panels = ['map', 'damage', 'status', 'quest', 'stats', 'chat'] as const;
   protected readonly mapZoom = signal(0);
   protected readonly managed = computed(() => this.layout() !== undefined);

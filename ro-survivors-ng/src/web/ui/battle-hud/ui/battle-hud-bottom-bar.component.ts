@@ -15,7 +15,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
   template: `
     @if (compact() && itemCount().max) {
       <button roButton type="button" class="hud-items-toggle" data-battle-panel="items"
-        [attr.aria-pressed]="itemsOpen()" [attr.aria-controls]="itemsOpen() ? 'battle-hud-drawer' : null"
+        [attr.aria-expanded]="itemsOpen()" [attr.aria-controls]="itemsOpen() ? 'battle-hud-drawer' : null"
         (click)="toggleItems.emit()">
         {{ 'hud.drawer.items' | translate }} <b>{{ itemCount().used }}/{{ itemCount().max }}</b>
       </button>
