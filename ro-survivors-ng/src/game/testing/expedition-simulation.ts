@@ -15,6 +15,43 @@ import { RunMode } from '../saves/run-session/checkpoint';
 import { getWorldEntryForStage } from '../stages/world-map.catalog';
 import { evaluateWorldEntry } from '../stages/world-map.rules';
 import { FIELD_DEADLINE_MS, FIELD_MVP_SEC } from '../stages/first-expedition';
+import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
+import { TALENT_CATALOG } from '../talents/talents.catalog';
+import type { BattlePickerChoice } from '../progression/picker-state';
+
+const soulLinkerOffense = ['esma', 'tornado_kick', 'roundhouse', 'estun', 'heel_drop', 'estin', 'atk_rod', 'atk_book'];
+
+/** 從實際手牌選擇攻擊優先的卡片。同分沿用原牌面順序，低血量時優先治療。 */
+export function selectAttackFirstCard(
+  cards: readonly BattlePickerChoice[], skills: readonly { readonly id: string; readonly level: number }[],
+  hpRatio: number, soulLinker: boolean,
+): number {
+  let pick = 0;
+  let best = -Infinity;
+  for (const [i, card] of cards.entries()) {
+    const skill = ACTIVE_SKILL_SPECS[card.targetId];
+    const rank = soulLinker ? soulLinkerOffense.indexOf(card.targetId) : (skill?.dmgBase ?? 0) > 0 ? 0 : -1;
+    let score = 0;
+    if (card.kind === 'new_skill') score = rank >= 0 ? 110 - rank * 4 : -15;
+    if (card.kind === 'upgrade_skill' && rank >= 0) {
+      const level = skills.find(slot => slot.id === card.targetId)?.level ?? 1;
+      score = 83 - rank * 4 + (level < 5 ? 7 : 0) +
+        (card.aspect === 'cd' || card.aspect === 'targets' ? 4 : 0);
+    }
+    if (card.kind === 'talent') {
+      const node = TALENT_CATALOG[card.targetId];
+      score = !soulLinker ? 0 : node?.branch === 0 ? 44 : node?.branch === 1 ? 37 : -8;
+      if (soulLinker && node?.extKeys?.some(key => ['kaahiThorn', 'kaupeCounter', 'kaFull'].includes(key))) score = 41;
+    }
+    if (card.kind === 'passive') {
+      score = 20 + (Object.keys(card.passiveBonuses ?? {}).some(key => /damage|magic|int|power|haste|attack/i.test(key)) ? 18 : 0);
+    }
+    if (card.kind === 'run_item') score = 25;
+    if (card.kind === 'heal') score = hpRatio < 0.25 ? 200 : -20;
+    if (score > best) { best = score; pick = i; }
+  }
+  return pick;
+}
 
 /** 固定步進與選卡偏好。完整投影用來核對畫面宿主，不影響決策。 */
 export interface SimulationOptions {
@@ -27,6 +64,10 @@ export interface SimulationOptions {
   readonly stepMs?: number;
   readonly fullView?: boolean;
   readonly priority?: readonly string[];
+  /** 未命中明確優先清單時，選第一張牌或依攻擊用途排序。 */
+  readonly pickStrategy?: 'mixed' | 'attack-first';
+  /** 記錄指定時刻以前的最後完整步進。提前結束時記錄結算狀態。 */
+  readonly checkpointMs?: number;
   readonly targetItem?: number;
   /** 連續樣本在正式結算成功後接收合成進度。 */
   readonly onSettled?: (result: RunSettlement) => void;
@@ -77,6 +118,8 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   let bossMs: number | null = null;
   let firstSkillFiveMs: number | null = null;
   let thresholdMs: number | null = null;
+  let checkpoint: ReturnType<typeof readCheckpoint> | undefined;
+  const soulLinker = (character.promotion ?? character.job) === 'soul_linker';
   const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
     const x = sim.playerX;
@@ -89,6 +132,9 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
       input = boss ? bossMovementInput(x, y, boss, sim.mapBounds, sim.playerBaseSpeed * sim.stats.speedMult, warnings ?? [])
         : steeringInput(x, y, sim.mapBounds, sim.monsters, sim.pickups, options.focusBoss);
       nextDecision += 200;
+    }
+    if (!checkpoint && options.checkpointMs !== undefined && sim.elapsedMs + step >= options.checkpointMs - 1e-6) {
+      checkpoint = readCheckpoint(sim);
     }
     if (options.fullView) sim.step(step, input);
     else sim.stepIntermediate(step, input);
@@ -116,6 +162,9 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
           talentOffers[id] = (talentOffers[id] ?? 0) + 1;
         }
         if (card.kind === 'run_item') offered[id] = (offered[id] ?? 0) + 1;
+      }
+      if (best === Infinity && options.pickStrategy === 'attack-first') {
+        pick = selectAttackFirstCard(cards, sim.skills, sim.hp / sim.stats.maxHp, soulLinker);
       }
       const card = cards[pick];
       if (card.effect === 'battle.splitOnHit') split = true;
@@ -145,6 +194,7 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   const total = Object.values(damage).reduce((a, b) => a + b, 0);
   const shares = Object.fromEntries(Object.entries(damage).map(([id, amount]) => [id, amount / (total || 1)]));
   return {
+    ...(options.checkpointMs !== undefined && { checkpoint: checkpoint ?? readCheckpoint(sim) }),
     bossTrace: observer?.finish(),
     distance: options.steer ? distance : undefined,
     outcome, seed, step, elapsedMs: result.elapsedMs, survived180: result.elapsedMs >= 180000,
@@ -157,4 +207,10 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
     targetFound: options.targetItem !== undefined && result.lootGear.some(item => item.itemId === options.targetItem),
     settledItems: settlement.stash.inventory.length - stash.inventory.length,
   } as const;
+}
+
+
+/** 取出重現王前與一般關卡成長所需的數值。 */
+function readCheckpoint(sim: DefaultBattleSimulator) {
+  return { elapsedMs: sim.elapsedMs, kills: sim.kills, level: sim.level, hp: sim.hp, survived: !sim.dead };
 }
