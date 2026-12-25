@@ -22,6 +22,36 @@ const hero: CharacterV1 = {
 afterEach(() => sessionStorage.clear());
 
 describe('NpcShopComponent', () => {
+  it('同一筆購礦操作只扣一次點數，更新報價後仍可購買', async () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 90 }));
+    TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['npc', 'equipment']);
+    const fixture = TestBed.createComponent(NpcShopComponent);
+    fixture.componentRef.setInput('characterId', hero.id);
+    fixture.componentRef.setInput('initialTab', 'buy');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const buy = root.querySelector<HTMLButtonElement>('[data-buy-ore="1011"][data-quantity="1"]')!;
+    buy.click();
+    buy.click();
+    fixture.detectChanges();
+    buy.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!)).toMatchObject({
+      kafra: 50, materials: { 1011: 1 },
+    });
+    buy.click();
+    fixture.detectChanges();
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!)).toMatchObject({
+      kafra: 10, materials: { 1011: 2 },
+    });
+    expect(root.querySelector('[data-ore-shortage="1011-1"]')?.textContent).toContain('30');
+  });
+
   it('篩選與品質按鈕含數量與全部選取、卡片顯示賣價、選取後底部顯示總計', async () => {
     const storage = createBrowserStorage(() => sessionStorage);
     storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));

@@ -165,7 +165,8 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
           @case ('smith') {
             <ro-blacksmith-dialog
               [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
-              (refined)="saveChange($event)" (stashChanged)="saveChange($event)" (closed)="closeWindow()" />
+              (refined)="saveChange($event)" (stashChanged)="saveChange($event)"
+              (reloadRequested)="reloadWorkshopState()" (closed)="closeWindow()" />
           }
           @case ('armory') {
             <ro-armory-dialog [character]="character" [stash]="stash()"
@@ -342,7 +343,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly fpsLimit = computed(() => resolveFpsLimit(this.preferences.preferences()));
   private readonly characterId = this.route.snapshot.queryParamMap.get('characterId') ?? this.characters.activeId();
+  private readonly workshopRevision = signal(0);
   private readonly storedRoster = computed(() => {
+    this.workshopRevision();
     progressRevision();
     return this.characters.read();
   });
@@ -705,6 +708,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected onArmoryPurchased(stash: AccountStash): void {
     this.audio.playUi();
     this.saveChange({ stash });
+  }
+
+  /** 返回工坊時重讀角色與倉庫，即使玩家沒有在商店成交也適用。 */
+  protected reloadWorkshopState(): void {
+    this.workshopRevision.update((value) => value + 1);
   }
 
   /** 同時保存角色及倉庫。 */
