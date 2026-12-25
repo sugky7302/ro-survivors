@@ -1,6 +1,12 @@
 # 悟靈士與鐵匠的 MVP 分支平衡
 
-2026-12-15。以 [前一輪職業倍率](JOB-BALANCE.md)（`ced11033`）為基準。原始紀錄分為[悟靈士](BRANCH-soul_linker.jsonl)與[鐵匠](BRANCH-blacksmith.jsonl)，各 132 場。
+## 現行決定
+
+擁有者於 2026-12-25 決定不恢復 MVP 分支倍率。現行規則在非簡易模式命中 MVP 時依職業與技能選用倍率。天賦配點不會選用另一套倍率。詳見 [MVP 分支倍率復評](../reports/mvp-branch-balance-study.md)。
+
+## 2026-12-15 歷史試算
+
+以下結果以當時的[職業倍率](JOB-BALANCE.md)（`ced11033`）為基準。歷史紀錄分為[悟靈士](BRANCH-soul_linker.jsonl)與[鐵匠](BRANCH-blacksmith.jsonl)，各 132 場。
 
 ## 第一步　悟靈士
 
@@ -29,11 +35,17 @@
 
 悟靈士第一分支與鐵匠第一、第三分支的 66 對對照紀錄，除切換旗標外完全一致。全數 132 對均未出現原本通關而調整後失敗的情形。這些結果只涵蓋單一地圖、裝備與選牌策略，無法推論整體勝率。
 
-## 規則與重現方式
+## 當時的分支規則
 
-新局以開局主專精決定非簡易模式對 MVP 的技能倍率。分支表優先於職業表，再查一般首領倍率。倍率不疊乘，也沒有等級門檻。續玩與塔樓重播保留原局分支，缺少分支的舊資料沿用原規則。百科與戰鬥共用倍率表。
+試算版本以開局天賦點數唯一領先的分類，決定非簡易模式對 MVP 的技能倍率。分支表優先於職業表，再查一般首領倍率。當時的續玩、塔樓重播及百科也曾支援此規則。
 
-在 `ro-survivors-ng/` 執行下列指令。每組使用普隆德拉普通難度、T2 裝備、混合選牌與自動走位。主樣本種子為 42、43、44、45、46、71、82、93，複驗為 105、116、127。每個種子依序執行職業版與分支版。主樣本的職業版結果已逐欄核對前一輪紀錄。
+歷史主樣本種子為 42、43、44、45、46、71、82、93，複驗為 105、116、127。兩階段當時各執行一次 `pnpm run check` 並通過。悟靈士階段共 6,165 項。鐵匠階段核心 4,783 項、腳本 55 項、Angular 1,333 項，共 6,171 項，正式建置成功。測試環境有 Canvas 未實作警告。另核對五種語言的分支名稱與 23 個技能名稱鍵。
+
+## 現行樣本的重跑方式
+
+[PR #143](https://github.com/sugky7302/ro-survivors/pull/143) 後，腳本對每組職業、天賦分類、等級與種子各執行一次現行規則。它沒有分支倍率切換選項。下列指令可產生普隆德拉普通難度、T2 裝備、混合選牌與自動走位的現行樣本。復評報告另用正式遠征設定產生三案對照。
+
+在 `ro-survivors-ng/` 執行下列指令。
 
 ```sh
 node scripts/expedition-branch-balance.mjs soul_linker main
@@ -41,7 +53,5 @@ node scripts/expedition-branch-balance.mjs soul_linker validation
 node scripts/expedition-branch-balance.mjs blacksmith main
 node scripts/expedition-branch-balance.mjs blacksmith validation
 ```
-
-兩步各執行一次 `pnpm run check`，均通過。悟靈士階段共 6,165 項。鐵匠階段核心 4,783 項、腳本 55 項、Angular 1,333 項，共 6,171 項，正式建置成功。測試環境仍有 Canvas 未實作警告。另核對五種語言的分支名稱與 23 個技能名稱鍵。
 
 DONE
