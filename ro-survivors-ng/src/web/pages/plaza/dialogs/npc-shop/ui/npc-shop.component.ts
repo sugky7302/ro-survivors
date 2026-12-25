@@ -430,9 +430,17 @@ export class NpcShopComponent {
     );
   }
 
-  /** 展開確認頁並將焦點移到最先要讀的販賣摘要。 */
+  /** 切換交易分頁時清除上一頁的提示，保留待售項目。 */
+  protected switchTab(id: string): void {
+    if (this.tab() === id) return;
+    this.message.set('');
+    this.tab.set(id);
+  }
+
+  /** 清除選取提示，再將焦點移至確認頁的販賣摘要。 */
   protected startSale(quote: SaleQuote): void {
     if (!quote.count) return;
+    this.message.set('');
     this.confirmation.set(quote);
     this.focus('#shop-confirm-title');
   }

@@ -4,8 +4,8 @@
     <span roWindowHeaderExtra class="wallet">{{ points(current().stash.kafra) }}</span>
     <div class="shop-content">
       @if (!confirmation()) {
-        <ro-tabs id="shop-tabs" appearance="raised" [tabs]="tabs()" [(activeId)]="tab"
-          [ariaLabel]="'npc.names.vendor' | translate" />
+        <ro-tabs id="shop-tabs" appearance="raised" [tabs]="tabs()" [activeId]="tab()"
+          [ariaLabel]="'npc.names.vendor' | translate" (activeIdChange)="switchTab($event)" />
       }
       @if (current().error) {
         <p class="warn-note" role="alert">{{ current().error | translate }}</p>
@@ -72,7 +72,7 @@
           @if (inventoryEmpty()) {
             <div class="empty-note">
               <p>{{ 'npc.shop.emptyBackpack' | translate }}</p>
-              <button roButton type="button" (click)="tab.set('buy')">{{ 'npc.trade.buy' | translate }}</button>
+              <button roButton type="button" (click)="switchTab('buy')">{{ 'npc.trade.buy' | translate }}</button>
             </div>
           } @else {
             <div class="sell-columns" [class.filters-open]="filtersOpen()">

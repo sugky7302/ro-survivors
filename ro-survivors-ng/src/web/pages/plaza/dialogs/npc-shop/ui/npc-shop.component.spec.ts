@@ -22,6 +22,40 @@ const hero: CharacterV1 = {
 afterEach(() => sessionStorage.clear());
 
 describe('NpcShopComponent', () => {
+  it.each([
+    { destination: '購買', button: '#shop-tabs [role=tab]:last-child', panel: '#shop-buy' },
+    { destination: '確認販賣', button: '#shop-sell-btn', panel: '#shop-confirm-title' },
+  ])('進入 $destination 時清除販賣選取提示', async ({ button, panel }) => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 90, cards: { 4001: 4 } }));
+    TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['npc', 'card', 'equipment']);
+    const fixture = TestBed.createComponent(NpcShopComponent);
+    fixture.componentRef.setInput('characterId', hero.id);
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const card = root.querySelector<HTMLButtonElement>('[data-card="4001"]')!;
+    card.click();
+    card.click();
+    fixture.detectChanges();
+    expect(root.querySelector('#shop-info')?.textContent).toContain('販賣 2／擁有 4');
+
+    root.querySelector<HTMLButtonElement>(button)!.click();
+    fixture.detectChanges();
+    expect(root.querySelector(panel)).not.toBeNull();
+    expect(root.querySelector('#shop-info')?.textContent).toBe('');
+    if (panel === '#shop-buy') {
+      root.querySelector<HTMLButtonElement>('#shop-tabs [role=tab]:first-child')!.click();
+      fixture.detectChanges();
+      expect(root.querySelector('[data-card="4001"] .qty')?.textContent).toBe('2/4');
+      expect(root.querySelector('#shop-info')?.textContent).toBe('');
+    }
+  });
+
   it('同一筆購礦操作只扣一次點數，更新報價後仍可購買', async () => {
     const storage = createBrowserStorage(() => sessionStorage);
     storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
