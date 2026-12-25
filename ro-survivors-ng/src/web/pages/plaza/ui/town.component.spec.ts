@@ -288,6 +288,32 @@ describe('TownComponent', () => {
       .find((b) => b.textContent?.includes('plaza.town.resume')) as HTMLButtonElement | undefined)?.disabled).toBe(false);
   });
 
+  it('開啟放棄續玩的二次確認時先聚焦取消', async () => {
+    vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
+    const snapshot: RunSnapshotV1 = {
+      v: 1, bossTreeRules: BOSS_TREE_RULES, stage: 'prontera', time: 65, charExp: { base: 0 }, player: { x: 100, y: 100 },
+      slots: [], passives: [], passiveRank: [], runItems: [], runLoot: [], runCards: [], weapons: [], bosses: [], pickups: [],
+    };
+    const { fixture, town, run } = setup(snapshot);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const dialog = root.querySelector<HTMLDialogElement>('dialog.town-dialog')!;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; };
+
+    town['launchStage']({ stageId: 'prontera', isStory: false, difficulty: DEFAULT_DIFFICULTY });
+    fixture.detectChanges();
+    const abandon = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button'))
+      .find(button => button.textContent?.trim() === 'plaza.town.abandon');
+    expect(abandon).toBeTruthy();
+    abandon!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(root.ownerDocument.activeElement?.textContent?.trim()).toBe('global.cancel');
+    expect(run.abandon).not.toHaveBeenCalled();
+  });
+
   it.each(['discard', 'abandon'] as const)('顯示舊局選項，只有玩家選擇 %s 才處理快照', (action) => {
     vi.spyOn(TownComponent.prototype, 'ngAfterViewInit').mockResolvedValue();
     const snapshot: RunSnapshotV1 = {

@@ -4,28 +4,30 @@ import {
   DEFAULT_DIFFICULTY, DIFFICULTY_PACE_OPTIONS, DIFFICULTY_PICK_RANGE, applyEasyPreset, clearTier3Modifiers,
   normalizeDifficulty, type DifficultyConfig, type DifficultyPace,
 } from '@game/stages';
+import { RoButtonDirective } from '@web/ui/controls';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 
 /** 節奏、選卡時間與兩個旗標，變更直接寫回難度設定。 */
 @Component({
   selector: 'ro-difficulty-options',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RoButtonDirective],
   template: `
-    <div class="opt-group">
+    <h3>{{ 'stage.difficulty.options' | translate }}</h3>
+    <div class="opt-group" role="group" [attr.aria-label]="'stage.difficulty.pace' | translate">
       <span class="opt-lbl">{{ 'stage.difficulty.pace' | translate }}</span>
       <div class="seg-pills">
         @for (p of paceOptions; track p) {
-          <button type="button" [class.active]="pace() === p" [attr.aria-pressed]="pace() === p"
+          <button type="button" roButton size="small" [active]="pace() === p" [attr.aria-pressed]="pace() === p"
             [attr.data-pace]="p" (click)="setPace(p)">×{{ p }}</button>
         }
       </div>
     </div>
-    <div class="opt-group">
+    <div class="opt-group" role="group" [attr.aria-label]="'stage.difficulty.pickerTime' | translate">
       <span class="opt-lbl">{{ 'stage.difficulty.pickerTime' | translate }}</span>
       <div class="seg-pills">
         @for (pk of pickOptions; track pk) {
-          <button type="button" [class.active]="pick() === pk" [attr.aria-pressed]="pick() === pk"
+          <button type="button" roButton size="small" [active]="pick() === pk" [attr.aria-pressed]="pick() === pk"
             [attr.data-pick]="pk" (click)="setPick(pk)">{{ pk }}</button>
         }
       </div>
@@ -41,18 +43,31 @@ import { TranslatePipe, TranslateService } from '@web/adapters/locale';
     </label>
   `,
   styles: `
-    :host { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; font-size: var(--fs-xs); }
-    .opt-group { display: inline-flex; align-items: center; gap: 6px; }
-    .opt-lbl { font-weight: 800; color: var(--ro-muted); }
-    .seg-pills { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--ro-panel); }
-    .seg-pills button {
-      border: 0; border-radius: 999px; padding: 2px 10px; background: none; color: inherit; font: inherit; font-weight: 800; cursor: pointer;
+    :host { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: var(--fs-md); }
+    h3 { display: none; }
+    .opt-group, .check-opt { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
+    .seg-pills {
+      display: inline-flex; border: 1px solid var(--ro-line); border-radius: 999px; background: var(--ro-surface);
     }
-    .seg-pills button.active { background: #24488c; color: #fff; }
-    .check-opt { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; cursor: pointer; }
+    .seg-pills .ro-btn.small {
+      margin: 0; border: 0; border-radius: 999px; padding: 3px 8px; background: none; color: inherit;
+      box-shadow: none; text-shadow: none; min-height: 24px;
+    }
+    .seg-pills .ro-btn.active { background: var(--ro-blue-fill); color: white; }
+    .check-opt { cursor: pointer; }
+    input { margin: 0; width: 16px; height: 16px; accent-color: var(--ro-blue-fill); }
+    @media (max-width: 720px) {
+      :host {
+        padding: 9px; border-radius: 10px; background: var(--ro-surface); border: 1px solid var(--ro-line);
+      }
+      h3 { display: block; margin: 0; flex-basis: 100%; color: var(--ro-blue-3); font-size: var(--fs-lg); }
+      .seg-pills .ro-btn.small { min-height: 30px; }
+      .check-opt { min-height: 28px; }
+    }
   `,
 })
 export class DifficultyOptionsComponent {
+  /** 預載出征選項與簡單模式說明所需的語系。 */
   constructor() {
     void inject(TranslateService).preloadDomains(['settings', 'stage']);
   }
@@ -63,6 +78,7 @@ export class DifficultyOptionsComponent {
   protected readonly pace = computed<DifficultyPace>(() => this.config().pace ?? 1);
   protected readonly pick = computed<number>(() => this.config().pick ?? DIFFICULTY_PICK_RANGE.min);
 
+  /** 保留未調整的選項，並在回傳前套用單機設定範圍。 */
   private patch(next: object): void {
     this.config.set(normalizeDifficulty({ ...this.config(), ...next } as unknown as Record<string, unknown>, true));
   }

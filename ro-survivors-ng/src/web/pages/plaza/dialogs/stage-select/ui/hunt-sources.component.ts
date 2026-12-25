@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
 import { getEquipmentById } from '@game/equipment';
 import { getCardById, getExpandedCardById, JEWEL_COLOR_META } from '@game/items';
 import { getMonster } from '@game/monsters';
@@ -21,12 +21,15 @@ function itemName(row: HuntSource): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
   template: `
-    <label>
-      <b>{{ 'stage.hunt.find' | translate }}</b>
-      <input type="search" [placeholder]="'stage.hunt.search' | translate" [value]="query()"
-        (input)="query.set($any($event.target).value)" />
-    </label>
-    @if (query().trim()) {
+    @if (showSearch()) {
+      <label class="search-control" for="expedition-hunt-query">
+        <span class="search-icon" aria-hidden="true"></span>
+        <b>{{ 'stage.hunt.find' | translate }}</b>
+        <input id="expedition-hunt-query" type="search" [placeholder]="'stage.hunt.search' | translate"
+          [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+    }
+    @if (showSearch() && query().trim()) {
       <div class="results">
         @for (row of matches(); track $index) {
           <button type="button" [attr.data-source]="row.stageId" (click)="select(row.stageId)">
@@ -37,7 +40,7 @@ function itemName(row: HuntSource): string {
         } @empty { <p>{{ 'stage.hunt.none' | translate }}</p> }
       </div>
     }
-    @if (regional().length) {
+    @if (showRegional() && regional().length) {
       <div class="local">
         @for (row of regional(); track row.id) {
           <div [attr.data-drop]="row.id">
@@ -51,7 +54,18 @@ function itemName(row: HuntSource): string {
     }
   `,
   styles: `
-    :host { display: grid; gap: 6px; margin: 8px 0; font-size: var(--fs-xs); }
+    :host { display: grid; gap: 6px; font-size: var(--fs-xs); min-width: 0; }
+    .search-control {
+      display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-height: 34px;
+      padding-inline: 9px; border: 1px solid var(--ro-line); border-radius: 10px;
+      background: var(--ro-surface); color: var(--ro-blue-3);
+    }
+    .search-control:focus-within { border-color: var(--ro-blue-2); }
+    .search-control b { flex: none; }
+    .search-icon { width: 11px; height: 11px; border: 1.5px solid currentColor; border-radius: 50%; position: relative; }
+    .search-icon::after { content: ''; position: absolute; width: 5px; height: 1.5px; background: currentColor; bottom: -2px; right: -4px; transform: rotate(45deg); }
+    .search-control input { border: 0; min-width: 0; width: 100%; }
+    .search-control input:focus-visible { outline-offset: 1px; }
     label, .local div, .results button { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     input { flex: 1; min-width: 96px; padding: 6px 8px; border: 1px solid var(--ro-line);
       color: inherit; border-radius: 6px; background: var(--ro-surface); font: inherit; }
@@ -73,7 +87,9 @@ export class HuntSourcesComponent {
   readonly tier = input.required<number>();
   readonly config = input.required<DifficultyConfig>();
   readonly chosen = output<string>();
-  protected readonly query = signal('');
+  readonly query = model('');
+  readonly showSearch = input(true);
+  readonly showRegional = input(true);
   protected readonly stageText = stageTranslationKey;
   private readonly sources = computed(() => listHuntSources(this.expanded()));
   protected readonly matches = computed(() => {

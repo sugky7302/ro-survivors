@@ -1,0 +1,59 @@
+@if (oathSummary(); as summary) {
+  <output>
+    <strong>{{ 'stage.hunt.hell6' | translate }}　✓ {{ 'stage.difficulty.chosen' | translate }}</strong>
+    @if (summary.capped) { <b class="cap">{{ 'stage.hunt.capped' | translate }}</b> }
+    <span>{{ 'stage.hunt.exp' | translate }} <b>×{{ summary.exp.toFixed(2) }}</b></span>
+    <span>{{ 'stage.hunt.treasure' | translate }} <b>×{{ summary.gear.toFixed(2) }}</b></span>
+    <span>{{ 'stage.hunt.base' | translate }}
+      <b>×{{ summary.base.toFixed(2) }} × {{ (1 + summary.bonus).toFixed(2) }} = ×{{ summary.raw.toFixed(2) }}</b>
+    </span>
+    @if (summary.saturated) { <small class="cap">{{ 'stage.hunt.saturated' | translate }}</small> }
+  </output>
+}
+<section class="levels">
+  <h3>{{ 'stage.difficulty.choose' | translate }}</h3>
+  <div class="level-grid" role="radiogroup" [attr.aria-label]="'stage.difficulty.title' | translate">
+    @for (card of cards(); track card.level) {
+      <button type="button" role="radio" [attr.aria-checked]="card.selected"
+        [attr.data-card]="card.level" [attr.data-level]="card.level" (click)="select(card.level)">
+        <span class="level-name">
+          <strong>{{ ('stage.hunt.' + card.level) | translate }}</strong>
+          @if (card.selected) { <span class="chosen">✓ <span>{{ 'stage.difficulty.chosen' | translate }}</span></span> }
+        </span>
+        <span class="reward">{{ 'stage.hunt.shortExp' | translate }} <b data-stat="exp">×{{ card.exp.toFixed(2) }}</b></span>
+        <span class="reward">{{ 'stage.hunt.shortTreasure' | translate }} <b data-stat="gear">×{{ card.gear.toFixed(2) }}</b></span>
+        @if (card.capped) { <small data-capped>{{ 'stage.hunt.capped' | translate }}</small> }
+      </button>
+    }
+  </div>
+</section>
+<section class="oaths" role="group" [attr.aria-label]="'stage.hunt.oath' | translate"
+  [class.locked]="selectedLevel() !== oathLevel">
+  <h3>
+    {{ 'stage.hunt.oath' | translate }}
+    <span>{{ 'stage.hunt.perRule' | translate: { n: stepText } }}</span>
+  </h3>
+  @if (selectedLevel() !== oathLevel) {
+    <small>{{ 'stage.hunt.oathHint' | translate }}</small>
+  }
+  @for (mod of modifiers; track mod.key) {
+    <label [class.disabled]="!allowed(mod.key)">
+      <input type="checkbox" [attr.data-rule]="mod.key" [disabled]="!allowed(mod.key)"
+        [checked]="config()[mod.key] === 1" (change)="toggleOath(mod.key, $event)" />
+      <b>{{ mod.name | translate }}</b>
+      <small>{{ mod.desc | translate }}</small>
+    </label>
+  }
+</section>
+@if (selectedLevel() === oathLevel) {
+  <aside>
+    <b>{{ 'stage.hunt.disabledRules' | translate }}</b>
+    {{ 'stage.hunt.oathRestriction' | translate }}
+  </aside>
+}
+@if (entryId() && canSalvage()) {
+  <label class="salvage">
+    <input data-salvage type="checkbox" [checked]="config().autoSalvage === 1" (change)="toggleSalvage($event)" />
+    {{ 'stage.hunt.salvage' | translate }}
+  </label>
+}

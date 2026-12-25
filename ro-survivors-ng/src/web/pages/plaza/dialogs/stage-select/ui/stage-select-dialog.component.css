@@ -1,9 +1,6 @@
 .stg-card-info .stg-expanded { color: var(--ro-blue-3); font-weight: 800; }
-.stg-lv { position: absolute; left: 7px; bottom: 6px; }
+.stage-list-title { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
 .stg-new {
-  position: absolute;
-  top: 5px;
-  right: 6px;
   padding: 2px 6px;
   border-radius: 9px;
   color: #fff;
@@ -13,11 +10,8 @@
 /* 遠征視窗需要游標與 hover 提示的頭目／怪物格。共用外觀在 ro-expedition-window.component.css。 */
 .stg-boss, .stg-mob { cursor: pointer; }
 .stg-boss {
-  flex-direction: column;
   padding: 3px 6px;
-  border-color: transparent;
-  background: transparent;
-  text-align: center;
+  text-align: start;
 }
 .stg-boss[aria-describedby], .stg-mob[aria-describedby] { outline: 2px solid var(--ro-blue-2); outline-offset: -2px; }
 .req-chip, .stg-tags span {
@@ -86,7 +80,7 @@
 
 [expeditionSide] > [hidden] { display: none; }
 .world-tabs, .floors { display: flex; gap: 4px; flex-wrap: wrap; }
-.world-tabs button, .floors button, .previous {
+.floors button, .previous {
   padding: 5px 9px;
   border: 1px solid var(--ro-line);
   border-radius: 9px;
@@ -98,32 +92,49 @@
   min-height: 34px;
   cursor: pointer;
 }
-.world-tabs button:last-child { margin-inline-start: auto; }
-.world-tabs button[aria-pressed="true"], .floors button[aria-pressed="true"] {
-  background: var(--ro-blue-fill);
-  color: #fff;
+.world-tabs { justify-content: space-between; }
+.floors button[aria-pressed="true"] {
+  background: var(--ro-surface);
+  border-color: var(--ro-line);
+  box-shadow: 0 2px 5px rgb(25 55 107 / 14%);
+  color: var(--ro-blue-3);
 }
-.stg-card.service { display: block; text-align: center; min-height: 44px; }
-.map-score { color: var(--ro-muted); font-size: var(--fs-xs); }
-.world-open .stg-bosses, .world-open .stg-mobs, .world-open .stg-loots, .req-strip { flex-wrap: wrap; }
-.world-open .stg-boss { flex: 1 1 82px; min-width: 0; flex-direction: column; }
-.world-open .stg-banner { min-height: 140px; }
-.world-open .stg-banner-text { max-width: 100%; }
-.world-open .stg-banner-mvp { transform: scale(.74); transform-origin: right bottom; }
+.stg-card.service { display: block; text-align: center; min-height: 38px; }
+.stg-bosses, .stg-mobs, .stg-loots, .req-strip { flex-wrap: wrap; }
+.stg-banner-text { max-width: 76%; }
+.stg-banner-mvp { transform: scale(.78); transform-origin: right bottom; }
 .req-strip .req-chip { max-width: 100%; overflow-wrap: anywhere; }
-@media (max-width: 720px) {
-  .world-tabs button, .floors button { font-size: var(--fs-xs); padding-inline: 6px; }
-  .map-score { display: none; }
+.blocking-requirements, .expedition-alert {
+  background: light-dark(#fff1f1, var(--ro-warm-panel));
+  border-color: light-dark(#eba2a2, var(--ro-border));
 }
-
-/* 選擇難度時，節奏與選卡時間放在頁尾中央。 */
-.footer-options { flex: 1; min-width: 0; }
+.expedition-alert {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border-width: 1px; border-style: solid; border-radius: 12px;
+  font-weight: 700;
+}
+.difficulty-context {
+  background: var(--ro-panel-2); border: 1px solid var(--ro-line); border-radius: 10px;
+  color: var(--ro-blue-3); display: flex; flex-wrap: wrap; gap: 7px; padding: 8px 12px;
+}
+.difficulty-options {
+  background: var(--ro-surface); border: 1px solid var(--ro-line); border-radius: 10px; padding: 8px;
+}
+@media (max-width: 720px) {
+  .floors button { font-size: var(--fs-xs); padding-inline: 6px; }
+  .world-tabs ro-tabs { min-width: 0; }
+  .expedition-alert { font-size: var(--fs-sm); }
+}
 
 .talent-choice {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border: 1px solid var(--ro-line);
+  border-radius: 10px;
+  background: var(--ro-surface);
   font-weight: 700;
 }
 .talent-choice select {
@@ -135,4 +146,10 @@
   background: var(--ro-surface);
   color: inherit;
   font: inherit;
+}
+
+.talent-choice small {
+  color: var(--ro-blue-3);
+  font-weight: 500;
+  font-size: var(--fs-xs);
 }

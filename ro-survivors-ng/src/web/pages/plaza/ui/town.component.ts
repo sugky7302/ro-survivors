@@ -192,6 +192,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
             <ro-stage-select-dialog [stash]="stash()" [claimed]="specialPrizeClaimed()" [cosmetics]="cosmetics()" (offeringsChanged)="saveChange($event)"
               [towerAvailable]="!southGate()" [towerEligible]="towerEligible()" [initialStageId]="towerStageHint()"
               [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
+              [launchNotice]="expeditionLaunchNotice()" (noticeDismissed)="expeditionLaunchNotice.set(null)"
               (loadoutChanged)="saveChange({ character: $event })"
               (serviceRequested)="openWorldService($event)" (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
           }
@@ -241,18 +242,18 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
           }
           @case ('suspended') {
             @if (suspended(); as snapshot) {
-              <ro-window [windowTitle]="'plaza.town.suspendedTitle' | translate" [closable]="true"
+              <ro-window class="suspended-window" [windowTitle]="'plaza.town.suspendedTitle' | translate" [closable]="true"
                 [closeLabel]="'global.close' | translate" (closed)="closeWindow()">
                 <p [innerHTML]="'plaza.town.suspendedMessage' | translate: {
                   stage: stageName(snapshot.stage), t: runTime(snapshot.time), lv: snapshot.level ?? 1
                 }"></p>
                 @if (abandonConfirm()) {
-                  <p role="alert" [innerHTML]="'plaza.town.abandonConfirm' | translate: {
+                  <p class="resume-warning" role="alert" [innerHTML]="'plaza.town.abandonConfirm' | translate: {
                     stage: stageName(snapshot.stage), t: runTime(snapshot.time)
                   }"></p>
                   <div class="resume-actions">
-                    <button roButton type="button" (click)="cancelAbandon()">{{ 'global.cancel' | translate }}</button>
-                    <button roButton type="button" variant="primary" (click)="abandonRun()">
+                    <button roButton type="button" data-resume-action="cancel" (click)="cancelAbandon()">{{ 'global.cancel' | translate }}</button>
+                    <button roButton type="button" class="resume-danger" (click)="abandonRun()">
                       {{ 'plaza.town.abandonConfirmAction' | translate }}
                     </button>
                   </div>
@@ -265,14 +266,14 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
                     }
                   }
                   <div class="resume-actions">
-                    <button roButton type="button" [disabled]="!!resumeBlocked()"
+                    <button roButton type="button" variant="primary" [disabled]="!!resumeBlocked()"
                       (click)="resumeRun()">{{ 'plaza.town.resume' | translate }}</button>
                     @if (!oldBossSnapshot() || !snapshot.cheat) {
                       <button roButton type="button" (click)="discardRun()">
                         {{ (oldBossSnapshot() ? 'plaza.town.settleOldBossRun' : 'plaza.town.discard') | translate }}
                       </button>
                     }
-                    <button roButton type="button" (click)="askAbandon()">{{ 'plaza.town.abandon' | translate }}</button>
+                    <button roButton type="button" class="resume-danger" data-resume-action="abandon" (click)="askAbandon()">{{ 'plaza.town.abandon' | translate }}</button>
                   </div>
                 }
               </ro-window>
@@ -343,7 +344,18 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
         outline: none;
       }
       .town-dialog::backdrop { background: rgb(0 0 0 / 36%); }
-      .resume-actions { display: flex; gap: 8px; justify-content: end; }
+      .suspended-window { width: min(485px, calc((100vw - 24px) / var(--ui, 1))); }
+      .resume-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end; }
+      .resume-warning {
+        padding: 9px 11px; border-radius: 9px; border: 1px solid light-dark(#e4a2a2, var(--ro-border));
+        background: light-dark(#fff0f0, var(--ro-warm-panel));
+        color: light-dark(#8e2734, var(--danger));
+      }
+      .resume-danger {
+        color: light-dark(#8e2734, var(--danger));
+        background: light-dark(#fff0f0, var(--ro-warm-panel));
+        border-color: light-dark(#e4a2a2, var(--ro-border));
+      }
       .resume-block { margin: 0 0 8px; padding: 8px 10px; border: 1px solid #c9a13a; border-radius: 10px; background: light-dark(#fdf6e3, var(--ro-warm-panel)); color: light-dark(#7a5a10, #f2cb8d); }
       .town-notice { position: absolute; z-index: 10; bottom: 64px; right: 10px; max-width: 360px; padding: 12px; background: var(--ro-panel); color: var(--ro-text); border-radius: 7px; }
       .town-error { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.55); border: 0; font: inherit; cursor: pointer; }
@@ -475,6 +487,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       expandedContent: this.preferences.preferences().expandedContent,
     });
   });
+  /** 新局若被詞條保護攔下，在遠征視窗內提供提示。 */
+  protected readonly expeditionLaunchNotice = signal<string | null>(null);
   protected readonly notice = signal<{ title: string; exp?: number; job?: number } | null>(null);
   /** 查找續玩提示中的關卡名稱。未知的舊存檔保留既有顯示名稱。 */
   protected stageName(id: string): string {
@@ -818,6 +832,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.suspendedUnreadable.set(false);
     this.input?.attach();
     this.pendingLaunch = undefined;
+    this.expeditionLaunchNotice.set(null);
   }
 
   protected goCharacters(): void {
@@ -893,7 +908,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** 確認遠征後交給既有續玩與入場保護，重試時清除舊提示。 */
   protected launchStage(event: StageLaunchEvent): void {
+    this.expeditionLaunchNotice.set(null);
     this.launch(event.stageId, event.isStory, event.useIncense);
   }
 
@@ -901,18 +918,18 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected openTowerJob(): void {
     this.towerJobHint.set(true);
     this.openCharacterPanel();
-    this.focusTowerDestination('ro-character-panel [role="tab"][aria-selected="true"]');
+    this.focusDialogControl('ro-character-panel [role="tab"][aria-selected="true"]');
   }
 
   /** 從塔守護者查看下一區的對應關卡，由玩家決定是否出發。 */
   protected openTowerStage(stageId: string): void {
     this.towerStageHint.set(stageId);
     this.openStageWindow();
-    this.focusTowerDestination('ro-world-map .pin[aria-pressed="true"]');
+    this.focusDialogControl('ro-world-map .pin[aria-pressed="true"]');
   }
 
-  /** 在同一個對話框切換捷徑頁面後，將焦點交給新頁的作用中項目。 */
-  private focusTowerDestination(selector: string): void {
+  /** 等候對話框內容更新，再將焦點移到可操作的目標。 */
+  private focusDialogControl(selector: string): void {
     afterNextRender(() => {
       this.dialogRef?.nativeElement.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
     }, { injector: this.injector });
@@ -1008,11 +1025,13 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   /** 進入「放棄續玩」的二次確認，避免誤觸直接刪除快照。 */
   protected askAbandon(): void {
     this.abandonConfirm.set(true);
+    this.focusDialogControl('[data-resume-action="cancel"]');
   }
 
   /** 取消放棄續玩，回到續玩提示的主要動作。 */
   protected cancelAbandon(): void {
     this.abandonConfirm.set(false);
+    this.focusDialogControl('[data-resume-action="abandon"]');
   }
 
   /**
@@ -1067,7 +1086,13 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private enterBattle(stageId: string, extra: Record<string, number>): void {
     if (hasEquippedForgeChoice(this.stash().inventory, this.activeCharacter()?.equipped ?? {})) {
       void this.i18n.preloadDomains(['equipment']);
-      this.notice.set({ title: 'equipment.forge.battleBlocked' });
+      if (this.activeWindow() === TownWindow.Stages) {
+        this.expeditionLaunchNotice.set('equipment.forge.battleBlocked');
+        this.focusDialogControl('.expedition-alert');
+      } else {
+        if (this.activeWindow() === TownWindow.Suspended) this.closeWindow();
+        this.notice.set({ title: 'equipment.forge.battleBlocked' });
+      }
       return;
     }
     let queryExtra = extra;

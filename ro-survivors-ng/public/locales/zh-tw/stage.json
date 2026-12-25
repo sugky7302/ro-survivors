@@ -1,5 +1,6 @@
 {
   "xmas": {
+    "stockingItem": "許願襪",
     "name": "薑餅城雪夜祭",
     "place": "薑餅城原野",
     "santa": "聖誕老人",
@@ -85,6 +86,7 @@
     "place": "薑餅城"
   },
   "world": {
+    "landmarks": "地標",
     "map": "世界地圖",
     "list": "清單",
     "midgard": "米德加爾特",
@@ -99,6 +101,8 @@
     "hint": "拖曳或用方向鍵移動，按 + 或 − 縮放。"
   },
   "selector": {
+    "information": "關卡資訊",
+    "missingRequirements": "尚未達成入場條件",
     "closed": "已關閉",
     "expeditions": "遠征",
     "close": "關閉",
@@ -148,6 +152,11 @@
     "description": "深入裂口，穿越潮流擊敗深潮領主。"
   },
   "hunt": {
+    "shortExp": "經驗",
+    "shortTreasure": "尋寶",
+    "oathHint": "選擇地獄 6 難度後，才可勾選誓約。",
+    "oathRestriction": "簡單模式、未達第 3 階或無頭目區域會停用對應誓約。",
+    "disabledRules": "停用規則",
     "salvage": "自動分解稀有以下與 FP ≤ 2 的史詩裝備",
     "salvaged": "已分解",
     "materials": "精煉材料",
@@ -184,6 +193,8 @@
     "treasure": "裝備尋寶率"
   },
   "difficulty": {
+    "talentSync": "切換後同步更新角色出征配置",
+    "options": "出征選項",
     "title": "難度",
     "loot": "戰利品",
     "pace": "節奏",

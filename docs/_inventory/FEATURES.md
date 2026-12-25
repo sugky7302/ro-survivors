@@ -85,7 +85,7 @@
 
 | # | slug | 功能 | FSD | 單機 | 證據來源 |
 |---|---|---|---|---|---|
-| E1 | `stage-select` | 關卡清單、解鎖、需求、掉落預覽、NEW 標記 | `widgets/stage-selector` 加 `entities/stage` | 保留 | t26 #3、t28 #13 |
+| E1 | `stage-select` | 遠征隊長、世界地圖、關卡清單、入場條件、掉落、難度及出發保護 | `web/pages/plaza/dialogs/stage-select` 與 `game/stages` | 保留 | t26 #3、t28 #13、2026-12-25 遠征隊長改版 |
 | E2 | `difficulty` | 難度滑桿（數量、傷害、血量、速度、事件、獎勵、bank、easy） | `features/difficulty-config` | 保留 | t28 #13、`difficulty.v1` |
 | E3 | `story` | 故事關卡、任務目標、劇情對話、故事 Boss、跳過故事 | `features/story` 加 `widgets/story-banner` | 保留 | t27 §6.2、§11.2 |
 | E4 | `maps` | 19 張 3D 地圖、高度、碰撞、光影、水面、小地圖 | `entities/map` | 保留 | t27 §6.1、t28 #31 |

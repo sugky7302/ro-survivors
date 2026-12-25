@@ -2,22 +2,26 @@
   [attr.aria-description]="'stage.world.hint' | translate" (keydown)="shortcut($event)" (scroll)="remember()"
   (pointerdown)="begin($event)" (pointermove)="pan($event)" (pointerup)="end()" (pointercancel)="end()"
   (lostpointercapture)="end()">
-  <div class="terrain" [style.width.%]="zoom() * 100" [style.min-width.px]="zoom() * 684">
+  <div class="terrain" [style.width.%]="zoom() * 100" [style.height.%]="zoom() * 100">
     <img class="atlas" [src]="art()" alt="" draggable="false" />
     @for (place of places(); track place.selected.entry.locationId) {
       @let target = place.selected;
       @let entry = target.entry;
       @let active = current().entry.locationId === entry.locationId;
-      @let name = (entry.locationId === 'plaza' ? 'stage.world.plaza' : entry.stageId === 'ant_nest' ? 'stage.antNest.place' : stageText(entry.stageId)) | translate;
-      <div class="point" [style.left.%]="entry.position[0] * 100" [style.top.%]="entry.position[1] * 100">
+      @let name = landmarkText(entry) | translate;
+      @let state = stateKey(target.status) | translate;
+      <div class="point" [attr.data-place]="entry.locationId" [style.left.%]="entry.position[0] * 100" [style.top.%]="entry.position[1] * 100">
         <button type="button" class="pin" [attr.data-location]="entry.locationId"
           [attr.aria-pressed]="active" [class.locked]="!target.status.canEnter" [title]="name"
+          [attr.aria-label]="name + ' · ' + state + (target.levels ? ' · ' + target.levels : '') +
+            (place.floors.length > 1 ? ' · ×' + place.floors.length : '') + (badges().get(entry.entryId) ? ' · ' + badges().get(entry.entryId) : '')"
           (pointerenter)="peek(target)" (pointerleave)="peek(null)" (focus)="peek(target)" (blur)="peek(null)"
           (click)="choose($event, target)">
-          <b>{{ name }}</b>
-          <span>
+          <b class="pin-label">{{ name }}</b>
+          <b class="pin-index" aria-hidden="true">{{ $index + 1 }}</b>
+          <span class="pin-details" aria-hidden="true">
             @if (!target.status.canEnter) {
-              <i role="img" [attr.aria-label]="stateKey(target.status) | translate"></i>
+              <i></i>
             } @else if (target.status.cleared) { ✓ }
             {{ target.levels }}
             @if (badges().get(entry.entryId); as badge) { <small class="goal-badge">{{ badge }}</small> }
@@ -51,3 +55,24 @@
   <button type="button" class="locate" (click)="locate()" [title]="'stage.world.locate' | translate"
     [attr.aria-label]="'stage.world.locate' | translate">◎</button>
 </div>
+
+<nav class="map-key" [attr.aria-label]="'stage.world.landmarks' | translate">
+  <h4>{{ 'stage.world.landmarks' | translate }} ({{ places().length }})</h4>
+  <ul [style.--legend-rows]="legendRows()">
+    @for (place of places(); track place.selected.entry.locationId) {
+      @let target = place.selected;
+      @let entry = target.entry;
+      <li>
+        <button type="button" class="key-button" [attr.aria-pressed]="current().entry.locationId === entry.locationId"
+          (click)="selectPlace(target)">
+          <b>{{ $index + 1 }}</b>
+          <span>{{ landmarkText(entry) | translate }}
+            @if (!target.status.canEnter) { <small>{{ stateKey(target.status) | translate }}</small> }
+            @if (place.floors.length > 1) { <small>×{{ place.floors.length }}</small> }
+            @if (badges().get(entry.entryId); as badge) { <small>{{ badge }}</small> }
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+</nav>

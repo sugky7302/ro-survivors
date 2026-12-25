@@ -1,5 +1,6 @@
 {
   "xmas": {
+    "stockingItem": "願いの靴下",
     "name": "雪夜祭",
     "place": "ルティエフィールド",
     "santa": "サンタクロース",
@@ -85,6 +86,7 @@
     "place": "ルティエ"
   },
   "world": {
+    "landmarks": "地点一覧",
     "map": "世界地図",
     "list": "一覧",
     "midgard": "ミッドガルド",
@@ -99,6 +101,8 @@
     "hint": "ドラッグか矢印キーで移動し、+ と − で拡大・縮小します。"
   },
   "selector": {
+    "information": "ステージ情報",
+    "missingRequirements": "未達成の入場条件",
     "closed": "終了",
     "expeditions": "遠征",
     "close": "閉じる",
@@ -148,6 +152,11 @@
     "description": "潮流を抜け、深潮の領主を倒そう。"
   },
   "hunt": {
+    "shortExp": "経験値",
+    "shortTreasure": "装備発見",
+    "oathHint": "地獄6を選ぶと誓約を設定できます。",
+    "oathRestriction": "簡単モード、ランク3未満、ボスのいないエリアでは、該当する誓約を設定できません。",
+    "disabledRules": "誓約の制限",
     "salvage": "レア以下と FP ≤ 2 のエピック装備を自動分解",
     "salvaged": "分解済み",
     "materials": "精錬素材",
@@ -184,6 +193,8 @@
     "treasure": "装備ドロップ"
   },
   "difficulty": {
+    "talentSync": "変更はキャラクターの遠征設定にも反映されます",
+    "options": "遠征オプション",
     "title": "難易度",
     "loot": "戦利品",
     "pace": "リズム",

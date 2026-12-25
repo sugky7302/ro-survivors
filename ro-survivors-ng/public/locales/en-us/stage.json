@@ -1,5 +1,6 @@
 {
   "xmas": {
+    "stockingItem": "Wish Stocking",
     "name": "Snow Festival",
     "place": "Lutie Field",
     "santa": "Santa Claus",
@@ -85,6 +86,7 @@
     "place": "Lutie"
   },
   "world": {
+    "landmarks": "Landmarks",
     "map": "World map",
     "list": "List",
     "midgard": "Midgard",
@@ -99,6 +101,8 @@
     "hint": "Drag or use arrow keys to pan. Press + or − to zoom."
   },
   "selector": {
+    "information": "Stage information",
+    "missingRequirements": "Unmet entry requirements",
     "closed": "Closed",
     "expeditions": "Expeditions",
     "close": "Close",
@@ -148,6 +152,11 @@
     "description": "Cross the shifting currents and defeat the Deep Tide Lord."
   },
   "hunt": {
+    "shortExp": "EXP",
+    "shortTreasure": "Treasure",
+    "oathHint": "Select Hell 6 to enable Oaths.",
+    "oathRestriction": "Easy mode, stages below Tier 3, or areas without bosses disable the applicable Oaths.",
+    "disabledRules": "Oath restrictions",
     "salvage": "Salvage Rare or lower and Epic gear with FP ≤ 2",
     "salvaged": "Salvaged",
     "materials": "Ore",
@@ -184,6 +193,8 @@
     "treasure": "Gear rate"
   },
   "difficulty": {
+    "talentSync": "Changes also update your character’s expedition setup",
+    "options": "Expedition options",
     "title": "Difficulty",
     "loot": "Loot",
     "pace": "Rhythm",
