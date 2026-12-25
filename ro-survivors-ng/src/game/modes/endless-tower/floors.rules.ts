@@ -22,14 +22,18 @@ const MVP_ALIASES: Record<string, readonly string[]> = {
   kraken: ['eddga', 'moonlight'],
 };
 
+/** 列出開放指定塔區時任一可採計的 MVP，供解鎖規則與介面使用。 */
+export function towerUnlockMvpIds(mvpId: string): readonly string[] {
+  return [mvpId, ...(MVP_ALIASES[mvpId] ?? [])];
+}
+
 /** 可達到的最高樓層（依已擊敗的 MVP 開放，每主題 10 層）。 */
 export function towerMaximumFloor(eligibility: TowerEligibility): number {
   if (!eligibility?.advanced || !Array.isArray(eligibility.defeatedMvpIds)) return 0;
+  const defeatedMvpIds = eligibility.defeatedMvpIds;
   let blocks = 0;
   for (const block of TOWER_BLOCKS) {
-    const defeated =
-      eligibility.defeatedMvpIds.includes(block.mvpId) ||
-      (MVP_ALIASES[block.mvpId] ?? []).some((id) => eligibility.defeatedMvpIds.includes(id));
+    const defeated = towerUnlockMvpIds(block.mvpId).some(id => defeatedMvpIds.includes(id));
     if (!defeated) break;
     blocks += 1;
   }

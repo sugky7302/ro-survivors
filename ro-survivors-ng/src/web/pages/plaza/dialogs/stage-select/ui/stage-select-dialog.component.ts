@@ -194,6 +194,7 @@ export class StageSelectDialogComponent {
 
   readonly towerAvailable = input(true);
   readonly towerEligible = input(false);
+  readonly initialStageId = input<string | null>(null);
   protected readonly firstTowerStage = TOWER_BLOCKS[0];
   readonly gearScore = input<number>(0);
   readonly otherCharacters = input<readonly Pick<Character, 'id' | 'stagesCleared' | 'promotion' | 'glastRescued'>[]>([]);
@@ -205,7 +206,13 @@ export class StageSelectDialogComponent {
   readonly serviceRequested = output<string>();
   protected readonly listOpen = signal(false);
   private readonly navigation = inject(WorldNavigation);
-  private readonly selectedEntryId = linkedSignal(() => this.navigation.lastEntry.get(this.character().id));
+  private readonly selectedEntryId = linkedSignal(() => {
+    const stageId = this.initialStageId();
+    const hinted = stageId
+      ? listWorldEntries(this.expandedContent.enabled()).find(entry => entry.stageId === stageId && entry.mode === WorldEntryMode.Hunt)
+      : undefined;
+    return hinted?.entryId ?? this.navigation.lastEntry.get(this.character().id);
+  });
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   protected readonly expandedContent = inject(ExpandedContentSetting);
   readonly seenStages = signal<readonly string[]>([]);

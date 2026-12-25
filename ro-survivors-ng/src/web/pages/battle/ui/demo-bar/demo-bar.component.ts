@@ -2,7 +2,7 @@
  * 無盡之塔本機重播檢視器控制列（#demo-bar，AD-8：只播放本機紀錄）。
  * 來源對齊：build/main-B5fPZH1M.js (`id="demo-bar"`, `s9=[0.5,1,2,4,8,16]`, `demo-build-btn`, `demo-build`)。
  */
-import { DatePipe, KeyValuePipe } from '@angular/common';
+import { KeyValuePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,21 +19,23 @@ import {
   TOWER_DEMO_SPEEDS, formatReplayClock, towerUpgradeDefinition, type LocalTowerReplay, type TowerDemoSpeed,
   getActiveSkillSpec,
 } from '@game/stages';
-import { TranslateService, TranslatePipe } from '@web/adapters/locale';
+import { formatLocale, TranslateService, TranslatePipe } from '@web/adapters/locale';
+import { RoButtonDirective } from '@web/ui/controls';
 
 /** 以本機重播紀錄呈現播放進度及角色配置，透過事件請求跳轉。 */
 @Component({
   selector: 'battle-demo-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, KeyValuePipe, TranslatePipe],
+  imports: [KeyValuePipe, RoButtonDirective, TranslatePipe],
   templateUrl: './demo-bar.component.html',
   styleUrl: './demo-bar.component.css',
 })
 export class DemoBarComponent {
+  private readonly translate = inject(TranslateService);
+
   /** 天賦名稱沿用 K4 的領域 key。只在開啟重播時載入。 */
   constructor() {
-    const translate = inject(TranslateService);
-    void translate.preloadDomains(['talent', 'job', 'tower']);
+    void this.translate.preloadDomains(['talent', 'job', 'tower']);
   }
 
   readonly replay = input.required<LocalTowerReplay>();
@@ -49,14 +51,22 @@ export class DemoBarComponent {
 
   readonly showBuild = signal(false);
   readonly speeds = TOWER_DEMO_SPEEDS;
+  protected readonly scrubTick = signal<number | null>(null);
 
-  private readonly stepSec = computed(() => 1 / (this.replay().tickRate ?? 30));
-  readonly currentClock = computed(() => formatReplayClock(this.tick(), this.stepSec()));
+  private readonly tickRate = computed(() => this.replay().tickRate ?? 30);
+  private readonly stepSec = computed(() => 1 / this.tickRate());
+  protected readonly trackTick = computed(() => this.scrubTick() ?? this.tick());
+  readonly currentClock = computed(() => formatReplayClock(this.trackTick(), this.stepSec()));
   readonly totalClock = computed(() => formatReplayClock(this.totalTicks(), this.stepSec()));
+  protected readonly startedAt = computed(() => {
+    const date = new Date(this.replay().startedAt);
+    if (!this.replay().startedAt || !Number.isFinite(date.getTime())) return '—';
+    return date.toLocaleString(formatLocale(this.translate.locale(), 'interface'), { dateStyle: 'short', timeStyle: 'short' });
+  });
   readonly progressPct = computed(() => {
     const total = this.totalTicks();
     if (total <= 0) return 0;
-    return Math.min(100, Math.max(0, (this.tick() / total) * 100));
+    return Math.min(100, Math.max(0, (this.trackTick() / total) * 100));
   });
 
   /** 依原作 `i9(a)` 解析轉職職業名、技能名、天賦名與塔強化翻譯鍵。 */
@@ -99,9 +109,11 @@ export class DemoBarComponent {
   /** 處理重播快捷鍵，保留文字輸入和系統組合鍵。 */
   @HostListener('window:keydown', ['$event'])
   protected onKey(event: KeyboardEvent): void {
-    const target = event.target as HTMLElement | null;
-    if (target?.tagName === 'INPUT' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target instanceof HTMLElement &&
+        event.target.closest('input, select, textarea, button, a, summary, dialog[open], [contenteditable], [role="button"]')) return;
     if (event.key === ' ') {
+      if (event.repeat) return;
       event.preventDefault();
       this.togglePlay.emit();
     } else if (event.key === 'ArrowRight') {
@@ -113,13 +125,25 @@ export class DemoBarComponent {
     }
   }
 
-  /** 將進度條的點擊位置換算成有效的重播步數。 */
-  protected onTrackClick(event: MouseEvent): void {
-    const el = event.currentTarget as HTMLElement | null;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    this.seek.emit(Math.round(ratio * this.totalTicks()));
+  /** 拖曳期間只更新時間預覽，放開後才重新模擬至指定步數。 */
+  protected commitSeek(tick: number): void {
+    this.seek.emit(tick);
+    this.scrubTick.set(null);
+  }
+
+  /** 讓方向鍵每次定位一秒，Home 與 End 沿用範圍輸入的原生行為。 */
+  protected onTrackKey(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key;
+    if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown') return;
+    event.preventDefault();
+    const direction = key === 'ArrowLeft' || key === 'ArrowDown' ? -1 : 1;
+    this.commitSeek(Math.max(0, Math.min(this.totalTicks(), this.trackTick() + direction * this.tickRate())));
+  }
+
+  /** 只接受重播已支援的倍速。 */
+  protected setSpeed(value: string): void {
+    const speed = this.speeds.find(item => item === Number(value));
+    if (speed !== undefined) this.speedChange.emit(speed);
   }
 }

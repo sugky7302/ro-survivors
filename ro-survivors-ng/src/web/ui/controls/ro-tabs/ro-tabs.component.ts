@@ -39,6 +39,8 @@ export interface RoTabItem {
           [class.has-new]="!!tab.hasNew"
           [disabled]="!!tab.disabled"
           [attr.aria-selected]="activeId() === tab.id"
+          [attr.id]="idPrefix() ? idPrefix() + '-tab-' + tab.id : null"
+          [attr.aria-controls]="idPrefix() ? idPrefix() + '-panel-' + tab.id : null"
           [attr.tabindex]="activeId() === tab.id ? 0 : -1"
           (click)="selectTab(tab)"
           (keydown)="onKeydown($event, tab.id)"
@@ -159,6 +161,7 @@ export class RoTabsComponent {
   readonly activeId = model<string>('');
   readonly ariaLabel = input<string>();
   readonly appearance = input<'default' | 'underline' | 'raised'>('default');
+  readonly idPrefix = input<string>();
 
   private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
 

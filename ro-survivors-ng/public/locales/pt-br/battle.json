@@ -190,7 +190,12 @@
     "stats": "Atributos",
     "talents": "Talentos",
     "towerSkills": "Habilidades de torre",
-    "towerUpgrades": "Melhorias da torre"
+    "towerUpgrades": "Melhorias da torre",
+    "playReplay": "Reproduzir",
+    "pauseReplay": "Pausar",
+    "playbackSpeed": "Velocidade de reprodução",
+    "return": "Voltar",
+    "combo": "Combo"
   },
   "minimap": { "close": "Fechar minimapa", "open": "Abrir minimapa" },
   "damage": {

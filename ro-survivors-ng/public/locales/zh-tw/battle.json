@@ -190,7 +190,12 @@
     "stats": "素質",
     "talents": "天賦",
     "towerSkills": "塔用技能",
-    "towerUpgrades": "塔強化"
+    "towerUpgrades": "塔強化",
+    "playReplay": "播放",
+    "pauseReplay": "暫停",
+    "playbackSpeed": "播放速度",
+    "return": "返回",
+    "combo": "連擊"
   },
   "minimap": { "close": "關閉小地圖", "open": "開啟小地圖" },
   "damage": {
@@ -914,7 +919,7 @@
     "goldenChargeX57a8a115": "黃金衝鋒",
     "ambushX4420a658": "伏擊",
     "enchantedPeachTreeCardXe8c5804d": "Live Peach Tree卡片",
-    "endlessTowerX6d3e7ac8": "魔物終結塔",
+    "endlessTowerX6d3e7ac8": "無盡之塔",
     "enterDrakeSRoomX1edbd784": "進入海盜之王的房間",
     "venomSpitXd77335ff": "毒液噴吐",
     "spinningSwordX59b94b4a": "迴旋飛劍",

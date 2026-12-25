@@ -160,7 +160,8 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
     </div>
 
     @if (activeCharacter(); as character) {
-      <dialog #dialog class="town-dialog" (cancel)="closeWindow($event)">
+      <dialog #dialog class="town-dialog" (cancel)="closeWindow($event)"
+        [attr.aria-label]="activeWindow() === 'tower' ? ('tower.keeper.endlessTower' | translate) : null">
         @switch (activeWindow()) {
           @case ('smith') {
             <ro-blacksmith-dialog
@@ -174,7 +175,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
           @case ('wiki') { <ro-wiki-dialog (closed)="closeWindow()" /> }
           @case ('stages') {
             <ro-stage-select-dialog [stash]="stash()" [claimed]="specialPrizeClaimed()" [cosmetics]="cosmetics()" (offeringsChanged)="saveChange($event)"
-              [towerAvailable]="!southGate()" [towerEligible]="towerEligible()"
+              [towerAvailable]="!southGate()" [towerEligible]="towerEligible()" [initialStageId]="towerStageHint()"
               [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
               (loadoutChanged)="saveChange({ character: $event })"
               (serviceRequested)="openWorldService($event)" (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
@@ -191,12 +192,15 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               (requestUpgrade)="buyTowerUpgrade($event)"
               (reset)="resetTower()"
               (replay)="watchTowerReplay($event)"
+              (viewJob)="openTowerJob()"
+              (viewStage)="openTowerStage($event)"
               (close)="closeWindow()"
             />
           }
           @case ('character') {
             <ro-character-panel
               [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
+              [activeTab]="towerJobHint() ? 'talents' : 'equip'"
               [cosmeticsCollection]="cosmetics()" [petCollection]="pets()"
               (stateChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
@@ -295,6 +299,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
         max-width: calc((100vw - 16px) / var(--ui));
         max-height: calc((100dvh - 16px) / var(--ui));
       }
+      .town-dialog:has(> towerkeeper) { overflow: hidden; }
       dialog.town-dialog[open]:has(> ro-character-panel) {
         margin: 0;
         width: 100%;
@@ -397,7 +402,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     if (!id) return [];
     return this.allTowerReplays()
       .filter((entry) => entry.characterId === id)
-      .map((entry) => ({ id: entry.id, floor: entry.floorReached, score: entry.score }));
+      .map((entry) => ({ id: entry.id, floor: entry.floorReached, score: entry.score, startedAt: entry.startedAt }));
   });
   protected readonly towerBestRecord = computed(() => {
     const id = this.activeCharacter()?.id;
@@ -405,6 +410,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   });
   protected readonly skipStoryId = signal<string | null>(null);
   protected readonly activeWindow = signal<TownWindow | null>(null);
+  protected readonly towerStageHint = signal<string | null>(null);
+  protected readonly towerJobHint = signal(false);
   protected readonly sceneVisible = signal(false);
   protected readonly suspended = signal<ReturnType<RunProgress['read']>>(null);
   /** 本機續玩資料是否存在但無法驗證；供續玩提示說明原因。 */
@@ -685,6 +692,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     event?.preventDefault();
     this.dialogRef?.nativeElement.close();
     this.activeWindow.set(null);
+    this.towerStageHint.set(null);
+    this.towerJobHint.set(false);
     this.abandonConfirm.set(false);
     this.suspendedUnreadable.set(false);
     this.input?.attach();
@@ -763,6 +772,19 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.launch(event.stageId, event.isStory, event.useIncense);
   }
 
+  /** 從塔守護者前往角色的職業頁，保留正常二轉流程。 */
+  protected openTowerJob(): void {
+    this.towerJobHint.set(true);
+    this.openCharacterPanel();
+  }
+
+  /** 從塔守護者查看下一區的對應關卡，由玩家決定是否出發。 */
+  protected openTowerStage(stageId: string): void {
+    this.towerStageHint.set(stageId);
+    this.openStageWindow();
+  }
+
+  /** 再次檢查資格與選層範圍，再進入共用的出發流程。 */
   protected enterTower(floor: number): void {
     if (!this.characterId || !this.towerEligible() || this.towerMaxFloor() <= 0) return;
     const clamped = Math.max(1, Math.min(this.towerMaxFloor(), Math.trunc(floor)));
@@ -785,6 +807,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.saveChange({ character: { ...character, endless: res.progress } });
   }
 
+  /** 以目前進度與卡普拉餘額重新驗證重置，並一起儲存角色與帳戶。 */
   protected resetTower(): void {
     const character = this.activeCharacter();
     if (!character) return;
@@ -935,7 +958,10 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  /** 啟用目前的廣場視窗，並在離開捷徑目標時清除預選。 */
   private openWindow(window: TownWindow): void {
+    if (window !== 'stages') this.towerStageHint.set(null);
+    if (window !== 'character') this.towerJobHint.set(false);
     this.activeWindow.set(window);
     this.mouseHold = false;
     this.input?.detach();

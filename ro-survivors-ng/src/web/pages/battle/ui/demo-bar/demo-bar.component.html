@@ -1,62 +1,49 @@
-<div id="demo-bar" class="demo-bar">
-  <div class="demo-info">
-    <b>{{ 'battle.replay.demo' | translate }} #{{ replay().id }}</b>
-    <span>
-      {{ replay().characterName }} · {{ jobNameKey() | translate }}
-    </span>
-    <span class="muted">
-      {{ replay().startedAt | date: 'short' }} ·
-      {{ 'battle.replay.floor' | translate }} {{ replay().floorReached }} ·
+<section id="demo-bar" class="demo-bar" [attr.aria-label]="'battle.replay.demo' | translate"
+  (keydown)="$event.stopPropagation()">
+  <details class="demo-info">
+    <summary>
+      <b>{{ 'battle.ui.floorN' | translate: { n: replay().floorReached } }}</b>
+      <span class="demo-time">{{ currentClock() }} / {{ totalClock() }}</span>
+    </summary>
+    <p>
+      {{ 'battle.replay.demo' | translate }} #{{ replay().id }} ·
+      {{ replay().characterName }} · {{ jobNameKey() | translate }} ·
+      {{ startedAt() }} ·
       {{ 'battle.ui.score' | translate }} {{ replay().score }}
-    </span>
-  </div>
+    </p>
+    <ng-content select="[replayTowerStatus]" />
+  </details>
+
+  <input #track type="range" class="demo-track" min="0" [max]="totalTicks()" [value]="trackTick()"
+    [style.--demo-progress.%]="progressPct()" [disabled]="totalTicks() <= 0"
+    [attr.aria-label]="'battle.replay.goToThisMoment' | translate"
+    [attr.aria-valuetext]="currentClock() + ' / ' + totalClock()" data-ui-click
+    (input)="scrubTick.set(track.valueAsNumber)" (change)="commitSeek(track.valueAsNumber)"
+    (keydown)="onTrackKey($event)" />
 
   <div class="demo-ctrl">
-    <button
-      type="button"
-      class="demo-play"
-      [title]="'battle.replay.playOrPauseSpace' | translate"
-      (click)="togglePlay.emit()"
-    >
-      {{ playing() ? '⏸' : '▶' }}
+    <button type="button" roButton class="demo-play" [attr.aria-keyshortcuts]="'Space'"
+      [title]="'battle.replay.playOrPauseSpace' | translate" (click)="togglePlay.emit()">
+      {{ (playing() ? 'battle.replay.pauseReplay' : 'battle.replay.playReplay') | translate }}
     </button>
-    <span class="demo-time">{{ currentClock() }} / {{ totalClock() }}</span>
-    <div
-      class="demo-track"
-      [title]="'battle.replay.goToThisMoment' | translate"
-      data-ui-click
-      (click)="onTrackClick($event)"
-    >
-      <i [style.width.%]="progressPct()"></i>
-    </div>
-    <span class="demo-speeds">
+    <select #speedPicker class="demo-speed" [attr.aria-label]="'battle.replay.playbackSpeed' | translate"
+      (change)="setSpeed(speedPicker.value)">
       @for (spd of speeds; track spd) {
-        <button
-          type="button"
-          [class.on]="speed() === spd"
-          [attr.data-speed]="spd"
-          (click)="speedChange.emit(spd)"
-        >
-          ×{{ spd }}
-        </button>
+        <option [value]="spd" [selected]="speed() === spd">{{ spd }}×</option>
       }
-    </span>
-    <button
-      type="button"
-      class="demo-build-btn"
-      [class.on]="showBuild()"
-      [title]="'battle.replay.gearStatsTalentsAndSkillsItEnteredWith' | translate"
-      (click)="showBuild.set(!showBuild())"
-    >
+    </select>
+    <button type="button" roButton class="demo-build-btn" [attr.aria-expanded]="showBuild()"
+      [attr.aria-controls]="showBuild() ? 'demo-build' : null"
+      [title]="'battle.replay.gearStatsTalentsAndSkillsItEnteredWith' | translate" (click)="showBuild.set(!showBuild())">
       {{ 'battle.replay.build' | translate }}
     </button>
-    <button type="button" class="demo-exit" (click)="exit.emit()">
-      {{ 'battle.returnToTown' | translate }}
+    <button type="button" roButton class="demo-exit" [attr.aria-label]="'battle.returnToTown' | translate" (click)="exit.emit()">
+      {{ 'battle.replay.return' | translate }}
     </button>
   </div>
 
   @if (showBuild()) {
-    <div class="demo-build">
+    <div class="demo-build" id="demo-build">
       <div class="db-sec db-head">
         <b>{{ replay().characterName }}</b>
         <span>
@@ -99,4 +86,4 @@
       }
     </div>
   }
-</div>
+</section>

@@ -190,7 +190,12 @@
     "stats": "ステータス",
     "talents": "タレント",
     "towerSkills": "タワースキル",
-    "towerUpgrades": "タワー強化"
+    "towerUpgrades": "タワー強化",
+    "playReplay": "再生",
+    "pauseReplay": "一時停止",
+    "playbackSpeed": "再生速度",
+    "return": "戻る",
+    "combo": "コンボ"
   },
   "minimap": { "close": "ミニマップを閉じる", "open": "ミニマップを開く" },
   "damage": {
