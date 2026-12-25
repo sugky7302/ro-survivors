@@ -101,7 +101,7 @@
 | E14 | `dps-meter` | 即時 DPS 面板、結算傷害摘要 | `widgets/dps-meter` | 簡化（移除組隊模式） | t26 #24 |
 | E15 | `pause-summary` | 暫停、自動暫停、結算畫面 | `widgets/pause-menu` 加 `widgets/run-summary` | 保留 | t27 §15、t28 #15 |
 | E16 | `run-snapshot` | 未完成關卡快照、繼續、捨棄 | `entities/run-session` 加 `features` | 保留 | t26 #4、`run.v1.*` |
-| E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 樓層、技能、強化與紀錄四頁常駐。強化分組，重置須確認。只播放本機重播，時間軸支援鍵盤。 | t27 §6.3、§10、t28 #14、[無盡之塔改版](../endless-tower/PLAN.md#10-使用者決定與偏離原作) |
+| E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 四頁常駐。樓層顯示六區首領與目前配置。強化分組，重置須確認。本機重播時間軸支援鍵盤。 | t27 §6.3、§10、t28 #14、[agy 版樓層介面](../endless-tower/PLAN.md#11-agy-版樓層介面) |
 | E18 | `overflow-mechanics` | 暴擊率、普攻速度與雙重詠唱的溢出 | `entities/character` 加 `pages/battle` | 已完成 | [第 229 批計畫](../overflow-mechanics/PLAN.md) |
 | E19 | `chat-log` | 廣場與戰鬥的本機訊息、測試指令與作弊局續玩 | `entities/chat-log`、`features/cheat-commands`、`widgets/chat-log` | 本機功能 | [第 239 批計畫](../chat-log/PLAN.md) |
 | E20 | `battle-arena` | 戰鬥模擬、戰場畫面與關卡模組，供戰鬥頁和訓練場共用 | `widgets/battle-arena` | 本機重構 | [計畫](../battle-arena/PLAN.md) |

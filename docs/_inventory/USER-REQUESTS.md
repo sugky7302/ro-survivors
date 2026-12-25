@@ -384,3 +384,4 @@
 | 2026-12-25 | 重新設計並實作主頁面版面：標誌與「開始遊戲」直接放在場景上，玩法展示改為一張大圖，法律說明與連結移到滿版頁尾。 | [標題與啟動](../title-screen/PLAN.md#10-使用者決定與偏離原作) | `change/title-page-layout` | 已實作 | 使用者核准的 [Figma C 版](https://www.figma.com/design/xw5gXX3LnzMsBgJoroZLRb?node-id=14-18)與五項調整 |
 | 2026-12-25 | 加寬礦石商人交易頁，並從工坊原位補礦或查看缺料來源。 | [礦石商人](../npc-shop/PLAN.md#10-已核准的交易介面)、[鐵匠](../blacksmith/PLAN.md#10-使用者決定與偏離原作) | `sugky7302/ore-merchant-redesign` | 已實作 | 擁有者核准的 [Figma 礦石商人 v2](https://www.figma.com/design/rihKEPAiciCV7fopqmWpqC?node-id=3-7) 與介面研究 |
 | 2026-12-25 | 無盡之塔改用四個常駐分頁，完整顯示六區。強化分組，重置前預覽費用及返還點數。改善本機重播控制與鍵盤定位。 | [endless-tower](../endless-tower/PLAN.md#10-使用者決定與偏離原作) | 此變更 | 已實作，待合併 | [核准的無盡之塔設計](https://www.figma.com/design/rihKEPAiciCV7fopqmWpqC?node-id=3-6) |
+| 2026-12-25 | 按 agy 版重做無盡之塔，顯示六區首領與目前配置，保留重置確認及重播控制。 | [無盡之塔](../endless-tower/PLAN.md#11-agy-版樓層介面) | `change/endless-tower-agy` | 已實作，待擁有者審核 | [agy 版設計](https://www.figma.com/design/KMhqMFT1r2oZwuMitskTPZ?node-id=3-440) |
