@@ -4,7 +4,7 @@ import { isDirectMonsterHit } from '../battle-hit-feedback';
 import type { BattleDisplaySettings } from '../../scene/battle-render-services';
 
 /** 施放事件可攜帶呈現端校正過的接觸時點。回放的原始事件仍可使用。 */
-type PierceCast = Extract<BattleEvent, { type: 'skill_cast' }> & { readonly contactDelayMs?: number };
+type PierceCast = Extract<BattleEvent, { type: 'skill_cast' }>;
 
 /** 已套用紙娃娃姿態的武器取樣，以及會中斷槍線的外觀及轉向識別。 */
 interface PierceWeaponPose {

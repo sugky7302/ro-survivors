@@ -3,7 +3,7 @@ import { spriteFrame } from './sprite-frame';
 import { composePaperdollLayers } from './paperdoll-layers';
 import {
   PAPERDOLL_CAST_CYCLE_MS, PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock, hasPaperdollCombatMotion,
-  paperdollAnimationFrame, paperdollDirection,
+  meleePaperdollFrame, paperdollAnimationFrame, paperdollDirection, type MeleeContactPose,
 } from './paperdoll-animation';
 import * as THREE from 'three';
 import { hasPlayerImpact, playerImpactPose } from '../effects/hit-feedback/player-hit-feedback';
@@ -56,10 +56,10 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
   function battlePlayerAction(
     player: Pick<BattlePlayerState, 'dead' | 'attackAnimMs' | 'castAnimMs' | 'moving'>,
     equipment?: PaperdollEquipmentAssets,
-    pose?: { readonly body: SpriteAsset; readonly direction: number; readonly activeAction?: string },
+    pose?: { readonly body: SpriteAsset; readonly direction: number; readonly activeAction?: string; readonly ignoreCombatTimers?: boolean },
   ): string {
     if (player.dead) return 'dead';
-    const combatAction = pose?.activeAction ?? (player.attackAnimMs > 0
+    const combatAction = pose?.activeAction ?? (pose?.ignoreCombatTimers ? undefined : player.attackAnimMs > 0
       ? selectEquipmentAttackAction(equipment) : player.castAnimMs > 0 ? 'cast' : undefined);
     if (combatAction && (!pose?.body.personalOutfit ||
       hasPaperdollCombatMotion(pose.body.data, combatAction, pose.direction))) return combatAction;
@@ -109,6 +109,8 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
     private appearance: BattlePlayerAppearance | null = null;
     private lookKey = '';
+    private bodyKey = '';
+    private meleeOwnsPose = false;
     private lookRevision = 0;
     private storyHurtUntil = 0;
     private playerCloakUntilMs = 0;
@@ -182,6 +184,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         if (!this.disposed && revision === this.lookRevision && loaded) {
           this.mantleTrail.dispose();
           this.appearance = loaded;
+          this.bodyKey = parts.bodyKey;
         }
       } catch {
         if (revision === this.lookRevision) this.lookKey = '';
@@ -191,18 +194,25 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     /** 繪製角色與依模擬位置活動的寵物。 */
     render(
       state: BattleState, ground: number, now: number, events: readonly BattleEvent[] = [], cinematic = false,
+      melee?: MeleeContactPose,
     ): void {
       const appearance = this.appearance;
       this.weaponTip.setFrame();
       if (!appearance) return;
       const player = state.player;
       const { body, head, equipment, pet, falcon } = appearance;
-      const direction = battlePlayerDirection(player, this.cameraYaw());
+      const yaw = this.cameraYaw();
+      const direction = melee
+        ? paperdollDirection(melee.dirX, melee.dirY, yaw) : battlePlayerDirection(player, yaw);
       const castStarted = player.castAnimMs > this.previousCastMs;
       const attackStarted = player.attackAnimMs > this.previousAttackMs;
       this.previousCastMs = player.castAnimMs;
       this.previousAttackMs = player.attackAnimMs;
-      if (castStarted || attackStarted) {
+      if (melee) {
+        this.meleeOwnsPose = true;
+        this.playerPose = undefined;
+      } else if (castStarted || attackStarted) {
+        this.meleeOwnsPose = false;
         this.playerPose = {
           action: castStarted ? 'cast' : selectEquipmentAttackAction(equipment),
           until: now + PAPERDOLL_CAST_CYCLE_MS,
@@ -210,12 +220,15 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       }
       const activePose = !player.dead && this.playerPose && now < this.playerPose.until ? this.playerPose : undefined;
       const action = now < this.storyHurtUntil ? 'hurt' : battlePlayerAction(player, equipment, {
-        body, direction, activeAction: activePose?.action,
+        body, direction, activeAction: melee ? selectEquipmentAttackAction(equipment) : activePose?.action,
+        ignoreCombatTimers: this.meleeOwnsPose,
       });
       const oneShot = activePose?.action === action;
       const elapsed = this.playerAnimation.elapsed(action, now, oneShot && (castStarted || attackStarted));
       const duration = oneShot ? PAPERDOLL_CAST_CYCLE_MS : action === 'walk' ? PAPERDOLL_WALK_CYCLE_MS : undefined;
-      const tick = paperdollAnimationFrame(body.data, action, direction, elapsed, duration, !oneShot && !player.dead);
+      const tick = melee && (action === 'attack' || action === 'attack2' || action === 'attack3')
+        ? meleePaperdollFrame(body.data, action, direction, this.bodyKey, melee)
+        : paperdollAnimationFrame(body.data, action, direction, elapsed, duration, !oneShot && !player.dead);
       const reducedMotion = this.reducedMotion();
       const perched = !player.dead && !cinematic ? falcon : undefined;
       let layers = composePaperdollLayers(body, head, equipment, action, direction, tick,

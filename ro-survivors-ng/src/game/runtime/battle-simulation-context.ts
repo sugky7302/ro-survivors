@@ -1,3 +1,4 @@
+import type { MeleeContact } from '../events/melee-contact';
 import type { BattleSimulator } from './simulator';
 import { skillAtomSnapshotSchema } from '../skills/skill-atom-snapshot';
 import type { AtomDamageSource, SkillAtomImpactHost, SkillAtomTask, SkillProjectileSpawn } from '../skills/skill-atom-types';
@@ -71,7 +72,7 @@ interface BattleSimulationOperations extends BattleSimulator {
   releaseBoltDamage(monster: RuntimeMonster, amount: number): void;
   dealSkillDamage(params: Parameters<SkillExecutionHost['dealDirectDamage']>[0]): void;
   spawnSkillProjectile(p: SkillProjectileSpawn): void;
-  emitSkillFx(x: number, y: number, radius: number, fx: string, durationMs: number | undefined, target?: SkillPoint): void;
+  emitSkillFx(x: number, y: number, radius: number, fx: string, durationMs: number | undefined, target?: SkillPoint, deferredMelee?: MeleeContact): void;
   buildSkillHost(buffs: ActiveBuffSnapshot): SkillExecutionHost;
   advanceSkillDash(dtSec: number): void;
   arcanePull(origin: SkillPoint, radius: number, power: number): void;
@@ -111,7 +112,7 @@ interface BattleSimulationOperations extends BattleSimulator {
   spawnBossMinion(defId: string, x: number, y: number, sourceTier: MonsterTier, summonerId?: number): boolean;
   updateMonsterBehaviors(): void;
   applyZeroDamageHit(monster: RuntimeMonster, params: { readonly skillId: string; readonly element: string; readonly part?: string; readonly feedbackDelayMs?: number; readonly skillAtom?: true; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number }): void;
-  damageMonsterWithPipeline(params: { readonly zonePulse?: true; readonly monster: RuntimeMonster; readonly rawDamage: number; readonly skillId: string; readonly part?: string; /** 傷害事件與統計的分項，命中鉤子仍使用 part。 */ readonly damagePart?: string; readonly numberSeries?: DamageNumberSeries; readonly feedbackDelayMs?: number; readonly skillAtom?: true; readonly hitContext?: SkillHitContext; readonly autoCast?: boolean; readonly isBasic: boolean; readonly element: string; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number; }): void;
+  damageMonsterWithPipeline(params: { readonly zonePulse?: true; readonly monster: RuntimeMonster; readonly rawDamage: number; readonly skillId: string; readonly part?: string; /** 傷害事件與統計的分項，命中鉤子仍使用 part。 */ readonly damagePart?: string; readonly numberSeries?: DamageNumberSeries; readonly feedbackDelayMs?: number; readonly meleeContact?: MeleeContact; readonly skillAtom?: true; readonly hitContext?: SkillHitContext; readonly autoCast?: boolean; readonly isBasic: boolean; readonly element: string; readonly hitFlags?: SkillHitFlags; readonly fromX: number; readonly fromY: number; }): void;
   isRunSkillAllowed(id: string): boolean;
   restoreSightrasherCast(slot: RuntimeSkillSlot, value: unknown): void;
   applyEndowSplash(target: RuntimeMonster, baseDamage: number): void;
@@ -119,11 +120,11 @@ interface BattleSimulationOperations extends BattleSimulator {
   emitSkillHitSound(event: Extract<SkillAtomTask, { kind: 'playSound' }>['event'], skillId: string, delayMs?: number, skillAtom?: true): void;
   presentMonsterHit(monster: RuntimeMonster | undefined, event: Extract<BattleEvent, { type: 'damage' }>, hurtSound?: string): void;
   /** 結算最終傷害，致死時傳遞來源以決定可觸發的效果。 */
-  applyRawDamageToMonster(monster: RuntimeMonster, amount: number, crit: boolean, skillId: string, element?: string, status?: 'poison' | 'burn' | 'bleed', part?: string, feedbackDelayMs?: number, critTier?: number, suppressProcs?: boolean, numberSeries?: DamageNumberSeries, numberElementMult?: number, hitSound?: Extract<BattleEvent, { type: 'sfx' }>, skillAtom?: true, convertedBolt?: boolean): void;
+  applyRawDamageToMonster(monster: RuntimeMonster, amount: number, crit: boolean, skillId: string, element?: string, status?: 'poison' | 'burn' | 'bleed', part?: string, feedbackDelayMs?: number, critTier?: number, suppressProcs?: boolean, numberSeries?: DamageNumberSeries, numberElementMult?: number, hitSound?: Extract<BattleEvent, { type: 'sfx' }>, skillAtom?: true, convertedBolt?: boolean, melee?: MeleeContact): void;
   recordSkillDamage(skillId: string, part: string, effectiveDamage: number, hitAmount: number, killed: boolean): void;
   emitPetSpeech(speech: PetSpeechEvent): void;
   /** 發放獎勵並處理擊殺效果。轉換冰箭仍可觸發裝備。 */
-  killMonster(monster: RuntimeMonster, suppressProcs?: boolean, convertedBolt?: boolean): void;
+  killMonster(monster: RuntimeMonster, suppressProcs?: boolean, convertedBolt?: boolean, melee?: MeleeContact): void;
   advanceCharacterJob(gain: number): void;
   updateProjectiles(dtSec: number, dtMs: number, firstNewProjectileId: number): void;
   emitShieldEnd(projectile: RuntimeProjectile): void;

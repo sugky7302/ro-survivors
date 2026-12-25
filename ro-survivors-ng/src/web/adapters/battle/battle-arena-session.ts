@@ -30,15 +30,16 @@ import {
   CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS, playBattleAudio, resolveBattleBgmTrack,
 } from '@web/adapters/audio/battle';
 import { BattleScene } from './lib/battle-visuals';
-import type { BattleSceneDamageNumberOptions } from '@renderer';
+import type { BattleSceneDamageNumberOptions, MeleeContactPose } from '@renderer';
 import {
   canBattleClickMove, computeBattleClickPath, findClickWarp, resolveBattleMoveInput,
   type BattleClickBounds,
 } from '@game';
-import { BattlePhase, type BattleEvent, type BattleState } from '@game';
+import { BattlePhase, legacyMeleeFeedback, meleeContacts, meleeDamageTargets, type BattleEvent, type BattleState } from '@game';
 import type { StoryFrame } from '@game/presentation';
 import type { StoryController, StoryCommand, StoryMap } from '@game/stages';
 import { stageRegistry } from './stages/registry';
+import { MeleeContactTimeline } from './lib/melee-contact-timeline';
 
 const SIMULATION_HZ = 60;
 const STEP_MS = 1000 / SIMULATION_HZ;
@@ -106,6 +107,7 @@ export function bindBattleSceneTranslator(
 /** 一局戰鬥的畫布與執行期。掛載、輸入與釋放都由場景宿主負責。 */
 export class BattleArenaSession {
   private readonly events = new SessionEvents();
+  private readonly melee = new MeleeContactTimeline();
   private readonly driver = new GameSessionDriver();
   private readonly interpolation = new BattleInterpolation();
   private readonly cumulativeHitPitch = new CumulativeHitPitch();
@@ -191,6 +193,7 @@ export class BattleArenaSession {
     if (this.driver.signal.aborted) return;
     this.driver.dispose();
     this.events.clear();
+    this.melee.clear();
     this.battleSfx.resetSfx();
     this.input = null;
     this.scene?.dispose(options);
@@ -211,10 +214,11 @@ export class BattleArenaSession {
     if (this.driver.signal.aborted) return;
     this.manifest = manifest;
     for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
-    const monsterSounds = new Set([
+    const battleSounds = new Set([
+      'hit_sword', 'ef_hit2', 'attack_dagger',
       ...Object.values(RANGED_ATTACK_SOUNDS), ...Object.values(MONSTER_FUSE_SOUNDS), ...MONSTER_SUBSTITUTE_SOUND_IDS,
     ]);
-    for (const sound of monsterSounds) {
+    for (const sound of battleSounds) {
       const url = resolveManifestSoundUrl(manifest, sound);
       if (url) this.battleSfx.preloadSfx(url);
     }
@@ -351,6 +355,7 @@ export class BattleArenaSession {
 
   /** 重播跳轉或場景重建後重置插值。 */
   private resetInterpolation(): void {
+    this.melee.clear();
     this.previousBattleState = undefined;
     this.previousStoryFrame = undefined;
     this.renderAlpha = 1;
@@ -618,27 +623,51 @@ export class BattleArenaSession {
     if (!simulator || !state || this.driver.signal.aborted) return;
     const story = this.story;
     if (this.playback) this.replayTick.set(this.playback.tick);
-    const events = this.events.deliver({
+    let playerImpact = false;
+    const rawEvents = this.events.deliver({
       simulator, story, replay: !!this.activeReplay(),
       debug: this.options.debugEvents ? batch => this.recordExpDebug(batch) : undefined,
       onBattle: batch => this.hooks.onBattleEvents(batch),
-      onEffects: (batch, battle) => playBattleAudio(batch, {
-        player: this.battleSfx,
-        manifest: this.manifest,
-        pitch: this.cumulativeHitPitch,
-        pitchEnabled: this.preferences().cumulativeHitPitch,
-        playerImpact: !state.player.dead && hasPlayerImpact(battle),
-        critical: batch.some(criticalMonsterHitTier),
-      }),
-      onPresentation: batch => this.hooks.onPresentationEvents(state, batch),
+      onEffects: (_batch, battle) => { playerImpact = !state.player.dead && hasPlayerImpact(battle); },
+      onPresentation: () => {},
     });
     if (this.driver.signal.aborted) return;
-    if (scene) this.paintScene(scene, state, events, tick);
+    const now = performance.now();
+    const speed = this.presentationSpeed(state);
+    const attackRate = rawEvents.some(event => meleeContacts.has(event))
+      ? simulator.attackSpeedBreakdown()?.attacksPerSecond : undefined;
+    const interval = attackRate ? 1000 / attackRate : state.player.skills.find(skill => skill.isBasic)?.maxCooldownMs || 350;
+    const frame = this.melee.frame(rawEvents, now, interval, speed);
+    const sound = {
+      player: this.battleSfx, manifest: this.manifest,
+      pitch: this.cumulativeHitPitch, pitchEnabled: this.preferences().cumulativeHitPitch,
+    };
+    for (const contact of frame.audio) {
+      playBattleAudio(contact.events, { ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier) });
+    }
+    if (frame.events.length) {
+      playBattleAudio(frame.events, {
+        ...sound, playerImpact,
+        critical: frame.events.some(event => !legacyMeleeFeedback.has(event) && criticalMonsterHitTier(event)),
+      });
+      this.hooks.onPresentationEvents(state, frame.events);
+    }
+    if (this.driver.signal.aborted) return;
+    if (scene) this.paintScene(scene, state, frame.events, tick, now, speed, frame.pose);
     this.hooks.onPaint(state);
   }
 
-  /** 音效及介面都不讀取插值結果。暫停時保留最後一次取樣比例。 */
-  private paintScene(scene: BattleScene, state: BattleState, events: readonly BattleEvent[], tick: TickState): void {
+  /** 讓接觸時間軸與場景沿用相同的重播及戰鬥倍速。 */
+  private presentationSpeed(state: BattleState): number {
+    return this.activeReplay() ? this.replaySpeed() : state.cheat?.speed ?? (this.stageId === 'endless' ? this.towerSpeed()
+      : this.story ? 1 : state.difficulty.pace ?? 1);
+  }
+
+  /** 套用不影響 HUD 或模擬器的近戰畫面，再用同一幀時序繪製場景。 */
+  private paintScene(
+    scene: BattleScene, state: BattleState, events: readonly BattleEvent[], tick: TickState,
+    now: number, speed: number, melee?: MeleeContactPose,
+  ): void {
     const story = this.story;
     const demo = this.activeReplay();
     const replayFinished = demo && this.replayTick() >= demo.totalTicks;
@@ -649,14 +678,13 @@ export class BattleArenaSession {
     else if (!paused) {
       this.renderAlpha = replayRate < 1 ? Math.min(1, (this.playback?.remainder ?? 0) + tick.alpha * replayRate) : tick.alpha;
     }
-    const speed = demo ? this.replaySpeed() : state.cheat?.speed ?? (this.stageId === 'endless' ? this.towerSpeed()
-      : story ? 1 : state.difficulty.pace ?? 1);
     const visualDelta = paused || this.presentationPaused ? 0 : tick.renderDeltaMs;
     this.presentationPaused = paused;
     const visualState = this.interpolation.sample(this.previousBattleState, state, this.renderAlpha);
     const storyFrame = interpolateStoryFrame(this.previousStoryFrame, story?.frame, this.renderAlpha);
-    scene.render(visualState, events, storyFrame, {
+    scene.render(this.melee.scene(visualState, now), events, storyFrame, {
       deltaMs: visualDelta, speed, visibleFrameMs: tick.renderDeltaMs, alpha: this.renderAlpha,
+      ...(melee && { melee, contactTargets: meleeDamageTargets }),
     });
   }
 

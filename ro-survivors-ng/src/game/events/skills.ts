@@ -21,4 +21,6 @@ export type SkillEvent =
       readonly dirX: number;
       readonly dirY: number;
       readonly castAction: 'cast' | 'attack';
+      /** 僅呈現轉接器提供，以 Renderer 的可見戰鬥時間量測首次接觸。 */
+      readonly contactDelayMs?: number;
     };

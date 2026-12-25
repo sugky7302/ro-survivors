@@ -11,6 +11,7 @@ import { CumulativeHitPitch } from '@web/adapters/audio/battle';
 import { BattleInterpolation } from '@renderer';
 import { type BattleEvent, type BattleState } from '@game';
 import { BattleArenaSession } from './battle-arena-session';
+import { MeleeContactTimeline } from './lib/melee-contact-timeline';
 
 const character = createCharacter({
   name: 'Trace', job: 'mage', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
@@ -45,7 +46,7 @@ function mount(replay?: LocalTowerReplay) {
     state: BattleState;
     scene: typeof scene | null;
   }, {
-    simulator, state, driver, hooks, events: new SessionEvents(), battleSfx,
+    simulator, state, driver, hooks, events: new SessionEvents(), melee: new MeleeContactTimeline(), battleSfx,
     options: { config }, activeReplay: () => replay ?? null,
     playback: replay && new TowerPlayback(replay, simulator, base, state),
     replayPlaying: signal(true), replaySpeed: signal(1), replayTick: signal(0),

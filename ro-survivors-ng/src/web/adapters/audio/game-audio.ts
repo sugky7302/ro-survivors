@@ -22,6 +22,7 @@ export class GameAudio {
   private currentBgm: BgmId | null = null;
   private readonly preloadedSfx = new Map<string, Promise<ArrayBuffer | null>>();
   private readonly bufferCache = new Map<string, AudioBuffer>();
+  private readonly sfxOnsets = new WeakMap<AudioBuffer, number>();
 
   /** 監聽視窗焦點及解鎖手勢。擁有者離場時須呼叫 dispose。 */
   constructor(config: AudioConfig = DEFAULT_AUDIO_CONFIG) {
@@ -154,13 +155,16 @@ export class GameAudio {
           readonly voiceKey?: string;
           readonly pan?: number;
           readonly playbackRate?: number;
+          readonly audibleAtMs?: number;
+          readonly maxDurationMs?: number;
+          readonly signal?: AbortSignal;
           readonly group?: Exclude<AudioGroup, 'master' | 'music'>;
         } = 'sfx',
   ): Promise<void> {
     const generation = this.generation;
     const opts = typeof options === 'string' ? { group: options } : options;
-    const { volume = 1, limit = 4, minIntervalMs = 0, voiceKey = url, pan = 0, group = 'sfx', playbackRate } = opts;
-    if (this.disposed || this.muted) return;
+    const { volume = 1, limit = 4, minIntervalMs = 0, voiceKey = url, pan = 0, group = 'sfx', playbackRate, audibleAtMs, maxDurationMs, signal } = opts;
+    if (this.disposed || this.muted || signal?.aborted) return;
     // 瀏覽器尚未收到手勢時略過這次音效。之後由正常手勢解鎖。
     if (globalThis.navigator?.userActivation?.hasBeenActive === false) return;
     this.unlock();
@@ -172,10 +176,12 @@ export class GameAudio {
     if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
 
     const buffer = await this.loadBuffer(url).catch(() => null);
-    if (!buffer || this.disposed || this.muted || generation !== this.generation) return;
+    if (!buffer || this.disposed || this.muted || signal?.aborted || generation !== this.generation) return;
     if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
     // 資料解碼完成後才檢查起音時間，避免並行載入讓同音效一起開始。
-    const time = ctx.currentTime;
+    const scheduled = audibleAtMs === undefined ? undefined : this.contactAudioTime(ctx, buffer, audibleAtMs, playbackRate ?? 1);
+    if (scheduled === null) return;
+    const time = scheduled?.start ?? ctx.currentTime;
     if (time < (this.nextSfxAt.get(voiceKey) ?? 0)) return;
     if (minIntervalMs > 0) this.nextSfxAt.set(voiceKey, time + minIntervalMs / 1000);
 
@@ -184,9 +190,18 @@ export class GameAudio {
     if (playbackRate !== undefined) source.playbackRate.value = playbackRate;
     const groupGain = this.gains.get(group) ?? ctx.destination;
     let node: AudioNode = groupGain;
-    if (volume !== 1) {
+    const duration = scheduled && maxDurationMs !== undefined
+      ? Math.min(maxDurationMs / 1000, (buffer.duration - scheduled.offset) / (playbackRate ?? 1)) : undefined;
+    if (duration !== undefined && duration <= 0) return;
+    const stopAt = duration === undefined ? undefined : time + duration;
+    if (volume !== 1 || stopAt !== undefined) {
       const gain = ctx.createGain();
       gain.gain.value = volume;
+      if (stopAt !== undefined) {
+        // 攻擊間距縮短時讓前一聲自然收尾，保留聲部給下一次接觸。
+        gain.gain.setValueAtTime(volume, Math.max(time, stopAt - 0.015));
+        gain.gain.linearRampToValueAtTime(0, stopAt);
+      }
       gain.connect(groupGain);
       node = gain;
     }
@@ -197,16 +212,53 @@ export class GameAudio {
       node = panner;
     }
     source.connect(node);
+    const cancel = () => source.stop();
+    signal?.addEventListener('abort', cancel, { once: true });
     source.onended = () => {
+      signal?.removeEventListener('abort', cancel);
       // 換局後延遲抵達的 ended 不可扣除新局聲部。
       if (!this.sources.delete(source)) return;
       const count = this.activeVoices.get(voiceKey) ?? 0;
       if (count <= 1) this.activeVoices.delete(voiceKey);
       else this.activeVoices.set(voiceKey, count - 1);
     };
-    source.start();
+    if (scheduled) source.start(scheduled.start, scheduled.offset);
+    else source.start();
+    if (stopAt !== undefined) source.stop(stopAt);
     this.sources.add(source);
     this.activeVoices.set(voiceKey, (this.activeVoices.get(voiceKey) ?? 0) + 1);
+  }
+
+  /** 將可聽起音映射到音訊輸出時鐘。錯過整個起音窗口時略過音效。 */
+  private contactAudioTime(
+    ctx: AudioContext, buffer: AudioBuffer, audibleAtMs: number, rate: number,
+  ): { start: number; offset: number } | null {
+    const stamp = ctx.getOutputTimestamp?.();
+    const desired = stamp?.performanceTime && stamp.contextTime !== undefined
+      ? stamp.contextTime + (audibleAtMs - stamp.performanceTime) / 1000
+      : ctx.currentTime + (audibleAtMs - performance.now()) / 1000 - ctx.baseLatency - (ctx.outputLatency || 0);
+    if (desired < ctx.currentTime - 0.025) return null;
+    const nominal = desired - this.audibleOnset(buffer) / rate;
+    const start = Math.max(ctx.currentTime, nominal);
+    return { start, offset: Math.max(0, start - nominal) * rate };
+  }
+
+  /** 快取素材達到峰值 2.5% 的時間，保留原波形並補償安靜的檔頭。 */
+  private audibleOnset(buffer: AudioBuffer): number {
+    const cached = this.sfxOnsets.get(buffer);
+    if (cached !== undefined) return cached;
+    let earliest = buffer.length;
+    for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+      const wave = buffer.getChannelData(channel);
+      let peak = 0;
+      for (const sample of wave) peak = Math.max(peak, Math.abs(sample));
+      const threshold = Math.max(0.001, peak * 0.025);
+      const index = wave.findIndex(sample => Math.abs(sample) >= threshold);
+      if (index >= 0) earliest = Math.min(earliest, index);
+    }
+    const onset = earliest === buffer.length ? 0 : earliest / buffer.sampleRate;
+    this.sfxOnsets.set(buffer, onset);
+    return onset;
   }
 
   /** 在介面聲道合成短促的降頻提示音，靜音或尚未解鎖時略過。 */
