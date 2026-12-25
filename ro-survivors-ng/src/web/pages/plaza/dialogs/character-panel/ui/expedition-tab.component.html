@@ -1,45 +1,89 @@
 @let current = plan();
-<div class="summary">
-  @if (options().length) {
-    <label>{{ 'character.talentLoadout.title' | translate }}
-      <select #choice [value]="selected() ?? ''" (change)="selectLoadout(choice.value)">
-        <option value="">{{ 'character.talentLoadout.current' | translate }}</option>
-        @for (item of options(); track item.name) {
-          <option [value]="item.name" [disabled]="!item.valid" [selected]="item.name === selected()">
-            {{ item.name }}{{ item.valid ? '' : ' · ' + ('character.talentLoadout.invalid' | translate) }}
-          </option>
-        }
-      </select>
-    </label>
+<section class="overview-card">
+  <div class="summary">
+    <div class="summary-group">
+      @if (options().length) {
+        <label class="loadout-field">
+          <span class="field-label">{{ 'character.talentLoadout.title' | translate }}</span>
+          <select #choice [value]="selected() ?? ''" (change)="selectLoadout(choice.value)">
+            <option value="">{{ 'character.talentLoadout.current' | translate }}</option>
+            @for (item of options(); track item.name) {
+              <option [value]="item.name" [disabled]="!item.valid" [selected]="item.name === selected()">
+                {{ item.name }}{{ item.valid ? '' : ' · ' + ('character.talentLoadout.invalid' | translate) }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+      <span class="stat-chip">{{ 'character.expedition.basic' | translate }} <b>{{ preview().basic | translate }}</b></span>
+      <span class="stat-chip tabular">{{ 'character.expedition.activeSlots' | translate }} <b>{{ preview().activeSlots }}</b></span>
+      <span class="stat-chip tabular">{{ 'character.expedition.points' | translate }} <b class="accent">{{ preview().spent }} / {{ pointsLeft() }}</b></span>
+    </div>
+    <button type="button" roButton size="small" (click)="presets.emit()">{{ 'character.expedition.presets' | translate }}</button>
+  </div>
+
+  <div class="summary quota-row" aria-live="polite">
+    <div class="summary-group">
+      <span class="quota-item">
+        <span class="quota-star" aria-hidden="true">★</span>
+        {{ 'character.expedition.currentCore' | translate }}
+        <b class="primary">{{ coreName() | translate }}</b>
+      </span>
+      <span class="quota-sep" aria-hidden="true">|</span>
+      <span class="quota-item tabular">
+        {{ 'character.expedition.left' | translate }}
+        <b>{{ current.pool.length - current.banished.length }}</b>
+      </span>
+      <span class="quota-sep" aria-hidden="true">|</span>
+      @if (unlocked()) {
+        <span class="quota-item tabular">
+          {{ 'character.expedition.banned' | translate }}
+          <b class="danger">{{ current.banished.length }}</b> / {{ current.limit }}
+          <span class="banish-bar" aria-hidden="true">
+            <span class="banish-bar-fill" [style.width.%]="banishPct()"></span>
+          </span>
+        </span>
+      } @else {
+        <span class="locked-pill">{{ 'character.expedition.banishLocked' | translate }}</span>
+      }
+    </div>
+    <button type="button" roButton size="small" [disabled]="!unlocked() || !current.banished.length"
+      (click)="resetBanished()">{{ 'character.expedition.reset' | translate }}</button>
+  </div>
+
+  <p role="status" class="status-banner" [class.locked]="!unlocked()"
+    [class.full]="unlocked() && current.banished.length >= current.limit">{{ (!unlocked() ? 'character.expedition.lock' :
+    current.banished.length >= current.limit ? 'character.expedition.full' : 'character.expedition.hint') | translate }}</p>
+  @if (adjusted()) {
+    <p role="alert" class="alert-banner">{{ 'character.expedition.changed' | translate }}</p>
   }
-  <span>{{ 'character.expedition.basic' | translate }} <b>{{ preview().basic | translate }}</b></span>
-  <span>{{ 'character.expedition.activeSlots' | translate }} <b>{{ preview().activeSlots }}</b></span>
-  <span>{{ 'character.expedition.points' | translate }} {{ preview().spent }} / {{ pointsLeft() }}</span>
-  <button type="button" roButton size="small" (click)="presets.emit()">{{ 'character.expedition.presets' | translate }}</button>
-</div>
-<div class="summary" aria-live="polite">
-  <b>{{ 'character.expedition.left' | translate }} {{ current.pool.length - current.banished.length }}</b>
-  <span>{{ 'character.expedition.banned' | translate }} {{ current.banished.length }} / {{ current.limit }}</span>
-  <button type="button" roButton size="small" [disabled]="!unlocked() || !current.banished.length"
-    (click)="draft.set({...source(), core: current.core, banished: []})">{{ 'character.expedition.reset' | translate }}</button>
-</div>
-<p role="status">{{ (!unlocked() ? 'character.expedition.lock' : current.banished.length >= current.limit ?
-  'character.expedition.full' : 'character.expedition.hint') | translate }}</p>
-@if (adjusted()) { <p role="alert">{{ 'character.expedition.changed' | translate }}</p> }
+</section>
+
 <div class="pool">
   @for (skill of current.pool; track skill.id) {
     @let banned = current.banished.includes(skill.id);
     @let main = current.core === skill.id;
     <article [class.main]="main" [class.banned]="banned">
       <header>
-        @if (icons()[skill.id]; as icon) { <img [src]="icon" alt="" /> }
-        <b>{{ skill.name | translate }}</b>
+        <div class="card-id">
+          <span class="icon-slot">
+            @if (icons()[skill.id]; as icon) { <img [src]="icon" alt="" /> }
+          </span>
+          <div class="skill-meta">
+            <b>{{ skill.name | translate }}</b>
+            <small class="tabular">{{ 'character.expedition.weight' | translate }} {{ banned ? 0 : skill.weight }}
+              @if (skill.level) { · {{ 'character.expedition.gear' | translate }} +{{ skill.level }} }
+            </small>
+          </div>
+        </div>
+        @if (main) {
+          <span class="badge core">{{ 'character.expedition.coreBadge' | translate }}</span>
+        } @else if (banned) {
+          <span class="badge banned-badge">{{ 'character.expedition.banned' | translate }}</span>
+        }
       </header>
-      <small>{{ 'character.expedition.weight' | translate }} {{ banned ? 0 : skill.weight }}
-        @if (skill.level) { · {{ 'character.expedition.gear' | translate }} +{{ skill.level }} }
-      </small>
       <div class="controls">
-        <button type="button" [attr.data-core]="skill.id" [attr.aria-pressed]="main" [disabled]="banned"
+        <button type="button" class="core-btn" [attr.data-core]="skill.id" [attr.aria-pressed]="main" [disabled]="banned"
           [attr.aria-label]="(skill.name | translate) + ' ' + ('character.expedition.core' | translate)"
           (click)="setCore(main ? '' : skill.id)">{{ main ? '★' : '☆' }} {{ 'character.expedition.core' | translate }}</button>
         <button type="button" class="ban" [attr.aria-pressed]="banned"
@@ -50,14 +94,26 @@
     </article>
   }
 </div>
-<details>
-  <summary>{{ 'skill.timing.title' | translate }}</summary>
-  @for (skill of details(); track skill.id) {
-    <section>
-      <b>{{ skill.name | translate }}</b>
-      @for (row of skill.rows; track row.label) {
-        <span>{{ row.label | translate }} {{ row.value }}</span>
+
+<details class="timing-card" [open]="timingOpen()" (toggle)="onTimingToggle($event)">
+  <summary class="timing-head">
+    <span class="timing-left">
+      <span class="timing-caret" aria-hidden="true">{{ timingOpen() ? '▾' : '▸' }}</span>
+      <span class="timing-title">{{ 'skill.timing.title' | translate }}</span>
+      @if (timingSummary(); as brief) {
+        <span class="timing-summary tabular">{{ brief }}</span>
       }
-    </section>
-  }
+    </span>
+    <span class="timing-action">{{ (timingOpen() ? 'character.expedition.collapseDetails' : 'character.expedition.expandDetails') | translate }}</span>
+  </summary>
+  <div class="timing-body">
+    @for (skill of details(); track skill.id) {
+      <section>
+        <b>{{ skill.name | translate }}</b>
+        @for (row of skill.rows; track row.label) {
+          <span class="tabular">{{ row.label | translate }} {{ row.value }}</span>
+        }
+      </section>
+    }
+  </div>
 </details>

@@ -921,3 +921,31 @@ it.each(['sell', 'discard'] as const)('批量 %s 只更新一次倉庫，歸還�
   expect(stash.cards[4001]).toBe(2);
   expect(stash.kafra).toBe(mode === 'sell' ? 520 : 500);
 });
+
+it('出征配置呈現鎖定提示、配額進度條、核心與放逐徽章及可折疊計時摘要', async () => {
+  const { fixture } = await createFixture({ job: 'mage' });
+  await TestBed.inject(TranslateService).setLocale('zh-TW');
+  const root: HTMLElement = fixture.nativeElement;
+  selectTab(fixture, 1);
+
+  expect(root.querySelector('ro-expedition-tab .locked-pill')).toBeTruthy();
+  expect(root.querySelector('ro-expedition-tab .status-banner.locked')).toBeTruthy();
+  expect(root.querySelector('ro-expedition-tab .banish-bar')).toBeNull();
+  expect(root.querySelector('ro-expedition-tab .timing-summary')?.textContent?.trim().length).toBeGreaterThan(0);
+
+  vi.spyOn(fixture.componentInstance, 'banishUnlocked').mockReturnValue(true);
+  fixture.detectChanges();
+  click(fixture, '[data-core="firebolt"]');
+  click(fixture, '.pool .ban:not(:disabled)');
+
+  expect(root.querySelector('ro-expedition-tab .locked-pill')).toBeNull();
+  expect(root.querySelector('ro-expedition-tab .banish-bar-fill')?.getAttribute('style')).toContain('width: 25%');
+  expect(root.querySelector('ro-expedition-tab article.main .badge.core')?.textContent?.trim()).toBe('★ 核心');
+  expect(root.querySelector('ro-expedition-tab article.banned .badge.banned-badge')?.textContent?.trim()).toBe('已放逐');
+
+  const details = root.querySelector<HTMLDetailsElement>('ro-expedition-tab details.timing-card')!;
+  details.open = true;
+  details.dispatchEvent(new Event('toggle'));
+  fixture.detectChanges();
+  expect(root.querySelector('ro-expedition-tab .timing-action')?.textContent?.trim()).toBe('收合詳情');
+});

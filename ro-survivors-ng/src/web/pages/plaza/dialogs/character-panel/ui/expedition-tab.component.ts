@@ -1,7 +1,7 @@
 import { getRemainingTalentPoints, ACTIVE_SKILL_SPECS } from '@game/skills';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { timingRows } from '@web/ui/skill';
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, signal } from '@angular/core';
 import { expeditionTalents, validTalentLoadout, type Character } from '@game/characters';
 import { previewExpedition, resolveExpedition, type ExpeditionSelection } from '@game/equipment';
 import type { AccountStash } from '@game/inventory';
@@ -23,6 +23,7 @@ export class ExpeditionTabComponent {
   readonly draft = model<ExpeditionSelection>();
   readonly apply = output<ExpeditionSelection>();
   readonly presets = output<void>();
+  readonly timingOpen = signal(false);
   readonly options = computed(() => this.character().talentLoadouts?.map(item => ({
     name: item.name, valid: validTalentLoadout(this.character(), item),
   })) ?? []);
@@ -57,6 +58,21 @@ export class ExpeditionTabComponent {
   readonly coreName = computed(() =>
     this.preview().pool.find(skill => skill.id === this.plan().core)?.name ?? 'character.expedition.none',
   );
+  readonly banishPct = computed(() => {
+    const { banished, limit } = this.plan();
+    return limit > 0 ? Math.min(100, Math.round((banished.length / limit) * 100)) : 0;
+  });
+  readonly timingSummary = computed(() => {
+    this.i18n.locale();
+    return this.details()
+      .slice(0, 3)
+      .map((entry) => {
+        const name = this.i18n.t(entry.name);
+        const brief = entry.rows.slice(0, 2).map((row) => row.value).join(' / ');
+        return brief ? `${name} ${brief}` : name;
+      })
+      .join(' · ');
+  });
   readonly adjusted = computed(() => {
     const source = this.source();
     return source && (source.core !== this.plan().core || source.banished?.length !== this.plan().banished.length);
@@ -81,6 +97,18 @@ export class ExpeditionTabComponent {
     const remove = banished.includes(id);
     if (!remove && banished.length >= limit) return;
     this.draft.set({ ...this.source(), core, banished: remove ? banished.filter(value => value !== id) : [...banished, id] });
+  }
+
+  /** 清空草稿放逐清單，同時保留目前核心與天賦配置。 */
+  resetBanished(): void {
+    const { core } = this.plan();
+    this.draft.set({ ...this.source(), core, banished: [] });
+  }
+
+  /** 同步計時預覽折疊狀態，更新展開／收合提示文字。 */
+  onTimingToggle(event: Event): void {
+    const el = event.target as HTMLDetailsElement | null;
+    this.timingOpen.set(Boolean(el?.open));
   }
 
   /** 僅提交換裝後仍合法的識別碼。 */
