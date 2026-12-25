@@ -111,6 +111,10 @@
   </ng-template>
   @if (activeReplay(); as demo) {
     <battle-demo-bar
+      [class.compact-replay]="compactHud()"
+      [class.landscape-replay]="hudLayout() === 'landscape'"
+      [class.tall-replay]="hudLayout() === 'tall'"
+      [class.inspecting]="!!activeDrawer()"
       [replay]="demo"
       [tick]="replayTick()"
       [totalTicks]="demo.totalTicks"

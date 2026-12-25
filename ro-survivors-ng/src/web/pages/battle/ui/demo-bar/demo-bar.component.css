@@ -124,3 +124,28 @@
   background: var(--ro-panel-2);
   border: 1px solid var(--ro-line);
 }
+
+
+/* 窄版回放控制列與戰鬥抽屜共用視野，保留底部技能及切換鍵。 */
+:host(.compact-replay) .demo-bar {
+  bottom: calc(107px + max(8px, env(safe-area-inset-bottom)));
+  width: min(640px, calc(100% - max(10px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right))));
+  max-height: min(32dvh, 300px);
+}
+:host(.compact-replay) .demo-bar :is(button, select, input, summary) { min-block-size: 44px; min-inline-size: 44px; }
+:host(.compact-replay.inspecting) .demo-bar { visibility: hidden; }
+
+@media (max-width: 760px) and (min-height: 780px) and (orientation: portrait) {
+  :host(.compact-replay) .demo-bar { bottom: calc(107px + max(30px, env(safe-area-inset-bottom))); }
+}
+
+:host(.landscape-replay) .demo-bar {
+  inset: auto auto calc(56px + max(8px, env(safe-area-inset-bottom))) max(8px, env(safe-area-inset-left));
+  width: min(360px, 42vw);
+  max-height: min(50dvh, 220px);
+}
+
+:host(.tall-replay) .demo-bar {
+  bottom: calc(clamp(58px, 7.4vw, 100px) + clamp(65px, 7vw, 100px) + 9px + max(8px, env(safe-area-inset-bottom)));
+  font-size: var(--fs-lg);
+}
