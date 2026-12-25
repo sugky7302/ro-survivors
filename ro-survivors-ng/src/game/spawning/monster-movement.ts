@@ -247,10 +247,13 @@ export function updateMonstersMovementAndAttacks(
     if (playerDead || stopped || blinded) continue;
 
     // 近戰接觸攻擊（對齊 `M < p.def.radius + 16 && p.attackCd <= 0`）
-    if (!hasBossAttacks && m.damage > 0 && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
+    const canUseMelee = m.damage > 0 || m.defId === 'moss_lantern';
+    if (!hasBossAttacks && canUseMelee && dist < m.radius + PLAYER_COLLISION_RADIUS && m.attackCooldownMs <= 0
       && hasWalkableLine(bounds.isWalkable, m.x, m.y, decoy?.x ?? playerX, decoy?.y ?? playerY, bounds.walkCells)) {
       m.attackCooldownMs = MONSTER_MELEE_COOLDOWN_SEC * 1000;
       m.meleeAnimLeftMs = MONSTER_ATTACK_ANIMATION_MS;
+      // 斐揚森林的倍率可能將苔燈菇攻擊取整為零。前撞仍播放，且不派送命中。
+      if (m.damage <= 0) continue;
       if (decoy) host.onDecoyHit?.(m, decoy.mirror);
       else host.onMonsterMeleeHit(m);
       continue;

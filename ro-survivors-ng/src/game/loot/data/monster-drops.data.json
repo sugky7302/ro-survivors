@@ -725,6 +725,7 @@
     }
   ],
   "dropAliases": {
+    "moss_lantern": "spore",
     "tide_sentry": "king_dramoh",
     "tide_spirit": "strouf",
     "deep_tide_lord": "kraken"

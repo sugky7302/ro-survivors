@@ -539,7 +539,9 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
   }
 
   // 單機元宵節依原作保留蛇王蛋的掉落例外。
-  const petDef = PET_CATALOG.find((p) => p.id === monster.defId);
+  // 苔燈菇分走魔菇的出場名額，兩者也共用同一個寵物蛋來源及去重條件。
+  const petDropSource = monster.defId === 'moss_lantern' ? 'spore' : monster.defId;
+  const petDef = PET_CATALOG.find((p) => p.id === petDropSource);
   const allowsPetEgg = petDef && (seasonalLoot
     ? input.stageId === 'snow_festival' ? petDef.id === 'garm' && isMvp
       : seasonalLoot.allowsEgg(petDef.id, Boolean(resolveFestivalActivity(input.stageId)?.rare))

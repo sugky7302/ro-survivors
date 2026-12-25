@@ -141,3 +141,24 @@ it.each(['maze', 'orc_village'])('%s 的新舊狩獵局編碼後仍沿用原版�
     expect(restored.simulator.toSnapshot(101).hunt).toEqual(snap.hunt);
   }
 });
+
+it('斐揚森林續玩維持原狩獵版本，新局才啟用苔燈菇分流', () => {
+  const stageId = 'payon';
+  const freshHunt = prepareHunt(getWorldEntryForStage(stageId)!, DEFAULT_DIFFICULTY)!;
+  expect(freshHunt.selection.version).toBe(2);
+  const init = { ...config, stageId, hunt: freshHunt };
+  const flag = { waveState: { script: { payonMossLantern: true } } };
+  for (const version of [1, 2] as const) {
+    const run = startExpedition({ ...init, hunt: { ...freshHunt, selection: { ...freshHunt.selection, version } } }, options);
+    run.simulator.step(16, { moveX: 0, moveY: 0 });
+    const saved = decodeRunSnapshot(encodeRunSnapshot(run.simulator.toSnapshot(100)))!;
+    const resumed = startExpedition({ ...init, hunt: undefined }, { ...options, seed: 9 }, saved);
+    expect(resumed.simulator.toSnapshot(101).hunt).toEqual(saved.hunt);
+    expect(resumed.simulator.toSnapshot(101).hunt?.selection.version).toBe(version);
+    if (version === 2) expect(resumed.simulator).toMatchObject(flag);
+    else expect(resumed.simulator).not.toMatchObject(flag);
+  }
+  const withoutHunt = startExpedition(init, options).simulator.toSnapshot(100);
+  const legacy = startExpedition(init, options, { ...withoutHunt, hunt: undefined });
+  expect(legacy.simulator).not.toMatchObject(flag);
+});
