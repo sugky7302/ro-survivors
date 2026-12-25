@@ -15,6 +15,7 @@ import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses } from '../char
 import { TALENT_CATALOG } from '../talents/talents.catalog';
 import { commonTalents, gunpowderBashCard, talentCards } from '../progression/talent-cards';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
+import { refreshGunpowderBashCooldown } from './battle-gunpowder-bash';
 import { applySkillUpgrade, createRuntimeSkillSlot, isPassiveSkill } from '../skills/skill-executor';
 import { EVOLVE_EFFECT } from '../skills/mechanic-cards.catalog';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -214,6 +215,8 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
         this.config = { ...this.config, expeditionPlan: { ...plan, pickedTalents },
           character: { ...this.config.character, talents: pickedTalents } };
         this.recomputeStats(false);
+        const bash = this.skills.find(slot => !slot.isBasic && slot.id === 'bash');
+        if (bash) refreshGunpowderBashCooldown(bash);
         break;
       }
       const common = commonTalents.find(key => key === id);

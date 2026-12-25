@@ -11,7 +11,7 @@ export const GUNPOWDER_BASH = {
   row: 4,
   col: 5,
   maxRank: 1,
-  icon: 'sm_magnum',
+  icon: 'gunpowder_bash',
   nameKey: 'talent.gunpowderBash.name',
   descriptionKeys: ['talent.gunpowderBash.description'],
 } as const satisfies TalentNodeDefinition;

@@ -621,6 +621,10 @@ export function applyRawDamageToMonster(
     if (hurtSound) meleeContact.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
     meleeDamageTargets.set(event, monster.id);
     atMeleeContact(event, meleeContact);
+    if (isGunpowderDamage) {
+      meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: monster.radius,
+        fx: 'fx_gunpowder_bash_ignite', durationMs: 350 });
+    }
     if (!isGunpowderDamage && !meleeContact.gunpowderBash) {
       meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 44, fx: `fx_${skillId}`, durationMs: 320 });
     }

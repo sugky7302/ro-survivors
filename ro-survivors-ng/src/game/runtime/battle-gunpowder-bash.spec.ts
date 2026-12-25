@@ -126,14 +126,20 @@ describe('火藥狂擊', () => {
     expect(sim.gearEffectState.cooldowns['injustice']).toBeUndefined();
   });
 
-  it('目標持續在狂擊射程內時，沿用五秒基礎冷卻並在十秒內出現火圈', () => {
+  it('選卡只清除狂擊冷卻一次，保留固定動作及怒爆冷卻', () => {
     const { sim } = run({ phasedSkills: true, training: true });
     enemy(sim, 44, 0);
     firstLevel(sim);
     const bashSlot = sim.skills.find(skill => skill.id === 'bash')!;
-    bashSlot.cooldownMs = 5000;
+    const magnum = sim.skills.find(skill => skill.id === 'magnum')!;
+    bashSlot.phases = { id: 'bash', actionMs: 120, castMs: 0, cooldownMs: 5000 };
+    bashSlot.cooldownMs = 5120;
+    magnum.cooldownMs = 6500;
     sim.choosePickerOption(0);
-    expect(bashSlot.cooldownMs).toBe(5000);
+    expect(bashSlot.cooldownMs).toBe(120);
+    expect(bashSlot.phases).toMatchObject({ actionMs: 120, cooldownMs: 0 });
+    expect(magnum.cooldownMs).toBe(6500);
+    expect(sim.drainEvents()).not.toContainEqual(expect.objectContaining({ type: 'skill_cast' }));
     let firstRingMs: number | undefined;
     for (let step = 0; step < 600; step++) {
       sim.step(1000 / 60, { moveX: 0, moveY: 0 });
@@ -142,11 +148,34 @@ describe('火藥狂擊', () => {
         break;
       }
     }
-    expect(firstRingMs).toBeGreaterThanOrEqual(4980);
-    expect(firstRingMs).toBeLessThan(10_000);
+    expect(firstRingMs).toBeGreaterThanOrEqual(120);
+    expect(firstRingMs).toBeLessThan(170);
+    expect(bashSlot.phases?.cooldownMs).toBeGreaterThan(4000);
   });
 
-  it('快照可還原首級待選卡與已選天賦。選卡本身不攻擊或清除冷卻', () => {
+  it('未選卡維持原選敵。選卡後挑射程內涵蓋最多者，同數挑最近者', () => {
+    const { sim } = run();
+    const lone = enemy(sim, 40, 0);
+    const nearer = enemy(sim, -82, 0);
+    enemy(sim, -87, 15);
+    const sideEnemies = [enemy(sim, -135, 5), enemy(sim, -141, -25), enemy(sim, -144, 28)];
+    bash(sim);
+    expect(lone.hp).toBeLessThan(lone.maxHp);
+    expect(nearer.hp).toBe(nearer.maxHp);
+    firstLevel(sim);
+    sim.choosePickerOption(0);
+    const result = bash(sim);
+    expect(result.events).toContainEqual(expect.objectContaining({
+      type: 'fx', fx: 'fx_gunpowder_bash', x: nearer.x, y: nearer.y,
+    }));
+    for (const monster of sideEnemies) {
+      expect(result.contact?.events).toContainEqual(expect.objectContaining({
+        type: 'fx', fx: 'fx_gunpowder_bash_ignite', x: monster.x, y: monster.y,
+      }));
+    }
+  });
+
+  it('快照可還原首級待選卡與選卡後的冷卻。載入已選天賦不會再重置冷卻', () => {
     const { config, sim } = run();
     firstLevel(sim);
     const hand = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(1)))!;
@@ -157,11 +186,13 @@ describe('火藥狂擊', () => {
     const bashSlot = loaded.skills.find(skill => skill.id === 'bash')!;
     bashSlot.cooldownMs = 4000;
     loaded.choosePickerOption(0);
-    expect(bashSlot.cooldownMs).toBe(4000);
+    expect(bashSlot.cooldownMs).toBe(0);
     expect(loaded.drainEvents()).not.toContainEqual(expect.objectContaining({ type: 'skill_cast' }));
+    bashSlot.cooldownMs = 3456;
     const saved = decodeRunSnapshot(encodeRunSnapshot(loaded.toSnapshot(2)))!;
     sim.fromSnapshot(saved, config);
     expect(sim.config.expeditionPlan?.pickedTalents?.[GUNPOWDER_BASH.id]).toBe(1);
+    expect(sim.skills.find(skill => skill.id === 'bash')?.cooldownMs).toBeCloseTo(3456);
     enemy(sim, 40, 0);
     expect(bash(sim).events.some(event => event.type === 'fx' && event.fx === 'fx_gunpowder_bash')).toBe(true);
   });

@@ -150,8 +150,8 @@ export interface SkillExecutionHost {
   readonly skillHitContext?: SkillHitContext;
   /** 單次直接近戰施放的呈現資料，僅由共用接觸入口提供。 */
   readonly meleeContact?: MeleeContact;
-  /** 局內已選連動，且狂擊與怒爆均可使用。 */
-  readonly gunpowderBash?: true;
+  /** 局內已選連動且雙技能可用時，依火圈涵蓋數選取狂擊目標。 */
+  readonly gunpowderBashTargets?: SkillExecutionHost['findNearestEnemies'];
   readonly rng: () => number;
   /** 登記自然普攻，並在匠擊就緒時回傳本擊的半徑倍率。 */
   registerArtisanAttack?(): number | undefined;

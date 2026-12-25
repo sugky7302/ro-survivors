@@ -7,7 +7,8 @@ const contactSkills = new Set(['atk_sword', 'atk_twohand', 'atk_spear', 'atk_lan
 
 /** 補上共用武器接觸資料，保留單體技能現有的目標、傷害結算和事件內容。 */
 export function withDirectMeleeContact(host: SkillExecutionHost, spec: ActiveSkillSpec): SkillExecutionHost {
-  const gunpowderBash = spec.id === 'bash' && host.gunpowderBash === true;
+  const gunpowderBashTargets = spec.id === 'bash' ? host.gunpowderBashTargets : undefined;
+  const gunpowderBash = gunpowderBashTargets !== undefined;
   if ((!gunpowderBash && !contactSkills.has(spec.id)) || host.skillHitContext?.copy || host.skillHitContext?.extraEcho ||
       host.skillHitContext?.triggerOrigin) return host;
   const contact: MeleeContact = {
@@ -20,6 +21,7 @@ export function withDirectMeleeContact(host: SkillExecutionHost, spec: ActiveSki
   };
   return {
     ...host,
+    ...(gunpowderBashTargets && { findNearestEnemies: gunpowderBashTargets }),
     meleeContact: contact,
     emitSkillCast: (skillId, x, y, isCast) => host.emitSkillCast(skillId, x, y, gunpowderBash ? false : isCast, contact),
     emitSfx: (sound, volume, limit) => host.emitSfx(sound, volume, limit, sound === spec.sound ? contact : undefined),

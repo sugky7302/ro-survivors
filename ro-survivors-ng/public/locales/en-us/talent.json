@@ -1,7 +1,7 @@
 {
   "gunpowderBash": {
     "name": "Gunpowder Bash",
-    "description": "With Bash and Magnum Break learned, the first hit of each Bash ignites a ring at the impact point. Enemies in the ring take fire damage once without knockback."
+    "description": "When Bash hits, a wave of Magnum Break erupts beneath the target."
   },
   "echo": {
     "name": "Echo Resonance",

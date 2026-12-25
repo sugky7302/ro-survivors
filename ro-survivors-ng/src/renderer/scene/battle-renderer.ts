@@ -38,13 +38,18 @@ export function bindBattleRenderer(
     /** 與現有技能特效共用圖層及可見戰鬥時鐘。 */
     constructor(...args: ConstructorParameters<typeof MageVisuals>) {
       super(...args);
-      this.gunpowderBash = new GunpowderBashVisuals(args[0], args[2], readFxQuality);
+      const [group, manifest, ground, camera] = args;
+      this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, {
+        heat: services.resolveManifestFxTextureUrl(manifest, 'tex_bigbang'),
+        flame: services.resolveManifestFxTextureUrl(manifest, 'tex_ring_yellow'),
+      });
     }
 
     /** 火藥狂擊的落點在世界座標固定，其他技能交給原有視覺。 */
     override add(...args: Parameters<InstanceType<typeof MageVisuals>['add']>): void {
       const [event] = args;
       if (event.fx === 'fx_gunpowder_bash') this.gunpowderBash.add(event.x, event.y, event.radius);
+      else if (event.fx === 'fx_gunpowder_bash_ignite') this.gunpowderBash.ignite(event.x, event.y, event.radius);
       else super.add(...args);
     }
 

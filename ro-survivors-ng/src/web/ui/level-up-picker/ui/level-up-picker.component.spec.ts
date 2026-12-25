@@ -224,6 +224,14 @@ describe('LevelUpPickerComponent', () => {
     expect(textOf('.pk-slot:nth-child(2) .pk-lines')).toBe('+3% 傷害');
   });
 
+  it('火藥狂擊使用獨立的天賦合成圖示', async () => {
+    const view = picker();
+    const { root } = await openPicker({ ...view, choices: [{
+      ...view.choices[0]!, icon: 'talent-icons/gunpowder-bash.png',
+    }] });
+    expect(root.querySelector('.pk-art img')?.getAttribute('src')).toBe('talent-icons/gunpowder-bash.png');
+  });
+
   it('火焰箭、神聖重擊與撤退在五種語系共用英文原名', async () => {
     const names = [
       ['fire_arrow', 'fireArrow', 'Fire Arrow'],
