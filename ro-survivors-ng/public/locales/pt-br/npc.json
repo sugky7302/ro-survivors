@@ -1,4 +1,9 @@
 {
+  "shortcuts": {
+    "open": "Abrir {name}",
+    "townOnly": "Entre em uma cidade para usar este serviço.",
+    "unavailableHere": "Este serviço não está disponível na cidade atual."
+  },
   "mail": {
     "title": "Caixa de correio do Portão Sul",
     "unread": "Não lida",

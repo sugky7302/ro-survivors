@@ -51,7 +51,7 @@
 | B4 | `save-transfer` | JSON 匯出、匯入、驗證、備份、回滾 | `features/save-transfer` | 保留 | t26 #10、#11、t28 #34 |
 | B5 | `settings` | 音效、畫面、遊戲、語系、操作分頁 | `widgets/options` 加 `features/settings` | 簡化（移除聊天選項） | t26 #12、t28 #27 |
 | B6 | `news-legal-credits` | 更新日誌、已讀紅點、法律聲明、製作名單 | `widgets` 加 `pages` | 簡化（改寫為開源聲明） | t26 #16、t28 #8、#35、#36 |
-| B7 | `plaza` | 普隆德拉廣場場景、NPC 互動入口、大廳操作列 | `pages/plaza` | 簡化（移除分流與他人選單） | t26 #17、t28 #24 |
+| B7 | `plaza` | 普隆德拉廣場場景、NPC 互動入口、城鎮服務捷徑、大廳操作列 | `pages/plaza` | 簡化（移除分流與他人選單） | t26 #17、t28 #24 |
 
 ## C. 角色養成
 
@@ -59,7 +59,7 @@
 |---|---|---|---|---|---|
 | C1 | `jobs` | 9 個一轉、18 個二轉、轉職流程 | `entities/job` 加 `features/job-change` | 保留 | t27 §3 |
 | C2 | `skills` | 職業技能資料、冷卻、範圍、投射物、成長曲線 | `entities/skill` | 保留 | t27 §4.1 |
-| C3 | `character-panel` | 角色綜合面板的八個分頁、職業配點與天賦配置 | `widgets/character-panel` | 保留 | t28 #9 |
+| C3 | `character-panel` | 角色綜合面板的八個分頁、寵物與事蹟服務捷徑、職業配點與天賦配置 | `widgets/character-panel` | 保留 | t28 #9 |
 | C4 | `equipment` | 10 個裝備欄位、稀有度、武器類型、裝備比較、裝備分數 | `entities/item` 加 `features/equip-gear` | 保留 | t27 §8.1、§8.2、t28 #9 |
 | C5 | `inventory` | 共享倉庫、篩選、排序 | `entities/account-stash` | 保留 | t28 #9、`account.v1` |
 | C6 | `cards` | 卡片收藏、插卡、拔卡 | `entities/card` 加 `features/socket-card` | 保留 | t27 §8.3、t28 #9 |
@@ -79,7 +79,7 @@
 | D5 | `cosmetics` | 外觀收藏、穿戴、造型師 | `entities/cosmetics` 加 `features/customize-look` | 保留 | t26 #22、t28 #20 |
 | D6 | `achievements` | 事蹟記錄者、成就分類與排序、未完成篩選、點數與永久強化 | `entities/achievement` 加 `features/achievement-perks` | 保留 | t26 #20、t28 #21 |
 | D7 | `festival` | 遠征節慶區、指定魔物碎片兌換與區域成就造型 | `game/modes/festival` 與遠征地圖 | 移除轉蛋 | t28 #22 |
-| D8 | `wiki` | 23 個百科章節、搜尋定位、職業技能與唯讀天賦、公式計算機 | `widgets/in-game-wiki` | 保留 | t28 #23 |
+| D8 | `wiki` | 23 個百科章節、搜尋定位、寵物與事蹟服務捷徑、職業技能與唯讀天賦、公式計算機 | `widgets/in-game-wiki` | 保留 | t28 #23 |
 
 ## E. 關卡與戰鬥
 

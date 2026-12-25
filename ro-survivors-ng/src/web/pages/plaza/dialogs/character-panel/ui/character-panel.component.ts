@@ -69,9 +69,9 @@ import { isStylistLookAllowed } from '@web/adapters/manage-cosmetics';
 import { progressRevision, readProgressValue } from '@web/adapters/save-game';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import {
-  OverlayHostComponent, OverlayService,
+  NpcShortcutComponent, OverlayHostComponent, OverlayService,
   RoButtonDirective,
-  RoWindowComponent,
+  RoWindowComponent, type NpcShortcutRequest,
 } from '@web/ui/controls';
 import { equipmentNameKey } from '@web/ui/item';
 import { LoadoutPresetsDialogComponent } from '@web/ui/loadout-presets';
@@ -109,6 +109,7 @@ import { TalentsTabComponent } from './talents-tab.component';
     LoadoutPresetsDialogComponent,
     CosmeticWardrobeComponent,
     PetRosterComponent,
+    NpcShortcutComponent,
   ],
   host: {
     '(keydown.escape)': 'onNestedEscape($event)',
@@ -189,6 +190,8 @@ import { TalentsTabComponent } from './talents-tab.component';
             />
           }
           @case ('pets') {
+            <ro-npc-shortcut class="cp-pet-shortcut" npcId="petkeeper" [availableNpcIds]="availableNpcIds()"
+              (serviceRequested)="npcServiceRequested.emit($event)" />
             <ng-content select="[characterPanelPetsTab]">
               <ro-pet-roster [collection]="effectivePets()" [carried]="character().pet" (carry)="onCarryPet($event)" />
             </ng-content>
@@ -220,6 +223,8 @@ import { TalentsTabComponent } from './talents-tab.component';
               [initialJob]="initialTalentJob()"
               [canBrowseJob]="canBrowseJob()"
               (browseJob)="browseJob.emit($event)"
+              [availableNpcIds]="availableNpcIds()"
+              (npcServiceRequested)="npcServiceRequested.emit($event)"
             />
           }
         }
@@ -316,6 +321,8 @@ export class CharacterPanelComponent {
   readonly initialTalentJob = input<JobId>();
   readonly canBrowseJob = input(false);
   readonly browseJob = output<JobId>();
+  readonly availableNpcIds = input<ReadonlySet<string>>();
+  readonly npcServiceRequested = output<NpcShortcutRequest>();
 
   private readonly talentJob = computed(() => this.character().promotion ?? this.character().job);
 

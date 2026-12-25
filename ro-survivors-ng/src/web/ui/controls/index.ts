@@ -2,6 +2,7 @@ export * from './app-version';
 export * from './detail-footer.component';
 export * from './gear-icon/gear-icon.component';
 export * from './gear-socket-row/gear-socket-row.component';
+export { NpcShortcutComponent, type NpcShortcutRequest } from './npc-shortcut/npc-shortcut.component';
 export * from './overlay/overlay-host.component';
 export * from './overlay/overlay-state';
 export * from './overlay/overlay.types';

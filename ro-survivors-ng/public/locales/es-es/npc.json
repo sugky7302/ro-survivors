@@ -1,4 +1,9 @@
 {
+  "shortcuts": {
+    "open": "Abrir {name}",
+    "townOnly": "Entra en una ciudad para usar este servicio.",
+    "unavailableHere": "Este servicio no está disponible en la ciudad actual."
+  },
   "mail": {
     "title": "Buzón de la Puerta Sur",
     "unread": "Sin leer",

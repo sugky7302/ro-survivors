@@ -19,13 +19,14 @@ import {
   TALENT_JOB_META
 } from '@game/skills';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
-import { RoButtonDirective } from '@web/ui/controls';
+import { NpcShortcutComponent, RoButtonDirective, type NpcShortcutRequest } from '@web/ui/controls';
 import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 
+/** 顯示角色職業的天賦配置，並轉送配點、配置及查詢操作。 */
 @Component({
   selector: 'ro-talents-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TalentTreeBoardComponent, RoButtonDirective, TranslatePipe],
+  imports: [TalentTreeBoardComponent, RoButtonDirective, TranslatePipe, NpcShortcutComponent],
   template: `
     @let active = activeJobId();
     @let label = (jobLabel(active) | translate);
@@ -67,6 +68,8 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
           {{ 'wiki.flow.findJob' | translate }} →
         </button>
       }
+      <ro-npc-shortcut class="job-npc-shortcut" npcId="chronicle" [availableNpcIds]="availableNpcIds()"
+        (serviceRequested)="npcServiceRequested.emit($event)" />
       <span class="job-expedition">{{ 'talent.panel.expeditionHint' | translate }}</span>
     </div>
     @if (loadoutsOpen()) {
@@ -178,6 +181,7 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
     @media (max-width: 600px) {
       .job-toolbar { gap: 5px; }
       .job-detail, .loadout-dirty { order: 1; flex-basis: 100%; color: var(--ro-muted); }
+      .job-npc-shortcut { order: 2; }
       .reset-compact { display:inline; }
       .reset-wide, .job-expedition, .job-footer-wide, .job-browse { display:none; }
       .job-prior-compact { display:inline; }
@@ -196,6 +200,8 @@ export class TalentsTabComponent {
   readonly stash = input.required<AccountStash>();
   readonly initialJob = input<JobId>();
   readonly canBrowseJob = input(false);
+  readonly availableNpcIds = input<ReadonlySet<string>>();
+  readonly npcServiceRequested = output<NpcShortcutRequest>();
   readonly browseJob = output<JobId>();
 
   readonly saveLoadout = output<string>();

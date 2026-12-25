@@ -1,4 +1,9 @@
 {
+  "shortcuts": {
+    "open": "{name}を開く",
+    "townOnly": "街に入るとこのサービスを利用できます。",
+    "unavailableHere": "現在の街ではこのサービスを利用できません。"
+  },
   "mail": {
     "title": "南門の郵便箱",
     "unread": "未読",

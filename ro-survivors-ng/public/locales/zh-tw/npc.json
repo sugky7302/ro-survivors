@@ -1,4 +1,9 @@
 {
+  "shortcuts": {
+    "open": "開啟{name}",
+    "townOnly": "進入城鎮後才能使用這項服務。",
+    "unavailableHere": "目前城鎮未提供這項服務。"
+  },
   "mail": {
     "title": "南門郵箱",
     "unread": "未讀",

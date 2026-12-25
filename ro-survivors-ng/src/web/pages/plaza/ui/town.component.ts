@@ -28,7 +28,7 @@ import {
   hasEquippedForgeChoice, type ApplyPresetContext, type ApplyPresetResult,
 } from '@game/equipment';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
-import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
+import { RoButtonDirective, RoWindowComponent, type NpcShortcutRequest } from '@web/ui/controls';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import { patchProgressValues, progressRevision, readProgressValue } from '@web/adapters/save-game';
 import {
@@ -110,6 +110,14 @@ const NPC_WINDOWS = {
   postman: TownWindow.Mailbox,
 } as const;
 
+/** 暫存服務視窗的來源視窗與操作位置，只在當次城鎮導覽使用。 */
+interface NpcShortcutVisit {
+  readonly window: (typeof NPC_WINDOWS)[NpcShortcutRequest['id']];
+  readonly trigger: HTMLButtonElement;
+  readonly dialogs: readonly HTMLDialogElement[];
+  readonly scrollPositions: readonly { element: HTMLElement; top: number; left: number }[];
+}
+
 const PLAYER_SPEED = 320;
 
 /** 普隆德拉廣場頁面（路由 'town'）。 */
@@ -177,6 +185,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
           }
           @case ('wiki') {
             <ro-wiki-dialog [initialVisit]="wikiVisit()" [canOpenCharacter]="true"
+              [availableNpcIds]="availableNpcIds()" (npcServiceRequested)="openNpcShortcut($event)"
               (characterJob)="openJobFromWiki($event)" (closed)="closeWindow()" />
           }
           @case ('stages') {
@@ -210,6 +219,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               [cosmeticsCollection]="cosmetics()" [petCollection]="pets()"
               [activeTab]="restoredCharacterJob() ? 'talents' : 'equip'" [initialTalentJob]="restoredCharacterJob()"
               [canBrowseJob]="true" (browseJob)="openWikiFromJob($event)"
+              [availableNpcIds]="availableNpcIds()" (npcServiceRequested)="openNpcShortcut($event)"
               (stateChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
           @case ('presets') {
@@ -273,6 +283,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
       @if (wikiJobOverlay(); as destination) {
         <dialog #wikiOverlay class="town-wiki-visit" (cancel)="closeJobWiki($event)">
           <ro-wiki-dialog initialSection="jobs" [initialJob]="destination.key" [initialVisit]="wikiVisit()"
+            [availableNpcIds]="availableNpcIds()" (npcServiceRequested)="openNpcShortcut($event)"
             [returnCharacterJob]="destination.id" [canReturn]="true" (closed)="closeJobWiki()" />
         </dialog>
       }
@@ -280,14 +291,15 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
         <dialog #characterOverlay class="town-dialog" (cancel)="closeWikiCharacter($event)">
           <ro-character-panel [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
             [cosmeticsCollection]="cosmetics()" [petCollection]="pets()" activeTab="talents"
+            [availableNpcIds]="availableNpcIds()" (npcServiceRequested)="openNpcShortcut($event)"
             [initialTalentJob]="selectedJob" (stateChanged)="saveChange($event)" (closed)="closeWikiCharacter()" />
         </dialog>
       }
-      @switch (activeWindow()) {
+      @switch (npcShortcut()?.window ?? activeWindow()) {
         @case ('shop') { <ro-npc-shop [characterId]="character.id" (closed)="closeWindow()" /> }
-        @case ('petkeeper') { <ro-petkeeper (closed)="closeWindow()" /> }
+        @case ('petkeeper') { <ro-petkeeper (closed)="closeNpcService()" /> }
         @case ('cosmetics') { <ro-cosmetics [characterId]="character.id" (closed)="closeWindow()" /> }
-        @case ('achievements') { <ro-achievements (closed)="closeWindow()" /> }
+        @case ('achievements') { <ro-achievements (closed)="closeNpcService()" /> }
         @case ('options') { <app-options (closed)="closeWindow()" /> }
       }
       @if (notice(); as message) {
@@ -436,6 +448,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   });
   protected readonly skipStoryId = signal<string | null>(null);
   protected readonly activeWindow = signal<TownWindow | null>(null);
+  protected readonly availableNpcIds = computed(() => new Set(this.plazaNpcs().map(({ id }) => id)));
+  protected readonly npcShortcut = signal<NpcShortcutVisit | null>(null);
   private readonly navigationState = this.router.currentNavigation()?.extras.state;
   protected readonly wikiVisit = signal(this.navigationState?.['wikiVisit'] as WikiVisit | undefined);
   protected readonly restoredCharacterJob = signal(this.navigationState?.['wikiCharacterJob'] as JobId | undefined);
@@ -709,6 +723,45 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.openWindow(NPC_WINDOWS[npcId as keyof typeof NPC_WINDOWS]);
   }
 
+  /** 只從目前開啟的城鎮角色或百科視窗進入此據點提供的服務。 */
+  protected openNpcShortcut({ id, trigger }: NpcShortcutRequest): void {
+    const active = this.activeWindow();
+    if ((active !== TownWindow.Wiki && active !== TownWindow.Character) || this.npcShortcut()
+      || !this.activeCharacter() || !this.availableNpcIds().has(id)) return;
+    const dialogs = [this.dialogRef, this.wikiOverlay(), this.characterOverlay()]
+      .map((ref) => ref?.nativeElement)
+      .filter((dialog): dialog is HTMLDialogElement => Boolean(dialog?.open));
+    const source = trigger.closest('dialog');
+    if (!source || source !== dialogs.at(-1)) return;
+
+    // 關閉原生視窗會保留 Angular 元件狀態，但重開時瀏覽器可能捲動至預設焦點。
+    const scrollPositions: NpcShortcutVisit['scrollPositions'][number][] = [];
+    for (let element = trigger.parentElement; element && source.contains(element); element = element.parentElement) {
+      scrollPositions.push({ element, top: element.scrollTop, left: element.scrollLeft });
+    }
+    for (const dialog of [...dialogs].reverse()) dialog.close();
+    this.npcShortcut.set({ window: NPC_WINDOWS[id], trigger, dialogs, scrollPositions });
+  }
+
+  /** 關閉服務後恢復來源視窗。從廣場 NPC 進入時回到城鎮。 */
+  protected closeNpcService(): void {
+    const visit = this.npcShortcut();
+    if (!visit) {
+      this.closeWindow();
+      return;
+    }
+    this.npcShortcut.set(null);
+    afterNextRender(() => {
+      if (!visit.dialogs.every((dialog) => dialog.isConnected)) return;
+      for (const dialog of visit.dialogs) dialog.showModal();
+      visit.trigger.focus({ preventScroll: true });
+      for (const { element, left, top } of visit.scrollPositions) {
+        element.scrollLeft = left;
+        element.scrollTop = top;
+      }
+    }, { injector: this.injector });
+  }
+
   /** 世界地圖只轉到目前據點提供的服務。入場、消耗及選層仍由原視窗檢查。 */
   protected openWorldService(id: string): void {
     if (this.activeWindow() !== TownWindow.Stages || !this.plazaNpcs().some(npc => npc.id === id)) return;
@@ -756,6 +809,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     event?.preventDefault();
     this.dialogRef?.nativeElement.close();
     this.activeWindow.set(null);
+    this.npcShortcut.set(null);
     this.wikiVisit.set(undefined);
     this.restoredCharacterJob.set(undefined);
     this.towerStageHint.set(null);
