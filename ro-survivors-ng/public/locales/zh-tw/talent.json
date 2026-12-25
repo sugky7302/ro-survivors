@@ -12,7 +12,18 @@
     }
   },
   "pool": {
+    "cardsTitle": "天賦卡片",
+    "selected": "已選",
+    "available": "可選",
+    "unavailable": "無法選取",
+    "shortfall": "還差 {n} 點",
+    "refund": "退點",
     "filter": {
+      "defaultSort": "預設排序",
+      "allRarities": "所有稀有度",
+      "allStatuses": "全部解鎖狀態",
+      "toggle": "篩選排序",
+      "clear": "清除篩選",
       "sort": "排序",
       "default": "預設",
       "name": "名稱",
@@ -12095,6 +12106,14 @@
     "name": "潛行"
   },
   "panel": {
+    "selectJob": "選擇職業",
+    "available": "可用 {n} 點",
+    "spent": "{job} 已用 {spent}／{budget}",
+    "resetJob": "重置{job}",
+    "confirmResetJob": "清除{job}已分配的 {points} 點。可用天賦點數由 {before} 點變成 {after} 點。其他職業的配點會保留。",
+    "promotionLocked": "二轉未解鎖",
+    "promotionHint": "完成普隆德拉城堡的轉職劇情後，可配置二轉天賦。",
+    "editHint": "選取卡片配點。再次選取、按住 Shift 點擊或按右鍵退點。",
     "allocationHint": "再點一次可退點。",
     "confirmReset": "要重置所有天賦嗎？你會拿回所有點數。",
     "point": "{n} 天賦點數",

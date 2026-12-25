@@ -12,7 +12,18 @@
     }
   },
   "pool": {
+    "cardsTitle": "才能カード",
+    "selected": "選択済み",
+    "available": "選択可能",
+    "unavailable": "選択不可",
+    "shortfall": "あと {n} ポイント必要",
+    "refund": "ポイントを戻す",
     "filter": {
+      "defaultSort": "既定の順序",
+      "allRarities": "すべてのレア度",
+      "allStatuses": "すべての解放状態",
+      "toggle": "並べ替えと絞り込み",
+      "clear": "絞り込みを解除",
       "sort": "並び順",
       "default": "標準",
       "name": "名前",
@@ -12095,6 +12106,14 @@
     "name": "隠密"
   },
   "panel": {
+    "selectJob": "職業を選択",
+    "available": "使用可能 {n} ポイント",
+    "spent": "{job}：{spent}／{budget} 使用済み",
+    "resetJob": "{job}をリセット",
+    "confirmResetJob": "{job}に割り振った {points} ポイントを返還します。使用可能ポイントは {before} から {after} になります。他の職業の割り振りはそのままです。",
+    "promotionLocked": "二次職は未解放",
+    "promotionHint": "プロンテラ城の転職ストーリーを完了すると、二次職の才能にポイントを割り振れます。",
+    "editHint": "カードを選択するとポイントを使います。再選択、Shift キーを押しながらクリック、または右クリックでポイントを戻せます。",
     "allocationHint": "再選択でポイントを返還します。",
     "confirmReset": "タレントをすべてリセットしますか？ ポイントはすべて戻ります。",
     "point": "タレントポイント{n}",

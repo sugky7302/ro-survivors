@@ -59,7 +59,7 @@
 |---|---|---|---|---|---|
 | C1 | `jobs` | 9 個一轉、18 個二轉、轉職流程 | `entities/job` 加 `features/job-change` | 保留 | t27 §3 |
 | C2 | `skills` | 職業技能資料、冷卻、範圍、投射物、成長曲線 | `entities/skill` | 保留 | t27 §4.1 |
-| C3 | `character-panel` | 角色綜合面板的分頁框架 | `widgets/character-panel` | 保留 | t28 #9 |
+| C3 | `character-panel` | 角色綜合面板的八個分頁、職業配點與天賦配置 | `widgets/character-panel` | 保留 | t28 #9 |
 | C4 | `equipment` | 10 個裝備欄位、稀有度、武器類型、裝備比較、裝備分數 | `entities/item` 加 `features/equip-gear` | 保留 | t27 §8.1、§8.2、t28 #9 |
 | C5 | `inventory` | 共享倉庫、篩選、排序 | `entities/account-stash` | 保留 | t28 #9、`account.v1` |
 | C6 | `cards` | 卡片收藏、插卡、拔卡 | `entities/card` 加 `features/socket-card` | 保留 | t27 §8.3、t28 #9 |

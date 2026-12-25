@@ -12,7 +12,18 @@
     }
   },
   "pool": {
+    "cardsTitle": "Cartas de talento",
+    "selected": "Elegida",
+    "available": "Disponible",
+    "unavailable": "No disponible",
+    "shortfall": "Faltan {n} puntos",
+    "refund": "Recuperar puntos",
     "filter": {
+      "defaultSort": "Orden predeterminado",
+      "allRarities": "Todas las rarezas",
+      "allStatuses": "Todos los estados",
+      "toggle": "Ordenar y filtrar",
+      "clear": "Quitar filtros",
       "sort": "Ordenar por",
       "default": "Predeterminado",
       "name": "Nombre",
@@ -12095,6 +12106,14 @@
     "name": "Sigilo"
   },
   "panel": {
+    "selectJob": "Elegir profesión",
+    "available": "{n} puntos disponibles",
+    "spent": "{job}: {spent}/{budget} gastados",
+    "resetJob": "Reiniciar {job}",
+    "confirmResetJob": "Recuperarás {points} puntos de {job}. Los puntos disponibles pasarán de {before} a {after}. Se mantienen los talentos de las demás profesiones.",
+    "promotionLocked": "Segunda profesión bloqueada",
+    "promotionHint": "Completa la historia de ascenso del castillo de Prontera para asignar talentos de segunda profesión.",
+    "editHint": "Selecciona una carta para gastar puntos. Selecciónala de nuevo, haz clic con Shift o usa el botón derecho para recuperarlos.",
     "allocationHint": "Vuelve a elegir para recuperar los puntos.",
     "confirmReset": "¿Reiniciar todos los talentos? Recuperas todos los puntos.",
     "point": "{n} punto de talento",

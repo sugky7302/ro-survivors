@@ -382,3 +382,4 @@
 | 2026-12-25 | 重排角色視窗的出征配置分頁，保留原有規則與存檔行為。 | [角色面板](../character-panel/PLAN.md#10-使用者決定與偏離原作) | `change/expedition-tab-layout` | 已實作 | 使用者直接指示 |
 | 2026-12-25 | 不恢復 MVP 分支倍率，維持現行職業技能倍率。 | [無畫面平衡模擬](../new-system~20261214/PLAN.md#無畫面平衡模擬)、[復評報告](../reports/mvp-branch-balance-study.md) | — | 已決定。悟靈士凱的單刷目標待定。 | 擁有者直接指示 |
 | 2026-12-25 | 重新設計並實作主頁面版面：標誌與「開始遊戲」直接放在場景上，玩法展示改為一張大圖，法律說明與連結移到滿版頁尾。 | [標題與啟動](../title-screen/PLAN.md#10-使用者決定與偏離原作) | `change/title-page-layout` | 已實作 | 使用者核准的 [Figma C 版](https://www.figma.com/design/xw5gXX3LnzMsBgJoroZLRb?node-id=14-18)與五項調整 |
+| 2026-12-25 | 重排角色職業分頁，收合配置管理，顯示各職業點數及重置返還明細。 | [角色面板](../character-panel/PLAN.md#10-使用者決定與偏離原作) | `sugky7302/job-wiki-redesign` | 已實作 | 使用者核准的 [Figma 職業分頁](https://www.figma.com/design/rihKEPAiciCV7fopqmWpqC?node-id=4-57) |

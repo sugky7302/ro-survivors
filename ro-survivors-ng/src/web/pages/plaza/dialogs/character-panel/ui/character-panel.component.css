@@ -103,6 +103,40 @@ ro-character-panel {
       margin-inline-start: auto;
     }
   }
+
+  .panel-window.cp-job {
+    max-width: 1280px;
+    max-height: 800px;
+    --job-inset: clamp(15px, 3vw, 38px);
+
+    .ro-title { position: relative; min-height: 42px; justify-content: flex-start; padding-inline-end: 52px; gap: 6px; }
+    .cp-header { margin-inline-start: auto; gap: 4px; }
+    .cp-header > * { min-width: 0; padding: 2px 8px; }
+    .cp-tabrow, .cp-tab-body { padding-inline: var(--job-inset); }
+    .cp-tab-body { padding-bottom: 12px; }
+  }
+
+  .cp-job-close {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-end: 12px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 20%);
+    color: #fff;
+    font: inherit;
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 880px) {
+    .panel-window.cp-job .ro-title { padding-inline-end: 10px; }
+    .panel-window.cp-job .ro-title-text { padding-inline-end: 38px; }
+  }
 }
 
 ro-character-panel .panel-window:is(.cp-equipment, .cp-cards) {
