@@ -116,7 +116,7 @@ async function verifyDevelopment(browser, size, mode, filename, video = false) {
       if (video) assert.ok(Number(result[2]) >= 1 && Number(result[3]) >= 1, JSON.stringify(result));
     }
     await page.getByRole('button', { name: '選擇下一局' }).click();
-    assert.equal(await page.locator('[data-mode="choose"]').isVisible(), true);
+    await page.locator('[data-mode="choose"]').waitFor({ state: 'visible' });
     assert.deepEqual(await page.evaluate(() => globalThis.gallopSaveAccess), []);
     if (video) {
       await page.close();
