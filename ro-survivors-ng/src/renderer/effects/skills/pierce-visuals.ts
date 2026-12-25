@@ -36,6 +36,7 @@ const ICE_BLUE = new THREE.Color(0x219cff);
 const WAKE_BLUE = new THREE.Color(0x59ceff);
 const WHITE_CORE = new THREE.Color(0xf5fcff);
 const ZERO = new THREE.Vector2();
+const MAX_THRUST_ANGLE = THREE.MathUtils.degToRad(25);
 
 /** 以接觸前的動作時間壓縮兩次前刺。第三刺由實際接觸或落空時點啟動。 */
 export function pierceThrustTiming(contactDelayMs: number): { first: number; second: number; tempo: number } {
@@ -69,6 +70,7 @@ export class PierceVisuals {
   private readonly point = new THREE.Vector3();
   private readonly worldVertex = new THREE.Vector3();
   private readonly axis = new THREE.Vector2();
+  private readonly castAxis = new THREE.Vector2();
   private aspect = 1;
   private height = 0.2;
   private readonly pausedEvents: BattleEvent[] = [];
@@ -194,6 +196,7 @@ export class PierceVisuals {
     if (this.aimedAtContact) this.target.copy(this.contactPoint);
     else this.target.set(x, this.ground(x, z) + 20, z);
     this.project(this.target, this.target);
+    this.projectCastAxis(cast);
     for (let index = reduced || delay === 0 ? 2 : 0; index < STROKES.length; index++) {
       const main = index === 2;
       const start = main ? contact : this.castStart + (index === 0 ? first : second);
@@ -207,25 +210,29 @@ export class PierceVisuals {
         anchor.copy(this.tip);
         this.anchored[index] = true;
       }
-      if (main && now === this.contactAt) {
-        for (const impact of this.impacts) {
-          if (impact.start === now) impact.origin.copy(anchor);
-        }
-      }
       this.project(anchor, this.origin);
       this.axis.set(this.target.x - this.origin.x, this.target.y - this.origin.y);
       const distance = this.axis.length();
-      if (distance > 1e-5) this.axis.divideScalar(distance);
-      else this.axis.set(1, 0);
+      const drift = distance > 1e-5 ? Math.atan2(this.castAxis.cross(this.axis), this.castAxis.dot(this.axis)) : 0;
       const stroke = STROKES[index]!;
-      this.axis.rotateAround(ZERO, stroke.angle);
-      const length = Math.max(distance + this.height * (main ? 0.22 : 0.03), stroke.length * this.height);
-      const retreat = Math.min(this.height * 0.34, Math.max(0, length - distance - this.height * (main ? 0.22 : 0.03)));
+      // 為前兩刺保留微偏角，避免陡角夾限後兩道槍光重疊。
+      const limit = MAX_THRUST_ANGLE - Math.abs(stroke.angle);
+      const angle = THREE.MathUtils.clamp(drift, -limit, limit) + stroke.angle;
+      this.axis.copy(this.castAxis).rotateAround(ZERO, angle);
+      const through = this.height * (main ? 0.22 : 0.03);
+      const length = Math.max(distance + through, stroke.length * this.height);
+      const retreat = Math.min(this.height * 0.34, Math.max(0, length - distance - through));
       const nx = -this.axis.y;
       const ny = this.axis.x;
-      // 起點太近時向來向退一小段。剩餘長度從目標側伸出，避免核心倒折進腳下。
-      this.start.set(this.origin.x - this.axis.x * retreat, this.origin.y - this.axis.y * retreat, this.target.z);
+      // 以命中點為旋轉基準。矛尖過高時，起點隨夾角退向角色，仍保留原槍線長度與穿出距離。
+      const beforeHit = distance + retreat;
+      this.start.set(this.target.x - this.axis.x * beforeHit, this.target.y - this.axis.y * beforeHit, this.target.z);
       this.end.set(this.start.x + this.axis.x * length, this.start.y + this.axis.y * length, this.target.z);
+      if (main && now === this.contactAt) {
+        for (const impact of this.impacts) {
+          if (impact.start === now) impact.origin.set(this.start.x / this.aspect, this.start.y, this.start.z).unproject(this.camera);
+        }
+      }
       const afterContact = Math.max(0, now - contact) / tail;
       const alpha = reduced ? opacity : opacity * (main ? 1 - Math.max(0, age / tail - 0.30) ** 1.2
         : Math.max(0, 0.46 + 0.54 * (1 - Math.min(1, age / (53 * tempo))) - afterContact * 0.68));
@@ -243,6 +250,21 @@ export class PierceVisuals {
       this.diamond(this.start, this.end, width, ICE_BLUE, alpha, 0.38);
       this.diamond(this.start, this.end, width * 0.43, WHITE_CORE, alpha, 0.42);
     }
+  }
+
+  /** 以角色與接觸點相同的離地高度量測出手方向，避免矛尖抬高或低俯改變瞄準基準。 */
+  private projectCastAxis(cast: PierceCast): void {
+    this.origin.set(cast.x, this.ground(cast.x, cast.y) + 20, cast.y);
+    this.project(this.origin, this.origin);
+    this.castAxis.set(this.target.x - this.origin.x, this.target.y - this.origin.y);
+    if (this.castAxis.lengthSq() < 1e-10) {
+      const x = cast.x + this.aimX * 122;
+      const z = cast.y + this.aimZ * 122;
+      this.point.set(x, this.ground(x, z) + 20, z);
+      this.project(this.point, this.point);
+      this.castAxis.set(this.point.x - this.origin.x, this.point.y - this.origin.y);
+    }
+    this.castAxis.normalize();
   }
 
   /** 在受擊閃白上畫出輪廓清楚的星芒。降低特效品質時優先減少火花。 */

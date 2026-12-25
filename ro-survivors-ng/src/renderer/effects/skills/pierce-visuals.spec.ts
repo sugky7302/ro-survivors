@@ -17,7 +17,7 @@ function fixture(aspect = 390 / 844) {
     pierceWeaponRevision: 1,
     readPierceHeight: () => height,
     readPierceWeaponTip: vi.fn((_dx: number, _dz: number, tip: THREE.Vector3) => {
-      tip.set(74, 78, 0);
+      tip.set(55, 40, 0);
       return true;
     }),
   };
@@ -32,7 +32,7 @@ function fixture(aspect = 390 / 844) {
     const projected = new THREE.Vector3(x, 20, z).project(camera);
     return new THREE.Vector2(projected.x * aspect, projected.y);
   };
-  return { parent, visuals, mesh, pose, buffer, point, target, height };
+  return { parent, visuals, mesh, pose, buffer, point, target, height, camera };
 }
 
 /** 產生出手事件。可選的落點不會在本幀建立星芒。 */
@@ -58,10 +58,11 @@ describe('連刺呈現', () => {
     const { visuals, mesh, pose, point, target } = fixture(aspect);
     visuals.render([cast(110, hit)], 0, 6, pose, 1, 'high', false);
     expect(mesh.geometry.drawRange.count).toBe(24);
-    expect(aimAngle(point(12), point(17), target(hit.x, hit.y))).toBeGreaterThan(0);
+    expect(aimAngle(point(12), point(17), target(hit.x, hit.y))).toBeCloseTo(0, 4);
     visuals.render([], 55, 6, pose, 1, 'high', false);
     expect(mesh.geometry.drawRange.count).toBe(48);
-    expect(aimAngle(point(36), point(41), target(hit.x, hit.y))).toBeLessThan(0);
+    expect(aimAngle(point(36), point(41), target(hit.x, hit.y))).toBeCloseTo(0, 4);
+    expect(point(17).sub(point(12)).normalize().dot(point(41).sub(point(36)).normalize())).toBeLessThan(0.999);
     const launched = pose.readPierceWeaponTip.mock.calls.length;
     visuals.render([hit], 110, 6, pose, 1, 'high', false);
     expect(mesh.geometry.drawRange.count).toBe(192);
@@ -70,6 +71,36 @@ describe('連刺呈現', () => {
     expect(point(65).x).toBeGreaterThan(target(hit.x, hit.y).x);
     visuals.render([], 286, 6, pose, 1, 'high', false);
     expect(mesh.visible).toBe(false);
+  });
+
+  it.each(Array.from({ length: 8 }, (_, index) => index))('夾住第 %s 個方向的抬槍角度，三道槍線仍穿過命中點', index => {
+    const { visuals, pose, point, target, camera, height } = fixture();
+    const angle = index * Math.PI / 4;
+    const x = Math.cos(angle) * 135;
+    const y = Math.sin(angle) * 135;
+    const destination = target(x, y);
+    const reference = destination.clone().sub(target(0, 0)).normalize();
+    const exaggerated = reference.clone().rotateAround(new THREE.Vector2(), Math.PI / 2);
+    const requestedDistance = height * 0.82;
+    const tip = destination.clone().addScaledVector(exaggerated, -requestedDistance);
+    const depth = new THREE.Vector3(x, 20, y).project(camera).z;
+    pose.readPierceWeaponTip.mockImplementation((_dx, _dz, output) => {
+      output.set(tip.x / camera.aspect, tip.y, depth).unproject(camera);
+      return true;
+    });
+    visuals.render([{ ...cast(110, { x, y }), dirX: Math.cos(angle), dirY: Math.sin(angle) }], 0, 0, pose, 1, 'high', false);
+    visuals.render([], 55, 0, pose, 1, 'high', false);
+    visuals.render([{ ...hit, x, y }], 110, 0, pose, 1, 'high', false);
+    for (const [vertex, limit] of [[12, 25], [36, 13], [60, 25]] as const) {
+      const start = point(vertex);
+      const end = point(vertex + 5);
+      const thrust = end.clone().sub(start).normalize();
+      expect(THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(thrust.dot(reference), -1, 1)))).toBeCloseTo(limit, 3);
+      expect(aimAngle(start, end.clone(), destination.clone())).toBeCloseTo(0, 4);
+      expect(end.clone().sub(destination).dot(thrust)).toBeGreaterThan(0);
+      expect(tip.clone().sub(start).dot(reference)).toBeGreaterThan(0);
+    }
+    expect(point(60).distanceTo(point(65))).toBeCloseTo(1.3 * height, 4);
   });
 
   it('接近目標時向後延伸，主刺仍保有角色比例及實線核心', () => {
