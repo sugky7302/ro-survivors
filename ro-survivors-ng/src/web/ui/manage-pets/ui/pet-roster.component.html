@@ -1,0 +1,116 @@
+<div class="pet-layout">
+  <section class="roster">
+    <h3>
+      {{ 'pet.roster.collection' | translate }}
+      <small>{{ counts().owned }} / {{ counts().all }}</small>
+      @if (carried(); as id) {
+        <span>{{ 'pet.roster.following' | translate }} · {{ name(id) }}</span>
+      }
+    </h3>
+    <div class="tools">
+      @for (key of filters; track key) {
+        <button
+          type="button"
+          roButton
+          [active]="filter() === key"
+          [attr.aria-pressed]="filter() === key"
+          (click)="filter.set(key)"
+        >
+          {{ 'pet.roster.' + key | translate }} {{ counts()[key] }}
+        </button>
+      }
+      @if (pages() > 1) {
+        <div class="pager">
+          <button
+            type="button"
+            [disabled]="page() === 0"
+            (click)="page.set(page() - 1)"
+            [attr.aria-label]="'pet.roster.prev' | translate"
+          >
+            ‹
+          </button>
+          {{ page() + 1 }} / {{ pages() }}
+          <button
+            type="button"
+            [disabled]="page() + 1 >= pages()"
+            (click)="page.set(page() + 1)"
+            [attr.aria-label]="'pet.roster.next' | translate"
+          >
+            ›
+          </button>
+        </div>
+      }
+    </div>
+    <div class="pet-list" role="group" [attr.aria-label]="'character.tabs.pets' | translate">
+      @for (entry of entries(); track entry.id) {
+        @let state = collection().pets[entry.id];
+        <button
+          type="button"
+          class="tile"
+          [attr.aria-pressed]="selected()?.id === entry.id"
+          [class.unowned]="!state"
+          (click)="selection.set(entry.id)"
+        >
+          <ro-pet-preview [sprite]="sprite(entry.id)" [size]="80" />
+          <b>{{ name(entry.id) }}</b>
+          @if (carried() === entry.id) {
+            <small class="following">✓ {{ 'pet.roster.following' | translate }}</small>
+          } @else {
+            <small>{{
+              state ? intimacyName(state.intimacy) : ('pet.roster.missing' | translate)
+            }}</small>
+          }
+        </button>
+      } @empty {
+        <p>{{ 'pet.roster.empty' | translate }}</p>
+      }
+    </div>
+  </section>
+  @if (selected(); as pet) {
+    @let state = collection().pets[pet.id];
+    <section class="pet-detail" aria-live="polite">
+      <h3>{{ 'pet.roster.details' | translate }}</h3>
+      <div class="art"><ro-pet-preview [sprite]="sprite(pet.id)" [size]="176" /></div>
+      <div class="pair">
+        <strong>{{ name(pet.id) }}</strong>
+        <small>{{
+          (carried() === pet.id
+            ? 'pet.roster.following'
+            : state
+              ? 'pet.roster.owned'
+              : 'pet.roster.missing'
+          ) | translate
+        }}</small>
+      </div>
+      @if (state) {
+        <label class="pair" for="ro-pet-intimacy"
+          >{{ 'pet.roster.intimacy' | translate }} · {{ intimacyName(state.intimacy) }}
+          <b>{{ state.intimacy }} / {{ maximum }}</b></label
+        >
+        <progress id="ro-pet-intimacy" [value]="state.intimacy" [max]="maximum"></progress>
+      } @else {
+        <p>{{ 'pet.roster.whenHatchedNeutral' | translate }}</p>
+      }
+      <ul>
+        @for (bonus of bonuses(); track $index) {
+          <li>◆　{{ bonusLabel(bonus.stat) }} {{ formatBonus(bonus) }}</li>
+        }
+      </ul>
+      @if (!pet.battleBonuses) {
+        <small>{{ 'pet.roster.legacyStats' | translate }}</small>
+      }
+      @if (state) {
+        <button
+          type="button"
+          roButton
+          [variant]="carried() === pet.id ? 'default' : 'primary'"
+          (click)="carry.emit(carried() === pet.id ? undefined : pet.id)"
+        >
+          {{
+            (carried() === pet.id ? 'pet.roster.leaveAtHome' : 'pet.roster.takeAlong') | translate
+          }}
+        </button>
+      }
+    </section>
+  }
+</div>

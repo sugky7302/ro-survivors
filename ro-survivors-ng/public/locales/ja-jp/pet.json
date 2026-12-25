@@ -265,6 +265,15 @@
     "name": "ロッカー"
   },
   "roster": {
+    "collection": "ペット一覧",
+    "details": "ペット詳細",
+    "all": "すべて",
+    "owned": "所持",
+    "missing": "未所持",
+    "following": "同行中",
+    "prev": "前のページ",
+    "next": "次のページ",
+    "empty": "該当するペットはいません",
     "intimacy": "親密度",
     "leaveAtHome": "留守番させる",
     "takeAlong": "連れて行く",

@@ -265,6 +265,15 @@
     "name": "Rocker"
   },
   "roster": {
+    "collection": "Coleção de mascotes",
+    "details": "Detalhes do mascote",
+    "all": "Todos",
+    "owned": "Obtidos",
+    "missing": "Faltantes",
+    "following": "Acompanhando",
+    "prev": "Página anterior",
+    "next": "Próxima página",
+    "empty": "Nenhum mascote encontrado",
     "intimacy": "Intimidade",
     "leaveAtHome": "Deixar em casa",
     "takeAlong": "Levar junto",
