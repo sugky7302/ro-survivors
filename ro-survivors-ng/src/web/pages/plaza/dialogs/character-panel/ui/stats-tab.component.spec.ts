@@ -148,8 +148,8 @@ describe('素質名稱的加成提示', () => {
         const discoveryText = `+${(discovery + (withRewards ? 5 : 0)).toFixed(1)}%`;
         expect(values).toEqual(['+0%', goldText, discoveryText]);
         const lines = tab.primaryRows().find(row => row.stat === 'luk')!.tooltip.body!.lines!;
-        expect(lines[2]).toContain(`金幣 · ${goldText} → `);
-        expect(lines[3]).toContain(`尋寶率 · ${discoveryText} → `);
+        expect(lines[2]).toContain(`金幣每點 +0.3%，超過 100 點後遞減 · ${goldText} → `);
+        expect(lines[3]).toContain(`尋寶率每點 +0.2%，超過 100 點後遞減 · ${discoveryText} → `);
         if (gearLuk) {
           expect(lines[3]).toContain(withRewards ? '（33.571% → 33.636%）' : '（28.571% → 28.636%）');
         }
@@ -232,7 +232,7 @@ describe('素質名稱的加成提示', () => {
       vit: ['maxHp', 'def', 'vitMdef', 'potion', 'vitResist', 'vitPartial', 'curseDuration'],
       int: ['matk', 'mdef', 'intSingle', 'intArea', 'intResist', 'intPartial'],
       dex: ['rangedAtk', 'single', 'area'],
-      luk: ['crit', 'perfect', 'attribute.derived.zeny', 'attribute.derived.discovery', 'lukResist', 'curseChance'],
+      luk: ['crit', 'perfect', 'gold', 'discovery', 'lukResist', 'curseChance'],
     };
     for (const [stat, keys] of Object.entries(rules)) {
       const name = root.querySelector<HTMLElement>(`.prim-row[data-stat="${stat}"] .prim-name`)!;
@@ -242,8 +242,11 @@ describe('素質名稱的加成提示', () => {
       const tip = overlay.tooltip();
       expect(tip?.id).toBeTruthy();
       expect(name.getAttribute('aria-describedby')).toBe(tip?.id);
-      expect(tip?.body?.lines?.map(line => line.split(' · ')[0]))
-        .toEqual(keys.map(key => i18n.t(key.startsWith('attribute.') ? key : 'character.stats.effects.' + key)));
+      expect(tip?.body?.lines?.map(line => line.split(' · ')[0])).toEqual(keys.map(key => {
+        const rewardKey = key === 'gold' ? 'attribute.derived.zeny'
+          : key === 'discovery' ? 'attribute.derived.discovery' : undefined;
+        return i18n.t('character.stats.effects.' + key, rewardKey ? { name: i18n.t(rewardKey) } : undefined);
+      }));
       if (stat === 'luk') expect(tip?.body?.lines?.[1]).toContain('2% → 3%');
       name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
       expect(overlay.tooltip()).toBeFalsy();

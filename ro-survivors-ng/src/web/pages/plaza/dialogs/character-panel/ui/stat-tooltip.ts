@@ -52,12 +52,14 @@ export function statTooltip(
   const lines: string[] = [];
   /** 保留面板文字，只有取整掩蓋單點差異時才補充精確值。 */
   const row = (key: keyof Preview['values'], unit = '', rule: string = key) => {
-    const labelKey = key === 'gold' ? 'attribute.derived.zeny'
-      : key === 'discovery' ? 'attribute.derived.discovery' : 'character.stats.effects.' + rule;
+    const rewardKey = key === 'gold' ? 'attribute.derived.zeny'
+      : key === 'discovery' ? 'attribute.derived.discovery' : undefined;
+    const label = i18n.t('character.stats.effects.' + rule,
+      rewardKey ? { name: i18n.t(rewardKey) } : undefined);
     /** 面板未列出的效果與補充精度最多保留三位小數。 */
     const precise = (preview: Preview) => Number(preview.values[key].toFixed(3)) + unit;
     const now = beforeFields[key] ?? precise(current);
-    let line = i18n.t(labelKey) + ' · ' + now;
+    let line = label + ' · ' + now;
     if (next && afterFields) {
       const after = afterFields[key] ?? precise(next);
       line += ' → ' + after;
