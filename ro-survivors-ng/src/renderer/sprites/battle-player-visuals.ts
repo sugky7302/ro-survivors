@@ -142,7 +142,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
 
     /** 從已擺位的武器精靈取得本幀槍線起點。 */
     readPierceWeaponTip(dx: number, dz: number, output: THREE.Vector3): boolean {
-      return this.weaponTip.read(this.camera, dx, dz, output);
+      return this.weaponTip.read(this.camera, dx, dz, this.groundHeight, output);
     }
 
     /** 記錄本幀玩家受擊與劇情受擊，供角色動作使用。 */
