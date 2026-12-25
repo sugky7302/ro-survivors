@@ -714,7 +714,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   /** 只開啟目前據點提供的 NPC 服務。 */
   protected interactNpc(npcId: string): void {
-    if (this.activeWindow() || !this.plazaNpcs().some((npc) => npc.id === npcId)) return;
+    if (this.activeWindow() || !this.availableNpcIds().has(npcId)) return;
     if (npcId === TRAINING_GROUND_NPC_ID) {
       void this.router.navigate(['/training-ground'], { queryParams: { characterId: this.characterId } });
       return;
@@ -764,7 +764,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   /** 世界地圖只轉到目前據點提供的服務。入場、消耗及選層仍由原視窗檢查。 */
   protected openWorldService(id: string): void {
-    if (this.activeWindow() !== TownWindow.Stages || !this.plazaNpcs().some(npc => npc.id === id)) return;
+    if (this.activeWindow() !== TownWindow.Stages || !this.availableNpcIds().has(id)) return;
     if (id === 'tower') this.openWindow(NPC_WINDOWS[id]);
   }
 

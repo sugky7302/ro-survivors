@@ -22,7 +22,6 @@ import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { NpcShortcutComponent, RoButtonDirective, type NpcShortcutRequest } from '@web/ui/controls';
 import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 
-/** 顯示角色職業的天賦配置，並轉送配點、配置及查詢操作。 */
 @Component({
   selector: 'ro-talents-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -194,7 +193,7 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
     }
   `,
 })
-/** 顯示角色可切換的職業天賦，並回報投點及重置操作。 */
+/** 顯示角色可切換的職業天賦，並轉送配點、配置及查詢操作。 */
 export class TalentsTabComponent {
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
