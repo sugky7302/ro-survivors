@@ -250,12 +250,13 @@ export class GallopTrialComponent {
       this.traceUntil = at + 420;
       this.extinguishUntil = 0;
     }
-    const feet = session.scene.projectPlayerFeet(state.player.x, state.player.y);
+    // 沿用 HUD 已發佈的投影，讓光圈與血條在同一影格一起移動。
+    const feet = this.hudView()?.playerBar;
     const mode = info.ready ? 'ready' : at < this.extinguishUntil ? 'extinguished' : '';
     marker.hidden = !feet || !mode;
     if (feet && mode) {
       marker.dataset['state'] = mode;
-      marker.style.transform = `translate(${feet.x}px,${feet.y}px) translate(-50%,-50%)`;
+      marker.style.transform = `translate(${feet.x}px,${feet.y}px) translate(-50%, calc(-100% - 8px))`;
     }
     beam.hidden = true;
     if (!info.lastThrust || at >= this.traceUntil) return;

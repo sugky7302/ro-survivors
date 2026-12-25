@@ -45,6 +45,80 @@ async function capture(page, size, phase, selector) {
   if (artifacts) await page.screenshot({ path: join(artifacts, `hud-${size.width}x${size.height}-${phase}.png`) });
 }
 
+/** 以按鈕背景各色階中最低的文字對比驗證整段漸層。 */
+function readButtonContrast(button) {
+  const style = getComputedStyle(button);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext('2d');
+  /** 把瀏覽器解析後的 CSS 色彩換成 sRGB 色版。 */
+  const rgb = value => {
+    context.clearRect(0, 0, 1, 1);
+    context.fillStyle = value;
+    context.fillRect(0, 0, 1, 1);
+    return context.getImageData(0, 0, 1, 1).data;
+  };
+  /** 從 sRGB 色版計算相對亮度。 */
+  const luminance = value => {
+    const [r, g, b] = Array.from(rgb(value)).slice(0, 3).map(channel => {
+      const normalized = channel / 255;
+      return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    });
+    return r * 0.2126 + g * 0.7152 + b * 0.0722;
+  };
+  const stops = style.backgroundImage.match(/(?:rgba?|color)\([^)]*\)|#[0-9a-f]{6}/gi) ?? [];
+  const foreground = luminance(style.color);
+  const contrast = Math.min(...stops.map(stop => {
+    const background = luminance(stop);
+    return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+  }));
+  return { background: style.backgroundImage, contrast: stops.length ? contrast : 0, outline: style.outlineStyle };
+}
+
+/** 驗證主要按鈕的滑鼠、鍵盤與按下狀態，包含無法自然觸發 hover 的觸控裝置。 */
+async function verifyPrimary(page, size, phase, selector) {
+  const button = page.locator(selector);
+  await button.waitFor({ state: 'visible' });
+  await page.mouse.move(0, 0);
+  const client = await page.context().newCDPSession(page);
+  try {
+    await client.send('DOM.enable');
+    await client.send('CSS.enable');
+    const { root } = await client.send('DOM.getDocument');
+    const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+    assert.ok(nodeId, selector);
+    for (const [state, pseudoClasses] of [
+      ['default', []], ['hover', ['hover']], ['focus', ['focus', 'focus-visible']], ['active', ['hover', 'active']],
+    ]) {
+      await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: pseudoClasses });
+      const style = await button.evaluate(readButtonContrast);
+      assert.ok(style.contrast >= 4.5, `${size.width}×${size.height} ${phase}/${state} ${JSON.stringify(style)}`);
+      if (state === 'focus') assert.notEqual(style.outline, 'none');
+      if (artifacts && phase !== 'paused' && [390, 1340, 1440].includes(size.width) && ['hover', 'focus'].includes(state)) {
+        await page.screenshot({ path: join(artifacts, `fix-${size.width}x${size.height}-${phase}-${state}.png`) });
+      }
+    }
+    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+  } finally {
+    await client.detach();
+  }
+}
+
+/** 全速時量測兩個覆層的可見邊界，確認跑動時仍有間隔。 */
+async function verifySpeedMarker(page, size) {
+  const marker = page.locator('.speed-marker[data-state="ready"]');
+  await marker.waitFor({ state: 'visible' });
+  const gap = await marker.evaluate(element => {
+    const bar = document.querySelector('[data-testid="hud-player-bar"]');
+    if (!bar) return null;
+    return bar.getBoundingClientRect().top - element.getBoundingClientRect().bottom;
+  });
+  assert.ok(gap !== null && gap >= 4, `光圈與血條的垂直間距為 ${gap}px`);
+  if (artifacts && size.width === 1440) {
+    await page.screenshot({ path: join(artifacts, 'fix-1440x900-full-speed-hp.png') });
+  }
+}
+
 /** 在五種視窗驗證同一套戰鬥 HUD、暫停、結算、觸控與存檔隔離。 */
 async function verifyDevelopment(browser, size, mode) {
   const touchInput = size.width <= 844;
@@ -57,6 +131,7 @@ async function verifyDevelopment(browser, size, mode) {
     const page = await context.newPage();
     await page.goto(new URL(url, development).href, { waitUntil: 'domcontentloaded' });
     await capture(page, size, 'setup', `[data-mode="${mode}"]`);
+    await verifyPrimary(page, size, 'setup', '[data-mode="on"]');
     await page.locator(`[data-mode="${mode}"]`).click();
     if (mode === 'choose') await page.locator('[data-mode="on"]').click();
     await page.waitForFunction(() => {
@@ -81,7 +156,7 @@ async function verifyDevelopment(browser, size, mode) {
     if (mode === 'off') {
       await page.waitForFunction(() => window.ng.getComponent(document.querySelector('ro-gallop-trial')).trial.read().movementRatio > 0.6);
     } else {
-      await page.locator('.speed-marker[data-state="ready"]').waitFor({ state: 'visible' });
+      await verifySpeedMarker(page, size);
     }
     await capture(page, size, 'running', '.tc-pause');
     if (touch) await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -105,6 +180,7 @@ async function verifyDevelopment(browser, size, mode) {
     }
     await page.locator('.tc-pause').click();
     await capture(page, size, 'paused', '.pause-actions button:last-child');
+    await verifyPrimary(page, size, 'paused', '.pause-actions .primary');
     const remaining = await page.locator('#timer').innerText();
     await page.waitForTimeout(1050);
     assert.equal(await page.locator('#timer').innerText(), remaining);
@@ -112,6 +188,7 @@ async function verifyDevelopment(browser, size, mode) {
     await page.locator('.tc-pause').click();
     await page.getByRole('button', { name: '結束本局' }).click();
     await capture(page, size, 'result', '#gallop-report + .actions button');
+    await verifyPrimary(page, size, 'result', '#gallop-report + .actions .primary');
     const result = await page.locator('#gallop-report dd').allTextContents();
     if (mode === 'off') assert.deepEqual(result.slice(1), ['0', '0', '0.0', '0']);
     else assert.ok(Number(result[1]) >= 1 && Number(result[4]) >= 1, JSON.stringify(result));

@@ -17,6 +17,7 @@ battle-hud { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .trial-stats.embedded { max-block-size: none; overflow: visible; }
 
 .trial-overlay {
+  --trial-primary-face: var(--ro-btn-primary-bottom);
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -39,6 +40,21 @@ p { margin: 0 0 8px; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 12px; }
 .pause-actions { display: grid; gap: 6px; }
 .actions button, .pause-actions button { min-block-size: 44px; }
+
+/* 共用 hover 規則也會套到主要按鈕。試玩令兩組色票都維持深藍底。 */
+.trial-overlay .ro-btn.primary {
+  --ro-btn-primary-top: var(--trial-primary-face);
+  --ro-btn-primary-mid: color-mix(in srgb, var(--trial-primary-face) 88%, #1d2d57);
+  --ro-btn-primary-bottom: color-mix(in srgb, var(--trial-primary-face) 75%, #1d2d57);
+  --ro-btn-hover-top: var(--ro-btn-primary-mid);
+  --ro-btn-hover-bottom: var(--ro-btn-primary-bottom);
+  --ro-btn-hover-border: var(--ro-btn-primary-border);
+}
+
+.trial-overlay .ro-btn.primary:focus-visible {
+  outline: 2px solid var(--ro-btn-primary-border);
+  outline-offset: 2px;
+}
 dl { margin: 0; }
 dl div {
   display: flex;
@@ -53,10 +69,10 @@ dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
   position: absolute;
   inset: 0 auto auto 0;
   pointer-events: none;
-  z-index: 2;
 }
 
 .speed-marker {
+  z-index: 0;
   box-sizing: border-box;
   inline-size: 4.8rem;
   block-size: 2.35rem;
@@ -73,6 +89,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
   opacity: 0.9;
 }
 .pierce-beam {
+  z-index: 2;
   block-size: 0.65rem;
   margin-block-start: -0.325rem;
   border-radius: 50%;
