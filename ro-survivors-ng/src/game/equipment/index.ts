@@ -1,3 +1,4 @@
+export { previewStatEffects } from './loadouts/stat-effects';
 export * from './base-progress';
 export type { Imprint } from './imprint';
 export { previewImprints, extractImprints, graftChoices, graftImprint, type Workshop } from './forge/mvp-craft';

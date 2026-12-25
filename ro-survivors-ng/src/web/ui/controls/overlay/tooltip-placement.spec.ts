@@ -39,3 +39,35 @@ describe('錨定說明框的戰鬥縮放', () => {
     }
   });
 });
+
+it('上下放不下完整提示時，改用兩欄按鈕中間的空間', () => {
+  const region = document.createElement('div');
+  region.setAttribute('data-ro-tooltip-region', '');
+  const controls = document.createElement('div');
+  controls.setAttribute('data-ro-tooltip-avoid', 'buttons');
+  const anchor = document.createElement('span');
+  anchor.style.setProperty('--ro-anchored-tooltip-zoom', '1');
+  const panel = document.createElement('div');
+  controls.append(anchor);
+  region.append(controls);
+  document.body.append(region, panel);
+  try {
+    const height = window.innerHeight;
+    vi.spyOn(controls, 'getBoundingClientRect').mockReturnValue(new DOMRect(30, 60, window.innerWidth - 60, height - 120));
+    vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(new DOMRect(45, height / 2, 32, 20));
+    for (const x of [150, 190, window.innerWidth - 190, window.innerWidth - 150]) {
+      const button = document.createElement('button');
+      controls.append(button);
+      vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(x, height / 2, 34, 34));
+    }
+    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 270, 180));
+    layoutRoTooltip(anchor, panel);
+    const left = parseFloat(panel.style.left);
+    expect(left).toBeGreaterThan(224);
+    expect(left + 270).toBeLessThan(window.innerWidth - 190);
+    expect(parseFloat(panel.style.maxHeight)).toBeGreaterThanOrEqual(180);
+  } finally {
+    region.remove();
+    panel.remove();
+  }
+});

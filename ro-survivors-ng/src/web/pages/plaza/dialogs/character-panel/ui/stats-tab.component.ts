@@ -22,8 +22,9 @@ import {
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
-import { RoButtonDirective } from '@web/ui/controls';
-import { computeCharacterStats } from '@game/equipment';
+import { RoButtonDirective, RoQualityTooltipDirective } from '@web/ui/controls';
+import { statTooltip } from './stat-tooltip';
+import { computeCharacterStats, previewStatEffects } from '@game/equipment';
 
 /** 顯示實戰衍生值，配點後可標出變化方向。 */
 interface DerivedRowVm {
@@ -45,10 +46,10 @@ const LONG_PRESS_MS = 500;
 @Component({
   selector: 'ro-stats-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, TranslatePipe],
+  imports: [RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
   template: `
     <div class="status-layout">
-      <section class="status-main">
+      <section class="status-main" data-ro-tooltip-region>
         <header class="status-head">
           <h2>{{ 'character.stats.stats' | translate }}</h2>
           <span class="status-left">{{ 'character.stats.pointsLeft' | translate }} <b>{{ pointsLeft() }}</b></span>
@@ -69,15 +70,16 @@ const LONG_PRESS_MS = 500;
             <polygon [attr.points]="valuePolygon(true)" class="radar-total" />
             <polygon [attr.points]="valuePolygon()" class="radar-fill" />
             @for (axis of radarLabels(); track axis.stat) {
-              <text [attr.x]="axis.x" [attr.y]="axis.y" [attr.data-stat]="axis.stat" class="radar-label" text-anchor="middle">{{ axis.label }}</text>
+              <text [attr.x]="axis.x" [attr.y]="axis.y" [attr.data-stat]="axis.stat" class="radar-label" text-anchor="middle"
+                [roQualityTooltip]="axis.tooltip">{{ axis.label }}</text>
             }
           </svg>
         </div>
 
-        <div class="prim-list" id="cp-prim">
+        <div class="prim-list" id="cp-prim" data-ro-tooltip-avoid="buttons">
           @for (row of primaryRows(); track row.stat) {
             <div class="prim-row" [attr.data-stat]="row.stat">
-              <span class="prim-name">{{ row.label }}</span>
+              <span class="prim-name" tabindex="0" [roQualityTooltip]="row.tooltip">{{ row.label }}</span>
               <b class="prim-val">{{ row.value }}</b>
               <span class="prim-bonus">@if (row.equipBonus > 0) {+{{ row.equipBonus }}}</span>
               <button
@@ -241,6 +243,10 @@ const LONG_PRESS_MS = 500;
       stroke-width: 1.6;
     }
 
+    .radar-label, .prim-name {
+      --ro-anchored-tooltip-zoom: var(--ui);
+      cursor: help;
+    }
     .radar-label { fill: var(--ro-text); font-size: 10px; font-weight: 700; }
 
     .prim-list {
@@ -272,7 +278,12 @@ const LONG_PRESS_MS = 500;
       -webkit-touch-callout: none;
     }
 
-    .prim-name { font-weight: 700; }
+    .prim-name {
+      font-weight: 700;
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+    }
+    .prim-name:focus-visible { outline: 2px solid var(--ro-blue-2); outline-offset: 2px; }
     .prim-val { text-align: end; }
     .prim-bonus { color: var(--ro-blue-2); font-size: 13px; font-weight: 600; }
     .prim-cost { color: var(--ro-muted); font-size: 13px; text-align: end; }
@@ -448,12 +459,14 @@ export class StatsTabComponent {
   readonly primaryRows = computed(() => {
     const char = this.character();
     const totalPrimary = this.totals().primary;
+    const preview = previewStatEffects(char, this.stash());
     return PRIMARY_STATS.map((stat) => {
       const value = char.stats[stat];
       const equipBonus = Math.round(totalPrimary[stat] - value);
       return {
         stat,
         label: this.i18n.t(`attribute.stat.${stat}`),
+        tooltip: statTooltip(stat, char, this.stash(), preview, this.i18n),
         value,
         equipBonus,
         cost: statUpgradeCost(value),

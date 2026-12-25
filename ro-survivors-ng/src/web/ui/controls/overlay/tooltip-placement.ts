@@ -75,15 +75,15 @@ export function layoutRoTooltip(
   const trigger = { left: rect.left - offsetLeft, top: rect.top - offsetTop, bottom: rect.bottom - offsetTop, width: rect.width };
   const box = panel.getBoundingClientRect();
   const { left, top } = placeRoTooltip(trigger, box, viewport, scale, prefer, gap);
-  const safeTop = anchorZoom === null ? top : avoidTooltipControl(anchor, panel, context, box, left, top, gap);
+  const safe = anchorZoom === null ? { left, top } : avoidTooltipControl(anchor, panel, context, box, left, top, gap);
   // 未進入頂層時，固定定位原點可能受祖先元素影響。
   const originLeft = hasPopover ? 0 : origin.left;
   const originTop = hasPopover ? 0 : origin.top;
-  panel.style.left = left + (offsetLeft - originLeft) / scale + 'px';
-  panel.style.top = safeTop + (offsetTop - originTop) / scale + 'px';
+  panel.style.left = safe.left + (offsetLeft - originLeft) / scale + 'px';
+  panel.style.top = safe.top + (offsetTop - originTop) / scale + 'px';
 }
 
-/** 提示遇到受保護按鈕時，選擇有空間的一側並限制高度。 */
+/** 提示優先避開整個控制區。上下空間不足時，可改放在按鈕欄之間。 */
 function avoidTooltipControl(
   anchor: HTMLElement,
   panel: HTMLElement,
@@ -92,9 +92,9 @@ function avoidTooltipControl(
   left: number,
   top: number,
   gap: number,
-): number {
+): { left: number; top: number } {
   const control = anchor.closest('[data-ro-tooltip-region]')?.querySelector<HTMLElement>('[data-ro-tooltip-avoid]');
-  if (!control || control.ownerDocument.defaultView?.getComputedStyle(control).visibility === 'hidden') return top;
+  if (!control || control.ownerDocument.defaultView?.getComputedStyle(control).visibility === 'hidden') return { left, top };
   const { scale, offsetLeft, offsetTop, viewport } = context;
   const rect = control.getBoundingClientRect();
   const x = left * scale;
@@ -103,14 +103,43 @@ function avoidTooltipControl(
   const lower = rect.bottom - offsetTop;
   if (!rect.width || !rect.height ||
       x + box.width <= rect.left - offsetLeft || x >= rect.right - offsetLeft ||
-      y + box.height <= upper || y >= lower) return top;
+      y + box.height <= upper || y >= lower) return { left, top };
 
   const above = Math.max(0, upper - gap - 8);
   const below = Math.max(0, viewport.height - 8 - lower - gap);
+  if (control.dataset['roTooltipAvoid'] === 'buttons' && box.height > Math.max(above, below)) {
+    // 矮螢幕仍可容納完整說明時，沿用最大欄間距，不縮小文字或遮住加減按鈕。
+    const buttons = Array.from(control.querySelectorAll('button'), button => button.getBoundingClientRect())
+      .filter(button => button.width > 0).sort((a, b) => a.left - b.left);
+    let start = 8;
+    let widest = 0;
+    let column = 0;
+    for (const button of buttons) {
+      const width = button.left - offsetLeft - gap - start;
+      if (width > widest) {
+        widest = width;
+        column = start;
+      }
+      start = Math.max(start, button.right - offsetLeft + gap);
+    }
+    if (viewport.width - 8 - start > widest) {
+      widest = viewport.width - 8 - start;
+      column = start;
+    }
+    if (widest > 0) {
+      const previousWidth = panel.style.maxWidth;
+      panel.style.maxWidth = Math.min(widest, box.width) / scale + 'px';
+      const height = panel.getBoundingClientRect().height;
+      if (height <= viewport.height - 16 && panel.scrollHeight <= panel.clientHeight) {
+        return { left: column / scale, top: Math.min(top, (viewport.height - height - 8) / scale) };
+      }
+      panel.style.maxWidth = previousWidth;
+    }
+  }
   const placeAbove = above >= below;
   panel.style.maxHeight = Math.max(above, below) / scale + 'px';
   const height = panel.getBoundingClientRect().height;
-  return (placeAbove ? Math.max(8, upper - gap - height) : lower + gap) / scale;
+  return { left, top: (placeAbove ? Math.max(8, upper - gap - height) : lower + gap) / scale };
 }
 
 /** 將版面視窗座標的提示限於可視範圍，並換算成固定定位的實際 CSS 座標。 */
