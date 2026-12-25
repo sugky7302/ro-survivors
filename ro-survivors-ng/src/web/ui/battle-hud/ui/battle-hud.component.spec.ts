@@ -56,6 +56,60 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('[data-testid="cd-firebolt"].ready')).toBeTruthy();
   });
 
+  it('血量與護盾數值獨立於填色，且只出現在血條內', async () => {
+    const fixture = await render({ hp: 7, maxHp: 9876543, shield: 12 });
+    const root: HTMLElement = fixture.nativeElement;
+    const hp = root.querySelector<HTMLElement>('[data-testid="hud-hp"]')!;
+    const label = root.querySelector<HTMLElement>('[data-testid="hud-hp-text"]')!;
+    expect(label.parentElement).toBe(hp);
+    expect(hp.getAttribute('role')).toBe('meter');
+    expect(hp.getAttribute('aria-valuetext')).toBe(label.textContent?.trim());
+    expect(label.textContent).toContain('+12');
+    expect(root.querySelector('.hud-name')?.contains(label)).toBe(false);
+  });
+
+  it('窄版只掛載開啟的狀態抽屜，關閉後改由底部按鈕重新開啟', async () => {
+    const fixture = await render({ playerStatuses: [
+      { id: 'poison', labelKey: 'hud.status.poison', iconUrl: 'poison.png', isBuff: false },
+    ] });
+    fixture.componentRef.setInput('layout', 'portrait');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('[data-testid="hud-player-statuses"]')).toBeNull();
+    const button = root.querySelector<HTMLButtonElement>('[data-battle-panel="status"]')!;
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    fixture.componentRef.setInput('drawer', 'status');
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('[data-testid="hud-player-statuses"]')).toBeTruthy();
+  });
+
+  it('窄版將本局傷害總計置於標題列，其他抽屜不顯示傷害總計', async () => {
+    const fixture = await render({});
+    fixture.componentRef.setInput('layout', 'portrait');
+    fixture.componentRef.setInput('drawer', 'damage');
+    fixture.componentRef.setInput('damageTotals', { totalDamage: 21140, totalDps: 41 });
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const header = root.querySelector('.hud-drawer > header')!;
+    expect(header.querySelector('.hud-damage-total')?.textContent).toMatch(/21.14K.*41 DPS/);
+    expect(header.querySelector('.ro-window-close')?.getAttribute('type')).toBe('button');
+    fixture.componentRef.setInput('drawer', 'quest');
+    fixture.detectChanges();
+    expect(root.querySelector('.hud-damage-total')).toBeNull();
+  });
+
+  it('窄版 EXP 旁的四位數寶箱價格在同一行保留完整貨幣單位', async () => {
+    const fixture = await render({ chestCost: 9999, zeny: 500 });
+    fixture.componentRef.setInput('layout', 'portrait');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const price = root.querySelector<HTMLElement>('.hud-exp #chest-cost')!;
+    expect(price.textContent?.trim()).toContain('9999 z');
+    expect(getComputedStyle(price).whiteSpace).toBe('nowrap');
+    expect(root.querySelector('[data-testid="hud-exp"]')?.parentElement).toBe(price.parentElement);
+  });
+
   it('HP 低於 25% 時 HP 條加上 low（原作 k<25）', async () => {
     const low = await render({ hp: 24, maxHp: 100 });
     expect(low.nativeElement.querySelector('[data-testid="hud-hp"]').classList.contains('low')).toBe(true);
@@ -64,9 +118,9 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(ok.nativeElement.querySelector('[data-testid="hud-hp"]').classList.contains('low')).toBe(false);
   });
 
-  it('有護盾時血量文字為生命加護盾除以最大生命（106 + 95 顯示 201 / 106）', async () => {
+  it('有護盾時在生命數值後獨立顯示護盾', async () => {
     const fixture = await render({ hp: 106, maxHp: 106, shield: 95 });
-    expect(fixture.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('201 / 106');
+    expect(fixture.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('106 / 106 +95');
     TestBed.resetTestingModule();
     const none = await render({ hp: 106, maxHp: 106 });
     expect(none.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('106 / 106');

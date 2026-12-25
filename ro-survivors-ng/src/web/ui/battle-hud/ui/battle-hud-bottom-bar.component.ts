@@ -1,18 +1,26 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, viewChildren } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, computed, input, output, viewChild, viewChildren } from '@angular/core';
 import { SkillTooltipDirective } from '@web/ui/skill';
 import { TranslatePipe } from '@web/adapters/locale';
-import { RoQualityTooltipDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoQualityTooltipDirective } from '@web/ui/controls';
 import type { RunItemHudView, RunItemSlotHudView, SkillCooldownView } from '../model/battle-hud.view';
 import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model/cooldown-progress';
 
 /** 戰鬥底部技能列與局內道具列子元件（對齊原作 `#skillbar` 與 `#runitems`）。 */
 @Component({
   selector: 'battle-hud-bottom-bar',
-  imports: [TranslatePipe, SkillTooltipDirective, RoQualityTooltipDirective],
+  imports: [NgTemplateOutlet, TranslatePipe, SkillTooltipDirective, RoQualityTooltipDirective, RoButtonDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud-bottom-bar.component.css',
   template: `
-    <div id="skillbar" class="skillbar" [style.--skill-count]="maxSkills() + 1" data-testid="hud-skillbar">
+    @if (compact() && itemCount().max) {
+      <button roButton type="button" class="hud-items-toggle" data-battle-panel="items"
+        [attr.aria-pressed]="itemsOpen()" [attr.aria-controls]="itemsOpen() ? 'battle-hud-drawer' : null"
+        (click)="toggleItems.emit()">
+        {{ 'hud.drawer.items' | translate }} <b>{{ itemCount().used }}/{{ itemCount().max }}</b>
+      </button>
+    }
+    <div id="skillbar" [class.compact-skillbar]="compact()" class="skillbar" [style.--skill-count]="maxSkills() + 1" data-testid="hud-skillbar">
       @for (skill of skills(); track skill.id) {
         <div class="skill-slot" [class.basic]="skill.isBasic" [class.passive]="skill.isPassive"
           [class.fast]="!skill.isPassive && !skill.retrying && skill.maxCooldownMs < 250"
@@ -43,10 +51,12 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
       }
     </div>
 
+    @if (!compact()) { <ng-container [ngTemplateOutlet]="itemSlots" /> }
+    <ng-template #itemSlots>
     @let fixedSlots = visibleRunItemSlots();
     @if (fixedSlots) {
       @if (fixedSlots.length) {
-        <div id="runitems" class="runitems" data-testid="hud-runitems">
+        <div id="runitems" class="runitems" [class.drawer-items]="compact()" data-testid="hud-runitems">
           @for (slot of fixedSlots; track slot.slot) {
             @let label = slot.nameKey | translate: slot.nameArgs;
             @switch (slot.state) {
@@ -75,7 +85,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
         </div>
       }
     } @else if ((runItems()?.length ?? 0) > 0) {
-      <div id="runitems" class="runitems" data-testid="hud-runitems">
+      <div id="runitems" class="runitems" [class.drawer-items]="compact()" data-testid="hud-runitems">
         @for (item of runItems()!; track item.id) {
           <div class="run-slot" [attr.data-item]="item.id" tabindex="0"
             [attr.aria-label]="item.id | translate" [roQualityTooltip]="item.tooltip ?? { title: item.id | translate }">
@@ -90,6 +100,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
         }
       </div>
     }
+    </ng-template>
   `,
 })
 export class BattleHudBottomBarComponent {
@@ -99,7 +110,21 @@ export class BattleHudBottomBarComponent {
   readonly runItems = input<readonly RunItemHudView[] | undefined>(undefined);
   readonly runItemMaxSlots = input<number>(0);
 
+  /** 窄版使用精簡技能列並將道具移至按需開啟的抽屜。 */
+  readonly compact = input(false);
+  readonly itemsOpen = input(false);
+  readonly toggleItems = output<void>();
   readonly runStats = output<void>();
+  /** 道具清單未展開時不建立檢視。 */
+  readonly items = viewChild<TemplateRef<unknown>>('itemSlots');
+
+  protected readonly itemCount = computed(() => {
+    const slots = this.visibleRunItemSlots();
+    return {
+      used: slots?.filter(slot => slot.state === 'filled').length ?? this.runItems()?.length ?? 0,
+      max: slots?.filter(slot => slot.state !== 'locked').length ?? this.runItemMaxSlots(),
+    };
+  });
 
   protected readonly visibleRunItemSlots = computed(() =>
     this.runItemSlotViews()?.filter((slot) => slot.state !== 'hidden'),

@@ -199,6 +199,7 @@
   },
   "minimap": { "close": "Fechar minimapa", "open": "Abrir minimapa" },
   "damage": {
+    "source": "Fonte",
     "title": "Dano da partida",
     "empty": "Nenhum dano causado ainda.",
     "total": "Total",
@@ -207,8 +208,8 @@
     "upgradeCardBonus": "Dano de cartas de melhoria",
     "skillDamageBonus": "Bônus de dano",
     "highestHit": "Golpe mais alto",
-    "ofDamage": "% do dano",
-    "dealingDamageSince": "Causa dano desde",
+    "ofDamage": "Parcela",
+    "dealingDamageSince": "Primeiro acerto",
     "poison": "Venenos",
     "bleeding": "Sangramento"
   },

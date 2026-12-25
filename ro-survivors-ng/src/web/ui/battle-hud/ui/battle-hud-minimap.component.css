@@ -123,3 +123,8 @@
   align-items: center;
   justify-content: center;
 }
+
+.drawer-zoom .ro-btn {
+  inline-size: 44px;
+  block-size: 44px;
+}

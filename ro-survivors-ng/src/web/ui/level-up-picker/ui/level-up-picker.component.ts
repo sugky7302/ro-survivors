@@ -62,7 +62,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   /** 優秀以上的卡片顯示品質光暈。 */
   protected readonly auraMinimumQuality = ForgeQuality.Uncommon;
 
-  /** 使用者開啟「減少動態效果」時，只做淡入、不縮放也不旋轉。 */
+  /** 使用者開啟「減少動態效果」時，直接呈現靜態畫面。 */
   protected readonly reducedMotion =
     this.host.nativeElement.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     === true;
@@ -74,7 +74,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   protected readonly cardEnterMs = `${CARD_ENTER_MS}ms`;
   protected readonly cardStaggerMs = `${CARD_STAGGER_MS}ms`;
 
-  /** 等最後一張卡播完才開放操作；減少動態效果時只需要等淡入。 */
+  /** 等最後一張卡播完才開放操作。靜態模式只保留短暫的誤觸防護。 */
   ngOnInit(): void {
     const cards = Math.max(1, this.picker().choices.length);
     const totalMs = this.reducedMotion

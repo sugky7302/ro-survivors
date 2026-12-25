@@ -3,6 +3,7 @@ import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe, TranslateService, type TranslationArgs } from '@web/adapters/locale';
 import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
+import { displayBattleDps } from '@web/ui/dps-meter';
 import { SummaryLootComponent, type SummaryLootItemView, type SummaryLootView } from './summary-loot.component';
 import { pauseQuitAction, pauseQuitLabel } from '../model/pause-quit.rules';
 import {
@@ -258,18 +259,26 @@ export interface PauseSummaryView {
             <section class="go-box">
               <div class="go-box-title">
                 <span>{{ 'battle.damage.title' | translate }}</span>
-                <b>{{ fmtDamage(s.totalDamage) }} · {{ fmtDamage(totalDps()) }} DPS</b>
+                <b>{{ fmtDamage(s.totalDamage) }} · {{ fmtDamage(totalDps()) }} {{ 'battle.damage.dps' | translate }}</b>
               </div>
               <div class="dps-list go-dps" data-testid="summary-dps">
                 @if (s.dps.length === 0) {
                   <div class="dps-empty">{{ 'battle.damage.empty' | translate }}</div>
                 } @else {
+                  <div class="dps-head">
+                    <span>{{ 'battle.damage.source' | translate }}</span>
+                    <span>{{ 'battle.damage.totalDamage' | translate }}</span>
+                    <span>{{ 'battle.damage.ofDamage' | translate }}</span>
+                    <span>{{ 'battle.damage.dps' | translate }}</span>
+                  </div>
                   @for (entry of s.dps; track $index; let i = $index) {
                     @let bar = entryBar(entry);
                     <div class="dps-row" [class.full]="bar.full">
                       <div class="dps-fill" [style.width.%]="entryFill(entry)" [style.background]="bar.background"></div>
                       <span class="dps-name">{{ i + 1 }}. {{ entryLabel(entry) }}</span>
-                      <span class="dps-val"><small>{{ fmtDamage(entry.damage) }} · {{ fmtDamage(entry.dps) }} DPS</small><b>{{ pct(entry.ratio) }}</b></span>
+                      <span class="dps-val">{{ fmtDamage(entry.damage) }}</span>
+                      <span class="dps-share">{{ pct(entry.ratio) }}</span>
+                      <span class="dps-rate">{{ fmtDamage(entry.dps) }}</span>
                     </div>
                   }
                 }
@@ -310,6 +319,16 @@ export interface PauseSummaryView {
       .overlay > ro-window { --ro-tooltip-zoom: 1; }
       .small-window { width: 290px; }
       .pause-btns { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; }
+      @media (max-width: 760px), (max-height: 520px) {
+        .pause-btns button, .btn-row button { min-block-size: 44px; }
+      }
+      :host(.tall-layout) .overlay > ro-window {
+        zoom: var(--battle-ui-scale, 1);
+        max-inline-size: calc(100vw / var(--battle-ui-scale, 1) - 24px);
+        max-block-size: calc(var(--battle-fit-height) - 20px);
+      }
+      :host(.tall-layout) :is(.pause-btns, .btn-row) button { min-block-size: 44px; }
+      :host(.tall-layout) ::ng-deep .overlay > ro-window > .ro-body { overflow-y: auto; }
       /* 結算視窗占 90% 視窗，雙欄：左欄大綱／經驗／傷害，右欄固定寬度放戰利品與卡片。 */
       .summary-window { width: calc(90vw / var(--ui, 1)); height: calc(90dvh / var(--ui, 1)); max-height: calc(90dvh / var(--ui, 1)); }
       :host ::ng-deep .summary-window > .ro-body { flex: 1; overflow: hidden; }
@@ -317,6 +336,13 @@ export interface PauseSummaryView {
       .go-left, .go-right { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
       .go-left { overflow-y: auto; }
       .go-right-loot { flex: 1; min-height: 0; }
+      :host(.tall-layout) .summary-window {
+        width: calc(100vw / var(--battle-ui-scale, 1) - 24px);
+        height: auto;
+      }
+      :host(.tall-layout) .go-stats { display: flex; flex-direction: column; height: auto; }
+      :host(.tall-layout) .go-left { overflow: visible; }
+      :host(.tall-layout) .go-right-loot { flex: none; max-height: 360px; }
       @media (max-width: 960px) {
         .summary-window { height: auto; }
         :host ::ng-deep .summary-window > .ro-body { overflow-y: auto; }
@@ -358,16 +384,16 @@ export interface PauseSummaryView {
       .incoming-rows { margin: 0; padding-inline-start: 20px; font-size: var(--fs-sm); }
       .dps-list { padding: 0; display: flex; flex-direction: column; gap: 3px; }
       .dps-empty { color: var(--ro-muted, #6c7896); padding: 4px 2px; }
-      .dps-row { position: relative; height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px 5px; border-radius: 6px; background: var(--ro-panel-2, #eaeff9); overflow: hidden; font-size: var(--fs-md); }
-      .dps-fill { position: absolute; inset: auto auto 0 0; block-size: 4px; background: hsl(222, 62%, 78%); box-shadow: inset 0 1px #ffffff59; }
-      .dps-name, .dps-val { position: relative; color: var(--ro-text, #24304f); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); white-space: nowrap; }
-      .dps-row.full { padding: 0 6px; }
+      :is(.dps-head, .dps-row) { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); align-items: center; gap: 4px; padding: 3px 6px; }
+      .dps-head { font-weight: 700; color: var(--ro-blue-3); font-size: var(--fs-xs); }
+      .dps-row { position: relative; border-radius: 6px; background: var(--ro-panel-2); overflow: hidden; font-size: var(--fs-sm); }
+      .dps-fill { position: absolute; inset: auto auto 0 0; block-size: 3px; box-shadow: inset 0 1px #ffffff59; }
+      .dps-row span { position: relative; color: var(--ro-text); overflow-wrap: anywhere; }
+      :is(.dps-head, .dps-row) span:not(:first-of-type) { text-align: end; }
       .dps-row.full .dps-fill { inset-block-start: 0; block-size: auto; }
-      .dps-row.full :is(.dps-name, .dps-val) { color: #fff; text-shadow: 0 1px 1px rgba(20, 35, 80, 0.7); }
-      .dps-name { overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
-      .dps-val { flex: none; display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
-      .dps-val small { font-size: var(--fs-xs); font-weight: 700; }
-      .dps-val b { min-width: 42px; text-align: right; font-size: var(--fs-md); font-weight: 900; }
+      .dps-row.full span { color: #fff; text-shadow: var(--outline); }
+      .dps-name, .dps-val { font-weight: 800; }
+      .dps-row { font-variant-numeric: tabular-nums; }
       .btn-row.pad { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; padding: 10px 12px 12px; margin-top: 0; border-top: 1px solid var(--ro-line); background: light-dark(#eaeff999, color-mix(in srgb, var(--ro-panel-2) 60%, transparent)); }
       @media (max-width: 720px) {
         .btn-row.pad { padding: 8px; }
@@ -467,8 +493,7 @@ export class PauseSummaryComponent {
   protected totalDps(): number {
     const s = this.summary();
     if (!s) return 0;
-    const seconds = Math.floor(s.elapsedMs / 1000);
-    return seconds > 0 ? s.totalDamage / seconds : 0;
+    return displayBattleDps(s.totalDamage, s.elapsedMs / 1000);
   }
 
   /** 計算相對於排名的傷害條長度。 */

@@ -29,6 +29,20 @@ describe('DpsMeterComponent', () => {
     expect(root.querySelector('.dps-total')?.textContent).toContain('1.5K');
   });
 
+  it('抽屜以整列開啟詳情，總計交由外部標題列顯示', async () => {
+    await TestBed.configureTestingModule({ imports: [DpsMeterComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(DpsMeterComponent);
+    fixture.componentRef.setInput('view', view());
+    fixture.componentRef.setInput('embedded', true);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.dps-total')).toBeNull();
+    root.querySelector<HTMLElement>('.dps-val')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.dps-detail')?.textContent).toContain('Bash');
+    expect(root.querySelector('.dps-list')?.hasAttribute('hidden')).toBe(true);
+  });
+
   it('切換原始數字時還原總傷害、技能傷害、DPS 與最高單擊', async () => {
     const storage = { keys: () => [], read: () => null, write: () => undefined, remove: () => undefined };
     await TestBed.configureTestingModule({
@@ -50,17 +64,19 @@ describe('DpsMeterComponent', () => {
     const row = root.querySelector('.dps-val')!;
     const hit = root.querySelector('[data-testid="dps-max-hit"]')!;
     expect(total.textContent).toContain('1M · 33.97K');
-    expect(row.textContent).toContain('1M (33.97K, 100%)');
+    expect(row.textContent).toContain('1M');
+    expect(row.parentElement?.textContent).toContain('33.97K');
     expect(hit.textContent?.trim()).toBe('1.23K');
 
     TestBed.inject(PlayerPreferencesRepository).patch({ numberDisplay: 'raw' });
     fixture.detectChanges();
     expect(total.textContent).toContain('999995 · 33970');
-    expect(row.textContent).toContain('999995 (33970, 100%)');
+    expect(row.textContent).toContain('999995');
+    expect(row.parentElement?.textContent).toContain('33970');
     expect(hit.textContent?.trim()).toBe('1234');
   });
 
-  it('顯示各來源 DPS、相對百分比、pC 深淺樣式，懸停時呈現最高單擊與開始時間', async () => {
+  it('顯示各來源 DPS、相對百分比、欄位，懸停時呈現最高單擊與開始時間', async () => {
     await TestBed.configureTestingModule({ imports: [DpsMeterComponent] }).compileComponents();
     const fixture = TestBed.createComponent(DpsMeterComponent);
     const computedView = buildDpsViewFromEntries(
@@ -76,12 +92,12 @@ describe('DpsMeterComponent', () => {
     const root: HTMLElement = fixture.nativeElement;
     const rows = root.querySelectorAll<HTMLElement>('.dps-row');
     expect(rows).toHaveLength(2);
-    expect(rows[0].classList.contains('full')).toBe(true);
+    expect(root.querySelectorAll('th')).toHaveLength(4);
     expect(rows[0].textContent).toContain('18K');
-    expect(rows[0].textContent).toContain('900');
+    expect(rows[0].textContent).toContain('600');
     expect(rows[0].textContent).toContain('90%');
     expect(rows[1].textContent).toContain('2K');
-    expect(rows[1].textContent).toContain('200');
+    expect(rows[1].textContent).toContain('67');
     expect(rows[1].textContent).toContain('10%');
     expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('20K');
     expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('667');

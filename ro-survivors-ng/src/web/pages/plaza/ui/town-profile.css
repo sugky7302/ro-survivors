@@ -19,21 +19,8 @@
   left: -1px;
   top: 50%;
   transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  background: var(--ro-surface);
-  border: 2px solid var(--ro-blue-1);
-  box-shadow: 0 0 0 2px var(--ro-surface), var(--hud-shadow);
+  --ro-player-portrait-size: 74px;
   font-size: 28px;
-}
-.town-portrait img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  image-rendering: pixelated;
 }
 .town-identity {
   display: flex;

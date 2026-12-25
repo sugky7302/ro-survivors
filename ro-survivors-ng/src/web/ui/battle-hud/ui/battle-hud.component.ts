@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,15 +6,17 @@ import {
   inject,
   input,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe } from '@web/adapters/locale';
-import { RoQualityTooltipDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoQualityTooltipDirective } from '@web/ui/controls';
 import type { BattleHudView, PlayerStatusHudView } from '../model/battle-hud.view';
 import type { CooldownSample } from '../model/cooldown-progress';
-import { hpBarTone } from '../model/hp-bar-color';
+import { hpBarTone, playerBarSegments } from '../model/hp-bar-color';
+import type { BattleHudDrawer, BattleHudLayout } from '../model/battle-hud-layout';
 import { BattleHudBottomBarComponent } from './battle-hud-bottom-bar.component';
 import { BattleHudMinimapComponent } from './battle-hud-minimap.component';
 import { BattleHudStatsButtonComponent } from './battle-hud-stats-button.component';
@@ -23,24 +26,36 @@ const MAX_BOSS_ROWS = 6;
 
 /**
  * 戰鬥 HUD：生命、經驗、等級、時間、擊殺、Zeny、頭目血條、底部技能／道具列與小地圖。
- * 外觀對齊原作 `main-hOcO6pzu.css` 的 #hud / #basic-info / #timer / #skillbar / #minimap，
+ * 版型使用同一組戰況資料，窄版一次只掛載一個詳情抽屜。
  * 資料對齊 `main-B5fPZH1M.js` 的 HUD `update()` 與小地圖類別 `lR`。
  */
 @Component({
   selector: 'battle-hud',
   imports: [
-    TranslatePipe, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
+    NgTemplateOutlet, TranslatePipe, RoButtonDirective, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
     BattleHudStatsButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud.component.css',
   template: `
-    <div id="hud" class="hud" data-testid="battle-hud">
+    <div id="hud" class="hud" data-testid="battle-hud"
+      [class.hud-managed]="managed()" [class.hud-compact]="compact()" [class.hud-landscape]="layout() === 'landscape'"
+      [class.hud-tall]="layout() === 'tall'">
+      <ng-template #quest><ng-content select="[battleHudQuest]" /></ng-template>
+      <ng-template #stats><ng-content select="[battleHudStats]" /></ng-template>
+      <ng-template #dps><ng-content select="[battleHudDps]" /></ng-template>
+      <ng-template #map>
+        @if (view().minimap; as mm) {
+          <battle-hud-minimap class="hud-map" [minimap]="mm" [drawerMode]="compact()"
+            [zoomIndex]="mapZoom()" (zoomIndexChange)="mapZoom.set($event)"
+            [dpsOpen]="view().dpsOpen ?? false" (toggleDps)="toggleDps.emit()" />
+        }
+      </ng-template>
       <div class="hud-top">
         <div class="hud-top-layout">
           <div id="basic-info" class="basic-info">
             <div class="basic-info-row">
-              <div class="hud-portrait" aria-hidden="true">
+              <div class="hud-portrait ro-player-portrait" aria-hidden="true">
                 @if (view().portraitUrl; as portrait) {
                   <img id="hud-portrait" class="hud-portrait-img" [src]="portrait" alt="" />
                 } @else {
@@ -49,27 +64,127 @@ const MAX_BOSS_ROWS = 6;
                 <span class="hud-lv" data-testid="hud-level">Lv <b id="lv">{{ view().level }}</b></span>
               </div>
               <div class="hud-bars">
-                <div id="hud-name" class="hud-name"><span data-testid="hud-name">{{ view().playerName }}</span> <small>{{ view().jobLabel | translate }}</small></div>
-                <div class="bar hp" data-testid="hud-hp" [class.low]="hpPct() < 25">
+                <div id="hud-name" class="hud-name">
+                  <span class="hud-identity">
+                    <span data-testid="hud-name">{{ view().playerName }}</span> <small>{{ view().jobLabel | translate }}</small>
+                  </span>
+                  @if (compact()) {
+                    <ng-container [ngTemplateOutlet]="elapsedClock" />
+                    <ng-container [ngTemplateOutlet]="counters" />
+                  }
+                </div>
+                <div class="bar hp" data-testid="hud-hp" [class.low]="hpPct() < 25"
+                  role="meter" [attr.aria-label]="'hud.display.hp' | translate" aria-valuemin="0"
+                  [attr.aria-valuemax]="view().maxHp" [attr.aria-valuenow]="view().hp" [attr.aria-valuetext]="playerHpText()">
                   <div
-                    [style.width.%]="hpPct()"
+                    [style.width.%]="hpSegments().hp"
                     [style.--hp-h]="hpTone().h"
                     [style.--hp-s]="hpTone().s + '%'"
                     [style.--hp-l]="hpTone().l + '%'"
                   ></div>
-                  @if (shieldPct() > 0) {
-                    <div class="shield-fill" data-testid="hud-shield" [style.width.%]="shieldPct()"></div>
+                  @if (hpSegments().shield > 0) {
+                    <div class="shield-fill" data-testid="hud-shield" [style.width.%]="hpSegments().shield" [style.inset-inline-start.%]="hpSegments().hp"></div>
                   }
-                  <span class="hp-text" data-testid="hud-hp-text">{{ hpText() }}</span>
+                  <span class="hp-text" data-testid="hud-hp-text">{{ playerHpText() }}</span>
                 </div>
                 <div class="hud-exp">
                   <span>EXP</span>
                   <div class="bar exp" data-testid="hud-exp"><div [style.width.%]="expPct()"></div></div>
                   <span>{{ expText() }}</span>
+                  @if (compact()) { <ng-container [ngTemplateOutlet]="chestCost" /> }
                 </div>
               </div>
             </div>
-            <ng-content select="[battleHudQuest]" />
+            @if (!compact()) {
+              <ng-container [ngTemplateOutlet]="quest" />
+              <ng-container [ngTemplateOutlet]="statuses" />
+              @if (managed()) { <ng-container [ngTemplateOutlet]="stats" /> }
+            }
+          </div>
+
+          <div class="hud-center">
+            @if (!compact() || clock().countdown || view().curses?.length || view().banking) {
+              <div id="timer-box" class="timer-box" data-testid="hud-timer">
+                @if (!compact()) { <ng-container [ngTemplateOutlet]="elapsedClock" /> }
+                @if (clock().countdown; as countdown) {
+                  <div class="timer timer-countdown" [class.mvp]="countdown.mvp" [class.loot]="countdown.urgent">
+                    <span>{{ countdown.label | translate }}</span>
+                    <time [attr.datetime]="'PT' + countdown.seconds + 'S'">{{ countdown.text }}</time>
+                  </div>
+                }
+                <div class="hud-chips">
+                  @if (!compact()) { <ng-container [ngTemplateOutlet]="counters" /> }
+                  @for (id of view().curses ?? []; track id) {
+                    <span class="chip curse-chip" data-testid="hud-curse">☠ {{ 'battle.altar.curse.' + id + '.title' | translate }}</span>
+                  }
+                </div>
+                @if (!compact()) { <ng-container [ngTemplateOutlet]="weather" /> }
+                @if (view().banking) {
+                  <button type="button" id="bank-btn" class="ro-btn small bank-btn" data-testid="hud-bank"
+                    [disabled]="view().bankCount === 0" (click)="bank.emit()">
+                    {{ 'hud.display.levelUps' | translate }} <b>{{ view().bankCount }}</b> <kbd class="desktop-only">B</kbd>
+                  </button>
+                }
+              </div>
+            }
+          @if (managed()) {
+            <ng-content select="[battleHudTower]" />
+            <ng-container [ngTemplateOutlet]="bossBars" />
+            <ng-content select="[battleHudAnnouncements]" />
+          }
+          </div>
+
+          @if (!compact()) {
+            <div class="hud-map-panels">
+              <div class="hud-map-controls"><ng-content select="[battleHudControls]" /></div>
+              <div class="hud-map-column">
+                <ng-container [ngTemplateOutlet]="map" />
+                <div class="hud-dps"><ng-container [ngTemplateOutlet]="dps" /></div>
+              </div>
+            </div>
+          }
+
+          @if (compact()) {
+            <div class="hud-compact-area">
+              @if (view().minimap; as mm) {
+                <span>{{ mm.areaName }} ({{ mm.coordX }}, {{ mm.coordY }})</span>
+              }
+              <ng-container [ngTemplateOutlet]="weather" />
+              <ng-container [ngTemplateOutlet]="questSummary" />
+            </div>
+          }
+        </div>
+        <ng-content select="[battleHudPause]" />
+      </div>
+
+      @if (!managed()) {
+        <ng-container [ngTemplateOutlet]="stats" />
+        <ng-container [ngTemplateOutlet]="bossBars" />
+      }
+      <ng-template #elapsedClock>
+        @let time = clock();
+        <time id="timer" class="timer" [attr.datetime]="'PT' + time.elapsed + 'S'">{{ time.text }}</time>
+      </ng-template>
+      <ng-template #counters>
+        <span class="chip" id="kills" data-testid="hud-kills">☠ {{ view().kills }}</span>
+        <span class="chip" id="zeny" data-testid="hud-zeny">
+          @if (view().zenyIcon; as zIcon) { <img id="zeny-icon" [src]="zIcon" alt="" /> }
+          <span id="zeny-text">{{ numberText(view().zeny ?? 0) }} z</span>
+          @if (!compact()) { <ng-container [ngTemplateOutlet]="chestCost" /> }
+        </span>
+      </ng-template>
+      <ng-template #chestCost>
+        @if (view().chestCost != null) {
+          <small id="chest-cost" [class.ro-shortage]="view().zeny != null && view().zeny! < view().chestCost!">
+            {{ 'hud.display.chestNZ' | translate: { n: view().chestCost! } }}
+          </small>
+        }
+      </ng-template>
+      <ng-template #weather>
+        @if (view().weatherLabel; as label) { <span id="weather" data-testid="hud-weather">{{ label }}</span> }
+      </ng-template>
+      <ng-template #questSummary><ng-content select="[battleHudQuestSummary]" /></ng-template>
+      <ng-template #statuses>
             @if (view().playerStatuses?.length) {
               <div class="hud-statuses" data-testid="hud-player-statuses" role="status" aria-live="polite">
                 @for (row of statusRows(); track $index) {
@@ -99,46 +214,6 @@ const MAX_BOSS_ROWS = 6;
                 }
               </div>
             }
-          </div>
-
-          <div id="timer-box" class="timer-box" data-testid="hud-timer">
-            @let time = clock();
-            <time id="timer" class="timer" [attr.datetime]="'PT' + time.elapsed + 'S'">{{ time.text }}</time>
-            @if (time.countdown; as countdown) {
-              <div class="timer timer-countdown" [class.mvp]="countdown.mvp" [class.loot]="countdown.urgent">
-                <span>{{ countdown.label | translate }}</span>
-                <time [attr.datetime]="'PT' + countdown.seconds + 'S'">{{ countdown.text }}</time>
-              </div>
-            }
-            <div class="hud-chips">
-              <span class="chip" id="kills" data-testid="hud-kills">☠ {{ view().kills }}</span>
-              <span class="chip" id="zeny" data-testid="hud-zeny">
-                @if (view().zenyIcon; as zIcon) {
-                  <img id="zeny-icon" [src]="zIcon" alt="" />
-                }
-                <span id="zeny-text">{{ numberText(view().zeny ?? 0) }} z</span>
-                @if (view().chestCost != null) {
-                  <small id="chest-cost">
-                    <span [class.ro-shortage]="view().zeny != null && view().zeny! < view().chestCost!">
-                      {{ 'hud.display.chestNZ' | translate: { n: view().chestCost! } }}
-                    </span>
-                  </small>
-                }
-              </span>
-              @for (id of view().curses ?? []; track id) {
-                <span class="chip curse-chip" data-testid="hud-curse">☠ {{ 'battle.altar.curse.' + id + '.title' | translate }}</span>
-              }
-            </div>
-            @if (view().weatherLabel; as weather) {
-              <div id="weather" data-testid="hud-weather">{{ weather }}</div>
-            }
-            @if (view().banking) {
-              <button type="button" id="bank-btn" class="ro-btn small bank-btn" data-testid="hud-bank" [disabled]="view().bankCount === 0" (click)="bank.emit()">
-                {{ 'hud.display.levelUps' | translate }} <b>{{ view().bankCount }}</b> <kbd class="desktop-only">B</kbd>
-              </button>
-            }
-          </div>
-
           @if (view().gearEffects?.length) {
             <div class="hud-gear-effects" data-testid="hud-gear-effects" role="status" aria-live="polite">
               @for (badge of view().gearEffects; track badge.id) {
@@ -153,36 +228,23 @@ const MAX_BOSS_ROWS = 6;
               }
             </div>
           }
-          <div class="hud-map-panels">
-            <div class="hud-map-controls"><ng-content select="[battleHudControls]" /></div>
-            <div class="hud-map-column">
-              @if (view().minimap; as mm) {
-                <battle-hud-minimap
-                  class="hud-map"
-                  [minimap]="mm"
-                  [dpsOpen]="view().dpsOpen ?? false"
-                  (toggleDps)="toggleDps.emit()"
-                />
-              }
-              <div class="hud-dps"><ng-content select="[battleHudDps]" /></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <ng-content select="[battleHudStats]" />
+      </ng-template>
 
       @if (view().playerBar; as pb) {
         <div id="player-bar" class="player-bar" data-testid="hud-player-bar"
           [style.left.px]="pb.x" [style.top.px]="pb.y"
           [style.transform]="'translate(-50%, 0) scale(' + pb.scale + ')'">
-          <div class="pb-fill" [class.low]="pb.hpRatio < 0.25" [style.width.%]="pb.hpRatio * 100"></div>
-          @if (pb.shieldRatio) {
-            <div class="pb-shield" data-testid="hud-player-shield" [style.width.%]="pb.shieldRatio * 100"></div>
+          @let segments = playerWorldSegments();
+          <div class="pb-fill" [class.low]="pb.hpRatio < 0.25" [style.width.%]="segments.hp"
+            [style.--hp-h]="hpTone().h" [style.--hp-s]="hpTone().s + '%'" [style.--hp-l]="hpTone().l + '%'"></div>
+          @if (segments.shield > 0) {
+            <div class="pb-shield" data-testid="hud-player-shield" [style.width.%]="segments.shield"
+              [style.inset-inline-start.%]="segments.hp"></div>
           }
         </div>
       }
 
+      <ng-template #bossBars>
       @if (bossRows().length) {
         <div id="boss-bar" class="boss-bar" data-testid="hud-boss-bar">
           @for (boss of bossRows(); track boss.id) {
@@ -214,8 +276,60 @@ const MAX_BOSS_ROWS = 6;
         </div>
       }
 
-      <battle-hud-stats-button [open]="view().statsOpen === true" (toggle)="toggleStats.emit()" />
+      </ng-template>
+
+      @if (!compact()) {
+        <battle-hud-stats-button [open]="view().statsOpen === true"
+          (toggle)="toggleStats.emit()" />
+      } @else {
+        @if (drawer(); as panel) {
+          <aside class="hud-drawer" [class.damage-drawer]="panel === 'damage'" id="battle-hud-drawer" [attr.aria-label]="('hud.drawer.' + panel) | translate">
+            <header class="ro-title">
+              <span class="hud-drawer-title">{{ ('hud.drawer.' + panel) | translate }}</span>
+              @if (panel === 'damage') {
+                @if (damageTotals()) {
+                  <span class="hud-damage-total">
+                    {{ damageTotalText() }}@if (damageDpsText(); as dps) { · {{ dps }} {{ 'battle.damage.dps' | translate }} }
+                  </span>
+                }
+              }
+              <button class="ro-window-close" data-ro-tooltip-avoid type="button" [attr.aria-label]="'hud.drawer.close' | translate"
+                (click)="closeDrawer.emit()">×</button>
+            </header>
+            <div class="hud-drawer-body">
+              @switch (panel) {
+                @case ('map') { <ng-container [ngTemplateOutlet]="map" /> }
+                @case ('damage') { <ng-container [ngTemplateOutlet]="dps" /> }
+                @case ('status') {
+                  @if (view().playerStatuses?.length || view().gearEffects?.length) {
+                    <ng-container [ngTemplateOutlet]="statuses" />
+                  } @else { <p>{{ 'hud.drawer.noStatus' | translate }}</p> }
+                }
+                @case ('quest') { <ng-container [ngTemplateOutlet]="quest" /> }
+                @case ('stats') { <ng-container [ngTemplateOutlet]="stats" /> }
+                @case ('items') { <ng-container [ngTemplateOutlet]="bottomBar()?.items() ?? null" /> }
+                @case ('chat') { <ng-content select="[battleHudChat]" /> }
+              }
+            </div>
+          </aside>
+        }
+        <nav class="hud-dock" [attr.aria-label]="'hud.drawer.navigation' | translate">
+          @for (panel of panels; track panel) {
+            @if (panel !== 'chat' || !replay()) {
+              <button roButton type="button" [attr.data-battle-panel]="panel"
+                [attr.aria-pressed]="drawer() === panel" [attr.aria-controls]="drawer() === panel ? 'battle-hud-drawer' : null"
+                [variant]="drawer() === panel ? 'primary' : 'default'" (click)="toggleDrawer.emit(panel)">
+                {{ ('hud.drawer.' + panel) | translate }}
+              </button>
+            }
+          }
+        </nav>
+      }
       <battle-hud-bottom-bar
+        [compact]="compact()"
+        [itemsOpen]="drawer() === 'items'"
+        (toggleItems)="toggleDrawer.emit('items')"
+        [class.compact-bottom]="compact()"
         [skills]="view().skills"
         [maxSkills]="view().maxSkills ?? 4"
         [runItemSlotViews]="view().runItemSlotViews"
@@ -228,6 +342,29 @@ const MAX_BOSS_ROWS = 6;
 })
 export class BattleHudComponent {
   readonly view = input.required<BattleHudView>();
+  /** 遠征頁指定版型；練習場可沿用原有配置。 */
+  readonly layout = input<BattleHudLayout>();
+  /** 由戰鬥頁控制的目前抽屜。 */
+  readonly drawer = input<BattleHudDrawer | null>(null);
+  /** 窄版傷害抽屜的標題列使用同一份取樣資料。 */
+  readonly damageTotals = input<{ readonly totalDamage: number; readonly totalDps?: number }>();
+  protected readonly damageTotalText = computed(() => this.damageNumber(this.damageTotals()?.totalDamage ?? 0));
+  protected readonly damageDpsText = computed(() => {
+    const dps = this.damageTotals()?.totalDps;
+    return dps === undefined ? null : this.damageNumber(dps);
+  });
+
+  /** 回放模式省略戰鬥聊天。 */
+  readonly replay = input(false);
+  /** 請求開關指定抽屜。 */
+  readonly toggleDrawer = output<BattleHudDrawer>();
+  /** 關閉抽屜並由頁面還原操作焦點。 */
+  readonly closeDrawer = output<void>();
+  protected readonly panels = ['map', 'damage', 'status', 'quest', 'stats', 'chat'] as const;
+  protected readonly mapZoom = signal(0);
+  protected readonly managed = computed(() => this.layout() !== undefined);
+  protected readonly compact = computed(() => this.managed() && this.layout() !== 'desktop');
+
   /** 按下累積升級按鈕（原作 `pressBank`）。 */
   readonly bank = output<void>();
   /** 點擊小地圖左下 DPS 切換鈕（原作 `#dps-toggle`）。 */
@@ -236,7 +373,12 @@ export class BattleHudComponent {
   readonly toggleStats = output<void>();
 
   private readonly preferences = inject(PlayerPreferencesRepository);
-  private readonly bottomBar = viewChild(BattleHudBottomBarComponent);
+  protected readonly bottomBar = viewChild(BattleHudBottomBarComponent);
+
+  /** 讓傷害標題列和桌面表格使用相同的縮寫門檻。 */
+  private damageNumber(value: number): string {
+    return formatCompactNumber(value, this.preferences.preferences().numberDisplay, 1_000);
+  }
 
   /** 將冷卻取樣傳給已掛載的技能欄。 */
   paintCooldowns(skills: readonly CooldownSample[]): void {
@@ -299,21 +441,30 @@ export class BattleHudComponent {
     return v.maxHp > 0 ? Math.max(0, Math.min(100, (v.hp / v.maxHp) * 100)) : 0;
   }
 
-  /** 護盾條寬度，以最大生命為 100%，超出時截在滿條。 */
-  protected shieldPct(): number {
+  /** 上方與場景內的玩家血條共用分段規則。 */
+  protected readonly hpSegments = computed(() => {
     const v = this.view();
-    return v.maxHp > 0 && (v.shield ?? 0) > 0 ? Math.min(100, ((v.shield ?? 0) / v.maxHp) * 100) : 0;
-  }
+    return playerBarSegments(v.hp, v.maxHp, v.shield);
+  });
 
-  /**
-   * 原作 `--hp-l = round(22 + 0.4*k)`（k = hp%），色相／飽和度依血量內插：
-   * 50% 以上為原作藍（212），50→25% 轉橘、25→0% 轉紅（使用者 2026-12-08）。
-   */
+  /** 場景內血條使用與上方相同比例的生命與護盾。 */
+  protected readonly playerWorldSegments = computed(() => {
+    const bar = this.view().playerBar;
+    return playerBarSegments(bar?.hpRatio ?? 0, 1, bar?.shieldRatio);
+  });
+
+  /** 色調只由實際生命比例決定。 */
   protected readonly hpTone = computed(() => hpBarTone(this.hpPct() / 100));
 
-  /** 顯示玩家或首領的血量。剩餘生命量無條件進位；有護盾時分子為生命加護盾（例如 106+95 顯示 201 / 106）。 */
-  protected hpText({ hp, maxHp, shield }: Pick<BattleHudView, 'hp' | 'maxHp'> & { shield?: number } = this.view()): string {
-    return `${this.numberText(Math.ceil(hp + Math.max(0, shield ?? 0)))} / ${this.numberText(maxHp)}`;
+  /** 玩家血量與護盾分開顯示。 */
+  protected playerHpText(): string {
+    const v = this.view();
+    return this.hpText(v) + ((v.shield ?? 0) > 0 ? ' +' + this.numberText(Math.ceil(v.shield!)) : '');
+  }
+
+  /** 顯示已向上取整的剩餘生命。 */
+  protected hpText({ hp, maxHp }: Pick<BattleHudView, 'hp' | 'maxHp'>): string {
+    return `${this.numberText(Math.ceil(hp))} / ${this.numberText(maxHp)}`;
   }
 
   /** 顯示目前偏好指定的整數格式。 */

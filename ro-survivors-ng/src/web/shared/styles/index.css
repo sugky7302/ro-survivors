@@ -6,4 +6,5 @@
 @import './base.css';
 @import './ro-primitives.css';
 @import './battle-hud-statuses.css';
+@import './player-portrait.css';
 @import '../../ui/controls/brand/brand.css';

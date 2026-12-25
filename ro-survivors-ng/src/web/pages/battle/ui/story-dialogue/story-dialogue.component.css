@@ -124,3 +124,15 @@ button:is(:hover, :active) #story-continue {
     font-size: var(--fs-md);
   }
 }
+
+/* 直長視窗的原生對話框保持在同一個畫面區域，文字和繼續區隨介面放大。 */
+:host(.tall-layout) dialog {
+  zoom: var(--battle-ui-scale, 1);
+  --gutter: 18px;
+  inset-block-start: calc(var(--battle-fit-height) * .46);
+  inline-size: calc(100vw / var(--battle-ui-scale, 1) - 28px);
+  max-inline-size: none;
+}
+:host(.tall-layout) #story-speaker,
+:host(.tall-layout) #story-text { font-size: 16px; }
+:host(.tall-layout) #story-text { max-block-size: max(2lh, calc(var(--battle-fit-height) * .44 - 96px)); }

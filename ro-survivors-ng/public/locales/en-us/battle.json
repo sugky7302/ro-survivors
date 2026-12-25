@@ -199,6 +199,7 @@
   },
   "minimap": { "close": "Close minimap", "open": "Open minimap" },
   "damage": {
+    "source": "Source",
     "title": "Run damage",
     "empty": "No damage dealt yet.",
     "total": "Total",
@@ -207,8 +208,8 @@
     "upgradeCardBonus": "Upgrade card damage",
     "skillDamageBonus": "Damage bonus",
     "highestHit": "Highest hit",
-    "ofDamage": "% of damage",
-    "dealingDamageSince": "Dealing damage since",
+    "ofDamage": "Share",
+    "dealingDamageSince": "First hit",
     "poison": "Poisons",
     "bleeding": "Bleed"
   },

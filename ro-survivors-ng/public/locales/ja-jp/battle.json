@@ -199,6 +199,7 @@
   },
   "minimap": { "close": "ミニマップを閉じる", "open": "ミニマップを開く" },
   "damage": {
+    "source": "発生源",
     "title": "ランのダメージ",
     "empty": "まだダメージを与えていません。",
     "total": "合計",
@@ -207,8 +208,8 @@
     "upgradeCardBonus": "強化カードのダメージ加算",
     "skillDamageBonus": "ダメージ加算",
     "highestHit": "最大ヒット",
-    "ofDamage": "ダメージの%",
-    "dealingDamageSince": "ダメージ開始",
+    "ofDamage": "割合",
+    "dealingDamageSince": "初回ヒット",
     "poison": "毒",
     "bleeding": "出血"
   },

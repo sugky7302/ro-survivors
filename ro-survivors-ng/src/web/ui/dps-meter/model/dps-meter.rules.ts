@@ -1,19 +1,5 @@
 import type { DpsEntryView, DpsView } from './dps-meter.view';
 
-/**
- * 即時 DPS 面板純規則，對齊原作 `main-B5fPZH1M.js`：
- * - `Ha(a)`：簡短數值格式（M / k / 整數）
- * - `pC(u, h)`：依傷害占比計算進度條明度
- * - `Dw` / `fC` / `SR`：DPS、最高單擊、相對百分比與首次傷害時間計算
- */
-
-export interface DpsBarStyle {
-  readonly light: number;
-  readonly dark: boolean;
-  readonly full: boolean;
-  readonly background: string;
-}
-
 /** 保留傷害來源及其開始計時的時間。 */
 export interface DpsSourceInput {
   readonly key?: string;
@@ -40,40 +26,23 @@ export function formatDamageSince(sinceSec: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
-/** 沿用傷害占比配色。深藍滿列維持白字，填色明度至多 54%，確保文字達到 4.5:1。 */
-export function computeDpsBarStyle(ratio: number, fillPct: number): DpsBarStyle {
-  const sharePct = Number.isFinite(ratio) ? Math.max(0, Math.min(100, ratio * 100)) : 0;
-  const light = Math.round(82 - 46 * Math.min(1, sharePct / 60));
-  const dark = light < 60;
-  const full = dark && fillPct >= 100;
-  return {
-    light,
-    dark,
-    full,
-    background: `hsl(222, 62%, ${full ? Math.min(light, 54) : light}%)`,
-  };
+/** 使用全局經過時間計算顯示用 DPS。開場尚未計時時顯示零。 */
+export function displayBattleDps(damage: number, elapsedSec: number): number {
+  return Number.isFinite(elapsedSec) && elapsedSec > 0 ? damage / elapsedSec : 0;
 }
 
-/**
- * 依原作 `Dw` / `fC` / `SR` 規則，由各來源傷害紀錄組裝即時 `DpsView`：
- * - 過濾 `< 1` 的項目並依總傷害由高至低排序
- * - 計算相對百分比 `ratio = damage / totalDamage`
- * - 各來源使用首次命中後的秒數。總 DPS 使用 HUD 顯示的完整秒數。
- * - 保留 `maxHit` 與 `sinceSec` 供詳情顯示
- */
+/** 依總傷害排序。各來源與總計共用整場時間，首次命中時間供詳情使用。 */
 export function buildDpsViewFromEntries(
   sources: readonly DpsSourceInput[],
   elapsedSec: number,
 ): DpsView {
   const safeElapsed = Number.isFinite(elapsedSec) ? Math.max(0, elapsedSec) : 0;
   const active = sources
-    .filter((entry) => Number.isFinite(entry.damage) && entry.damage >= 1)
+    .filter((entry) => Number.isFinite(entry.damage) && entry.damage > 0)
     .sort((a, b) => b.damage - a.damage);
   const totalDamage = active.reduce((sum, entry) => sum + entry.damage, 0);
-  const totalDuration = Math.floor(safeElapsed);
   const entries: DpsEntryView[] = active.map((entry) => {
     const since = Number.isFinite(entry.sinceSec) ? Math.max(0, entry.sinceSec!) : 0;
-    const duration = Math.max(1, safeElapsed - since);
     const maxHit = Number.isFinite(entry.maxHit) ? Math.max(0, entry.maxHit!) : undefined;
     return {
       key: entry.key ?? (entry.part ? `${entry.skillKey}|${entry.part}` : entry.skillKey),
@@ -81,7 +50,7 @@ export function buildDpsViewFromEntries(
       ...(entry.part ? { part: entry.part } : {}),
       ...(entry.isBasic ? { isBasic: true } : {}),
       damage: entry.damage,
-      dps: entry.damage / duration,
+      dps: displayBattleDps(entry.damage, safeElapsed),
       ...(maxHit !== undefined ? { maxHit } : {}),
       sinceSec: since,
       ratio: totalDamage > 0 ? entry.damage / totalDamage : 0,
@@ -90,7 +59,7 @@ export function buildDpsViewFromEntries(
   return {
     entries,
     totalDamage,
-    totalDps: totalDuration > 0 ? totalDamage / totalDuration : 0,
+    totalDps: displayBattleDps(totalDamage, safeElapsed),
     elapsedSec: safeElapsed,
   };
 }

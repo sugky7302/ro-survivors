@@ -105,15 +105,15 @@ describe('PauseSummaryComponent', () => {
     expect(notice?.previousElementSibling?.textContent).toContain('+0');
   });
 
-  it('結算總 DPS 使用顯示的整秒數，未滿一秒時顯示零', async () => {
+  it('結算總 DPS 使用完整經過時間，保留未滿一秒的傷害', async () => {
     const root = await render(summary({ elapsedMs: 163_950, totalDamage: 41_210 }), 'zh-TW');
     expect(root.querySelector('.go-chip:nth-child(2) b')?.textContent).toBe('2:43');
     expect(root.querySelector('[data-testid="summary-dps"]')?.previousElementSibling?.textContent)
-      .toMatch(/41\.21K\s*·\s*253 DPS/i);
+      .toMatch(/41\.21K\s*·\s*251 DPS/i);
 
     const firstSecond = await render(summary({ elapsedMs: 950, totalDamage: 10 }), 'zh-TW');
     expect(firstSecond.querySelector('[data-testid="summary-dps"]')?.previousElementSibling?.textContent)
-      .toMatch(/10\s*·\s*0 DPS/i);
+      .toMatch(/10\s*·\s*11 DPS/i);
   });
 
   it('結算畫面列出全部戰利品與 DPS 摘要', async () => {
@@ -146,9 +146,9 @@ describe('PauseSummaryComponent', () => {
   });
 
   it.each([
-    ['compact', '1.25M · 1.25M DPS', '1M · 33.97K DPS'],
-    ['raw', '1250000 · 1250000 DPS', '999995 · 33970 DPS'],
-  ] as const)('結算依 %s 模式顯示本局傷害，金幣維持全域門檻', async (numberDisplay, total, row) => {
+    ['compact', '1.25M · 1.25M DPS', '1M', '33.97K'],
+    ['raw', '1250000 · 1250000 DPS', '999995', '33970'],
+  ] as const)('結算依 %s 模式顯示本局傷害，金幣維持全域門檻', async (numberDisplay, total, damage, rate) => {
     const root = await render(summary({
       elapsedMs: 1_000,
       totalDamage: 1_250_000,
@@ -157,8 +157,9 @@ describe('PauseSummaryComponent', () => {
     }), 'zh-TW', numberDisplay);
     const dps = root.querySelector('[data-testid="summary-dps"]')!;
     expect(dps.previousElementSibling?.querySelector('b')?.textContent).toBe(total);
-    expect(dps.querySelector('.dps-val small')?.textContent).toBe(row);
-    expect(dps.querySelector('.dps-val b')?.textContent).toBe('80%');
+    expect(dps.querySelector('.dps-val')?.textContent).toBe(damage);
+    expect(dps.querySelector('.dps-rate')?.textContent).toBe(rate);
+    expect(dps.querySelector('.dps-share')?.textContent).toBe('80%');
     const zeny = [...root.querySelectorAll('.go-chip')].find(
       (chip) => chip.querySelector('span')?.textContent?.includes('金幣'),
     );

@@ -1,0 +1,17 @@
+/* 城鎮與遠征共用頭像底色和外圈。各畫面自訂位置與大小。 */
+.ro-player-portrait {
+  display: grid;
+  place-items: center;
+  width: var(--ro-player-portrait-size, 74px);
+  height: var(--ro-player-portrait-size, 74px);
+  border-radius: 50%;
+  background: var(--ro-surface);
+  border: 2px solid var(--ro-blue-1);
+  box-shadow: 0 0 0 2px var(--ro-surface), var(--hud-shadow);
+}
+.ro-player-portrait img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  image-rendering: pixelated;
+}

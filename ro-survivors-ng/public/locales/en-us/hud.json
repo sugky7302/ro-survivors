@@ -80,6 +80,7 @@
     "runStats": "Run stats"
   },
   "display": {
+    "hp": "Health",
     "chestNZ": "chest {n} z",
     "levelUps": "Level-ups",
     "mvp": "MVP",
@@ -100,5 +101,20 @@
   "countdown": {
     "loot": "Time left to pick up the loot",
     "mvp": "Time left to defeat the MVP"
+  },
+  "drawer": {
+    "map": "Map",
+    "damage": "Damage",
+    "status": "Status",
+    "quest": "Quest",
+    "stats": "Stats",
+    "chat": "Chat",
+    "items": "Run items",
+    "close": "Close",
+    "navigation": "Battle information",
+    "noQuest": "No active quest",
+    "noStatus": "No active statuses",
+    "zoomIn": "Zoom map in",
+    "zoomOut": "Zoom map out"
   }
 }

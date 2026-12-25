@@ -1,58 +1,60 @@
-@if (collapsed()) {
-  <button type="button" class="chat-launch" aria-expanded="false" (click)="log.collapse(false)">
-    {{ 'chat.title' | translate }} @if (log.unreadBadge().any) { <span class="badge">{{ log.unreadBadge().all }}</span> }
-  </button>
-} @else {
-  <section
-    class="chat-panel"
-    [class.typing]="typing()"
-    [class.resizing]="resizing()"
-    [attr.data-height]="log.preferences().height"
-    [style.--chat-w]="log.viewWidth() + 'px'"
-    [style.--chat-h]="log.viewHeight() + 'px'"
-    [attr.aria-label]="'chat.title' | translate"
-  >
-    <!-- 使用者 2026-12-09：右上角拖曳可調整高度與寬度（三段高度仍由 ↕ 按鈕循環）。 -->
-    <span class="chat-grip" data-chat-grip aria-hidden="true" (pointerdown)="startResize($event)"></span>
-    <header>
-      <div class="chat-tabs" role="tablist" [attr.aria-label]="'chat.channels' | translate">
-        @for (tab of tabs; track tab) {
-          <button type="button" role="tab" [id]="'chat-tab-' + tab" [attr.aria-selected]="log.selected() === tab"
-            [attr.tabindex]="log.selected() === tab ? 0 : -1" (click)="select(tab)" (keydown)="tabKey($event, tab)">
-            {{ ('chat.channel.' + tab) | translate }}
-            @if (log.unread()[tab]) { <span class="badge">{{ log.unreadBadge()[tab] }}</span> }
-          </button>
-        }
-      </div>
-      <div class="chat-controls">
-        <button type="button" [attr.aria-label]="'chat.filter' | translate" [attr.title]="'chat.filter' | translate"
-          [attr.aria-expanded]="filterOpen()" (click)="filterOpen.set(!filterOpen())">☷</button>
-        <button type="button" [attr.aria-label]="'chat.height' | translate" [attr.title]="'chat.height' | translate" (click)="log.resize()">↕</button>
-        <button type="button" [attr.aria-label]="'chat.collapse' | translate" [attr.title]="'chat.collapse' | translate" (click)="log.collapse(true)">−</button>
-      </div>
-    </header>
-    @if (filterOpen()) {
-      <div class="chat-filters">
-        @for (kind of categories; track kind) {
-          <label><input type="checkbox" [checked]="!log.preferences().hidden.includes(kind)" (change)="log.filter(kind)" />
-            {{ ('chat.category.' + kind) | translate }}</label>
-        }
-      </div>
-    }
-    <div #scroll role="tabpanel" (scroll)="onScroll()" tabindex="0" class="chat-scroll" [attr.aria-labelledby]="'chat-tab-' + log.selected()">
-      @for (message of log.linesForTab(); track message.id) {
-        <div class="chat-line" [attr.data-channel]="message.channel">
-          @if (log.selected() === 'all') { <span class="channel-name">{{ ('chat.channel.' + message.channel) | translate }}</span> }
-          <span>{{ message.text ?? ((message.key ?? '') | translate: messageArgs(message)) }}</span>
+@if (open()) {
+  @if (collapsed()) {
+    <button type="button" class="chat-launch" aria-expanded="false" (click)="log.collapse(false)">
+      {{ 'chat.title' | translate }} @if (log.unreadBadge().any) { <span class="badge">{{ log.unreadBadge().all }}</span> }
+    </button>
+  } @else {
+    <section
+      class="chat-panel"
+      [class.typing]="typing()"
+      [class.resizing]="resizing()"
+      [attr.data-height]="log.preferences().height"
+      [style.--chat-w]="log.viewWidth() + 'px'"
+      [style.--chat-h]="log.viewHeight() + 'px'"
+      [attr.aria-label]="'chat.title' | translate"
+    >
+      <!-- 使用者 2026-12-09：右上角拖曳可調整高度與寬度（三段高度仍由 ↕ 按鈕循環）。 -->
+      @if (!embedded()) { <span class="chat-grip" data-chat-grip aria-hidden="true" (pointerdown)="startResize($event)"></span> }
+      <header>
+        <div class="chat-tabs" role="tablist" [attr.aria-label]="'chat.channels' | translate">
+          @for (tab of tabs; track tab) {
+            <button type="button" role="tab" [id]="'chat-tab-' + tab" [attr.aria-selected]="log.selected() === tab"
+              [attr.tabindex]="log.selected() === tab ? 0 : -1" (click)="select(tab)" (keydown)="tabKey($event, tab)">
+              {{ ('chat.channel.' + tab) | translate }}
+              @if (log.unread()[tab]) { <span class="badge">{{ log.unreadBadge()[tab] }}</span> }
+            </button>
+          }
         </div>
-      } @empty { <p class="chat-empty">{{ 'chat.empty' | translate }}</p> }
-    </div>
-    <form (submit)="submit($event)">
-      <input #composer data-chat-input type="text" maxlength="240" autocomplete="off" spellcheck="false" enterkeyhint="send"
-        [disabled]="!typing()"
-        [attr.aria-label]="'chat.input' | translate" [placeholder]="'chat.input' | translate" [value]="text()"
-        (focus)="composerFocus.emit()" (input)="text.set(composer.value)" (keydown)="composerKey($event)" />
-      <button type="submit">{{ 'chat.send' | translate }}</button>
-    </form>
-  </section>
+        <div class="chat-controls">
+          <button type="button" [attr.aria-label]="'chat.filter' | translate" [attr.title]="'chat.filter' | translate"
+            [attr.aria-expanded]="filterOpen()" (click)="filterOpen.set(!filterOpen())">☷</button>
+          <button type="button" [attr.aria-label]="'chat.height' | translate" [attr.title]="'chat.height' | translate" (click)="log.resize()">↕</button>
+          @if (!embedded()) { <button type="button" [attr.aria-label]="'chat.collapse' | translate" [attr.title]="'chat.collapse' | translate" (click)="log.collapse(true)">−</button> }
+        </div>
+      </header>
+      @if (filterOpen()) {
+        <div class="chat-filters">
+          @for (kind of categories; track kind) {
+            <label><input type="checkbox" [checked]="!log.preferences().hidden.includes(kind)" (change)="log.filter(kind)" />
+              {{ ('chat.category.' + kind) | translate }}</label>
+          }
+        </div>
+      }
+      <div #scroll role="tabpanel" (scroll)="onScroll()" tabindex="0" class="chat-scroll" [attr.aria-labelledby]="'chat-tab-' + log.selected()">
+        @for (message of log.linesForTab(); track message.id) {
+          <div class="chat-line" [attr.data-channel]="message.channel">
+            @if (log.selected() === 'all') { <span class="channel-name">{{ ('chat.channel.' + message.channel) | translate }}</span> }
+            <span>{{ message.text ?? ((message.key ?? '') | translate: messageArgs(message)) }}</span>
+          </div>
+        } @empty { <p class="chat-empty">{{ 'chat.empty' | translate }}</p> }
+      </div>
+      <form (submit)="submit($event)">
+        <input #composer data-chat-input type="text" maxlength="240" autocomplete="off" spellcheck="false" enterkeyhint="send"
+          [disabled]="!embedded() && !typing()"
+          [attr.aria-label]="'chat.input' | translate" [placeholder]="'chat.input' | translate" [value]="text()"
+          (focus)="composerFocus.emit()" (input)="text.set(composer.value)" (keydown)="composerKey($event)" />
+        <button type="submit">{{ 'chat.send' | translate }}</button>
+      </form>
+    </section>
+  }
 }

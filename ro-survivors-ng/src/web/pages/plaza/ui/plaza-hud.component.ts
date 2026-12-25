@@ -53,7 +53,7 @@ export interface ProjectedNpcHead {
 
       @if (profile(); as player) {
         <div class="town-profile">
-          <span class="town-portrait" aria-hidden="true">
+          <span class="town-portrait ro-player-portrait" aria-hidden="true">
             @if (portraitUrl(); as portrait) {
               <img [src]="portrait" alt="" />
             } @else {

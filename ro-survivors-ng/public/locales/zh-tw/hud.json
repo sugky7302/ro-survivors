@@ -80,6 +80,7 @@
     "runStats": "本局素質"
   },
   "display": {
+    "hp": "生命值",
     "chestNZ": "寶箱 {n} z",
     "levelUps": "升級",
     "mvp": "MVP",
@@ -100,5 +101,20 @@
   "countdown": {
     "loot": "剩餘拾取戰利品時間",
     "mvp": "剩餘擊敗 MVP 時間"
+  },
+  "drawer": {
+    "map": "小地圖",
+    "damage": "本局傷害",
+    "status": "狀態",
+    "quest": "任務",
+    "stats": "角色",
+    "chat": "聊天",
+    "items": "局內道具",
+    "close": "關閉",
+    "navigation": "戰鬥資訊",
+    "noQuest": "目前沒有任務",
+    "noStatus": "目前沒有狀態",
+    "zoomIn": "放大小地圖",
+    "zoomOut": "縮小小地圖"
   }
 }

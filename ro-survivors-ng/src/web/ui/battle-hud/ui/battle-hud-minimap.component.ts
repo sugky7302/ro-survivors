@@ -4,6 +4,7 @@ import {
   ElementRef,
   effect,
   input,
+  model,
   output,
   signal,
   viewChild,
@@ -39,7 +40,7 @@ function sameMapDrawing(a: MinimapView, b: MinimapView): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud-minimap.component.css',
   template: `
-    @if (!open()) {
+    @if (!drawerMode() && !open()) {
       <button type="button" id="minimap-open" class="ro-btn small mm-reopen" data-testid="hud-minimap-open"
         [title]="'battle.minimap.open' | translate" [attr.aria-label]="'battle.minimap.open' | translate"
         (click)="setOpen(true)">
@@ -50,11 +51,14 @@ function sameMapDrawing(a: MinimapView, b: MinimapView): boolean {
       <div class="ro-title">
         <span id="minimap-name" data-testid="minimap-name">{{ minimap().areaName }}</span>
         <span id="minimap-coords" data-testid="minimap-coords"> ({{ minimap().coordX }}, {{ minimap().coordY }})</span>
+        @if (!drawerMode()) {
         <button type="button" class="mm-close" data-testid="hud-minimap-close"
           [title]="'battle.minimap.close' | translate" [attr.aria-label]="'battle.minimap.close' | translate"
           (click)="setOpen(false)">×</button>
+        }
       </div>
       <canvas #minimapCanvas class="mm-canvas"></canvas>
+      @if (!drawerMode()) {
       <button type="button" id="dps-toggle" class="ro-btn small" data-testid="hud-dps-toggle"
         [class.on]="dpsOpen()" [attr.aria-pressed]="dpsOpen()"
         [title]="('battle.damage.title' | translate) + ' (K)'"
@@ -62,9 +66,10 @@ function sameMapDrawing(a: MinimapView, b: MinimapView): boolean {
         (click)="toggleDps.emit()">
         <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="2" y="8" width="3" height="6" rx="1"/><rect x="6.5" y="3" width="3" height="11" rx="1"/><rect x="11" y="6" width="3" height="8" rx="1"/></svg>
       </button>
-      <div class="mm-zoom">
-        <button type="button" class="ro-btn small" data-zoom="out" (click)="zoom(-1)">−</button>
-        <button type="button" class="ro-btn small" data-zoom="in" (click)="zoom(1)">+</button>
+      }
+      <div class="mm-zoom" [class.drawer-zoom]="drawerMode()">
+        <button type="button" class="ro-btn small" data-zoom="out" [attr.aria-label]="'hud.drawer.zoomOut' | translate" (click)="zoom(-1)">−</button>
+        <button type="button" class="ro-btn small" data-zoom="in" [attr.aria-label]="'hud.drawer.zoomIn' | translate" (click)="zoom(1)">+</button>
       </div>
     </div>
     }
@@ -77,7 +82,10 @@ export class BattleHudMinimapComponent {
 
   private readonly minimapCanvas = viewChild<ElementRef<HTMLCanvasElement>>('minimapCanvas');
   protected readonly open = signal(readOpen());
-  private zoomIndex = 0;
+  /** 抽屜掛載時一律顯示地圖，桌面開關的偏好由原有控制項管理。 */
+  readonly drawerMode = input(false);
+  /** 抽屜卸載後由 HUD 保留縮放級距。 */
+  readonly zoomIndex = model(0);
   private readonly minimapImage = new Image();
   private minimapImageUrl = '';
   private lastDrawing?: MinimapView;
@@ -109,7 +117,7 @@ export class BattleHudMinimapComponent {
 
   /** 依小地圖可用的縮放級距移動。 */
   protected zoom(delta: number): void {
-    this.zoomIndex = Math.max(0, Math.min(MINIMAP_ZOOMS.length - 1, this.zoomIndex + delta));
+    this.zoomIndex.set(Math.max(0, Math.min(MINIMAP_ZOOMS.length - 1, this.zoomIndex() + delta)));
     const canvas = this.minimapCanvas()?.nativeElement;
     if (canvas) this.refreshMinimap(canvas, this.minimap());
   }
@@ -120,7 +128,7 @@ export class BattleHudMinimapComponent {
     const px = Math.round((canvas.clientWidth || 160) * dpr);
     const ready = !!mm.imageUrl && this.minimapImage.complete && this.minimapImage.naturalWidth > 0;
     if (this.lastDrawing && canvas.width === px && canvas.height === px && this.lastDpr === dpr
-      && this.lastZoom === this.zoomIndex && this.lastImageReady === ready
+      && this.lastZoom === this.zoomIndex() && this.lastImageReady === ready
       && sameMapDrawing(this.lastDrawing, mm)) return;
 
     const ctx = canvas.getContext('2d');
@@ -128,7 +136,7 @@ export class BattleHudMinimapComponent {
     if (canvas.width !== px || canvas.height !== px) canvas.width = canvas.height = px;
     this.drawMinimap(ctx, mm, px, dpr, ready);
     this.lastDrawing = mm;
-    this.lastZoom = this.zoomIndex;
+    this.lastZoom = this.zoomIndex();
     this.lastDpr = dpr;
     this.lastImageReady = ready;
   }
@@ -139,7 +147,7 @@ export class BattleHudMinimapComponent {
   ): void {
     ctx.clearRect(0, 0, px, px);
 
-    const zoom = MINIMAP_ZOOMS[this.zoomIndex] ?? 1;
+    const zoom = MINIMAP_ZOOMS[this.zoomIndex()] ?? 1;
     const view = (Math.min(mm.width, mm.height) || 1) / zoom;
     const tx = Math.max(0, Math.min(mm.playerX - view / 2, mm.width - view));
     const ty = Math.max(0, Math.min(mm.playerY - view / 2, mm.height - view));

@@ -95,6 +95,9 @@
             }
             <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index"
               [roQualityTooltip]="card.tooltip" [qualityTooltipTouchSelect]="true" (click)="pick(index)">
+              <span class="pk-ornament" aria-hidden="true" [attr.data-trim]="card.quality">
+                <i></i><i></i><i></i>
+              </span>
               <kbd class="pk-key" aria-hidden="true">{{ index + 1 }}</kbd>
               <span class="pk-badge quality-badge">{{ card.qualityKey | translate }}</span>
               @if (card.freshKey; as fresh) {

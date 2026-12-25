@@ -116,7 +116,7 @@ describe('LevelUpPickerComponent', () => {
     const view = source === 'chest' ? chestPicker() : picker();
     const ranks = [0, 1, 2, 3, 4, 5, 6];
     const choices = ranks.map((rarity) => ({
-      ...view.choices[1]!, id: view.choices[1]!.id + ':' + rarity, rarity,
+      ...view.choices[1]!, id: view.choices[1]!.id + ':' + rarity, rarity, focused: rarity === 4,
     }));
     const { root } = await openPicker({ ...view, choices });
     const slots = Array.from(root.querySelectorAll<HTMLElement>('.pk-slot'));
@@ -124,6 +124,9 @@ describe('LevelUpPickerComponent', () => {
     expect(slots.map((slot) => slot.querySelector('.pk-badge.quality-badge')?.textContent?.trim()))
       .toEqual(['普通', '優秀', '稀有', '史詩', '傳說', '遺物', '遺物']);
     expect(slots.every((slot) => slot.querySelector('.pk-title-band > .pk-name'))).toBe(true);
+    expect(slots.map(slot => slot.querySelector('.pk-ornament')?.getAttribute('data-trim')))
+      .toEqual(['0', '1', '2', '3', '4', '5', '5']);
+    expect(slots[4]?.querySelector('.pk-card.focused .pk-ornament')?.getAttribute('aria-hidden')).toBe('true');
     expect(slots[0]?.querySelector('.pk-aura')).toBeNull();
     for (const slot of slots.slice(1)) {
       const aura = slot.querySelector<HTMLElement>('.pk-aura')!;
@@ -657,7 +660,7 @@ describe('選單出現動畫（使用者 2026-12-08）', () => {
     expect(getComputedStyle(aura).visibility).toBe('visible');
   });
 
-  it('減少動態效果時只做 150 ms 淡入，不縮放也不旋轉', async () => {
+  it('減少動態效果時使用靜態卡面並保留誤觸防護', async () => {
     // 測試環境預設沒有 matchMedia，這裡模擬系統開啟「減少動態效果」。
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query === '(prefers-reduced-motion: reduce)',
@@ -675,10 +678,8 @@ describe('選單出現動畫（使用者 2026-12-08）', () => {
     expect(dialog.classList.contains('motion-reduced')).toBe(true);
     const slot = root.querySelector<HTMLElement>('.pk-slot')!;
     const style = getComputedStyle(slot);
-    expect(style.animationName).toBe('fade-in');
-    expect(style.animationDuration).toBe('0.15s');
-    expect(style.animationDelay).toBe('0s');
-    // 只剩淡入：沒有 scale/rotate 的 transform（動畫不帶 transform，計算值維持 none 或單位矩陣）。
+    expect(style.animationName).toBe('none');
+    expect(dialog.classList.contains('pk-revealing')).toBe(true);
     expect(['none', '', 'matrix(1, 0, 0, 1, 0, 0)'].includes(style.transform)).toBe(true);
 
     vi.advanceTimersByTime(150);

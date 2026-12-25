@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
 import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
 import { BattleArenaCanvasComponent } from '@web/ui/game-canvas';
@@ -45,7 +45,7 @@ import { buildSummaryLootItems } from '../model/loot/summary-loot';
 import { StoryDialogueComponent } from './story-dialogue/story-dialogue.component';
 import { DemoBarComponent } from './demo-bar/demo-bar.component';
 import { LevelUpPickerComponent, type PickerView } from '@web/ui/level-up-picker';
-import { BattleHudComponent, type BattleHudView } from '@web/ui/battle-hud';
+import { battleHudUiScale, BattleHudComponent, resolveBattleHudLayout, type BattleHudDrawer, type BattleHudView } from '@web/ui/battle-hud';
 import { DropRevealComponent, type DropRevealItemView } from '@web/ui/drop-reveal';
 import { DpsMeterComponent, type DpsView } from '@web/ui/dps-meter';
 import { PauseSummaryComponent, type PauseSummaryView } from '@web/ui/pause-summary';
@@ -53,7 +53,7 @@ import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { dpsMemoryValue, dpsToggleNext, shouldAutoPause } from '../model/battle-page.rules';
 import { newRunSettleId, towerContinueQueryParams, towerHudScoreText } from '../model/tower-display.rules';
 import {
-  AfterViewInit, ChangeDetectionStrategy, Component, HostListener, OnDestroy, ViewChild, computed, inject,
+  afterNextRender, AfterViewInit, ChangeDetectionStrategy, Component, HostListener, Injector, OnDestroy, ViewChild, computed, inject,
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -70,7 +70,7 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 @Component({
   selector: 'app-battle',
   providers: [BattleSessionHost],
-  imports: [NgTemplateOutlet, BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe, BattleStatWindowComponent],
+  imports: [NgTemplateOutlet, PercentPipe, BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './battle.page.html',
   styleUrl: './battle.page.css',
@@ -142,10 +142,38 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly canSuspend = signal(false);
   protected readonly reward = signal<{ character: Character; stage: string } | null>(null);
   protected readonly showOptions = signal(false);
-  protected readonly touchDevice = signal(
-    typeof window !== 'undefined' &&
-      (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window),
-  );
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly viewportWidth = signal(this.document.defaultView?.innerWidth ?? 0);
+  protected readonly hudLayout = signal(this.readHudLayout());
+  protected readonly hudUiScale = computed(() => battleHudUiScale(this.hudLayout(), this.viewportWidth()));
+  protected readonly compactHud = computed(() => this.hudLayout() !== 'desktop');
+  protected readonly activeDrawer = signal<BattleHudDrawer | null>(null);
+
+  /** 視窗比例決定版型，保持現有的滑鼠、觸控與鍵盤輸入。 */
+  private readHudLayout() {
+    const viewport = this.document.defaultView;
+    return viewport ? resolveBattleHudLayout(viewport.innerWidth, viewport.innerHeight) : 'desktop';
+  }
+
+  /** 保留窄版各方向的抽屜，只有切換桌面家族時才清除。 */
+  @HostListener('window:resize')
+  protected onViewportResize(): void {
+    const next = this.readHudLayout();
+    this.viewportWidth.set(this.document.defaultView?.innerWidth ?? 0);
+    if ((next === 'desktop') !== (this.hudLayout() === 'desktop')) {
+      this.activeDrawer.set(null);
+      this.closeStatsWindow();
+    }
+    this.hudLayout.set(next);
+  }
+
+  /** 選卡、對話等畫面獨占暫停操作時，移除戰鬥暫停按鈕。 */
+  protected canShowPause(): boolean {
+    return this.sceneVisible() && this.phase() === BattlePhase.Running && !this.activeReplay()
+      && !this.dialogue() && !this.reward() && !this.showOptions() && !this.picker() && !this.hasActiveDropReveal();
+  }
+
   protected readonly endlessView = signal<BattleEndlessState | null>(null);
   protected readonly hordeAnnouncement = signal(false);
   protected readonly chestCostNotice = signal<{ readonly have: number; readonly cost: number } | null>(null);
@@ -292,7 +320,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         picker: this.picker() !== null,
       }),
       requestPause: () => {
-        if (this.state?.phase !== BattlePhase.Paused && this.statsOpen()) this.closeStatsWindow();
+        if (this.state?.phase !== BattlePhase.Paused && this.activeDrawer()) this.closeDrawer();
+        else if (this.state?.phase !== BattlePhase.Paused && this.statsOpen()) this.closeStatsWindow();
         else this.togglePause();
       },
       onState: immediate => this.syncState(immediate),
@@ -405,9 +434,15 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (target?.tagName === 'INPUT' || target?.closest('[data-chat-panel]') || event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (this.showOptions() || this.dialogue() || this.reward() || this.hasActiveDropReveal()) return;
     const key = event.key.toLowerCase();
-    if (key === 'enter' && this.chatPanel && this.state?.phase === BattlePhase.Running && !this.statsOpen()) {
+    if (key === 'enter' && !target?.closest('button, a, [role="tab"]') && this.sceneVisible()
+      && !this.activeReplay() && this.state?.phase === BattlePhase.Running && !this.statsOpen() && !this.picker()) {
       event.preventDefault();
-      this.chatPanel.focusComposer();
+      if (this.compactHud() && this.activeDrawer() !== 'chat') {
+        this.toggleDrawer('chat');
+        afterNextRender(() => this.chatPanel?.focusComposer(), { injector: this.injector });
+      } else {
+        this.chatPanel?.focusComposer();
+      }
     } else if (key === 'k') {
       event.preventDefault();
       this.toggleDps();
@@ -633,7 +668,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 每次發佈 HUD 時以同一個戰鬥狀態更新 DPS。事件可立即發佈。 */
   private throttleHud(state: BattleState, immediate = false): void {
-    const sample = this.panelClock.sample(state, immediate, this.statsOpen(), this.showDps(), this.dpsView().elapsedSec);
+    const sample = this.panelClock.sample(state, immediate, this.statsOpen(), this.dpsVisible(), this.dpsView().elapsedSec);
     if (!sample) return;
     this.refreshStory();
     this.hudView.set(this.buildHudView(state));
@@ -670,7 +705,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const arena = this.arena();
     return buildHudView({
       ...this.viewContext(), mapId: this.mapId, scene: this.scene, story: this.story,
-      statsOpen: this.statsOpen(), showDps: this.showDps(), portraitUrl: this.portraitUrl,
+      statsOpen: this.statsOpen(), showDps: this.dpsVisible(), portraitUrl: this.portraitUrl,
       zenyIconUrl: arena?.zenyIconUrl ?? '', minimapUrl: arena?.minimapUrl ?? '',
     }, state);
   }
@@ -694,9 +729,40 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly statsOpen = signal(false);
   protected readonly statView = signal<BattleStatWindowView | null>(null);
 
-  /** 開關左下角的角色資訊視窗；開啟時才向模擬器要一次最新分項。 */
+  /** 讀取目前版型的傷害面板，避免更新未掛載的抽屜。 */
+  protected dpsVisible(): boolean {
+    return this.compactHud() ? this.activeDrawer() === 'damage' : this.showDps();
+  }
+
+  /** 切換唯一的窄版抽屜。模擬器照常步進。 */
+  protected toggleDrawer(panel: BattleHudDrawer): void {
+    if (this.activeDrawer() === panel) {
+      this.closeDrawer();
+      return;
+    }
+    this.activeDrawer.set(panel);
+    this.setStatsOpen(panel === 'stats');
+    if (this.state && panel === 'damage') this.throttleHud(this.state, true);
+  }
+
+  /** 只在焦點會隨內容一併移除時，將焦點交回抽屜的開關。 */
+  protected closeDrawer(): void {
+    const panel = this.activeDrawer();
+    if (!panel) return;
+    const focusInDrawer = this.document.activeElement?.closest('#battle-hud-drawer');
+    this.activeDrawer.set(null);
+    this.setStatsOpen(false);
+    if (focusInDrawer) this.document.querySelector<HTMLElement>(`[data-battle-panel="${panel}"]`)?.focus();
+  }
+
+  /** 開關角色視窗；開啟時才向模擬器讀取最新分項。 */
   protected toggleStatsWindow(): void {
-    const next = !this.statsOpen();
+    if (this.compactHud()) this.toggleDrawer('stats');
+    else this.setStatsOpen(!this.statsOpen());
+  }
+
+  /** 同步角色資訊面板的可見狀態與取樣時鐘。 */
+  private setStatsOpen(next: boolean): void {
     this.statsOpen.set(next);
     if (next) this.panelClock.markStatsRead();
     this.statView.set(next ? this.buildStatView() : null);
@@ -704,8 +770,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 關閉角色資訊視窗（右上角 ×、Esc 或再按一次 C）。 */
   protected closeStatsWindow(): void {
-    this.statsOpen.set(false);
-    this.statView.set(null);
+    if (this.activeDrawer() === 'stats') this.closeDrawer();
+    else this.setStatsOpen(false);
   }
 
   /** 只在面板開啟且需要更新時讀取能力值分項。 */
@@ -715,6 +781,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** K 鍵切換 DPS 面板，並記住狀態（原作 `toggle`）。 */
   protected toggleDps(): void {
+    if (this.compactHud()) {
+      this.toggleDrawer('damage');
+      return;
+    }
     const next = dpsToggleNext(this.showDps());
     this.showDps.set(next);
     if (next && this.state) this.throttleHud(this.state, true);
@@ -771,13 +841,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!this.simulator || !this.state || this.story?.dialogue || this.state.summary) return;
     const wasPaused = this.state.phase === BattlePhase.Paused;
     this.state = this.simulator.setPaused(!wasPaused);
-    if (!wasPaused && this.state.phase === BattlePhase.Paused) this.throttleHud(this.state, true);
+    if (!wasPaused && this.state.phase === BattlePhase.Paused) {
+      this.closeDrawer();
+      this.throttleHud(this.state, true);
+    }
     this.phase.set(this.state.phase);
-  }
-
-  /** 觸控暫停鈕（原作 tc-pause → ro-pause → 暫停）。 */
-  protected touchPause(): void {
-    this.togglePause();
   }
 
   /** 從暫停選單切回單局。 */
