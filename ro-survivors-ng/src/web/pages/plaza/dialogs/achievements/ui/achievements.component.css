@@ -198,3 +198,32 @@ progress::-moz-progress-bar { background: currentColor; border-radius: 999px; }
   .log-summary b { font-size: inherit; }
   .chronicle-content, #chr-log-tab { gap: 8px; }
 }
+
+@media (min-width: 1280px) and (min-height: 760px) and (orientation: landscape) {
+  /* 記錄者自帶 dialog，需自行套用廣場視窗的縮放與可用範圍。 */
+  dialog {
+    zoom: var(--ui);
+    width: min(1280px, calc((100vw - 12px) / var(--ui)));
+  }
+  .chronicle-window {
+    height: min(800px, calc((100dvh - 12px) / var(--ui)));
+    font-size: var(--fs-lg);
+  }
+  .chr-list { gap: 12px; }
+  .chr-row, .chr-perk { padding: 12px 16px; }
+  #chr-log { grid-auto-rows: max-content; }
+  .chr-row { gap: 4px 10px; min-height: max-content; }
+  .chr-perk .chr-info { gap: 4px; }
+  .chr-info b { font-size: var(--fs-xl); }
+  .chr-info small, .progress-row, .new, .chr-pips span, .chr-maxed, .info-panel {
+    font-size: var(--fs-lg);
+  }
+  .toolbar, .filters { gap: 8px; }
+  .toolbar button, #chr-order { font-size: var(--fs-lg); }
+  .toolbar button { padding: 6px 12px; }
+  #chr-order { padding: 6px 10px; }
+
+  @media (min-width: 1920px) {
+    #chr-log { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+}

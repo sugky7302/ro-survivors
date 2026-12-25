@@ -148,6 +148,11 @@
   height: 24px;
 }
 
+.run-slot {
+  /* 道具列移入抽屜後，各槽位仍須提供精煉等級的定位基準。 */
+  position: relative;
+}
+
 .run-slot .lvl {
   position: absolute;
   right: 1px;
@@ -268,5 +273,13 @@
   position: static;
   transform: none;
   flex-wrap: wrap;
+  gap: 3px;
+  /* 抽屜已套用 HUD 倍率，道具列沿用抽屜的座標與手機尺寸。 */
+  zoom: 1;
 }
-.drawer-items :is(.run-slot, .run-stats-btn) { min-inline-size: 44px; min-block-size: 44px; }
+.drawer-items :is(.run-slot, .run-stats-btn) {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: 8px;
+}
+.drawer-items .run-slot img { width: 20px; height: 20px; }
