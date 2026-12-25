@@ -13,6 +13,8 @@ interface BattleAudioFrame {
   readonly playerImpact: boolean;
   readonly critical: boolean;
   readonly random?: () => number;
+  readonly audibleAtMs?: number;
+  readonly signal?: AbortSignal;
 }
 
 /** 從瀏覽器取得音效專用亂數，不消耗模擬或重播的亂數序列。 */
@@ -25,14 +27,16 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
   const { player, manifest, pitch, pitchEnabled, playerImpact, critical, random = audioRandom } = frame;
   // 靜音時仍累計連擊段數，恢復播放後沿用當局音高。
   const hitRates = pitch.collect(events, pitchEnabled);
+  const timing = frame.audibleAtMs === undefined ? undefined : { audibleAtMs: frame.audibleAtMs, signal: frame.signal };
   if (player.muted) return;
   if (playerImpact) {
     void player.playSfx('battle/player-impact.wav', { volume: 0.45, limit: 1 }).catch(() => undefined);
   }
   if (critical) {
     const urls = criticalHitSoundUrls(manifest);
-    void player.playSfx(urls[Math.floor(random() * urls.length)], CRITICAL_HIT_SFX.options).catch(() => undefined);
+    void player.playSfx(urls[Math.floor(random() * urls.length)], { ...CRITICAL_HIT_SFX.options, ...timing }).catch(() => undefined);
   }
+  const contactSounds = timing ? new Set<string>() : undefined;
   let gems = 0;
   let coins = 0;
   for (const event of events) {
@@ -41,16 +45,18 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
     const coin = event.sound === ZENY_PICKUP_SFX.sound && event.minIntervalMs === ZENY_PICKUP_SFX.minIntervalMs;
     if ((gem && gems >= GEM_PICKUP_SFX.limit) || (coin && coins >= ZENY_PICKUP_SFX.limit)) continue;
     const url = resolveManifestSoundUrl(manifest, event.sound);
-    if (!url) continue;
+    if (!url || contactSounds?.has(url)) continue;
+    contactSounds?.add(url);
     if (gem) gems++;
     if (coin) coins++;
     const voiceKey = gem ? 'gem-pickup' : coin ? 'zeny-pickup' : event.voiceKey;
     const playbackRate = hitRates?.get(event);
     void player.playSfx(url, {
       volume: event.volume ?? 1,
+      ...timing,
       ...(playbackRate !== undefined ? { playbackRate } : {}),
       ...(voiceKey !== undefined ? { voiceKey } : {}),
-      ...(event.limit !== undefined ? { limit: event.limit } : {}),
+      ...(timing ? { limit: Math.min(2, event.limit ?? 2) } : event.limit !== undefined ? { limit: event.limit } : {}),
       ...(event.minIntervalMs !== undefined ? { minIntervalMs: event.minIntervalMs } : {}),
     }).catch(() => undefined);
   }

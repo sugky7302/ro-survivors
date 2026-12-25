@@ -1,3 +1,4 @@
+import type { MeleeContact } from '../events/melee-contact';
 import type { SkillAtomImpactHost, SkillHitContext, SkillProjectileSpawn, SkillTargetRef } from './skill-atom-types';
 import type {
   SkillArea, SkillAreaFxKey, SkillAreaFxShape, SkillBuffs, SkillDerivedPower, SkillFalconTiming,
@@ -147,6 +148,8 @@ export interface SkillExecutionHost {
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 延遲命中須保存目前武器或回音的來源旗標。 */
   readonly skillHitContext?: SkillHitContext;
+  /** 單次直接近戰施放的呈現資料，僅由共用接觸入口提供。 */
+  readonly meleeContact?: MeleeContact;
   readonly rng: () => number;
   /** 登記自然普攻，並在匠擊就緒時回傳本擊的半徑倍率。 */
   registerArtisanAttack?(): number | undefined;
@@ -181,6 +184,7 @@ export interface SkillExecutionHost {
     readonly finalDamage?: boolean;
     /** 保留即時傷害，將命中音效與視覺回饋延後。 */
     readonly feedbackDelayMs?: number;
+    readonly meleeContact?: MeleeContact;
     readonly isBasic: boolean;
     readonly element: string;
     readonly hitFlags?: SkillHitFlags;
@@ -217,11 +221,11 @@ export interface SkillExecutionHost {
   applyBuff(id: string, value: number, durationMs: number, stacks?: number): void;
   healPlayer(amount: number): void;
   grantShield(amount: number): void;
-  emitSkillCast(skillId: string, dirX: number, dirY: number, isCast: boolean): void;
+  emitSkillCast(skillId: string, dirX: number, dirY: number, isCast: boolean, melee?: MeleeContact): void;
   /** 在自然施放排入兩次以上回音時，回報該次施放的總次數。 */
   emitMultiCast?(count: 3 | 4): void;
-  emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number, target?: SkillPoint): void;
-  emitSfx(sound: string, volume?: number, limit?: number): void;
+  emitFx(x: number, y: number, radius: number, fx: string, durationMs?: number, target?: SkillPoint, deferredMelee?: MeleeContact): void;
+  emitSfx(sound: string, volume?: number, limit?: number, deferredMelee?: MeleeContact): void;
   /** 發出地面特效，不影響區域判定或傷害。 */
   emitAreaFx?(area: SkillAreaFxShape, style: SkillAreaFxKey): void;
   scheduleAction(delayMs: number, fn: () => void): void;

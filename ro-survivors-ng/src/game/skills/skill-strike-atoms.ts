@@ -39,7 +39,8 @@ export function strikeTargets(
   for (const target of targets) {
     host.dealDirectDamage({ ...hit, targetId: target.id,
       rawDamage: cleave && target === primary ? source.rawDamage * 1.6 : source.rawDamage });
-    showStrikeFx(fx, plan.feedbackDelayMs, impacts);
+    if (host.meleeContact && plan.feedbackDelayMs === 0) host.emitFx(fx.x, fx.y, fx.radius, fx.fx, fx.durationMs);
+    else showStrikeFx(fx, plan.feedbackDelayMs, impacts);
     if (cleave ? target === primary : plan.conePct > 0) {
       for (const extra of host.findEnemiesInRadius(fromX, fromY, plan.reach)) {
         if (extras?.has(extra.id)) continue;

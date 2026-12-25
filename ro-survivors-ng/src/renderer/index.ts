@@ -50,6 +50,7 @@ export {
 } from './damage-numbers/damage-number-textures';
 export { DamageTotalGrid, type DamageTotalPlacement } from './damage-numbers/damage-total-grid';
 export { BattleHitSparks } from './effects/hit-feedback/battle-hit-sparks';
+export type { MeleeContactPose } from './sprites/paperdoll-animation';
 export { hasPlayerImpact, playerImpactPose } from './effects/hit-feedback/player-hit-feedback';
 export { BattleCosmeticPhysics, nearbyDropSource } from './effects/pickups/battle-cosmetic-physics';
 export { BattlePickupBeam } from './effects/pickups/battle-pickup-beam';

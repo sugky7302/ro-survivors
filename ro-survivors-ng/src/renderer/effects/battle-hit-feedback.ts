@@ -158,6 +158,7 @@ export class BattleHitFeedback {
     events: readonly BattleEvent[],
     now: number,
     reducedMotion: boolean,
+    contactTargets?: Pick<WeakMap<BattleEvent, number>, 'get'>,
   ): readonly HitSpark[] {
     const previous = this.previousMonsters;
     this.previousMonsters = state.monsters;
@@ -204,7 +205,8 @@ export class BattleHitFeedback {
       const targets = new ImpactTargets(state.monsters);
       for (const hit of hits) {
         if (defeatedPositions.has(cellKey(hit.x, hit.y))) continue;
-        const target = targets.at(hit.x, hit.y);
+        const meleeTarget = contactTargets?.get(hit);
+        const target = meleeTarget === undefined ? targets.at(hit.x, hit.y) : state.monsters.find(monster => monster.id === meleeTarget);
         if (!target) continue;
         const dx = hit.x - state.player.x;
         const dy = hit.y - state.player.y;

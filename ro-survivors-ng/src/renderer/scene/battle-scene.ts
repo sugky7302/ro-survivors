@@ -1,3 +1,4 @@
+import type { MeleeContactPose } from '../sprites/paperdoll-animation';
 import { warmHitDraw } from '../effects/hit-feedback/warm-hit-draw';
 import { spriteFrame } from '../sprites/sprite-frame';
 import * as THREE from 'three';
@@ -323,7 +324,8 @@ export function bindBattleScene(services: BattleRenderServices,
       state: BattleState,
       events: readonly BattleEvent[],
       storyFrame?: StoryFrame,
-      timing?: { readonly deltaMs: number; readonly speed: number; readonly visibleFrameMs?: number; readonly alpha?: number },
+      timing?: { readonly deltaMs: number; readonly speed: number; readonly visibleFrameMs?: number; readonly alpha?: number;
+        readonly melee?: MeleeContactPose; readonly contactTargets?: Pick<WeakMap<BattleEvent, number>, 'get'> },
     ): void {
       if (this.disposed) return;
       const timestamp = performance.now();
@@ -385,14 +387,14 @@ export function bindBattleScene(services: BattleRenderServices,
         const deaths = hideCosmetics || hidden ? [] : events.filter((event) => event.type === 'monster_die');
         for (const death of deaths) this.monsterVisuals.beginMonsterDeathFade(death, this.deathFadeTimeMs);
         if (cinematicPlayer) this.hitFeedback.clear();
-        const sparks = this.hitFeedback.consume(visibleState, cinematicPlayer ? [] : events, timestamp, reducedMotion);
+        const sparks = this.hitFeedback.consume(visibleState, cinematicPlayer ? [] : events, timestamp, reducedMotion, timing?.contactTargets);
         for (const spark of sparks) {
           this.hitSparks.add(spark, this.terrain.heightAt(spark.x, spark.y), timestamp);
         }
         this.hitSparks.update(timestamp, this.fxOpacity);
         this.playerVisuals.recordCloak(events, elapsedMs, rewound);
         if (rewound) this.damageNumbers.clearNumbers();
-        this.playerVisuals.render(visibleState, ground, now, events, Boolean(cinematicPlayer));
+        this.playerVisuals.render(visibleState, ground, now, events, Boolean(cinematicPlayer), cinematicPlayer ? undefined : timing?.melee);
         this.castBars.render(cinematicPlayer || player.dead ? [] : (player.skills ?? []),
           this.world.cameraRef, player.x, ground, player.y, deltaMs,
           cinematicPlayer || player.dead ? undefined : storyFrame?.mechanism?.progress);

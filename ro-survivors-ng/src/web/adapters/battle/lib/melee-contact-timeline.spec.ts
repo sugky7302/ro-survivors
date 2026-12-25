@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { meleeContacts } from '@game';
+import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@game/characters';
+import { normalizeAccountStash } from '@game/inventory';
+import { createBattleSimulator, DEFAULT_DIFFICULTY } from '@game/stages';
+import { MeleeContactTimeline } from './melee-contact-timeline';
+
+/** 用正式模擬器建立第一次單手劍出手，讓測試可比對原始事件與畫面時序。 */
+function firstStrike(hp: number, blind = false) {
+  const sim = createBattleSimulator();
+  const character = createCharacter({
+    name: '近戰測試', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
+  }, { id: 'contact-test', createdAt: 1, characters: [] });
+  const config = {
+    character: { ...character, equipped: { weapon: 'test-sword' } },
+    stash: normalizeAccountStash({
+      inventory: [{ uid: 'test-sword', itemId: 1104, quality: 1, tier: 1, refine: 0, cards: [] }],
+    }),
+    seed: 174, stageId: 'prontera', difficulty: DEFAULT_DIFFICULTY, expandedContent: true,
+    rng: () => blind ? 0.99 : 0.4,
+  };
+  sim.init(config);
+  if (blind) {
+    sim.fromSnapshot({
+      ...sim.toSnapshot(1),
+      playerStatuses: [{ id: 'blind', remainingMs: 5000, durationMs: 5000, tickAccMs: 0, stacks: 1 }],
+    }, config);
+  }
+  const { x, y } = sim.getState().player;
+  const id = sim.spawnTestMonster({ defId: 'poring', hp, x: x + 36, y, statuses: { stunMs: 5000 } });
+  for (let step = 0; step < 100; step++) {
+    const before = sim.getState();
+    const state = sim.step(1000 / 60, { moveX: 0, moveY: 0 });
+    const events = sim.drainEvents();
+    if (events.some(event => meleeContacts.has(event))) return { before, state, events, id };
+  }
+  throw new Error('測試劍士在射程內未出手。');
+}
+
+/** 讀取正式事件中的指定音效，避免把出手聲或怪物死亡聲誤認為命中聲。 */
+function hasSound(events: ReturnType<typeof firstStrike>['events'], sound: string): boolean {
+  return events.some(event => event.type === 'sfx' && event.sound === sound);
+}
+
+describe('近戰接觸時間軸', () => {
+  it('先結算 HP，接觸前隱藏閃白，接觸當幀才交付浮字和特效', () => {
+    const { before, state, events, id } = firstStrike(1000);
+    const previous = before.monsters.find(monster => monster.id === id)!;
+    const raw = state.monsters.find(monster => monster.id === id)!;
+    expect(raw.hp).toBeLessThan(previous.hp);
+    expect(raw.hitFlashMs).toBeGreaterThan(0);
+    const timeline = new MeleeContactTimeline();
+    timeline.scene(before, 990);
+    const start = timeline.frame(events, 1000, 350, 1);
+    expect(start.events.some(event => event.type === 'damage' || event.type === 'fx')).toBe(false);
+    expect(hasSound(start.events, 'hit_sword')).toBe(false);
+    expect(start.audio).toHaveLength(1);
+    expect(start.audio[0]?.audibleAtMs).toBe(1183);
+    expect(hasSound(start.audio[0]!.events, 'hit_sword')).toBe(true);
+    expect(timeline.scene(state, 1174).monsters.find(monster => monster.id === id)?.hitFlashMs).toBe(0);
+    const contact = timeline.frame([], 1175, 350, 1);
+    expect(contact.pose?.contact).toBe(true);
+    expect(contact.events.some(event => event.type === 'damage')).toBe(true);
+    expect(contact.events.some(event => event.type === 'fx' && event.fx === 'fx_atk_sword')).toBe(true);
+    expect(timeline.scene(state, 1175).monsters.find(monster => monster.id === id)?.hitFlashMs).toBe(120);
+  });
+
+  it('140 毫秒普攻在下一擊前顯示接觸格，即使繪製跨過接觸時點', () => {
+    const { events } = firstStrike(1000);
+    const timeline = new MeleeContactTimeline();
+    const start = timeline.frame(events, 1000, 140, 1);
+    expect(start.audio[0]?.audibleAtMs).toBe(1078);
+    expect(timeline.frame([], 1066, 140, 1).pose?.contact).toBe(false);
+    expect(timeline.frame([], 1083, 140, 1).pose?.contact).toBe(true);
+    expect(timeline.frame([], 1140, 140, 1).pose).toBeUndefined();
+  });
+
+  it('失明落空仍播出手姿勢，但將打擊聲和命中特效排除', () => {
+    const { events } = firstStrike(1000, true);
+    const timeline = new MeleeContactTimeline();
+    const start = timeline.frame(events, 1000, 350, 1);
+    expect(start.pose?.windup).toBe(0);
+    expect(hasSound(events, 'hit_sword')).toBe(true);
+    expect(start.audio).toEqual([]);
+    expect(hasSound(start.events, 'hit_sword')).toBe(false);
+    expect(timeline.frame([], 1175, 350, 1).events).toEqual([]);
+  });
+
+  it('致死一擊立即扣血，但死亡畫面和死亡聲與武器接觸一起交付', () => {
+    const { before, state, events, id } = firstStrike(1);
+    expect(state.monsters.some(monster => monster.id === id)).toBe(false);
+    const timeline = new MeleeContactTimeline();
+    timeline.scene(before, 990);
+    const start = timeline.frame(events, 1000, 350, 1);
+    expect(hasSound(start.audio[0]!.events, 'poring_die')).toBe(false);
+    expect(start.events.some(event => event.type === 'monster_die')).toBe(false);
+    expect(hasSound(start.events, 'poring_die')).toBe(false);
+    expect(timeline.scene(state, 1174).monsters.some(monster => monster.id === id)).toBe(true);
+    const contact = timeline.frame([], 1175, 350, 1);
+    expect(contact.pose?.contact).toBe(true);
+    expect(contact.events.some(event => event.type === 'monster_die' && event.monsterId === id)).toBe(true);
+    expect(hasSound(contact.events, 'poring_die')).toBe(true);
+    expect(timeline.scene(state, 1175).monsters.some(monster => monster.id === id)).toBe(false);
+  });
+});

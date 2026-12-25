@@ -75,3 +75,29 @@ export class PaperdollAnimationClock {
     return Math.max(0, now - this.startedAt);
   }
 }
+
+/** 預備與收勢各自以 0 至 1 取樣。接觸當幀一律選取武器伸出的影格。 */
+export interface MeleeContactPose {
+  readonly dirX: number;
+  readonly dirY: number;
+  readonly contact: boolean;
+  readonly windup: number;
+  readonly recovery: number;
+}
+
+/** 取接觸對應的紙娃娃影格。騎乘刺擊、步行刺擊與揮砍沿用各自的圖集姿勢。 */
+export function meleePaperdollFrame(
+  data: SpriteData, action: string, direction: number, bodyKey: string, pose: MeleeContactPose,
+): number {
+  const dirs = data.actions[action]?.dirs;
+  const count = dirs?.[direction % dirs.length]?.length ?? 1;
+  const end = count - 1;
+  const fraction = action === 'attack3'
+    ? bodyKey.startsWith('crusader') && bodyKey.endsWith('_peco') ? 0.71
+      : bodyKey.endsWith('_peco') ? 0.57 : bodyKey === 'assassin' ? 0.43 : 0.71
+    : 0.5;
+  const contact = Math.round(end * fraction);
+  if (pose.contact) return contact;
+  if (pose.windup < 1) return Math.floor(contact * pose.windup);
+  return contact + Math.floor((end - contact + 1) * pose.recovery);
+}

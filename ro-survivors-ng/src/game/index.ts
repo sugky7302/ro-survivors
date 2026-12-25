@@ -29,6 +29,7 @@ export type { PersonalCosmeticSelection } from './cosmetics/personal-selection.t
 export { actionNodeSchema } from './combat/action-node-schema';
 export type { BattlePlayerStats, BattleSkillModDelta, BattleStatBreakdownRow } from './characters/stats/stats.types';
 export type { BattleMonsterStatuses, SkillDerivedPower } from './combat/damage.types';
+export { legacyMeleeFeedback, meleeContacts, meleeDamageTargets, meleeDeathSounds, type MeleeContact } from './events/melee-contact';
 export { cumulativeHitSounds, GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, ZENY_PICKUP_SFX } from './events/battle-sound-cues';
 export {
   BACKUP_LATEST_FILE, BACKUP_DAILY_PREFIX, BACKUP_KEEP_DAYS, backupDateKey, dailyBackupFileName,
