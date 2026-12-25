@@ -33,6 +33,7 @@ const MAX_IMPACTS = 16;
 const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (6 + SPARK_ANGLES.length * 2)) * 6;
 const DARK_BLUE = new THREE.Color(0x153d85);
 const ICE_BLUE = new THREE.Color(0x219cff);
+const WAKE_BLUE = new THREE.Color(0x59ceff);
 const WHITE_CORE = new THREE.Color(0xf5fcff);
 const ZERO = new THREE.Vector2();
 
@@ -228,10 +229,15 @@ export class PierceVisuals {
       const afterContact = Math.max(0, now - contact) / tail;
       const alpha = reduced ? opacity : opacity * (main ? 1 - Math.max(0, age / tail - 0.30) ** 1.2
         : Math.max(0, 0.46 + 0.54 * (1 - Math.min(1, age / (53 * tempo))) - afterContact * 0.68));
-      const width = this.height * stroke.width * 0.5 * (reduced ? 1 : 1 - afterContact * (main ? 0.55 : 0.4));
+      const residual = !main && now >= contact;
+      const width = this.height * stroke.width * 0.5 * (residual ? 0.66 : 1) *
+        (reduced ? 1 : 1 - afterContact * (main ? 0.55 : 0.4));
       if (!reduced) {
-        this.point.set(this.start.x + nx * width * 0.9, this.start.y + ny * width * 0.9, this.start.z);
-        this.diamond(this.point, this.end, width * 1.08, ICE_BLUE, alpha * 0.36, 0.24);
+        // 前兩道殘影朝各自外側展開，避免第三刺接觸時在手機上疊成一條。
+        const side = index === 1 ? -1 : 1;
+        const spread = side * (residual ? this.height * 0.088 : width * 0.9);
+        this.point.set(this.start.x + nx * spread, this.start.y + ny * spread, this.start.z);
+        this.diamond(this.point, this.end, width * 1.08, WAKE_BLUE, alpha * (residual ? 0.62 : 0.38), 0.24);
       }
       this.diamond(this.start, this.end, width * 1.11, DARK_BLUE, alpha * 0.82, 0.38);
       this.diamond(this.start, this.end, width, ICE_BLUE, alpha, 0.38);
