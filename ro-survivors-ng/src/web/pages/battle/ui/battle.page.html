@@ -1,4 +1,4 @@
-<div class="battle-root" [style.--battle-ui-scale]="hudUiScale()" [class.in-dialogue]="dialogue()" [class.in-picker]="!!picker()">
+<div class="battle-root" data-ro-tooltip-region [style.--battle-ui-scale]="hudUiScale()" [class.in-dialogue]="dialogue()" [class.in-picker]="!!picker()">
   <battle-arena-canvas [visible]="sceneVisible()" />
   @if (!sceneVisible() && !error()) {
     <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>

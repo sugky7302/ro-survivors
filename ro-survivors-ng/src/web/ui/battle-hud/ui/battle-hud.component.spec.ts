@@ -99,6 +99,17 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('.hud-damage-total')).toBeNull();
   });
 
+  it('窄版 EXP 旁的四位數寶箱價格在同一行保留完整貨幣單位', async () => {
+    const fixture = await render({ chestCost: 9999, zeny: 500 });
+    fixture.componentRef.setInput('layout', 'portrait');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const price = root.querySelector<HTMLElement>('.hud-exp #chest-cost')!;
+    expect(price.textContent?.trim()).toContain('9999 z');
+    expect(getComputedStyle(price).whiteSpace).toBe('nowrap');
+    expect(root.querySelector('[data-testid="hud-exp"]')?.parentElement).toBe(price.parentElement);
+  });
+
   it('HP 低於 25% 時 HP 條加上 low（原作 k<25）', async () => {
     const low = await render({ hp: 24, maxHp: 100 });
     expect(low.nativeElement.querySelector('[data-testid="hud-hp"]').classList.contains('low')).toBe(true);

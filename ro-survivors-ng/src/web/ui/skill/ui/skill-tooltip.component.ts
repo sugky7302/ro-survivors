@@ -1,7 +1,7 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService, type TranslationArgs } from '@web/adapters/locale';
-import { placeRoTooltip } from '@web/ui/controls';
+import { layoutRoTooltip, placeRoTooltip, readRoAnchoredTooltipZoom } from '@web/ui/controls';
 import {
   getSkill, getSkillTags, SkillKind, skillTooltipDescription, SKILL_TAG_LABEL_KEYS, SKILL_TYPE_WIKI_META,
 } from '@game/skills';
@@ -75,7 +75,8 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
       font: inherit;
       font-size: var(--fs-md);
       text-align: start;
-      zoom: var(--ui, 1);
+      --ro-tooltip-zoom: var(--ui, 1);
+      zoom: var(--ro-tooltip-zoom);
     }
     .st-head .quality-badge { padding: 1px 5px; border-radius: 4px; text-shadow: none; }
     .st-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; color: white; text-shadow: 1px 1px #1d2d57;
@@ -163,6 +164,14 @@ export class SkillTooltipComponent {
     const view = anchor.ownerDocument.defaultView;
     if (!view) return;
     const element = this.element.nativeElement;
+    if (readRoAnchoredTooltipZoom(anchor) !== null) {
+      layoutRoTooltip(anchor, element, this.placement());
+      return;
+    }
+    element.style.removeProperty('--ro-tooltip-zoom');
+    element.style.maxWidth = '';
+    element.style.maxHeight = '';
+    element.style.overflowY = '';
     if (typeof element.showPopover === 'function') {
       if (!element.matches(':popover-open')) element.showPopover();
     } else {

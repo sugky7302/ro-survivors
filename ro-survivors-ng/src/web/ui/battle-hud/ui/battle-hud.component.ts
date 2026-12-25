@@ -293,7 +293,7 @@ const MAX_BOSS_ROWS = 6;
                   </span>
                 }
               }
-              <button class="ro-window-close" type="button" [attr.aria-label]="'hud.drawer.close' | translate"
+              <button class="ro-window-close" data-ro-tooltip-avoid type="button" [attr.aria-label]="'hud.drawer.close' | translate"
                 (click)="closeDrawer.emit()">×</button>
             </header>
             <div class="hud-drawer-body">

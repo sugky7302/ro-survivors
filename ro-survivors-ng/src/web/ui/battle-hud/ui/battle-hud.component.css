@@ -754,6 +754,22 @@
 .hud-compact .bar.hp { block-size: 19px; margin-block-start: 3px; }
 .hud-compact .hud-exp { margin-block-start: 2px; line-height: 1.1; font-size: 9px; }
 .hud-compact .hud-exp span:last-child { min-width: 0; }
+.hud-compact .hud-exp:has(> #chest-cost) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  column-gap: 4px;
+  padding-inline-end: 2px;
+}
+/* 事先保留四位數價格的寬度，EXP 軌道不隨價格長度縮短。 */
+.hud-compact .hud-exp #chest-cost {
+  grid-column: 4;
+  grid-row: 1;
+  min-inline-size: 7em;
+  line-height: 1.4;
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .hud-compact .timer-box {
   inline-size: auto;
   display: flex;
