@@ -7,8 +7,19 @@ import { launchChrome } from './cdp.mjs';
 const url = 'http://127.0.0.1:' + Number(process.argv[2] ?? 4173);
 const output = process.argv[3];
 const baseline = process.argv.includes('--baseline');
-const viewports = [[390, 844], [360, 800], [844, 390], [1340, 1559], [1280, 800], [1440, 900]];
+const viewports = [
+  { width: 1440, height: 900, capture: true },
+  { width: 1920, height: 1080, capture: true },
+  { width: 1280, height: 800, touch: true },
+  { width: 1340, height: 1559, capture: true },
+  { width: 390, height: 844, touch: true, capture: true },
+  { width: 360, height: 800, touch: true },
+  { width: 844, height: 390, touch: true, capture: true },
+  { width: 844, height: 390 },
+  { width: 1100, height: 1100 },
+];
 const pauseButton = '.tc-pause';
+const pauseMenu = 'pause-summary .pause-btns';
 const items = '[data-battle-panel="items"]';
 const drawer = '#battle-hud-drawer';
 
@@ -27,15 +38,30 @@ async function verifyDrawers(cdp) {
     await close();
     await cdp.wait(drawer, { hidden: true });
     assert.ok(await cdp.evaluate(selector => document.activeElement.matches(selector), `${items}[aria-expanded="false"]`));
-    assert.equal(await cdp.visible('pause-summary .pause-btns'), false);
+    assert.equal(await cdp.visible(pauseMenu), false);
   }
   for (const panel of ['map', 'damage', 'status', 'quest', 'stats', 'chat']) {
     await cdp.click(`[data-battle-panel="${panel}"]`);
     await cdp.wait(`${drawer} .hud-drawer-title`);
-    await cdp.click(`${drawer} .ro-window-close`);
+    if (panel === 'damage') await cdp.pressKey('Escape');
+    else await cdp.click(`${drawer} .ro-window-close`);
     await cdp.wait(drawer, { hidden: true });
+    assert.equal(await cdp.visible(pauseMenu), false);
   }
   console.log('道具抽屜三種關閉方式、回焦及其他抽屜標題通過。');
+}
+
+/** 確認暫停層消失後，戰鬥計時會再次推進。 */
+async function verifyPauseRoundTrip(cdp, open, pausedImage) {
+  /** 讀取固定格式的戰鬥計時，避免比對受語系影響。 */
+  const readTimer = () => cdp.evaluate(() => document.querySelector('#timer').dateTime);
+  await open();
+  await cdp.wait(pauseMenu);
+  const pausedAt = await readTimer();
+  if (pausedImage) await cdp.screenshot(pausedImage);
+  await cdp.pressKey('Escape');
+  await cdp.wait(pauseMenu, { hidden: true });
+  await cdp.wait(async () => await readTimer() !== pausedAt);
 }
 
 /** 回傳視窗座標與實際縮放率，讓呼叫者以未縮放 CSS px 比對。 */
@@ -80,25 +106,16 @@ function readGeometry() {
   };
 }
 
-const cdp = await launchChrome({ width: 390, height: 844 });
+const cdp = await launchChrome({ width: 1440, height: 900 });
 const results = {};
 
 try {
   const id = await createBattleTestPlayer(cdp, url);
   await cdp.goto(`${url}/battle?characterId=${encodeURIComponent(id)}&stageId=prontera`);
   await cdp.wait('#hud-portrait', { timeoutMs: 45_000 });
-  await cdp.wait(pauseButton);
-  await cdp.evaluate(() => {
-    const page = window.ng.getComponent(document.querySelector('app-battle'));
-    const build = page.buildHudView.bind(page);
-    // 只調整測試瀏覽器中的 HUD 資料。戰場、輸入與元件仍沿用正式路徑。
-    page.buildHudView = state => ({ ...build(state), hp: 15, maxHp: 100, shield: 25, chestCost: 9999 });
-  });
-  await cdp.wait('.bar.hp.low [data-testid="hud-shield"]');
-  await cdp.wait(() => cdp.evaluate(() => document.querySelector('#chest-cost')?.textContent.includes('9999')));
-
-  for (const [width, height] of viewports) {
+  for (const { width, height, touch = false, capture } of viewports) {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: touch });
     const tall = width >= 821 && height > width;
     const compact = tall || width <= 820 || (width <= 1024 && height <= 520);
     const landscape = compact && width > height;
@@ -108,14 +125,24 @@ try {
       document.querySelector('#hud').classList.contains('hud-tall') === tall &&
       document.querySelector('#hud').classList.contains('hud-landscape') === landscape,
     width, height, compact, tall, landscape));
-    if (output && compact) {
-      await cdp.click(items);
-      await cdp.wait(drawer);
+    const size = `${width}x${height}`;
+    const caseName = `${size}-${touch ? 'touch' : 'mouse'}`;
+    const mouse = await cdp.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+    assert.equal(mouse, !touch, `${caseName} 的瀏覽器輸入類型`);
+    const visible = baseline || compact || width <= height || touch;
+    await cdp.wait(pauseButton, { hidden: !visible });
+    if (output && capture) {
+      await cdp.screenshot(join(output, `${baseline ? 'before' : 'pause'}-${size}-running.png`));
+    }
+    if (!visible) {
+      await verifyPauseRoundTrip(cdp, () => cdp.pressKey('Escape'),
+        output && capture ? join(output, `pause-${size}-menu.png`) : undefined);
+      console.log(`${caseName} 隱藏暫停鈕，Escape 開關選單與恢復計時通過。`);
+      continue;
     }
 
-    const size = `${width}x${height}`;
     const geometry = await cdp.evaluate(readGeometry);
-    results[size] = geometry;
+    results[caseName] = geometry;
     if (!baseline) {
       const deltaY = geometry.panelDeltaY;
       assert.ok(Math.abs(deltaY) <= 0.5, `${size} 暫停按鈕垂直偏移 ${deltaY} CSS px`);
@@ -125,18 +152,19 @@ try {
       assert.ok(geometry.button.width / geometry.zoom >= minSize - 0.05 &&
         geometry.button.height / geometry.zoom >= minSize - 0.05, `${size} 暫停按鈕點按範圍縮小`);
     }
-    console.log(size, JSON.stringify({
+    console.log(caseName, JSON.stringify({
       panelDeltaY: geometry.panelDeltaY, timerDeltaY: geometry.timerDeltaY,
       iconDeltaX: geometry.iconDeltaX, iconDeltaY: geometry.iconDeltaY, padding: geometry.padding,
     }));
-    if (output) {
-      await cdp.screenshot(join(output, `${baseline ? 'before' : 'after'}-${size}.png`));
-      if (compact) {
-        await cdp.click(items);
-        await cdp.wait(drawer, { hidden: true });
-      }
+    if (!baseline && width === 390) {
+      await verifyDrawers(cdp);
+      await verifyPauseRoundTrip(cdp, async () => {
+        const x = geometry.button.x + geometry.button.width / 2;
+        const y = geometry.button.y + geometry.button.height / 2;
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      });
     }
-    if (!baseline && width === 390) await verifyDrawers(cdp);
   }
 
   if (output) {
