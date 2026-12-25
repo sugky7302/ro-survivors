@@ -62,10 +62,13 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
       <span>{{ 'talent.pool.hint' | translate }}</span>
     </div>
     @if (appearance() === 'character') {
-      <button class="filter-toggle" type="button" roButton size="small"
-        [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
-        {{ 'talent.pool.filter.toggle' | translate }} @if (filterCount()) { ({{ filterCount() }}) }
-      </button>
+      <div class="filter-actions">
+        <ng-content select="[talentBoardAction]" />
+        <button class="filter-toggle" type="button" roButton size="small"
+          [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
+          {{ 'talent.pool.filter.toggle' | translate }} @if (filterCount()) { ({{ filterCount() }}) }
+        </button>
+      </div>
     }
     <div class="filters" [class.open]="filtersOpen()">
       <label><span>{{ 'talent.pool.filter.sort' | translate }}</span>
@@ -134,6 +137,14 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
         }
       }
     </div>
+    @if (appearance() === 'character') {
+      <footer class="board-footer">
+        <ng-content select="[talentBoardFooter]" />
+        <span class="card-count" data-talent-card-count>
+          {{ 'talent.pool.cardCount' | translate: { visible: visibleCards().length, total: cards().length } }}
+        </span>
+      </footer>
+    }
   `,
   styles: `
     :host { display:block; min-width:0; container-type:inline-size; }
@@ -165,16 +176,27 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
     .card[aria-pressed=true] .status { color:light-dark(#16754c,#87e2bb); font-weight:bold; }
     button:disabled { cursor:default; opacity:.68; }
     button:focus-visible { outline:3px solid #dfaa37; outline-offset:-3px; }
-    .filter-toggle { display:none; }
+    .filter-actions { display:none; }
     :host(.character) {
-      display:grid; grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-rows:auto minmax(0, 1fr); align-items:start; gap:8px;
+      display:grid; grid-template-columns:minmax(0, 1fr) auto;
+      grid-template-rows:auto minmax(0, 1fr) auto; align-items:start; gap:8px;
     }
-    :host(.character) .intro { align-self:center; align-items:start; flex-direction:column; padding:0; gap:4px; }
+    :host(.character) .intro { align-self:center; align-items:baseline; padding:0; gap:8px; }
+    :host(.character) .intro b { color:var(--ro-text); }
     :host(.character) .filters { align-items:center; gap:6px; margin:0; }
     :host(.character) .filters label { flex:0 1 auto; }
-    :host(.character) .pool { grid-column:1/-1; overflow:auto; max-height:100%; align-items:start; gap:8px; }
-    :host(.character) .card { gap:5px; padding:8px 10px; }
+    :host(.character) .pool { grid-column:1/-1; overflow:auto; max-height:100%; align-items:stretch; gap:8px; }
+    :host(.character) .card { gap:5px; padding:8px 10px; min-block-size:108px; }
+    :host(.character) .card[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--ro-blue-2); border-color:var(--ro-blue-2); }
+    :host(.character) .status { border:1px solid var(--ro-line); }
+    :host(.character) .card[aria-pressed=true] .status {
+      border-color:light-dark(#c4e2d0, #345447); background:light-dark(#e8f5ec, #1e352c);
+    }
+    .board-footer {
+      grid-column:1/-1; display:flex; align-items:center; column-gap:8px; row-gap:4px; flex-wrap:wrap;
+      padding:6px 10px; border-radius:9px; background:var(--ro-panel-2); color:var(--ro-blue-3); font-size:var(--fs-xs);
+    }
+    .card-count { margin-inline-start:auto; color:var(--ro-muted); }
     :host(.character) .status, .refund, .shortfall {
       border-radius:8px; background:var(--ro-panel-2); color:var(--ro-blue-3); padding:3px 6px;
       font-size:var(--fs-xs); font-weight:700; white-space:nowrap;
@@ -190,11 +212,16 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
       }
     }
     @media (max-width:600px) {
-      :host(.character) .filter-toggle { display:block; }
-      :host(.character) .intro b { display:none; }
+      :host(.character) .filter-actions {
+        display:flex; grid-column:1/-1; justify-content:space-between; align-items:center;
+      }
+      :host(.character) .filter-toggle { margin-inline-start:auto; }
+      :host(.character) .intro { display:none; }
+      :host(.character) .card { min-block-size:0; }
+      .card-count { display:none; }
       :host(.character) .filters { display:none; grid-column:1/-1; }
       :host(.character) .filters.open { display:flex; }
-      :host(.character):has(.filters.open) { grid-template-rows:auto auto minmax(0, 1fr); }
+      :host(.character):has(.filters.open) { grid-template-rows:auto auto minmax(0, 1fr) auto; }
       :host(.character) .pool { grid-template-columns:minmax(0,1fr); }
     }
     @media (max-height:530px) {

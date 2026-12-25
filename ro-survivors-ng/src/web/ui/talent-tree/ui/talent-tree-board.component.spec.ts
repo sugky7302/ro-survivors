@@ -17,6 +17,8 @@ it('角色卡片分開顯示點數缺額與裝備限制，並可清除空清單�
   fixture.componentRef.setInput('jobLevel', 0);
   fixture.detectChanges();
   const root: HTMLElement = fixture.nativeElement;
+  const count = root.querySelector('[data-talent-card-count]')!;
+  expect(count?.textContent).toContain(String(root.querySelectorAll('[data-talent-id]').length));
   expect(root.querySelector('[data-talent-id]')?.textContent)
     .toContain(i18n.t('talent.pool.shortfall', { n: 1 }));
   expect(root.querySelector('.missing')?.textContent)
@@ -25,6 +27,7 @@ it('角色卡片分開顯示點數缺額與裝備限制，並可清除空清單�
   status.value = 'ready';
   status.dispatchEvent(new Event('change'));
   fixture.detectChanges();
+  expect(count.textContent?.trim()).toMatch(/0/);
   const clear = root.querySelector<HTMLButtonElement>('[data-clear-talent-filters]')!;
   expect(clear).toBeTruthy();
   clear.click();

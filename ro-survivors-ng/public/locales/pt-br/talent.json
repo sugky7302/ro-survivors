@@ -12,6 +12,7 @@
     }
   },
   "pool": {
+    "cardCount": "Exibindo {visible}/{total} cartas de talento",
     "cardsTitle": "Cartas de talento",
     "selected": "Selecionada",
     "available": "Disponível",
@@ -12108,6 +12109,8 @@
     "name": "Furtividade"
   },
   "panel": {
+    "expeditionHint": "A expedição pode usar outra configuração de talentos",
+    "onlyJob": "As alterações afetam os talentos de {job}",
     "selectJob": "Selecionar classe",
     "available": "{n} pontos disponíveis",
     "spent": "{job}: {spent}/{budget} gastos",

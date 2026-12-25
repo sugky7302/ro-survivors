@@ -12,6 +12,7 @@
     }
   },
   "pool": {
+    "cardCount": "顯示 {visible}／{total} 張天賦",
     "cardsTitle": "天賦卡片",
     "selected": "已選",
     "available": "可選",
@@ -12108,6 +12109,8 @@
     "name": "潛行"
   },
   "panel": {
+    "expeditionHint": "出征配置可指定另一組天賦",
+    "onlyJob": "只會修改{job}天賦",
     "selectJob": "選擇職業",
     "available": "可用 {n} 點",
     "spent": "{job} 已用 {spent}／{budget}",

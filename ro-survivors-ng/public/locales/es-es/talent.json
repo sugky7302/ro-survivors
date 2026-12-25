@@ -12,6 +12,7 @@
     }
   },
   "pool": {
+    "cardCount": "Se muestran {visible}/{total} cartas de talento",
     "cardsTitle": "Cartas de talento",
     "selected": "Elegida",
     "available": "Disponible",
@@ -12108,6 +12109,8 @@
     "name": "Sigilo"
   },
   "panel": {
+    "expeditionHint": "La expedición puede usar otro conjunto de talentos",
+    "onlyJob": "Solo se modifican los talentos de {job}",
     "selectJob": "Elegir profesión",
     "available": "{n} puntos disponibles",
     "spent": "{job}: {spent}/{budget} gastados",
