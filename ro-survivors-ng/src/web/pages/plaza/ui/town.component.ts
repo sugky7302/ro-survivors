@@ -8,6 +8,7 @@ import {
   Component,
   ElementRef,
   HostListener,
+  Injector,
   NgZone,
   OnDestroy,
   ViewChild,
@@ -17,6 +18,7 @@ import {
   computed,
   effect,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameLoop } from '@web/adapters/game-session';
@@ -41,7 +43,7 @@ import {
   southGateWalkGrid, canSkipStory, computeClickPath, computeClickTarget, plazaRoToWorld,
   PLAZA_MOVE_RADIUS, TownEngine, type PlazaPoint, NPC_INTERACTION_DISTANCE,
 } from '@game/stages';
-import { getJob } from '@game/jobs';
+import { getJob, type JobId } from '@game/jobs';
 import {
   type ProgressKey, BOSS_TREE_RULES, RunReturnHub, bossSnapshotCompatibility, resolveRunReturnHub,
 } from '@game';
@@ -67,7 +69,7 @@ import { PlazaHudComponent } from './plaza-hud.component';
 import { ArmoryDialogComponent } from './armory-dialog.component';
 import { BlacksmithDialogComponent } from '../dialogs/blacksmith';
 import { hasUnreadMail, MailboxDialogComponent } from '../dialogs/mailbox';
-import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@web/ui/wiki';
+import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent, type WikiJobKey, type WikiVisit } from '@web/ui/wiki';
 import { StageSelectDialogComponent, type StageLaunchEvent } from '../dialogs/stage-select';
 import { TowerkeeperComponent } from '../dialogs/towerkeeper';
 import { CharacterPanelComponent, type CharacterPanelChangeEvent } from '../dialogs/character-panel';
@@ -171,7 +173,10 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
             <ro-armory-dialog [character]="character" [stash]="stash()"
               (purchased)="onArmoryPurchased($event.stash)" (closed)="closeWindow()" />
           }
-          @case ('wiki') { <ro-wiki-dialog (closed)="closeWindow()" /> }
+          @case ('wiki') {
+            <ro-wiki-dialog [initialVisit]="wikiVisit()" [canOpenCharacter]="true"
+              (characterJob)="openJobFromWiki($event)" (closed)="closeWindow()" />
+          }
           @case ('stages') {
             <ro-stage-select-dialog [stash]="stash()" [claimed]="specialPrizeClaimed()" [cosmetics]="cosmetics()" (offeringsChanged)="saveChange($event)"
               [towerAvailable]="!southGate()" [towerEligible]="towerEligible()"
@@ -198,6 +203,8 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
             <ro-character-panel
               [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               [cosmeticsCollection]="cosmetics()" [petCollection]="pets()"
+              [activeTab]="restoredCharacterJob() ? 'talents' : 'equip'" [initialTalentJob]="restoredCharacterJob()"
+              [canBrowseJob]="true" (browseJob)="openWikiFromJob($event)"
               (stateChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
           @case ('presets') {
@@ -258,6 +265,19 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
           }
         }
       </dialog>
+      @if (wikiJobOverlay(); as destination) {
+        <dialog #wikiOverlay class="town-wiki-visit" (cancel)="closeJobWiki($event)">
+          <ro-wiki-dialog initialSection="jobs" [initialJob]="destination.key" [initialVisit]="wikiVisit()"
+            [returnCharacterJob]="destination.id" [canReturn]="true" (closed)="closeJobWiki()" />
+        </dialog>
+      }
+      @if (characterJobOverlay(); as selectedJob) {
+        <dialog #characterOverlay class="town-dialog" (cancel)="closeWikiCharacter($event)">
+          <ro-character-panel [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
+            [cosmeticsCollection]="cosmetics()" [petCollection]="pets()" activeTab="talents"
+            [initialTalentJob]="selectedJob" (stateChanged)="saveChange($event)" (closed)="closeWikiCharacter()" />
+        </dialog>
+      }
       @switch (activeWindow()) {
         @case ('shop') { <ro-npc-shop [characterId]="character.id" (closed)="closeWindow()" /> }
         @case ('petkeeper') { <ro-petkeeper (closed)="closeWindow()" /> }
@@ -329,6 +349,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly promptLabel = signal('plaza.hud.interact');
   protected readonly error = signal<string | undefined>(undefined);
   @ViewChild('dialog') private dialogRef?: ElementRef<HTMLDialogElement>;
+  private readonly wikiOverlay = viewChild<ElementRef<HTMLDialogElement>>('wikiOverlay');
+  private readonly characterOverlay = viewChild<ElementRef<HTMLDialogElement>>('characterOverlay');
+  private readonly injector = inject(Injector);
 
   private readonly zone = inject(NgZone);
   private readonly router = inject(Router);
@@ -405,6 +428,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   });
   protected readonly skipStoryId = signal<string | null>(null);
   protected readonly activeWindow = signal<TownWindow | null>(null);
+  private readonly navigationState = this.router.currentNavigation()?.extras.state;
+  protected readonly wikiVisit = signal(this.navigationState?.['wikiVisit'] as WikiVisit | undefined);
+  protected readonly restoredCharacterJob = signal(this.navigationState?.['wikiCharacterJob'] as JobId | undefined);
+  protected readonly wikiJobOverlay = signal<{ key: WikiJobKey; id: JobId } | null>(null);
+  protected readonly characterJobOverlay = signal<JobId | null>(null);
   protected readonly sceneVisible = signal(false);
   protected readonly suspended = signal<ReturnType<RunProgress['read']>>(null);
   /** 本機續玩資料是否存在但無法驗證；供續玩提示說明原因。 */
@@ -535,6 +563,11 @@ export class TownComponent implements AfterViewInit, OnDestroy {
       scene.render(this.player, this.camera, this.playerPose(), this.walkGrid);
       this.manifest.set(manifest);
       this.sceneVisible.set(true);
+      if (this.wikiVisit()) {
+        const job = this.restoredCharacterJob();
+        this.openWindow(job ? TownWindow.Character : TownWindow.Wiki);
+        if (job) this.openWikiFromJob(job);
+      }
       if (southGate) this.audio.useTrack('field');
     } catch {
       this.scene?.dispose();
@@ -672,6 +705,34 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     if (id === 'tower') this.openWindow(NPC_WINDOWS[id]);
   }
 
+  /** 在角色面板上開啟百科，保持原分頁、篩選、捲動位置及焦點。 */
+  protected openWikiFromJob(id: JobId): void {
+    const key = id === 'bard' && this.activeCharacter()?.look.gender === 'f' ? 'dancer' : id;
+    this.wikiJobOverlay.set({ id, key });
+    afterNextRender(() => this.wikiOverlay()?.nativeElement.showModal(), { injector: this.injector });
+  }
+
+  /** 關閉職業查詢，讓原角色面板恢復操作。 */
+  protected closeJobWiki(event?: Event): void {
+    event?.preventDefault();
+    this.wikiOverlay()?.nativeElement.close();
+    this.wikiJobOverlay.set(null);
+    this.wikiVisit.set(undefined);
+  }
+
+  /** 從圖書館開啟角色職業分頁，非所屬職業時預選現職。 */
+  protected openJobFromWiki(id: JobId): void {
+    this.characterJobOverlay.set(id);
+    afterNextRender(() => this.characterOverlay()?.nativeElement.showModal(), { injector: this.injector });
+  }
+
+  /** 關閉圖書館上的角色面板，保留百科原有查詢和捲動位置。 */
+  protected closeWikiCharacter(event?: Event): void {
+    event?.preventDefault();
+    this.characterOverlay()?.nativeElement.close();
+    this.characterJobOverlay.set(null);
+  }
+
   protected openCharacterPanel(): void {
     this.openWindow('character');
   }
@@ -685,6 +746,8 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     event?.preventDefault();
     this.dialogRef?.nativeElement.close();
     this.activeWindow.set(null);
+    this.wikiVisit.set(undefined);
+    this.restoredCharacterJob.set(undefined);
     this.abandonConfirm.set(false);
     this.suspendedUnreadable.set(false);
     this.input?.attach();

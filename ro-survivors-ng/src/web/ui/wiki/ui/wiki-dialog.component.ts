@@ -4,6 +4,7 @@
  */
 
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -11,12 +12,13 @@ import {
   computed,
   effect,
   inject,
+  Injector,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES, PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE,
   PET_EGG_DROP_CHANCE, PET_EVOLUTION_KILLS, PET_INTIMACY_TIERS, type PetBonus,
@@ -27,6 +29,7 @@ import {
 } from '@game/characters';
 import { rarityProbabilities } from '@game/equipment';
 import { getMonster } from '@game/monsters';
+import { JobId } from '@game/jobs';
 import { getStageById, getWorldEntryForStage, listStages, stageJobRank, type StageDefinition } from '@game/stages';
 import { stageTranslationKey } from '@web/ui/stage';
 import { TALENT_POINTS_PER_ROW } from '@game/skills';
@@ -48,9 +51,8 @@ import { WikiCombatComponent } from './wiki-combat.component';
 import { WikiJobsComponent } from './wiki-jobs.component';
 import { WikiLootComponent } from './wiki-loot.component';
 import { WikiReferenceComponent } from './wiki-reference.component';
-import { WikiSkillsComponent } from './wiki-skills.component';
 import { WikiAtlasComponent } from './wiki-atlas.component';
-import { buildWikiSearchIndex, searchWikiEntries, type WikiSearchEntry } from '../model/wiki-atlas';
+import { buildWikiSearchIndex, searchWikiEntries, type WikiSearchEntry, type WikiJobKey } from '../model/wiki-atlas';
 
 /** 寵物加成沿用原作的數字翻譯範本。 */
 const PET_BONUS_KEYS: Readonly<Record<PetBonus['stat'], string>> = {
@@ -80,6 +82,33 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
   'critChance', 'critMult', 'damageMult', 'flee', 'damageReduction', 'maxHpPct', 'potionMult', 'speedMult',
 ]);
 
+/** 百科職業章、技能章與天賦章共用職業頁。 */
+const jobChapters = new Set<WikiSectionId>(['jobs', 'skills', 'talents']);
+
+const chapterGroups = [
+  { label: 'wiki.flow.groupBasics', chapters: ['start', 'stats', 'damage', 'curves', 'survival', 'quality', 'run', 'progress'] },
+  { label: 'wiki.flow.groupCombat', chapters: ['jobs', 'skills', 'talents', 'pets', 'monsters'] },
+  { label: 'wiki.flow.groupWorld', chapters: ['gear', 'equip', 'collection', 'cards', 'stages', 'plaza', 'tower'] },
+  { label: 'wiki.flow.groupOther', chapters: ['events', 'saves', 'more'] },
+] as const;
+
+/** 返回百科時恢復的查詢位置。 */
+export interface WikiVisit {
+  readonly section: WikiSectionId;
+  readonly job: WikiJobKey;
+  readonly query: string;
+  readonly scrollTop: number;
+  readonly hit?: WikiSearchEntry;
+  readonly focusCalculator?: boolean;
+}
+
+/** 從試算返回的畫面與百科查詢。 */
+export interface WikiReturn {
+  readonly url: string;
+  readonly visit: WikiVisit;
+  readonly characterJob?: JobId;
+}
+
 /** 顯示百科索引及各章節的查詢內容。 */
 @Component({
   selector: 'ro-wiki-dialog',
@@ -88,103 +117,106 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
   imports: [
     RoWindowComponent,
     RoButtonDirective,
-    RouterLink,
     TranslatePipe,
     WikiChartComponent,
     WikiSpriteComponent,
     WikiCombatComponent,
     WikiJobsComponent,
     WikiLootComponent,
-    WikiSkillsComponent,
     WikiReferenceComponent,
     WikiAtlasComponent,
   ],
   template: `
     <ro-window
       class="wk-window"
-      [windowTitle]="'wiki.guide.pronteraLibrarian' | translate"
+      [windowTitle]="'wiki.flow.title' | translate"
+      [closable]="true" (closed)="closed.emit()"
     >
+      <span roWindowHeaderExtra class="wk-header-meta">
+        {{ 'wiki.guide.pronteraLibrarian' | translate }}
+        <b>{{ 'wiki.flow.sectionCount' | translate: { n: allSections.length } }}</b>
+      </span>
       <div class="wiki-body">
-        <aside class="wk-side">
-          <input
-            type="search"
-            class="wk-search"
-            autocomplete="off"
-            spellcheck="false"
-            [placeholder]="'wiki.guide.searchTheWiki' | translate"
-            [value]="searchQuery()"
-            (input)="onSearchInput($event)"
-          />
+        <div class="wk-search-row">
+          <input #search type="search" class="wk-search" autocomplete="off" spellcheck="false"
+            [attr.aria-label]="'wiki.guide.searchTheWiki' | translate"
+            [placeholder]="'wiki.flow.search' | translate" [value]="searchQuery()"
+            (input)="onSearchInput($event)" (focus)="showResults.set(true)" />
           <select class="wk-chapter-select" [attr.aria-label]="'wiki.atlas.chapter' | translate" #chapter
             (change)="openSelected(chapter.value)">
-            @for (sec of allSections; track sec.id) {
-              <option [value]="sec.id" [selected]="activeSection() === sec.id">{{ sectionTitle(sec.id) }}</option>
+            @for (group of groups; track group.label) {
+              <optgroup [label]="group.label | translate">
+                @for (id of group.chapters; track id) {
+                  <option [value]="id" [selected]="activeSection() === id">{{ sectionTitle(id) }}</option>
+                }
+              </optgroup>
             }
           </select>
-          @if (searchResults().length) {
-            <ul class="wk-results" [attr.aria-label]="'wiki.atlas.results' | translate">
-              @for (hit of searchResults(); track hit.section + hit.nameKey) {
-                <li><button type="button" [attr.data-result]="hit.section" (click)="activeSection.set(hit.section)">
-                  <b>{{ hit.title }}</b><small>{{ sectionTitle(hit.section) }}</small>
-                </button></li>
-              }
-            </ul>
+        </div>
+        <nav class="wk-nav" [attr.aria-label]="'wiki.guide.wiki' | translate">
+          @for (group of groups; track group.label) {
+            <section class="wk-nav-group">
+              <h3>{{ group.label | translate }}</h3>
+              <div>
+                @for (id of group.chapters; track id) {
+                  <button type="button" class="wk-nav-card" [class.active]="activeSection() === id"
+                    [attr.aria-current]="activeSection() === id ? 'true' : null" [attr.data-section]="id"
+                    (click)="openSelected(id)">
+                    {{ sectionTitle(id) }}
+                    <small>{{ presentation[id].subtitleKey | translate: navArgs(id) }}</small>
+                  </button>
+                }
+              </div>
+            </section>
           }
-          <nav class="wk-nav" [attr.aria-label]="'wiki.guide.wiki' | translate">
-            @for (sec of visibleSections(); track sec.id) {
-              @let face = presentation[sec.id].face;
-              <button
-                type="button"
-                class="wk-nav-card"
-                [class.active]="activeSection() === sec.id"
-                [attr.aria-current]="activeSection() === sec.id ? 'true' : null"
-                [attr.data-section]="sec.id"
-                (click)="activeSection.set(sec.id)"
-              >
-                <span class="wk-nav-icon" aria-hidden="true">
-                  @switch (face.kind) {
-                    @case ('sprite') {
-                      <ro-wiki-sprite [sprite]="face.value" [width]="36" [height]="38" />
-                    }
-                    @case ('image') {
-                      <img [src]="assetUrl(face.value)" alt="" width="30" height="30" />
-                    }
-                    @case ('emoji') { <span class="wk-emoji">{{ face.value }}</span> }
-                    @case ('quality') {
-                      <span class="wk-qdots">
-                        @for (rarity of data.rarities; track rarity.index) {
-                          <i class="quality-swatch" [attr.data-quality]="rarity.index"></i>
-                        }
-                      </span>
-                    }
-                  }
-                </span>
-                <span class="wk-nav-label">
-                  <b>{{ sectionTitle(sec.id) }}</b>
-                  <small>{{ presentation[sec.id].subtitleKey | translate: navArgs(sec.id) }}</small>
-                </span>
-              </button>
-            }
-          </nav>
-        </aside>
+        </nav>
 
         <section #detail class="wk-detail">
-          @let banner = presentation[activeSection()].banner;
-          <header
-            class="wk-banner"
-            [attr.data-tone]="banner.tone"
-            [style.background-image]="banner.art ? bannerArt(banner.art) : null"
-          >
-            <small class="wk-banner-tag">{{ banner.tagKey | translate }}</small>
-            <div class="wk-banner-copy">
-              <h3><b>{{ banner.titleKey | translate }}</b></h3>
-              <p>{{ banner.subtitleKey | translate }}</p>
+          @if (searchQuery().trim() && showResults()) {
+            <div class="wk-search-output">
+              <span role="status" data-wiki-result-count>
+                {{ 'wiki.flow.resultCount' | translate: { n: searchResults().length } }}
+              </span>
+              <button type="button" roButton size="small" (click)="searchQuery.set(''); selectedHit.set(null); search.focus()">
+                {{ 'wiki.flow.clearSearch' | translate }}
+              </button>
+              @if (searchResults().length) {
+                <ul class="wk-results" [attr.aria-label]="'wiki.atlas.results' | translate">
+                  @for (hit of searchResults().slice(0, resultLimit()); track $index) {
+                    <li><button type="button" [attr.data-result]="hit.section" (click)="openResult(hit)">
+                      <b>{{ hit.title }}</b><small>{{ sectionTitle(hit.section) }}</small>
+                    </button></li>
+                  }
+                </ul>
+                @if (searchResults().length > resultLimit()) {
+                  <button type="button" roButton size="small" (click)="resultLimit.update(n => n + 40)">
+                    {{ 'wiki.flow.moreResults' | translate }}
+                  </button>
+                }
+              }
             </div>
-            @if (banner.sprite; as sprite) {
-              <ro-wiki-sprite [sprite]="sprite" [width]="132" [height]="156" />
-            }
-          </header>
-          @switch (displayedSection()) {
+          }
+          @let displayed = displayedSection();
+          @if (displayed && !isJobChapter(displayed)) {
+            @let banner = presentation[displayed].banner;
+            <header class="wk-banner" tabindex="-1" [attr.data-tone]="banner.tone"
+              [style.background-image]="banner.art ? bannerArt(banner.art) : null">
+              <small class="wk-banner-tag">{{ banner.tagKey | translate }}</small>
+              <div class="wk-banner-copy">
+                <h3><b>{{ banner.titleKey | translate }}</b></h3>
+                <p>{{ banner.subtitleKey | translate }}</p>
+              </div>
+              @if (banner.sprite; as sprite) {
+                <ro-wiki-sprite [sprite]="sprite" [width]="132" [height]="156" />
+              }
+            </header>
+          }
+          @if (displayed && isJobChapter(displayed)) {
+            <ro-wiki-jobs [selectedJob]="selectedJob()" [chapter]="displayed"
+              [canOpenCharacter]="canOpenCharacter()" (jobChange)="selectedJob.set($event)"
+              (calculator)="openCalculator($event)" (characterJob)="characterJob.emit($event)" />
+          } @else {
+          @switch (displayed) {
             @case (null) {
               <div class="wk-tip info" role="status">{{ 'wiki.atlas.noResults' | translate }}</div>
             }
@@ -234,13 +266,13 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
               <p class="wk-p">{{ 'wiki.guide.theControllerCanBeTurnedOffInOptionsControlsU' | translate }}</p>
               <div class="wk-tip good">{{ 'wiki.guide.tipEveryRunStartsWithA30SecondSoftOpeningWith' | translate }}</div>
               <div class="wk-cards-row">
-                <button type="button" class="wk-jump" (click)="activeSection.set('stats')">
+                <button type="button" class="wk-jump" (click)="openSelected('stats')">
                   {{ 'wiki.guide.stats' | translate }} →
                 </button>
-                <button type="button" class="wk-jump" (click)="activeSection.set('gear')">
+                <button type="button" class="wk-jump" (click)="openSelected('gear')">
                   {{ 'wiki.guide.refine' | translate }} →
                 </button>
-                <button type="button" class="wk-jump" (click)="activeSection.set('stages')">
+                <button type="button" class="wk-jump" (click)="openSelected('stages')">
                   {{ 'wiki.guide.expeditions' | translate }} →
                 </button>
               </div>
@@ -304,17 +336,11 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
               </section>
             }
 
-            @case ('skills') {
-              <ro-wiki-skills />
-            }
 
             @case ('run') {
               <ro-wiki-loot section="run" />
             }
 
-            @case ('jobs') {
-              <ro-wiki-jobs (leave)="closed.emit()" />
-            }
 
             @case ('progress') {
               <section class="stg-sec wk-box">
@@ -391,7 +417,8 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                 <h4 class="box-title">{{ 'wiki.guide.talentTrees' | translate }}</h4>
                 <p class="wk-p" [innerHTML]="'wiki.guide.eachJobHasThreePermanentTalentTreesEachRowNee' | translate: progressRowArgs"></p>
                 <p class="wk-p">{{ 'wiki.guide.secondJobTalentPool' | translate }}</p>
-                <a class="ro-btn wk-link" routerLink="/talents" (click)="closed.emit()">🌳 {{ 'wiki.guide.browseEveryTalentTree' | translate }}</a>
+                <button type="button" roButton data-wiki-calculator
+                  (click)="openCalculator(currentJobId())">{{ 'wiki.flow.calculator' | translate }}</button>
                 <div class="wk-tip info">{{ 'wiki.guide.youCanResetTalentsFromTheCharacterPanel' | translate }}</div>
               </section>
             }
@@ -401,15 +428,15 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
             }
 
             @case ('equip') {
-              <ro-wiki-reference section="equip" [searchQuery]="searchQuery()" />
+              <ro-wiki-reference section="equip" [searchQuery]="searchQuery()" [entryId]="selectedHit()?.entryId" />
             }
 
             @case ('collection') {
-              <ro-wiki-reference section="collection" [searchQuery]="searchQuery()" />
+              <ro-wiki-reference section="collection" [searchQuery]="searchQuery()" [entryId]="selectedHit()?.entryId" />
             }
 
             @case ('cards') {
-              <ro-wiki-reference section="cards" [searchQuery]="searchQuery()" />
+              <ro-wiki-reference section="cards" [searchQuery]="searchQuery()" [entryId]="selectedHit()?.entryId" />
             }
 
             @case ('stages') {
@@ -421,7 +448,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
               </section>
               <div class="wk-stages">
                 @for (stage of wikiStages(); track stage.id) {
-                  <article class="wk-stage" [attr.data-stage]="stage.id" [class.soon]="!stage.map" [style.background-image]="bannerArt(stage.id)">
+                  <article class="wk-stage" [attr.data-stage]="stage.id" [attr.data-wiki-entry]="stage.id" tabindex="-1" [class.soon]="!stage.map" [style.background-image]="bannerArt(stage.id)">
                     <div class="wk-stage-top">
                       <span class="wk-stage-level">Lv {{ stage.levels }}</span>
                       <span>{{ 'stage.tierLabel' | translate: { n: stage.tier } }}</span>
@@ -534,7 +561,7 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
                 <h4 class="box-title">{{ 'wiki.guide.everyPetLoyalBonusNoAccessory' | translate }}</h4>
                 <div class="wk-pets">
                   @for (pet of wikiPets; track pet.id) {
-                    <div class="wk-pet" [class.evo]="pet.from">
+                    <div class="wk-pet" [class.evo]="pet.from" [attr.data-wiki-entry]="pet.id" tabindex="-1">
                       <ro-wiki-sprite class="wk-pet-face" [sprite]="pet.id + '_pet'" [width]="80" />
                       <b>{{ monsterName(pet.id) | translate }}</b>
                       <small class="wk-pet-how">
@@ -605,9 +632,6 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
             @case ('monsters') {
               <ro-wiki-atlas section="monsters" [searchQuery]="searchQuery()" [chapterMatches]="activeChapterMatches()" />
             }
-            @case ('talents') {
-              <ro-wiki-atlas section="talents" [searchQuery]="searchQuery()" [chapterMatches]="activeChapterMatches()" />
-            }
             @case ('events') {
               <ro-wiki-atlas section="events" [searchQuery]="searchQuery()" [chapterMatches]="activeChapterMatches()" />
             }
@@ -635,24 +659,41 @@ const percentPetBonuses = new Set<PetBonus['stat']>([
               </p>
             }
           }
+          }
         </section>
       </div>
-
-      <div roWindowFooter class="btn-row pad">
-        <span class="spacer"></span>
-        <button type="button" roButton (click)="closed.emit()">
-          {{ 'wiki.guide.close' | translate }}
-        </button>
-      </div>
+      @if (canReturn()) {
+        <div roWindowFooter class="wk-footer">
+          <button type="button" roButton size="small" (click)="closed.emit()">{{ 'wiki.flow.returnSource' | translate }}</button>
+        </div>
+      }
     </ro-window>
   `,
   styleUrls: ['./wiki-dialog.component.css', './wiki-dialog-sections.css', './wiki-reference.css'],
 })
 export class WikiDialogComponent {
+  private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
   private readonly i18n = inject(TranslateService);
   private readonly assets = inject(AssetManifestService);
 
   readonly initialSection = input<WikiSectionId>('start');
+  readonly initialJob = input<WikiJobKey>(JobId.Swordsman);
+  readonly initialVisit = input<WikiVisit>();
+  readonly canOpenCharacter = input(false);
+  readonly canReturn = input(false);
+  readonly returnCharacterJob = input<JobId>();
+  readonly characterJob = output<JobId>();
+  readonly selectedJob = signal<WikiJobKey>(JobId.Swordsman);
+  protected readonly isJobChapter = jobChapters.has.bind(jobChapters);
+  protected readonly groups = chapterGroups;
+  protected readonly currentJobId = computed(() => {
+    const job = this.selectedJob();
+    return job === 'dancer' ? JobId.Bard : job;
+  });
+  protected readonly showResults = signal(true);
+  protected readonly resultLimit = signal(40);
+  protected readonly selectedHit = signal<WikiSearchEntry | null>(null);
   readonly closed = output<void>();
 
   readonly activeSection = signal<WikiSectionId>('start');
@@ -847,15 +888,23 @@ export class WikiDialogComponent {
     { sprite: 'poring', name: 'npc.names.trainingGround', desc: 'wiki.atlas.trainingDesc' },
   ] as const;
 
-  /** 同步初始章節和細節區捲動位置。 */
+  /** 初始化百科視窗，返回時恢復原查詢與內容區位置。 */
   constructor() {
     effect(() => {
-      this.activeSection.set(this.initialSection());
-    });
-    effect(() => {
-      this.activeSection();
-      const detail = this.detail()?.nativeElement;
-      if (detail) detail.scrollTop = 0;
+      const visit = this.initialVisit();
+      this.activeSection.set(visit?.section ?? this.initialSection());
+      this.selectedJob.set(visit?.job ?? this.initialJob());
+      if (!visit) return;
+      this.searchQuery.set(visit.query);
+      this.selectedHit.set(visit.hit ?? null);
+      this.showResults.set(!visit.hit);
+      afterNextRender(() => {
+        const detail = this.detail()?.nativeElement;
+        if (!detail) return;
+        if (visit.hit) this.focusEntry(visit.hit);
+        if (visit.focusCalculator) detail.querySelector<HTMLElement>('[data-wiki-calculator]')?.focus({ preventScroll: true });
+        detail.scrollTop = visit.scrollTop;
+      }, { injector: this.injector });
     });
   }
 
@@ -873,7 +922,10 @@ export class WikiDialogComponent {
     if (this.searchIndex?.expanded !== expanded) {
       this.searchIndex = { expanded, rows: buildWikiSearchIndex(expanded) };
     }
-    return searchWikiEntries(this.searchIndex.rows, query, key => this.i18n.translate(key));
+    return [
+      ...searchWikiEntries(this.searchIndex.rows, query, key => this.i18n.translate(key), Number.POSITIVE_INFINITY),
+      ...this.visibleSections().map(({ id, titleKey }) => ({ section: id, nameKey: titleKey, title: this.sectionTitle(id) })),
+    ];
   });
 
   protected readonly activeChapterMatches = computed(() =>
@@ -883,12 +935,12 @@ export class WikiDialogComponent {
   /** 章內搜尋可命中跨章索引未收錄的欄位，由章節自行判斷是否有結果。 */
   protected readonly displayedSection = computed(() => {
     const section = this.activeSection();
+    if (!this.showResults() || !this.searchQuery().trim()) return section;
     switch (section) {
       case 'equip':
       case 'collection':
       case 'cards':
       case 'monsters':
-      case 'talents':
       case 'events':
         return section;
       default:
@@ -896,12 +948,70 @@ export class WikiDialogComponent {
     }
   });
 
-  /** 窄螢幕以下拉選單切換章節。 */
+  /** 依章節定位職業頁的對應段落，其他章節回到開頭。 */
   protected openSelected(id: string): void {
     const section = WIKI_SECTIONS.find(entry => entry.id === id);
-    if (section) this.activeSection.set(section.id);
+    if (!section) return;
+    this.selectedHit.set(null);
+    this.showResults.set(false);
+    this.activeSection.set(section.id);
+    afterNextRender(() => {
+      const detail = this.detail()?.nativeElement;
+      if (!detail) return;
+      detail.scrollTop = 0;
+      if (jobChapters.has(section.id) && section.id !== 'jobs') {
+        this.focusEntry({ section: section.id, nameKey: section.titleKey });
+      }
+    }, { injector: this.injector });
   }
 
+  /** 選取搜尋結果，保留查詢並定位可聚焦的條目。 */
+  protected openResult(hit: WikiSearchEntry): void {
+    this.selectedHit.set(hit);
+    this.showResults.set(false);
+    if (hit.jobKey) this.selectedJob.set(hit.jobKey);
+    this.activeSection.set(hit.section);
+    afterNextRender(() => this.focusEntry(hit), { injector: this.injector });
+  }
+
+  /** 展開條目所在的摺疊內容，再移動焦點及捲動位置。 */
+  private focusEntry(hit: WikiSearchEntry): void {
+    const detail = this.detail()?.nativeElement;
+    const entry = hit.entryId && [...detail?.querySelectorAll<HTMLElement>('[data-wiki-entry]') ?? []]
+      .find(item => item.dataset['wikiEntry']?.split(' ').some(id => id === hit.entryId));
+    const target = entry || detail?.querySelector<HTMLElement>(
+      hit.section === 'skills' || hit.section === 'talents' ? `[data-wiki-jump="${hit.section}"]` :
+        '[data-wiki-job-heading], .wk-banner',
+    );
+    if (!target) return;
+    let parent = target as HTMLElement | null;
+    while (parent && parent !== detail) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+      parent = parent.parentElement;
+    }
+    const focus = target instanceof HTMLDetailsElement ? target.querySelector('summary') ?? target : target;
+    if (!focus.matches('summary, [tabindex]')) focus.tabIndex = -1;
+    focus.focus({ preventScroll: true });
+    focus.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  /** 擷取目前章節與可還原的捲動位置。 */
+  readonly visit = (): WikiVisit => ({
+    section: this.activeSection(), job: this.selectedJob(), query: this.searchQuery(),
+    scrollTop: this.detail()?.nativeElement.scrollTop ?? 0, hit: this.selectedHit() ?? undefined,
+  });
+
+  /** 從百科以目前職業開啟獨立試算路由。 */
+  protected openCalculator(job: JobId): void {
+    const wikiReturn: WikiReturn = {
+      url: this.router.url,
+      visit: { ...this.visit(), focusCalculator: true },
+      characterJob: this.returnCharacterJob(),
+    };
+    void this.router.navigate(['/talents'], { queryParams: { job }, state: { wikiReturn } });
+  }
+
+  /** 回傳目前語系使用的章節名稱。 */
   sectionTitle(id: WikiSectionId): string {
     const sec = WIKI_SECTIONS.find((s) => s.id === id);
     if (!sec) return id;
@@ -910,7 +1020,11 @@ export class WikiDialogComponent {
     return this.i18n.translate(sec.titleKey);
   }
 
+  /** 更新查詢並重設頁面上的結果清單。 */
   onSearchInput(event: Event): void {
+    this.selectedHit.set(null);
+    this.showResults.set(true);
+    this.resultLimit.set(40);
     this.searchQuery.set((event.target as HTMLInputElement | null)?.value ?? '');
   }
 }

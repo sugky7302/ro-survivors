@@ -1,3 +1,5 @@
+<details class="wk-skill-guide" [open]="showTypes()">
+  <summary>{{ 'wiki.guide.upgradesBySkillType' | translate }}</summary>
 <section class="stg-sec wk-box">
   <h4 class="box-title">{{ 'wiki.guide.howTheyWork' | translate }}</h4>
   <p class="wk-p" [innerHTML]="'wiki.guide.eachRunYouStartWithJustYourWeaponSBasicAttack' | translate"></p>
@@ -28,59 +30,51 @@
   <div class="wk-tip info" [innerHTML]="'wiki.guide.bProjectilesBRangedBasicAttacksBowRodInstrume' | translate: projectileTipArgs"></div>
 </section>
 
-<section class="stg-sec wk-box">
-  <h4 class="box-title">{{ 'wiki.guide.everySkill' | translate }}</h4>
-  <div class="wk-jobpick">
-    @for (tab of jobTabs; track tab.key) {
-      <button
-        type="button"
-        class="wk-jobbtn"
-        [class.sel]="selectedJob().key === tab.key"
-        [class.dev]="tab.job.rank === 2"
-        [attr.data-sjob]="tab.key"
-        [title]="tab.name | translate"
-        (click)="selectedJobKey.set(tab.key)"
-      >
-        <img [src]="iconUrl(tab.icon)" alt="" width="24" height="24" />
-        <small>{{ tab.name | translate }}</small>
-      </button>
-    }
-  </div>
-
-  <div id="wk-skill-list" class="wk-skill-list">
-    @if (inheritedBannerArgs(); as args) {
-      <div class="wk-tip info">
-        <span class="wk-dev">🛠️ {{ 'wiki.guide.inDevelopment' | translate }}</span>
-        {{ 'wiki.guide.label0ConservaTodasLasSkillsDe1YAprende' | translate: args }}
+</details>
+<div id="wk-skill-list" class="wk-skill-list">
+  @let cards = skillCards();
+  @for (card of cards.slice(0, 3); track card.id) {
+    <ng-container [ngTemplateOutlet]="skillCard" [ngTemplateOutletContext]="{ $implicit: card }" />
+  } @empty {
+    <p class="stg-empty">{{ 'wiki.guide.thisJobHasNoSkillsOfItsOwnYet' | translate }}</p>
+  }
+</div>
+@if (skillCards().length > 3) {
+  <details class="wk-skill-more">
+    <summary>{{ 'wiki.flow.moreSkills' | translate: { n: skillCards().length - 3 } }}</summary>
+    <div class="wk-skill-list">
+      @for (card of skillCards().slice(3); track card.id) {
+        <ng-container [ngTemplateOutlet]="skillCard" [ngTemplateOutletContext]="{ $implicit: card }" />
+      }
+    </div>
+  </details>
+}
+<ng-template #skillCard let-card>
+  <details class="wk-skill" [attr.data-sk]="card.id" [attr.data-wiki-entry]="card.id">
+    <summary class="wk-skill-head">
+      <img [src]="iconUrl(card.icon)" alt="" width="24" height="24" />
+      <b>{{ card.name | translate }}</b>
+      <small class="wk-skill-source">
+        {{ ('wiki.flow.' + card.source) | translate }}
+        @if (card.source === 'inherited') {
+          @if (baseJob(); as base) {
+          · {{ jobTranslationKey(base) | translate }}
+          }
+        } @else if (jobName(); as name) {
+          · {{ name | translate }}
+        }
+      </small>
+      @if (card.descKey) { <span class="wk-skill-preview">{{ card.descKey | translate }}</span> }
+    </summary>
+    @if (card.descKey) { <p class="wk-skill-desc">{{ card.descKey | translate }}</p> }
+    <p class="wk-skill-timing">{{ card.subtitle }}</p>
+    @if (card.tags.length) {
+      <div class="wk-tags">
+        @for (tag of card.tags; track tag) { <span class="wk-tag">{{ tag }}</span> }
       </div>
     }
-    @if (skillCards().length === 0) {
-      <div class="stg-empty">{{ 'wiki.guide.thisJobHasNoSkillsOfItsOwnYet' | translate }}</div>
-    } @else {
-      @for (card of skillCards(); track card.id) {
-        <article class="wk-skill" [attr.data-sk]="card.id">
-          <div class="wk-skill-head">
-            <img [src]="iconUrl(card.icon)" alt="" width="28" height="28" />
-            <div>
-              <b>{{ card.name | translate }}</b>
-              <small>{{ card.subtitle }}</small>
-            </div>
-          </div>
-          @if (card.tags.length) {
-            <div class="wk-tags">
-              @for (tag of card.tags; track tag) {
-                <span class="wk-tag">{{ tag }}</span>
-              }
-            </div>
-          }
-          @if (card.descKey) {
-            <div class="wk-skill-desc">{{ card.descKey | translate }}</div>
-          }
-          @if (card.targetHtml; as targetHtml) {
-            <div class="wk-skill-tgt">🎯 {{ 'wiki.guide.targets' | translate }}: <span [innerHTML]="targetHtml"></span></div>
-          }
-        </article>
-      }
+    @if (card.targetHtml; as targetHtml) {
+      <p class="wk-skill-tgt">{{ 'wiki.guide.targets' | translate }} <span [innerHTML]="targetHtml"></span></p>
     }
-  </div>
-</section>
+  </details>
+</ng-template>

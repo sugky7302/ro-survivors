@@ -13,7 +13,10 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
+import { isPlayableJob } from '@game/characters';
+import type { WikiReturn } from '@web/ui/wiki';
 import { combineLatest } from 'rxjs';
 import {
   getFirstJobs, getJob, jobTranslationKey, getSecondJobs, getStartSkill, isSecondJob, type JobDef,
@@ -31,9 +34,11 @@ import {
   createTalentCalculatorStore,
 } from '../model/talent-calculator.store';
 
+/** 在試算職業選單中把一轉與它的二轉放在一起。 */
 interface JobLineVm {
   readonly first: JobDef;
   readonly seconds: readonly JobDef[];
+  readonly jobs: readonly JobDef[];
 }
 
 /** 提供獨立的天賦試算。分享網址只指定職業，不寫回角色。 */
@@ -68,6 +73,22 @@ interface JobLineVm {
             }}
           </p>
 
+          <p class="calc-readonly">{{ 'talent.calculator.readOnly' | translate }}</p>
+          @if (wikiReturn; as source) {
+            <button type="button" class="home-link" (click)="returnToWiki(source)">
+              {{ 'talent.calculator.returnWiki' | translate }}
+            </button>
+          }
+          <select #mobileJob class="calc-mobile-job" [attr.aria-label]="'talent.panel.selectJob' | translate"
+            (change)="selectJob(mobileJob.value)">
+            @for (line of jobLines; track line.first.id) {
+              <optgroup [label]="jobDisplayName(line.first)">
+                @for (job of line.jobs; track job.id) {
+                  <option [value]="job.id" [selected]="store.selectedJobId() === job.id">{{ jobDisplayName(job) }}</option>
+                }
+              </optgroup>
+            }
+          </select>
           <section class="jobs-grid" id="jobs">
             @for (line of jobLines; track line.first.id) {
               <div class="line">
@@ -116,7 +137,7 @@ interface JobLineVm {
                 <span class="tag">
                   {{ (isSecond() ? 'job.rank.second' : 'job.rank.first') | translate }}
                 </span>
-                @if (isSecond()) {
+                @if (!isPlayableJob(job.id)) {
                   <span class="tag dev">{{ 'talent.calculator.inDevelopment' | translate }}</span>
                 }
               </div>
@@ -221,6 +242,16 @@ interface JobLineVm {
     </div>
   `,
   styles: `
+    .calc-mobile-job { display: none; }
+    .calc-readonly { padding: 8px 10px; border-radius: 10px; background: var(--ro-panel-2); color: var(--ro-blue-3); }
+    @media (max-width: 720px) {
+      .calc-mobile-job {
+        display: block; color: var(--ro-text); background: var(--ro-surface); font: inherit;
+        border: 1px solid var(--ro-line); border-radius: 10px; padding: 8px; margin-block: 10px;
+      }
+      .calc-article .jobs-grid { display: none; }
+    }
+
     .calc-shell {
       min-height: 100vh;
       padding: 20px 14px 44px;
@@ -545,6 +576,11 @@ interface JobLineVm {
 export class TalentCalculatorPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  protected readonly wikiReturn = (this.location.getState() as { wikiReturn?: WikiReturn } | null)?.wikiReturn
+    ?? this.router.currentNavigation()?.extras.state?.['wikiReturn'] as WikiReturn | undefined;
+  protected readonly isPlayableJob = isPlayableJob;
   private readonly i18n = inject(TranslateService);
   private readonly manifestService = inject(AssetManifestService);
 
@@ -556,10 +592,10 @@ export class TalentCalculatorPageComponent implements OnInit {
     label: opt.id === 'zh-TW' ? '中文' : opt.id.toUpperCase(),
   }));
 
-  readonly jobLines: readonly JobLineVm[] = getFirstJobs().map((first) => ({
-    first,
-    seconds: getSecondJobs(first.id),
-  }));
+  readonly jobLines: readonly JobLineVm[] = getFirstJobs().map(first => {
+    const seconds = getSecondJobs(first.id);
+    return { first, seconds, jobs: [first, ...seconds] };
+  });
 
   readonly currentLocale = computed(() => this.i18n.locale());
 
@@ -595,6 +631,7 @@ export class TalentCalculatorPageComponent implements OnInit {
     return list;
   });
 
+  /** 依網址預選職業，兼容 fragment 及既有查詢參數。 */
   ngOnInit(): void {
     void this.manifestService.load().catch(() => {});
     combineLatest([this.route.fragment, this.route.queryParamMap])
@@ -606,6 +643,12 @@ export class TalentCalculatorPageComponent implements OnInit {
       });
   }
 
+  /** 回到開啟試算的頁面並交還百科查詢。 */
+  protected returnToWiki(source: WikiReturn): void {
+    void this.router.navigateByUrl(source.url, { state: { wikiVisit: source.visit, wikiCharacterJob: source.characterJob }, replaceUrl: true });
+  }
+
+  /** 切換獨立試算配置，保留網址中可分享的職業參照。 */
   selectJob(jobId: string): void {
     if (!Object.hasOwn(TALENT_JOB_META, jobId)) return;
     this.store.selectJob(jobId);

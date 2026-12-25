@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { ExpandedContentSetting } from '@web/adapters/settings';
-import { listBestiary, listEventAtlas, listTalentAtlas } from '../model/wiki-atlas';
+import { listBestiary, listEventAtlas } from '../model/wiki-atlas';
 import { normalizeWikiQuery } from '../model/wiki.catalog';
 
 /** 本元件負責的章節。 */
 export const WikiAtlasSection = {
   Monsters: 'monsters',
-  Talents: 'talents',
   Events: 'events',
   Saves: 'saves',
 } as const;
@@ -15,7 +14,7 @@ export const WikiAtlasSection = {
 /** 圖鑑元件可顯示的章節識別碼。 */
 export type WikiAtlasSection = (typeof WikiAtlasSection)[keyof typeof WikiAtlasSection];
 
-/** 由遊戲資料產生魔物、天賦與活動圖鑑，並說明本機存檔。 */
+/** 由遊戲資料產生魔物與活動圖鑑，並說明本機存檔。 */
 @Component({
   selector: 'ro-wiki-atlas',
   encapsulation: ViewEncapsulation.None,
@@ -41,7 +40,7 @@ export type WikiAtlasSection = (typeof WikiAtlasSection)[keyof typeof WikiAtlasS
               </tr></thead>
               <tbody>
                 @for (row of monsters(); track row.id) {
-                  <tr data-monster>
+                  <tr data-monster [attr.data-wiki-entry]="row.id" tabindex="-1">
                     <td>@if (row.boss) { <span aria-hidden="true">👑 </span> }{{ row.nameKey | translate }}</td>
                     <td>@if (row.elementKey) { {{ row.elementKey | translate }} {{ row.elementLevel }} } @else { — }</td>
                     <td>@for (key of row.weakKeys; track key; let last = $last) { {{ key | translate }}@if (!last) { · } } @empty { — }</td>
@@ -55,23 +54,9 @@ export type WikiAtlasSection = (typeof WikiAtlasSection)[keyof typeof WikiAtlasS
           </div>
         </section>
       }
-      @case ('talents') {
-        @for (group of talents(); track group.jobKey) {
-          <details class="stg-sec wk-box" [open]="!!normalizedQuery()">
-            <summary class="box-title">{{ group.jobKey | translate }} <span class="wk-count">{{ group.talents.length }}</span></summary>
-            <ul>
-              @for (talent of group.talents; track talent.id) {
-                <li data-talent><b>{{ talent.nameKey | translate }}</b>
-                  <small>{{ 'wiki.atlas.maxRank' | translate: { n: talent.maxRank } }}</small>
-                  <p class="wk-p">{{ talent.descriptionKey | translate }}</p></li>
-              }
-            </ul>
-          </details>
-        }
-      }
       @case ('events') {
         @for (event of events(); track event.id) {
-          <section class="stg-sec wk-box" data-event>
+          <section class="stg-sec wk-box" data-event [attr.data-wiki-entry]="event.id" tabindex="-1">
             <h4 class="box-title">{{ event.nameKey | translate }}
               <span class="wk-count">{{ (event.special ? 'wiki.atlas.special' : 'wiki.atlas.season') | translate }}</span></h4>
             <p class="wk-p"><b>{{ 'wiki.atlas.bosses' | translate }}</b>
@@ -126,16 +111,6 @@ export class WikiAtlasComponent {
   protected readonly monsters = computed(() =>
     this.narrow(this.bestiary(), row => [row.nameKey, ...row.stageKeys]));
 
-  protected readonly talents = computed(() => {
-    const groups = listTalentAtlas();
-    if (!this.normalizedQuery()) return groups;
-    const match = this.matches();
-    const hits = groups
-      .map(group => ({ ...group, talents: group.talents.filter(talent => match(group.jobKey, talent.nameKey)) }))
-      .filter(group => group.talents.length);
-    return hits.length || !this.chapterMatches() ? hits : groups;
-  });
-
   protected readonly events = computed(() =>
     this.narrow(listEventAtlas(this.expanded.enabled()), row => [row.nameKey, ...row.bossKeys, ...row.monsterKeys]));
 
@@ -143,7 +118,6 @@ export class WikiAtlasComponent {
     if (!this.normalizedQuery()) return false;
     switch (this.section()) {
       case 'monsters': return !this.monsters().length;
-      case 'talents': return !this.talents().length;
       case 'events': return !this.events().length;
       case 'saves': return false;
     }

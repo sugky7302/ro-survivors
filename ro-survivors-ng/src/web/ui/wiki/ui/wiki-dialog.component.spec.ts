@@ -48,7 +48,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
   await TestBed.inject(TranslateService).setLocale('zh-TW');
 
   fixture.detectChanges();
-  expect(element.querySelector('.ro-window-close')).toBeNull();
+  expect(element.querySelector('.ro-window-close')?.getAttribute('aria-label')).toBeTruthy();
   expect(element.querySelectorAll('.wk-nav-card')).toHaveLength(23);
   expect(element.querySelector('[data-section="collection"]')?.textContent).toContain('收藏商店專屬');
   expect(element.querySelectorAll('.wk-step-card')).toHaveLength(7);
@@ -143,7 +143,13 @@ async function openWikiSection(section: WikiSectionId) {
       fixture.detectChanges();
     },
     click: (selector: string) => {
-      page.querySelector<HTMLElement>(selector)!.click();
+      root.querySelector<HTMLElement>(selector)!.click();
+      fixture.detectChanges();
+    },
+    job: (value: string) => {
+      const select = root.querySelector<HTMLSelectElement>('[data-wiki-job]')!;
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
       fixture.detectChanges();
     },
   };
@@ -229,11 +235,12 @@ it('繁中百科移除神祇入口並保留道具效果', async () => {
 
 it('職業章切換到騎士後顯示來源職業、生命與坐騎', async () => {
   const wiki = await openWikiSection('jobs');
-  expect(wiki.text('#wk-job-detail .wk-bar b')).toBe(String(getJob('swordsman')?.hp));
-  wiki.click('[data-job="knight"]');
-  expect(wiki.text('#wk-job-detail .wk-bar b')).toBe(String(getJob('knight')?.hp));
-  expect(wiki.text('#wk-job-detail')).toContain('坐騎大嘴鳥');
-  expect(wiki.text('#wk-job-detail')).toContain('劍士');
+  expect(wiki.text('.wk-job-stats dd')).toBe(String(getJob('swordsman')?.hp));
+  wiki.job('knight');
+  expect(wiki.text('.wk-job-stats dd')).toBe(String(getJob('knight')?.hp));
+  expect(wiki.text('.wk-job-summary')).toMatch(/坐騎\s*大嘴鳥/);
+  expect(wiki.text('.wk-job-toolbar')).toContain('劍士');
+  expect(wiki.page.querySelector('.wk-job-summary .wk-dev')).toBeNull();
 });
 
 it('裝備章顯示階級說明與各級精煉礦石、成功率與強度', async () => {
@@ -256,7 +263,7 @@ it('技能章顯示類型強化表、投射物貫穿提示框與可切換的全�
   const wiki = await openWikiSection('skills');
   expect(wiki.page.querySelectorAll('#wk-skill-types tbody tr')).toHaveLength(SKILL_TYPE_WIKI_META.length);
   expect(wiki.text('.wk-tip.info')).toContain('75%');
-  const cards = [...wiki.page.querySelectorAll('#wk-skill-list .wk-skill')];
+  const cards = [...wiki.page.querySelectorAll('ro-wiki-skills .wk-skill')];
   expect(cards.map((card) => card.querySelectorAll('.wk-tag').length)).toEqual([4, 5, 5, 5, 3, 5, 3, 2]);
   expect(wiki.text('[data-sk="endure"] .wk-tag')).toBe('治療');
   expect(wiki.text('[data-sk="bash"] .wk-tag')).toBe('近戰');
@@ -265,8 +272,8 @@ it('技能章顯示類型強化表、投射物貫穿提示框與可切換的全�
   expect(wiki.text('[data-sk="magnum"] .wk-skill-tgt')).toContain('無上限');
 
   // 切換至騎士二轉顯示繼承提示框與二轉貫穿技能目標
-  wiki.click('[data-sjob="knight"]');
-  expect(wiki.text('#wk-skill-list .wk-tip.info')).toContain('劍士');
+  wiki.job('knight');
+  expect(wiki.text('[data-sk="bash"] .wk-skill-source')).toContain('劍士');
   expect(wiki.text('[data-sk="bowling_bash"] .wk-skill-tgt')).toContain('貫穿');
 });
 
@@ -382,8 +389,8 @@ it('百科的章節名稱與章內職業名稱仍可搜尋', async () => {
   expect(wiki.page.textContent).not.toContain('找不到');
 
   wiki.search('劍士');
-  expect(wiki.page.querySelectorAll('ro-wiki-atlas details[open]')).toHaveLength(1);
-  expect(wiki.page.querySelector('ro-wiki-atlas summary')?.textContent).toContain('劍士');
+  expect(wiki.page.querySelector('[data-wiki-job-heading]')?.textContent).toContain('劍士');
+  expect(wiki.root.querySelector('[data-result="jobs"]')?.textContent).toContain('劍士');
   expect(wiki.page.textContent).not.toContain('找不到');
 });
 
@@ -397,6 +404,32 @@ it('百科仍可由跨章搜尋結果跳至命中的魔物', async () => {
   const names = [...wiki.page.querySelectorAll('[data-monster] td:first-child')].map(row => row.textContent);
   expect(names.length).toBeGreaterThan(0);
   expect(names.every(name => name?.includes('波利'))).toBe(true);
+});
+
+it('以搜尋結果定位職業，切到技能與天賦章時沿用所選職業', async () => {
+  const wiki = await openWikiSection('start');
+  wiki.search('騎士');
+  const result = [...wiki.root.querySelectorAll<HTMLButtonElement>('[data-result="jobs"]')]
+    .find(button => button.querySelector('b')?.textContent === '騎士')!;
+  expect(result).toBeTruthy();
+  expect(wiki.root.querySelector('[data-wiki-result-count]')?.textContent).toMatch(/[1-9]/);
+  result.click();
+  TestBed.tick();
+  expect(wiki.page.querySelector<HTMLSelectElement>('[data-wiki-job]')?.value).toBe('knight');
+  expect(document.activeElement?.getAttribute('data-wiki-job-heading')).toBe('knight');
+  wiki.click('[data-section="skills"]');
+  expect(wiki.page.querySelector<HTMLSelectElement>('[data-wiki-job]')?.value).toBe('knight');
+  wiki.click('[data-section="talents"]');
+  expect(wiki.page.querySelector<HTMLSelectElement>('[data-wiki-job]')?.value).toBe('knight');
+  expect(wiki.page.querySelector('[data-talent] button')).toBeNull();
+  wiki.search('騎乘術');
+  const talent = [...wiki.root.querySelectorAll<HTMLButtonElement>('[data-result="talents"]')]
+    .find(button => button.querySelector('b')?.textContent === '騎乘術')!;
+  expect(talent).toBeTruthy();
+  talent.click();
+  TestBed.tick();
+  expect(document.activeElement?.matches('[data-talent]')).toBe(true);
+  expect(document.activeElement?.textContent).toContain('騎乘術');
 });
 
 it('百科首頁的搜尋無命中時顯示提示，清空後返回章節內容', async () => {

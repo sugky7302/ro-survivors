@@ -11989,12 +11989,14 @@
     "name": "礦石"
   },
   "calculator": {
+    "readOnly": "試算只會調整這個頁面的點數，不會更改角色。",
+    "returnWiki": "返回百科",
     "addPoints": "加點",
     "backToTheGame": "返回遊戲",
     "editHint": "再點一次可退點。",
     "finalTalent": "最終天賦",
     "firstJobHint": "50 天賦點數（每職業等級一點），可自由分配到三個分支。",
-    "heading": "職業天賦池",
+    "heading": "天賦試算",
     "inDevelopment": "開發中",
     "introduction": "花費 Job 點數解鎖卡片。出征時升級選到卡片，效果才會生效。",
     "learnsASkill": "學會技能",
@@ -12111,6 +12113,7 @@
     "spent": "{job} 已用 {spent}／{budget}",
     "resetJob": "重置{job}",
     "confirmResetJob": "清除{job}已分配的 {points} 點。可用天賦點數由 {before} 點變成 {after} 點。其他職業的配點會保留。",
+    "noPromotion": "目前無二轉",
     "promotionLocked": "二轉未解鎖",
     "promotionHint": "完成普隆德拉城堡的轉職劇情後，可配置二轉天賦。",
     "editHint": "選取卡片配點。再次選取、按住 Shift 點擊或按右鍵退點。",

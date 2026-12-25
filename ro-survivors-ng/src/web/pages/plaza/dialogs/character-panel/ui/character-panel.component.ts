@@ -217,6 +217,9 @@ import { TalentsTabComponent } from './talents-tab.component';
               (allocateTalent)="onAllocateTalent($event)"
               (deallocateTalent)="onDeallocateTalent($event)"
               (resetTalents)="onResetTalents($event)"
+              [initialJob]="initialTalentJob()"
+              [canBrowseJob]="canBrowseJob()"
+              (browseJob)="browseJob.emit($event)"
             />
           }
         }
@@ -310,6 +313,10 @@ export class CharacterPanelComponent {
     return progress?.kills ?? {};
   });
   readonly activeTab = model<CharacterPanelTab>('equip');
+  readonly initialTalentJob = input<JobId>();
+  readonly canBrowseJob = input(false);
+  readonly browseJob = output<JobId>();
+
   private readonly talentJob = computed(() => this.character().promotion ?? this.character().job);
 
   readonly stateChanged = output<CharacterPanelChangeEvent>();

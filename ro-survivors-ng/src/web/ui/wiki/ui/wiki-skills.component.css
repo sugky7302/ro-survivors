@@ -1,53 +1,5 @@
 :host { display: contents; }
 
-.wk-jobpick {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-}
-
-.wk-jobbtn {
-  flex: none;
-  width: 66px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 5px 2px;
-  font: inherit;
-  cursor: pointer;
-  border-radius: 10px;
-  border: 1px solid var(--ro-line);
-  background: linear-gradient(var(--ro-surface), light-dark(#e9eff9, var(--ro-panel-2)));
-  color: var(--ro-text);
-}
-
-.wk-jobbtn img {
-  width: 24px;
-  height: 24px;
-  image-rendering: pixelated;
-}
-
-.wk-jobbtn small {
-  font-size: 10px;
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 62px;
-}
-
-.wk-jobbtn:hover:not(.sel) {
-  border-color: var(--ro-blue-1);
-}
-
-.wk-jobbtn.sel {
-  border-color: var(--ro-blue-2);
-  background: linear-gradient(var(--ro-surface), light-dark(#cfdef9, var(--ro-selected)));
-  box-shadow: 0 0 0 2px #3a5bb44d;
-}
-
 .wk-skill-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
@@ -130,23 +82,24 @@
   color: var(--ro-blue-3);
 }
 
-.wk-dev {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: light-dark(#fff1dc, var(--ro-warm-panel));
-  border: 1px solid light-dark(#f0c282, var(--ro-border));
-  color: light-dark(#a85a12, #f2cb8d);
-  font-size: 10px;
-  font-weight: 800;
-  margin-right: 6px;
-}
-
 .stg-empty {
   padding: 12px;
   text-align: center;
   color: var(--ro-muted);
   font-size: var(--fs-sm);
+}
+
+.wk-skill-guide, .wk-skill-more { margin-block: 6px; color: var(--ro-blue-3); }
+.wk-skill-guide > summary, .wk-skill-more > summary { width: fit-content; cursor: pointer; font-weight: 700; }
+.wk-skill-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wk-skill { padding: 8px; background: var(--ro-panel); border-radius: 10px; min-width: 0; }
+.wk-skill-head { display: flex; flex-wrap: wrap; gap: 6px; cursor: pointer; }
+.wk-skill-head b::after { content: ' ▾'; }
+.wk-skill-source { margin-inline-start: auto; color: var(--ro-blue-3); background: var(--ro-panel-2); border-radius: 8px; padding: 2px 5px; }
+.wk-skill-timing { margin: 4px 0; }
+.wk-skill-preview { flex-basis: 100%; color: var(--ro-muted); font-size: var(--fs-sm); }
+.wk-skill[open] .wk-skill-preview { display: none; }
+@media (max-width: 720px) {
+  .wk-skill-list { grid-template-columns: minmax(0, 1fr); }
+  .wk-skill:not(:first-child) .wk-skill-preview { display: none; }
 }

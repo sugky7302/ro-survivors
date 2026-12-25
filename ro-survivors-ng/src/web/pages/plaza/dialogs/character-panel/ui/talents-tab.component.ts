@@ -11,7 +11,7 @@ import type { Character } from '@game/characters';
 import { getEquipmentById } from '@game/equipment';
 import type { AccountStash } from '@game/inventory';
 import { GearSlotKind, type WeaponType } from '@game/items';
-import { getJob, type JobId } from '@game/jobs';
+import { getJob, getSecondJobs, type JobId } from '@game/jobs';
 import {
   getJobLineage, getRemainingTalentPoints, getTalentPointsBudget,
   getTotalSpentPoints,
@@ -35,7 +35,7 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
           <option [value]="jobId" [selected]="active === jobId">{{ jobLabel(jobId) | translate }}</option>
         }
         @if (showLockedPromotion()) {
-          <option disabled>{{ 'talent.panel.promotionLocked' | translate }}</option>
+          <option disabled>{{ (hasPromotion() ? 'talent.panel.promotionLocked' : 'talent.panel.noPromotion') | translate }}</option>
         }
       </select>
       <strong class="job-available" aria-live="polite">
@@ -67,6 +67,11 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
       @if (dirtyLoadout()) {
         <p class="job-note loadout-dirty" role="status">{{ 'character.talentLoadout.unsaved' | translate }}</p>
       }
+      @if (canBrowseJob()) {
+        <button class="job-browse" type="button" roButton size="small" (click)="browseJob.emit(active)">
+          {{ 'wiki.flow.findJob' | translate }} →
+        </button>
+      }
     </div>
     @if (loadoutsOpen()) {
       <div class="loadouts">
@@ -97,7 +102,7 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
         }
       </div>
     }
-    @if (showLockedPromotion()) {
+    @if (showLockedPromotion() && hasPromotion()) {
       <p class="job-note">{{ 'talent.panel.promotionHint' | translate }}</p>
     }
 
@@ -161,6 +166,7 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
     @media (max-width: 600px) {
       .job-toolbar { gap: 5px; }
       .job-detail, .loadout-dirty { order: 1; flex-basis: 100%; color: var(--ro-muted); }
+      .job-browse { order: 2; }
       .reset-compact { display: inline; }
       .reset-wide { display: none; }
     }
@@ -173,6 +179,9 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 export class TalentsTabComponent {
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
+  readonly initialJob = input<JobId>();
+  readonly canBrowseJob = input(false);
+  readonly browseJob = output<JobId>();
 
   readonly saveLoadout = output<string>();
   readonly applyLoadout = output<string>();
@@ -211,10 +220,11 @@ export class TalentsTabComponent {
   readonly currentJob = computed(() => this.character().promotion ?? this.character().job);
   /** 換角或轉職時預選現職。同一角色的配點更新會保留手動選擇。 */
   readonly activeJobId = linkedSignal({
-    source: () => ({ id: this.characterId(), job: this.currentJob() }),
-    computation: ({ job }) => job,
+    source: () => ({ id: this.characterId(), job: this.currentJob(), chosen: this.initialJob() }),
+    computation: ({ job, chosen }) => chosen && getJobLineage(job).includes(chosen) ? chosen : job,
   });
   readonly lineageJobs = computed(() => getJobLineage(this.currentJob()));
+  readonly hasPromotion = computed(() => getSecondJobs(this.currentJob()).length > 0);
   readonly showLockedPromotion = computed(() => TALENT_JOB_META[this.currentJob()]?.rank === 1);
 
   /** 僅可切換角色實際擁有的天賦池。 */

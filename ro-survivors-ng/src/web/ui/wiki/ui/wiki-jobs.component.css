@@ -1,175 +1,30 @@
-/** 職業卡片、職業詳情與神祇技能清單。 */
-:host { display: contents; }
-
-.wk-jobs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(118px,1fr));
-  gap: 6px;
-}
-.wk-job {
+:host { display: grid; gap: 10px; min-width: 0; }
+.wk-job-toolbar, .wk-job-summary h2, .wk-job-stats, .wk-job-talent header {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 8px 4px;
-  font: inherit;
-  cursor: pointer;
-  border-radius: 12px;
-  color: var(--ro-text);
-  border: 1px solid var(--ro-line);
-  background: linear-gradient(160deg,var(--ro-surface),light-dark(#e5edfb, var(--ro-panel-2)));
-  transition: transform .12s,border-color .12s;
-}
-.wk-job:hover:not(.sel) {
-  border-color: var(--ro-blue-1);
-  transform: translateY(-1px);
-}
-.wk-job.sel {
-  border-color: var(--ro-blue-2);
-  box-shadow: 0 0 0 2px #3a5bb44d;
-  background: linear-gradient(160deg,var(--ro-surface),light-dark(#cfdef9, var(--ro-selected)));
-}
-.wk-job img {
-  width: 28px;
-  height: 28px;
-  image-rendering: pixelated;
-}
-.wk-job b {
-  font-size: var(--fs-sm);
-  color: var(--ro-blue-3);
-}
-.wk-job small {
-  font-size: 10px;
-  color: var(--ro-muted);
-  text-align: center;
-}
-.wk-job-box {
-  box-shadow: 0 0 0 2px #6f8fd826;
-}
-.wk-jobd {
-  display: grid;
-  grid-template-columns: 72px 1fr;
-  gap: 12px;
-  align-items: start;
-}
-.wk-jobd-face {
-  width: 72px;
-  height: 72px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: radial-gradient(circle at 50% 60%,var(--ro-surface),light-dark(#c6d7f5, var(--ro-selected)));
-}
-.wk-jobd-face img {
-  width: 40px;
-  height: 40px;
-  image-rendering: pixelated;
-}
-.wk-jobd-info {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.wk-bar {
-  display: grid;
-  grid-template-columns: 80px 1fr 40px;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-sm);
-  font-weight: 800;
-}
-.wk-bar i {
-  height: 8px;
-  border-radius: 4px;
-  background: light-dark(#e3e9f6, var(--ro-panel-2));
-  overflow: hidden;
-}
-.wk-bar em {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(90deg,var(--ro-blue-1),var(--ro-blue-2));
-}
-.wk-bar b {
-  text-align: right;
-  color: var(--ro-blue-3);
-  font-variant-numeric: tabular-nums;
-}
-.wk-skillicons {
-  display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
-.wk-skillicons span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px 3px 3px;
-  border-radius: 9px;
-  background: light-dark(#f2f6fd, var(--ro-surface));
-  border: 1px solid var(--ro-line);
-  font-size: var(--fs-xs);
-  font-weight: 800;
+.wk-job-toolbar { font-size: var(--fs-sm); color: var(--ro-blue-3); font-weight: 700; }
+.wk-job-toolbar select {
+  max-width: 45%; min-height: 36px; min-width: 0; padding: 4px 8px;
+  color: inherit; font: inherit; border: 1px solid var(--ro-line);
+  border-radius: 10px; background: var(--ro-surface);
 }
-.wk-skillicons img {
-  width: 24px;
-  height: 24px;
-  image-rendering: pixelated;
+.wk-calc-link { margin-inline-start: auto; }
+.wk-job-summary, .wk-job-talent {
+  background: var(--ro-panel-2); border-radius: 12px; padding: 12px;
 }
-.wk-dev {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 9px;
-  border-radius: 9px;
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  letter-spacing: 0;
-  text-transform: none;
-  color: light-dark(#b25a0c, #f2cb8d);
-  background: light-dark(#fff1e2, var(--ro-warm-panel));
-  border: 1px solid light-dark(#f6cfae, var(--ro-border));
-  white-space: nowrap;
-  vertical-align: middle;
-}
-.wk-job {
-  position: relative;
-}
-.wk-job.dev {
-  padding-top: 22px;
-}
-.wk-dev-tag {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  translate: -50% 0;
-  padding: 0 7px;
-  border-radius: 7px;
-  font-size: 9px;
-  font-weight: 900;
-  color: light-dark(#b25a0c, #f2cb8d);
-  background: light-dark(#fff1e2, var(--ro-warm-panel));
-  border: 1px solid light-dark(#f6cfae, var(--ro-border));
-  white-space: nowrap;
-}
-.wk-tab-ic {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-.wk-link {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--ro-line);
-  background: light-dark(#eef3ff, var(--ro-surface));
-  color: var(--ro-blue-3);
-  font: inherit;
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  text-decoration: none;
-  cursor: pointer;
-}
-
+.wk-job-summary h2 { margin: 0 0 6px; font-size: var(--fs-xl); }
+.wk-job-summary h2 small { font-size: var(--fs-xs); color: var(--ro-blue-3); }
+.wk-job-summary p, .wk-job-talent p, .wk-job-piece > p { margin: 4px 0; color: var(--ro-muted); }
+.wk-job-stats { gap: 12px; margin: 6px 0; font-weight: 700; color: var(--ro-blue-3); }
+.wk-job-stats > div { display: flex; gap: 4px; }
+.wk-job-stats dd { margin: 0; }
+.wk-job-piece > h3 { margin: 0; }
+.wk-job-talent { padding: 8px 10px; margin-block: 5px; border: 1px solid var(--ro-line); }
+.wk-job-talent header b { margin-inline-end: auto; }
+.wk-job-talent header small { font-size: var(--fs-xs); color: var(--ro-blue-3); }
+.wk-job-more > summary { cursor: pointer; width: fit-content; color: var(--ro-blue-3); font-weight: 700; }
+:where([data-wiki-entry], [data-wiki-jump]):focus-visible { outline: 2px solid var(--ro-blue-2); outline-offset: -2px; }
+img { object-fit: contain; image-rendering: pixelated; }
