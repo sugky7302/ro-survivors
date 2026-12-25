@@ -66,20 +66,24 @@ export interface RoTabItem {
     }
 
     .raised .tab-btn {
-      min-height: 32px;
+      min-height: var(--tab-min-height, 32px);
       min-width: 0;
-      padding: 4px 10px;
+      padding: 4px var(--tab-padding-inline, 10px);
       border: 1px solid transparent;
       border-radius: 11px;
-      font-size: 14px;
+      font-size: var(--tab-font-size, 14px);
       line-height: 1.25;
-      white-space: normal;
+      white-space: var(--tab-white-space, normal);
       overflow-wrap: anywhere;
       transition: background-color 130ms, box-shadow 130ms, transform 130ms;
     }
 
     @media (max-width: 480px) {
-      .raised .tab-btn { padding-inline: 4px; }
+      .raised .tab-btn { padding-inline: var(--tab-padding-inline, 4px); }
+    }
+
+    .raised .tab-btn:hover:not(:disabled, [aria-selected="true"]) {
+      background-color: color-mix(in srgb, var(--ro-blue-2) 12%, transparent);
     }
 
     .raised .tab-btn[aria-selected="true"] {

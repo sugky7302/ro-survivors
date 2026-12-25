@@ -237,7 +237,7 @@
     color 0.15s;
 }
 
-.tab-btn:hover:not(:disabled, .active, [aria-selected="true"]) {
+.tab-btn:hover:not(:disabled, .active, [aria-selected="true"], :where(.tabs.raised) > .tab-btn) {
   color: light-dark(var(--ro-blue-3), #ffffff);
   background: light-dark(rgba(255, 255, 255, 0.6), color-mix(in srgb, var(--ro-btn-hover-top) 70%, transparent));
 }

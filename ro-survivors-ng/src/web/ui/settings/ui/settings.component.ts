@@ -130,6 +130,16 @@ export class SettingsComponent {
     void this.installPrompt.install();
   }
 
+  /** 頁籤列需要橫向捲動時，將取得焦點的頁籤帶入可視範圍。 */
+  protected revealFocusedTab(event: FocusEvent): void {
+    const tab = event.target;
+    const scroller = event.currentTarget;
+    if (tab instanceof HTMLElement && scroller instanceof HTMLElement
+      && scroller.scrollWidth > scroller.clientWidth) {
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
   /** 依目前設定決定可見分頁。 */
   protected showTab(id: string): void {
     const tab = tabs.find((entry) => entry.id === id);
