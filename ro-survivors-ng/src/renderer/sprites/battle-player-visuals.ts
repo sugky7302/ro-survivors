@@ -116,6 +116,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     private playerCloakUntilMs = 0;
     private playerImpactAtMs = Number.NEGATIVE_INFINITY;
     private disposed = false;
+    private readonly pierceHeightSample = new THREE.Vector3();
     private readonly mantleLight = { value: 0 };
     private readonly mantleTrail = new PsiMantleTrail();
     private shieldRing?: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
@@ -143,6 +144,24 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     /** 從已擺位的武器精靈取得本幀槍線起點。 */
     readPierceWeaponTip(dx: number, dz: number, output: THREE.Vector3): boolean {
       return this.weaponTip.read(this.camera, dx, dz, this.groundHeight, output);
+    }
+
+    /** 量測身體和頭部在畫面中的高度，讓騎乘、步行及不同畫布比例使用同一尺標。 */
+    readPierceHeight(): number {
+      let top = -Infinity;
+      let bottom = Infinity;
+      for (const role of ['body', 'head']) {
+        const mesh = this.playerLayers.get(role)?.object3d;
+        if (!mesh?.visible) continue;
+        const vertices = mesh.geometry.getAttribute('position');
+        for (let index = 0; index < vertices.count; index++) {
+          this.pierceHeightSample.fromBufferAttribute(vertices, index);
+          const { y } = mesh.localToWorld(this.pierceHeightSample).project(this.camera);
+          top = Math.max(top, y);
+          bottom = Math.min(bottom, y);
+        }
+      }
+      return Math.max(0, top - bottom);
     }
 
     /** 記錄本幀玩家受擊與劇情受擊，供角色動作使用。 */

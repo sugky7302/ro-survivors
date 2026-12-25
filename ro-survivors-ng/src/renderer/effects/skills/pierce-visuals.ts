@@ -9,31 +9,32 @@ type PierceCast = Extract<BattleEvent, { type: 'skill_cast' }>;
 /** 已套用紙娃娃姿態的武器取樣，以及會中斷槍線的外觀及轉向識別。 */
 interface PierceWeaponPose {
   readonly pierceWeaponRevision: number;
+  /** 從當幀武器圖層取得矛尖的世界座標。 */
   readPierceWeaponTip(dx: number, dz: number, output: THREE.Vector3): boolean;
+  /** 量測角色在標準化畫面座標中的高度。 */
+  readPierceHeight(): number;
 }
 
 /** 已命中的穿刺星芒。命中後不依賴怪物或玩家的存活。 */
 interface PierceImpact {
   readonly position: THREE.Vector3;
-  dx: number;
-  dz: number;
+  readonly origin: THREE.Vector3;
   start: number;
   tempo: number;
 }
 
 const STROKES = [
-  { angle: -Math.PI / 30, length: 47, width: 3.2, opacity: 0.67 },
-  { angle: Math.PI / 30, length: 56, width: 3.6, opacity: 0.75 },
-  { angle: 0, length: 86, width: 5, opacity: 0.94 },
+  { angle: Math.PI / 30, length: 0.8, width: 0.12 },
+  { angle: -Math.PI / 30, length: 0.8, width: 0.12 },
+  { angle: 0, length: 1.3, width: 0.2 },
 ] as const;
-const SPARKS = [
-  [0.28, 0.18, 11], [0.61, -0.28, 9], [-0.26, 0.35, 8], [0.09, -0.54, 6], [0.42, 0.55, 7],
-] as const;
+const SPARK_ANGLES = [-1.12, -0.74, -0.37, 0.24, 0.53, 0.91, 2.68];
 const MAX_IMPACTS = 16;
-const VERTICES_PER_DIAMOND = 6;
-const MAX_VERTICES = (STROKES.length * 2 + MAX_IMPACTS * (4 + SPARKS.length)) * VERTICES_PER_DIAMOND;
-const SILVER_BLUE = new THREE.Color(0x7caedf);
-const WHITE_CORE = new THREE.Color(0xf3fbff);
+const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (6 + SPARK_ANGLES.length * 2)) * 6;
+const DARK_BLUE = new THREE.Color(0x153d85);
+const ICE_BLUE = new THREE.Color(0x219cff);
+const WHITE_CORE = new THREE.Color(0xf5fcff);
+const ZERO = new THREE.Vector2();
 
 /** 以接觸前的動作時間壓縮兩次前刺。第三刺由實際接觸或落空時點啟動。 */
 export function pierceThrustTiming(contactDelayMs: number): { first: number; second: number; tempo: number } {
@@ -54,16 +55,21 @@ export class PierceVisuals {
   private readonly colors = new THREE.BufferAttribute(new Float32Array(MAX_VERTICES * 4), 4)
     .setUsage(THREE.DynamicDrawUsage);
   private readonly impacts: PierceImpact[] = Array.from({ length: MAX_IMPACTS }, () => ({
-    position: new THREE.Vector3(), dx: 0, dz: 0, start: -Infinity, tempo: 1,
+    position: new THREE.Vector3(), origin: new THREE.Vector3(), start: -Infinity, tempo: 1,
   }));
   private readonly tip = new THREE.Vector3();
   private readonly contactPoint = new THREE.Vector3();
   private readonly end = new THREE.Vector3();
   private readonly start = new THREE.Vector3();
-  private readonly view = new THREE.Vector3();
-  private readonly normal = new THREE.Vector3();
-  private readonly axis = new THREE.Vector3();
-  private readonly midpoint = new THREE.Vector3();
+  private readonly tips = STROKES.map(() => new THREE.Vector3());
+  private readonly anchored = STROKES.map(() => false);
+  private readonly target = new THREE.Vector3();
+  private readonly origin = new THREE.Vector3();
+  private readonly point = new THREE.Vector3();
+  private readonly worldVertex = new THREE.Vector3();
+  private readonly axis = new THREE.Vector2();
+  private aspect = 1;
+  private height = 0.2;
   private readonly pausedEvents: BattleEvent[] = [];
   private vertices = 0;
   private nextImpact = 0;
@@ -71,7 +77,7 @@ export class PierceVisuals {
   private thrustActive = false;
   private castStart = 0;
   private contactAt = -Infinity;
-  private contactReach = 0;
+  private aimedAtContact = false;
   private direction = 0;
   private aimX = 1;
   private aimZ = 0;
@@ -102,10 +108,12 @@ export class PierceVisuals {
       this.thrustActive = false;
     }
     this.vertices = 0;
-    if (opacity > 0) {
-      this.camera.getWorldDirection(this.view);
-      this.drawImpacts(now, opacity, quality, reduced);
+    if (opacity > 0 && (this.thrustActive || this.impacts.some(hit => now - hit.start < 176))) {
+      this.camera.updateMatrixWorld();
+      this.aspect = this.camera.projectionMatrix.elements[5]! / this.camera.projectionMatrix.elements[0]!;
+      this.height = weapon.readPierceHeight() || this.height;
       this.drawThrusts(now, weapon, opacity, quality, reduced);
+      this.drawImpacts(now, opacity, quality, reduced);
     }
     this.geometry.setDrawRange(0, this.vertices);
     this.mesh.visible = this.vertices > 0;
@@ -134,7 +142,8 @@ export class PierceVisuals {
         this.thrustActive = true;
         this.castStart = now;
         this.contactAt = -Infinity;
-        this.contactReach = 0;
+        this.aimedAtContact = false;
+        this.anchored.fill(false);
         this.direction = direction;
         const facing = (direction - 6) * Math.PI / 4;
         const hasAim = event.dirX !== 0 || event.dirY !== 0;
@@ -150,127 +159,157 @@ export class PierceVisuals {
   /** 在傷害發生時鎖定世界座標。致死或怪物移動不會拖動星芒。 */
   private addImpact(event: Extract<BattleEvent, { type: 'damage' }>, now: number): void {
     const cast = this.cast;
-    if (cast && this.contactAt !== now) {
-      this.contactAt = now;
-      this.contactReach = 0;
-    }
     const impact = this.impacts[this.nextImpact]!;
     this.nextImpact = (this.nextImpact + 1) % this.impacts.length;
-    impact.position.set(event.x, this.ground(event.x, event.y) + 17, event.y);
-    impact.dx = this.aimX;
-    impact.dz = this.aimZ;
+    impact.position.set(event.x, this.ground(event.x, event.y) + 20, event.y);
+    if (this.anchored[2]) impact.origin.copy(this.tips[2]!);
+    else if (cast) impact.origin.set(cast.x, this.ground(cast.x, cast.y) + 26, cast.y);
+    else impact.origin.set(event.x - 1, impact.position.y, event.y);
     impact.start = now;
     impact.tempo = pierceThrustTiming(cast?.contactDelayMs ?? 0).tempo;
-    if (!cast) return;
-    const reach = (event.x - cast.x) * this.aimX + (event.y - cast.y) * this.aimZ;
-    if (reach <= this.contactReach) return;
-    this.contactReach = reach;
-    this.contactPoint.copy(impact.position);
+    if (cast && this.contactAt !== now) {
+      this.contactAt = now;
+      this.aimedAtContact = true;
+      this.contactPoint.copy(impact.position);
+    }
   }
 
-  /** 依接觸事件校正主刺；無傷害的施放在預定接觸時收束，不產生星芒。 */
+  /** 以接觸落點作為三刺的共同目標，並依畫面比例保留前兩刺的速度殘影。 */
   private drawThrusts(now: number, weapon: PierceWeaponPose, opacity: number,
     quality: BattleDisplaySettings['fxQuality'], reduced: boolean): void {
     const cast = this.cast;
     if (!cast || !this.thrustActive) return;
-    // 舊事件沒有接觸預告，只能在傷害回饋到達時呈現主刺。
     if (cast.contactDelayMs === undefined && this.contactAt === -Infinity) return;
     const delay = cast.contactDelayMs ?? 0;
     const { first, second, tempo } = pierceThrustTiming(delay);
     const contact = this.contactAt === -Infinity ? this.castStart + delay : this.contactAt;
-    const duration = (quality === 'low' ? 64 : quality === 'mid' ? 77 : 90) * tempo;
-    if (now >= contact + duration) {
+    const tail = (quality === 'low' ? 64 : quality === 'mid' ? 77 : 90) * tempo;
+    if (now >= contact + tail) {
       this.thrustActive = false;
       return;
     }
-    const firstIndex = reduced || delay === 0 ? 2 : 0;
-    if (now < (firstIndex === 2 ? contact : this.castStart + first)) return;
-    if (!weapon.readPierceWeaponTip(this.aimX, this.aimZ, this.tip)) return;
-    for (let index = firstIndex; index < STROKES.length; index += 1) {
-      const start = index === 2 ? contact : this.castStart + (index === 0 ? first : second);
-      // 暫停期間抵達的接觸可能先於本地視覺時鐘。跳過尚未出現的前刺，避免主刺後又重新出手。
-      if (index < 2 && start >= contact) continue;
+    const x = cast.contactPoint?.x ?? cast.x + this.aimX * 122;
+    const z = cast.contactPoint?.y ?? cast.y + this.aimZ * 122;
+    if (this.aimedAtContact) this.target.copy(this.contactPoint);
+    else this.target.set(x, this.ground(x, z) + 20, z);
+    this.project(this.target, this.target);
+    for (let index = reduced || delay === 0 ? 2 : 0; index < STROKES.length; index++) {
+      const main = index === 2;
+      const start = main ? contact : this.castStart + (index === 0 ? first : second);
+      // 暫停時已抵達的接觸可能比視覺時鐘早。略過尚未開始的前刺。
+      if (!main && start >= contact) continue;
       const age = now - start;
-      if (age < 0 || age >= duration) continue;
-      const stroke = STROKES[index]!;
-      const life = age / duration;
-      const weight = reduced ? 0.85 : (0.62 + 0.38 * Math.min(1, age / (25 * tempo))) * (1 - life ** 2);
-      const dx = this.aimX * Math.cos(stroke.angle) - this.aimZ * Math.sin(stroke.angle);
-      const dz = this.aimZ * Math.cos(stroke.angle) + this.aimX * Math.sin(stroke.angle);
-      if (index === 2 && this.contactReach > 0) {
-        this.aimMainThrust(dx, dz);
-      } else {
-        this.end.set(this.tip.x + dx * stroke.length, this.tip.y, this.tip.z + dz * stroke.length);
+      if (age < 0 || (!main && now >= contact + tail * 0.62)) continue;
+      const anchor = this.tips[index]!;
+      if (!this.anchored[index]) {
+        if (!weapon.readPierceWeaponTip(this.aimX, this.aimZ, this.tip)) continue;
+        anchor.copy(this.tip);
+        this.anchored[index] = true;
       }
-      const width = stroke.width * (reduced ? 1 : 1 - life * 0.64);
-      this.diamond(this.tip, this.end, width, SILVER_BLUE, opacity * weight * stroke.opacity, 0.30);
-      this.diamond(this.tip, this.end, width * 0.43, WHITE_CORE, opacity * weight * stroke.opacity, 0.42);
+      if (main && now === this.contactAt) {
+        for (const impact of this.impacts) {
+          if (impact.start === now) impact.origin.copy(anchor);
+        }
+      }
+      this.project(anchor, this.origin);
+      this.axis.set(this.target.x - this.origin.x, this.target.y - this.origin.y);
+      const distance = this.axis.length();
+      if (distance > 1e-5) this.axis.divideScalar(distance);
+      else this.axis.set(1, 0);
+      const stroke = STROKES[index]!;
+      this.axis.rotateAround(ZERO, stroke.angle);
+      const length = Math.max(distance + this.height * (main ? 0.22 : 0.03), stroke.length * this.height);
+      const retreat = Math.min(this.height * 0.34, Math.max(0, length - distance - this.height * (main ? 0.22 : 0.03)));
+      const nx = -this.axis.y;
+      const ny = this.axis.x;
+      // 起點太近時向來向退一小段。剩餘長度從目標側伸出，避免核心倒折進腳下。
+      this.start.set(this.origin.x - this.axis.x * retreat, this.origin.y - this.axis.y * retreat, this.target.z);
+      this.end.set(this.start.x + this.axis.x * length, this.start.y + this.axis.y * length, this.target.z);
+      const afterContact = Math.max(0, now - contact) / tail;
+      const alpha = reduced ? opacity : opacity * (main ? 1 - Math.max(0, age / tail - 0.30) ** 1.2
+        : Math.max(0, 0.46 + 0.54 * (1 - Math.min(1, age / (53 * tempo))) - afterContact * 0.68));
+      const width = this.height * stroke.width * 0.5 * (reduced ? 1 : 1 - afterContact * (main ? 0.55 : 0.4));
+      if (!reduced) {
+        this.point.set(this.start.x + nx * width * 0.9, this.start.y + ny * width * 0.9, this.start.z);
+        this.diamond(this.point, this.end, width * 1.08, ICE_BLUE, alpha * 0.36, 0.24);
+      }
+      this.diamond(this.start, this.end, width * 1.11, DARK_BLUE, alpha * 0.82, 0.38);
+      this.diamond(this.start, this.end, width, ICE_BLUE, alpha, 0.38);
+      this.diamond(this.start, this.end, width * 0.43, WHITE_CORE, alpha, 0.42);
     }
   }
 
-  /** 保留刺擊的前向分量。南北向的武器影格離開身體中線時，將主刺導向實際落點。 */
-  private aimMainThrust(dx: number, dz: number): void {
-    const towardX = this.contactPoint.x - this.tip.x;
-    const towardZ = this.contactPoint.z - this.tip.z;
-    const forward = towardX * dx + towardZ * dz;
-    const length = Math.max(20, forward + 8);
-    const sideways = towardZ * dx - towardX * dz;
-    // 矛尖靠近矮怪時限制落差，避免橫刺垂直折進怪物腳下。
-    const lift = THREE.MathUtils.clamp(this.contactPoint.y - this.tip.y, -length * 0.45, length * 0.45);
-    this.end.set(this.tip.x + dx * length - dz * sideways, this.tip.y + lift,
-      this.tip.z + dz * length + dx * sideways);
-  }
-
-  /** 畫出偏向刺擊方向的星芒。高品質多畫兩片火花，減少動態效果只保留固定星芒。 */
+  /** 在受擊閃白上畫出輪廓清楚的星芒。降低特效品質時優先減少火花。 */
   private drawImpacts(now: number, opacity: number, quality: BattleDisplaySettings['fxQuality'], reduced: boolean): void {
-    for (const { position, dx, dz, start, tempo } of this.impacts) {
+    for (const { position, origin, start, tempo } of this.impacts) {
       const age = (now - start) / tempo;
       const duration = quality === 'low' ? 120 : quality === 'mid' ? 145 : 176;
       if (age < 0 || age >= duration) continue;
       const life = age / duration;
-      const alpha = opacity * (reduced ? 0.82 : (0.65 + 0.35 * Math.min(1, age / 30)) * (1 - life ** 1.5));
-      const width = reduced ? 1 : 1 - life * 0.55;
-      this.start.set(position.x - dx * 13, position.y, position.z - dz * 13);
-      this.end.set(position.x + dx * 19, position.y, position.z + dz * 19);
-      this.diamond(this.start, this.end, 4.8 * width, SILVER_BLUE, alpha, 0.41);
-      this.diamond(this.start, this.end, 2.2 * width, WHITE_CORE, alpha, 0.41);
-      this.start.set(position.x + dz * 5, position.y - 6, position.z - dx * 5);
-      this.end.set(position.x - dz * 5, position.y + 7, position.z + dx * 5);
-      this.diamond(this.start, this.end, 2.6 * width, SILVER_BLUE, alpha * 0.87, 0.46);
-      this.diamond(this.start, this.end, 1.15 * width, WHITE_CORE, alpha * 0.89, 0.46);
-      const sparkCount = reduced || quality === 'low' ? 0 : quality === 'mid' ? 3 : SPARKS.length;
-      for (let n = 0; n < sparkCount; n += 1) {
-        const [forward, sideways, length] = SPARKS[n]!;
-        const x = dx * forward - dz * sideways;
-        const z = dz * forward + dx * sideways;
-        const travel = 13 + 31 * life;
-        this.start.set(position.x + x * travel, position.y + sideways * travel * 0.65, position.z + z * travel);
-        this.end.set(this.start.x + x * length, this.start.y + sideways * 4, this.start.z + z * length);
-        this.diamond(this.start, this.end, 1.1, WHITE_CORE, alpha * 0.57, 0.45);
+      const alpha = opacity * (reduced ? 0.88 : (0.92 + 0.08 * Math.min(1, age / 24)) * (1 - life ** 1.4));
+      const size = this.height * (reduced ? 0.78 : 1 - life * 0.36);
+      this.project(position, this.target);
+      this.project(origin, this.origin);
+      this.axis.set(this.target.x - this.origin.x, this.target.y - this.origin.y).normalize();
+      if (this.axis.lengthSq() < 1e-6) this.axis.set(1, 0);
+      const { x, y } = this.axis;
+      this.impactRay(x, y, size * 0.36, size * 0.45, size * 0.124, alpha);
+      this.impactRay(-y, x, size * 0.25, size * 0.28, size * 0.077, alpha * 0.94);
+      const sparkCount = reduced || quality === 'low' ? 0 : quality === 'mid' ? 5 : SPARK_ANGLES.length;
+      for (let n = 0; n < sparkCount; n++) {
+        const angle = SPARK_ANGLES[n]!;
+        const dx = x * Math.cos(angle) - y * Math.sin(angle);
+        const dy = y * Math.cos(angle) + x * Math.sin(angle);
+        const travel = this.height * (0.26 + life * (0.31 + (n % 3) * 0.07));
+        const length = size * (0.15 + (n % 3) * 0.04);
+        this.start.set(this.target.x + dx * travel, this.target.y + dy * travel, this.target.z);
+        this.end.set(this.start.x + dx * length, this.start.y + dy * length, this.target.z);
+        this.diamond(this.start, this.end, size * 0.034, ICE_BLUE, alpha * 0.83, 0.38);
+        this.diamond(this.start, this.end, size * 0.018, WHITE_CORE, alpha * 0.9, 0.40);
       }
     }
   }
 
-  /** 以兩個相接的三角形生成前後收尖的輪廓。相機視線決定可見寬度。 */
+  /** 讓十字星芒的冰藍邊界蓋在閃白上，保留近白中心。 */
+  private impactRay(dx: number, dy: number, back: number, forward: number, width: number, alpha: number): void {
+    const { x, y, z } = this.target;
+    this.start.set(x - dx * back, y - dy * back, z);
+    this.end.set(x + dx * forward, y + dy * forward, z);
+    this.diamond(this.start, this.end, width * 1.16, DARK_BLUE, alpha * 0.92, back / (back + forward));
+    this.diamond(this.start, this.end, width, ICE_BLUE, alpha, back / (back + forward));
+    this.diamond(this.start, this.end, width * 0.45, WHITE_CORE, alpha, back / (back + forward));
+  }
+
+  /** 把世界座標換成等比例畫面座標，使角度及寬度不受桌面或直向畫布拉伸。 */
+  private project(world: THREE.Vector3, output: THREE.Vector3): void {
+    output.copy(world).project(this.camera);
+    output.x *= this.aspect;
+  }
+
+  /** 在畫面平面繪製雙尖槍光，再轉回世界座標交給既有的分層繪製流程。 */
   private diamond(from: THREE.Vector3, to: THREE.Vector3, width: number, color: THREE.Color,
     alpha: number, center: number): void {
-    this.axis.subVectors(to, from);
-    this.normal.crossVectors(this.axis, this.view).normalize().multiplyScalar(width);
-    this.midpoint.copy(from).addScaledVector(this.axis, center);
-    const { x, y, z } = this.midpoint;
-    const { x: nx, y: ny, z: nz } = this.normal;
-    this.vertex(from.x, from.y, from.z, color, alpha * 0.45);
-    this.vertex(x + nx, y + ny, z + nz, color, alpha);
-    this.vertex(x - nx, y - ny, z - nz, color, alpha);
-    this.vertex(x - nx, y - ny, z - nz, color, alpha);
-    this.vertex(x + nx, y + ny, z + nz, color, alpha);
-    this.vertex(to.x, to.y, to.z, color, alpha * 0.86);
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const scale = width / (Math.hypot(dx, dy) || 1);
+    const x = from.x + dx * center;
+    const y = from.y + dy * center;
+    const z = from.z;
+    const nx = -dy * scale;
+    const ny = dx * scale;
+    this.vertex(from.x, from.y, z, color, alpha * 0.62);
+    this.vertex(x + nx, y + ny, z, color, alpha);
+    this.vertex(x - nx, y - ny, z, color, alpha);
+    this.vertex(x - nx, y - ny, z, color, alpha);
+    this.vertex(x + nx, y + ny, z, color, alpha);
+    this.vertex(to.x, to.y, z, color, alpha);
   }
 
   /** 追加一個頂點至預配置的當幀範圍。 */
   private vertex(x: number, y: number, z: number, color: THREE.Color, alpha: number): void {
     const i = this.vertices++;
-    this.positions.setXYZ(i, x, y, z);
+    this.worldVertex.set(x / this.aspect, y, z).unproject(this.camera);
+    this.positions.setXYZ(i, this.worldVertex.x, this.worldVertex.y, this.worldVertex.z);
     this.colors.setXYZW(i, color.r, color.g, color.b, alpha);
   }
 

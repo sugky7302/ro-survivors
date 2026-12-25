@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { meleeContacts } from '@game';
+import { meleeContacts, type BattleEvent } from '@game';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@game/characters';
 import { normalizeAccountStash } from '@game/inventory';
 import { createBattleSimulator, DEFAULT_DIFFICULTY } from '@game/stages';
@@ -63,6 +63,21 @@ describe('近戰接觸時間軸', () => {
     expect(contact.events.some(event => event.type === 'damage')).toBe(true);
     expect(contact.events.some(event => event.type === 'fx' && event.fx === 'fx_atk_sword')).toBe(true);
     expect(timeline.scene(state, 1175).monsters.find(monster => monster.id === id)?.hitFlashMs).toBe(120);
+  });
+
+  it('連刺先交付瞄準座標，接觸時仍只交付一次傷害事件', () => {
+    const cast: BattleEvent = { type: 'skill_cast', skillId: 'pierce', castAction: 'cast', x: 12, y: 20, dirX: 1, dirY: 0 };
+    const damage: BattleEvent = { type: 'damage', skillId: 'pierce', x: 104, y: 38, amount: 21,
+      crit: false, isPlayerTarget: false, targetDefId: 'poring' };
+    meleeContacts.set(cast, { contacts: new Map(), events: [damage] });
+    const timeline = new MeleeContactTimeline();
+    expect(timeline.frame([cast], 1000, 350, 1).events).toEqual([
+      { ...cast, contactDelayMs: 175, contactPoint: { x: 104, y: 38 } },
+    ]);
+    expect(cast).not.toHaveProperty('contactPoint');
+    expect(timeline.frame([], 1174, 350, 1).events).toEqual([]);
+    expect(timeline.frame([], 1175, 350, 1).events).toEqual([damage]);
+    expect(timeline.frame([], 1176, 350, 1).events).toEqual([]);
   });
 
   it('140 毫秒普攻在下一擊前顯示接觸格，即使繪製跨過接觸時點', () => {

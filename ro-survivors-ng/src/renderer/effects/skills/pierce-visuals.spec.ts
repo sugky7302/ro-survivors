@@ -3,145 +3,135 @@ import * as THREE from 'three';
 import type { BattleEvent } from '@game/presentation';
 import { PierceVisuals, pierceThrustTiming } from './pierce-visuals';
 
-/** 建立可觀察實際繪製緩衝區的場景，武器掛點由測試提供。 */
-function fixture() {
+/** 建立可量測畫面座標與繪製層的場景。 */
+function fixture(aspect = 390 / 844) {
   const parent = new THREE.Group();
-  const camera = new THREE.PerspectiveCamera();
-  camera.position.set(0, 110, 130);
+  const camera = new THREE.PerspectiveCamera(50, aspect);
+  camera.position.set(0, 180, 240);
   camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
   const visuals = new PierceVisuals(parent, camera, () => 0);
   const mesh = parent.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
+  const height = 0.26;
   const pose = {
     pierceWeaponRevision: 1,
-    readPierceWeaponTip: vi.fn((dx: number, dz: number, tip: THREE.Vector3) => {
-      tip.set(dx * 18, 24, dz * 18);
+    readPierceHeight: () => height,
+    readPierceWeaponTip: vi.fn((_dx: number, _dz: number, tip: THREE.Vector3) => {
+      tip.set(74, 78, 0);
       return true;
     }),
   };
-  return { parent, visuals, mesh, pose, points: mesh.geometry.getAttribute('position') };
+  const buffer = mesh.geometry.getAttribute('position');
+  /** 讀取等比例畫面座標，讓直向與桌面投影可直接比較。 */
+  const point = (index: number): THREE.Vector2 => {
+    const projected = new THREE.Vector3().fromBufferAttribute(buffer, index).project(camera);
+    return new THREE.Vector2(projected.x * aspect, projected.y);
+  };
+  /** 把目標的命中中心投影至同一組畫面座標。 */
+  const target = (x: number, z: number): THREE.Vector2 => {
+    const projected = new THREE.Vector3(x, 20, z).project(camera);
+    return new THREE.Vector2(projected.x * aspect, projected.y);
+  };
+  return { parent, visuals, mesh, pose, buffer, point, target, height };
 }
 
-/** 產生測試用的施放與可見的接觸時點，兩者不代表實際傷害。 */
-function cast(dirX = 1, dirY = 0, contactDelayMs = 110) {
-  return { type: 'skill_cast' as const, skillId: 'pierce', x: 0, y: 0, dirX, dirY,
-    castAction: 'cast' as const, contactDelayMs };
+/** 產生出手事件。可選的落點不會在本幀建立星芒。 */
+function cast(contactDelayMs = 110, contactPoint?: { x: number; y: number }): Extract<BattleEvent, { type: 'skill_cast' }> {
+  return { type: 'skill_cast', skillId: 'pierce', x: 0, y: 0, dirX: 1, dirY: 0,
+    castAction: 'cast', contactDelayMs, contactPoint };
 }
 
-const hit: BattleEvent = {
-  type: 'damage', x: 120, y: 0, amount: 10, crit: false, isPlayerTarget: false, targetDefId: 'poring', skillId: 'pierce',
-};
+const hit = {
+  type: 'damage', x: 135, y: 0, amount: 10, crit: false, isPlayerTarget: false, targetDefId: 'poring', skillId: 'pierce',
+} as const satisfies BattleEvent;
+const meleeFx = { type: 'fx', fx: 'fx_pierce', x: 120, y: 0, radius: 44, durationMs: 320 } as const satisfies BattleEvent;
 
-const misses: BattleEvent = {
-  type: 'fx', fx: 'fx_pierce', x: 120, y: 0, radius: 44, durationMs: 320,
-};
-
-const warningReducedCase = [
-  [1, 0], [-1, 0], [0, 1], [0, -1],
-] as const;
+/** 量測槍線與瞄準線之間的帶符號角度。 */
+function aimAngle(from: THREE.Vector2, end: THREE.Vector2, target: THREE.Vector2): number {
+  const axis = end.sub(from).normalize();
+  const aim = target.sub(from).normalize();
+  return Math.atan2(aim.cross(axis), aim.dot(axis));
+}
 
 describe('連刺呈現', () => {
-  it('前兩刺依序錯開，第三刺對齊實際命中並延伸到目標', () => {
-    const { visuals, mesh, pose, points } = fixture();
-    visuals.render([cast()], 0, 6, pose, 1, 'high', false);
-    expect(mesh.geometry.drawRange.count).toBe(12);
-    expect(points.getX(0)).toBe(18);
-    expect(points.getZ(5)).toBeLessThan(0);
-    visuals.render([], 55, 6, pose, 1, 'high', false);
+  it.each([390 / 844, 1440 / 900])('前刺指向命中點兩側，三道槍光在接觸格可辨（比例 %s）', aspect => {
+    const { visuals, mesh, pose, point, target } = fixture(aspect);
+    visuals.render([cast(110, hit)], 0, 6, pose, 1, 'high', false);
     expect(mesh.geometry.drawRange.count).toBe(24);
-    expect(points.getZ(17)).toBeGreaterThan(0);
-    visuals.render([hit], 109, 6, pose, 1, 'high', false);
-    expect(mesh.geometry.drawRange.count).toBe(78);
-    expect(points.getX(71)).toBeGreaterThan(hit.x);
-    expect(points.getZ(71)).toBeCloseTo(0);
-    visuals.render([], 285, 6, pose, 1, 'high', false);
+    expect(aimAngle(point(12), point(17), target(hit.x, hit.y))).toBeGreaterThan(0);
+    visuals.render([], 55, 6, pose, 1, 'high', false);
+    expect(mesh.geometry.drawRange.count).toBe(48);
+    expect(aimAngle(point(36), point(41), target(hit.x, hit.y))).toBeLessThan(0);
+    const launched = pose.readPierceWeaponTip.mock.calls.length;
+    visuals.render([hit], 110, 6, pose, 1, 'high', false);
+    expect(mesh.geometry.drawRange.count).toBe(192);
+    expect(pose.readPierceWeaponTip.mock.calls.length).toBe(launched + 1);
+    expect(aimAngle(point(60), point(65), target(hit.x, hit.y))).toBeCloseTo(0, 4);
+    expect(point(65).x).toBeGreaterThan(target(hit.x, hit.y).x);
+    visuals.render([], 286, 6, pose, 1, 'high', false);
     expect(mesh.visible).toBe(false);
   });
 
-  it.each(warningReducedCase)('自武器掛點沿 %s、%s 延伸且尊重透明度', (dx, dz) => {
-    const { visuals, mesh, pose, points } = fixture();
-    visuals.render([cast(dx, dz)], 0, 0, pose, 0.5, 'high', true);
-    expect(mesh.visible).toBe(false);
-    visuals.render([], 110, 0, pose, 0.5, 'high', true);
-    expect(mesh.geometry.drawRange.count).toBe(12);
-    expect(points.getX(0)).toBeCloseTo(dx * 18);
-    expect(points.getZ(0)).toBeCloseTo(dz * 18);
-    expect(points.getX(5)).toBeCloseTo(dx * 104);
-    expect(points.getZ(5)).toBeCloseTo(dz * 104);
-    expect(mesh.geometry.getAttribute('color').getW(1)).toBeLessThan(0.5);
-  });
-
-  it('南北向的矛尖偏離角色中線時，主刺仍穿向實際命中點', () => {
-    const { visuals, pose, points } = fixture();
+  it('接近目標時向後延伸，主刺仍保有角色比例及實線核心', () => {
+    const { visuals, mesh, pose, point, target, height } = fixture();
     pose.readPierceWeaponTip.mockImplementation((_dx, _dz, tip) => {
-      tip.set(75, 55, 18);
+      tip.set(130, 20, 0);
       return true;
     });
-    visuals.render([cast(0, -1)], 0, 0, pose, 1, 'high', true);
-    visuals.render([{ ...hit, x: 0, y: -110 }], 110, 0, pose, 1, 'high', true);
-    expect(points.getX(24)).toBe(75);
-    expect(points.getZ(24)).toBe(18);
-    expect(points.getX(29)).toBe(0);
-    expect(points.getZ(29)).toBe(-118);
+    visuals.render([cast(), hit], 110, 6, pose, 1, 'high', true);
+    expect(mesh.geometry.drawRange.count).toBe(54);
+    expect(point(6).x).toBeLessThan(target(130, 0).x);
+    expect(point(6).distanceTo(point(11))).toBeCloseTo(1.3 * height, 4);
+    expect(point(7).distanceTo(point(8))).toBeCloseTo(0.2 * height, 4);
+    expect(mesh.geometry.getAttribute('color').getW(13)).toBe(1);
   });
 
-  it('矛尖靠近矮怪時維持槍線方向', () => {
-    const { visuals, mesh, pose, points } = fixture();
-    pose.readPierceWeaponTip.mockImplementation((_dx, _dz, tip) => {
-      tip.set(115, 100, 0);
-      return true;
-    });
-    visuals.render([cast()], 0, 0, pose, 1, 'high', true);
-    visuals.render([hit], 110, 0, pose, 1, 'high', true);
-    expect(mesh.geometry.drawRange.count).toBe(36);
-    expect(points.getX(29) - points.getX(24)).toBe(20);
-    expect(points.getY(29) - points.getY(24)).toBe(-9);
-  });
-
-  it('落空仍繪製槍線。減少動態效果只保留第三刺與靜態星芒', () => {
+  it('落空保留槍光，減少動態效果省略殘影且保留實際命中星芒', () => {
     const { visuals, mesh, pose } = fixture();
-    visuals.render([cast()], 0, 0, pose, 1, 'high', true);
+    visuals.render([cast()], 0, 0, pose, 0.5, 'high', true);
     expect(mesh.visible).toBe(false);
-    visuals.render([misses], 110, 0, pose, 1, 'high', true);
-    expect(mesh.geometry.drawRange.count).toBe(12);
-    const hitScene = fixture();
-    hitScene.visuals.render([cast()], 0, 0, hitScene.pose, 1, 'high', true);
-    hitScene.visuals.render([hit], 110, 0, hitScene.pose, 1, 'high', true);
-    expect(hitScene.mesh.geometry.drawRange.count).toBe(36);
-    const alpha = hitScene.mesh.geometry.getAttribute('color').getW(1);
-    hitScene.visuals.render([], 150, 0, hitScene.pose, 1, 'high', true);
-    expect(hitScene.mesh.geometry.getAttribute('color').getW(1)).toBe(alpha);
+    visuals.render([meleeFx], 110, 0, pose, 0.5, 'high', true);
+    expect(mesh.geometry.drawRange.count).toBe(18);
+    expect(mesh.geometry.getAttribute('color').getW(13)).toBe(0.5);
+    const contact = fixture();
+    contact.visuals.render([cast()], 0, 0, contact.pose, 1, 'high', true);
+    contact.visuals.render([hit], 110, 0, contact.pose, 1, 'high', true);
+    expect(contact.mesh.geometry.drawRange.count).toBe(54);
+    expect(contact.mesh.geometry.getAttribute('color').getW(13)).toBe(1);
+    contact.visuals.render([], 150, 0, contact.pose, 1, 'high', true);
+    expect(contact.mesh.geometry.getAttribute('color').getW(13)).toBe(1);
   });
 
-  it('高攻速壓縮前刺與尾部。換裝或轉向時立即隱藏槍線', () => {
+  it('高攻速壓縮時序，換裝或轉向時結束槍線', () => {
     expect(pierceThrustTiming(55)).toEqual({ first: 0, second: 27.5, tempo: 0.5 });
     const { visuals, mesh, pose } = fixture();
-    visuals.render([cast(1, 0, 55)], 0, 0, pose, 1, 'low', false);
+    visuals.render([cast(55)], 0, 0, pose, 1, 'low', false);
     visuals.render([], 27.5, 0, pose, 1, 'low', false);
-    expect(mesh.geometry.drawRange.count).toBe(24);
+    expect(mesh.geometry.drawRange.count).toBe(48);
     visuals.render([], 87, 0, pose, 1, 'low', false);
     expect(mesh.visible).toBe(false);
     visuals.render([cast()], 120, 0, pose, 1, 'high', false);
     visuals.render([], 130, 2, pose, 1, 'high', false);
     expect(mesh.visible).toBe(false);
     visuals.render([cast()], 150, 2, pose, 1, 'high', false);
-    pose.pierceWeaponRevision += 1;
+    pose.pierceWeaponRevision++;
     visuals.render([], 160, 2, pose, 1, 'high', false);
     expect(mesh.visible).toBe(false);
   });
 
-  it('暫停保留影格。離場時釋放幾何及材質', () => {
-    const { visuals, mesh, pose, parent, points } = fixture();
+  it('暫停保留影格，恢復時只補實際接觸，離場釋放幾何及材質', () => {
+    const { visuals, mesh, pose, parent, buffer } = fixture();
     const geometry = vi.spyOn(mesh.geometry, 'dispose');
     const material = vi.spyOn(mesh.material, 'dispose');
     visuals.render([cast()], 0, 0, pose, 1, 'high', false);
     visuals.render([], 55, 0, pose, 1, 'high', false);
-    const visible = [...points.array];
+    const visible = buffer.array.slice();
     visuals.pause([hit]);
-    expect(points.array).toEqual(new Float32Array(visible));
+    expect(buffer.array).toEqual(visible);
     visuals.render([], 55, 0, pose, 1, 'high', false);
-    expect(mesh.geometry.drawRange.count).toBe(78);
+    expect(mesh.geometry.drawRange.count).toBe(168);
     visuals.render([], 60, 0, pose, 1, 'high', false);
-    expect(mesh.geometry.drawRange.count).toBe(78);
+    expect(mesh.geometry.drawRange.count).toBe(168);
     visuals.clear();
     expect(mesh.visible).toBe(false);
     visuals.dispose();
