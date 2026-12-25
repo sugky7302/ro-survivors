@@ -160,6 +160,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.config.phasedSkills && { phasedSkills: 1 as const }),
     ...(this.monsterScalingRules && this.config.monsterDefenseRules !== false && { monsterDefenseRules: 1 as const }),
     ...(this.config.mvpSkillRules && { mvpSkillRules: 1 as const }),
+    ...(this.config.kaahiPostHitHealRules && { kaahiPostHitHealRules: 1 as const }),
     ...(this.config.dodgeCounterRules && { dodgeCounterRules: 1 as const }),
     ...(this.config.starSkillRules && { starSkillRules: 1 as const }),
     ...(this.config.talentGrowthRules && { talentGrowthRules: 1 as const }),
