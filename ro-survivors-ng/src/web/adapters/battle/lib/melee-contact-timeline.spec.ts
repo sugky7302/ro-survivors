@@ -70,6 +70,7 @@ describe('近戰接觸時間軸', () => {
     const timeline = new MeleeContactTimeline();
     const start = timeline.frame(events, 1000, 140, 1);
     expect(start.audio[0]?.audibleAtMs).toBe(1078);
+    expect(start.audio[0]?.maxDurationMs).toBe(98);
     expect(timeline.frame([], 1066, 140, 1).pose?.contact).toBe(false);
     expect(timeline.frame([], 1083, 140, 1).pose?.contact).toBe(true);
     expect(timeline.frame([], 1140, 140, 1).pose).toBeUndefined();

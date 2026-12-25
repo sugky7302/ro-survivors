@@ -14,6 +14,7 @@ interface BattleAudioFrame {
   readonly critical: boolean;
   readonly random?: () => number;
   readonly audibleAtMs?: number;
+  readonly maxDurationMs?: number;
   readonly signal?: AbortSignal;
 }
 
@@ -27,7 +28,7 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
   const { player, manifest, pitch, pitchEnabled, playerImpact, critical, random = audioRandom } = frame;
   // 靜音時仍累計連擊段數，恢復播放後沿用當局音高。
   const hitRates = pitch.collect(events, pitchEnabled);
-  const timing = frame.audibleAtMs === undefined ? undefined : { audibleAtMs: frame.audibleAtMs, signal: frame.signal };
+  const timing = frame.audibleAtMs === undefined ? undefined : { audibleAtMs: frame.audibleAtMs, maxDurationMs: frame.maxDurationMs, signal: frame.signal };
   if (player.muted) return;
   if (playerImpact) {
     void player.playSfx('battle/player-impact.wav', { volume: 0.45, limit: 1 }).catch(() => undefined);

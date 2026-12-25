@@ -156,13 +156,14 @@ export class GameAudio {
           readonly pan?: number;
           readonly playbackRate?: number;
           readonly audibleAtMs?: number;
+          readonly maxDurationMs?: number;
           readonly signal?: AbortSignal;
           readonly group?: Exclude<AudioGroup, 'master' | 'music'>;
         } = 'sfx',
   ): Promise<void> {
     const generation = this.generation;
     const opts = typeof options === 'string' ? { group: options } : options;
-    const { volume = 1, limit = 4, minIntervalMs = 0, voiceKey = url, pan = 0, group = 'sfx', playbackRate, audibleAtMs, signal } = opts;
+    const { volume = 1, limit = 4, minIntervalMs = 0, voiceKey = url, pan = 0, group = 'sfx', playbackRate, audibleAtMs, maxDurationMs, signal } = opts;
     if (this.disposed || this.muted || signal?.aborted) return;
     // 瀏覽器尚未收到手勢時略過這次音效。之後由正常手勢解鎖。
     if (globalThis.navigator?.userActivation?.hasBeenActive === false) return;
@@ -189,9 +190,18 @@ export class GameAudio {
     if (playbackRate !== undefined) source.playbackRate.value = playbackRate;
     const groupGain = this.gains.get(group) ?? ctx.destination;
     let node: AudioNode = groupGain;
-    if (volume !== 1) {
+    const duration = scheduled && maxDurationMs !== undefined
+      ? Math.min(maxDurationMs / 1000, (buffer.duration - scheduled.offset) / (playbackRate ?? 1)) : undefined;
+    if (duration !== undefined && duration <= 0) return;
+    const stopAt = duration === undefined ? undefined : time + duration;
+    if (volume !== 1 || stopAt !== undefined) {
       const gain = ctx.createGain();
       gain.gain.value = volume;
+      if (stopAt !== undefined) {
+        // 攻擊間距縮短時讓前一聲自然收尾，保留聲部給下一次接觸。
+        gain.gain.setValueAtTime(volume, Math.max(time, stopAt - 0.015));
+        gain.gain.linearRampToValueAtTime(0, stopAt);
+      }
       gain.connect(groupGain);
       node = gain;
     }
@@ -214,6 +224,7 @@ export class GameAudio {
     };
     if (scheduled) source.start(scheduled.start, scheduled.offset);
     else source.start();
+    if (stopAt !== undefined) source.stop(stopAt);
     this.sources.add(source);
     this.activeVoices.set(voiceKey, (this.activeVoices.get(voiceKey) ?? 0) + 1);
   }
