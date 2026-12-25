@@ -12,7 +12,19 @@
     }
   },
   "pool": {
+    "cardCount": "Exibindo {visible}/{total} cartas de talento",
+    "cardsTitle": "Cartas de talento",
+    "selected": "Selecionada",
+    "available": "Disponível",
+    "unavailable": "Indisponível",
+    "shortfall": "Faltam {n} pontos",
+    "refund": "Recuperar pontos",
     "filter": {
+      "defaultSort": "Ordem padrão",
+      "allRarities": "Todas as raridades",
+      "allStatuses": "Todos os estados",
+      "toggle": "Ordenar e filtrar",
+      "clear": "Limpar filtros",
       "sort": "Ordenar por",
       "default": "Padrão",
       "name": "Nome",
@@ -12095,6 +12107,16 @@
     "name": "Furtividade"
   },
   "panel": {
+    "expeditionHint": "A expedição pode usar outra configuração de talentos",
+    "onlyJob": "As alterações afetam os talentos de {job}",
+    "selectJob": "Selecionar classe",
+    "available": "{n} pontos disponíveis",
+    "spent": "{job}: {spent}/{budget} gastos",
+    "resetJob": "Redefinir {job}",
+    "confirmResetJob": "Você receberá de volta {points} pontos de {job}. Os pontos disponíveis passarão de {before} para {after}. As outras classes manterão seus talentos.",
+    "promotionLocked": "Segunda classe bloqueada",
+    "promotionHint": "Conclua a história de promoção no Castelo de Prontera para distribuir talentos da segunda classe.",
+    "editHint": "Selecione uma carta para gastar pontos. Selecione-a de novo, clique com Shift ou com o botão direito para recuperá-los.",
     "allocationHint": "Selecione novamente para recuperar os pontos.",
     "confirmReset": "Redefinir todos os talentos? Você recuperará todos os pontos.",
     "point": "{n} ponto de talento",

@@ -6,6 +6,7 @@ import {
   canAllocateTalent,
   canDeallocateTalent,
   characterTalents,
+  getRemainingTalentPoints,
   ACTIVE_SKILL_SPECS,
   PASSIVE_SKILL_SPECS,
   type TalentNodeDefinition,
@@ -17,6 +18,7 @@ import {
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { QUALITY_ORDER, qualityColors } from '@web/shared/quality-colors';
+import { RoButtonDirective } from '@web/ui/controls';
 
 /** 天賦節點操作模式的可用值。 */
 export const TalentBoardMode = {
@@ -26,6 +28,8 @@ export const TalentBoardMode = {
 
 /** 決定天賦節點操作要投入點數或退回點數。 */
 export type TalentBoardMode = (typeof TalentBoardMode)[keyof typeof TalentBoardMode];
+
+const DEFAULT_FILTERS = { sort: 'default', rarity: 'all', status: 'all' };
 
 /** 依戰鬥的目標優先順序解析技能或元素，並保留裝備限制。 */
 function talentTagKeys(node: TalentNodeDefinition): string[] {
@@ -50,29 +54,42 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
 @Component({
   selector: 'ro-talent-tree-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RoButtonDirective],
+  host: { '[class.character]': 'appearance() === "character"' },
   template: `
-    <div class="intro"><b>{{ 'talent.pool.title' | translate }}</b>{{ 'talent.pool.hint' | translate }}</div>
-    <div class="filters">
-      <label>{{ 'talent.pool.filter.sort' | translate }}
-        <select #order (change)="sort.set(order.value)">
-          <option value="default">{{ 'talent.pool.filter.default' | translate }}</option>
+    <div #talentIntro class="intro" tabindex="-1">
+      <b>{{ (appearance() === 'character' ? 'talent.pool.cardsTitle' : 'talent.pool.title') | translate }}</b>
+      <span>{{ 'talent.pool.hint' | translate }}</span>
+    </div>
+    @if (appearance() === 'character') {
+      <div class="filter-actions">
+        <ng-content select="[talentBoardAction]" />
+        <button class="filter-toggle" type="button" roButton size="small"
+          [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
+          {{ 'talent.pool.filter.toggle' | translate }} @if (filterCount()) { ({{ filterCount() }}) }
+        </button>
+      </div>
+    }
+    <div class="filters" [class.open]="filtersOpen()">
+      <label><span>{{ 'talent.pool.filter.sort' | translate }}</span>
+        <select #order [value]="sort()" (change)="sort.set(order.value)">
+          <option value="default">{{ (appearance() === 'character' ? 'talent.pool.filter.defaultSort' : 'talent.pool.filter.default') | translate }}</option>
           <option value="asc">{{ 'talent.pool.filter.rarity' | translate }} ↑</option>
           <option value="desc">{{ 'talent.pool.filter.rarity' | translate }} ↓</option>
           <option value="name">{{ 'talent.pool.filter.name' | translate }}</option>
         </select>
       </label>
-      <label>{{ 'talent.pool.filter.rarity' | translate }}
-        <select #rank (change)="rarity.set(rank.value)">
-          <option value="all">{{ 'talent.pool.filter.all' | translate }}</option>
+      <label><span>{{ 'talent.pool.filter.rarity' | translate }}</span>
+        <select #rank [value]="rarity()" (change)="rarity.set(rank.value)">
+          <option value="all">{{ (appearance() === 'character' ? 'talent.pool.filter.allRarities' : 'talent.pool.filter.all') | translate }}</option>
           @for (tier of tiers; track tier.key) {
             <option [value]="$index">{{ tier.key | translate }}</option>
           }
         </select>
       </label>
-      <label>{{ 'talent.pool.filter.status' | translate }}
-        <select #state (change)="status.set(state.value)">
-          <option value="all">{{ 'talent.pool.filter.all' | translate }}</option>
+      <label><span>{{ 'talent.pool.filter.status' | translate }}</span>
+        <select #state [value]="status()" (change)="status.set(state.value)">
+          <option value="all">{{ (appearance() === 'character' ? 'talent.pool.filter.allStatuses' : 'talent.pool.filter.all') | translate }}</option>
           <option value="ready">{{ 'talent.pool.ready' | translate }}</option>
           <option value="locked">{{ 'talent.pool.locked' | translate }}</option>
         </select>
@@ -86,25 +103,48 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
           <span class="heading">
             @if (card.icon) { <img [src]="card.icon" alt="" loading="lazy" /> }
             <b>{{ card.name | translate }}</b>
-            <span class="status" role="img"
-              [attr.aria-label]="(card.active ? 'talent.pool.ready' : 'talent.pool.locked') | translate">
-              {{ card.active ? '✓' : '✕' }}
-            </span>
+            @if (appearance() === 'character') {
+              <span class="status">{{ (card.active ? 'talent.pool.selected' :
+                card.disabled ? 'talent.pool.unavailable' : 'talent.pool.available') | translate }}</span>
+            } @else {
+              <span class="status" role="img"
+                [attr.aria-label]="(card.active ? 'talent.pool.ready' : 'talent.pool.locked') | translate">
+                {{ card.active ? '✓' : '✕' }}
+              </span>
+            }
           </span>
           <small>{{ card.text | translate }}</small>
           @if (card.missing) { <small class="missing">{{ 'character.expedition.missing' | translate }}</small> }
+          @if (appearance() === 'character' && card.shortfall > 0) {
+            <small class="shortfall">{{ 'talent.pool.shortfall' | translate: { n: card.shortfall } }}</small>
+          }
           <span class="tags">
             <span class="tier" [style.color]="tiers[card.rarity].color">
               {{ tiers[card.rarity].key | translate }}
             </span>
             @for (tag of card.tags; track tag) { <span class="tag">{{ tag | translate }}</span> }
             <span class="cost">{{ 'talent.pool.cost' | translate: { n: card.cost } }}</span>
+            @if (appearance() === 'character' && card.active && !card.disabled) {
+              <span class="refund">{{ 'talent.pool.refund' | translate }}</span>
+            }
           </span>
         </button>
       } @empty {
         <span role="status">{{ 'talent.pool.filter.empty' | translate }}</span>
+        @if (appearance() === 'character' && filterCount()) {
+          <button type="button" roButton size="small" data-clear-talent-filters
+            (click)="clearFilters(); talentIntro.focus()">{{ 'talent.pool.filter.clear' | translate }}</button>
+        }
       }
     </div>
+    @if (appearance() === 'character') {
+      <footer class="board-footer">
+        <ng-content select="[talentBoardFooter]" />
+        <span class="card-count" data-talent-card-count>
+          {{ 'talent.pool.cardCount' | translate: { visible: visibleCards().length, total: cards().length } }}
+        </span>
+      </footer>
+    }
   `,
   styles: `
     :host { display:block; min-width:0; container-type:inline-size; }
@@ -136,11 +176,65 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
     .card[aria-pressed=true] .status { color:light-dark(#16754c,#87e2bb); font-weight:bold; }
     button:disabled { cursor:default; opacity:.68; }
     button:focus-visible { outline:3px solid #dfaa37; outline-offset:-3px; }
+    .filter-actions { display:none; }
+    :host(.character) {
+      display:grid; grid-template-columns:minmax(0, 1fr) auto;
+      grid-template-rows:auto minmax(0, 1fr) auto; align-items:start; gap:8px;
+    }
+    :host(.character) .intro { align-self:center; align-items:baseline; padding:0; gap:8px; }
+    :host(.character) .intro b { color:var(--ro-text); }
+    :host(.character) .filters { align-items:center; gap:6px; margin:0; }
+    :host(.character) .filters label { flex:0 1 auto; }
+    :host(.character) .filters select { padding:5px 7px; }
+    :host(.character) .pool { grid-column:1/-1; overflow:auto; max-height:100%; align-items:stretch; gap:8px; }
+    :host(.character) .card { gap:5px; padding:8px 10px; min-block-size:105px; }
+    :host(.character) .card[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--ro-blue-2); border-color:var(--ro-blue-2); }
+    :host(.character) .status { border:1px solid var(--ro-line); }
+    :host(.character) .card[aria-pressed=true] .status {
+      border-color:light-dark(#c4e2d0, #345447); background:light-dark(#e8f5ec, #1e352c);
+    }
+    .board-footer {
+      grid-column:1/-1; display:flex; align-items:center; column-gap:8px; row-gap:4px; flex-wrap:wrap;
+      padding:6px 10px; border-radius:9px; background:var(--ro-panel-2); color:var(--ro-blue-3); font-size:var(--fs-xs);
+    }
+    .card-count { margin-inline-start:auto; color:var(--ro-muted); }
+    :host(.character) .status, .refund, .shortfall {
+      border-radius:8px; background:var(--ro-panel-2); color:var(--ro-blue-3); padding:3px 6px;
+      font-size:var(--fs-xs); font-weight:700; white-space:nowrap;
+    }
+    :host(.character) .card:disabled { opacity:1; background:var(--ro-panel); }
+    :host(.character) .cost { margin-inline-start:0; font-weight:700; }
+    .shortfall { align-self:start; }
+    .refund { margin-inline-start:auto; }
+    [data-clear-talent-filters] { grid-column:1/-1; justify-self:start; }
+    @media (min-width:601px) {
+      :host(.character) .filters label span {
+        position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+      }
+    }
+    @media (max-width:600px) {
+      :host(.character) .filter-actions {
+        display:flex; grid-column:1/-1; justify-content:space-between; align-items:center;
+      }
+      :host(.character) .filter-toggle { margin-inline-start:auto; }
+      :host(.character) .intro { display:none; }
+      :host(.character) .card { min-block-size:0; }
+      .card-count { display:none; }
+      :host(.character) .filters { display:none; grid-column:1/-1; }
+      :host(.character) .filters.open { display:flex; }
+      :host(.character):has(.filters.open) { grid-template-rows:auto auto minmax(0, 1fr) auto; }
+      :host(.character) .pool { grid-template-columns:minmax(0,1fr); }
+    }
+    @media (max-height:530px) {
+      :host(.character) .pool { overflow:visible; }
+    }
   `,
 })
 /** 角色與試算器共用的職業天賦池，僅回報解鎖或退款，不在此套用效果。 */
 export class TalentTreeBoardComponent {
   private readonly manifestService = inject(AssetManifestService);
+  /** 呈現角色專用的緊湊篩選及點數狀態，預設保留試算器版面。 */
+  readonly appearance = input<'default' | 'character'>('default');
   readonly treeJobId = input.required<JobId>();
   /** 角色當前最高職業 ID（用於血統預算計算；預設與 treeJobId 相同） */
   readonly currentJobId = input<JobId | null>(null);
@@ -162,6 +256,7 @@ export class TalentTreeBoardComponent {
   readonly cards = computed(() => {
     const job = this.treeJobId();
     const allocations = this.allocations();
+    const remaining = getRemainingTalentPoints(this.effectiveCurrentJob(), this.jobLevel(), allocations, job, this.profile());
     return characterTalents(job, this.profile()).map(node => {
       const active = !!allocations[node.id];
       const disabled = active ? !canDeallocateTalent(node, allocations) :
@@ -170,8 +265,9 @@ export class TalentTreeBoardComponent {
       const weapon = this.equippedWeaponType();
       const missing = this.hasShield() !== null && ((node.needsShield && !this.hasShield()) ||
         (node.weapons?.length && (!weapon || !node.weapons.includes(weapon))));
+      const cost = talentCost(node);
       return { id: node.id, rarity: talentRarity(node), missing, name: node.nameKey, icon: this.branchIconUrl(node.icon), active, disabled,
-        tags: talentTagKeys(node), cost: talentCost(node), text: talentCardText(node) };
+        tags: talentTagKeys(node), cost, shortfall: active ? 0 : Math.max(0, cost - remaining), text: talentCardText(node) };
     });
   });
 
@@ -180,9 +276,13 @@ export class TalentTreeBoardComponent {
     const { hex, hexDark } = qualityColors(index);
     return { key: 'talent.pool.filter.' + name, color: `light-dark(${hex}, ${hexDark})` };
   });
-  readonly sort = signal('default');
-  readonly rarity = signal('all');
-  readonly status = signal('all');
+  readonly sort = signal(DEFAULT_FILTERS.sort);
+  readonly rarity = signal(DEFAULT_FILTERS.rarity);
+  readonly status = signal(DEFAULT_FILTERS.status);
+  readonly filtersOpen = signal(false);
+  readonly filterCount = computed(() =>
+    Number(this.sort() !== 'default') + Number(this.rarity() !== 'all') + Number(this.status() !== 'all'),
+  );
   readonly visibleCards = computed(() => {
     const rarity = this.rarity();
     const status = this.status();
@@ -199,6 +299,13 @@ export class TalentTreeBoardComponent {
       default: return cards;
     }
   });
+
+  /** 清除三項篩選並恢復遊戲資料的原始順序。 */
+  clearFilters(): void {
+    this.sort.set(DEFAULT_FILTERS.sort);
+    this.rarity.set(DEFAULT_FILTERS.rarity);
+    this.status.set(DEFAULT_FILTERS.status);
+  }
 
   /** 等待圖示清單載入後才建立資源網址。 */
   branchIconUrl(key?: string): string | null {

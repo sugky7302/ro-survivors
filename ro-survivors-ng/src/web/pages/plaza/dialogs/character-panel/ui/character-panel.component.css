@@ -103,6 +103,50 @@ ro-character-panel {
       margin-inline-start: auto;
     }
   }
+
+  .panel-window.cp-job {
+    width: calc(100% - 32px);
+    height: calc(100% - 24px);
+    max-width: 1280px;
+    max-height: 800px;
+    --job-inset: 16px;
+    box-shadow: 0 6px 20px #15284a30;
+
+    .ro-title { position:relative; min-height:46px; justify-content:flex-start; padding-inline-end:52px; gap:6px; }
+    .ro-title::before { display:none; }
+    .ro-title .ro-title-text { min-width:0; }
+    .ro-title .ro-title-text::before { content:'◆'; margin-inline-end:6px; color:#e8efff; font-size:12px; }
+    .cp-header { margin-inline-start: auto; gap: 4px; }
+    .cp-header > * { min-width: 0; padding: 2px 8px; }
+    .cp-tabrow, .cp-tab-body { padding-inline: var(--job-inset); }
+    .cp-tab-body { padding-bottom: 12px; }
+  }
+
+  .cp-job-close {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-end: 12px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 20%);
+    color: #fff;
+    font: inherit;
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 880px) {
+    .panel-window.cp-job .ro-title { padding-inline-end: 10px; }
+    .panel-window.cp-job .ro-title-text { flex-basis:100%; padding-inline-end:38px; }
+  }
+  @media (max-width: 600px) {
+    .panel-window.cp-job { width:calc(100% - 16px); --job-inset:10px; }
+    .panel-window.cp-job .cp-header { margin-inline-start:0; }
+  }
 }
 
 ro-character-panel .panel-window:is(.cp-equipment, .cp-cards) {

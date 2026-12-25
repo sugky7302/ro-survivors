@@ -1,5 +1,8 @@
 {
   "talentLoadout": {
+    "unsaved": "Alterações não salvas na configuração",
+    "confirmApplyNamed": "Aplicar “{name}” substitui os talentos atuais de todas as classes do personagem.",
+    "confirmDeleteNamed": "Excluir “{name}” também limpa a referência na configuração de expedição.",
     "title": "Talentos",
     "current": "Talentos atuais",
     "name": "Nome do conjunto",

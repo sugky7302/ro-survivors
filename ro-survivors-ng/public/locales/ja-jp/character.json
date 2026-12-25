@@ -1,5 +1,8 @@
 {
   "talentLoadout": {
+    "unsaved": "未保存の才能構成の変更があります",
+    "confirmApplyNamed": "「{name}」を適用すると、このキャラクターの全職業の現在の割り振りが置き換わります。",
+    "confirmDeleteNamed": "「{name}」を削除すると、遠征設定からこの構成への参照も消えます。",
     "title": "才能セット",
     "current": "現在の配分",
     "name": "セット名",

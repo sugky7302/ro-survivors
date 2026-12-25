@@ -1,5 +1,8 @@
 {
   "talentLoadout": {
+    "unsaved": "Unsaved talent loadout changes",
+    "confirmApplyNamed": "Applying “{name}” replaces the current allocations for every job in this character’s lineage.",
+    "confirmDeleteNamed": "Deleting “{name}” also clears any expedition reference to it.",
     "title": "Talent loadout",
     "current": "Current talents",
     "name": "Loadout name",

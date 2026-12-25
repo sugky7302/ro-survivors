@@ -1,5 +1,8 @@
 {
   "talentLoadout": {
+    "unsaved": "Cambios sin guardar en el conjunto",
+    "confirmApplyNamed": "Aplicar «{name}» sustituye la asignación actual de todas las profesiones del personaje.",
+    "confirmDeleteNamed": "Al borrar «{name}», también se elimina la referencia de la configuración de expedición.",
     "title": "Talentos",
     "current": "Talentos actuales",
     "name": "Nombre del conjunto",

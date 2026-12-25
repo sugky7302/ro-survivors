@@ -101,7 +101,7 @@ export interface CharacterDetailsHeaderVm {
 ## 8. 驗收條件
 
 - [ ] 從普隆德拉大廳開啟角色面板時預設顯示 `equipment` 分頁。
-- [ ] 切換 7 個分頁時內容立即更新，剩餘素質點數與剩餘天賦點數僅於對應分頁顯示。
+- [ ] 切換八個分頁時內容立即更新。剩餘點數捷徑會開啟對應分頁。
 - [ ] 在任一分頁異動裝備、卡片、素質或天賦後，頁首 Gearscore 與點數即時重算。
 - [ ] 存在本職可用且 `isNew === true` 的裝備時，`equipment` 與 `bag` 分頁標籤顯示未讀標記。
 - [ ] 在 zoneless 模式下無任何線上 API 呼叫，所有操作立即寫回本機存檔並反映於畫面。
@@ -125,3 +125,4 @@ export interface CharacterDetailsHeaderVm {
 | 2026-12-08 | 角色視窗、天賦及配裝提示遷移語言 key。 | 保留各處既有譯文和無障礙標籤。 | [476c0e5](https://github.com/sugky7302/ro-survivors/commit/476c0e57db102a2113f60dbacee61a51542c989f) | 已完成（K4、第 221 批） |
 | 2026-12-25 | 依核准的 [Figma「審核稿 v2」](https://www.figma.com/design/bJrul1OEyMckyaCaoJzo2o) 重排狀態分頁。雷達圖在上、素質點在下。手機版先顯示素質點。觸控長按 + 或 − 一次調整 10 點。 | 標題列、八個分頁與頁尾使用角色視窗的共用元件，狀態分頁只提供內容。原本兩區共 27 項能力值，移除 3 項重複後分成攻擊、生存、節奏、收益四組。加減點後，24 項都會標示變化方向。 | `feature/character-status-tab-redesign` | 已實作 |
 | 2026-12-25 | 重排出征配置分頁。上方卡片集中天賦配置、核心、候選數與放逐配額，技能卡以徽章標示核心與已放逐。技能計時改為可收合卡片，收合時顯示摘要。 | 只調整版面與樣式。核心、放逐上限、草稿與存檔規則不變。標題列、分頁與頁尾沿用角色視窗的共用元件。 | `change/expedition-tab-layout` | 已實作 |
+| 2026-12-25 | 依 [agy Figma](https://www.figma.com/design/KMhqMFT1r2oZwuMitskTPZ?node-id=5-86) 重排職業分頁。工具列集中職業選單、點數、配置與重置。配置可收合並顯示名稱和未儲存變更。 | 重置確認顯示所選職業與返還點數。點數不足與缺少裝備各自標示。套用配置依現行規則取代整個職系的配點。 | `sugky7302/job-wiki-redesign` | 已實作 |

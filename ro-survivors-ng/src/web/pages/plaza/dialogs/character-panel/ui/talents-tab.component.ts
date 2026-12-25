@@ -1,12 +1,12 @@
 import { validTalentLoadout, activeAdvancement, advancedJobNameKey } from '@game/characters';
 import {
   ChangeDetectionStrategy,
+  inject,
   Component,
   computed,
   input,
   linkedSignal,
   output,
-  signal,
 } from '@angular/core';
 import type { Character } from '@game/characters';
 import { getEquipmentById } from '@game/equipment';
@@ -18,7 +18,7 @@ import {
   getTotalSpentPoints,
   TALENT_JOB_META
 } from '@game/skills';
-import { TranslatePipe } from '@web/adapters/locale';
+import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective } from '@web/ui/controls';
 import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 
@@ -27,140 +27,154 @@ import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TalentTreeBoardComponent, RoButtonDirective, TranslatePipe],
   template: `
-    <div class="cp-tab-scroll">
-      <div class="job-switch loadouts">
-        <input #name maxlength="32" [placeholder]="'character.talentLoadout.name' | translate"
-          [attr.aria-label]="'character.talentLoadout.name' | translate" (input)="draftName.set(name.value.trim())" />
-        <button type="button" roButton size="small" [disabled]="!draftName()"
-          (click)="saveLoadout.emit(draftName()); selected.set(draftName()); name.value = ''; draftName.set('')">
-          {{ (exists() ? 'character.talentLoadout.overwrite' : 'character.talentLoadout.save') | translate }}
-        </button>
-        @if (character().talentLoadouts?.length) {
-          <select #choice [attr.aria-label]="'character.talentLoadout.title' | translate"
-            [value]="selected()" (change)="selected.set(choice.value)">
-            <option value="">{{ 'character.talentLoadout.title' | translate }}</option>
-            @for (item of character().talentLoadouts; track item.name) {
-              <option [value]="item.name" [selected]="item.name === selected()">{{ item.name }}</option>
-            }
-          </select>
-          <button type="button" roButton size="small" [disabled]="!usable()"
-            (click)="applyLoadout.emit(selected())">{{ 'character.talentLoadout.apply' | translate }}</button>
-          <button type="button" roButton size="small" [disabled]="!selection()"
-            (click)="deleteLoadout.emit(selected())">{{ 'character.talentLoadout.delete' | translate }}</button>
-          @if (selection() && !usable()) { <span>{{ 'character.talentLoadout.invalid' | translate }}</span> }
-        }
-      </div>
-      <div class="job-switch tree-jobs">
+    @let active = activeJobId();
+    @let label = (jobLabel(active) | translate);
+    <div class="job-toolbar">
+      <select #job data-testid="talent-job" [attr.aria-label]="'talent.panel.selectJob' | translate"
+        (change)="selectJob(job.value)">
         @for (jobId of lineageJobs(); track jobId) {
-          <button
-            type="button"
-            class="pill-btn"
-            [class.active]="activeJobId() === jobId"
-            [attr.aria-pressed]="activeJobId() === jobId"
-            (click)="activeJobId.set(jobId)"
-          >
-            <span>{{ jobLabel(jobId) | translate }}</span>
-            <span class="pts-tag">{{ spentFor(jobId) }}/{{ budgetFor(jobId) }}</span>
-          </button>
+          <option [value]="jobId" [selected]="active === jobId">{{ jobLabel(jobId) | translate }}</option>
         }
         @if (showLockedPromotion()) {
-          <button type="button" class="pill-btn locked" disabled>
-            <span>{{ 'job.rank.second' | translate }}</span>
-            <span class="tree-lock" aria-hidden="true">🔒</span>
+          <option disabled>{{ 'talent.panel.promotionLocked' | translate }}</option>
+        }
+      </select>
+      <strong class="job-available" aria-live="polite">
+        {{ 'talent.panel.available' | translate: { n: remainingFor(active) } }}
+      </strong>
+      <button type="button" roButton size="small" data-testid="toggle-talent-loadouts"
+        [attr.aria-expanded]="loadoutsOpen()" (click)="loadoutsOpen.set(!loadoutsOpen())">
+        {{ 'character.talentLoadout.title' | translate }}
+        @if (currentLoadout(); as name) { <span class="loadout-name">{{ name }}</span> }
+        <span aria-hidden="true">▾</span>
+      </button>
+      <button type="button" roButton size="small" variant="danger"
+        data-testid="reset-talents" [disabled]="spentFor(active) === 0"
+        [attr.aria-label]="'talent.panel.resetJob' | translate: { job: label }"
+        (click)="resetTalents.emit(active)">
+        <span class="reset-wide">{{ 'talent.panel.resetJob' | translate: { job: label } }}</span>
+        <span class="reset-compact">{{ 'talent.actions.confirmReset' | translate }}</span>
+      </button>
+      <div class="job-detail">
+        {{ 'talent.panel.spent' | translate: { job: label, spent: spentFor(active), budget: budgetFor(active) } }}
+        <span class="job-prior-compact">{{ priorSpent() }}</span>
+      </div>
+      <span class="job-expedition">{{ 'talent.panel.expeditionHint' | translate }}</span>
+      @if (dirtyLoadout()) {
+        <p class="job-note loadout-dirty" role="status">{{ 'character.talentLoadout.unsaved' | translate }}</p>
+      }
+    </div>
+    @if (loadoutsOpen()) {
+      <div class="loadouts">
+        <form (submit)="$event.preventDefault(); storeLoadout()">
+          <input #name maxlength="32" [value]="draftName()" [placeholder]="'character.talentLoadout.name' | translate"
+            [attr.aria-label]="'character.talentLoadout.name' | translate" (input)="draftName.set(name.value)" />
+          <button type="submit" roButton size="small" [disabled]="!draftName().trim()">
+            {{ (exists() ? 'character.talentLoadout.overwrite' : 'character.talentLoadout.save') | translate }}
           </button>
+        </form>
+        @if (character().talentLoadouts?.length) {
+          <div class="loadout-actions">
+            <select #choice [attr.aria-label]="'character.talentLoadout.title' | translate"
+              [value]="selected()" (change)="selected.set(choice.value)">
+              <option value="">{{ 'character.talentLoadout.title' | translate }}</option>
+              @for (item of character().talentLoadouts; track item.name) {
+                <option [value]="item.name" [selected]="item.name === selected()">{{ item.name }}</option>
+              }
+            </select>
+            <button type="button" roButton size="small" [disabled]="!usable()"
+              (click)="applyLoadout.emit(selected())">{{ 'character.talentLoadout.apply' | translate }}</button>
+            <button type="button" roButton size="small" [disabled]="!selection()"
+              (click)="deleteLoadout.emit(selected())">{{ 'character.talentLoadout.delete' | translate }}</button>
+          </div>
+          @if (selection() && !usable()) {
+            <p class="job-note" role="status">{{ 'character.talentLoadout.invalid' | translate }}</p>
+          }
         }
       </div>
-
-      <ro-talent-tree-board
-        [treeJobId]="activeJobId()"
-        [currentJobId]="currentJob()"
-        [jobLevel]="character().jobLevel"
-        [allocations]="character().talents"
-        [profile]="character()"
-        [equippedWeaponType]="equippedWeaponType()"
-        [hasShield]="hasShield()"
-        (nodeAllocate)="allocateTalent.emit($event)"
-        (nodeDeallocate)="deallocateTalent.emit($event)"
-      />
-    </div>
-
-    <div class="btn-row cp-reset-row">
-      <span class="muted">
-        {{ 'talent.panel.allocationHint' | translate }}
-      </span>
-      <div class="cp-reset-actions">
-        <button
-          type="button"
-          roButton
-          size="small"
-          id="cp-reset"
-          data-testid="reset-talents"
-          [disabled]="spentInActiveJob() === 0"
-          (click)="resetTalents.emit(activeJobId())"
-        >
-          {{ 'talent.actions.reset' | translate }}
-        </button>
-      </div>
-    </div>
-  `,
-  styles: `
-    .job-switch {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+    }
+    @if (showLockedPromotion()) {
+      <p class="job-note">{{ 'talent.panel.promotionHint' | translate }}</p>
     }
 
-    .loadouts input, .loadouts select {
-      flex: 1 1 130px;
+    <ro-talent-tree-board class="job-board" appearance="character"
+      [treeJobId]="active"
+      [currentJobId]="currentJob()"
+      [jobLevel]="character().jobLevel"
+      [allocations]="character().talents"
+      [profile]="character()"
+      [equippedWeaponType]="equippedWeaponType()"
+      [hasShield]="hasShield()"
+      (nodeAllocate)="allocateTalent.emit($event)"
+      (nodeDeallocate)="deallocateTalent.emit($event)"
+    >
+      <div talentBoardFooter class="job-footer">
+        <strong class="job-footer-wide">{{ 'talent.panel.editHint' | translate }}</strong>
+        <span class="job-footer-wide job-footer-prior">{{ priorSpent() }}</span>
+        <strong class="job-footer-compact">{{ 'talent.panel.onlyJob' | translate: { job: label } }}</strong>
+        <span class="job-footer-compact">{{ 'talent.pool.hint' | translate }}</span>
+      </div>
+    </ro-talent-tree-board>
+  `,
+  styles: `
+    :host { gap: 8px; }
+    .job-toolbar, .loadouts form, .loadout-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    select, input {
       min-width: 0;
-      padding: 6px;
+      min-height: 36px;
+      padding: 5px 8px;
       font: inherit;
       color: var(--ro-text);
       background: var(--ro-surface);
       border: 1px solid var(--ro-line);
       border-radius: var(--radius-btn-sm);
     }
-
-    .pill-btn {
-      display: inline-flex;
-      align-items: center;
+    .job-toolbar > select { max-width: min(40%, 18rem); }
+    .job-available, .job-detail { color: var(--ro-blue-3); font-size: var(--fs-sm); }
+    .job-toolbar > select { order:-3; }
+    .job-detail { order:-2; }
+    .job-available { order:-1; }
+    .job-toolbar > button, .job-toolbar > select { min-width: 0; min-height: 29px; }
+    .job-toolbar > select { background:var(--ro-panel-2); color:var(--ro-blue-3); font-weight:700; }
+    .job-expedition { font-size:var(--fs-xs); color:var(--ro-muted); }
+    .job-prior-compact, .job-footer-compact { display:none; }
+    .job-toolbar > .danger {
+      color: light-dark(#973b41, #ffc2c2);
+      border-color: light-dark(#edcbca, #a76266);
+      background: light-dark(#fff0ef, #593539);
+      text-shadow: none;
+    }
+    .loadout-name { margin-inline: 4px; overflow-wrap: anywhere; }
+    .loadouts {
+      display: grid;
       gap: 6px;
+      padding: 8px;
       border: 1px solid var(--ro-line);
-      background: linear-gradient(var(--ro-surface), light-dark(#e2e8f7, var(--ro-panel-2)));
-      color: var(--ro-text);
-      font: inherit;
-      font-size: var(--fs-sm);
-      font-weight: 800;
-      padding: 5px 12px;
-      border-radius: var(--radius-btn-sm);
-      box-shadow: 0 2px #bcc7e6;
-      cursor: pointer;
+      background: var(--ro-panel-2);
+      border-radius: 10px;
     }
-
-    .pill-btn.active {
-      background: linear-gradient(light-dark(#edf4ff, var(--ro-surface)), light-dark(#b4caf2, var(--ro-selected)));
-      border-color: var(--ro-blue-2);
-      color: var(--ro-blue-3);
+    .job-note { margin:0; font-size:var(--fs-xs); color:var(--ro-muted); }
+    .job-footer { flex:1 1 auto; display:flex; gap:8px; }
+    .job-footer-prior { margin-inline-start:auto; color:var(--ro-muted); }
+    .job-board { flex: 1 1 0; min-height: 0; }
+    .reset-compact { display: none; }
+    @media (max-width: 600px) {
+      .job-toolbar { gap: 5px; }
+      .job-detail, .loadout-dirty { order: 1; flex-basis: 100%; color: var(--ro-muted); }
+      .reset-compact { display:inline; }
+      .reset-wide, .job-expedition, .job-footer-wide { display:none; }
+      .job-prior-compact { display:inline; }
+      .job-prior-compact:not(:empty)::before { content:' · '; }
+      .job-footer { display:grid; gap:2px; }
+      .job-footer-compact { display:block; }
     }
-
-    .pts-tag {
-      font-size: var(--fs-xs);
-      opacity: 0.85;
-    }
-
-    .tree-lock {
-      font-size: var(--fs-xs);
-    }
-
-    .pill-btn:disabled {
-      opacity: 0.7;
-      cursor: default;
-    }
-
-    .muted {
-      font-size: var(--fs-xs);
-      color: var(--ro-muted);
+    @media (max-height: 530px) {
+      .job-board { flex: 1 1 auto; }
     }
   `,
 })
@@ -172,9 +186,27 @@ export class TalentsTabComponent {
   readonly saveLoadout = output<string>();
   readonly applyLoadout = output<string>();
   readonly deleteLoadout = output<string>();
-  readonly draftName = signal('');
-  readonly selected = signal('');
-  readonly exists = computed(() => this.character().talentLoadouts?.some(item => item.name === this.draftName()));
+  readonly loadoutsOpen = linkedSignal(() => { this.characterId(); return false; });
+  readonly draftName = linkedSignal(() => { this.characterId(); return ''; });
+  readonly selected = linkedSignal(() => { this.characterId(); return ''; });
+  readonly exists = computed(() => this.character().talentLoadouts?.some(item => item.name === this.draftName().trim()));
+  readonly matchingLoadout = computed(() => {
+    const { talentLoadouts, talents } = this.character();
+    const entries = Object.entries(talents);
+    const matches = talentLoadouts?.filter(item =>
+      Object.keys(item.talents).length === entries.length && entries.every(([id, points]) => item.talents[id] === points),
+    );
+    return matches?.find(item => item.name === this.selected())?.name ?? matches?.[0]?.name;
+  });
+  /** 配點有變更時記住這次開窗中最後相符的配置。 */
+  readonly currentLoadout = linkedSignal({
+    source: () => ({ id: this.characterId(), matching: this.matchingLoadout(), loadouts: this.character().talentLoadouts }),
+    computation: ({ id, matching, loadouts }, previous): string | undefined =>
+      matching ?? (previous?.source.id === id ? loadouts?.find(item => item.name === previous?.value)?.name : undefined),
+  });
+  readonly dirtyLoadout = computed(() =>
+    !this.matchingLoadout() && (!!this.currentLoadout() || Object.keys(this.character().talents).length > 0),
+  );
   readonly selection = computed(() => this.character().talentLoadouts?.find(item => item.name === this.selected()));
   readonly usable = computed(() => {
     const item = this.selection();
@@ -192,11 +224,28 @@ export class TalentsTabComponent {
     computation: ({ job }) => job,
   });
   readonly lineageJobs = computed(() => getJobLineage(this.currentJob()));
+  private readonly i18n = inject(TranslateService);
+  readonly priorSpent = computed(() => this.lineageJobs()
+    .filter(job => job !== this.activeJobId())
+    .map(job => this.i18n.t('talent.panel.spent', {
+      job: this.i18n.t(this.jobLabel(job)), spent: this.spentFor(job), budget: this.budgetFor(job),
+    })).join(' · '));
   readonly showLockedPromotion = computed(() => TALENT_JOB_META[this.currentJob()]?.rank === 1);
 
-  readonly spentInActiveJob = computed(() =>
-    getTotalSpentPoints(this.character().talents, this.activeJobId()),
-  );
+  /** 僅可切換角色實際擁有的天賦池。 */
+  selectJob(value: string): void {
+    const job = this.lineageJobs().find(id => id === value);
+    if (job) this.activeJobId.set(job);
+  }
+
+  /** 儲存完整職系目前的配點，留下所選配置供套用或刪除。 */
+  storeLoadout(): void {
+    const name = this.draftName().trim();
+    if (!name) return;
+    this.saveLoadout.emit(name);
+    this.selected.set(name);
+    this.draftName.set('');
+  }
 
   /** 未穿戴武器時保留空值，讓卡片標示缺少裝備。 */
   readonly equippedWeaponType = computed<WeaponType | null>(() => {
