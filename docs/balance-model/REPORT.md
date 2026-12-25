@@ -1,8 +1,10 @@
-# 數值模型報告（本機產生）
+# 數值模型報告
 
-本機以 `node scripts/balance-model/evaluate.mjs` 產生這份報告。產生與驗證用腳本目前只存在於本機，尚未納入版本控制。只取用儲存庫內容時，暫時無法重現這份報告。
+在 `ro-survivors-ng/` 使用 Node.js 26。先執行 `pnpm install --frozen-lockfile`，再執行 `node scripts/balance-model/evaluate.mjs`。產生器只更新 `balance-model:start` 與 `balance-model:end` 標記之間的內容。請將手寫說明放在標記之外。
 
 單位與限制見 [PLAN.md](PLAN.md)。本報告只列候選，不修改遊戲數值。
+
+<!-- balance-model:start -->
 
 ## 摘要
 
@@ -133,3 +135,5 @@
 | gl_prison1 | 76 | 610 |
 | toy_factory | 80 | 905 |
 | deep_tide_rift | 90 | 935 |
+
+<!-- balance-model:end -->
