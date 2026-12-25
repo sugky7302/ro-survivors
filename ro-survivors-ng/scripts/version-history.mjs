@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 
 export const FIRST_RELEASE_DATE = '2026-12-06';
 export const FIRST_VERSION = '0.1.0';
+/** 維護者指定的改號點。當日固定使用此版號，之後的日期由此遞增。 */
+export const RENUMBERED_RELEASE = Object.freeze({ date: '2026-12-25', version: '0.6.0' });
 
 const priority = { none: 0, patch: 1, minor: 2, major: 3 };
 const conventional = /^([a-z][a-z0-9-]*)(?:\([^()]+\))?(!)?:\s/;
@@ -25,7 +27,10 @@ function bumpVersion(version, bump) {
   return `${major}.${minor}.${patch + 1}`;
 }
 
-/** 依日期遞增，每個有產品變更的日期只採用最高幅度。日期必須是 YYYY-MM-DD。 */
+/**
+ * 依日期遞增，每個有產品變更的日期只採用最高幅度。日期必須是 YYYY-MM-DD。
+ * 歷史跨過改號點時，版號改由指定值起算，因此可能小於先前日期的版號。
+ */
 export function calculateReleases(commits, initial = { date: FIRST_RELEASE_DATE, version: FIRST_VERSION }) {
   const days = new Map([[initial.date, { bump: 'none', candidates: [] }]]);
   for (const commit of commits) {
@@ -39,8 +44,16 @@ export function calculateReleases(commits, initial = { date: FIRST_RELEASE_DATE,
   }
 
   let version = initial.version;
+  let renumbered = initial.date >= RENUMBERED_RELEASE.date;
   return [...days.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, { bump, candidates }]) => {
-    if (date !== initial.date) version = bumpVersion(version, bump);
+    if (!renumbered && date >= RENUMBERED_RELEASE.date) {
+      renumbered = true;
+      version = date === RENUMBERED_RELEASE.date
+        ? RENUMBERED_RELEASE.version
+        : bumpVersion(RENUMBERED_RELEASE.version, bump);
+    } else if (date !== initial.date) {
+      version = bumpVersion(version, bump);
+    }
     return { date, version, bump, candidates };
   });
 }
