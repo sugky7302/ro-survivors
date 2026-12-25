@@ -157,6 +157,7 @@ const LONG_PRESS_MS = 500;
     :host { display: grid; min-height: 100%; }
 
     .status-layout {
+      flex: 1 0 auto;
       display: grid;
       grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr);
       color: var(--ro-text);

@@ -54,6 +54,9 @@ export class ExpeditionTabComponent {
   });
   readonly source = computed(() => this.draft() ?? this.character().expedition);
   readonly plan = computed(() => resolveExpedition(this.preview().pool, this.unlocked(), this.source()));
+  readonly coreName = computed(() =>
+    this.preview().pool.find(skill => skill.id === this.plan().core)?.name ?? 'character.expedition.none',
+  );
   readonly adjusted = computed(() => {
     const source = this.source();
     return source && (source.core !== this.plan().core || source.banished?.length !== this.plan().banished.length);

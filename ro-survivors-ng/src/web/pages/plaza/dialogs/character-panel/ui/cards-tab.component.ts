@@ -4,10 +4,12 @@
  */
 
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -20,12 +22,13 @@ import {
   listExpandedCards, scoreCard, type CardDefinition, type CardFilterSlot, type ExpandedCardDefinition,
 } from '@game/items';
 import type { Character } from '@game/characters';
-import { formatKeyedGearName } from '@web/ui/item';
+import { formatKeyedGearName, GEAR_SLOT_LABEL_KEYS } from '@web/ui/item';
+import { getRarityByIndex } from '@web/shared/rarity';
 import { getEquipmentById } from '@game/equipment';
 import { ExpandedContentSetting } from '@web/adapters/settings';
 import { AssetManifestService } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
-import { RoButtonDirective, RoQualityTooltipDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoGearIconComponent, RoQualityTooltipDirective } from '@web/ui/controls';
 import { cardPanelEffects, cardPanelImage, gearCardSlots } from '../model/card-panel-details';
 
 /** 卡片分類的翻譯 key。 */
@@ -40,6 +43,7 @@ const CARD_FILTER_KEYS: Readonly<Record<CardFilterSlot, string>> = {
   accessory: 'card.filter.accessory',
 };
 
+/** 持有卡片的顯示資料，包含張數、職業分數與已依擴充設定整理的效果鍵。 */
 interface OwnedCardVm {
   readonly card: CardDefinition;
   readonly count: number;
@@ -51,53 +55,70 @@ interface OwnedCardVm {
 }
 
 
+/** 可插入選取卡片的已穿戴裝備。sockets 依孔位順序以 ◆（已插卡）與 ◇（空孔）表示。 */
+interface CompatibleGearVm {
+  readonly gear: GearInstance;
+  readonly name: string;
+  readonly rarityCls: string;
+  readonly slotLabelKey: string;
+  readonly sockets: string;
+  readonly filled: number;
+  readonly total: number;
+}
+
 /** 在角色面板中顯示持有卡片與篩選結果。 */
 @Component({
   selector: 'ro-cards-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RoButtonDirective, RoQualityTooltipDirective, NgTemplateOutlet, TranslatePipe],
+  imports: [RoButtonDirective, RoGearIconComponent, RoQualityTooltipDirective, NgTemplateOutlet, TranslatePipe],
   template: `
     <div class="browse-layout">
-      <div class="inv-box">
-        <div class="box-title">
-          <span>{{ 'character.tabs.cards' | translate }}</span>
-          <span class="count-pill">{{ ownedCards().length }}</span>
+      <div class="panel album" #album>
+        <div class="heading">
+          <span>{{ 'character.cards.album' | translate }}</span>
+          <span class="count-pill">{{ 'character.cards.kinds' | translate: { count: filterCounts().all } }}</span>
+          <span class="owned">{{ 'character.cards.owned' | translate: { count: ownedCopies() } }}</span>
         </div>
 
         <div class="inv-filters">
           @for (flt of filterSlots; track flt.id) {
             <button
               type="button"
+              roButton
+              size="small"
               class="pill-btn"
-              [class.active]="activeFilter() === flt.id"
-              [class.dim]="activeFilter() !== flt.id && filterCounts()[flt.id] === 0"
+              [variant]="activeFilter() === flt.id ? 'primary' : 'default'"
+              [attr.aria-pressed]="activeFilter() === flt.id"
               [disabled]="flt.id !== 'all' && filterCounts()[flt.id] === 0"
-              (click)="activeFilter.set(flt.id)"
+              (click)="activeFilter.set(flt.id); grid.scrollTop = 0"
             >
               {{ filterLabelKey(flt.id) | translate }} <small>{{ filterCounts()[flt.id] }}</small>
             </button>
           }
         </div>
 
-        <div class="card-grid">
+        <div class="card-grid" #grid>
           @for (entry of ownedCards(); track entry.card.id) {
             <button
               type="button"
               class="card-cell"
               [class.sel]="selectedCard()?.card?.id === entry.card.id"
-              [class.unowned]="entry.count === 0"
               [attr.data-card-id]="entry.card.id"
               [attr.data-quality]="entry.card.tier - 1"
-              [attr.aria-label]="(cardName(entry.card.id)) + ' · T' + entry.card.tier"
+              [attr.aria-label]="(cardName(entry.card.id)) + ' · T' + entry.card.tier + ' · ×' + entry.count"
+              [attr.aria-pressed]="selectedCard()?.card?.id === entry.card.id"
               [roQualityTooltip]="{ title: (cardName(entry.card.id)), quality: entry.card.tier - 1 }"
-              (click)="selectedCardId.set(entry.card.id)"
+              (click)="selectCard(entry.card.id, album, detail)"
             >
-              @if (entry.imageUrl) {
-                <img [src]="entry.imageUrl" alt="" />
-              } @else {
-                <span class="card-fallback">{{ cardName(entry.card.id) }}</span>
-              }
-              <span class="qty-badge">×{{ entry.count }}</span>
+              <span class="card-thumb">
+                @if (entry.imageUrl) {
+                  <img [src]="entry.imageUrl" alt="" loading="lazy" />
+                } @else {
+                  <span class="card-fallback">{{ cardName(entry.card.id) }}</span>
+                }
+                <span class="qty-badge">×{{ entry.count }}</span>
+              </span>
+              <span class="card-name">{{ cardName(entry.card.id) }}</span>
             </button>
           } @empty {
             <div class="muted-empty">
@@ -107,141 +128,171 @@ interface OwnedCardVm {
         </div>
       </div>
 
-      <div class="inv-box browse-detail quality-card">
+      <div class="panel browse-detail" #detail>
         @if (socketPanel(); as panel) {
           <ng-container [ngTemplateOutlet]="panel" />
-        } @else if (selectedCard(); as entry) {
-          <div class="card-detail-head">
-            @if (entry.imageUrl) {
-              <img class="card-art" [class.unowned]="entry.count === 0" [src]="entry.imageUrl" alt="" />
-            }
-            <div>
-              <b class="card-title quality-name" [attr.data-quality]="entry.card.tier - 1">
-                {{ cardName(entry.card.id) }}
-              </b><span class="card-qty">×{{ entry.count }}</span>
-              <div class="muted-small">
-                {{ filterLabelKey(entry.card.compound) | translate }} · GS +{{ entry.score }}
-              </div>
-            </div>
-          </div>
-
-          <ul class="bonus-list">
-            @for (text of entry.bonusTexts; track $index) {
-              <li>{{ text | translate }}</li>
-            }
-            @for (text of entry.expandedExtraTexts; track $index) {
-              <li class="exp-extra-line">{{ text | translate }}</li>
-            }
-          </ul>
-
-          <div class="sub-head">{{ 'character.tabs.equipment' | translate }}</div>
-          <div class="compat-list">
-            @for (gear of compatibleEquippedGear(); track gear.uid) {
-              <div class="compat-row">
-                <span class="compat-name">{{ gearDisplayName(gear) }}</span>
-                <button
-                  type="button"
-                  roButton
-                  size="small"
-                  variant="primary"
-                  [attr.data-open-card-socket]="gear.uid"
-                  (click)="openSocketForGear.emit(gear.uid)"
-                >
-                  {{ 'card.socket.title' | translate }}
-                </button>
-              </div>
-            } @empty {
-              <div class="muted-empty">—</div>
-            }
-          </div>
         } @else {
-          <div class="muted-empty">—</div>
+          <div class="heading">{{ 'character.cards.details' | translate }}</div>
+          @if (selectedCard(); as entry) {
+            <div class="art-box">
+              @if (entry.imageUrl) {
+                <img class="card-art" [src]="entry.imageUrl" alt="" />
+              }
+            </div>
+
+            <div class="card-detail-head">
+              <div class="card-ident">
+                <b class="card-title quality-name" [attr.data-quality]="entry.card.tier - 1">
+                  {{ cardName(entry.card.id) }}
+                </b><span class="card-qty">×{{ entry.count }}</span>
+                <div class="muted-small">{{ filterLabelKey(entry.card.compound) | translate }}</div>
+              </div>
+              <span class="count-pill">GS +{{ entry.score }}</span>
+            </div>
+
+            <ul class="bonus-list" tabindex="0">
+              @for (text of entry.bonusTexts; track $index) {
+                <li>{{ text | translate }}</li>
+              }
+              @for (text of entry.expandedExtraTexts; track $index) {
+                <li class="exp-extra-line">{{ text | translate }}</li>
+              }
+            </ul>
+
+            <div class="sub-head">{{ 'character.cards.compatible' | translate }}</div>
+            <div class="compat-list">
+              @for (row of compatibleRows(); track row.gear.uid) {
+                <div class="compat-row">
+                  <ro-gear-icon [itemId]="row.gear.itemId" [quality]="row.gear.quality" />
+                  <div class="compat-info">
+                    <b class="compat-name" [class]="row.rarityCls">{{ row.name }}</b>
+                    <small>
+                      {{ row.slotLabelKey | translate }}
+                      <span class="sockets" role="img" [attr.aria-label]="row.filled + ' / ' + row.total">{{ row.sockets }}</span>
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    roButton
+                    size="small"
+                    variant="primary"
+                    [attr.data-open-card-socket]="row.gear.uid"
+                    (click)="openSocketForGear.emit(row.gear.uid)"
+                  >
+                    {{ 'card.socket.title' | translate }}
+                  </button>
+                </div>
+              } @empty {
+                <div class="muted-empty">—</div>
+              }
+            </div>
+          } @else {
+            <div class="muted-empty">—</div>
+          }
         }
       </div>
     </div>
-
   `,
   styles: `
+    /* 可用區 1078×574px：卡片冊 674px、詳情 360px、間距 12px。 */
+    :host {
+      display: block;
+      box-sizing: border-box;
+      min-width: 0;
+      padding: 14px 16px;
+      container-type: inline-size;
+    }
+
     .browse-layout {
       display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 10px;
-      align-items: start;
+      grid-template-columns: minmax(0, 674fr) minmax(0, 360fr);
+      grid-template-rows: 546px;
+      gap: 12px;
     }
 
-    .inv-box.quality-card { background: var(--item-card-surface); color: var(--item-card-text); }
-    .inv-box {
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--ro-surface);
-      border: 1px solid var(--ro-line);
+    .panel {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      box-sizing: border-box;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      padding: 12px 16px;
+      border: 1px solid var(--ro-line);
+      border-radius: 14px;
+      background: var(--ro-surface);
     }
 
-    .box-title {
+    .heading {
       display: flex;
+      flex: none;
       align-items: center;
-      justify-content: space-between;
-      font-weight: 900;
-      color: var(--ro-blue-3);
-      font-size: var(--fs-sm);
+      gap: 9px;
+      height: 32px;
+      box-sizing: border-box;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--ro-line);
-      padding-bottom: 4px;
+      color: var(--ro-blue-3);
+      font-size: var(--fs-lg);
+      font-weight: 900;
     }
 
     .count-pill {
-      font-size: var(--fs-xs);
+      flex: none;
+      padding: 2px 9px;
+      border-radius: 10px;
+      background: var(--ro-selected);
+      color: var(--ro-blue-2);
+      font-size: var(--fs-md);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .owned {
+      margin-inline-start: auto;
       color: var(--ro-muted);
+      font-size: var(--fs-md);
+      font-weight: 500;
     }
 
     .inv-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
+      display: grid;
+      flex: none;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin: 10px 0 12px;
     }
 
-    .pill-btn {
-      border: 1px solid var(--ro-line);
+    .inv-filters .pill-btn {
+      min-width: 0;
+      min-height: 30px;
+      margin: 0;
+      padding: 0 4px;
+      border-radius: 16px;
+      font-size: 13px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+
+    .inv-filters .pill-btn:not(.primary) {
       background: var(--ro-panel);
-      color: var(--ro-text);
-      font: inherit;
-      font-size: var(--fs-xs);
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      cursor: pointer;
+      color: var(--ro-blue-3);
+      box-shadow: none;
     }
-
-    .pill-btn.active {
-      background: var(--ro-blue-fill);
-      border-color: var(--ro-blue-3);
-      color: #fff;
-    }
-
-    .pill-btn.dim {
-      opacity: 0.55;
-    }
-
-    .pill-btn small {
-      font-size: var(--fs-xs);
-      font-weight: 700;
-      opacity: 0.75;
-    }
-
-    .card-cell[data-quality] {
-      border-color: var(--quality-border);
-      outline: 1px solid var(--quality-border);
-      outline-offset: -1px;
-    }
+    .inv-filters .pill-btn:disabled { opacity: 0.55; }
+    .pill-btn small { font-size: inherit; }
 
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-      gap: 6px;
-      max-height: 360px;
+      flex: 1 1 0;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: 138px;
+      align-content: start;
+      gap: 9px 10px;
+      min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     /* 沒有卡片時的空狀態文字要橫跨整個格線，不要被擠成一行一字。 */
@@ -252,131 +303,177 @@ interface OwnedCardVm {
     }
 
     .card-cell {
-      position: relative;
-      height: 82px;
-      border-radius: 9px;
-      border: 1px solid var(--ro-slot-border);
-      background: light-dark(#faf6fc, var(--ro-magic-panel));
-      padding: 3px;
-      cursor: pointer;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      gap: 4px;
+      box-sizing: border-box;
+      min-width: 0;
+      padding: 5px 3px 4px;
+      border: 2px solid transparent;
+      border-radius: 11px;
+      background: var(--ro-panel);
+      box-shadow: inset 0 0 0 1px var(--ro-slot-border);
+      color: var(--ro-text);
+      font: inherit;
+      cursor: pointer;
     }
 
-    .card-cell img {
+    .card-cell.sel {
+      border-color: var(--ro-blue-2);
+      background: var(--ro-selected);
+    }
+
+    .card-thumb {
+      position: relative;
+      display: flex;
+      flex: none;
+      width: min(81px, 100%);
+      height: 108px;
+    }
+
+    .card-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 6px;
     }
 
-    .card-cell.sel {
-      border-color: var(--ro-blue-2);
-      box-shadow: 0 0 0 2px rgba(58, 91, 180, 0.3);
-    }
-
-    .card-cell.unowned img,
-    .card-art.unowned {
-      opacity: 0.45;
-      filter: grayscale(0.75);
-    }
-
-    .card-cell.unowned .qty-badge {
-      background: rgba(90, 96, 114, 0.72);
-    }
-
     .card-fallback {
-      font-size: 10px;
+      align-self: center;
+      width: 100%;
+      font-size: var(--fs-xs);
       text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .card-name {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--fs-md);
+      font-weight: 800;
     }
 
     .qty-badge {
       position: absolute;
       right: 3px;
-      bottom: 2px;
-      font-size: 10px;
-      font-weight: 900;
+      bottom: 3px;
+      padding: 1px 6px;
+      border-radius: 7px;
+      background: rgba(29, 45, 77, 0.9);
       color: #fff;
-      background: rgba(36, 48, 79, 0.82);
-      padding: 0 4px;
-      border-radius: 5px;
+      font-size: var(--fs-md);
+      font-weight: 700;
+    }
+
+    .browse-detail { overflow-y: auto; }
+
+    .art-box {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      height: 207px;
+      margin: 10px 0;
+      border-radius: 11px;
+      background: var(--ro-panel-2);
+    }
+
+    .card-art {
+      width: 141px;
+      height: 188px;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: 0 3px 7px #213e7533;
     }
 
     .card-detail-head {
       display: flex;
-      gap: 10px;
+      flex: none;
       align-items: center;
+      gap: 8px;
     }
 
-    .card-art {
-      width: 56px;
-      height: 74px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid var(--ro-line);
-    }
-
-    .card-qty { margin-inline-start: 6px; font-size: var(--fs-sm); font-weight: 900; color: var(--ro-muted); }
-
-    .card-title {
-      color: var(--quality-light-ink);
-      font-size: var(--fs-md);
-    }
-
-    .muted-small,
-    .muted-empty {
-      font-size: var(--fs-xs);
-      color: var(--ro-muted);
-    }
+    .card-ident { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .card-title { color: var(--quality-light-ink); font-size: var(--fs-xl); }
+    .card-qty { margin-inline-start: 10px; font-size: 13px; color: var(--ro-muted); }
+    .muted-small { font-size: var(--fs-md); color: var(--ro-muted); }
+    .muted-empty { font-size: 13px; color: var(--ro-muted); }
 
     .bonus-list {
-      margin: 0;
-      padding-left: 16px;
-      font-size: var(--fs-xs);
+      list-style: none;
+      flex: 0 1 auto;
+      min-height: 44px;
+      overflow-y: auto;
+      margin: 10px 0;
+      padding: 9px 13px;
+      border-radius: 10px;
+      background: var(--ro-panel-2);
+      color: var(--ro-blue-3);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 23px;
     }
+
+    .bonus-list li::before { content: '◆'; margin-inline-end: 10px; }
 
     .sub-head {
-      font-weight: 900;
-      font-size: var(--fs-xs);
+      flex: none;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--ro-line);
       color: var(--ro-blue-3);
-      margin-top: 4px;
+      font-size: var(--fs-lg);
+      font-weight: 900;
     }
 
+    /* 裝備列固定在詳情下方；部位多件時自行捲動。 */
     .compat-list {
       display: flex;
+      flex: 0 0 auto;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
+      max-height: 126px;
+      overflow-y: auto;
+      padding-top: 8px;
     }
 
     .compat-row {
       display: flex;
+      flex: none;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 4px 6px;
-      border-radius: 8px;
-      background: var(--ro-panel);
+      gap: 9px;
+      padding: 8px 9px;
       border: 1px solid var(--ro-line);
-      font-size: var(--fs-xs);
+      border-radius: 11px;
+      font-size: 13px;
     }
 
-    .compat-name {
-      font-weight: 800;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .compat-info { flex: 1; min-width: 0; }
+    .compat-info b, .compat-info small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .compat-info small { color: var(--ro-muted); font-size: var(--fs-md); }
+    .compat-row button { flex: none; margin: 0; }
+    .sockets { margin-inline-start: 8px; color: light-dark(#9361c0, #debbf7); letter-spacing: 2px; }
+    :is(.r0, .r1, .r2, .r3, .r4, .r5) { color: var(--quality-light-ink); }
+
+    @container (max-width: 900px) {
+      .inv-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .card-grid { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
     }
 
-    @media (max-width: 720px) {
+    @container (max-width: 700px) {
       .browse-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 546px auto;
       }
+      .browse-detail { min-height: 478px; max-height: 546px; overflow-y: auto; }
     }
   `,
 })
+/** 顯示持有卡片與相容的已穿戴裝備，插卡操作交由角色面板處理。 */
 export class CardsTabComponent {
+  private readonly injector = inject(Injector);
   private readonly manifestService = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
   private readonly expandedContent = inject(ExpandedContentSetting);
@@ -426,6 +523,14 @@ export class CardsTabComponent {
     ])) as Record<CardFilterSlot, number>;
   });
 
+  /** 單欄時將選取結果捲入視窗，雙欄時維持卡片冊的瀏覽位置。 */
+  protected selectCard(id: number, album: HTMLElement, detail: HTMLElement): void {
+    this.selectedCardId.set(id);
+    afterNextRender(() => {
+      if (detail.offsetTop > album.offsetTop) detail.scrollIntoView({ block: 'nearest' });
+    }, { injector: this.injector });
+  }
+
   readonly selectedCard = computed<OwnedCardVm | null>(() => {
     const list = this.ownedCards();
     const id = this.selectedCardId();
@@ -448,10 +553,40 @@ export class CardsTabComponent {
     });
   });
 
+  /** 持有卡片的總張數。擴充內容關閉時不計擴充卡片。 */
+  readonly ownedCopies = computed(() => {
+    const stock = this.stash().cards;
+    return [...listCardsByFilter('all'), ...this.expandedCardsForFilter('all')]
+      .reduce((total, card) => total + Math.max(0, stock[card.id] ?? 0), 0);
+  });
+
+  /** 相容裝備的名稱、穿戴部位與卡槽狀態。 */
+  readonly compatibleRows = computed<readonly CompatibleGearVm[]>(() => {
+    const equipped = Object.entries(this.character().equipped);
+    return this.compatibleEquippedGear().map((gear) => {
+      const slotId = equipped.find(([, uid]) => uid === gear.uid)![0] as keyof typeof GEAR_SLOT_LABEL_KEYS;
+      const cards = gearCardSlots(gear);
+      const filled = cards.filter((card) => card !== null).length;
+      return {
+        gear,
+        name: this.gearDisplayName(gear),
+        rarityCls: getRarityByIndex(gear.quality ?? 0).cls,
+        // 兩個飾品欄需要編號才能區分。
+        slotLabelKey: slotId === 'acc1' || slotId === 'acc2'
+          ? `character.inventory.browse.${slotId}` : GEAR_SLOT_LABEL_KEYS[slotId],
+        sockets: cards.map((card) => card === null ? '◇' : '◆').join(''),
+        filled,
+        total: cards.length,
+      };
+    });
+  });
+
+  /** 取得卡片適用部位的語系鍵。 */
   filterLabelKey(slot: CardFilterSlot): string {
     return CARD_FILTER_KEYS[slot];
   }
 
+  /** 依目前語系顯示精煉等級與裝備名稱。 */
   gearDisplayName(gear: GearInstance): string {
     return formatKeyedGearName(gear, (key) => this.i18n.t(key), this.i18n.locale());
   }

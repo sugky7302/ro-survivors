@@ -42,6 +42,13 @@
     "explorer": "Peças de explorador"
   },
   "cards": {
+    "windowTitle": "Cartas do personagem",
+    "album": "Álbum",
+    "kinds": "{count} tipos",
+    "owned": "{count} cartas",
+    "details": "Detalhes da carta",
+    "compatible": "Equipamento compatível",
+    "removeCard": "Remover carta",
     "empty": "Sem cartas. Cada monstro pode deixar a sua.",
     "emptyFilter": "Nada desse tipo.",
     "emptySocket": "Você não tem cartas que encaixem neste tipo de equipamento."
@@ -265,9 +272,13 @@
     }
   },
   "panel": {
+    "identity": "{name} · {job} · Base Lv {level} / Job Lv {jobLevel}",
+    "statsLeft": "Atributos {n}",
+    "talentsLeft": "Talentos {n}",
+    "wallet": "Pontos Kafra {n}",
+    "gs": "GS {n}",
     "equipmentOwner": "{name}　Nv. {level} {job}",
     "equipmentTitle": "Equipamento do personagem",
-    "statusTitle": "Status do personagem",
     "backToProntera": "Voltar para Prontera",
     "changeGear": "Trocar equipamento",
     "gearscore": "Gearscore",
@@ -300,6 +311,7 @@
     "withEquipment": "Com equipamento"
   },
   "expedition": {
+    "pending": "Alterações pendentes · Núcleo: {core} · Banidas: {count}",
     "activeSlots": "Espaços ativos",
     "basic": "Ataque básico",
     "points": "Talentos usados / livres",

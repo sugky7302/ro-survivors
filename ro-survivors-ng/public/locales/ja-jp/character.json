@@ -42,6 +42,13 @@
     "explorer": "探索セット数"
   },
   "cards": {
+    "windowTitle": "キャラクターカード",
+    "album": "カード帳",
+    "kinds": "{count} 種類",
+    "owned": "所持 {count} 枚",
+    "details": "カード詳細",
+    "compatible": "装着可能な装備",
+    "removeCard": "カードを外す",
     "empty": "カードがありません。モンスターはそれぞれ自分のカードをドロップすることがあります。",
     "emptyFilter": "この種類のものはありません。",
     "emptySocket": "この種類の装備に挿せるカードがありません。"
@@ -265,9 +272,13 @@
     }
   },
   "panel": {
+    "identity": "{name} · {job} · Base Lv {level} / Job Lv {jobLevel}",
+    "statsLeft": "残りポイント {n}",
+    "talentsLeft": "残り才能ポイント {n}",
+    "wallet": "カプラポイント {n}",
+    "gs": "GS {n}",
     "equipmentOwner": "{name}　Lv. {level} {job}",
     "equipmentTitle": "キャラクター装備",
-    "statusTitle": "キャラクターステータス",
     "backToProntera": "プロンテラに戻る",
     "changeGear": "装備変更",
     "gearscore": "ギアスコア",
@@ -300,6 +311,7 @@
     "withEquipment": "装備込み"
   },
   "expedition": {
+    "pending": "未適用の変更：コアは{core}、除外済み {count} 件",
     "activeSlots": "アクティブ枠",
     "basic": "通常攻撃",
     "points": "才能 使用済み／残り",

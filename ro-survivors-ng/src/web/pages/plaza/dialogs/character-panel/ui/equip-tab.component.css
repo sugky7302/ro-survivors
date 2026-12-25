@@ -101,16 +101,6 @@
 
 .avatar-turn ro-character-paperdoll { max-width: 100%; }
 
-.avatar-gs {
-  flex: none;
-  padding: 6px 24px;
-  border-radius: 10px;
-  background: var(--ro-selected);
-  color: var(--ro-blue-3);
-  font-size: var(--fs-lg);
-  white-space: nowrap;
-}
-
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -418,7 +408,6 @@
   .equip-layout { --slot-size: 48px; }
   .cand-list { grid-template-columns: minmax(0, 1fr); }
   .inv-box { padding-inline: 9px; }
-  .avatar-gs { padding-inline: 10px; }
   .stat-grid div { padding-inline: 6px; }
   .candidate-box .box-head { flex-wrap: wrap; }
   .gear-actions { gap: 4px; }

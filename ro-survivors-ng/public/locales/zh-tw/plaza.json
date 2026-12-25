@@ -1,5 +1,7 @@
 {
   "hud": {
+    "baseLevel": "Base Lv",
+    "jobLevel": "Job Lv",
     "southGate": "普隆德拉南門",
     "goSouthGate": "前往南門",
     "returnToPlaza": "返回廣場",

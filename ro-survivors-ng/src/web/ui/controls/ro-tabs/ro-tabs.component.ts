@@ -27,7 +27,8 @@ export interface RoTabItem {
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="tabs" [class.underline]="appearance() === 'underline'" role="tablist" [attr.aria-label]="ariaLabel() ?? ('global.tabs.navigation' | translate)">
+    <div class="tabs" [style.--tab-count]="tabs().length" [class.raised]="appearance() === 'raised'"
+      [class.underline]="appearance() === 'underline'" role="tablist" [attr.aria-label]="ariaLabel() ?? ('global.tabs.navigation' | translate)">
       @for (tab of tabs(); track tab.id) {
         <button
           #tabButton
@@ -51,6 +52,52 @@ export interface RoTabItem {
     </div>
   `,
   styles: `
+    .tabs.raised {
+      display: grid;
+      grid-template-columns: repeat(var(--tab-columns, var(--tab-count)), minmax(0, 1fr));
+      gap: 4px;
+      padding: 3px;
+      border: 1px solid light-dark(#d6e0f3, var(--ro-border));
+      border-radius: 15px;
+      background: light-dark(#eaf0fa, var(--ro-panel-2));
+      box-shadow: inset 0 1px 2px rgb(30 55 104 / 6%);
+    }
+
+    .raised .tab-btn {
+      min-height: 32px;
+      min-width: 0;
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      font-size: 14px;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      transition: background-color 130ms, box-shadow 130ms, transform 130ms;
+    }
+
+    @media (max-width: 480px) {
+      .raised .tab-btn { padding-inline: 4px; }
+    }
+
+    .raised .tab-btn[aria-selected="true"] {
+      background: light-dark(#fff, var(--ro-surface));
+      color: light-dark(#214699, var(--ro-blue-3));
+      border-color: light-dark(#c4d3ed, var(--ro-border));
+      box-shadow: 0 1px 2px rgb(30 56 116 / 18%), 0 3px 6px rgb(30 56 116 / 14%);
+      transform: translateY(-1px);
+    }
+
+    .raised .tab-btn:focus-visible {
+      outline: 2px solid var(--ro-blue-2);
+      outline-offset: 1px;
+    }
+
+    .raised .tab-btn:active:not(:disabled) { transform: translateY(1px); }
+    @media (prefers-reduced-motion: reduce) {
+      .raised .tab-btn { transition: none; }
+    }
+
     .tabs.underline {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -111,7 +158,7 @@ export class RoTabsComponent {
   readonly tabs = input.required<readonly RoTabItem[]>();
   readonly activeId = model<string>('');
   readonly ariaLabel = input<string>();
-  readonly appearance = input<'default' | 'underline'>('default');
+  readonly appearance = input<'default' | 'underline' | 'raised'>('default');
 
   private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
 

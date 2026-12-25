@@ -42,6 +42,13 @@
     "explorer": "Explorer pieces"
   },
   "cards": {
+    "windowTitle": "Character Cards",
+    "album": "Card album",
+    "kinds": "{count} types",
+    "owned": "{count} cards",
+    "details": "Card details",
+    "compatible": "Compatible gear",
+    "removeCard": "Remove card",
     "empty": "No cards. Every monster can drop its own.",
     "emptyFilter": "Nothing of this kind.",
     "emptySocket": "You don't have cards that fit this kind of gear."
@@ -271,9 +278,13 @@
     }
   },
   "panel": {
+    "identity": "{name} · {job} · Base Lv {level} / Job Lv {jobLevel}",
+    "statsLeft": "Stat points {n}",
+    "talentsLeft": "Talent points {n}",
+    "wallet": "Kafra points {n}",
+    "gs": "GS {n}",
     "equipmentOwner": "{name}　Lv. {level} {job}",
     "equipmentTitle": "Character equipment",
-    "statusTitle": "Character status",
     "backToProntera": "Back to Prontera",
     "changeGear": "Change gear",
     "gearscore": "Gearscore",
@@ -306,6 +317,7 @@
     "withEquipment": "With gear"
   },
   "expedition": {
+    "pending": "Unsaved changes · Core: {core} · Banished: {count}",
     "activeSlots": "Active slots",
     "basic": "Basic attack",
     "points": "Talents spent / left",
