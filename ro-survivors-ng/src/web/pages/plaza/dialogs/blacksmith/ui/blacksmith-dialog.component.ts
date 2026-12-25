@@ -8,6 +8,7 @@ import { baseStatsText, gainRows, rateOf } from '../model/refinement-preview';
  */
 
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -15,12 +16,13 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
   viewChildren,
 } from '@angular/core';
-import { zenyToKafra, type AccountStash, type EquipmentReference, type GearInstance } from '@game/inventory';
+import { SHOP_ORES, zenyToKafra, type AccountStash, type EquipmentReference, type GearInstance } from '@game/inventory';
 import type { Character } from '@game/characters';
 import {
   FORGE_MAX_REFINE, FORGE_QUALITIES, FORGE_REROLL_LIMIT, FORGE_REROLL_ORE, forgeCraftState, forgeAffixAt,
@@ -45,6 +47,7 @@ import { buildGearTooltip, computeGearInstanceScore } from '@web/ui/inspect-gear
 import { AssetManifestService, resolveManifestItemIconUrl } from '@web/adapters/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
+import { NpcShopComponent, type WorkshopOreRequest } from '../../npc-shop';
 import {
   RoGearIconComponent, DetailFooterComponent, OverlayService, RoButtonDirective,
   RoQualityTooltipDirective, RoTabsComponent, type QualityTooltipContent,
@@ -101,6 +104,8 @@ const SERVICES = [
   { id: 'dismantle', operations: ['dismantle'] },
 ] satisfies { id: WorkTab; operations: WorkTab[] }[];
 
+const DISMANTLE_TAB: WorkTab = 'dismantle';
+const UPGRADE_TAB: WorkTab = 'upgrade';
 const TAB_SETTING = 'ro-survivors:blacksmith-tab';
 const MINE_SETTING = 'ro-survivors:blacksmith-mine';
 
@@ -144,10 +149,28 @@ interface SmithTab {
   readonly disabled: boolean;
 }
 
+/** 記住分解前的升階裝備、草稿與可捲動容器。 */
+interface DismantleVisit {
+  readonly uid: string;
+  readonly filter: SmithFilter;
+  readonly part: GearSlotKind | null;
+  readonly pickerOpen: boolean;
+  readonly choices: Readonly<Record<string, number>>;
+  readonly scroll: readonly { readonly selector: string; readonly top: number }[];
+}
+
+/** 開啟同一個商人視窗，並暫時保留工坊中的裝備。 */
+interface WorkshopShopVisit {
+  readonly uid: string;
+  readonly name: string;
+  readonly tab: 'buy' | 'sell';
+  readonly ore?: WorkshopOreRequest;
+}
+
 @Component({
   selector: 'ro-blacksmith-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RoGearIconComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent, BlacksmithBaseBoardComponent, BlacksmithUpgradeResultComponent],
+  imports: [NpcShopComponent, NgTemplateOutlet, RoGearIconComponent, RoButtonDirective, RoQualityTooltipDirective, RoTabsComponent, DetailFooterComponent, TranslatePipe, BlacksmithUpgradePanelComponent, BlacksmithForgeBoardComponent, BlacksmithRerollBoardComponent, BlacksmithBaseBoardComponent, BlacksmithUpgradeResultComponent],
   templateUrl: './blacksmith-dialog.component.html',
   styleUrls: ['../../../../../shared/styles/ro-workshop.css', './blacksmith-bench.css', './blacksmith-dialog.component.css'],
 })
@@ -174,6 +197,11 @@ export class BlacksmithDialogComponent {
   /** 原作 `j$`：依角色記住上次選取的物品。 */
   private static readonly lastSelection = new Map<string, string>();
 
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly shopVisit = signal<WorkshopShopVisit | null>(null);
+  protected readonly dismantleVisit = signal<DismantleVisit | null>(null);
+  protected readonly returnNotice = signal('');
   private readonly manifestService = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
@@ -184,6 +212,7 @@ export class BlacksmithDialogComponent {
 
   readonly refined = output<BlacksmithChangeEvent>();
   readonly closed = output<void>();
+  readonly reloadRequested = output<void>();
   readonly stashChanged = output<{ readonly stash: AccountStash }>();
 
   protected readonly operationLabels = TAB_LABELS;
@@ -191,6 +220,7 @@ export class BlacksmithDialogComponent {
   readonly service = computed(() => SERVICES.find(group => group.operations.some(id => id === this.activeTab()))!);
   readonly workTabs = computed(() => SERVICES.map(({ id }) => ({
     id, label: this.i18n.t(TAB_LABELS[id]),
+    disabled: this.dismantleVisit() !== null && id !== 'dismantle',
   })));
   readonly activeLabel = computed(() => this.i18n.t(TAB_LABELS[this.activeTab()]));
   readonly sectionKey = computed(() => 'npc.blacksmith.work.' + this.activeTab());
@@ -204,6 +234,7 @@ export class BlacksmithDialogComponent {
   protected readonly forgeRuleAt = forgeRuleAt;
   readonly lockCost = FORGE_LOCK_KAFRA_COST;
   readonly rerollCost = forgeRerollKafraCost;
+  protected readonly rerollOre = FORGE_REROLL_ORE;
   readonly selectedChoice = signal<number | null>(null);
   readonly upgradeChoices = signal<Readonly<Record<string, number>>>({});
   readonly rerollIndex = signal<number | null>(null);
@@ -238,7 +269,7 @@ export class BlacksmithDialogComponent {
       if (this.filterTabs().some((filter) => filter.id === this.filter() && filter.disabled)) {
         this.filter.set(DEFAULT_FILTER);
       }
-      if (this.selectedUid() !== null) return;
+      if (this.selectedUid() !== null || this.dismantleVisit()) return;
       const pending = this.candidateItems().find((gear) => {
         const state = readForgeState(gear);
         return state?.pending || state?.reroll || gear.qualityUpgrade?.craft?.pending;
@@ -267,12 +298,13 @@ export class BlacksmithDialogComponent {
     const tab = this.activeTab();
     const char = this.character();
     const stash = this.stash();
+    const reservedUid = this.dismantleVisit()?.uid;
     const otherEquipped = new Set(this.otherCharacters()
       .filter(({ id }) => id !== char.id)
       .flatMap(({ equipped }) => Object.values(equipped)));
     return (gear: GearInstance): boolean => {
       if (tab === 'upgrade') return !!blacksmithUpgradeDraft(gear, char.id, this.otherCharacters());
-      if (tab === 'dismantle') return hasDismantleReward(gear) && (!gear.owner || gear.owner === char.id);
+      if (tab === 'dismantle') return gear.uid !== reservedUid && hasDismantleReward(gear) && (!gear.owner || gear.owner === char.id);
       if (tab === 'forge' && gear.baseProgress) {
         return !gear.unid && (!gear.owner || gear.owner === char.id) && !otherEquipped.has(gear.uid);
       }
@@ -325,6 +357,7 @@ export class BlacksmithDialogComponent {
       if (gear.baseProgress) return BLOCKED.base;
       if ((gear.quality ?? 0) >= ForgeQuality.Artifact) return BLOCKED.maxQuality;
     } else if (tab === 'dismantle') {
+      if (gear.uid === this.dismantleVisit()?.uid) return 'npc.shop.workshopReserved';
       if (gear.mvpOrigin) return BLOCKED.noDismantle;
       return BLOCKED.dismantleQuality;
     } else if (tab === 'forge') {
@@ -696,7 +729,7 @@ export class BlacksmithDialogComponent {
   /** 受保護或仍有貴重鑲嵌物的裝備需先處理。 */
   readonly canDismantle = computed(() => {
     const gear = this.selectedGear();
-    return this.activeTab() === 'dismantle' && !!gear &&
+    return this.activeTab() === 'dismantle' && !!gear && gear.uid !== this.dismantleVisit()?.uid &&
       canDismantleGear(this.stash(), gear, this.character(), this.otherCharacters());
   });
 
@@ -732,7 +765,7 @@ export class BlacksmithDialogComponent {
         { id: 'cancel', label: this.i18n.t('global.close') },
       ],
     });
-    if (choice !== 'dismantle' || this.saving()) return;
+    if (choice !== 'dismantle' || this.saving() || gear.uid !== this.selectedGear()?.uid || !this.canDismantle()) return;
     const stash = dismantleBlacksmithGear(this.stash(), this.character(), this.otherCharacters(), gear.uid);
     if (stash) this.emitStash(stash);
   }
@@ -743,6 +776,110 @@ export class BlacksmithDialogComponent {
     return ((gear.affixes ?? []) as readonly GearAffix[])
       .filter(a => pool.has(a.stat === 'skillLevel' ? 'skillLevel.' + a.skill : a.stat))
       .map(a => this.tieredForgeAffixText(a));
+  }
+
+  /** 目前精煉可補充的資源。待選詞或達精煉上限時不提供捷徑。 */
+  protected readonly refineSupply = computed(() => {
+    const gear = this.selectedGear();
+    const quote = this.preview();
+    if (!gear || !quote || this.activeTab() !== 'refine' || this.basePromotion() ||
+        this.batch() || this.saving() || quote.currentLevel >= quote.maxLevel ||
+        quote.forge?.state.pending || quote.forge?.state.reroll || gear.qualityUpgrade?.craft?.pending) return null;
+    const missingOre = quote.oreOwned < quote.oreCount;
+    const ore = missingOre ? SHOP_ORES.find(({ id }) => id === quote.ore) : undefined;
+    return {
+      ore: ore && { id: ore.id, count: quote.oreCount, operationCost: quote.kafra },
+      dropSource: missingOre && !ore,
+      missingKafra: Math.max(0, quote.kafra - this.stash().kafra),
+    };
+  });
+
+  /** 開啟購買指定礦石或販賣換點數。工坊保持掛載以保留操作狀態。 */
+  protected openWorkshopShop(tab: 'sell' | 'buy', ore?: WorkshopOreRequest): void {
+    const gear = this.selectedGear();
+    if (!gear || this.shopVisit() || this.saving() || this.batch()) return;
+    this.shopVisit.set({ uid: gear.uid, name: this.displayName(gear), tab, ore });
+  }
+
+  /** 重讀角色與共用庫存，只有原裝備仍可操作時才保留其選取。 */
+  protected closeWorkshopShop(): void {
+    const visit = this.shopVisit();
+    if (!visit) return;
+    this.shopVisit.set(null);
+    this.refreshWorkshop(visit.uid);
+  }
+
+  /** 顯示符合目前精煉礦石的野外掉落條件，保留原工坊位置。 */
+  protected showOreSources(): void {
+    const quote = this.preview();
+    if (!quote || !this.refineSupply()?.dropSource) return;
+    void this.upgradeOverlay.openDialog({
+      title: this.oreName(quote.ore),
+      message: this.i18n.t('npc.shop.concentratedOreSource'),
+      actions: [{ id: 'close', label: this.i18n.t('global.close') }],
+    });
+  }
+
+  /** 暫時切到分解預覽，保留升階草稿並排除原裝備。 */
+  protected beginDustVisit(): void {
+    const draft = this.upgrade();
+    if (!draft || (this.stash().forgeDust ?? 0) >= draft.dust || this.saving()) return;
+    const scroll = ['.forge-layout', '.work-gear-list', '.wk-side', '.wk-center'].map((selector) => ({
+      selector,
+      top: this.host.nativeElement.querySelector<HTMLElement>(selector)?.scrollTop ?? 0,
+    }));
+    this.dismantleVisit.set({
+      uid: draft.gear.uid, filter: this.filter(), part: this.part(),
+      pickerOpen: this.pickerOpen(), choices: this.upgradeChoices(), scroll,
+    });
+    this.activeTab.set(DISMANTLE_TAB);
+    this.selectedUid.set(null);
+    this.filter.set(DEFAULT_FILTER);
+    this.part.set(null);
+    this.pickerOpen.set(false);
+    this.returnNotice.set('');
+    this.focusWorkshop('[data-return-from-dismantle]');
+  }
+
+  /** 從分解返回原升階，恢復篩選與草稿並核對即時庫存。 */
+  protected endDustVisit(event?: Event): void {
+    const visit = this.dismantleVisit();
+    if (!visit) return;
+    event?.preventDefault();
+    this.dismantleVisit.set(null);
+    this.activeTab.set(UPGRADE_TAB);
+    this.selectedUid.set(visit.uid);
+    this.part.set(visit.part);
+    this.filter.set(visit.filter);
+    this.pickerOpen.set(visit.pickerOpen);
+    this.upgradeChoices.set(visit.choices);
+    this.refreshWorkshop(visit.uid);
+    this.focusWorkshop('[data-supply-dust], [data-upgrade], [data-change-gear]');
+    afterNextRender(() => {
+      for (const { selector, top } of visit.scroll) {
+        const element = this.host.nativeElement.querySelector<HTMLElement>(selector);
+        if (element) element.scrollTop = top;
+      }
+    }, { injector: this.injector });
+  }
+
+  /** 重新取得共用狀態。選取失效時展開清單並提示玩家。 */
+  private refreshWorkshop(uid: string): void {
+    this.reloadRequested.emit();
+    afterNextRender(() => {
+      if (this.selectedGear()?.uid === uid) return;
+      this.selectedUid.set(null);
+      BlacksmithDialogComponent.lastSelection.delete(this.character().id);
+      this.upgradeChoices.set({});
+      this.pickerOpen.set(true);
+      this.returnNotice.set(this.i18n.t('npc.shop.workshopGearUnavailable'));
+    }, { injector: this.injector });
+  }
+
+  /** 等待分解或升階畫面完成切換，將焦點移到可操作的控制項。 */
+  private focusWorkshop(selector: string): void {
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }),
+      { injector: this.injector });
   }
 
   /** 只在底部提示描述精煉或合成所缺的資源時標紅。 */
@@ -768,7 +905,8 @@ export class BlacksmithDialogComponent {
   /** 切換作業並保留仍可操作的裝備。 */
   selectTab(id: string): void {
     const tab = WORK_TABS.find((entry) => entry === id);
-    if (!tab || tab === this.activeTab()) return;
+    if (!tab || tab === this.activeTab() || this.dismantleVisit()) return;
+    this.returnNotice.set('');
 
     this.stopBatch();
     this.batchReport.set(EMPTY_BATCH_REPORT);
@@ -821,8 +959,9 @@ export class BlacksmithDialogComponent {
     this.upgradeChoices.set({});
     this.leaveSubview();
     this.selectedUid.set(uid);
-    BlacksmithDialogComponent.lastSelection.set(this.character().id, uid);
+    if (!this.dismantleVisit()) BlacksmithDialogComponent.lastSelection.set(this.character().id, uid);
     this.lastMessage.set(null);
+    this.returnNotice.set('');
   }
 
   /** 解析精煉素材的小圖。 */
