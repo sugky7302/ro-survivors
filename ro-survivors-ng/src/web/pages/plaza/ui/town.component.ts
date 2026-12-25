@@ -1,3 +1,4 @@
+import { battlePortraitUrl } from '@web/adapters/battle';
 import { bindTownMouse } from './town-mouse';
 import { ChatLog } from '@web/adapters/chat-log';
 import { ChatLogComponent } from '@web/ui/chat-log';
@@ -139,7 +140,8 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
         [npcs]="plazaNpcs()"
         [southGate]="southGate()"
         [alertNpcIds]="alertNpcIds()"
-        [playerName]="activeCharacter()?.name"
+        [character]="activeCharacter()"
+        [portraitUrl]="portraitUrl()"
         [nearNpcId]="nearNpcId()"
         [promptLabel]="promptLabel()"
         (interact)="interactNpc($event)"
@@ -149,7 +151,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
         (options)="openOptions()"
       />
       @if (sceneVisible()) {
-        <ro-chat-log [style.--chat-bottom]="'18px'" (command)="chat.system('chat.command.battleOnly')"
+        <ro-chat-log (command)="chat.system('chat.command.battleOnly')"
           (composerFocus)="focusTownChat()" />
       }
       @if (error()) {
@@ -279,6 +281,11 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
       :host { display: block; width: 100%; height: 100%; }
       .town-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ro-menu-backdrop); }
       .town-loading { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
+      ro-chat-log { --chat-bottom: 18px; }
+      @media (max-width: 720px), (max-height: 500px) {
+        /* 行動版的角色操作列與互動提示都固定在畫面下緣。 */
+        ro-chat-log { --chat-bottom: calc(100px + env(safe-area-inset-bottom)); }
+      }
       .town-canvas { width: 100%; height: 100%; display: block; }
       .town-dialog { background: transparent; border: 0; color: inherit; padding: 0; max-width: min(96vw, 1080px); max-height: 94dvh; overflow: auto; }
       /* 廣場視窗統一縮放內容與提示。百科使用自己的介面比例。 */
@@ -553,8 +560,19 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  protected readonly portraitUrl = signal('');
+  private portraitRevision = 0;
+
+  /** 同步場景與頭像的外觀。頭像失敗時保留姓名縮寫，不阻擋場景載入。 */
   private loadLook(scene: PlazaScene, manifest: AssetManifest, character: Character): Promise<void> {
     const parts = buildPaperdollLook(manifest, character, this.stash().inventory, wornCosmetics(this.cosmetics(), character.id));
+    const revision = ++this.portraitRevision;
+    void battlePortraitUrl(manifest, character.look, parts).then((url) => {
+      // 裝備切換可能比素材載入快，只接受目前場景最後一次請求。
+      if (!this.destroyed && this.scene === scene && revision === this.portraitRevision) {
+        this.portraitUrl.set(url);
+      }
+    });
     const pet = character.pet ? petSpriteId(this.pets(), character.pet) : undefined;
     return scene.setPlayerLook(character.look, parts, pet, hasHunterFalcon(character));
   }

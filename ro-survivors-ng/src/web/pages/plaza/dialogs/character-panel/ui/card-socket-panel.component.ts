@@ -8,7 +8,7 @@ import {
   scoreCard, type CardDefinition,
 } from '@game/items';
 import type { Character } from '@game/characters';
-import { formatKeyedGearName } from '@web/ui/item';
+import { formatKeyedGearName, gearSlotId, GEAR_SLOT_LABEL_KEYS } from '@web/ui/item';
 import { getEquipmentById } from '@game/equipment';
 import { buildGearTooltip, cardSlotRow } from '@web/ui/inspect-gear';
 import { ExpandedContentSetting } from '@web/adapters/settings';
@@ -22,6 +22,7 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
 /** 供角色視窗各分頁嵌入的插卡詳情，共用庫存、選擇與卡片提示。 */
 @Component({
   selector: 'ro-card-socket-panel',
+  host: { '[class.album]': 'albumView()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RoGearIconComponent, RoGearSocketRowComponent, RoButtonDirective, RoQualityTooltipDirective, TranslatePipe],
   template: `
@@ -34,6 +35,11 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
       <ro-gear-icon [itemId]="gear().itemId" [quality]="gear().quality" [size]="inventoryView() ? 'large' : 'small'" />
       <div>
         <b class="quality-name" [attr.data-quality]="gear().quality ?? 0">{{ gearName() }}</b>
+        @if (albumView()) {
+          <small>{{ gearSlotLabel() | translate }}
+            <span class="slot-marks" aria-hidden="true">@for (id of slots(); track $index) { {{ id === null ? '◇' : '◆' }} }</span>
+          </small>
+        }
         @if (inventoryView()) { <small>{{ gearTooltip().body?.subtitle }}</small> }
       </div>
       @if (inventoryView()) { <span class="inv-count">{{ gearTooltip().body?.detailFooter?.badge }}</span> }
@@ -57,8 +63,9 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
             <small>{{ 'character.inventory.returnHint' | translate }}</small>
           </div>
         }
+        @if (albumView()) { <b>{{ cardName(activeCard()!) }}</b> }
         <button type="button" roButton size="small" (click)="removed.emit(activeIndex())">
-          {{ 'equipment.actions.unequip' | translate }}
+          {{ (albumView() ? 'character.cards.removeCard' : 'equipment.actions.unequip') | translate }}
         </button>
       </div>
     } @else if (inventoryView()) {
@@ -69,6 +76,9 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
         <h3>{{ 'character.inventory.availableCards' | translate }} <span class="inv-count">{{ candidates().length }}</span></h3>
         <small>{{ (activeCard() === null ? 'character.inventory.scoreOrder' : 'character.inventory.replaceHint') | translate }}</small>
       </div>
+    }
+    @if (albumView() && activeCard() === null) {
+      <h3>{{ 'character.inventory.availableCards' | translate }}</h3>
     }
     <div class="sock-candidates">
       @for (entry of candidates(); track entry.card.id) {
@@ -82,7 +92,7 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
           @if (entry.preview?.icon; as art) { <img [src]="art" alt="" /> }
           <span class="candidate-copy">
             <span class="quality-name" [attr.data-quality]="entry.card.tier - 1">{{ cardName(entry.card.id) }}</span>
-            @if (entry.preview?.bonus; as bonus) { <small>{{ bonus }}</small> }
+            @if (inventoryView() && entry.preview?.bonus; as bonus) { <small>{{ bonus }}</small> }
           </span>
           <span class="muted-small">GS +{{ entry.score }} · ×{{ entry.count }}</span>
         </button>
@@ -97,6 +107,58 @@ import { cardPanelEffects, gearCardSlots } from '../model/card-panel-details';
       min-width: 0;
       max-width: 300px;
     }
+    :host(.album) {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      max-width: none;
+      flex: 1;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    :host(.album) {
+      .sock-heading, h3 {
+        margin: 0;
+        padding-bottom: 7px;
+        border-bottom: 1px solid var(--ro-line);
+      }
+      h2, h3 { font-size: var(--fs-lg); color: var(--ro-blue-3); }
+      .sock-heading button, .sock-remove-bar button { margin: 0; min-height: 28px; }
+      .sock-gear-head {
+        border: 1px solid var(--ro-line);
+        border-radius: 11px;
+        margin: 0;
+        padding: 9px;
+        overflow-wrap: anywhere;
+        font-size: var(--fs-lg);
+      }
+      .sock-gear-head small { display: block; color: var(--ro-muted); }
+      .slot-marks { margin-inline-start: 8px; color: light-dark(#9361c0, #debbf7); letter-spacing: 2px; }
+      .sock-row { gap: 6px; margin: 0; }
+      .sock-remove-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0;
+        color: var(--ro-blue-3);
+      }
+      .sock-remove-bar button { color: var(--danger); border-color: currentColor; }
+      .sock-candidates { max-height: none; min-height: 88px; gap: 6px; }
+      .sock-cand {
+        min-height: 38px;
+        flex: none;
+        flex-wrap: nowrap;
+        gap: 9px;
+        padding: 3px 9px;
+        font-size: 13px;
+        border-radius: 11px;
+      }
+      .sock-cand img { width: 22px; height: 29px; border-radius: 3px; object-fit: cover; }
+      .candidate-copy { flex: 1; overflow-wrap: anywhere; }
+      .muted-small { font-size: var(--fs-md); white-space: nowrap; }
+    }
+
     :host-context(ro-equip-tab),
     :host-context(ro-inv-tab) {
       max-width: none;
@@ -179,6 +241,8 @@ export class CardSocketPanelComponent {
   private readonly heading = viewChild<ElementRef<HTMLHeadingElement>>('heading');
 
   readonly inventoryView = input(false);
+  readonly albumView = input(false);
+  protected readonly gearSlotLabel = computed(() => GEAR_SLOT_LABEL_KEYS[gearSlotId(this.gear())]);
   readonly gear = input.required<GearInstance>();
   readonly stock = input.required<AccountStash['cards']>();
   readonly job = input.required<Character['job']>();
@@ -220,7 +284,7 @@ export class CardSocketPanelComponent {
       .filter((card) => (stock[card.id] ?? 0) > 0 && canCardFitGearSlot(card, def.slot))
       .map((card) => ({
         card, count: stock[card.id] ?? 0, score: scoreCard(card, job),
-        preview: this.inventoryView()
+        preview: this.inventoryView() || this.albumView()
           ? cardSlotRow(card.id, this.manifest.manifest(), (key, args) => this.i18n.t(key, args))
           : null,
       }))

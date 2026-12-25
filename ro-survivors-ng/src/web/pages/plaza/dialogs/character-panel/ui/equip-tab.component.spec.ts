@@ -190,13 +190,10 @@ describe('ro-equip-tab 裝備欄與角色摘要', () => {
     expect(empty.querySelector('ro-gear-icon, .slot-refine')).toBeNull();
   });
 
-  it('顯示父層傳入的總分與角色的六項基本屬性', async () => {
+  it('角色區保留六項基本屬性並避免重複顯示總分', async () => {
     const { fixture, character } = await setup();
-    fixture.componentRef.setInput('totalGearScore', 208);
-    fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('.avatar-gs')?.textContent)
-      .toContain(TestBed.inject(TranslateService).t('equipment.panel.totalGs', { score: 208 }));
+    expect(root.querySelector('.avatar-gs')).toBeNull();
     expect([...root.querySelectorAll('.stat-grid dd')].map((el) => el.textContent))
       .toEqual((['str', 'agi', 'vit', 'int', 'dex', 'luk'] as const).map((stat) => String(character.stats[stat])));
   });

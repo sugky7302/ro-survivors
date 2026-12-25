@@ -42,6 +42,13 @@
     "explorer": "Piezas de explorador"
   },
   "cards": {
+    "windowTitle": "Cartas del personaje",
+    "album": "Álbum",
+    "kinds": "{count} tipos",
+    "owned": "{count} cartas",
+    "details": "Detalles de la carta",
+    "compatible": "Equipo compatible",
+    "removeCard": "Quitar carta",
     "empty": "Sin cartas. Cada monstruo puede soltar la suya.",
     "emptyFilter": "Nada de este tipo.",
     "emptySocket": "No tienes cartas que encajen en este tipo de equipo."
@@ -265,6 +272,11 @@
     }
   },
   "panel": {
+    "identity": "{name} · {job} · Base Lv {level} / Job Lv {jobLevel}",
+    "statsLeft": "Atributos {n}",
+    "talentsLeft": "Talentos {n}",
+    "wallet": "Puntos Kafra {n}",
+    "gs": "GS {n}",
     "equipmentOwner": "{name}　Nv. {level} {job}",
     "equipmentTitle": "Equipo del personaje",
     "backToProntera": "Volver a Prontera",
@@ -280,18 +292,26 @@
   },
   "stats": {
     "allocationHint": "+: subir · Clic derecho en +: subir 10 · −: bajar",
+    "allocationHintTouch": "+: subir · Mantén pulsado +: subir 10 · −: bajar",
+    "base": "Base",
     "cooldownSuffix": "de enfriamiento",
     "cost": "coste",
     "damageSuffix": "de daño",
+    "groupAttack": "Ataque",
+    "groupReward": "Recompensas",
+    "groupSurvival": "Supervivencia",
+    "groupTempo": "Ritmo",
     "inARun": "En partida",
     "instant": "instantáneo",
     "max": "máx.",
     "pointsLeft": "Puntos restantes:",
     "resetStats": "Reiniciar estadísticas",
     "scale": "escala",
-    "stats": "Estadísticas"
+    "stats": "Estadísticas",
+    "withEquipment": "Con equipo"
   },
   "expedition": {
+    "pending": "Cambios sin aplicar · Núcleo: {core} · Desterradas: {count}",
     "activeSlots": "Ranuras activas",
     "basic": "Ataque básico",
     "points": "Talentos usados / libres",

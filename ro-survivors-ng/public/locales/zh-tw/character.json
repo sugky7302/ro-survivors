@@ -42,6 +42,13 @@
     "explorer": "探索套裝件數"
   },
   "cards": {
+    "windowTitle": "角色卡片冊",
+    "album": "卡片冊",
+    "kinds": "{count} 種",
+    "owned": "持有 {count} 張",
+    "details": "卡片詳情",
+    "compatible": "可插卡的裝備",
+    "removeCard": "卸下卡片",
     "empty": "沒有卡片。每種怪物都會掉落自己的卡片。",
     "emptyFilter": "沒有這類物品。",
     "emptySocket": "你沒有適合這類裝備的卡片。"
@@ -271,6 +278,11 @@
     }
   },
   "panel": {
+    "identity": "{name} · {job} · Base Lv {level} / Job Lv {jobLevel}",
+    "statsLeft": "剩餘點數 {n}",
+    "talentsLeft": "剩餘天賦 {n}",
+    "wallet": "卡普拉點數 {n}",
+    "gs": "GS {n}",
     "equipmentOwner": "{name}　Lv. {level} {job}",
     "equipmentTitle": "角色裝備",
     "backToProntera": "返回普隆德拉",
@@ -286,18 +298,26 @@
   },
   "stats": {
     "allocationHint": "+：提升 · 在 + 上按右鍵：提升 10 · −：降低",
+    "allocationHintTouch": "+：提升 · 長按 +：提升 10 · −：降低",
+    "base": "基礎",
     "cooldownSuffix": "冷卻",
     "cost": "費用",
     "damageSuffix": "傷害",
+    "groupAttack": "攻擊",
+    "groupReward": "收益",
+    "groupSurvival": "生存",
+    "groupTempo": "節奏",
     "inARun": "本局中",
     "instant": "瞬發",
     "max": "最大",
     "pointsLeft": "剩餘點數：",
     "resetStats": "重置素質",
     "scale": "比例",
-    "stats": "素質"
+    "stats": "素質",
+    "withEquipment": "含裝備"
   },
   "expedition": {
+    "pending": "未套用變更：核心設為{core}、已放逐 {count} 招",
     "activeSlots": "主動技能格",
     "basic": "普攻",
     "points": "天賦 已用／剩餘",

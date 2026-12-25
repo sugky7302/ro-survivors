@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { TranslateService } from '@web/adapters/locale';
+import { BASE_LEVEL_CAP, baseExperienceToNext, jobExperienceToNext, normalizeCharacter } from '@game/characters';
 import { PLAZA_NPCS } from '@game/stages';
 import { PlazaHudComponent } from './plaza-hud.component';
 import { useLocaleFixtures } from '@web/adapters/locale/testing';
@@ -8,18 +9,43 @@ import { useLocaleFixtures } from '@web/adapters/locale/testing';
 useLocaleFixtures();
 
 describe('PlazaHudComponent', () => {
+  const hero = normalizeCharacter({
+    id: 'hud', slot: 0, name: 'Legacy Marina', job: 'swordsman',
+    look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 }, record: {},
+  });
+
+  /** 建立具備角色與 NPC 的廣場畫面，供互動及進度測試共用。 */
   async function createHud(nearNpcId?: string, promptLabel = 'npc.interact.captain') {
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
-    await i18n.preloadDomains(['plaza', 'npc']);
+    await i18n.preloadDomains(['plaza', 'npc', 'job']);
     const fixture = TestBed.createComponent(PlazaHudComponent);
     fixture.componentRef.setInput('npcs', PLAZA_NPCS.slice(0, 3));
-    fixture.componentRef.setInput('playerName', 'Legacy Marina');
+    fixture.componentRef.setInput('character', hero);
     fixture.componentRef.setInput('nearNpcId', nearNpcId);
     fixture.componentRef.setInput('promptLabel', promptLabel);
     fixture.detectChanges();
     return { fixture, hud: fixture.componentInstance, el: fixture.nativeElement as HTMLElement };
   }
+
+  it('依角色資料更新頭像、職業與兩種經驗，滿級時顯示全滿', async () => {
+    const { fixture, el } = await createHud();
+    expect(el.querySelector('.town-portrait')?.textContent?.trim()).toBe('L');
+    expect(el.querySelector('.town-identity')?.textContent).toContain('劍士');
+    fixture.componentRef.setInput('portraitUrl', 'data:image/png;base64,AA==');
+    fixture.componentRef.setInput('character', {
+      ...hero, exp: baseExperienceToNext(hero.level) * 0.65,
+      jobExp: jobExperienceToNext(hero.jobLevel, hero) * 0.35,
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('.town-portrait img')).not.toBeNull();
+    const levels = el.querySelectorAll('.town-level');
+    expect(levels[0].textContent).toContain('65.0%');
+    expect(levels[1].textContent).toContain('35.0%');
+    fixture.componentRef.setInput('character', { ...hero, level: BASE_LEVEL_CAP, exp: 0 });
+    fixture.detectChanges();
+    expect(levels[0].textContent).toContain('100.0%');
+  });
 
   it('顯示地名橫幅（普隆德拉 / 噴泉廣場）、右上角快捷鍵按鈕，且無小地圖', async () => {
     const { el } = await createHud();
