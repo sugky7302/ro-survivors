@@ -1,5 +1,7 @@
 {
   "hud": {
+    "baseLevel": "Base Lv",
+    "jobLevel": "Job Lv",
     "southGate": "Portão sul de Prontera",
     "goSouthGate": "Ir ao portão sul",
     "returnToPlaza": "Voltar à praça",

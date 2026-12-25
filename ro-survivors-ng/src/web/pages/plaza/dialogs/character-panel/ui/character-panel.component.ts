@@ -1,9 +1,8 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import { ExpeditionTabComponent } from './expedition-tab.component';
 /**
  * 角色綜合面板主元件（web/pages/plaza/dialogs/character-panel，對齊原作 #charpanel）。
- * 提供 Base/Job 進度、Gearscore、八個分頁、配裝方案與 ESC 關閉。
+ * 提供 Base/Job 等級、Gearscore、八個分頁、配裝方案與 ESC 關閉。
  */
 
 import {
@@ -19,10 +18,11 @@ import {
   model,
   output,
   signal,
+  viewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import {
-  baseExperienceToNext, canRaiseStat, initialStats, jobExperienceToNext,
+  canRaiseStat, initialStats,
   remainingStatPoints,
   STAT_MINIMUM,
   type Character, type PrimaryStat, saveTalentLoadout, deleteTalentLoadout, validTalentLoadout,
@@ -70,8 +70,7 @@ import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import {
   OverlayHostComponent, OverlayService,
   RoButtonDirective,
-  RoTabsComponent, RoWindowComponent,
-  type RoTabItem,
+  RoWindowComponent,
 } from '@web/ui/controls';
 import { equipmentNameKey } from '@web/ui/item';
 import { LoadoutPresetsDialogComponent } from '@web/ui/loadout-presets';
@@ -80,6 +79,7 @@ import { PetRosterComponent } from '@web/ui/manage-pets';
 import { gearCardSlots } from '../model/card-panel-details';
 import type { CharacterPanelChangeEvent, CharacterPanelTab } from '../model/character-panel.types';
 import { CardSocketPanelComponent } from './card-socket-panel.component';
+import { CharacterHeaderComponent } from './character-header.component';
 import { CardsTabComponent } from './cards-tab.component';
 import { EquipTabComponent } from './equip-tab.component';
 import { InvTabComponent } from './inv-tab.component';
@@ -93,10 +93,9 @@ import { TalentsTabComponent } from './talents-tab.component';
   encapsulation: ViewEncapsulation.None,
   providers: [OverlayService],
   imports: [
-    NgTemplateOutlet,
     OverlayHostComponent,
     RoWindowComponent,
-    RoTabsComponent,
+    CharacterHeaderComponent,
     RoButtonDirective,
     TranslatePipe,
     EquipTabComponent,
@@ -116,73 +115,20 @@ import { TalentsTabComponent } from './talents-tab.component';
   template: `
     @let equipment = activeTab() === 'equip';
     @let inventory = activeTab() === 'inv';
+    @let album = activeTab() === 'cards';
     <ro-window
       class="panel-window"
       [class.cp-fixed-actions]="activeTab() === 'stats' || activeTab() === 'talents'"
       [class.cp-inventory]="inventory"
       [class.cp-equipment]="equipment"
-      [windowTitle]="inventory ? ('character.inventory.windowTitle' | translate)
-        : equipment ? ('character.panel.equipmentTitle' | translate) : panelTitle()"
-      [closable]="inventory || equipment"
-      [closeLabel]="'global.close' | translate"
-      (closed)="closed.emit()"
+      [class.cp-cards]="album"
     >
-      <ng-container roWindowHeaderExtra>
-        @if (equipment) {
-          <span class="cp-owner" [title]="baseExpText()">{{ equipmentOwner() }}</span>
-          <ng-container [ngTemplateOutlet]="progress" />
-        } @else if (inventory) {
-          <span class="cp-owner">{{ panelTitle() }}</span>
-          <span class="cp-wallet">{{ inventoryBalance() }}</span>
-        }
-      </ng-container>
-
-      <ng-template #progress>
-        <div class="cp-header">
-          <b class="cp-lv">Base Lv {{ character().level }}</b>
-          <div class="bar exp cp-exp" [title]="baseExpText()">
-            <div [style.width.%]="baseExpPct()"></div>
-          </div>
-          <div class="muted exp-text">{{ baseExpText() }}</div>
-          <div class="cp-points">
-            @if (statPointsLeft() > 0) {
-              <button type="button" class="points-pill" data-points="stats" (click)="onTabChange('stats')">
-                {{ 'character.stats.pointsLeft' | translate }} {{ statPointsLeft() }}
-              </button>
-            }
-          </div>
-
-          <b class="cp-lv cp-job-level" [title]="jobExpText()">Job Lv {{ character().jobLevel }}</b>
-          <div class="bar exp job cp-exp" [title]="jobExpText()">
-            <div [style.width.%]="jobExpPct()"></div>
-          </div>
-          <div class="muted exp-text">{{ jobExpText() }}</div>
-          <div class="cp-points">
-            @if (talentPointsLeft() > 0) {
-              <button type="button" class="points-pill" data-points="talents" (click)="onTabChange('talents')">
-                {{ talentPointsText() }}
-              </button>
-            }
-          </div>
-        </div>
-      </ng-template>
-      @if (!inventory && !equipment) {
-        <ng-container [ngTemplateOutlet]="progress" />
-      }
-
-      <div class="cp-tabrow">
-        <ro-tabs
-          [tabs]="tabItems()"
-          [activeId]="activeTab()"
-          (activeIdChange)="onTabChange($event)"
-        />
-        @if (!equipment) {
-          <div class="gs-total">
-            <span>{{ 'character.panel.gearscore' | translate }}</span>
-            <b>{{ totalGearScore() }}</b>
-          </div>
-        }
-      </div>
+      <ro-character-header
+        [title]="panelTitle()" [activeTab]="activeTab()" [hasNewEquip]="hasNewEquip()"
+        [statPointsLeft]="statPointsLeft()" [talentPointsLeft]="talentPointsLeft()"
+        [kafra]="stash().kafra" [totalGearScore]="totalGearScore()"
+        (tabChange)="onTabChange($event)"
+      />
 
       <div class="cp-tab-body">
         @switch (activeTab()) {
@@ -193,7 +139,6 @@ import { TalentsTabComponent } from './talents-tab.component';
           }
           @case ('equip') {
             <ro-equip-tab
-              [totalGearScore]="totalGearScore()"
               [socketPanel]="socketGear() ? socketPanel : null"
               [character]="character()"
               [stash]="stash()"
@@ -272,7 +217,8 @@ import { TalentsTabComponent } from './talents-tab.component';
       <ng-template #socketPanel>
         @if (socketGear(); as gear) {
           <ro-card-socket-panel
-            [inventoryView]="activeTab() === 'inv'"
+            [inventoryView]="inventory"
+            [albumView]="album"
             [gear]="gear"
             [stock]="stash().cards"
             [job]="character().job"
@@ -284,12 +230,20 @@ import { TalentsTabComponent } from './talents-tab.component';
       </ng-template>
 
       <div roWindowFooter class="btn-row pad cp-foot">
-        @if (activeTab() === 'inv') {
-          <ng-container [ngTemplateOutlet]="progress" />
+        @if (expeditionTab(); as tab) {
+          @if (expeditionDraft()) {
+            <span class="cp-pending" role="status">
+              {{ 'character.expedition.pending' | translate: {
+                core: (tab.coreName() | translate), count: tab.plan().banished.length
+              } }}
+            </span>
+          }
+          <div class="cp-actions">
+            <button type="button" roButton (click)="expeditionDraft.set(undefined)">{{ 'global.cancel' | translate }}</button>
+            <button type="button" roButton variant="primary" (click)="tab.save()">{{ 'character.expedition.apply' | translate }}</button>
+          </div>
         }
-        <button type="button" roButton (click)="closed.emit()">
-          {{ 'character.panel.backToProntera' | translate }}
-        </button>
+        <button type="button" roButton class="cp-close" (click)="closed.emit()">{{ 'global.close' | translate }}</button>
       </div>
     </ro-window>
 
@@ -374,31 +328,13 @@ export class CharacterPanelComponent {
     isValidClothDye: (cloth) => this.canUsePresetDye(cloth),
   }));
 
-  protected readonly inventoryBalance = computed(() =>
-    this.i18n.t('npc.currency.kafraAmount', { n: this.stash().kafra.toLocaleString(this.i18n.locale()) }),
-  );
-
-  protected readonly equipmentOwner = computed(() => {
-    const character = this.character();
-    return this.i18n.t('character.panel.equipmentOwner', {
-      name: character.name, level: character.level, job: this.jobDisplayName(character),
+  protected readonly expeditionTab = viewChild(ExpeditionTabComponent);
+  readonly panelTitle = computed(() => {
+    const hero = this.character();
+    return this.i18n.t('character.panel.identity', {
+      name: hero.name, job: this.jobDisplayName(hero), level: hero.level, jobLevel: hero.jobLevel,
     });
   });
-
-  readonly panelTitle = computed(
-    () => `${this.character().name} · ${this.jobDisplayName(this.character())}`,
-  );
-
-  readonly baseExpNeeded = computed(() => Math.max(1, baseExperienceToNext(this.character().level)));
-  readonly jobExpNeeded = computed(() => Math.max(1, jobExperienceToNext(this.character().jobLevel, this.character())));
-  readonly baseExpText = computed(() => `${this.character().exp} / ${this.baseExpNeeded()} EXP`);
-  readonly jobExpText = computed(() => `${this.character().jobExp} / ${this.jobExpNeeded()} EXP`);
-  readonly baseExpPct = computed(() =>
-    Math.min(100, Math.round((this.character().exp / this.baseExpNeeded()) * 100)),
-  );
-  readonly jobExpPct = computed(() =>
-    Math.min(100, Math.round((this.character().jobExp / this.jobExpNeeded()) * 100)),
-  );
 
   readonly statPointsLeft = computed(() =>
     remainingStatPoints(this.character().level, this.character().stats),
@@ -412,12 +348,6 @@ export class CharacterPanelComponent {
     ),
   );
 
-  readonly talentPointsText = computed(() => {
-    const n = this.talentPointsLeft();
-    const key = n === 1 ? 'talent.panel.point' : 'talent.panel.points';
-    return this.i18n.translate(key, { n });
-  });
-
   readonly totalGearScore = computed(() =>
     computeCharacterGearScore(this.character(), this.stash()),
   );
@@ -425,20 +355,6 @@ export class CharacterPanelComponent {
   readonly hasNewEquip = computed(() =>
     hasNewEquipmentForCharacter(this.character(), this.stash()),
   );
-
-  readonly tabItems = computed<readonly RoTabItem[]>(() => {
-    const hasNew = this.hasNewEquip();
-    return [
-      { id: 'equip', label: this.i18n.translate('character.tabs.equipment'), hasNew },
-      { id: 'expedition', label: this.i18n.translate('character.tabs.expedition') },
-      { id: 'inv', label: this.i18n.translate('character.tabs.inventory'), hasNew },
-      { id: 'cards', label: this.i18n.translate('character.tabs.cards') },
-      { id: 'pets', label: this.i18n.translate('character.tabs.pets') },
-      { id: 'cos', label: this.i18n.translate('character.tabs.cosmetics') },
-      { id: 'stats', label: this.i18n.translate('character.tabs.status') },
-      { id: 'talents', label: this.i18n.translate('character.tabs.job') },
-    ];
-  });
 
   /** 優先關閉配裝視窗或插卡面板，再由外層對話框處理角色視窗的 Escape。原生確認視窗自行處理 Escape。 */
   onNestedEscape(event: Event): void {
@@ -457,9 +373,9 @@ export class CharacterPanelComponent {
   }
 
   /** 切換分頁時結束目前分頁的插卡操作。 */
-  onTabChange(tabId: string): void {
+  onTabChange(tabId: CharacterPanelTab): void {
     if (tabId !== this.activeTab()) this.resetSocketPanel();
-    this.activeTab.set(tabId as CharacterPanelTab);
+    this.activeTab.set(tabId);
   }
 
   /** 標記裝備已閱。背包選取新裝備時回到一般詳情。 */

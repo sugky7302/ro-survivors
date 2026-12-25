@@ -50,10 +50,6 @@
     </article>
   }
 </div>
-<div class="actions">
-  <button type="button" roButton (click)="draft.set(undefined)">{{ 'global.cancel' | translate }}</button>
-  <button type="button" roButton variant="primary" (click)="save()">{{ 'character.expedition.apply' | translate }}</button>
-</div>
 <details>
   <summary>{{ 'skill.timing.title' | translate }}</summary>
   @for (skill of details(); track skill.id) {

@@ -111,8 +111,6 @@ export class EquipTabComponent {
   readonly character = input.required<Character>();
   readonly wornCosmetics = input<WornCosmetics>({});
   readonly stash = input.required<AccountStash>();
-  /** 全身裝備分數，由角色面板計算後傳入。 */
-  readonly totalGearScore = input(0);
   /** 插卡時原地取代已穿戴詳情。 */
   readonly socketPanel = input<TemplateRef<unknown> | null>(null);
   readonly otherCharacters = input<

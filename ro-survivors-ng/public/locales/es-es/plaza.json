@@ -1,5 +1,7 @@
 {
   "hud": {
+    "baseLevel": "Base Lv",
+    "jobLevel": "Job Lv",
     "southGate": "Puerta sur de Prontera",
     "goSouthGate": "Ir a la puerta sur",
     "returnToPlaza": "Volver a la plaza",
