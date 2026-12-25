@@ -1,3 +1,4 @@
+import { atMeleeContact, meleeDeathSounds, type MeleeContact } from '../events/melee-contact';
 import { getMonsterAttributes, MonsterRace } from '../monsters';
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import { triggerAt } from './battle-gear-triggers';
@@ -82,7 +83,9 @@ function applyFrostCoffinBurst(
 }
 
 /** 處理擊殺獎勵與掉落。轉換冰箭保留裝備的擊殺效果，跳過擊殺天賦。 */
-export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false, convertedBolt = false): void {
+export function killMonster(
+  this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false, convertedBolt = false, melee?: MeleeContact,
+): void {
   if (monster.dead) return;
   monster.dead = true;
   monster.hp = 0;
@@ -103,7 +106,12 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     if (this.gearEffectRules === 2 && monster.statuses.freezeMs > 0) {
       triggerFrostCoffin.call(this, monster, 2);
     }
-  })) return;
+  })) {
+    // 潮柱使用特殊擊殺入口，最後一筆移除事件仍須等這次武器接觸。
+    const death = this.events.at(-1);
+    if (death?.type === 'monster_die' && death.monsterId === monster.id) atMeleeContact(death, melee);
+    return;
+  }
 
   if (!suppressProcs && this.gearTriggers.length) {
     triggerAt(this, TriggerEvent.OnKill, monster.x, monster.y);
@@ -114,7 +122,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     this.events.push({ type: 'announce', key: 'battle.ui.nameLine', args: {
       name: monster.def.announcementNameKey ?? monster.def.name, line: monster.def.flee.line,
     } });
-    this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 34, fx: 'fx_smoke', durationMs: 500 });
+    this.events.push(atMeleeContact({ type: 'fx', x: monster.x, y: monster.y, radius: 34, fx: 'fx_smoke', durationMs: 500 }, melee));
   }
 
   // 原作 killEnemy：`const s = e.def.flee ? void 0 : this.dieSounds.get(e.def.id); s && H.play(s, .3, 3)`。
@@ -123,7 +131,9 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     const volume = this.config.isStory
       ? stageRegistry.resolve(this.waveState.script.stageId)?.encounter?.storyDeathVolume?.(monster.defId)
       : undefined;
-    this.events.push({ type: 'sfx', sound: dieSound, volume: volume ?? 0.3, limit: 3 });
+    const sound = atMeleeContact({ type: 'sfx', sound: dieSound, volume: volume ?? 0.3, limit: 3 }, melee);
+    if (melee) meleeDeathSounds.add(sound);
+    this.events.push(sound);
   }
 
   if (!convertedBolt && !suppressProcs) runKillHooks(this.buildTalentHookHost(this.getBuffSnapshot()), this.toHitHookTarget(monster));
@@ -180,14 +190,14 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
 
   if (this.endless) {
     registerEndlessKill(this.endless, monster.id);
-    this.events.push({
+    this.events.push(atMeleeContact({
       type: 'monster_die',
       monsterId: monster.id,
       defId: monster.defId,
       tier: monster.tier,
       x: monster.x,
       y: monster.y,
-    });
+    }, melee));
     return;
   }
 
@@ -294,7 +304,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     x: monster.x,
     y: monster.y,
   };
-  this.events.push(death);
+  this.events.push(atMeleeContact(death, melee));
   // 沿用本次擊殺的座標。事件留給呈現端，只有通過死亡防重檢查的這一步能推進劇情。
   if (this.config.isStory) this.config.storyController?.defeated(death.defId, death);
 }

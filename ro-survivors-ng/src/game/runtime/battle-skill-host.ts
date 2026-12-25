@@ -1,3 +1,4 @@
+import { legacyMeleeFeedback, meleeContacts, type MeleeContact } from '../events/melee-contact';
 import { activeMirror, createMirrorImage } from '../skills/mirror-image';
 import { inSkillCone } from '../skills/skill-cone-targets';
 import { BASIC_ATTACK_CAST_SOUNDS, skillCastVolume, thunderstormImpactSound } from '../skills/battle-skill-audio';
@@ -97,6 +98,7 @@ export function dealSkillDamage(this: BattleSkillHost, params: Parameters<SkillE
     part: params.part,
     numberSeries: params.numberSeries,
     feedbackDelayMs: params.feedbackDelayMs,
+    meleeContact: params.meleeContact,
     skillAtom: params.skillAtom,
     hitContext: params.hitContext,
     isBasic: params.isBasic,
@@ -153,12 +155,12 @@ export function spawnSkillProjectile(this: BattleSkillHost, p: SkillProjectileSp
 /** 將新舊技能特效交給相同的視覺事件及震動規則。 */
 export function emitSkillFx(
   this: BattleSkillHost,
-  x: number, y: number, radius: number, fx: string, durationMs: number | undefined, target?: SkillPoint,
+  x: number, y: number, radius: number, fx: string, durationMs: number | undefined, target?: SkillPoint, deferredMelee?: MeleeContact,
   ): void {
-  this.events.push({
-    type: 'fx', x, y, radius, fx, durationMs,
-    ...(target && { targetX: target.x, targetY: target.y }),
-  });
+  const event = { type: 'fx' as const, x, y, radius, fx, durationMs,
+    ...(target && { targetX: target.x, targetY: target.y }) };
+  if (deferredMelee) legacyMeleeFeedback.add(event);
+  this.events.push(event);
   if (fx === 'fx_bash_slam') this.events.push({
     type: 'boss_area_fx', area: { kind: 'circle', x, y, radius }, style: 'charge',
   });
@@ -323,7 +325,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     grantShield: (amount) => {
       this.shield = Math.max(this.shield, amount);
     },
-    emitSkillCast: (skillId, dirX, dirY, isCast) => {
+    emitSkillCast: (skillId, dirX, dirY, isCast, melee) => {
       if (skillId === 'enlarge_weight') this.emitShake(200, 6);
       if (skillId === 'demoralizing_shout') {
         this.emitShake(180, 3);
@@ -338,7 +340,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
       } else {
         this.attackAnimMs = 220;
       }
-      this.events.push({
+      const event = {
         type: 'skill_cast',
         skillId,
         x: this.playerX,
@@ -346,12 +348,16 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
         dirX,
         dirY,
         castAction: isCast ? 'cast' : 'attack',
-      });
+      } as const;
+      if (melee) meleeContacts.set(event, melee);
+      this.events.push(event);
     },
     emitMultiCast: (count) => this.events.push({ type: 'multi_cast', count }),
-    emitFx: (x, y, radius, fx, durationMs, target) => this.emitSkillFx(x, y, radius, fx, durationMs, target),
-    emitSfx: (sound, volume, limit) => {
-      this.events.push({ type: 'sfx', sound, volume, ...(limit !== undefined && { limit }) });
+    emitFx: (x, y, radius, fx, durationMs, target, melee) => this.emitSkillFx(x, y, radius, fx, durationMs, target, melee),
+    emitSfx: (sound, volume, limit, melee) => {
+      const event = { type: 'sfx' as const, sound, volume, ...(limit !== undefined && { limit }) };
+      if (melee) legacyMeleeFeedback.add(event);
+      this.events.push(event);
     },
     emitAreaFx: (area, style) => this.events.push({ type: 'boss_area_fx', area, style }),
     scheduleAction: (delayMs, fn) => {
