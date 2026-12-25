@@ -5,10 +5,18 @@ export interface HpBarTone {
   readonly l: number;
 }
 
-/** 依生命比例取得色調。護盾和繪製寬度不參與判斷。 */
+/** 依實際生命比例取得玩家兩處血條的色調。護盾和繪製寬度不參與判斷。 */
 export function hpBarTone(ratio: number): HpBarTone {
   const hp = Number.isFinite(ratio) ? Math.min(1, Math.max(0, ratio)) : 0;
-  if (hp >= 0.5) return { h: 212, s: 85, l: Math.max(54, 22 + 40 * hp) };
+  if (hp >= 0.5) {
+    const fullHealthProgress = (hp - 0.5) * 2;
+    // 從亮藍經青色移至鮮綠，維持高飽和度，避免中段混成灰色。
+    return {
+      h: 212 - 72 * fullHealthProgress,
+      s: 85 + 3 * fullHealthProgress,
+      l: 54 + 2 * fullHealthProgress,
+    };
+  }
   if (hp <= 0.25) return { h: 0, s: 100, l: 62 };
   const warning = (0.5 - hp) * 4;
   return { h: 38 - 26 * warning, s: 100, l: 54 + 2 * warning };

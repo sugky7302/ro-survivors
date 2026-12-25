@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { hpBarTone, playerBarSegments } from './hp-bar-color';
 
 describe('玩家血條顏色與護盾', () => {
-  it('半血維持亮藍，半血以下切換到暖色', () => {
-    expect(hpBarTone(0.5)).toEqual({ h: 212, s: 85, l: 54 });
+  it.each([
+    [1, { h: 140, s: 88, l: 56 }],
+    [0.75, { h: 176, s: 86.5, l: 55 }],
+    [0.5, { h: 212, s: 85, l: 54 }],
+  ])('生命比例 %s 使用鮮綠至亮藍的色調', (ratio, tone) => {
+    expect(hpBarTone(ratio)).toEqual(tone);
+  });
+
+  it('半血以下沿用暖色', () => {
     expect(hpBarTone(0.45)).toEqual({ h: 32.8, s: 100, l: 54.4 });
-    expect(hpBarTone(1)).toEqual({ h: 212, s: 85, l: 62 });
   });
 
   it('四分之一血與更低血量使用亮紅', () => {
