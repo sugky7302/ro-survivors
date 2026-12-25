@@ -1,4 +1,4 @@
-<div id="opt-tabs">
+<div id="opt-tabs" (focusin)="revealFocusedTab($event)">
   <ro-tabs
     appearance="raised"
     [tabs]="tabs()"

@@ -4,6 +4,7 @@
 #opt-tabs {
   margin-bottom: 10px;
   overflow-x: auto;
+  scroll-padding-inline: 4px;
 }
 #opt-tabs > ro-tabs {
   --tab-white-space: nowrap;
