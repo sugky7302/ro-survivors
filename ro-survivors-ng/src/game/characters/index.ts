@@ -4,7 +4,7 @@ export {
 } from './character.types';
 export {
   CHARACTER_JOB_REFERENCES, CHARACTER_STORAGE_KEY, DEFAULT_CHARACTER_LOOK, MAX_CHARACTERS, characterJob, createCharacter,
-  hasHunterFalcon, isCharacterRosterV1, isCharacterV1, migrateStandalonePromotion, moveCharacter, normalizeCharacter, removeCharacter, renameCharacter,
+  hasHunterFalcon, isCharacterRosterV1, isCharacterV1, isPlayableJob, migrateStandalonePromotion, moveCharacter, normalizeCharacter, removeCharacter, renameCharacter,
   settleCharacterRun, sortCharacters,
 } from './character.rules';
 export type { CharacterCreation, CharacterRunResult } from './character.rules';

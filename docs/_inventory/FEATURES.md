@@ -65,7 +65,7 @@
 | C6 | `cards` | 卡片收藏、插卡、拔卡 | `entities/card` 加 `features/socket-card` | 保留 | t27 §8.3、t28 #9 |
 | C7 | `stats` | 六維素質配點、衍生屬性、雷達圖、重置 | `features/allocate-stats` | 保留 | t28 #9 |
 | C8 | `talents` | 每職 3 分支天賦樹、二轉專精、重置 | `entities/talent` 加 `features/talent-tree` | 保留 | t27 §9.1、t28 #9 |
-| C9 | `talent-calculator` | 獨立天賦模擬器頁面（`talents.html`） | `pages/talent-calculator` | 保留 | t27 §9.2、t28 #37 |
+| C9 | `talent-calculator` | 獨立天賦試算、職業網址與返回百科（`/talents`） | `pages/talent-calculator` | 保留 | t27 §9.2、t28 #37 |
 | C10 | `loadout-presets` | 裝備與寵物配置方案 | `features/loadout-presets` | 保留 | t28 #10 |
 
 ## D. 城鎮 NPC 功能
@@ -79,7 +79,7 @@
 | D5 | `cosmetics` | 外觀收藏、穿戴、造型師 | `entities/cosmetics` 加 `features/customize-look` | 保留 | t26 #22、t28 #20 |
 | D6 | `achievements` | 編年史、成就點數、永久加成 | `entities/achievement` 加 `features/achievement-perks` | 保留 | t26 #20、t28 #21 |
 | D7 | `festival` | 遠征節慶區、指定魔物碎片兌換與區域成就造型 | `game/modes/festival` 與遠征地圖 | 移除轉蛋 | t28 #22 |
-| D8 | `wiki` | 遊戲內百科、搜尋、公式計算機 | `widgets/in-game-wiki` | 保留 | t28 #23 |
+| D8 | `wiki` | 23 個百科章節、搜尋定位、職業技能與唯讀天賦、公式計算機 | `widgets/in-game-wiki` | 保留 | t28 #23 |
 
 ## E. 關卡與戰鬥
 

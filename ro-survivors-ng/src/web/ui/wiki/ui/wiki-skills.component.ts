@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { expeditionTiming } from '@game';
 import { initialStats } from '@game/characters';
-import { getFirstJobs, getJob, getSecondJobs, JobId, jobTranslationKey, type JobDef } from '@game/jobs';
+import { getJob, JobId, jobTranslationKey } from '@game/jobs';
 import {
-  ACTIVE_SKILL_SPECS, CARD_PROJECTILE_CAP, CARD_TARGET_CAP, jobSkillIds, getSkill,
+  ACTIVE_SKILL_SPECS, CARD_PROJECTILE_CAP, CARD_TARGET_CAP,
   SKILL_TAG_LABEL_KEYS, SkillType, SKILL_TYPE_WIKI_META, SKILL_WIKI_DESC_KEYS,
   SKILL_WIKI_TARGET_INFO, type SkillDef, type SkillUpgradeAspect,
 } from '@game/skills';
 import { AssetManifestService, resolveAssetUrl } from '@web/adapters/assets';
 import { formatLocale, localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
+import { wikiJobSkills } from '../model/wiki-atlas';
 
 const ASPECT_LABEL_KEYS: Readonly<Record<SkillUpgradeAspect, string>> = {
   dmg: 'wiki.skillAspect.dmg',
@@ -23,9 +25,6 @@ const ASPECT_LABEL_KEYS: Readonly<Record<SkillUpgradeAspect, string>> = {
   effect: 'wiki.skillAspect.effect',
 };
 
-const FIRST_JOBS = getFirstJobs().filter(({ tier }) => tier !== 'extended');
-const SECOND_JOBS = FIRST_JOBS.flatMap((job) => getSecondJobs(job.id));
-
 /** 劍士起始技能在原作百科中顯示的類型。 */
 const SWORDSMAN_WIKI_TYPES: Readonly<Partial<Record<string, SkillType>>> = {
   bash: SkillType.Single,
@@ -38,33 +37,11 @@ const SWORDSMAN_WIKI_TYPES: Readonly<Partial<Record<string, SkillType>>> = {
   hp_recovery: SkillType.Buff,
 };
 
-interface SkillJobTab {
-  readonly key: JobId | 'dancer';
-  readonly job: JobDef;
-  readonly name: string;
-  readonly icon: string;
-}
-
-/** 整理一轉、二轉職業及舞孃分頁的技能索引。 */
-function buildJobTabs(): readonly SkillJobTab[] {
-  const toTab = (job: JobDef, female = false): SkillJobTab => {
-    const key = female ? 'dancer' : job.id;
-    const name = jobTranslationKey(job, female && job.femaleNameKey ? 'femaleName' : 'name');
-    const icon = job.rank === 2 ? `job_${key}` : (getSkill(job.start)?.icon ?? 'sm_bash');
-    return { key, job, name, icon };
-  };
-  return [
-    ...FIRST_JOBS.map((job) => toTab(job)),
-    ...SECOND_JOBS.flatMap((job) => (job.femaleNameKey ? [toTab(job), toTab(job, true)] : [toTab(job)])),
-  ];
-}
-
-
 /** 百科技能章（對齊原作 `B9` 與 `J9`）：運作方式、類型強化表、投射物／貫穿提示與全職業技能檢視。 */
 @Component({
   selector: 'ro-wiki-skills',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [NgTemplateOutlet, TranslatePipe],
   templateUrl: './wiki-skills.component.html',
   styleUrl: './wiki-skills.component.css',
 })
@@ -72,8 +49,10 @@ export class WikiSkillsComponent {
   private readonly assets = inject(AssetManifestService);
   private readonly i18n = inject(TranslateService);
 
-  protected readonly selectedJobKey = signal<JobId | 'dancer'>(JobId.Swordsman);
-  protected readonly jobTabs = buildJobTabs();
+  readonly jobId = input<JobId>(JobId.Swordsman);
+  readonly jobName = input<string>();
+  readonly showTypes = input(false);
+  protected readonly jobTranslationKey = jobTranslationKey;
   protected readonly projectileTipArgs = { 0: CARD_PROJECTILE_CAP, 1: CARD_TARGET_CAP };
 
   protected readonly typeRows = computed(() =>
@@ -84,27 +63,15 @@ export class WikiSkillsComponent {
     })),
   );
 
-  protected readonly selectedJob = computed(
-    () => this.jobTabs.find((tab) => tab.key === this.selectedJobKey()) ?? this.jobTabs[0],
-  );
-
-  protected readonly inheritedBannerArgs = computed(() => {
-    const tab = this.selectedJob();
-    const base = tab.job.base ? getJob(tab.job.base) : undefined;
-    if (!base) return null;
-    return {
-      0: this.i18n.translate(tab.name),
-      1: this.i18n.translate(jobTranslationKey(base)),
-    };
+  protected readonly baseJob = computed(() => {
+    const base = getJob(this.jobId())?.base;
+    return base ? getJob(base) : undefined;
   });
 
   protected readonly skillCards = computed(() => {
-    const tab = this.selectedJob();
-    const ids = jobSkillIds(tab.job.id);
     const base = initialStats();
-    return ids.flatMap((id) => {
-      const skill = getSkill(id);
-      if (!skill) return [];
+    return wikiJobSkills(this.jobId()).map(({ skill, source }) => {
+      const id = skill.id;
       const type = skill.type ?? SWORDSMAN_WIKI_TYPES[id];
       const typeLabel = type
         ? this.i18n.translate(`wiki.skillType.${type}`)
@@ -114,10 +81,11 @@ export class WikiSkillsComponent {
       const tags = skill.tags.map((tag) => this.i18n.translate(SKILL_TAG_LABEL_KEYS[tag]));
       const descKey = SKILL_WIKI_DESC_KEYS[skill.id] ?? skill.desc ?? '';
       const targetHtml = this.formatTargetHtml(skill.id);
-      return [{ id: skill.id, name: `skill.${localeKeySegment(skill.id)}.name`, icon: skill.icon, subtitle, tags, descKey, targetHtml }];
+      return { id, name: `skill.${localeKeySegment(id)}.name`, icon: skill.icon, subtitle, tags, descKey, targetHtml, source };
     });
   });
 
+  /** 從遊戲素材根目錄解析技能圖示。 */
   protected iconUrl(icon: string): string {
     return resolveAssetUrl(`icons/${icon}.png`, this.assets.base());
   }

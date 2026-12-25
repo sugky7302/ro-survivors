@@ -21,7 +21,7 @@ import {
 } from '@web/ui/controls';
 import { EntryBackdropComponent } from '@web/ui/entry-backdrop';
 import { EntryToolbarComponent } from '@web/ui/entry-toolbar';
-import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent } from '@web/ui/wiki';
+import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent, type WikiVisit } from '@web/ui/wiki';
 import { TitleShowcaseComponent } from './title-showcase.component';
 
 type TitleState = { phase: 'loading'; percent: number } | { phase: 'ready' } | { phase: 'failed' };
@@ -58,6 +58,7 @@ export class TitlePageComponent {
   protected readonly navigating = signal(false);
   private readonly i18n = inject(TranslateService);
   protected readonly showWiki = signal(false);
+  protected readonly wikiVisit = signal(this.router.currentNavigation()?.extras.state?.['wikiVisit'] as WikiVisit | undefined);
   /** 原作沒有的新功能：自動備份需要重新授權時，在標題畫面提供按鈕（需要使用者手勢）。 */
   protected readonly backup = inject(AutoBackupService);
 
@@ -67,6 +68,7 @@ export class TitlePageComponent {
     afterNextRender(() => {
       showLegacyZenyNotice();
       void this.load();
+      if (this.wikiVisit()) void this.openWiki();
     });
   }
 
@@ -119,5 +121,6 @@ export class TitlePageComponent {
     event?.preventDefault();
     this.wiki().nativeElement.close();
     this.showWiki.set(false);
+    this.wikiVisit.set(undefined);
   }
 }

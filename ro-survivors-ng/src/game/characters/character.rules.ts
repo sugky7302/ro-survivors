@@ -2,7 +2,7 @@ import { readTalentLoadouts } from './talent-loadouts';
 import { normalizeTalentPool } from '../talents/talent.rules';
 import { expeditionSelection } from '../equipment/loadouts/expedition';
 import { activeAdvancement, secondarySpecialization } from './advancement';
-import { JobId } from '../jobs';
+import { getBaseJob, getSecondJobs, JobId } from '../jobs';
 import {
   BASE_LEVEL_CAP, CURRENT_LEVEL_RULES, JOB_LEVEL_CAP, jobLevelLimit, isAwakened, PRIMARY_STATS, STAT_MAXIMUM, STAT_MINIMUM,
   baseExperienceToNext, grantExperience, jobExperienceToNext,
@@ -31,6 +31,13 @@ const promotionOrder = CHARACTER_JOB_REFERENCES.filter(({ rank }) => rank === 2)
 /** 依存檔中的職業識別碼查詢角色資料，未知識別碼回傳 undefined。 */
 export function characterJob(job: string): CharacterJobReference | undefined {
   return jobs.get(job);
+}
+
+/** 判斷職業可否由創角或城堡轉職取得，不檢查個別角色的進度。 */
+export function isPlayableJob(job: JobId): boolean {
+  if (characterJob(job)?.rank === 1) return true;
+  const base = getBaseJob(job);
+  return !!base && characterJob(base)?.rank === 1 && getSecondJobs(base).some(option => option.id === job);
 }
 
 /** 只接受可逐欄驗證的非空物件，排除陣列。 */

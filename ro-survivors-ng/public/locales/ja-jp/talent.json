@@ -11990,12 +11990,14 @@
     "name": "鉱石"
   },
   "calculator": {
+    "readOnly": "ここで使うポイントは試算用です。キャラクターの割り振りは変わりません。",
+    "returnWiki": "百科事典に戻る",
     "addPoints": "振る",
     "backToTheGame": "ゲームに戻る",
     "editHint": "再選択でポイントを返還します。",
     "finalTalent": "最終タレント",
     "firstJobHint": "タレントポイント50（ジョブLv 1ごとに1）、3つのツリーに自由に振り分けられます。",
-    "heading": "職業タレントプール",
+    "heading": "才能シミュレーター",
     "inDevelopment": "開発中",
     "introduction": "Jobポイントでカードを解放し、冒険中のレベルアップで選ぶと効果が発動します。",
     "learnsASkill": "スキルを習得",
@@ -12114,6 +12116,7 @@
     "spent": "{job}：{spent}／{budget} 使用済み",
     "resetJob": "{job}をリセット",
     "confirmResetJob": "{job}に割り振った {points} ポイントを返還します。使用可能ポイントは {before} から {after} になります。他の職業の割り振りはそのままです。",
+    "noPromotion": "現在は二次職なし",
     "promotionLocked": "二次職は未解放",
     "promotionHint": "プロンテラ城の転職ストーリーを完了すると、二次職の才能にポイントを割り振れます。",
     "editHint": "カードを選択するとポイントを使います。再選択、Shift キーを押しながらクリック、または右クリックでポイントを戻せます。",

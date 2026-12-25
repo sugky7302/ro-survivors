@@ -11990,12 +11990,14 @@
     "name": "Ore"
   },
   "calculator": {
+    "readOnly": "Points spent here are for simulation only. Your character stays unchanged.",
+    "returnWiki": "Return to encyclopedia",
     "addPoints": "Add points",
     "backToTheGame": "Back to the game",
     "editHint": "Select again to refund.",
     "finalTalent": "Final talent",
     "firstJobHint": "50 talent points (one per Job Lv), spread however you like across its three branches.",
-    "heading": "Talent pool",
+    "heading": "Talent Calculator",
     "inDevelopment": "In development",
     "introduction": "Spend Job points to unlock cards. Effects start when you pick the card during a run.",
     "learnsASkill": "Learns a skill",
@@ -12114,6 +12116,7 @@
     "spent": "{job}: {spent}/{budget} spent",
     "resetJob": "Reset {job}",
     "confirmResetJob": "Refund {points} points spent on {job}. Available points will change from {before} to {after}. Other jobs keep their allocations.",
+    "noPromotion": "No second job available",
     "promotionLocked": "Second job locked",
     "promotionHint": "Complete the Prontera Castle promotion story to allocate second-job talents.",
     "editHint": "Select a card to spend points. Select it again, Shift-click, or right-click to refund.",

@@ -11990,12 +11990,14 @@
     "name": "Mena"
   },
   "calculator": {
+    "readOnly": "Los puntos de esta página son solo para la simulación. Tu personaje se conserva tal cual.",
+    "returnWiki": "Volver a la enciclopedia",
     "addPoints": "Poner puntos",
     "backToTheGame": "Volver al juego",
     "editHint": "Vuelve a elegir para recuperar los puntos.",
     "finalTalent": "Talento final",
     "firstJobHint": "50 puntos de talento (uno por cada Job Lv), repartidos como quieras entre sus tres ramas.",
-    "heading": "Reserva de talentos",
+    "heading": "Simulador de talentos",
     "inDevelopment": "En desarrollo",
     "introduction": "Gasta puntos de oficio para desbloquear cartas. El efecto se activa al elegir la carta en la partida.",
     "learnsASkill": "Aprende una skill",
@@ -12114,6 +12116,7 @@
     "spent": "{job}: {spent}/{budget} gastados",
     "resetJob": "Reiniciar {job}",
     "confirmResetJob": "Recuperarás {points} puntos de {job}. Los puntos disponibles pasarán de {before} a {after}. Se mantienen los talentos de las demás profesiones.",
+    "noPromotion": "Segunda profesión sin opción disponible",
     "promotionLocked": "Segunda profesión bloqueada",
     "promotionHint": "Completa la historia de ascenso del castillo de Prontera para asignar talentos de segunda profesión.",
     "editHint": "Selecciona una carta para gastar puntos. Selecciónala de nuevo, haz clic con Shift o usa el botón derecho para recuperarlos.",
