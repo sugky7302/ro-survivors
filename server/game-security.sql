@@ -1,6 +1,10 @@
 -- Apply after cloud-save-protection.sql and friends.sql. No Auth configuration changes.
 begin;
 set local lock_timeout = '3s';
+-- A save locks its table before the tables below. Take the same order, or
+-- applying this file while players are saving ends in a deadlock.
+lock table public.ro_cloud_saves in share row exclusive mode;
+lock table public.ro_game_friendships in share row exclusive mode;
 create schema if not exists ro_guard;
 revoke all on schema ro_guard from public, anon, authenticated;
 
@@ -496,5 +500,23 @@ end;
 $$;
 revoke all on function public.ro_cloud_replace(uuid,uuid,jsonb) from public, anon, authenticated;
 grant execute on function public.ro_cloud_replace(uuid,uuid,jsonb) to authenticated;
+
+-- The release workflow reads these versions before publishing the site.
+-- After changing this file, run: node scripts/database-schema.mjs update
+create table if not exists ro_guard.schema_versions (
+  file text primary key,
+  version integer not null
+);
+revoke all on ro_guard.schema_versions from public, anon, authenticated;
+-- save-rejections.sql replaces a function defined above, so it must run again.
+delete from ro_guard.schema_versions;
+insert into ro_guard.schema_versions(file,version)
+  values ('game-security.sql',2); -- fingerprint 6dc2c3000b8b
+create or replace function public.ro_schema_versions() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_object_agg(file,version),'{}') from ro_guard.schema_versions
+$$;
+revoke all on function public.ro_schema_versions() from public, anon, authenticated;
+grant execute on function public.ro_schema_versions() to anon, authenticated;
 notify pgrst, 'reload schema';
 commit;
