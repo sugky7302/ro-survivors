@@ -2,9 +2,22 @@
   display: block;
 }
 #opt-tabs {
-  display: flex;
-  justify-content: center;
   margin-bottom: 10px;
+  overflow-x: auto;
+}
+#opt-tabs > ro-tabs {
+  --tab-white-space: nowrap;
+  display: block;
+  inline-size: max-content;
+  /* 保留五個 60px 點按區以及共用頁籤的間距和外框。 */
+  min-inline-size: 324px;
+  margin-inline: auto;
+}
+@media (max-width: 480px) {
+  #opt-tabs > ro-tabs {
+    --tab-font-size: 12px;
+    --tab-padding-inline: 1px;
+  }
 }
 .opt-body {
   display: flex;
