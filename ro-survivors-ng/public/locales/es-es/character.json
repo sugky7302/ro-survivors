@@ -362,6 +362,14 @@
       "curseChance": "Resistencia a sufrir maldición +1% por punto",
       "skill": "Daño de habilidades afines +0,5% por punto"
     },
+    "dropDiscovery": {
+      "title": "Hallazgo de botín",
+      "luck": "LUK {points} · {value}",
+      "set": "Explorador (2 piezas) · {value}",
+      "gear": "Equipo · {raw} base, {applied} aplicado",
+      "gearCapped": "Equipo · {raw} base, {applied} aplicado (límite de {cap})",
+      "scope": "El equipo mejora el botín de expediciones y cacerías. No afecta a la selección de cartas, los cofres ni los materiales de cierre."
+    },
     "allocationHint": "+: subir · Clic derecho en +: subir 10 · −: bajar",
     "allocationHintTouch": "+: subir · Mantén pulsado +: subir 10 · −: bajar",
     "base": "Base",

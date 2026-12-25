@@ -100,7 +100,10 @@ export function projectForgeArchive(
   for (const key of Object.keys(data) as (keyof typeof data)[]) {
     const run = data[key];
     if (!key.startsWith('ro-survivors.run.v1.') || !isSaveRecord(run)) continue;
-    const { hunt: _hunt, bossPhaseRules: _phases, forgeLoadout: _loadout, runId: _runId, skillLevelAffixRules: _levelRules, ...legacyRun } = run;
+    const {
+      hunt: _hunt, bossPhaseRules: _phases, fieldDiscoveryRules: _discoveryRules, forgeLoadout: _loadout,
+      runId: _runId, skillLevelAffixRules: _levelRules, ...legacyRun
+    } = run;
     const loadout = run['affixLoadout'];
     data[key] = { ...legacyRun,
       // 巢穴首次開放即依賴必要階段，移除版本會讓整份備份無法回讀。

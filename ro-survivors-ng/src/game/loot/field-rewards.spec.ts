@@ -39,7 +39,7 @@ it('幸運 100 與貪婪相加，升階石單次套用尋寶，MVP 裝備固定'
   const weights = [95, 5];
   adjustDiscoveryWeights(weights, 1, luck.discoveryBonus);
   expect(weights).toEqual([95, 6]);
-  const rewards = fieldRewardStats({ zenyMult: 1, luckGoldBonus: luck.goldBonus, luckDiscoveryBonus: luck.discoveryBonus }, 0.1);
+  const rewards = fieldRewardStats({ zenyMult: 1, luckGoldBonus: luck.goldBonus, luckDiscoveryBonus: luck.discoveryBonus, gearDiscovery: 0 }, 0.1);
   expect(rewards.zenyMult).toBeCloseTo(1.4);
   expect(rewards.discovery).toBeCloseTo(0.2);
   expect(materialChance(0.05, luck.discoveryBonus)).toBeCloseTo(0.06);

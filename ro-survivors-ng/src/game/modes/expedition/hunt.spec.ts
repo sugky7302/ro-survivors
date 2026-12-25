@@ -70,7 +70,9 @@ it('實際開局保存入口與亂數，跨偏好續玩不重抽，過新或重�
 });
 
 it('新手狩獵透過正式入口鎖定難度，續玩不沿用這次偏好', () => {
-  expect(prepareExpedition(config)?.hunt?.selection.level).toBe(HuntLevel.Normal);
+  expect(prepareExpedition(config)).toMatchObject({
+    hunt: { selection: { level: HuntLevel.Normal } }, fieldDiscoveryRules: 1,
+  });
   expect(prepareExpedition({ ...config, resuming: true })?.hunt).toBeUndefined();
 });
 
@@ -122,10 +124,11 @@ it('T56 完整備份保留狩獵快照，相容匯出移除單機欄位且不修
   const entries = new Map([[key, encodeRunSnapshot(snap)], ['ro-survivors.characters.v1', JSON.stringify([character])]] as const);
   const now = new Date(0);
   const full = readTransferSave(JSON.stringify(createFullTransferSave(entries, now)));
-  expect(full.data[key]).toMatchObject({ hunt: snap.hunt });
+  expect(full.data[key]).toMatchObject({ hunt: snap.hunt, fieldDiscoveryRules: 1 });
   const legacy = previewTransferSave(entries, now).save;
   expect(legacy.data[key]).toMatchObject({ stage: 'prontera' });
   expect(legacy.data[key]).not.toHaveProperty('hunt');
+  expect(legacy.data[key]).not.toHaveProperty('fieldDiscoveryRules');
   expect(decodeRunSnapshot(entries.get(key)!)?.hunt).toEqual(snap.hunt);
 });
 

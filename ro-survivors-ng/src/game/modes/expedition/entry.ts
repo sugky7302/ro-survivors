@@ -55,7 +55,7 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
   }
 
   return {
-    ...(hunt && { hunt, bossPhaseRules: 1 as const }),
+    ...(hunt && { hunt, bossPhaseRules: 1 as const, fieldDiscoveryRules: 1 as const }),
     achievementProgress: input.achievements,
     character, stash, stageId,
     difficulty: story || endless ? DEFAULT_DIFFICULTY : difficulty,

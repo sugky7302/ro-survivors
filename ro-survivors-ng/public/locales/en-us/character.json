@@ -368,6 +368,14 @@
       "curseChance": "Curse chance resistance +1% per point",
       "skill": "Matching skill damage +0.5% per point"
     },
+    "dropDiscovery": {
+      "title": "Drop Discovery",
+      "luck": "LUK {points} · {value}",
+      "set": "Explorer 2-piece · {value}",
+      "gear": "Gear · {raw} raw, {applied} applied",
+      "gearCapped": "Gear · {raw} raw, {applied} applied ({cap} cap reached)",
+      "scope": "Gear bonuses apply to expedition and hunt drops. They do not affect skill picks, chests, or settlement materials."
+    },
     "allocationHint": "+: raise · Right click on +: raise 10 · −: lower",
     "allocationHintTouch": "+: raise · Long press +: raise 10 · −: lower",
     "base": "Base",

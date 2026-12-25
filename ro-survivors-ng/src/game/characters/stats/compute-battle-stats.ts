@@ -290,6 +290,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
 
   // 3. 裝備基礎值、精煉、靜態詞條、稀有隱性、詞綴、卡片
   let powerMultiplier = 1;
+  let gearDiscovery = 0;
   let cardDamage = 0;
   let defenseBonus = 0;
   const exaltedDamage: Record<string, number> = {};
@@ -317,6 +318,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
 
     // 3b~3d. 新基底的靜態詞條與隨機詞綴不受精煉放大。
     for (const eff of getGearStatEffects(instance)) {
+      if (eff.stat === 'discovery' && Number.isFinite(eff.value)) gearDiscovery += eff.value;
       applyStatDelta(stats, eff.stat, eff.value);
     }
 
@@ -687,6 +689,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
     perfectFlee: primary.perfectFlee,
     luckGoldBonus: primary.goldBonus,
     luckDiscoveryBonus: primary.discoveryBonus + sets.discovery,
+    gearDiscovery,
     armor: stats.armor,
     maxHp: stats.maxHp,
     maxHpPct: stats.maxHpPct,

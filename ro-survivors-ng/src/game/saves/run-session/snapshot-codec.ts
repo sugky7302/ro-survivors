@@ -68,6 +68,8 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['bossPhaseRules'] !== undefined && (value['bossPhaseRules'] !== 1 || (!nest && !value['hunt']))) return false;
   if (value['hunt'] !== undefined &&
     !restoreHunt(value['hunt'], value['stage'], value['expandedContent'] === true, value['difficulty'])) return false;
+  if (value['fieldDiscoveryRules'] !== undefined && (value['fieldDiscoveryRules'] !== 1 ||
+      (!value['hunt'] && !(value['stage'] === 'prontera' && isRecord(value['fieldRoute']))))) return false;
   if (value['returnHub'] !== undefined && !resolveRunReturnHub(value['stage'], value['returnHub'])) return false;
   const cheat = value['cheat'];
   if (cheat !== undefined && (!isRecord(cheat) || !Array.isArray(cheat['commands']) ||

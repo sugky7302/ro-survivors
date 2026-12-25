@@ -18,6 +18,8 @@ export interface BattlePlayerStats {
   /** 僅用於合格的金幣與掉落，不能直接合併到所有抽取權重。 */
   readonly luckGoldBonus: number;
   readonly luckDiscoveryBonus: number;
+  /** 穿戴實例的尋寶原值，含固有效果與詞綴，未加入套裝或局內加成。 */
+  readonly gearDiscovery: number;
   readonly armor: number;
   readonly maxHp: number;
   readonly maxHpPct: number;
