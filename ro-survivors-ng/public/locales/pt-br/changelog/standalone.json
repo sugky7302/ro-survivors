@@ -1,8 +1,8 @@
 {
   "heading": "Novidades da versão",
   "ngReleases": {
-    "v0p12p2": {
-      "version": "0.12.2",
+    "v0p6p0": {
+      "version": "0.6.0",
       "date": "25 de dezembro de 2026",
       "changes": {
         "1": "[Mudança] Janela do personagem: as oito abas compartilham o cabeçalho e o retrato na cidade mostra as duas barras de EXP.",
@@ -12,7 +12,7 @@
         "5": "[Mudança] Preparação da expedição: novo visual com cota de banimento e cronômetro recolhível.",
         "6": "[Mudança] Ferreiro: novo visual das oficinas de forja e aprimoramento.",
         "7": "[Correção] Oficinas no celular: as janelas de forja e aprimoramento fecham corretamente.",
-        "8": "[Correção] Campo de treino: corrigido o texto do botão do chefe de treino."
+        "8": "[Correção] Tela de resultados: o botão de treinar contra o chefe volta a mostrar o nome dele."
       }
     },
     "v0p5p0": {

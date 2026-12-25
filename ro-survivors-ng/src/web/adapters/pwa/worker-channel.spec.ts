@@ -201,6 +201,31 @@ describe('PwaChannel 與資源預載控制', () => {
     expect(waiting.postMessage).toHaveBeenCalledWith('skip-waiting');
   });
 
+  it('版號由 0.12.2 改回 0.6.0 時仍提示更新', async () => {
+    const base = new URL('https://example.test/app/');
+    const waiting = { scriptURL: base.href + 'sw.js?release=0.6.0', postMessage: vi.fn() };
+    const registration = { waiting, installing: null, addEventListener: vi.fn() };
+    const fakeView = {
+      location: { pathname: base.pathname, reload: vi.fn() },
+      isSecureContext: true,
+      navigator: { serviceWorker: {
+        controller: { scriptURL: base.href + 'sw.js?release=0.12.2' },
+        register: vi.fn(async () => registration), addEventListener: vi.fn(),
+      } },
+      crypto: { subtle: { digest: vi.fn(async () => new Uint8Array(32).buffer) } },
+      addEventListener: vi.fn(), setInterval: vi.fn(),
+      [['fe', 'tch'].join('')]: async (url: URL) => ({
+        ok: true, text: async () => url.pathname.endsWith('index.html') ? '<script src="main-12345678.js"></script>' : '',
+        json: async () => ({ version: '0.6.0' }),
+      }),
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: DOCUMENT, useValue: { defaultView: fakeView } }] });
+    const channel = TestBed.inject(PwaChannel);
+    await channel.start(base, () => true);
+    expect(channel.available()).toBe(true);
+    expect(waiting.postMessage).not.toHaveBeenCalled();
+  });
+
   it('warmAssets 送出待預載地圖清單，stopWarmup 立即中止並作廢尚未送出的預載批次', async () => {
     const activePost = vi.fn();
     const controllerPost = vi.fn();

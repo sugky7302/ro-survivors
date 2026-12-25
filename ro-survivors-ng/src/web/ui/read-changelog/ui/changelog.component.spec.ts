@@ -40,7 +40,7 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至移植版�
     root.querySelector<HTMLButtonElement>('.sp-news-btn')!.click();
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body h2')?.textContent).toContain('0.12.2');
+      expect(root.querySelector('.news-body h2')?.textContent).toContain('0.6.0');
     });
 
     const tabs = root.querySelectorAll<HTMLButtonElement>('#news-tabs button[role="tab"]');
@@ -56,7 +56,7 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至移植版�
     await i18n.setLocale('zh-TW');
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('0.12.2');
+      expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('0.6.0');
     });
 
     const ported = root.querySelector<HTMLButtonElement>('#news-tabs button[data-i="5"]')!;
@@ -67,7 +67,7 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至移植版�
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     ported.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     fixture.detectChanges();
-    expect(root.querySelector('.news-body h2')?.textContent).toContain('0.12.2');
+    expect(root.querySelector('.news-body h2')?.textContent).toContain('0.6.0');
     ported.click();
     await i18n.setLocale('ja');
     await vi.waitFor(() => {

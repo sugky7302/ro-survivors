@@ -1,8 +1,8 @@
 {
   "heading": "Novedades de la versión",
   "ngReleases": {
-    "v0p12p2": {
-      "version": "0.12.2",
+    "v0p6p0": {
+      "version": "0.6.0",
       "date": "25 de diciembre de 2026",
       "changes": {
         "1": "[Cambio] Ventana de personaje: las ocho pestañas comparten la cabecera y el retrato de la ciudad muestra las dos barras de EXP.",
@@ -12,7 +12,7 @@
         "5": "[Cambio] Preparación de expedición: nuevo diseño con cupo de destierro y temporizador plegable.",
         "6": "[Cambio] Herrero: nuevo diseño de los talleres de forja y ascenso.",
         "7": "[Arreglo] Talleres en móvil: las ventanas de forja y ascenso se cierran correctamente.",
-        "8": "[Arreglo] Campo de entrenamiento: corregido el texto del botón del jefe de práctica."
+        "8": "[Arreglo] Pantalla de resultados: el botón de practicar contra el jefe vuelve a mostrar su nombre."
       }
     },
     "v0p5p0": {

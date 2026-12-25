@@ -14,9 +14,9 @@ describe('新聞日誌', () => {
       loadNews('pt-BR'),
     ]);
     for (const notes of [es, en, zh]) {
-      expect(notes.map(({ tab }) => tab)).toEqual(['0.12.2', '0.5.0', '0.4.0', '0.3.0', '0.2.0', '0.1.0']);
+      expect(notes.map(({ tab }) => tab)).toEqual(['0.6.0', '0.5.0', '0.4.0', '0.3.0', '0.2.0', '0.1.0']);
     }
-    expect(es[0].title).toBe('0.12.2 — 25 de diciembre de 2026');
+    expect(es[0].title).toBe('0.6.0 — 25 de diciembre de 2026');
     expect(en[0].title).toContain('December 25, 2026');
     expect(zh[0].title).toContain('2026 年 12 月 25 日');
     expect(ja).toEqual(en);
@@ -45,7 +45,9 @@ describe('新聞日誌', () => {
     };
     expect(hasUnreadNews(storage)).toBe(true);
     markNewsRead(storage);
-    expect(data.get('ro-survivors.news-seen')).toBe('ng-0.12.2');
+    expect(data.get('ro-survivors.news-seen')).toBe('ng-0.6.0');
     expect(hasUnreadNews(storage)).toBe(false);
+    data.set('ro-survivors.news-seen', 'ng-0.12.2');
+    expect(hasUnreadNews(storage)).toBe(true);
   });
 });

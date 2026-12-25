@@ -1,8 +1,8 @@
 {
   "heading": "Version highlights",
   "ngReleases": {
-    "v0p12p2": {
-      "version": "0.12.2",
+    "v0p6p0": {
+      "version": "0.6.0",
       "date": "December 25, 2026",
       "changes": {
         "1": "[Change] Character window: all eight tabs share one character header, and the town portrait shows both EXP bars.",
@@ -12,7 +12,7 @@
         "5": "[Change] Expedition setup: new layout with a banish quota and a collapsible timer.",
         "6": "[Change] Blacksmith: new layouts for the forge and tier upgrade workshops.",
         "7": "[Fix] Mobile workshops: the forge and tier upgrade windows now close properly.",
-        "8": "[Fix] Training grounds: corrected the label of the practice boss button."
+        "8": "[Fix] Results screen: the practice boss button shows the boss name again."
       }
     },
     "v0p5p0": {
