@@ -16,14 +16,19 @@ function luminance(rgb) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** 比較兩個已轉換為相對亮度的顏色。 */
+function contrastRatio(first, second) {
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+}
+
 /** 擷取文字所在高度的整列漸層色，避免把上緣高光當成文字背景。 */
 async function sample(page, state) {
   const style = await page.evaluate((state) => {
     const button = document.querySelector('button');
     if (state && !button.matches('button' + state)) throw new Error(`未進入 ${state}`);
-    const { color, backgroundImage, boxShadow, outlineStyle } = getComputedStyle(button);
+    const { color, backgroundImage, boxShadow, outlineStyle, textShadow } = getComputedStyle(button);
     const { x, y, width, height } = button.firstElementChild.getBoundingClientRect();
-    return { color, backgroundImage, boxShadow, outlineStyle, x: Math.floor(x + width / 2),
+    return { color, backgroundImage, boxShadow, outlineStyle, textShadow, x: Math.floor(x + width / 2),
       y: Math.floor(y), height: Math.ceil(height) };
   }, state);
   const { data } = await page.send('Page.captureScreenshot', {
@@ -41,7 +46,7 @@ async function sample(page, state) {
   let minimum = Infinity;
   for (let i = 0; i < pixels.length; i += 4) {
     const face = luminance(pixels.slice(i, i + 3));
-    minimum = Math.min(minimum, (Math.max(ink, face) + 0.05) / (Math.min(ink, face) + 0.05));
+    minimum = Math.min(minimum, contrastRatio(ink, face));
   }
   return { ...style, minimum, face: pixels.slice(0, 3) };
 }
@@ -69,9 +74,22 @@ async function checkButton(page, scheme, variant) {
   if (variant === 'primary') {
     const [red, green, blue] = hover.face;
     assert.ok(blue > red && blue > green, `${label} hover 應維持藍底，實際為 ${hover.face}`);
+    assert.ok(luminance(hover.face) > luminance(normal.face), `${label} hover 應比平常亮`);
+    assert.ok(luminance(active.face) < luminance(normal.face), `${label} 按下應比平常略深`);
   }
   for (const [state, result] of Object.entries(ratios)) {
-    assert.ok(result.minimum >= 4.5, `${label} ${state} 對比不足 ${result.minimum}`);
+    if (variant === 'primary') {
+      // 回報白字與底色的實測對比，另驗證白字與四向不透明描邊的對比。
+      const shadows = [...result.textShadow.matchAll(/rgb\((\d+), (\d+), (\d+)\) (-?\d+)px (-?\d+)px 0px/g)];
+      assert.deepEqual(shadows.map((shadow) => shadow.slice(4).join(',')).sort(),
+        ['-1,0', '0,-1', '0,1', '1,0'], `${label} ${state} 缺少文字描邊`);
+      for (const shadow of shadows) {
+        assert.ok(contrastRatio(1, luminance(shadow.slice(1, 4).map(Number))) >= 4.5,
+          `${label} ${state} 白字與描邊對比不足`);
+      }
+    } else {
+      assert.ok(result.minimum >= 4.5, `${label} ${state} 對比不足 ${result.minimum}`);
+    }
     if (variant === 'primary' || variant === 'danger') assert.equal(result.color, 'rgb(255, 255, 255)', label);
   }
   await page.evaluate(() => { document.querySelector('button').setAttribute('aria-disabled', 'true'); });

@@ -58,8 +58,14 @@
   --ro-btn-hover-top: light-dark(#ffffff, #4a5a76);
   --ro-btn-hover-bottom: light-dark(#e9eefb, #52637f);
   --ro-btn-hover-border: light-dark(#6f8fd8, #a9bde0);
-  /* 主要按鈕：頂端保留高光，文字區的白字對比至少為 4.5:1。 */
-  --ro-btn-primary-top: light-dark(#a6c2f7, #4c6fc8);
+  /* 主要按鈕沿用視窗標題列的亮藍，並用深色描邊維持白字辨識度。 */
+  --ro-btn-primary-rest: linear-gradient(
+    light-dark(#97b1e6, #7896d8), light-dark(#7292d5, #6384cf), light-dark(#5678bf, #496cb9));
+  --ro-btn-primary-hover: linear-gradient(
+    light-dark(#a7c2f0, #88a7e8), light-dark(#82a2e1, #7396dd), light-dark(#6587cc, #577ac7));
+  --ro-btn-primary-pressed: linear-gradient(
+    light-dark(#90abe3, #7090d3), light-dark(#6987ca, #5b7dc5), light-dark(#5071b8, #4565b0));
+  /* 選取樣式與局部控制項仍沿用原有強調色。 */
   --ro-btn-primary-mid: #4c6fc8;
   --ro-btn-primary-bottom: light-dark(#4d6fbf, #4160b6);
   --ro-btn-primary-border: light-dark(#2f4a8a, #8fb0f2);
