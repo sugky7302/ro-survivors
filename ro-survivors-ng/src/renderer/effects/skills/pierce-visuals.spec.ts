@@ -70,6 +70,20 @@ describe('連刺呈現', () => {
     expect(mesh.geometry.getAttribute('color').getW(1)).toBeLessThan(0.5);
   });
 
+  it('南北向的矛尖偏離角色中線時，主刺仍穿向實際命中點', () => {
+    const { visuals, pose, points } = fixture();
+    pose.readPierceWeaponTip.mockImplementation((_dx, _dz, tip) => {
+      tip.set(75, 55, 18);
+      return true;
+    });
+    visuals.render([cast(0, -1)], 0, 0, pose, 1, 'high', true);
+    visuals.render([{ ...hit, x: 0, y: -110 }], 110, 0, pose, 1, 'high', true);
+    expect(points.getX(24)).toBe(75);
+    expect(points.getZ(24)).toBe(18);
+    expect(points.getX(29)).toBe(0);
+    expect(points.getZ(29)).toBe(-118);
+  });
+
   it('矛尖靠近矮怪時維持槍線方向', () => {
     const { visuals, mesh, pose, points } = fixture();
     pose.readPierceWeaponTip.mockImplementation((_dx, _dz, tip) => {

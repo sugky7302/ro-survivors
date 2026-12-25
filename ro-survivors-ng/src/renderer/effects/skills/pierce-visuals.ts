@@ -57,6 +57,7 @@ export class PierceVisuals {
     position: new THREE.Vector3(), dx: 0, dz: 0, start: -Infinity, tempo: 1,
   }));
   private readonly tip = new THREE.Vector3();
+  private readonly contactPoint = new THREE.Vector3();
   private readonly end = new THREE.Vector3();
   private readonly start = new THREE.Vector3();
   private readonly view = new THREE.Vector3();
@@ -71,7 +72,6 @@ export class PierceVisuals {
   private castStart = 0;
   private contactAt = -Infinity;
   private contactReach = 0;
-  private contactHeight?: number;
   private direction = 0;
   private aimX = 1;
   private aimZ = 0;
@@ -135,7 +135,6 @@ export class PierceVisuals {
         this.castStart = now;
         this.contactAt = -Infinity;
         this.contactReach = 0;
-        this.contactHeight = undefined;
         this.direction = direction;
         const facing = (direction - 6) * Math.PI / 4;
         const hasAim = event.dirX !== 0 || event.dirY !== 0;
@@ -166,7 +165,7 @@ export class PierceVisuals {
     const reach = (event.x - cast.x) * this.aimX + (event.y - cast.y) * this.aimZ;
     if (reach <= this.contactReach) return;
     this.contactReach = reach;
-    this.contactHeight = impact.position.y;
+    this.contactPoint.copy(impact.position);
   }
 
   /** 依接觸事件校正主刺；無傷害的施放在預定接觸時收束，不產生星芒。 */
@@ -198,16 +197,28 @@ export class PierceVisuals {
       const weight = reduced ? 0.85 : (0.62 + 0.38 * Math.min(1, age / (25 * tempo))) * (1 - life ** 2);
       const dx = this.aimX * Math.cos(stroke.angle) - this.aimZ * Math.sin(stroke.angle);
       const dz = this.aimZ * Math.cos(stroke.angle) + this.aimX * Math.sin(stroke.angle);
-      const tipReach = (this.tip.x - cast.x) * dx + (this.tip.z - cast.y) * dz;
-      const length = index === 2 && this.contactReach > 0 ? Math.max(20, this.contactReach - tipReach + 8) : stroke.length;
-      // 矛尖靠近矮怪時限制落差，避免橫刺垂直折進怪物腳下。
-      const lift = index === 2 ? (this.contactHeight ?? this.tip.y) - this.tip.y : 0;
-      const height = this.tip.y + THREE.MathUtils.clamp(lift, -length * 0.45, length * 0.45);
-      this.end.set(this.tip.x + dx * length, height, this.tip.z + dz * length);
+      if (index === 2 && this.contactReach > 0) {
+        this.aimMainThrust(dx, dz);
+      } else {
+        this.end.set(this.tip.x + dx * stroke.length, this.tip.y, this.tip.z + dz * stroke.length);
+      }
       const width = stroke.width * (reduced ? 1 : 1 - life * 0.64);
       this.diamond(this.tip, this.end, width, SILVER_BLUE, opacity * weight * stroke.opacity, 0.30);
       this.diamond(this.tip, this.end, width * 0.43, WHITE_CORE, opacity * weight * stroke.opacity, 0.42);
     }
+  }
+
+  /** 保留刺擊的前向分量。南北向的武器影格離開身體中線時，將主刺導向實際落點。 */
+  private aimMainThrust(dx: number, dz: number): void {
+    const towardX = this.contactPoint.x - this.tip.x;
+    const towardZ = this.contactPoint.z - this.tip.z;
+    const forward = towardX * dx + towardZ * dz;
+    const length = Math.max(20, forward + 8);
+    const sideways = towardZ * dx - towardX * dz;
+    // 矛尖靠近矮怪時限制落差，避免橫刺垂直折進怪物腳下。
+    const lift = THREE.MathUtils.clamp(this.contactPoint.y - this.tip.y, -length * 0.45, length * 0.45);
+    this.end.set(this.tip.x + dx * length - dz * sideways, this.tip.y + lift,
+      this.tip.z + dz * length + dx * sideways);
   }
 
   /** 畫出偏向刺擊方向的星芒。高品質多畫兩片火花，減少動態效果只保留固定星芒。 */
