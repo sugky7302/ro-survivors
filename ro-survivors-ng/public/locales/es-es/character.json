@@ -292,16 +292,23 @@
   },
   "stats": {
     "allocationHint": "+: subir · Clic derecho en +: subir 10 · −: bajar",
+    "allocationHintTouch": "+: subir · Mantén pulsado +: subir 10 · −: bajar",
+    "base": "Base",
     "cooldownSuffix": "de enfriamiento",
     "cost": "coste",
     "damageSuffix": "de daño",
+    "groupAttack": "Ataque",
+    "groupReward": "Recompensas",
+    "groupSurvival": "Supervivencia",
+    "groupTempo": "Ritmo",
     "inARun": "En partida",
     "instant": "instantáneo",
     "max": "máx.",
     "pointsLeft": "Puntos restantes:",
     "resetStats": "Reiniciar estadísticas",
     "scale": "escala",
-    "stats": "Estadísticas"
+    "stats": "Estadísticas",
+    "withEquipment": "Con equipo"
   },
   "expedition": {
     "pending": "Cambios sin aplicar · Núcleo: {core} · Desterradas: {count}",

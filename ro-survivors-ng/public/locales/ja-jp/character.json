@@ -292,16 +292,23 @@
   },
   "stats": {
     "allocationHint": "+：上げる · +を右クリック：10上げる · −：下げる",
+    "allocationHintTouch": "+：上げる · +を長押し：10上げる · −：下げる",
+    "base": "基本",
     "cooldownSuffix": "クールタイム",
     "cost": "コスト",
     "damageSuffix": "ダメージ",
+    "groupAttack": "攻撃",
+    "groupReward": "報酬",
+    "groupSurvival": "生存",
+    "groupTempo": "テンポ",
     "inARun": "ラン中",
     "instant": "無詠唱",
     "max": "最大",
     "pointsLeft": "残りポイント：",
     "resetStats": "ステータスリセット",
     "scale": "倍率",
-    "stats": "ステータス"
+    "stats": "ステータス",
+    "withEquipment": "装備込み"
   },
   "expedition": {
     "pending": "未適用の変更：コアは{core}、除外済み {count} 件",

@@ -298,16 +298,23 @@
   },
   "stats": {
     "allocationHint": "+: raise · Right click on +: raise 10 · −: lower",
+    "allocationHintTouch": "+: raise · Long press +: raise 10 · −: lower",
+    "base": "Base",
     "cooldownSuffix": "cooldown",
     "cost": "cost",
     "damageSuffix": "damage",
+    "groupAttack": "Offense",
+    "groupReward": "Rewards",
+    "groupSurvival": "Survival",
+    "groupTempo": "Tempo",
     "inARun": "In a run",
     "instant": "instant",
     "max": "max",
     "pointsLeft": "Points left:",
     "resetStats": "Reset stats",
     "scale": "scale",
-    "stats": "Stats"
+    "stats": "Stats",
+    "withEquipment": "With gear"
   },
   "expedition": {
     "pending": "Unsaved changes · Core: {core} · Banished: {count}",

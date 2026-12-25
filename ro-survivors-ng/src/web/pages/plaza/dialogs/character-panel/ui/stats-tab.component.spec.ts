@@ -2,12 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { normalizeAccountStash } from '@game/inventory';
 import { createCharacter, initialStats, type CharacterStats } from '@game/characters';
 import { TranslateService } from '@web/adapters/locale';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StatsTabComponent } from './stats-tab.component';
 import { useLocaleFixtures } from '@web/adapters/locale/testing';
 
 useLocaleFixtures();
 
+/** 以指定素質與等級繪製狀態分頁，並擷取每列文字。 */
 function render(stats: CharacterStats, level: number) {
   const character = {
     ...createCharacter(
@@ -57,5 +58,59 @@ describe('角色面板狀態頁：花費與上限（使用者 2026-12-08）', ()
     const agi = rows.find((row) => row.value.startsWith('40'))!;
     expect(agi.cost).toBe('費用 5');
     expect(agi.plusDisabled).toBe(false);
+  });
+});
+
+describe('角色面板狀態頁：一次調整 10 點（使用者 2026-12-25）', () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** 建立可加點的角色，回傳 STR 的 + 按鈕與送出的調整量。 */
+  function setup() {
+    vi.useFakeTimers();
+    const { fixture, root } = render(initialStats(), 50);
+    const deltas: number[] = [];
+    fixture.componentInstance.adjustStat.subscribe(({ delta }) => deltas.push(delta));
+    const plus = root.querySelectorAll<HTMLButtonElement>('[data-stat="str"] button')[1];
+    const press = (pointerType: string) => plus.dispatchEvent(new PointerEvent('pointerdown', { pointerType }));
+    const click = (detail = 1) => plus.dispatchEvent(new MouseEvent('click', { detail }));
+    return { fixture, deltas, plus, press, click };
+  }
+
+  it('觸控長按只加一次 10 點，隨後的點擊與選單事件不重複加點', () => {
+    const { deltas, plus, press, click } = setup();
+    press('touch');
+    vi.advanceTimersByTime(500);
+    plus.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }));
+    plus.dispatchEvent(new PointerEvent('pointerup'));
+    click();
+    expect(deltas).toEqual([10]);
+    press('touch');
+    plus.dispatchEvent(new PointerEvent('pointerup'));
+    click();
+    expect(deltas).toEqual([10, 1]);
+  });
+
+  it('捲動取消長按，滑鼠按住不觸發，右鍵仍加 10 點', () => {
+    const { deltas, plus, press } = setup();
+    press('touch');
+    plus.dispatchEvent(new PointerEvent('pointercancel'));
+    vi.advanceTimersByTime(600);
+    press('mouse');
+    vi.advanceTimersByTime(600);
+    expect(deltas).toEqual([]);
+    plus.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }));
+    expect(deltas).toEqual([10]);
+  });
+
+  it('長按後的鍵盤操作有效，關閉分頁會取消未完成的長按', () => {
+    const { fixture, deltas, press, click } = setup();
+    press('touch');
+    vi.advanceTimersByTime(500);
+    click(0);
+    expect(deltas).toEqual([10, 1]);
+    press('touch');
+    fixture.destroy();
+    vi.advanceTimersByTime(600);
+    expect(deltas).toEqual([10, 1]);
   });
 });
