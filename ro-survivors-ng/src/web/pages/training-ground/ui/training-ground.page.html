@@ -1,3 +1,6 @@
+@if (gallopPreview) {
+  <ng-container *ngComponentOutlet="gallopComponent()" />
+} @else {
 <main [class.active]="config" aria-labelledby="training-heading">
   <header>
     <h1 id="training-heading">{{ 'training.title' | translate }}</h1>
@@ -141,3 +144,4 @@
     <p role="alert">{{ error | translate }}</p>
   }
 </main>
+}

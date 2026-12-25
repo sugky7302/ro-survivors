@@ -2,7 +2,7 @@
  * Angular 包裝：把 {@link AutoBackupController} 接到 localStorage 存檔、IndexedDB handle 與瀏覽器事件。
  * 啟動掛鉤在 app 層（`provideAppInitializer`）。
  */
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DOCUMENT, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { isCharacterRosterV1 } from '@game/characters';
 import { progressRevision, readProgressEntries } from '@web/adapters/save-game';
 import {
@@ -13,6 +13,8 @@ import { AutoBackupController } from './auto-backup-controller';
 import { AutoBackupStatus, type AutoBackupState } from './backup.types';
 import { browserDirectoryPicker } from './directory-picker';
 import { IdbBackupHandleStore } from './idb-handle-store';
+
+declare const ngDevMode: boolean | undefined;
 
 /** 啟動時要求瀏覽器不要把網站資料自動清掉（失敗安靜結束）。 */
 export async function requestPersistentStorage(
@@ -30,6 +32,7 @@ export async function requestPersistentStorage(
 /** 將瀏覽器儲存與頁面生命週期連接到備份排程。 */
 @Injectable({ providedIn: 'root' })
 export class AutoBackupService {
+  private readonly document = inject(DOCUMENT);
   private readonly localStorage = inject(LOCAL_STORAGE_PORT);
   private readonly handleStore = inject(IdbBackupHandleStore);
   private readonly state = signal<AutoBackupState>({
@@ -57,9 +60,13 @@ export class AutoBackupService {
     });
   }
 
-  /** App 啟動時呼叫：讀回資料夾、掛上存檔變更的監聽。 */
+  /** 一般啟動時讀回備份目錄並監聽進度。直接進入開發試玩時跳過整個備份流程。 */
   async start(): Promise<void> {
     if (this.controller) return;
+    if (typeof ngDevMode === 'undefined' || ngDevMode) {
+      const url = new URL(this.document.URL);
+      if (url.pathname.endsWith('/training-ground') && url.searchParams.get('gallop') === '1') return;
+    }
     const controller = new AutoBackupController({
       storage: { keys: () => this.localStorage.keys(), read: (key) => this.localStorage.read(key) },
       handleStore: this.handleStore,

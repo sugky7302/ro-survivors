@@ -1,3 +1,4 @@
+import type { GallopThrust } from '../modes/training/gallop-trial';
 import type { SkillAtomImpactHost, SkillHitContext, SkillProjectileSpawn, SkillTargetRef } from './skill-atom-types';
 import type {
   SkillArea, SkillAreaFxKey, SkillAreaFxShape, SkillBuffs, SkillDerivedPower, SkillFalconTiming,
@@ -104,6 +105,8 @@ export interface RuntimeSkillSlot {
 
 /** 提供施放時的唯讀數值，以及依序執行的戰鬥命令。選用命令由局內規則決定。 */
 export interface SkillExecutionHost {
+  /** 只供開發試玩。連刺已取得施放目標時查詢並耗用全速。 */
+  readonly gallopThrust?: () => GallopThrust | undefined;
   readonly ownedSkills?: readonly RuntimeSkillSlot[];
   readonly playerX: number;
   readonly playerY: number;

@@ -35,7 +35,7 @@ type BattleStep = Pick<BattleSimulationContext,
   | 'dueActions' | 'mirrorImage' | 'elapsedMs' | 'emitShake' | 'endless' | 'events' | 'expandedContent' | 'facingX'
   | 'facingY' | 'findBossMinion' | 'finishBattle' | 'flushScheduledActions' | 'getBuffSnapshot'
   | 'getChestCost' | 'getPlayerStatusModifiers' | 'getState' | 'hitFlashMs' | 'hurtPlayer' | 'invulnMs'
-  | 'killMonster' | 'mapBounds' | 'monsterNavigation' | 'monsters' | 'nextEntityId' | 'openBankedPicker'
+  | 'killMonster' | 'loadout' | 'mapBounds' | 'monsterNavigation' | 'monsters' | 'nextEntityId' | 'openBankedPicker'
   | 'overflowRules' | 'phase' | 'pickups' | 'playerX' | 'playerY' | 'projectiles' | 'recomputeStats'
   | 'removeDeadMonsters' | 'resolveAutomaticPicker' | 'resolvePlayerPosition' | 'rng' | 'scheduled'
   | 'toSkillTargetRef' | 'skills' | 'spawnBossMinion' | 'spawnEncounterMinion' | 'spawnMonsterMinion' | 'stats' | 'stillTimeSec'
@@ -145,7 +145,15 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   const playerStatusMods = this.getPlayerStatusModifiers();
 
   // 4. 玩家移動與邊界／可行走夾限
+  const trial = this.config.gallopTrial;
+  const previousX = trial ? this.playerX : 0;
+  const previousY = trial ? this.playerY : 0;
   this.updatePlayerMovement(clampedDtSec, input, buffSnap, playerStatusMods);
+  if (trial) {
+    const { character } = this.config;
+    trial.advance(clampedDtMs, this.playerX - previousX, this.playerY - previousY,
+      (character.promotion ?? character.job) === 'knight', this.loadout.weaponType);
+  }
 
   // 5. 再生（持續再生、靜止／移動再生、每 5 秒 regen5）
   this.updatePlayerRegen(clampedDtSec, buffSnap, playerStatusMods);

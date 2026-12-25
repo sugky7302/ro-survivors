@@ -5,6 +5,7 @@ export * from './training/dummy-slots';
 export * from './expedition/entry';
 export * from './expedition/start';
 export * from './training/practice-config';
+export { createGallopTrial, GALLOP_TRIAL_DURATION_MS, GALLOP_TRIAL_SPAWN_CELL } from './training/gallop-trial-config';
 export * from './training/practice-controls';
 export { TowerPlayback } from './endless-tower/playback';
 export * from './boss-practice/boss-practice';

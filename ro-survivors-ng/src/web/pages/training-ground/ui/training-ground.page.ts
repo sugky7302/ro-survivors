@@ -1,6 +1,7 @@
 import { MageDrillComponent } from './mage-drill.component';
+import { NgComponentOutlet } from '@angular/common';
 import { activeAdvancement, advancedJobNameKey } from '@game/characters';
-import { ChangeDetectionStrategy, Component, HostListener, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, ViewChild, inject, signal, type Type } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { getJob, jobTranslationKey } from '@game/jobs';
 import { TrainingToolsComponent } from '@web/ui/training-tools';
@@ -21,13 +22,15 @@ import { TrainingHitLog } from '../model/training-hit-log';
 import { TimedTest, type TimedTestReport } from '../model/timed-test';
 import { trainingPageOptions } from '../model/training-page-options';
 
+declare const ngDevMode: boolean | undefined;
+
 /** 使用獨立場次與角色複本訓練。離頁時由場次宿主釋放畫布，不建立存檔或結算。 */
 @Component({
   selector: 'ro-training-ground-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [BattleSessionHost],
   imports: [MageDrillComponent, RouterLink, TrainingToolsComponent, TranslatePipe, BattleArenaCanvasComponent,
-    BattleHudComponent, BattleStatWindowComponent, DpsMeterComponent],
+    NgComponentOutlet, BattleHudComponent, BattleStatWindowComponent, DpsMeterComponent],
   templateUrl: './training-ground.page.html',
   styleUrl: './training-ground.page.scss',
 })
@@ -50,7 +53,10 @@ export class TrainingGroundPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly loadError = signal('');
-  protected readonly config = this.load();
+  protected readonly gallopPreview = (typeof ngDevMode === 'undefined' || ngDevMode)
+    && this.route.snapshot.queryParamMap.get('gallop') === '1';
+  protected readonly gallopComponent = signal<Type<unknown> | null>(null);
+  protected readonly config = this.gallopPreview ? undefined : this.load();
   protected readonly preview = this.config && practiceStats(this.config);
   protected readonly toolsView = signal(this.config && trainingPageOptions(this.config));
   protected readonly status = signal<{ readonly key: string; readonly args?: Record<string, string> } | null>(null);
@@ -81,8 +87,13 @@ export class TrainingGroundPage {
     return job ? jobTranslationKey(job, character.look.gender === 'f' ? 'femaleName' : 'name') : character.job;
   }
 
-  /** 掛載正式戰鬥的畫布與模擬器。訓練局不訂閱存檔、劇情與獎勵。 */
+  /** 掛載隔離的開發試玩頁或訓練畫布。兩者都不訂閱單局存檔、劇情與獎勵。 */
   async ngAfterViewInit(): Promise<void> {
+    if ((typeof ngDevMode === 'undefined' || ngDevMode) && this.gallopPreview) {
+      const { GallopTrialComponent } = await import('./gallop-trial/gallop-trial.component');
+      this.gallopComponent.set(GallopTrialComponent);
+      return;
+    }
     if (!this.config || !this.canvasHost) return;
     const arena = this.host.createSession(this.canvasHost.elements(), {
       config: practiceBattleConfig(this.config), debugEvents: false, damageNumbers: pageDamageNumberOptions,

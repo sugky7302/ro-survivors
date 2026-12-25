@@ -46,6 +46,10 @@ const STEP_MS = 1000 / SIMULATION_HZ;
 /** 正式頁提供已驗證的入場資料。只有續玩或重播需要恢復規則。 */
 export interface BattleArenaMountOptions {
   readonly config: BattleInitConfig;
+  /** 隔離試玩對照可指定固定種子。 */
+  readonly seed?: number;
+  /** 隔離試玩可從既有地圖上的可行走格開始。 */
+  readonly spawnCell?: readonly [number, number];
   readonly snapshot?: RunSnapshotV1;
   readonly replay?: LocalTowerReplay;
   readonly debugEvents: boolean;
@@ -155,7 +159,7 @@ export class BattleArenaSession {
     private readonly translate: Pick<TranslateService, 'translate'>,
   ) {
     this.activeReplay.set(options.replay ?? null);
-    this.recordSeed = options.replay?.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+    this.recordSeed = options.replay?.seed ?? options.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
     if (!options.replay && options.config.stageId === 'endless') {
       this.recorder = new TowerRecorder(this.recordSeed, Date.now(), SIMULATION_HZ);
     }
@@ -271,11 +275,12 @@ export class BattleArenaSession {
     const walkCells = this.walkGrid ? {
       cellSize: this.walkGrid.cellSize, originX: this.walkGrid.originX, originY: this.walkGrid.originY,
     } : undefined;
+    const spawnCell = this.options.spawnCell ?? script.spawnCell;
     const fieldBounds = !story && size && stageId !== 'endless' ? {
       width: size.width,
       height: size.height,
-      spawnX: script.spawnCell ? (script.spawnCell[0] + 0.5) * CELL_SIZE / 2 : size.width / 2,
-      spawnY: script.spawnCell ? (script.spawnCell[1] + 0.5) * CELL_SIZE / 2 : size.height / 2,
+      spawnX: spawnCell ? (spawnCell[0] + 0.5) * CELL_SIZE / 2 : size.width / 2,
+      spawnY: spawnCell ? (spawnCell[1] + 0.5) * CELL_SIZE / 2 : size.height / 2,
       isWalkable: (x: number, y: number) => scene.isWalkable(x, y),
       walkCells,
       walkGrid: this.walkGrid ?? undefined,

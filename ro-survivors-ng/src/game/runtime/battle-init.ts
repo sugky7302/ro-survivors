@@ -6,6 +6,7 @@ import type { WornCosmetics } from '../cosmetics/cosmetics.types';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import type { AccountStash } from '../inventory/account-stash';
 import type { TowerProgress } from '../modes/endless-tower/tower.types';
+import type { GallopTrial } from '../modes/training/gallop-trial';
 import type { Hunt } from '../modes/expedition/hunt';
 import type { MonsterTier } from '../monsters/monster.constants';
 import type { PetCollection } from '../pets/pet.types';
@@ -76,6 +77,8 @@ export interface BattleInitConfig {
   readonly expeditionPlan?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
   /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */
   readonly training?: true;
+  /** 開發試玩頁建立的一局統計與馳騁規則。續玩與重播皆不從快照還原。 */
+  readonly gallopTrial?: GallopTrial;
   /** 舊重播和舊快照直接指定 false。 */
   readonly overflowRules?: boolean;
   /** 供續玩指定 S2 技能池。缺少時由新局的關卡與擴充設定決定。 */

@@ -1,4 +1,22 @@
 {
+  "gallop": {
+    "title": "騎士・馳騁試玩",
+    "setup": "選擇局次",
+    "location": "哥布靈營地 · 一般難度 · 90 秒",
+    "on": "開啟馳騁",
+    "off": "關閉馳騁",
+    "playerChoice": "由玩家選",
+    "chooseMode": "這一局，由你決定",
+    "time": "本局已玩時間",
+    "finish": "結束本局",
+    "results": "本局結果",
+    "movement": "移動時間占比",
+    "ready": "全速成立次數",
+    "thrusts": "全速連刺次數",
+    "perThrust": "平均每次貫穿幾隻",
+    "lost": "失去全速次數",
+    "next": "選擇下一局"
+  },
   "test": {
     "dps": "DPS",
     "title": "5 分鐘限時測試",

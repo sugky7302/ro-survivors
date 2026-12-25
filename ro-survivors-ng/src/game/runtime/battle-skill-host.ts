@@ -217,7 +217,12 @@ export function skillProjection(host: Pick<BattleSkillHost, 'stats' | 'derived'>
 export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot): SkillExecutionHost {
   const { stats, derived } = skillProjection(this);
   const converted = convertedBoltStats(this.derived);
+  const trial = this.config.gallopTrial;
   return {
+    ...(trial?.enabled && {
+      gallopThrust: () => trial.thrust({ x: this.playerX, y: this.playerY },
+        radius => this.findEnemiesInRadius(this.playerX, this.playerY, radius)),
+    }),
     playerX: this.playerX,
     playerY: this.playerY,
     playerHp: this.hp,

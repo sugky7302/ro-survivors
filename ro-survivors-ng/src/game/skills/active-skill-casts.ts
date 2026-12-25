@@ -327,6 +327,11 @@ function castSingle({
   }
   if (targets.length === 0) return false;
 
+  // 只替換原施放的目標與方向。沿線每個目標沿用單體技能的一次傷害結算。
+  const { skillHitContext } = host;
+  const thrust = spec.id === 'pierce' && !skillHitContext?.copy && !skillHitContext?.extraEcho &&
+    !skillHitContext?.triggerOrigin ? host.gallopThrust?.() : undefined;
+
   if (spec.id === 'holy_light') {
     const fervor = queryTalentExt(host.derived, 'fervorCharges');
     if (fervor > 0) host.applyBuff('fervor', 1, 10000, Math.round(fervor));
@@ -368,7 +373,7 @@ function castSingle({
     else show();
   };
 
-  host.emitSkillCast(spec.id, dx / len, dy / len, !slot.isBasic);
+  host.emitSkillCast(spec.id, thrust?.direction.x ?? dx / len, thrust?.direction.y ?? dy / len, !slot.isBasic);
   if (spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
   if (spec.id === 'arcane_shot') {
     host.emitFx(host.playerX, host.playerY, 0, 'fx_arcane_shot_cast', ARCANE_SHOT_FLIGHT_MS, hitCenter);
@@ -382,7 +387,7 @@ function castSingle({
 
   /** 依近戰或投射物的規則執行同一組直接命中。 */
   const strike = (): void => {
-    for (const aim of targets) {
+    for (const aim of thrust?.targets ?? targets) {
       const target = frostDiver && host.findEnemyById ? host.findEnemyById(aim.id) : aim;
       if (!target) continue;
       host.dealDirectDamage({
@@ -396,7 +401,7 @@ function castSingle({
         fromX: host.playerX,
         fromY: host.playerY,
       });
-      const impact = frostDiver ? target : hitCenter;
+      const impact = frostDiver || thrust ? target : hitCenter;
       emitImpact(impact.x, impact.y, 44, `fx_${spec.id}`, frostDiver ? 1000 : 320);
       if (spec.id === 'arcane_shot' && target.id === primary.id) {
         host.applyArcanePull?.(hitCenter, 140 * host.stats.areaMult * eff.areaFactor, computeSkillPower(spec, host.derived));
