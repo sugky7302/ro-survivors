@@ -1,4 +1,4 @@
-:host { display:grid; gap:8px; min-width:0; }
+:host { display:grid; gap:6px; min-width:0; }
 .wk-job-toolbar, .wk-job-summary h2, .wk-job-stats, .wk-piece-title {
   display:flex; align-items:center; flex-wrap:wrap; gap:7px;
 }
@@ -12,7 +12,7 @@
 .wk-job-summary {
   display:grid; grid-template-columns:44px minmax(min-content, auto) minmax(0, 1fr);
   grid-template-areas:'icon title description' 'icon stats meta';
-  align-items:center; gap:2px 10px; padding:8px 12px;
+  align-items:center; gap:2px 10px; padding:6px 11px;
   border:1px solid var(--ro-line); border-radius:10px; background:var(--ro-panel);
 }
 .wk-job-icon { grid-area:icon; }
@@ -28,15 +28,16 @@
 .wk-job-stats > div { display:flex; gap:4px; }
 .wk-job-stats dd { margin:0; }
 .wk-job-piece h3 { margin:0; font-size:var(--fs-md); }
+.wk-piece-title p { font-size:var(--fs-xs); }
 .wk-job-talent {
   display:grid; grid-template-columns:24px minmax(0, 1fr) auto; align-items:center;
   grid-template-areas:'icon title cost' 'icon description cost'; column-gap:8px;
-  margin-block:4px; padding:5px 10px;
+  margin-block:4px; padding:4px 9px; font-size:var(--fs-sm); line-height:1.25;
   border:1px solid var(--ro-line); border-radius:9px; background:var(--ro-panel);
 }
 .wk-job-talent img { grid-area:icon; }
 .wk-job-talent b { grid-area:title; }
-.wk-job-talent p { grid-area:description; }
+.wk-job-talent p { grid-area:description; font-size:var(--fs-xs); }
 .wk-talent-cost { grid-area:cost; color:var(--ro-blue-3); }
 .wk-talent-cost small { margin-inline-start:6px; font-size:var(--fs-xs); }
 .wk-job-more > summary { cursor:pointer; width:fit-content; color:var(--ro-blue-3); font-weight:700; }

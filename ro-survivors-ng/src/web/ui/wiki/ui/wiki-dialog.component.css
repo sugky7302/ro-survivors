@@ -248,11 +248,12 @@ dialog[open]:is(.wiki-window, .town-dialog, .town-wiki-visit):has(> ro-wiki-dial
 
 ro-wiki-dialog {
   --wiki-inset:16px;
-  --wk-detail-inset:14px;
+  --wk-detail-inset:12px;
 
   .wk-window > .ro-body { padding:10px var(--wiki-inset) 0; }
   .wk-window > .ro-title { gap:8px; min-height:46px; }
-  .wk-window > .ro-title::before { display:inline; content:'◆'; color:#e8efff; font-size:12px; }
+  .wk-window > .ro-title::before { display:none; }
+  .wk-window > .ro-title .ro-title-text::before { content:'◆'; margin-inline-end:6px; color:#e8efff; font-size:12px; }
   .wk-window > .ro-title .ro-title-text { flex: 0 0 auto; }
   .wk-header-meta { display: flex; align-items: center; flex: 1; gap: 6px; font-size: var(--fs-xs); }
   .wk-header-meta b {

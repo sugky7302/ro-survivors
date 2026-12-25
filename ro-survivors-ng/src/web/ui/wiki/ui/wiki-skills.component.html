@@ -6,6 +6,7 @@
     <p class="stg-empty">{{ 'wiki.guide.thisJobHasNoSkillsOfItsOwnYet' | translate }}</p>
   }
 </div>
+<div class="wk-skill-tools">
 @if (skillCards().length > 3) {
   <details class="wk-skill-more">
     <summary>{{ 'wiki.flow.moreSkills' | translate: { n: skillCards().length - 3 } }}</summary>
@@ -49,6 +50,7 @@
 </section>
 
 </details>
+</div>
 <ng-template #skillCard let-card>
   <details class="wk-skill" [attr.data-sk]="card.id" [attr.data-wiki-entry]="card.id">
     <summary class="wk-skill-head">
