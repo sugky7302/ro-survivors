@@ -3,8 +3,7 @@ dialog {
   border: 0;
   color: var(--ro-text);
   background: transparent;
-  zoom: var(--ui);
-  width: min(1240px, calc((100vw - 24px) / var(--ui)));
+  width: min(1280px, calc(100vw - 24px));
   max-width: none;
   max-height: none;
 }
@@ -12,7 +11,10 @@ dialog::backdrop { background: rgb(15 20 40 / 0.56); }
 .chronicle-window {
   --completion: light-dark(#166b55, var(--success));
   width: 100%;
-  height: min(800px, calc((100dvh - 24px) / var(--ui)));
+  max-width: none;
+  height: min(800px, calc(100dvh - 24px));
+  border-radius: 14px;
+  background: light-dark(#f2f6fc, var(--ro-panel));
 }
 .kafra {
   padding: 3px 10px;
@@ -20,6 +22,10 @@ dialog::backdrop { background: rgb(15 20 40 / 0.56); }
   font-size: var(--fs-sm);
   max-width: 54%;
   white-space: normal;
+  font-weight: 800;
+  text-shadow: none;
+  background: var(--ro-panel-2);
+  color: var(--ro-blue-3);
 }
 .chronicle-content, #chr-log-tab {
   display: flex;
@@ -77,12 +83,22 @@ select {
   overflow-wrap: anywhere;
 }
 .chr-perk { flex-direction: column; }
-.chr-row { min-height: 86px; }
+.chr-row {
+  display: grid;
+  grid-template: auto auto 1fr / minmax(0, 1fr) auto auto;
+  gap: 2px 8px;
+  min-height: 86px;
+}
+.chr-row .chr-info { display: contents; }
+.chr-row .chr-info b { grid-area: 1 / 1; }
+.chr-row .chr-info small { grid-area: 2 / 1; }
+.chr-row > .done { grid-area: 1 / 3; }
+.chr-row > :is(img, ro-gear-icon) { grid-area: 1 / 2 / span 2; }
+.chr-row .progress-row { grid-area: 3 / 1 / auto / -1; }
 .chr-row.achieved {
   background: color-mix(in srgb, var(--success) 5%, var(--ro-surface));
   border-color: color-mix(in srgb, var(--success) 30%, var(--ro-surface));
 }
-.chr-row .chr-info { align-self: stretch; }
 .chr-info {
   flex: 1;
   min-width: 0;
@@ -147,8 +163,8 @@ progress {
   color: var(--ro-blue-fill);
 }
 progress::-webkit-progress-bar { background: var(--ro-line); }
-progress::-webkit-progress-value { background: currentColor; }
-progress::-moz-progress-bar { background: currentColor; }
+progress::-webkit-progress-value { background: currentColor; border-radius: 999px; }
+progress::-moz-progress-bar { background: currentColor; border-radius: 999px; }
 .achieved .progress-row, .achieved progress { color: var(--completion); }
 .done { color: var(--ro-blue-2); white-space: nowrap; }
 .new {
@@ -172,6 +188,8 @@ progress::-moz-progress-bar { background: currentColor; }
   font-size: var(--fs-sm);
 }
 @media (max-width: 720px) {
+  dialog { width: calc(100vw - 16px); }
+  .chronicle-window { height: calc(100dvh - 16px); }
   .filters { display: none; }
   .mobile-category { display: block; }
   .chr-list { grid-template-columns: minmax(0, 1fr); }
