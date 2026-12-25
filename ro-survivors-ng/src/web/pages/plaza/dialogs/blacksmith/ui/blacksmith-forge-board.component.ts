@@ -18,7 +18,7 @@ export interface ForgeSlot {
   readonly adds: readonly FpOffer[];
 }
 
-/** 鑄造版面：裝備在中間，詞綴節點分左右，點節點後在下方顯示操作。付款由父視窗處理。 */
+/** 鑄造版面：裝備在中間，詞綴節點分左右，點節點後在操作欄顯示範圍與費用。付款由父視窗處理。 */
 @Component({
   selector: 'ro-blacksmith-forge-board',
   imports: [TranslatePipe, RoButtonDirective, BlacksmithForgeStageComponent],
@@ -40,8 +40,8 @@ export class BlacksmithForgeBoardComponent {
   protected readonly selected = signal<number | null>(null);
   private readonly selectedUid = signal<string | undefined>(undefined);
 
+  /** 換裝備時清除上一件裝備的節點選取。 */
   constructor() {
-    // 換裝備時清除選取。
     effect(() => {
       const uid = this.gear().uid;
       if (uid !== this.selectedUid()) {
@@ -80,32 +80,37 @@ export class BlacksmithForgeBoardComponent {
     const text = (key: string, args?: Readonly<Record<string, string | number>>) => this.i18n.t(key, args);
     return {
       index: slot.index, kind: 'affix', tier: slot.tier, name: this.text(slot.affix!),
+      range: slot.reroll ? text('npc.fp.board.range', { tier: slot.tier, range: this.range(slot.reroll) }) : undefined,
       badge: status === 'can' ? { tone: 'ok', text: text('npc.fp.board.canUp', { tier: slot.upgrade!.affix.tier }) }
         : status === 'noShard' ? { tone: 'warn', text: text('npc.fp.board.noShard') }
-        : status === 'noFp' ? { tone: 'warn', text: text('npc.fp.board.noFp') } : undefined,
+        : status === 'noFp' ? { tone: 'warn', text: text('npc.fp.board.noFp') }
+        : status === 'max' ? { tone: 'max', text: text('npc.fp.board.maxed') } : undefined,
     };
   }));
   protected readonly steps = [1, 2, 3, 4, 5] as const;
   protected readonly caption = computed(() => this.i18n.t('npc.fp.board.fp', { count: this.fp(), max: this.limits().fp }));
   protected readonly fpState = computed(() => ({ value: this.fp(), max: this.limits().fp }));
-  protected readonly meta = computed(() =>
-    this.i18n.t('npc.fp.board.slots', { count: this.filled(), max: this.limits().affixes }));
+  protected readonly meta = computed(() => this.i18n.t('npc.fp.board.itemMeta', {
+    tier: this.gear().baseProgress?.tier ?? 1, count: this.filled(), max: this.limits().affixes,
+  }));
 
   protected readonly current = computed(() => this.slots().find(s => s.index === this.selected()));
   protected readonly filled = computed(() => this.slots().filter(s => s.kind === 'affix').length);
 
-  /** 節點狀態標籤。沒有升級項目時不顯示。 */
-  protected status(slot: ForgeSlot): 'can' | 'noShard' | 'noFp' | undefined {
+  /** 節點狀態標籤。最高階標示已滿，其餘沒有升級項目時不顯示。 */
+  protected status(slot: ForgeSlot): 'can' | 'noShard' | 'noFp' | 'max' | undefined {
     const up = slot.upgrade;
-    if (!up) return undefined;
+    if (!up) return slot.tier === this.steps.length ? 'max' : undefined;
     if (!this.fp()) return 'noFp';
     return up.owned ? 'can' : 'noShard';
   }
 
+  /** 判斷 FP 與對應碎片是否足夠，且沒有進行中的保存。 */
   protected canPay(offer: FpOffer): boolean {
     return !this.saving() && this.fp() > 0 && offer.owned > 0;
   }
 
+  /** 選取節點。再按一次取消選取。 */
   protected select(index: number): void {
     this.selected.set(this.selected() === index ? null : index);
   }

@@ -19,7 +19,6 @@
     "replace": "Confirm replacement"
   },
   "fp": {
-    "cost": "{count} FP left · Each craft costs 1 FP and 1 matching shard",
     "stock": "T{tier} · Shards {count}/1",
     "add": "Add",
     "upgrade": "Upgrade",
@@ -32,7 +31,6 @@
       "shardLabel": "Matching shards",
       "hint": "Each action costs 1 FP and 1 matching shard",
       "fp": "Forge points FP {count}/{max}",
-      "slots": "Affixes {count}/{max}",
       "empty": "Empty affix slot",
       "emptyHint": "Select to add an affix",
       "wait": "Fill the earlier slot first",
@@ -51,7 +49,9 @@
       "rerollRange": "Stay at T{tier}, reroll {range}",
       "addTitle": "Add an affix",
       "addRange": "T{tier} {range}",
-      "aria": "Affix node"
+      "aria": "Affix node",
+      "maxed": "Maxed",
+      "itemMeta": "Base T{tier} · Affixes {count}/{max}"
     }
   },
   "baseTier": {
@@ -63,7 +63,33 @@
     "heading": "Base tier T{tier}",
     "headingNext": "Base tier T{tier}, can promote to T{next}",
     "progress": "Refine +{level}/{max}  Forge points {fp}/{fpMax}",
-    "top": "Highest tier reached"
+    "top": "Highest tier reached",
+    "ready": "Refine is maxed, ready to promote to T{tier}",
+    "early": "Can promote to T{tier}",
+    "open": "View base promotion",
+    "back": "Back to refining",
+    "choose": "Choose a branch",
+    "fixed": "Promotion branch",
+    "powerHint": "Raises damage",
+    "speedHint": "Raises ASPD",
+    "defenseHint": "Raises defense",
+    "powerBonus": "Damage +{value}%",
+    "speedBonus": "ASPD +{value}",
+    "defenseBonus": "Defense +{value}%",
+    "atRefine": "At +{level}: {bonus}",
+    "keepBranch": "This branch also stays when you promote to T3.",
+    "item": "Item",
+    "now": "Current T{tier}",
+    "next": "After T{tier}",
+    "refineCap": "Refine cap",
+    "affixSlots": "Affix slots",
+    "cardSlots": "Card slots",
+    "graftSlots": "MVP mark grafts",
+    "refineBonus": "+{level} refine bonus",
+    "none": "None",
+    "kept": "Refine level, affixes and cards are all kept.",
+    "stoneName": "Promotion stone T{tier}",
+    "missingStone": "You need 1 more T{tier} promotion stone."
   },
   "armory": {
     "collectionEquipment": "Collection gear",
@@ -108,16 +134,15 @@
     },
     "rerollBoard": {
       "rangeTitle": "Reroll range",
-      "lockedChip": "Locked",
       "lockHint": "Locked affixes stay the same on reroll (max 2)",
       "lockThis": "Lock this affix",
-      "metalCost": "+ 1 Lv. 2 metal",
       "rerollBtn": "Reroll ({count} unlocked)",
       "rerollCost": "Reroll cost",
       "hint": "After rerolling you can keep the old affix or take the new one",
       "pick": "Select an affix",
       "pickHint": "Select a node to lock it, or make it the target of the Reroll button below.",
-      "locked": "Locked"
+      "locked": "Locked",
+      "unlocked": "Unlocked"
     },
     "blocked": {
       "owner": "Held or worn by another character",
@@ -143,7 +168,6 @@
       "aboveCap": "Above the equipment level cap. Current value kept.",
       "structure": "After upgrade: {fixed} fixed affixes, {random} random affixes",
       "inherited": "{count} additional inherited affixes",
-      "newFixed": "New fixed affixes",
       "chooseMinor": "Choose a minor effect",
       "chooseGameplay": "Choose a gameplay effect",
       "scoreChange": "GS {before} → {after}",
@@ -162,7 +186,25 @@
       "dismantleShardConfirm": "You also get 1 random affix shard.",
       "dismantleConfirmShard": "Dismantle {name}. Inserted cards return to the card album.",
       "dismantleBlocked": "Unequip and unlock the item. Finish pending choices or legacy gear conversion.",
-      "dismantleConfirm": "Dismantle {name} for {count} Forge Dust? Slotted cards return to the album."
+      "dismantleConfirm": "Dismantle {name} for {count} Forge Dust? Slotted cards return to the album.",
+      "chosen": "Chosen",
+      "unchosen": "Not chosen",
+      "stillNeed": "Still to choose: {names}",
+      "needAffix": "new affix",
+      "needMinor": "minor effect",
+      "needGameplay": "gameplay effect",
+      "kept": "Refine level, cards and slots are all kept.",
+      "added": "New",
+      "done": "Upgrade complete",
+      "doneTo": "Upgraded to {quality}",
+      "was": "Before",
+      "changes": "Affix changes",
+      "score": "Gear score",
+      "gained": "Effects gained",
+      "spent": "{name} used",
+      "spentLeft": "{cost} · {left} left",
+      "next": "Upgrade other gear",
+      "atTop": "This gear is at top quality"
     },
     "layout": {
       "refineTarget": "Refine to +{level}",
@@ -174,9 +216,9 @@
       "rates": "Refinement rates",
       "missingMaterial": "Missing {count} × {name}",
       "forgePreview": "Forge preview",
-      "lock": "Lock",
       "unlock": "Unlock",
-      "rerollSelect": "Reroll"
+      "rerollSelect": "Reroll",
+      "change": "Change"
     },
     "chooseEquipment": "Choose a piece of equipment.",
     "work": {

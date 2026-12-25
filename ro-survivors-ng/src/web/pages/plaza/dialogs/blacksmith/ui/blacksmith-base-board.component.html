@@ -1,0 +1,83 @@
+@let tier = target();
+@let current = branch();
+@if (tier && current) {
+  <div class="wk" data-base-tier>
+    <section class="wk-stage">
+      <div class="wk-head">
+        @if (message()) { <p class="wk-dim" role="status">{{ message() }}</p> }
+        <h2 class="wk-title">{{ (full() ? 'npc.baseTier.ready' : 'npc.baseTier.early') | translate: { tier } }}</h2>
+        <div class="wk-pair">
+          <div class="wk-card flat quality-card" [attr.data-quality]="gear().quality ?? 0">
+            <ro-gear-icon [itemId]="gear().itemId" [quality]="gear().quality" size="large" />
+            <span class="wk-copy">
+              <b class="quality-name">{{ name() }}</b>
+              <small>{{ meta() }}</small>
+              <span class="wk-note">{{ 'npc.baseTier.heading' | translate: { tier: base().tier } }}</span>
+            </span>
+          </div>
+          <span class="wk-arrow" aria-hidden="true">➜</span>
+          <div class="wk-card flat quality-card" [attr.data-quality]="gear().quality ?? 0">
+            <ro-gear-icon [itemId]="gear().itemId" [quality]="gear().quality" size="large" />
+            <span class="wk-copy">
+              <b class="quality-name">{{ name() }}</b>
+              <small>{{ meta() }}</small>
+              <span class="wk-note">{{ 'npc.baseTier.heading' | translate: { tier } }} · {{ ('npc.baseTier.' + current) | translate }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="wk-body">
+        <table class="wk-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'npc.baseTier.item' | translate }}</th>
+              <th scope="col">{{ 'npc.baseTier.now' | translate: { tier: base().tier } }}</th>
+              <th scope="col">{{ 'npc.baseTier.next' | translate: { tier } }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.key) {
+              <tr [attr.data-promotion-row]="row.key">
+                <th scope="row">{{ rowLabel(row) }}</th>
+                <td>{{ rowValue(row, 'before') }}</td>
+                <td><b [class.up]="row.after > row.before">{{ rowValue(row, 'after') }} @if (row.after > row.before) { ▲ }</b></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="wk-dim">{{ 'npc.baseTier.kept' | translate }}</p>
+      </div>
+    </section>
+
+    <aside class="wk-ops">
+      <div class="wk-side">
+        <h2 id="base-branch">{{ (branches().length > 1 ? 'npc.baseTier.choose' : 'npc.baseTier.fixed') | translate }}</h2>
+        <div class="wk-options" role="radiogroup" aria-labelledby="base-branch">
+          @for (option of branches(); track option) {
+            <label class="wk-option">
+              <input type="radio" name="base-branch" [attr.data-branch]="option" [checked]="option === current" (change)="choose(option)" />
+              <span>
+                <strong>{{ ('npc.baseTier.' + option) | translate }}</strong>
+                <small>{{ ('npc.baseTier.' + option + 'Hint') | translate }}</small>
+                <small class="wk-strong">{{ bonusList(option) }}</small>
+              </span>
+            </label>
+          }
+        </div>
+        @if (tier === 2) { <p class="wk-hint">{{ 'npc.baseTier.keepBranch' | translate }}</p> }
+      </div>
+      <div class="wk-foot">
+        <div class="wk-row" [class.short]="!owned()">
+          <span>{{ 'npc.baseTier.stoneName' | translate: { tier } }}</span>
+          <span>{{ 'npc.blacksmith.upgrade.balance' | translate: { cost: 1, owned: owned() } }}</span>
+        </div>
+        @if (!owned()) { <p class="wk-hint ro-shortage" role="status">{{ 'npc.baseTier.missingStone' | translate: { tier } }}</p> }
+        <button type="button" roButton variant="primary" [attr.data-promote]="current" [disabled]="saving() || !owned()"
+          (click)="promote.emit(current)">{{ 'npc.baseTier.promote' | translate: { tier, branch: (('npc.baseTier.' + current) | translate) } }}</button>
+        @if (!full()) {
+          <button type="button" roButton class="minor" data-base-back (click)="back.emit()">{{ 'npc.baseTier.back' | translate }}</button>
+        }
+      </div>
+    </aside>
+  </div>
+}

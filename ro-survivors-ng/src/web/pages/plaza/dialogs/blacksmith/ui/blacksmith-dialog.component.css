@@ -26,7 +26,6 @@
 .success-rate b { font-size: 23px; }
 .success-rate.risky { background: light-dark(#fdf0ed, var(--ro-warm-panel)); color: light-dark(#98362a, var(--danger)); }
 .ref-gain { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; margin-top: 14px; }
-.ref-gain b { color: var(--ro-blue-3); }
 .affix-preview { grid-column: 1 / -1; }
 .work-disclosure { margin-top: 14px; }
 .ref-ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(35px, 1fr)); gap: 3px; margin-top: 8px; }
@@ -87,19 +86,19 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
   background: radial-gradient(1200px 700px at 50% 40%, #5f82cf 0%, #3a559a 55%, #22366d 100%);
 }
 .forge-top {
-  display: flex; align-items: center; gap: 16px; flex: none; height: 72px; padding: 0 28px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 16px; flex: none; height: 72px; padding: 0 28px;
   background: var(--ro-title); border-bottom: 2px solid #2f4a8a; box-shadow: 0 6px 18px #14275e88, inset 0 1px #ffffff66;
 }
-.forge-title { flex: 0 0 300px; margin: 0; color: #fff; font-size: 22px; letter-spacing: 2px; text-shadow: 1px 1px 0 #1d2d57; }
+.forge-title { min-width: 0; margin: 0; overflow: hidden; color: #fff; font-size: 22px; letter-spacing: 2px; text-overflow: ellipsis; text-shadow: 1px 1px 0 #1d2d57; white-space: nowrap; }
 .forge-title i { color: #ffe9a8; font-style: normal; margin-right: 8px; }
-.forge-tabs { margin-inline: auto; }
 .forge-wallet {
-  padding: 7px 18px; border-radius: 99px; border: 1px solid #8fa8de; background: #1d2d5799; color: #fff; font-weight: 800; white-space: nowrap;
+  justify-self: end; padding: 7px 18px; border-radius: 99px; border: 1px solid #8fa8de; background: #1d2d5799; color: #fff; font-weight: 800; white-space: nowrap;
 }
 .forge-close {
-  display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 10px; background: #a5392e; color: #fff; font-weight: 900; font-size: 16px; cursor: pointer;
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: #a5392e; color: #fff; font-weight: 900; font-size: 16px; cursor: pointer;
 }
-.forge-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; padding: 20px; }
+.forge-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.forge-layout { --layout-pad: 20px; flex: 1; min-height: 0; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; padding: var(--layout-pad); }
 .forge-layout .work-layout { display: contents; }
 .forge-layout .work-sidebar {
   min-height: 0; overflow: auto; padding: 14px; border-radius: 14px;
@@ -107,42 +106,10 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
   box-shadow: 0 10px 30px #14275e66;
 }
 .forge-layout .work-sidebar .work-heading { display: none; }
-.forge-layout .work-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 0; }
+.forge-layout .work-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 0; overflow: visible; }
 .forge-layout .smith-panel { flex: 1; min-height: 0; padding: 0; }
-@media (max-width: 900px) {
-  .forge-layout { grid-template-columns: minmax(0, 1fr); overflow: auto; }
-  .forge-title { flex-basis: auto; }
-}
+.work-pick { display: none; }
 
-/* 精煉、升階、分解：左邊舞台（前後對照），右邊操作欄。 */
-.forge-layout .work-main { overflow: visible; }
-.wk { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; }
-.wk-stage {
-  --ro-text: #fff; --ro-muted: #c6d6ff; --ro-line: #ffffff44; --ro-panel-2: #ffffff1c; --fs-md: 17px; --fs-sm: 14px; font-size: 16px; color: #fff;
-  min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 28px 30px;
-  border-radius: 16px; border: 1px solid #ffffff55;
-  background: radial-gradient(600px 420px at 50% 30%, #5f82cf 0%, #3a559a 48%, #263f7e 100%);
-  box-shadow: inset 0 0 60px #14275e66;
-}
-.wk-pair { display: flex; align-items: center; justify-content: center; gap: 34px; margin-top: 6px; }
-.wk-card {
-  position: relative; width: 220px; min-height: 250px; padding: 18px 12px; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 8px; text-align: center; border-radius: 18px; color: #fff;
-  background: linear-gradient(180deg, #34509a, #1f356f); border: 2px solid var(--quality-accent, #8da0c8);
-  box-shadow: 0 0 28px color-mix(in srgb, var(--quality-accent, #8da0c8) 45%, transparent), inset 0 0 30px #0004;
-}
-.wk-card.ghost { border-style: dashed; opacity: .9; }
-.wk-card .quality-name { font-size: 18px; color: #fff; }
-.wk-card small { color: #c6d6ff; }
-.wk-gain { color: #ffe9a8; font-weight: 800; font-size: 14px; }
-.wk-big { font-size: 56px; color: #ffe9a8; text-shadow: 0 0 18px #e0b04a; }
-.wk-mid { display: flex; flex-direction: column; align-items: center; }
-.wk-arrow { font-size: 54px; line-height: 1; color: #ffe9a8; text-shadow: 0 0 18px #e0b04a; }
-.wk-banner {
-  width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px;
-  background: #ffffff1c; border: 1px solid #ffffff55; border-radius: 12px; font-size: 14px;
-}
-.wk-dim { color: #c6d6ff; font-size: 13px; margin: 0; }
 .wk-track { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .wk-track span { width: 50px; text-align: center; font-size: 12px; font-weight: 800; color: #c6d6ff; }
 .wk-track span::before { content: ""; display: block; height: 12px; margin-bottom: 6px; border-radius: 6px; background: #5fd08e; opacity: .45; }
@@ -153,25 +120,58 @@ td small { display: block; margin-top: 2px; color: var(--ro-muted); }
 .wk-track b { display: block; font-weight: 600; opacity: .85; }
 .wk-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .wk-chips li { padding: 6px 14px; border-radius: 99px; background: #ffffff22; border: 1px solid #ffffff66; font-weight: 800; font-size: 14px; }
-.wk-upgrade { width: 100%; max-width: 760px; }
-.wk-ops {
-  display: flex; flex-direction: column; gap: 12px; padding: 18px; min-height: 0; overflow: auto; border-radius: 14px;
-  background: linear-gradient(180deg, #f7f9fe, #e9eefa); border: 1px solid #fff8; box-shadow: 0 14px 40px #10225c66; color: var(--ro-text);
+.wk-ops .success-rate { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 11px; background: var(--ro-surface); border: 1px solid var(--ro-line); }
+.wk-ops .success-rate b { font-size: 44px; line-height: 1.1; color: light-dark(#2f8f55, var(--success)); }
+.wk-ops .success-rate.risky b { color: light-dark(#c9642f, var(--danger)); }
+
+/* 印記工具：放在舞台頂列，展開內容浮在舞台上，不推擠節點。 */
+.mvp-tool { position: relative; }
+.mvp-tool > summary {
+  display: grid; place-items: center; min-height: 36px; padding: 0 14px; border: 1px solid #8fa8de; border-radius: 8px; background: #2a3f76;
+  color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; list-style: none; white-space: nowrap;
 }
-.wk-ops { --fs-md: 16px; font-size: 15px; }
-.wk-ops h2 { margin: 0; font-size: 20px; }
-.wk-ops .success-rate { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 11px; background: #fff; border: 1px solid var(--ro-line); }
-.wk-ops .success-rate b { font-size: 44px; line-height: 1.1; color: #2f8f55; }
-.wk-ops .success-rate.risky b { color: #c9642f; }
-.wk-costs { display: grid; gap: 8px; margin: 0; }
-.wk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--ro-line); font-weight: 800; }
-.wk-row dt, .wk-row dd { margin: 0; }
-.wk-row.short { border-color: #e0604f; background: #fff4f2; color: #a5392e; }
-.wk-spacer { flex: 1; }
-.wk-foot, .wk-ops .work-foot { display: flex; flex-direction: column-reverse; gap: 8px; min-height: 0; padding: 0; background: none; border: 0; }
-.wk-ops .work-foot .ro-btn { width: 100%; height: 52px; font-size: 18px; letter-spacing: 2px; }
-.wk-ops .work-foot-note { margin: 0; justify-content: center; text-align: center; font-size: 12px; }
-@media (max-width: 1100px) { .wk { grid-template-columns: minmax(0, 1fr); overflow: auto; } }
+.mvp-tool > summary::-webkit-details-marker { display: none; }
+.mvp-tool > summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.mvp-panel {
+  position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 5; display: grid; gap: 8px; width: min(440px, 78vw); max-height: 52dvh; overflow: auto; padding: 14px;
+  border: 1px solid var(--ro-line); border-radius: 12px; background: var(--ro-surface); color: var(--ro-text); font-size: 14px; font-weight: 400; box-shadow: 0 12px 34px #10225caa;
+}
+.mvp-panel p { margin: 0; }
+.mvp-panel label { display: grid; gap: 4px; font-weight: 800; }
+.mvp-panel select { min-width: 0; width: 100%; min-height: 40px; font: inherit; }
+.mvp-panel .forge-workshop-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+
+@media (min-width: 1001px) and (max-width: 1320px) {
+  .forge-layout { --layout-pad: 16px; --ops-width: 300px; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; }
+}
+
+/* 單欄：標題列分兩列，裝備清單收成一列，整頁直向捲動。 */
+@media (max-width: 1000px) {
+  .forge-top { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 10px; height: auto; padding: 8px 10px 8px 16px; }
+  .forge-title { font-size: 19px; letter-spacing: 1px; }
+  .forge-tabs { grid-row: 2; grid-column: 1 / -1; min-width: 0; margin-inline-start: -6px; }
+  .forge-screen .forge-tabs ::ng-deep .tabs { display: flex; flex-wrap: nowrap; padding: 0; background: none; border: 0; }
+  .forge-screen .forge-tabs ::ng-deep .tab-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px; background: #2a3f76; font-size: 15px; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
+  .forge-wallet { padding: 6px 12px; font-size: 13px; }
+  .forge-layout { --layout-pad: 12px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+  .forge-layout .work-layout { display: flex; flex-direction: column; flex: 1 0 auto; gap: 12px; }
+  .forge-layout .work-main { flex: 1 0 auto; }
+  .forge-layout .smith-panel { display: flex; flex-direction: column; }
+  .forge-layout .work-sidebar { flex: none; border: 0; overflow: visible; }
+  .forge-layout .picked .work-sidebar { display: none; }
+  .forge-layout .work-gear-list { display: grid; max-height: 60dvh; overflow: auto; }
+  .work-pick {
+    display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 14px; box-shadow: 0 6px 18px #14275e55;
+    background: linear-gradient(180deg, light-dark(#f7f9fe, var(--ro-surface)), light-dark(#e9eefa, var(--ro-panel-2)));
+  }
+  .work-pick ro-gear-icon { --gear-icon-size: 46px; flex: none; }
+  .work-pick-copy { flex: 1; display: grid; min-width: 0; }
+  .work-pick-copy b { font-size: 15px; }
+  .work-pick-copy small { color: var(--ro-muted); font-size: 12px; }
+  .wk-track { gap: 4px; }
+  .wk-track span { width: 42px; }
+  .work-pick .ro-btn { flex: none; min-height: 44px; margin: 0; padding-inline: 18px; }
+}
 
 .work-mine { display: flex; align-items: center; gap: 6px; font-weight: 700; }
 .batch-row select { font: inherit; min-height: 36px; }

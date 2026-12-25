@@ -216,7 +216,7 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     fixture.detectChanges();
     expect(root.querySelector('.success-rate')?.textContent).toContain('90%');
     expect(root.querySelector('.success-rate.risky')).toBeTruthy();
-    expect(root.querySelector<HTMLButtonElement>('.work-foot button.primary')?.disabled).toBe(false);
+    expect(root.querySelector<HTMLButtonElement>('.wk-foot button.primary')?.disabled).toBe(false);
 
     expect(root.querySelector('.cand:not(.blocked)[data-uid="w-max"]')).toBeNull();
     expect(root.querySelector('.cand.blocked[data-uid="w-max"]')?.textContent).toContain('精煉上限');
@@ -250,11 +250,9 @@ describe('鐵匠工作頁籤', () => {
       const nodes = root.querySelectorAll<HTMLButtonElement>('ro-blacksmith-forge-stage [data-slot]');
       expect(Array.from(nodes, node => node.dataset['slot']).sort()).toEqual(['0', '1']);
       const range = root.querySelector('[data-slot="1"]')?.textContent;
-      expect(range).toContain('+5 AGI');
-      expect(range).toContain('+6 AGI');
+      expect(range).toMatch(/\+5\D*\+6 AGI/u);
       const pickup = root.querySelector('[data-slot="0"]')?.textContent;
-      expect(pickup).toContain('+8% Radio de recogida');
-      expect(pickup).toContain('+10% Radio de recogida');
+      expect(pickup).toMatch(/\+8%\D*\+10% Radio de recogida/u);
       root.querySelector<HTMLButtonElement>('[data-slot="1"]')!.click();
       fixture.detectChanges();
       root.querySelector<HTMLButtonElement>('[data-pay-reroll]')!.click();
@@ -289,7 +287,7 @@ describe('鐵匠工作頁籤', () => {
       fixture.componentInstance.selectGear('translate-effect');
       fixture.detectChanges();
       const root: HTMLElement = fixture.nativeElement;
-      const names = [...root.querySelectorAll('.upgrade-choices strong')];
+      const names = [...root.querySelectorAll('.wk-option:has(small) strong')];
       expect(names).toHaveLength(3);
       expect(names.every((name) => !!name.textContent?.trim() && !name.textContent.includes('equipEffect.'))).toBe(true);
       expect(root.querySelector('[data-upgrade-panel]')?.textContent).not.toContain('equipEffect.');
@@ -329,11 +327,11 @@ describe('鐵匠工作頁籤', () => {
       const dust = root.querySelector('[data-upgrade-currency="dust"] dd')!;
       const kafra = root.querySelector('[data-upgrade-currency="kafra"] dd')!;
       const quote = component.upgrade()!;
-      expect(panel.querySelectorAll('.upgrade-rows tbody tr')).toHaveLength(quote.rows.length);
+      expect(panel.querySelectorAll('.upgrade-rows tbody tr:not([data-added])')).toHaveLength(quote.rows.length);
       expect(panel.querySelector('.upgrade-rows')?.textContent).toContain('已達此裝備等級上限');
       expect(panel.querySelector('.upgrade-rows')?.textContent).toContain('已超出此等級上限，保留原值');
       expect(panel.querySelector('.upgrade-rows')?.textContent).toContain('+4.5%');
-      expect(panel.querySelector('.upgrade-preview p')?.textContent).toContain('保證不低於原值');
+      expect(panel.querySelector('.upgrade-preview .wk-dim')?.textContent).toContain('保證不低於原值');
       expect(panel.querySelector('.upgrade-structure')?.textContent).toContain('受裝備等級限制');
       expect(panel.querySelector('.upgrade-structure')?.textContent).toContain('繼承詞綴');
       expect(root.querySelector('[data-upgrade-candidate]')?.textContent).toMatch(/傳說\s*→\s*遺物.*\+3/su);
@@ -353,9 +351,12 @@ describe('鐵匠工作頁籤', () => {
       const minor = panel.querySelectorAll<HTMLInputElement>('[data-choice-group="minor"] input');
       const gameplay = panel.querySelectorAll<HTMLInputElement>('[data-choice-group="gameplay"] input');
       expect([minor.length, gameplay.length]).toEqual([3, 3]);
+      const hint = panel.querySelector('[data-upgrade-hint]')!;
+      expect(hint.textContent).toContain('小幅效果 · 改變玩法的效果');
       minor[1]!.click();
       fixture.detectChanges();
       expect(submit.disabled).toBe(true);
+      expect(hint.textContent?.trim()).toBe('還需選擇：改變玩法的效果');
       gameplay[2]!.click();
       fixture.detectChanges();
       expect(submit.disabled).toBe(false);
@@ -375,6 +376,20 @@ describe('鐵匠工作頁籤', () => {
         expect(rolled.value).toBeLessThanOrEqual(high.value);
         expect(rolled.value).toBeGreaterThanOrEqual(before.value);
       }
+      // 庫存尚未保存前不可顯示成功。
+      fixture.detectChanges();
+      expect(root.querySelector('[data-upgrade-result]')).toBeNull();
+      fixture.componentRef.setInput('stash', submitted[0]!);
+      fixture.detectChanges();
+      const result = root.querySelector('[data-upgrade-result]')!;
+      expect(result.textContent).toContain('升階成功');
+      expect(result.querySelectorAll('tbody tr')).toHaveLength(promoted.affixes!.length);
+      expect(result.querySelectorAll('.wk-option')).toHaveLength(2);
+      expect(root.querySelector('[data-picked]')?.textContent).toContain('遺物');
+      result.querySelector<HTMLButtonElement>('[data-upgrade-next]')!.click();
+      fixture.detectChanges();
+      expect(root.querySelector('[data-upgrade-result]')).toBeNull();
+      expect(component.selectedGear()).toBeNull();
     } finally {
       fixture.destroy();
       storage.remove('ro-survivors:blacksmith-tab');
@@ -393,7 +408,7 @@ describe('鐵匠工作頁籤', () => {
     fixture.detectChanges();
     expect(root.querySelector<HTMLButtonElement>('[data-refine]')?.disabled).toBe(true);
     expect(root.querySelector('.wk-row.short')?.textContent).toContain('4 puntos Kafra');
-    expect(root.querySelector('.work-foot-note.ro-shortage')?.textContent).toContain('Faltan 1 puntos Kafra');
+    expect(root.querySelector('.wk-hint.ro-shortage')?.textContent).toContain('Faltan 1 puntos Kafra');
   });
 
   it('按工作頁籤切換候選與操作，保留相容裝備並在重開後還原頁籤', async () => {
@@ -522,6 +537,12 @@ it('滿精煉武器仍可選擇升階分支，重複送出只扣一次', async (
   fixture.detectChanges();
   const changes: AccountStash[] = [];
   fixture.componentInstance.stashChanged.subscribe(event => changes.push(event.stash));
+  // 精煉已滿時直接顯示基底升階，不再出現 0% 成功率。
+  expect(root.querySelector('.success-rate')).toBeNull();
+  expect(root.querySelector('[data-base-back]')).toBeNull();
+  expect(root.querySelector('[data-promotion-row="fp"]')?.textContent).toMatch(/2／6.*6／10/su);
+  root.querySelector<HTMLInputElement>('[data-branch="speed"]')!.click();
+  fixture.detectChanges();
   const button = root.querySelector<HTMLButtonElement>('[data-promote="speed"]')!;
   expect(button.textContent).toContain('Velocidad');
   button.click();
@@ -530,6 +551,39 @@ it('滿精煉武器仍可選擇升階分支，重複送出只扣一次', async (
   expect(changes[0]).toMatchObject({ baseStones: { 2: 0 }, inventory: [{
     refine: 7, cards: [4001], baseProgress: { tier: 2, fp: 6, branch: 'speed' },
   }] });
+});
+
+it('精煉未滿時可先查看基底升階並返回，缺升階石時停用', async () => {
+  const { fixture, stash } = await setup();
+  const weapon: GearInstance = { ...stash.inventory[0]!, refine: 3, cards: [4001], baseProgress: { tier: 1, fp: 2 } };
+  fixture.componentRef.setInput('stash', { ...stash, baseStones: {}, inventory: [weapon] });
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelector('.success-rate')).not.toBeNull();
+  root.querySelector<HTMLButtonElement>('[data-base-open]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelector<HTMLButtonElement>('[data-promote="power"]')!.disabled).toBe(true);
+  root.querySelector<HTMLButtonElement>('[data-base-back]')!.click();
+  fixture.detectChanges();
+  expect(root.querySelector('[data-base-tier]')).toBeNull();
+  expect(root.querySelector('[data-refine]')).not.toBeNull();
+});
+
+it('選取裝備後收合清單，按更換才展開', async () => {
+  const { fixture } = await setup();
+  const root: HTMLElement = fixture.nativeElement;
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  const layout = root.querySelector('.work-layout')!;
+  expect(layout.classList.contains('picked')).toBe(true);
+  root.querySelector<HTMLButtonElement>('[data-change-gear]')!.click();
+  fixture.detectChanges();
+  expect(layout.classList.contains('picked')).toBe(false);
+  root.querySelector<HTMLButtonElement>('.cand[data-uid="w1"]')!.click();
+  fixture.detectChanges();
+  expect(layout.classList.contains('picked')).toBe(true);
 });
 
 it('顯示碎片不足並一次提交 FP 與對應碎片', async () => {

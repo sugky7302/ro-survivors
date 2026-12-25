@@ -19,7 +19,6 @@
     "replace": "Confirmar troca"
   },
   "fp": {
-    "cost": "{count} FP · Custo de 1 FP e 1 fragmento correspondente",
     "stock": "T{tier} · Fragmentos {count}/1",
     "add": "Adicionar",
     "upgrade": "Melhorar",
@@ -32,7 +31,6 @@
       "shardLabel": "Fragmentos",
       "hint": "Cada ação custa 1 FP e 1 fragmento correspondente",
       "fp": "Pontos de forja FP {count}/{max}",
-      "slots": "Afixos {count}/{max}",
       "empty": "Espaço de afixo vazio",
       "emptyHint": "Selecione para adicionar um afixo",
       "wait": "Preencha antes o espaço anterior",
@@ -51,7 +49,9 @@
       "rerollRange": "Mantém T{tier}, rerrola {range}",
       "addTitle": "Adicionar um afixo",
       "addRange": "T{tier} {range}",
-      "aria": "Nó de afixo"
+      "aria": "Nó de afixo",
+      "maxed": "No máximo",
+      "itemMeta": "Base T{tier} · Afixos {count}/{max}"
     }
   },
   "baseTier": {
@@ -63,7 +63,33 @@
     "heading": "Nível base T{tier}",
     "headingNext": "Nível base T{tier}, pode subir para T{next}",
     "progress": "Refino +{level}/{max}  Pontos de forja {fp}/{fpMax}",
-    "top": "Nível máximo atingido"
+    "top": "Nível máximo atingido",
+    "ready": "Refino no máximo, pronto para subir para T{tier}",
+    "early": "Pode subir para T{tier}",
+    "open": "Ver promoção de base",
+    "back": "Voltar ao refino",
+    "choose": "Escolha um ramo",
+    "fixed": "Ramo de promoção",
+    "powerHint": "Aumenta o dano",
+    "speedHint": "Aumenta a ASPD",
+    "defenseHint": "Aumenta a defesa",
+    "powerBonus": "Dano +{value}%",
+    "speedBonus": "ASPD +{value}",
+    "defenseBonus": "Defesa +{value}%",
+    "atRefine": "Em +{level}: {bonus}",
+    "keepBranch": "Este ramo é mantido ao subir para T3.",
+    "item": "Item",
+    "now": "Atual T{tier}",
+    "next": "Depois T{tier}",
+    "refineCap": "Limite de refino",
+    "affixSlots": "Espaços de afixo",
+    "cardSlots": "Espaços de carta",
+    "graftSlots": "Enxertos de marca MVP",
+    "refineBonus": "Bônus de refino +{level}",
+    "none": "Nenhum",
+    "kept": "O refino, os afixos e as cartas são mantidos.",
+    "stoneName": "Pedra de promoção T{tier}",
+    "missingStone": "Falta 1 pedra de promoção T{tier}."
   },
   "armory": {
     "collectionEquipment": "Equipamentos da coleção",
@@ -108,16 +134,15 @@
     },
     "rerollBoard": {
       "rangeTitle": "Faixa do sorteio",
-      "lockedChip": "Fixo",
       "lockHint": "Afixos travados não mudam no sorteio (máx. 2)",
       "lockThis": "Travar este afixo",
-      "metalCost": "+ 1 metal de nível 2",
       "rerollBtn": "Sortear ({count} sem trava)",
       "rerollCost": "Custo de rerrolar",
       "hint": "Após rerrolar você pode manter o afixo antigo ou o novo",
       "pick": "Selecione um afixo",
       "pickHint": "Selecione um nó para bloqueá-lo ou usá-lo como alvo do botão de rerrolar abaixo.",
-      "locked": "Bloqueado"
+      "locked": "Bloqueado",
+      "unlocked": "Desbloqueado"
     },
     "blocked": {
       "owner": "Em posse ou equipado por outro personagem",
@@ -143,7 +168,6 @@
       "aboveCap": "Acima do limite do nível do equipamento. O valor atual é mantido.",
       "structure": "Após a elevação: {fixed} afixos fixos e {random} aleatórios",
       "inherited": "{count} afixos herdados adicionais",
-      "newFixed": "Novos afixos fixos",
       "chooseMinor": "Escolha um efeito menor",
       "chooseGameplay": "Escolha um efeito que muda o modo de jogar",
       "scoreChange": "GS {before} → {after}",
@@ -162,7 +186,25 @@
       "dismantleShardConfirm": "Você também recebe 1 fragmento de afixo aleatório.",
       "dismantleConfirmShard": "Desmontar {name}. As cartas encaixadas voltam ao álbum.",
       "dismantleBlocked": "Desequipe e desproteja o item. Conclua as escolhas e a conversão pendentes.",
-      "dismantleConfirm": "Desmontar {name} para receber {count} de pó de forja? As cartas encaixadas voltarão ao álbum."
+      "dismantleConfirm": "Desmontar {name} para receber {count} de pó de forja? As cartas encaixadas voltarão ao álbum.",
+      "chosen": "Escolhido",
+      "unchosen": "Não escolhido",
+      "stillNeed": "Falta escolher: {names}",
+      "needAffix": "novo afixo",
+      "needMinor": "efeito menor",
+      "needGameplay": "efeito de jogo",
+      "kept": "O refino, as cartas e os espaços são mantidos.",
+      "added": "Novo",
+      "done": "Elevação concluída",
+      "doneTo": "Elevado para {quality}",
+      "was": "Antes",
+      "changes": "Mudanças de afixos",
+      "score": "Pontuação do equipamento",
+      "gained": "Efeitos obtidos",
+      "spent": "{name}: usado",
+      "spentLeft": "{cost} · Restam {left}",
+      "next": "Elevar outro equipamento",
+      "atTop": "Este equipamento já está na qualidade máxima"
     },
     "layout": {
       "refineTarget": "Refinar para +{level}",
@@ -174,9 +216,9 @@
       "rates": "Chances de refino",
       "missingMaterial": "Faltam {count} × {name}",
       "forgePreview": "Prévia da forja",
-      "lock": "Bloquear",
       "unlock": "Desbloquear",
-      "rerollSelect": "Rerrolar"
+      "rerollSelect": "Rerrolar",
+      "change": "Trocar"
     },
     "chooseEquipment": "Escolha uma peça de equipamento.",
     "work": {

@@ -1,92 +1,148 @@
 @let quote = draft();
-@let nextScore = upgradedScore();
-@if (nextScore !== undefined) {
-  <strong class="upgrade-score" data-upgrade-score>{{ 'npc.blacksmith.upgrade.scoreChange' | translate: {
-    before: currentScore(), after: nextScore
-  } }}</strong>
-} @else {
-  <small class="upgrade-score">{{ 'npc.blacksmith.upgrade.scorePending' | translate }}</small>
-}
-
-@if (quote.rows.length) {
-  <div class="upgrade-preview">
-    <table class="upgrade-rows">
-      <caption>{{ 'npc.blacksmith.upgrade.preview' | translate }}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{{ 'npc.blacksmith.upgrade.before' | translate }}</th>
-          <th scope="col">{{ 'npc.blacksmith.upgrade.after' | translate }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of previewRows(); track $index) {
-          <tr>
-            <th scope="row">{{ affixText(row.before) }}</th>
-            <td>
-              <b>{{ affixRange(row.low, row.high) }}</b>
-              @if (row.limit === 'at-cap') {
-                <small>{{ 'npc.blacksmith.upgrade.atCap' | translate }}</small>
-              } @else if (row.limit === 'above-cap') {
-                <small>{{ 'npc.blacksmith.upgrade.aboveCap' | translate }}</small>
-              }
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    <p>{{ 'npc.blacksmith.upgrade.guarantee' | translate }}</p>
-  </div>
-}
-
-<p class="upgrade-structure">
-  {{ 'npc.blacksmith.upgrade.structure' | translate: {
-    fixed: quote.fixed.length, random: quote.random.length + quote.affixes.length
-  } }}
-  @if (quote.inherited.length) {
-    <small>{{ 'npc.blacksmith.upgrade.inherited' | translate: { count: quote.inherited.length } }}</small>
-  }
-  @if (quote.levelLimited) {
-    <small>{{ 'equipment.tooltip.levelLimited' | translate }}</small>
-  }
-</p>
-
-@if (quote.addedFixed.length) {
-  <section class="upgrade-added">
-    <h4>{{ 'npc.blacksmith.upgrade.newFixed' | translate }}</h4>
-    <ul>
-      @for (affix of addedFixed(); track $index) {
-        <li>{{ affixText(affix) }}</li>
-      }
-    </ul>
-  </section>
-}
-
-@for (group of quote.affixes; track group.id) {
-  <fieldset class="upgrade-choices" [attr.data-choice-group]="group.id">
-    <legend>{{ 'npc.blacksmith.upgrade.chooseAffix' | translate }}</legend>
-    @for (entry of indexedAffixes(group.options); track entry.index) {
-      <label>
-        <input type="radio" [name]="quote.gear.uid + ':' + group.id"
-          [checked]="choices()[group.id] === entry.index" (change)="choose(group.id, entry.index)" />
-        <span>{{ affixText(entry.value) }}</span>
-      </label>
-    }
-  </fieldset>
-}
-@for (group of quote.effects; track group.id) {
-  <fieldset class="upgrade-choices" [class.gameplay]="group.id === gameplay" [attr.data-choice-group]="group.id">
-    <legend>{{ (group.id === gameplay ? 'npc.blacksmith.upgrade.chooseGameplay' : 'npc.blacksmith.upgrade.chooseMinor') | translate }}</legend>
-    @for (id of group.options; track id) {
-      @if (effectDefinition(id); as item) {
-        <label>
-          <input type="radio" [name]="quote.gear.uid + ':' + group.id" [value]="id"
-            [checked]="choices()[group.id] === $index" (change)="choose(group.id, $index)" />
-          <span>
-            <strong>{{ ('equipment.' + item.name) | translate }}</strong>
-            <small>{{ ('equipment.' + item.desc) | translate }}</small>
+<div class="wk">
+  <section class="wk-stage">
+    <div class="wk-head">
+      <div class="wk-pair">
+        <div class="wk-card flat quality-card" [attr.data-quality]="quote.gear.quality ?? 0">
+          <ro-gear-icon [itemId]="quote.gear.itemId" [quality]="quote.gear.quality" size="large" />
+          <span class="wk-copy">
+            <b class="quality-name">{{ name() }}</b>
+            <small>{{ qualityName(quote.gear.quality ?? 0) }}</small>
+            <span class="wk-note">GS {{ currentScore() }}</span>
           </span>
-        </label>
+        </div>
+        <span class="wk-arrow" aria-hidden="true">➜</span>
+        <div class="wk-card flat quality-card" [attr.data-quality]="quote.quality">
+          <ro-gear-icon [itemId]="quote.gear.itemId" [quality]="quote.quality" size="large" />
+          <span class="wk-copy">
+            <b class="quality-name">{{ name() }}</b>
+            <small>{{ qualityName(quote.quality) }}</small>
+            @if (upgradedScore(); as nextScore) {
+              <span class="wk-note" data-upgrade-score>{{ 'npc.blacksmith.upgrade.scoreChange' | translate: {
+                before: currentScore(), after: nextScore
+              } }}</span>
+            } @else {
+              <span class="wk-note">{{ 'npc.blacksmith.upgrade.scorePending' | translate }}</span>
+            }
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="wk-body upgrade-preview">
+      <table class="wk-table upgrade-rows">
+        <caption>{{ 'npc.blacksmith.upgrade.preview' | translate }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'npc.blacksmith.upgrade.before' | translate }}</th>
+            <th scope="col">{{ 'npc.blacksmith.upgrade.after' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of previewRows(); track $index) {
+            <tr>
+              <th scope="row">{{ affixText(row.before) }}</th>
+              <td>
+                <b [class.up]="!row.limit">{{ affixRange(row.low, row.high) }}</b>
+                @if (row.limit === 'at-cap') {
+                  <small>{{ 'npc.blacksmith.upgrade.atCap' | translate }}</small>
+                } @else if (row.limit === 'above-cap') {
+                  <small>{{ 'npc.blacksmith.upgrade.aboveCap' | translate }}</small>
+                }
+              </td>
+            </tr>
+          }
+          @for (affix of addedFixed(); track $index) {
+            <tr data-added>
+              <th scope="row"><span class="wk-new">{{ 'npc.blacksmith.upgrade.added' | translate }}</span></th>
+              <td><b class="up">{{ affixText(affix) }}</b></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="wk-dim">{{ 'npc.blacksmith.upgrade.guarantee' | translate }} {{ 'npc.blacksmith.upgrade.kept' | translate }}</p>
+      <p class="wk-dim upgrade-structure">
+        <span>{{ 'npc.blacksmith.upgrade.structure' | translate: {
+          fixed: quote.fixed.length, random: quote.random.length + quote.affixes.length
+        } }}</span>
+        @if (quote.inherited.length) {
+          <span>{{ 'npc.blacksmith.upgrade.inherited' | translate: { count: quote.inherited.length } }}</span>
+        }
+        @if (quote.levelLimited) {
+          <span>{{ 'equipment.tooltip.levelLimited' | translate }}</span>
+        }
+      </p>
+    </div>
+  </section>
+
+  <aside class="wk-ops">
+    <div class="wk-side">
+      <h2>{{ 'npc.blacksmith.upgrade.target' | translate: { quality: qualityName(quote.quality) } }}</h2>
+      @for (group of quote.affixes; track group.id) {
+        <fieldset class="wk-options" [attr.data-choice-group]="group.id">
+          <legend>
+            <span>{{ 'npc.blacksmith.upgrade.chooseAffix' | translate }}</span>
+            <ng-container *ngTemplateOutlet="state; context: { $implicit: group.id }" />
+          </legend>
+          @for (entry of indexedAffixes(group.options); track entry.index) {
+            <label class="wk-option">
+              <input type="radio" [name]="quote.gear.uid + ':' + group.id"
+                [checked]="choices()[group.id] === entry.index" (change)="choose(group.id, entry.index)" />
+              <span><strong>{{ affixText(entry.value) }}</strong></span>
+            </label>
+          }
+        </fieldset>
       }
-    }
-  </fieldset>
-}
+      @for (group of quote.effects; track group.id) {
+        <fieldset class="wk-options" [attr.data-choice-group]="group.id">
+          <legend>
+            <span>{{ (group.id === gameplay ? 'npc.blacksmith.upgrade.chooseGameplay' : 'npc.blacksmith.upgrade.chooseMinor') | translate }}</span>
+            <ng-container *ngTemplateOutlet="state; context: { $implicit: group.id }" />
+          </legend>
+          @for (id of group.options; track id) {
+            @if (effectDefinition(id); as item) {
+              <label class="wk-option">
+                <input type="radio" [name]="quote.gear.uid + ':' + group.id" [value]="id"
+                  [checked]="choices()[group.id] === $index" (change)="choose(group.id, $index)" />
+                <span>
+                  <strong>{{ ('equipment.' + item.name) | translate }}</strong>
+                  <small>{{ ('equipment.' + item.desc) | translate }}</small>
+                </span>
+              </label>
+            }
+          }
+        </fieldset>
+      }
+    </div>
+    <div class="wk-foot">
+      <dl class="wk-costs">
+        <div class="wk-row" data-upgrade-currency="dust" [class.short]="missingDust() > 0">
+          <dt>{{ 'npc.blacksmith.upgrade.forgeDust' | translate }}</dt>
+          <dd [class.ro-shortage]="missingDust() > 0">{{ 'npc.blacksmith.upgrade.balance' | translate: { cost: quote.dust, owned: forgeDust() } }}</dd>
+        </div>
+        <div class="wk-row" data-upgrade-currency="kafra" [class.short]="missingKafra() > 0">
+          <dt>{{ 'npc.currency.kafra' | translate }}</dt>
+          <dd [class.ro-shortage]="missingKafra() > 0">{{ 'npc.blacksmith.upgrade.balance' | translate: { cost: quote.kafra, owned: kafra() } }}</dd>
+        </div>
+      </dl>
+      <p class="wk-hint" role="status" data-upgrade-hint [class.ro-shortage]="!ready()">
+        @if (missingDust() > 0) { {{ 'npc.blacksmith.upgrade.missingDust' | translate: { count: missingDust() } }} }
+        @if (missingKafra() > 0) { {{ 'npc.workshop.missingKafra' | translate: { count: missingKafra() } }} }
+        @if (missingDust() <= 0 && missingKafra() <= 0) {
+          @if (stillNeeded(); as names) {
+            {{ 'npc.blacksmith.upgrade.stillNeed' | translate: { names } }}
+          } @else {
+            {{ 'npc.blacksmith.work.upgrade.description' | translate }}
+          }
+        }
+      </p>
+      <button type="button" roButton variant="primary" data-upgrade [disabled]="!ready() || saving()" (click)="confirm.emit()">
+        {{ 'npc.blacksmith.upgrade.title' | translate }}
+      </button>
+    </div>
+  </aside>
+</div>
+
+<ng-template #state let-id>
+  @let chosen = choices()[id] !== undefined;
+  <span class="wk-state" [class.ok]="chosen">{{ (chosen ? 'npc.blacksmith.upgrade.chosen' : 'npc.blacksmith.upgrade.unchosen') | translate }}</span>
+</ng-template>
