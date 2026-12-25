@@ -1,4 +1,3 @@
-import type { MeleeContact } from '../events/melee-contact';
 import type { SkillAtomImpactHost, SkillHitContext, SkillProjectileSpawn, SkillTargetRef } from './skill-atom-types';
 import type {
   SkillArea, SkillAreaFxKey, SkillAreaFxShape, SkillBuffs, SkillDerivedPower, SkillFalconTiming,
@@ -6,6 +5,7 @@ import type {
 } from './skill-host-values';
 import type { SkillHitFlags } from './skill-specs.schema';
 import type { SkillLevelBreakdown, SkillModDelta, SkillUpgradeEntry } from './skill-upgrade-values';
+import type { MeleeContact } from '../events/melee-contact';
 
 export type { SkillHitContext, SkillTargetRef } from './skill-atom-types';
 export type { SkillPoint } from './skill-host-values';
