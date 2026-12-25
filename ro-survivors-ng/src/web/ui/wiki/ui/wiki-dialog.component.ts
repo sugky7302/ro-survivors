@@ -171,7 +171,7 @@ export interface WikiReturn {
           }
         </nav>
 
-        <section #detail class="wk-detail">
+        <section #detail class="wk-detail" [class.wk-positioned-result]="selectedHit()?.entryId">
           @if (searchQuery().trim() && showResults()) {
             <div class="wk-search-output">
               <span role="status" data-wiki-result-count>
@@ -901,9 +901,9 @@ export class WikiDialogComponent {
       afterNextRender(() => {
         const detail = this.detail()?.nativeElement;
         if (!detail) return;
-        if (visit.hit) this.focusEntry(visit.hit);
+        if (visit.hit) this.focusEntry(visit.hit, 'start', visit.scrollTop);
+        else detail.scrollTop = visit.scrollTop;
         if (visit.focusCalculator) detail.querySelector<HTMLElement>('[data-wiki-calculator]')?.focus({ preventScroll: true });
-        detail.scrollTop = visit.scrollTop;
       }, { injector: this.injector });
     });
   }
@@ -971,11 +971,11 @@ export class WikiDialogComponent {
     this.showResults.set(false);
     if (hit.jobKey) this.selectedJob.set(hit.jobKey);
     this.activeSection.set(hit.section);
-    afterNextRender(() => this.focusEntry(hit), { injector: this.injector });
+    afterNextRender(() => this.focusEntry(hit, 'start'), { injector: this.injector });
   }
 
-  /** 展開條目所在的摺疊內容，再移動焦點及捲動位置。 */
-  private focusEntry(hit: WikiSearchEntry): void {
+  /** 展開所有摺疊層並聚焦條目。搜尋定位整張卡片，讓展開的說明跟著進入可視區。 */
+  private focusEntry(hit: WikiSearchEntry, block: ScrollLogicalPosition = 'nearest', restoredScrollTop?: number): void {
     const detail = this.detail()?.nativeElement;
     const entry = hit.entryId && [...detail?.querySelectorAll<HTMLElement>('[data-wiki-entry]') ?? []]
       .find(item => item.dataset['wikiEntry']?.split(' ').some(id => id === hit.entryId));
@@ -992,7 +992,31 @@ export class WikiDialogComponent {
     const focus = target instanceof HTMLDetailsElement ? target.querySelector('summary') ?? target : target;
     if (!focus.matches('summary, [tabindex]')) focus.tabIndex = -1;
     focus.focus({ preventScroll: true });
-    focus.scrollIntoView?.({ block: 'nearest' });
+    if (block === 'start' && detail?.offsetHeight && entry) {
+      detail.style.removeProperty('--wk-result-tail');
+      const viewport = detail.getBoundingClientRect();
+      const scale = viewport.height / detail.offsetHeight;
+      const entryTop = detail.scrollTop + (entry.getBoundingClientRect().top - viewport.top) / scale;
+      const scrollTop = Math.max(0, entryTop - 8);
+      // 命中條目後方的內容可能短於可視區。只補足讓該條目對齊頂端的捲動空間。
+      const tail = Math.max(0, Math.ceil(scrollTop + detail.clientHeight - detail.scrollHeight));
+      detail.style.setProperty('--wk-result-tail', `${tail}px`);
+      const destination = restoredScrollTop ?? scrollTop;
+      detail.scrollTop = destination;
+      // 若捲動被舊範圍夾限，等補白完成一次繪製後再定位。
+      if (detail.scrollTop + 1 < destination) {
+        const selection = this.selectedHit();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (detail.isConnected && this.selectedHit() === selection) detail.scrollTop = destination;
+          });
+        });
+      }
+    } else if (detail && restoredScrollTop !== undefined) {
+      detail.scrollTop = restoredScrollTop;
+    } else {
+      target.scrollIntoView?.({ block, inline: 'nearest', behavior: 'instant' });
+    }
   }
 
   /** 擷取目前章節與可還原的捲動位置。 */

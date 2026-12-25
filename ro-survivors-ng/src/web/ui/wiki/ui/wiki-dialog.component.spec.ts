@@ -14,7 +14,7 @@ import { AssetManifestService } from '@web/adapters/assets';
 import { WIKI_TRANSLATION_DOMAINS } from '../model/wiki-translations';
 import { TranslateService } from '@web/adapters/locale';
 import { useLocaleFixtures } from '@web/adapters/locale/testing';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { WikiSectionId } from '../model/wiki.catalog';
 import { WikiDialogComponent } from './wiki-dialog.component';
 
@@ -430,6 +430,32 @@ it('以搜尋結果定位職業，切到技能與天賦章時沿用所選職業'
   TestBed.tick();
   expect(document.activeElement?.matches('[data-talent]')).toBe(true);
   expect(document.activeElement?.textContent).toContain('騎乘術');
+});
+
+it('搜尋衝鋒攻擊會展開技能並將整張卡片定位至內容區頂端', async () => {
+  const wiki = await openWikiSection('start');
+  Object.defineProperties(wiki.page, {
+    offsetHeight: { value: 600 },
+    clientHeight: { value: 600 },
+    scrollHeight: { value: 750 },
+  });
+  const bounds = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    if (this === wiki.page) return new DOMRect(0, 120, 800, 600);
+    if (this.dataset['wikiEntry'] === 'charge_attack') return new DOMRect(0, 520, 800, 140);
+    return new DOMRect();
+  });
+  try {
+    wiki.search('衝鋒攻擊');
+    wiki.click('[data-result="skills"]');
+    const skill = wiki.page.querySelector<HTMLDetailsElement>('details[data-sk="charge_attack"]')!;
+    expect(skill.open).toBe(true);
+    expect(skill.querySelector('.wk-skill-desc')?.textContent?.trim()).toBeTruthy();
+    expect(document.activeElement).toBe(skill.querySelector('summary'));
+    expect(wiki.page.scrollTop).toBe(392);
+    expect(wiki.page.style.getPropertyValue('--wk-result-tail')).toBe('242px');
+  } finally {
+    bounds.mockRestore();
+  }
 });
 
 it('百科首頁的搜尋無命中時顯示提示，清空後返回章節內容', async () => {

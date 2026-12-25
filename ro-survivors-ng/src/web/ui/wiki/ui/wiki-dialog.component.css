@@ -275,7 +275,8 @@ ro-wiki-dialog {
   .wk-results { max-height: min(32vh, 300px); margin-block: 6px; }
   .wk-results button { border-radius: 8px; }
   .wk-footer { padding: 4px var(--wiki-inset) 10px; }
-  [data-wiki-entry]:focus-visible { outline: 2px solid var(--ro-blue-2); outline-offset: -2px; }
+  .wk-detail.wk-positioned-result { padding-block-end: calc(2px + var(--wk-result-tail, 0px)); }
+  [data-wiki-entry]:focus-within { outline: 2px solid var(--ro-blue-2); outline-offset: -2px; }
 
   @media (max-width: 720px) {
     .wiki-body { grid-template-columns: minmax(0, 1fr); }
