@@ -10,7 +10,11 @@ import { RoWindowComponent } from '../ro-window/ro-window.component';
   template: `
     <ro-window class="stages-window" [windowTitle]="heading()" [closable]="true"
       [closeLabel]="closeLabel()" (closed)="closed.emit()">
+      <small roWindowTitleSuffix class="expedition-caption">{{ caption() }}</small>
+      <div roWindowHeaderExtra class="expedition-header-extra"><ng-content select="[expeditionResources]" /></div>
       <div class="stages-body">
+        <ng-content select="[expeditionNavigation]" />
+        <ng-content select="[expeditionSearch]" />
         <aside class="stg-side"><ng-content select="[expeditionSide]" /></aside>
         <section class="stg-detail"><ng-content select="[expeditionDetail]" /></section>
       </div>
@@ -23,6 +27,7 @@ import { RoWindowComponent } from '../ro-window/ro-window.component';
 })
 export class RoExpeditionWindowComponent {
   readonly heading = input.required<string>();
+  readonly caption = input('');
   readonly closeLabel = input.required<string>();
   readonly closed = output<void>();
 }

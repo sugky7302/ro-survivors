@@ -1,5 +1,6 @@
 {
   "xmas": {
+    "stockingItem": "Meia dos desejos",
     "name": "Festival da Neve",
     "place": "Campos de Lutie",
     "santa": "Papai Noel",
@@ -85,6 +86,7 @@
     "place": "Lutie"
   },
   "world": {
+    "landmarks": "Locais",
     "map": "Mapa",
     "list": "Lista",
     "midgard": "Midgard",
@@ -99,6 +101,8 @@
     "hint": "Arraste ou use as setas para mover. Pressione + ou − para ajustar o zoom."
   },
   "selector": {
+    "information": "Informações da área",
+    "missingRequirements": "Requisitos de entrada pendentes",
     "closed": "Fechado",
     "expeditions": "Expedições",
     "close": "Fechar",
@@ -148,6 +152,11 @@
     "description": "Atravesse as correntes e derrote o Senhor da Maré Profunda."
   },
   "hunt": {
+    "shortExp": "EXP",
+    "shortTreasure": "Tesouro",
+    "oathHint": "Selecione Inferno 6 para ativar os juramentos.",
+    "oathRestriction": "O modo fácil, áreas abaixo do nível 3 ou sem chefes desativam os juramentos correspondentes.",
+    "disabledRules": "Restrições de juramentos",
     "salvage": "Desmontar até raro e épico com FP ≤ 2",
     "salvaged": "Desmontado",
     "materials": "Minério",
@@ -184,6 +193,8 @@
     "treasure": "Equipamentos"
   },
   "difficulty": {
+    "talentSync": "As alterações também atualizam a configuração de expedição do personagem",
+    "options": "Opções de expedição",
     "title": "Dificuldade",
     "loot": "Saque",
     "pace": "Ritmo",

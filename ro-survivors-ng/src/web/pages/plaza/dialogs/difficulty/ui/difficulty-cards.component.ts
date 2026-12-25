@@ -1,95 +1,27 @@
-/**
- * 遠征畫面右側的難度卡片：九個難度垂直排列，每張列出角色經驗、裝備掉落率與金幣掉落率。
- * 選到地獄 6 時，卡片最下方展開誓約（追加規則）。獎勵倍率達到上限時顯示「已達上限」。
- */
 import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import {
-  HUNT_LEVELS, HUNT_CAPS, HuntLevel, TIER3_MODIFIERS, TIER3_MODIFIER_STEP_BONUS, allowsHuntModifier,
+  HUNT_LEVELS, HUNT_CAPS, TIER3_MODIFIERS, TIER3_MODIFIER_STEP_BONUS, allowsHuntModifier,
   applyHuntLevel, clearTier3Modifiers, fieldTable, huntLevel, huntRewards, normalizeDifficulty,
   DEFAULT_DIFFICULTY, type DifficultyConfig, type Tier3ModifierKey,
 } from '@game/stages';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 
+/** 可供玩家點選的固定難度，不包含自訂設定。 */
 type CardLevel = (typeof HUNT_LEVELS)[number];
 
 /** 只有地獄 6 提供誓約。 */
 const OATH_LEVEL: CardLevel = 'hell6';
 
-/** 垂直排列的難度卡片，選擇結果直接寫回難度設定。點卡片任意區域都會選取；標題按鈕保留給鍵盤與讀屏，其點擊冒泡到卡片。 */
+/** 顯示九級難度與誓約預覽，僅允許在地獄 6 變更相容的誓約。 */
 @Component({
   selector: 'ro-difficulty-cards',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
-  template: `
-    <h3 class="dc-title">{{ 'stage.difficulty.choose' | translate }}</h3>
-    <div class="dc-list" role="radiogroup" [attr.aria-label]="'stage.difficulty.title' | translate">
-      @for (card of cards(); track card.level) {
-        <div class="dc-card" [class.on]="card.selected" [attr.data-card]="card.level" (click)="select(card.level)">
-          <button type="button" class="dc-pick" role="radio" [attr.aria-checked]="card.selected"
-            [attr.data-level]="card.level">
-            <span class="dc-name">{{ ('stage.hunt.' + card.level) | translate }}</span>
-            @if (card.selected) { <span class="dc-chosen">✔ {{ 'stage.difficulty.chosen' | translate }}</span> }
-            @if (card.capped) { <span class="dc-capped" data-capped>{{ 'stage.hunt.capped' | translate }}</span> }
-          </button>
-          <div class="dc-stats">
-            <span>{{ 'stage.hunt.exp' | translate }}<b data-stat="exp">×{{ card.exp.toFixed(2) }}</b></span>
-            <span>{{ 'stage.hunt.treasure' | translate }}<b data-stat="gear">×{{ card.gear.toFixed(2) }}</b></span>
-          </div>
-          @if (card.selected && card.level === oathLevel) {
-            <div class="dc-oath" (click)="$event.stopPropagation()">
-              <b>{{ 'stage.hunt.oath' | translate }}</b>
-              <small>{{ 'stage.hunt.perRule' | translate: { n: stepText } }}</small>
-              @for (mod of modifiers; track mod.key) {
-                <label class="dc-oath-item" [class.disabled]="!allowed(mod.key)">
-                  <input type="checkbox" [attr.data-rule]="mod.key" [disabled]="!allowed(mod.key)"
-                    [checked]="config()[mod.key] === 1" (change)="toggleOath(mod.key, $event)" />
-                  <span><b>{{ mod.name | translate }}</b><small>{{ mod.desc | translate }}</small></span>
-                </label>
-              }
-            </div>
-          }
-        </div>
-      }
-      @if (entryId() && canSalvage()) {
-        <label class="dc-salvage">
-          <input data-salvage type="checkbox" [checked]="config().autoSalvage === 1" (change)="toggleSalvage($event)" />
-          {{ 'stage.hunt.salvage' | translate }}
-        </label>
-      }
-    </div>
-  `,
-  styles: `
-    :host { display: block; }
-    .dc-title { margin: 0 0 8px; font-size: var(--fs-md); color: var(--ro-blue-2); }
-    .dc-list { display: flex; flex-direction: column; gap: 7px; }
-    .dc-card {
-      width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 10px;
-      background: var(--ro-surface); border: 1px solid var(--ro-line); cursor: pointer;
-    }
-    .dc-card.on { border-color: #24488c; background: light-dark(#eef3ff, var(--ro-panel)); box-shadow: 0 0 0 2px #24488c55; }
-    .dc-pick {
-      display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 0 4px; border: 0; background: none;
-      color: inherit; font: inherit; font-weight: 800; text-align: start; cursor: pointer;
-    }
-    .dc-name { flex: 1; }
-    .dc-chosen { color: #24488c; font-size: var(--fs-xs); }
-    .dc-capped {
-      padding: 1px 7px; border-radius: 999px; font-size: var(--fs-xs);
-      background: light-dark(#fff1dc, var(--ro-warm-panel)); border: 1px solid light-dark(#e7b86a, var(--ro-border));
-      color: light-dark(#8f4e00, #f2cb8d);
-    }
-    .dc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .dc-stats span { padding: 3px 8px; border-radius: 7px; background: var(--ro-panel); color: var(--ro-muted); font-size: var(--fs-xs); }
-    .dc-stats b { display: block; font-size: var(--fs-md); color: var(--ro-blue-3); }
-    .dc-oath { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--ro-line); }
-    .dc-oath > small { color: var(--ro-muted); }
-    .dc-oath-item { display: flex; align-items: flex-start; gap: 6px; font-size: var(--fs-xs); cursor: pointer; }
-    .dc-oath-item.disabled { opacity: 0.5; cursor: not-allowed; }
-    .dc-oath-item small { display: block; color: var(--ro-muted); }
-    .dc-salvage { display: flex; align-items: center; gap: 6px; padding: 4px 2px; font-weight: 800; font-size: var(--fs-xs); }
-  `,
+  templateUrl: './difficulty-cards.component.html',
+  styleUrl: './difficulty-cards.component.css',
 })
 export class DifficultyCardsComponent {
+  /** 預載難度名稱與誓約說明使用的語系。 */
   constructor() {
     void inject(TranslateService).preloadDomains(['settings', 'stage']);
   }
@@ -102,7 +34,7 @@ export class DifficultyCardsComponent {
   protected readonly oathLevel = OATH_LEVEL;
   protected readonly modifiers = TIER3_MODIFIERS;
   protected readonly stepText = `${Math.round(TIER3_MODIFIER_STEP_BONUS * 100)}%`;
-  private readonly selectedLevel = computed(() => huntLevel(this.config()));
+  protected readonly selectedLevel = computed(() => huntLevel(this.config()));
   protected readonly canSalvage = computed(() => fieldTable(this.selectedLevel()) >= 2);
 
   /** 每張卡的獎勵。選定的卡含誓約加成，其餘以無誓約的基礎值顯示。 */
@@ -114,9 +46,12 @@ export class DifficultyCardsComponent {
       const source = isSelected ? config : applyHuntLevel(clearTier3Modifiers(config), level);
       const rewards = huntRewards(source, this.stageTier(), this.hasBoss());
       const capped = rewards.raw > HUNT_CAPS.exp || rewards.raw > HUNT_CAPS.gear;
-      return { level, selected: isSelected, exp: rewards.exp, gear: rewards.gear, capped };
+      return { level, selected: isSelected, ...rewards, capped };
     });
   });
+
+  /** 摘要與卡片共用同一份獎勵結果，避免誓約加成或封頂值不同步。 */
+  protected readonly oathSummary = computed(() => this.cards().find(card => card.selected && card.level === OATH_LEVEL));
 
   /** 選擇難度時保留節奏等設定，換到非地獄 6 就清掉誓約。 */
   protected select(level: CardLevel): void {
@@ -126,7 +61,7 @@ export class DifficultyCardsComponent {
 
   /** 依當前入口與簡單模式決定誓約是否可選。 */
   protected allowed(key: Tier3ModifierKey): boolean {
-    return allowsHuntModifier(key, this.stageTier(), !!this.config().easy, this.hasBoss());
+    return this.selectedLevel() === OATH_LEVEL && allowsHuntModifier(key, this.stageTier(), !!this.config().easy, this.hasBoss());
   }
 
   /** 勾選或取消一項誓約。 */

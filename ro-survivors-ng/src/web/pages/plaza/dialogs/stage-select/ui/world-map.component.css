@@ -1,50 +1,98 @@
-:host { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 6px; container-type: inline-size; }
+:host {
+  display: flex; flex: 1; min-width: 0; min-height: 0; flex-direction: column;
+  gap: 5px; container-type: inline-size;
+}
 .viewport {
-  flex: 1; overflow: auto; overscroll-behavior: contain; border-radius: 12px;
-  border: 1px solid #85613c; background: #255754; cursor: grab; user-select: none;
-  scrollbar-width: thin; scrollbar-color: #e0c898 #46382a;
+  flex: 1; min-height: 145px; overflow: auto; overscroll-behavior: contain;
+  border-radius: 12px; background: #255754; cursor: grab; user-select: none;
+  scrollbar-width: thin; scrollbar-color: #c2ccd9 #244759;
 }
 .viewport:active { cursor: grabbing; }
-.terrain { position: relative; aspect-ratio: 3 / 2; min-height: 100%; isolation: isolate; }
+.terrain { position: relative; min-height: 100%; isolation: isolate; }
 .atlas { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; }
-.terrain::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 26px #3017029c; pointer-events: none; }
+.terrain::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 20px #15233b60; pointer-events: none; }
 .point { position: absolute; transform: translate(-50%, -50%); }
+.point:focus-within { z-index: 2; }
+/* 海底島和生體實驗研究所的錨點靠得很近，將標記沿上下分開。 */
+.point[data-place="biolabs"] { margin-top: -13px; }
+.point[data-place="byalan"] { margin-top: 16px; }
 button { font: inherit; cursor: pointer; }
 .pin, .branches button {
-  color: #fff8de; border: 1px solid #edcf88; border-radius: 7px;
-  background: #192b29eb; box-shadow: 0 2px 5px #201200a6; text-shadow: 0 1px 2px #160d00;
+  color: var(--ro-blue-3); border: 1px solid var(--ro-line);
+  border-radius: 7px; background: var(--ro-surface); box-shadow: 0 2px 4px #1c3258aa;
 }
 .pin {
-  display: grid; align-content: center; width: 100px; height: 44px; padding: 2px 1px;
-  font-size: 12px; line-height: 16px; letter-spacing: -.25px; position: relative;
+  display: grid; align-content: center; min-width: 42px; max-width: 117px; min-height: 30px;
+  width: max-content; padding: 2px 5px; font-size: 11px; line-height: 13px;
+  overflow-wrap: anywhere; position: relative; text-align: center;
 }
-.pin::after {
-  content: ''; position: absolute; width: 7px; height: 7px; bottom: -5px; left: calc(50% - 4px);
-  transform: rotate(45deg); background: #f2cf83; border: 1px solid #67441e;
+.pin.locked { color: light-dark(#8d2934, var(--danger)); border-color: light-dark(#dcbfc4, var(--ro-border)); }
+.pin-label { display: block; }
+.pin-index { display: none; }
+.pin-details { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 3px; font-size: 10px; }
+.pin small { font-size: inherit; color: inherit; }
+.pin i {
+  height: 7px; width: 8px; margin-top: 3px; border-radius: 2px; background: currentColor;
 }
-.pin.locked { background: #3b2c27e6; border-color: #d2b58a; }
-.pin b, .caption > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pin span { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 14px; font-weight: 800; }
-.pin small { font-size: 11px; color: #ffde87; }
-.pin i { height: 8px; width: 10px; margin-top: 4px; border-radius: 2px; background: #e7ceab; }
-.pin i::before { display: block; content: ''; margin: -5px auto 0; width: 5px; height: 5px; border-radius: 5px 5px 0 0; border: 1px solid #e7ceab; }
-button[aria-pressed="true"] { background: #8b321f; border-color: #fff4b3; box-shadow: 0 0 0 2px #fff9da, 0 0 12px 4px #f8b32b; }
-button:hover:not(:disabled), button:focus-visible { outline: 2px solid white; outline-offset: 1px; }
-.branches { display: grid; gap: 2px; position: absolute; width: 148px; top: 52px; left: -25px; }
+.pin i::before {
+  display: block; content: ''; margin: -4px auto 0; width: 4px; height: 5px;
+  border-radius: 5px 5px 0 0; border: 1px solid currentColor;
+}
+.pin[aria-pressed="true"], .branches button[aria-pressed="true"] {
+  background: var(--ro-blue-fill); color: #fff; border-color: #f5f8ff; box-shadow: 0 0 0 1px #2a4e8d;
+}
+.pin:hover, button:focus-visible { outline: 2px solid var(--ro-blue-2); outline-offset: 2px; }
+.branches { display: grid; gap: 2px; position: absolute; width: 148px; top: calc(100% + 3px); left: 0; z-index: 2; }
 .branches button { min-height: 28px; font-size: 12px; }
-.branches.above { top: auto; bottom: 50px; }
-.map-tools { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); }
-.map-tools img { width: 68px; height: 68px; border: 2px solid #bc9256; border-radius: 7px; background: #222b2d; object-fit: contain; }
+.branches.above { top: auto; bottom: calc(100% + 3px); }
+.map-tools {
+  display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs);
+  background: var(--ro-surface); border: 1px solid var(--ro-line); border-radius: 10px; padding: 5px 8px;
+}
+.map-tools img { width: 32px; height: 32px; border: 1px solid var(--ro-line); border-radius: 6px; object-fit: cover; }
 .caption { flex: 1; min-width: 0; color: var(--ro-muted); }
-.caption strong { color: var(--ro-blue-3); font-size: var(--fs-sm); }
+.caption strong { display: block; color: var(--ro-blue-3); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .map-tools button {
   color: var(--ro-blue-3); background: var(--ro-panel-2); border: 1px solid var(--ro-line);
-  border-radius: 9px; min-width: 36px; height: 36px; font-size: 20px; font-weight: bold;
+  border-radius: 7px; min-width: 26px; height: 27px; font-size: 16px; font-weight: bold;
 }
 .map-tools button:disabled { opacity: .45; cursor: default; }
-.map-tools button:focus-visible { outline-color: var(--ro-blue-2); }
-@container (max-width: 450px) {
+.map-key { display: none; }
+
+/* 桌面難度區壓窄側欄時，分開同一排的城堡與下水道，為古城長名留邊。 */
+@container (441px <= width <= 550px) {
+  .point[data-place="glast_heim"] { margin-inline-start: 12px; margin-top: -8px; }
+  .point[data-place="sewer"] { margin-top: -18px; }
+  .point[data-place="prontera_castle"] { margin-top: 16px; }
+}
+
+@container (max-width: 440px) {
+  .viewport { flex: none; height: clamp(122px, 35vw, 154px); }
+  .pin { width: 22px; height: 22px; min-height: 0; min-width: 0; border-radius: 50%; padding: 0; }
+  .pin-index { display: block; }
+  .pin-label, .pin-details { display: none; }
+  .point[data-place="biolabs"] { margin-top: -4px; }
+  .point[data-place="byalan"] { margin-inline-start: 10px; margin-top: 4px; }
+  .point[data-place="prontera_castle"] { margin-top: 4px; }
   .map-tools { gap: 4px; }
-  .map-tools img { width: 42px; height: 42px; }
-  output { display: none; }
+  .map-tools img { width: 30px; height: 30px; }
+  .branches { left: -40px; }
+  .map-key {
+    display: block; color: var(--ro-blue-3); background: var(--ro-surface);
+    border: 1px solid var(--ro-line); padding: 5px 8px; border-radius: 9px; font-size: clamp(10px, 2.6vw, 12px);
+  }
+  .map-key h4 { margin: 0 0 4px; font: inherit; font-weight: 700; }
+  .map-key ul {
+    list-style: none; padding: 0; margin: 0; display: grid;
+    grid-template-rows: repeat(var(--legend-rows), auto); grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 4px;
+  }
+  .map-key li { min-width: 0; }
+  .key-button {
+    display: flex; gap: 4px; width: 100%; align-items: start; color: inherit; background: transparent;
+    border: 0; border-radius: 3px; padding: 1px 2px; line-height: 1.2; text-align: start; overflow-wrap: anywhere;
+  }
+  .key-button b { flex: none; min-width: 1.2em; text-align: center; }
+  .key-button span { min-width: 0; }
+  .key-button[aria-pressed="true"] { background: var(--ro-panel-2); font-weight: 700; }
 }

@@ -83,16 +83,26 @@ import { RoButtonDirective, RoGearIconComponent } from '@web/ui/controls';
     }
   `,
   styles: `
-    :host {display:grid;gap:6px;min-width:0}
-    p,h4 {margin:0}
-    .goal {display:flex;align-items:center;gap:8px}
-    .options {display:flex;flex-wrap:wrap;align-items:center;gap:5px}
-    [aria-pressed=true] {outline:2px solid currentColor;outline-offset:-2px}
-    .choices {display:grid;max-height:150px;overflow:auto;gap:3px}
-    .choices button {display:flex;align-items:center;gap:6px;font:inherit;color:inherit;
-      background:#fff7;border:1px solid #8d836c77;border-radius:4px;text-align:start;cursor:pointer}
-    .choices button:disabled {cursor:default;background:transparent}
-    .choices b {margin-inline-start:auto;white-space:nowrap}
+    :host { display: grid; gap: 9px; min-width: 0; }
+    p, h4 { margin: 0; }
+    .goal {
+      display: flex; align-items: center; gap: 8px; padding: 7px 9px;
+      background: var(--ro-panel-2); border-radius: 8px;
+    }
+    .options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    [aria-pressed=true] { outline: 2px solid currentColor; outline-offset: -2px; }
+    input[type=checkbox] { accent-color: var(--ro-blue-2); }
+    label { display: inline-flex; align-items: center; gap: 5px; }
+    .choices { display: grid; max-height: 220px; overflow: auto; gap: 4px; padding: 1px; }
+    .choices button {
+      display: flex; min-height: 34px; align-items: center; gap: 6px; padding: 4px 7px;
+      font: inherit; color: inherit; background: var(--ro-surface); border: 1px solid var(--ro-line);
+      border-radius: 8px; text-align: start; cursor: pointer;
+    }
+    .choices button:disabled { cursor: default; color: var(--ro-muted); background: var(--ro-panel-2); }
+    .choices span { min-width: 0; overflow-wrap: anywhere; }
+    .choices b { margin-inline-start: auto; flex: 0 0 auto; }
+    @media (max-width: 720px) { .choices { max-height: 160px; } }
   `,
 })
 export class FestivalOfferingsComponent {

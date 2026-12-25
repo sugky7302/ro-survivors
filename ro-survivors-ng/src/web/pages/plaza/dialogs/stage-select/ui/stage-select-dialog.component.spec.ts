@@ -77,6 +77,28 @@ function setup(progress: Partial<CharacterV1> = {}) {
   return { fixture, root, click, depart, storage };
 }
 
+it('把一般狩獵的舊裝備門檻列為關卡資訊，並保留選擇難度', () => {
+  const { fixture, root, click } = setup({ level: 30 });
+  fixture.componentRef.setInput('gearScore', 0);
+  fixture.detectChanges();
+  click('[data-location="sewer"]');
+
+  const information = Array.from(root.querySelectorAll('section')).find(section =>
+    section.querySelector('h4')?.textContent?.includes('stage.selector.information'));
+  expect(information?.textContent).toContain('stage.selector.gearscoreMinYouHaveGs');
+  expect(root.querySelector('[data-action="depart"]:disabled')).toBeNull();
+});
+
+it('在世界地圖及切換清單後皆可找到掉落搜尋入口', () => {
+  const { root, click } = setup();
+  const search = () => root.querySelector<HTMLInputElement>('input[type="search"]');
+
+  expect(search()?.id).toBe('expedition-hunt-query');
+  click('#expedition-view-tab-list');
+  expect(search()?.id).toBe('expedition-hunt-query');
+  expect(root.querySelector('#expedition-view-tab-list')?.getAttribute('aria-selected')).toBe('true');
+});
+
 it('E1 顯示十七張關卡橫幅，等級不足的關卡不能出發且不受上一張橫幅失敗影響', () => {
   const { root, click, fixture } = setup({ level: 40 });
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
@@ -112,6 +134,8 @@ it('原生金字塔只看最低等級，後續四關使用擴充標籤', async (
   const pyramid = root.querySelector('[data-stage="pyramid"]')!;
   expect(pyramid).toBeTruthy();
   expect(pyramid.querySelector('.stg-expanded')).toBeNull();
+  const requirementText = () =>
+    Array.from(root.querySelectorAll('.req-strip'), strip => strip.textContent).join(' ');
   click('[data-stage="pyramid"]');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('幽靈波利');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('惡魔波利');
@@ -137,14 +161,14 @@ it('原生金字塔只看最低等級，後續四關使用擴充標籤', async (
   expect(cards.slice(-4)).toEqual(['maze', 'orc_village', 'toy_factory', 'deep_tide_rift']);
 
   click('[data-stage="pyramid"]');
-  expect(root.querySelector('.req-strip')?.textContent).toContain('哥布靈王');
+  expect(requirementText()).toContain('哥布靈王');
 
   const mazeCard = root.querySelector('[data-stage="maze"]')!;
   expect(mazeCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
   click('[data-stage="maze"]');
   expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/stages/labyrinth.jpg');
-  expect(root.querySelector('.req-strip')?.textContent).toContain('俄塞里斯');
-  expect(root.querySelector('.req-strip')?.textContent).not.toContain('Osiris');
+  expect(requirementText()).toContain('俄塞里斯');
+  expect(requirementText()).not.toContain('Osiris');
   expect(root.querySelector('.stg-mob[aria-label="灰森靈"]')).toBeTruthy();
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('幽靈波利');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('巴風特');
@@ -158,8 +182,8 @@ it('原生金字塔只看最低等級，後續四關使用擴充標籤', async (
   expect(orcCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
   click('[data-stage="orc_village"]');
   expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/stages/orc_village.jpg');
-  expect(root.querySelector('.req-strip')?.textContent).toContain('巴風特');
-  expect(root.querySelector('.req-strip')?.textContent).not.toContain('Baphomet');
+  expect(requirementText()).toContain('巴風特');
+  expect(requirementText()).not.toContain('Baphomet');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('獸人戰士長');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('獸人英雄');
   expect(
@@ -176,8 +200,8 @@ it('原生金字塔只看最低等級，後續四關使用擴充標籤', async (
   expect(toyCard.querySelector('.stg-expanded')?.textContent?.trim()).toBe('擴充');
   click('[data-stage="toy_factory"]');
   expect(root.querySelector<HTMLImageElement>('.banner-box img')?.getAttribute('src')).toBe('assets/../expansion/stages/xmas.jpg');
-  expect(root.querySelector('.req-strip')?.textContent).toContain('獸人英雄');
-  expect(root.querySelector('.req-strip')?.textContent).not.toContain('Orc Hero');
+  expect(requirementText()).toContain('獸人英雄');
+  expect(requirementText()).not.toContain('Orc Hero');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('卡崙寶寶');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('卡崙');
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('冰暴騎士');
@@ -302,10 +326,10 @@ it('E1 以關卡資料顯示圖卡、出場時間、頭目屬性與掉落', asyn
   await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster', 'equipment', 'card']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
   fixture.detectChanges();
-  click('[data-action="toggle-list"]');
+  click('#expedition-view-tab-list');
   const firstStage = root.querySelector('[data-stage="prontera"]');
   expect(firstStage?.querySelector('.stg-face canvas')).not.toBeNull();
-  expect(firstStage?.querySelector('.stg-lv')?.textContent).toContain('1–8');
+  expect(firstStage?.querySelector('.stg-card-info small')?.textContent).toContain('1–8');
   expect(firstStage?.querySelector('.stg-state')?.textContent).toContain('可挑戰');
   expect(firstStage?.querySelector('.stg-card-info small')?.textContent).toContain('首領 波利之王');
   expect(root.querySelector('[data-stage="byalan"] .stg-card-info small')?.textContent).toContain('首領 魔鬼大烏賊');
@@ -346,7 +370,7 @@ it('遠征提示將小野豬卡片限制在 27 × 27 像素的圖示框', async 
   });
 });
 
-it('E2 難度控制留在掉寶下方，節奏及選卡時間可更新', async () => {
+it('選擇難度後可更新節奏及選卡時間', async () => {
   const { fixture, root, click } = setup();
   await TestBed.inject(TranslateService).preloadDomains(['stage', 'attribute', 'monster', 'equipment', 'card']);
   await TestBed.inject(TranslateService).setLocale('zh-TW');
@@ -363,8 +387,8 @@ it('E2 難度控制留在掉寶下方，節奏及選卡時間可更新', async (
   expect(difficulty.querySelector('[data-pick="2"]')?.getAttribute('aria-pressed')).toBe('true');
   expect(fixture.componentInstance.difficulty().pace).toBe(3);
   expect(fixture.componentInstance.difficulty().pick).toBe(2);
-  expect(difficulty.querySelector('.opt-group:first-child .active')?.textContent?.trim()).toBe('×3');
-  expect(difficulty.querySelector('.opt-group:nth-child(2) .active')?.textContent?.trim()).toBe('2');
+  expect(difficulty.querySelector('[data-pace="3"]')?.textContent?.trim()).toBe('×3');
+  expect(difficulty.querySelector('[data-pick="2"]')?.textContent?.trim()).toBe('2');
   expect(difficulty.textContent).toContain('選卡時間');
 });
 
@@ -631,9 +655,9 @@ it('同址樓層共用標記。等級不足的入口仍能查看掉落及跳到�
   expect(overlay.tooltip()).not.toBeNull();
   click('.previous');
   expect(root.querySelector('[data-entry="hunt_goblin_camp"][aria-pressed="true"]')).toBeTruthy();
-  click('[data-action="toggle-list"]');
+  click('#expedition-view-tab-list');
   click('[data-stage="deep_tide_rift"]');
-  click('[data-action="toggle-list"]');
+  click('#expedition-view-tab-map');
   expect(root.querySelector('[data-location="byalan"][aria-pressed="true"]')).toBeTruthy();
   expect(root.querySelector('[data-entry="hunt_deep_tide_rift"][aria-pressed="true"]')).toBeTruthy();
   TestBed.inject(ExpandedContentSetting).setEnabled(false);
@@ -650,11 +674,11 @@ it('世界分頁保留選取入口。區域直接出發，南門無塔樓入口'
   fixture.componentInstance.launched.subscribe(launch);
   click('[data-location="sunken_ship"]');
   click('[data-entry="story_sunken_story"]');
-  click('[data-world="international"]');
+  click('#expedition-world-tab-international');
   expect(root.querySelectorAll('[data-location]')).toHaveLength(2);
   expect(root.querySelector('[data-location="louyang"]')).toBeTruthy();
   expect(root.querySelector('[data-action="region"]')).toBeTruthy();
-  click('[data-world="midgard"]');
+  click('#expedition-world-tab-midgard');
   expect(root.querySelector('[data-entry="story_sunken_story"][aria-pressed="true"]')).toBeTruthy();
   click('[data-location="plaza"]');
   click('[data-entry="tower_endless"]');
@@ -729,7 +753,7 @@ it('聖誕老人提供全部雪夜祭造型，零裝備分數可掛襪出發', (
   fixture.componentInstance.launched.subscribe(launch);
   fixture.componentRef.setInput('gearScore', 0);
   fixture.componentRef.setInput('stash', { materials: { 7219: 1 } });
-  click('[data-world="international"]');
+  click('#expedition-world-tab-international');
   click('[data-location="xmas"]');
   expect(root.querySelectorAll('[data-costume]')).toHaveLength(28);
   click('ro-festival-offerings input');
@@ -742,7 +766,7 @@ it('洛陽直接出發前核對裝備分數，區域內列出自選造型及兩�
   const launch = vi.fn();
   fixture.componentInstance.launched.subscribe(launch);
   fixture.componentRef.setInput('stash', { materials: { 7555: 1 } });
-  click('[data-world="international"]');
+  click('#expedition-world-tab-international');
   const depart = root.querySelector<HTMLButtonElement>('[data-action="region"]')!;
   expect(depart.disabled).toBe(true);
   expect(root.querySelectorAll('[data-costume]')).toHaveLength(31);

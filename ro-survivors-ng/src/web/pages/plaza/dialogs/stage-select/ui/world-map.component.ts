@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterRenderEffect, computed, inject, input, linkedSignal,
   output, signal, untracked, viewChild,
 } from '@angular/core';
+import type { WorldEntry } from '@game/stages';
 import { AssetManifestService, resolveManifestMapUrl, resolveStageBannerUrl } from '@web/adapters/assets';
 import { TranslatePipe } from '@web/adapters/locale';
 import { stageTranslationKey } from '@web/ui/stage';
@@ -33,6 +34,7 @@ export class WorldMapComponent {
   protected readonly zoom = linkedSignal(() => this.navigation.views.get(this.key())?.zoom ?? 1);
   protected readonly stateKey = entryStateKey;
   protected readonly stageText = stageTranslationKey;
+  protected readonly legendRows = computed(() => Math.ceil(this.places().length / 2));
   protected readonly preview = computed(() => this.hovered() ?? this.current());
   protected readonly art = computed(() => this.current().entry.worldId === 'international'
     ? resolveStageBannerUrl('louyang', this.assets.base()) : 'world/midgard.jpg');
@@ -171,9 +173,21 @@ export class WorldMapComponent {
     this.drag = undefined;
   }
 
+  /** 同址服務及巢穴以地名顯示，其他入口沿用關卡名稱。 */
+  protected landmarkText(entry: WorldEntry): string {
+    if (entry.locationId === 'plaza') return 'stage.world.plaza';
+    if (entry.stageId === 'ant_nest') return 'stage.antNest.place';
+    return this.stageText(entry.stageId);
+  }
+
   /** 鍵盤啟用按鈕不受上次滑鼠拖曳影響。 */
   protected choose(event: MouseEvent, place: Destination): void {
     if (this.moved && event.detail) return;
+    this.selectPlace(place);
+  }
+
+  /** 地圖標記與地標對照都切換到同一個入口。 */
+  protected selectPlace(place: Destination): void {
     this.hovered.set(null);
     this.chosen.emit(place);
   }
