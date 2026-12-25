@@ -106,7 +106,12 @@ export function killMonster(
     if (this.gearEffectRules === 2 && monster.statuses.freezeMs > 0) {
       triggerFrostCoffin.call(this, monster, 2);
     }
-  })) return;
+  })) {
+    // 潮柱使用特殊擊殺入口，最後一筆移除事件仍須等這次武器接觸。
+    const death = this.events.at(-1);
+    if (death?.type === 'monster_die' && death.monsterId === monster.id) atMeleeContact(death, melee);
+    return;
+  }
 
   if (!suppressProcs && this.gearTriggers.length) {
     triggerAt(this, TriggerEvent.OnKill, monster.x, monster.y);
