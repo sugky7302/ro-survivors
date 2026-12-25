@@ -379,3 +379,4 @@
 | 2026-12-25 | 重新設計並實作鐵匠的鑄造、升階與基底升階頁面，修正手機版無法關閉視窗等驗收差異。 | [鐵匠](../blacksmith/PLAN.md#10-使用者決定與偏離原作) | `change/blacksmith-workshop-redesign` | 已實作 | 使用者驗收要求及 Figma「鐵匠工坊」審核稿 v1 |
 | 2026-12-25 | 重新設計角色狀態分頁，風格與角色背包一致，桌面版與手機版同步。 | [素質](../stats/PLAN.md#10-使用者決定與偏離原作)、[角色面板](../character-panel/PLAN.md#10-使用者決定與偏離原作) | `feature/character-status-tab-redesign` | 已實作 | 使用者核准的 [Figma「審核稿 v2」](https://www.figma.com/design/bJrul1OEyMckyaCaoJzo2o) |
 | 2026-12-25 | 重排角色視窗的出征配置分頁，保留原有規則與存檔行為。 | [角色面板](../character-panel/PLAN.md#10-使用者決定與偏離原作) | `change/expedition-tab-layout` | 已實作 | 使用者直接指示 |
+| 2026-12-25 | 不恢復 MVP 分支倍率，維持現行職業技能倍率。 | [無畫面平衡模擬](../new-system~20261214/PLAN.md#無畫面平衡模擬)、[復評報告](../reports/mvp-branch-balance-study.md) | — | 已決定。悟靈士凱的單刷目標待定。 | 擁有者直接指示 |
