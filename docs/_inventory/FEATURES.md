@@ -75,9 +75,9 @@
 | D1 | `npc-shop` | 篩選並批次出售裝備與卡片換卡普拉點數，以共用報價購買礦石 | `widgets` 加 `features/npc-shop` | 簡化（只留本機分支） | t26 #23、t28 #16 |
 | D2 | `blacksmith` | 精煉、安全門檻、爆裝警告、原位補礦與缺料來源 | `features/refine-gear` | 保留 | t27 §8.4、t28 #17 |
 | D3 | `jeweler` | 寶石合成、打洞、鑲嵌、粉塵 | `entities/jewel` 加 `features/jewel-crafting` | 保留 | t28 #18 |
-| D4 | `pets` | 寵物收藏、攜帶、親密度、配件、進化 | `entities/pet` 加 `features/manage-pets` | 保留 | t26 #21、t28 #19 |
+| D4 | `pets` | 寵物收藏、攜帶、親密度、寵物管理員培育與技能 | `entities/pet` 加 `features/manage-pets` | 保留 | t26 #21、t28 #19 |
 | D5 | `cosmetics` | 外觀收藏、穿戴、造型師 | `entities/cosmetics` 加 `features/customize-look` | 保留 | t26 #22、t28 #20 |
-| D6 | `achievements` | 編年史、成就點數、永久加成 | `entities/achievement` 加 `features/achievement-perks` | 保留 | t26 #20、t28 #21 |
+| D6 | `achievements` | 事蹟記錄者、成就分類與排序、未完成篩選、點數與永久強化 | `entities/achievement` 加 `features/achievement-perks` | 保留 | t26 #20、t28 #21 |
 | D7 | `festival` | 遠征節慶區、指定魔物碎片兌換與區域成就造型 | `game/modes/festival` 與遠征地圖 | 移除轉蛋 | t28 #22 |
 | D8 | `wiki` | 遊戲內百科、搜尋、公式計算機 | `widgets/in-game-wiki` | 保留 | t28 #23 |
 

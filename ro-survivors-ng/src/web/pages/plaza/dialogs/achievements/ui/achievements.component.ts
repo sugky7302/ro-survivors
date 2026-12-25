@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   ElementRef,
@@ -46,6 +47,8 @@ export class AchievementsComponent {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly tab = signal('perks');
+  protected readonly incompleteOnly = signal(false);
+  protected readonly newFirst = signal(true);
   protected readonly category = signal('all');
   protected readonly newIds = signal(new Set<string>());
   protected readonly message = signal('');
@@ -54,8 +57,13 @@ export class AchievementsComponent {
   protected readonly banishAccess = computed(() => expeditionBanishAccess(this.current().progress));
   protected readonly confirmBanish = signal(false);
   protected readonly tabs = computed(() => [
+    {
+      id: 'log',
+      label: this.translate.transform('achievement.chronicle.achievements') +
+        (this.newIds().size ? ' · ' + this.translate.transform('achievement.chronicle.new') : ''),
+      hasNew: this.newIds().size > 0,
+    },
     { id: 'perks', label: this.translate.transform('achievement.chronicle.upgrades') },
-    { id: 'log', label: this.translate.transform('achievement.chronicle.achievements'), hasNew: this.newIds().size > 0 },
   ]);
   protected readonly current = computed(() => {
     progressRevision();
@@ -77,28 +85,43 @@ export class AchievementsComponent {
   protected readonly rows = computed(() => {
     const { progress, inputs } = this.current();
     const category = this.category();
-    return ACHIEVEMENT_CATALOG.filter((row) => category === 'all' || row.category === category).map(
+    const rows = ACHIEVEMENT_CATALOG.filter((row) => category === 'all' || row.category === category).map(
       (definition) => ({
         definition,
         value: measureAchievement(definition, progress, inputs),
       }),
     );
+    const visible = this.incompleteOnly() ? rows.filter((row) => row.value < row.definition.goal) : rows;
+    if (this.newFirst()) {
+      const ids = this.newIds();
+      // 穩定排序保留同組內的目錄順序，不修改共用目錄。
+      visible.sort((a, b) => Number(ids.has(b.definition.id)) - Number(ids.has(a.definition.id)));
+    }
+    return visible;
   });
 
+  /** 首次繪製後同步存檔並開啟對話框。圖示載入失敗時仍可查閱成就。 */
   constructor() {
+    const detector = inject(ChangeDetectorRef);
     afterNextRender(() => {
       this.initialize();
-      this.dialog().nativeElement.showModal?.();
+      // 先套用初始化選中的分頁，讓鍵盤焦點與可見內容一致。
+      detector.detectChanges();
+      const dialog = this.dialog().nativeElement;
+      dialog.showModal?.();
+      dialog.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
     });
     void this.assets.load().catch(() => undefined);
   }
 
+  /** 將存檔中的強化階級限制在可顯示的範圍內。 */
   protected rank(id: PerkId): number {
     const rank = this.current().progress.perks[id] ?? 0;
     const maximum = ACHIEVEMENT_PERKS.find((perk) => perk.id === id)?.cost.length ?? 0;
     return Number.isSafeInteger(rank) ? Math.min(maximum, Math.max(0, rank)) : 0;
   }
 
+  /** 依目前語系展開成就條件中的怪物名稱與數值。 */
   protected localize(key: string, definition: AchievementDefinition): string {
     const args: Record<string, string | number> = {};
     for (const [name, value] of Object.entries(definition.vars)) {
@@ -167,17 +190,19 @@ export class AchievementsComponent {
     this.closed.emit();
   }
 
+  /** 保留本次開窗的新標記。明確指定的分頁優先於點數與新成就判斷。 */
   private initialize(): void {
     try {
       const { progress, inputs } = this.load();
       const unseen = unseenAchievements(progress, inputs);
       this.newIds.set(new Set(unseen.map(({ id }) => id)));
-      this.tab.set(this.initialTab() ?? (unseen.length ? 'log' : 'perks'));
+      const available = achievementPoints(progress, inputs).available;
+      this.tab.set(this.initialTab() ?? (unseen.length || !available ? 'log' : 'perks'));
       const updated = markAchievementsSeen(progress, inputs);
       if (updated !== progress)
         patchProgressValues(this.storage, new Map([[ACHIEVEMENT_STORAGE_KEY, updated]]));
     } catch {
-      this.message.set('global.saveChangesFailed');
+      this.message.set(this.translate.transform('achievement.chronicle.couldnTSaveTheChanges'));
     }
   }
 

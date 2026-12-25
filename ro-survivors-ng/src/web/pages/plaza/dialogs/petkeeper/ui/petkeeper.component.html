@@ -1,89 +1,190 @@
-<dialog #dialog [class.training-open]="tab() === 'skills'" [attr.aria-label]="'npc.names.petkeeper' | translate" (cancel)="close($event)">
-  <ro-window class="chronicle-window" [windowTitle]="'npc.names.petkeeper' | translate">
-    <div class="shop-top">
-      <ro-tabs [tabs]="tabs()" [(activeId)]="tab" [ariaLabel]="'npc.names.petkeeper' | translate" />
-      <span id="pk-kafra" class="kafra">{{ formatKafra(state().stash.kafra) }}</span>
-    </div>
-    <div id="pk-list" class="chr-list pk-list" role="tabpanel" [attr.aria-label]="tab() === 'skills' ? ('pet.training.title' | translate) : ('npc.names.petkeeper' | translate)">
-      @if (tab() === 'acc') {
-        @for (pet of accessories(); track pet.id) {
-          @let bought = !!state().collection.pets[pet.id]?.acc;
-          <div class="chr-ach" [class.done]="bought">
-            <span class="pk-icon"><img [src]="icon(pet.acc ?? 0)" alt="" /></span>
-            <div class="chr-info">
-              <b
-                >{{ item(pet.acc ?? 0) }}
-                <small>· {{ name(pet.id) }}</small></b
-              >
-              <small><span [class.ro-shortage]="!bought && accessoryLocked(pet.id)">{{ accessoryHint(pet.id) }}</span></small>
-            </div>
-            @if (bought) {
-              <span class="chr-maxed">{{ 'npc.trade.bought' | translate }}</span>
-            } @else if (accessoryLocked(pet.id)) {
-              <span class="chr-maxed pk-locked">{{ 'pet.keeper.locked' | translate }}</span>
-            } @else {
-              <button
-                roButton
-                size="small"
-                [variant]="canBuy(pet.id) ? 'primary' : 'default'"
-                type="button"
-                [disabled]="!canBuy(pet.id)"
-                (click)="buy(pet)"
-              >
-                {{ 'npc.trade.buy' | translate }} · <span [class.ro-shortage]="!canBuy(pet.id)">{{ price }}</span>
-              </button>
-            }
+<dialog #dialog [attr.aria-label]="'npc.names.petkeeper' | translate" (cancel)="close($event)">
+  <ro-window class="work-window" [windowTitle]="'npc.names.petkeeper' | translate" [closable]="true"
+    [closeLabel]="'global.close' | translate" [padded]="false" (closed)="close()">
+    <span roWindowHeaderExtra id="pk-kafra" class="kafra">{{ formatKafra(state().stash.kafra) }}</span>
+    <div class="pk-layout">
+      <ro-tabs appearance="raised" idPrefix="pk" [tabs]="tabs()" [(activeId)]="tab"
+        [ariaLabel]="'npc.names.petkeeper' | translate" />
+      <div id="pk-panel-care" class="pk-care" role="tabpanel" aria-labelledby="pk-tab-care" [hidden]="tab() !== 'care'">
+        <aside class="pk-roster" [attr.aria-label]="'pet.keeper.selectPet' | translate">
+          <div class="pk-filters">
+            <select class="pk-select" [attr.aria-label]="'pet.roster.collection' | translate" [value]="filter()"
+              (change)="changeFilter($any($event.target).value)">
+              <option value="all">{{ 'pet.roster.all' | translate }}</option>
+              <option value="owned">{{ 'pet.roster.owned' | translate }}</option>
+              <option value="missing">{{ 'pet.roster.missing' | translate }}</option>
+            </select>
+            <button roButton size="small" type="button" [attr.aria-pressed]="actionableFirst()"
+              (click)="actionableFirst.set(!actionableFirst())">{{ 'pet.keeper.actionableFirst' | translate }}</button>
           </div>
-        }
-      } @else if (tab() === 'evo') {
-        @for (pet of evolutions(); track pet.id) {
-          @let hasPet = owned(pet.id);
-          <div class="chr-ach" [class.done]="hasPet">
-            <span class="pk-icon"><ro-pet-preview [sprite]="pet.id + '_pet'" [size]="30" /></span>
-            <div class="chr-info">
-              <b>{{ name(pet.from ?? '') }} → {{ name(pet.id) }}</b>
-              <small><span [class.ro-shortage]="!hasPet && !canEvolve(pet.id)">{{ evolutionHint(pet) }}</span></small>
-            </div>
-            @if (hasPet) {
-              <span class="chr-maxed">{{ 'pet.keeper.obtained' | translate }}</span>
-            } @else {
-              <button
-                roButton
-                size="small"
-                [variant]="canEvolve(pet.id) ? 'primary' : 'default'"
-                type="button"
-                [disabled]="!canEvolve(pet.id)"
-                (click)="evolve(pet.id)"
-              >
-                {{ 'pet.keeper.evolve' | translate }}
-              </button>
+          <ul class="pk-roster-list">
+            @for (pet of roster(); track pet.id) {
+              <li>
+                <button type="button" [attr.aria-pressed]="selected()?.id === pet.id" (click)="selectPet(pet.id)">
+                  <ro-pet-preview [sprite]="sprite(pet.id)" [size]="26" />
+                  <b>{{ name(pet.id) }}</b>
+                  @if (readyEvolution(pet)) {
+                    <small class="pk-badge ready">{{ owned(pet.id) ? tier(pet.id) : ('pet.roster.missing' | translate) }} · {{ 'pet.keeper.evolutionReady' | translate }}</small>
+                  } @else if (owned(pet.id) && pet.acc) {
+                    <small>{{ 'pet.roster.intimacy' | translate }} {{ amount(intimacy(pet.id)) }} / {{ amount(accessoryMin) }}</small>
+                  } @else if (owned(pet.id)) {
+                    <small>{{ tier(pet.id) }}</small>
+                  } @else {
+                    <small>{{ 'pet.roster.missing' | translate }}</small>
+                  }
+                </button>
+              </li>
             }
-          </div>
+          </ul>
+        </aside>
+        <div class="pk-detail">
+          <select class="pk-select pk-pet-select" id="pk-pet-select" [attr.aria-label]="'pet.keeper.selectPet' | translate"
+            (change)="selectPet($any($event.target).value)">
+            @for (pet of pets(); track pet.id) {
+              <option [value]="pet.id" [selected]="selected()?.id === pet.id">{{ 'pet.keeper.selectPet' | translate }} · {{ name(pet.id) }}@if (!owned(pet.id)) { · {{ 'pet.roster.missing' | translate }} }</option>
+            }
+          </select>
+          @if (!hasPets() && !state().error) {
+            <div class="pk-empty">
+              <p>{{ 'pet.keeper.emptyCollection' | translate }}</p>
+              <button roButton size="small" type="button" (click)="tab.set('skills')">
+                {{ 'pet.keeper.viewSkills' | translate }}
+              </button>
+            </div>
+          }
+          @if (selected(); as pet) {
+            @let hasPet = owned(pet.id);
+            @let affinity = intimacy(pet.id);
+            <div class="pk-overview">
+              <div class="pk-identity">
+                <ro-pet-preview [sprite]="sprite(pet.id)" [size]="40" />
+                <div>
+                  <h2>{{ name(pet.id) }}</h2>
+                  <b>@if (hasPet) {
+                    {{ tier(pet.id) }} · {{ 'pet.roster.intimacy' | translate }} {{ amount(affinity) }} / {{ amount(maxIntimacy) }}
+                  } @else {
+                    {{ 'pet.roster.missing' | translate }}
+                  }</b>
+                </div>
+              </div>
+              @if (hasPet) {
+                <progress [value]="affinity" [max]="maxIntimacy" [attr.aria-label]="'pet.roster.intimacy' | translate"></progress>
+              }
+            </div>
+            <h3>{{ 'pet.keeper.care' | translate }}</h3>
+            @if (pet.acc; as accessory) {
+              @let bought = !!state().collection.pets[pet.id]?.acc;
+              @let buyable = canBuy(pet.id);
+              @let unlocked = !accessoryLocked(pet.id);
+              @let wallet = state().stash.kafra;
+              <section id="pk-accessory" class="pk-card" aria-labelledby="pk-accessory-title">
+                <div class="pk-card-heading">
+                  <img [src]="icon(accessory)" width="26" height="26" alt="" />
+                  <h4 id="pk-accessory-title">{{ item(accessory) }}（{{ name(pet.id) }}）</h4>
+                  @if (buyable) {
+                    <span class="pk-badge ready">{{ 'pet.keeper.buyReady' | translate }}</span>
+                  } @else if (!bought) {
+                    <span class="pk-badge">{{ 'pet.keeper.locked' | translate }}</span>
+                  }
+                </div>
+                <p class="pk-muted">{{ accessoryHint(pet.id) }}</p>
+                <div class="pk-condition">
+                  <span>{{ 'pet.roster.intimacy' | translate }} {{ amount(affinity) }} / {{ amount(accessoryMin) }} · {{ 'pet.keeper.points' | translate: { n: amount(price) } }}</span>
+                  @if (unlocked) {
+                    <b>{{ 'pet.keeper.thresholdReached' | translate: { n: amount(accessoryMin) } }}</b>
+                  }
+                </div>
+                <progress [class.ready]="unlocked" [value]="affinity" [max]="accessoryMin"
+                  [attr.aria-label]="'pet.roster.intimacy' | translate"></progress>
+                @if (unlocked && !bought) {
+                  <dl class="pk-prices">
+                    <div><dt>{{ 'pet.keeper.beforePurchase' | translate }}</dt><dd>{{ 'pet.keeper.points' | translate: { n: amount(wallet) } }}</dd></div>
+                    <div><dt>{{ 'pet.keeper.accessoryCost' | translate }}</dt><dd>{{ 'pet.keeper.points' | translate: { n: amount(price) } }}</dd></div>
+                    <div><dt>{{ 'pet.keeper.afterPurchase' | translate }}</dt><dd>{{ wallet >= price ? ('pet.keeper.points' | translate: { n: amount(wallet - price) }) : '—' }}</dd></div>
+                  </dl>
+                  @if (wallet < price) {
+                    <p id="pk-buy-blocked" class="pk-muted">{{ 'pet.keeper.buyShort' | translate: { n: amount(price - wallet) } }}</p>
+                  }
+                }
+                @if (unlocked || bought) {
+                  <button roButton size="small" type="button" [variant]="buyable ? 'primary' : 'default'"
+                    [disabled]="!bought && !buyable" [attr.aria-disabled]="bought ? 'true' : null"
+                    [attr.aria-describedby]="unlocked && !bought && wallet < price ? 'pk-buy-blocked' : null"
+                    (click)="!bought && buy(pet)">
+                    {{ (bought ? 'pet.keeper.worn' : 'pet.keeper.buyAccessory') | translate: { pet: name(pet.id), n: amount(price) } }}
+                  </button>
+                }
+              </section>
+            }
+            @for (target of evolutions(); track target.id) {
+              @let parent = target.from ?? '';
+              @let obtained = owned(target.id);
+              @let ready = canEvolve(target.id);
+              <section [id]="'pk-evolution-' + target.id" class="pk-card" [attr.aria-labelledby]="'pk-evo-title-' + target.id">
+                <div class="pk-card-heading">
+                  <ro-pet-preview class="pk-evo-icon" [sprite]="sprite(target.id)" [size]="24" />
+                  <h4 [id]="'pk-evo-title-' + target.id">{{ name(parent) }} → {{ name(target.id) }}</h4>
+                  <span class="pk-badge" [class.ready]="ready || obtained">
+                    {{ (obtained ? 'pet.keeper.obtained' : ready ? 'pet.keeper.evolutionReady' : 'pet.keeper.locked') | translate }}
+                  </span>
+                </div>
+                <div class="pk-condition">
+                  <span>
+                    {{ 'pet.roster.intimacy' | translate }} {{ amount(intimacy(parent)) }} / {{ amount(evolutionMin) }} ·
+                    @if (target.id === killExemptId) {
+                      {{ 'pet.keeper.killsExempt' | translate }}
+                    } @else {
+                      {{ 'pet.keeper.evolutionKills' | translate: { pet: name(target.id, 'monster'), k: amount(killCount(target.id)), n: amount(evolutionKills) } }}
+                    }
+                  </span>
+                  @if (ready) {
+                    <b>{{ 'pet.keeper.evolutionReached' | translate }}</b>
+                  }
+                </div>
+                <progress [class.ready]="ready || obtained" [value]="evolutionProgress(target)" max="100"
+                  [attr.aria-label]="'pet.keeper.evolutionProgress' | translate: { pet: name(target.id) }"></progress>
+                <p class="pk-muted" [id]="'pk-evo-hint-' + target.id">
+                  @if (!ready && !obtained) { {{ evolutionHint(target) }} }
+                  @else { {{ 'pet.keeper.evolutionKeepsSource' | translate: { pet: name(parent), n: amount(initialIntimacy) } }} }
+                </p>
+                <div class="pk-result">
+                  <div class="pk-result-copy">
+                    <ro-pet-preview [sprite]="sprite(target.id)" [size]="32" />
+                    <div>
+                      <b>{{ name(target.id) }} · {{ (obtained ? 'pet.keeper.obtained' : 'pet.keeper.evolutionResult') | translate }}</b>
+                      <small>{{ 'pet.keeper.evolutionCarry' | translate: { n: amount(initialIntimacy) } }}</small>
+                    </div>
+                  </div>
+                  <button roButton size="small" type="button" [disabled]="!ready && !obtained"
+                    [attr.aria-disabled]="obtained ? 'true' : null"
+                    [attr.aria-describedby]="!ready && !obtained ? 'pk-evo-hint-' + target.id : null"
+                    (click)="!obtained && evolve(target.id)">
+                    {{ (obtained ? 'pet.keeper.obtained' : 'pet.keeper.evolveInto') | translate: { pet: name(target.id) } }}
+                  </button>
+                </div>
+              </section>
+            } @empty {
+              @if (!pet.acc) { <p class="pk-empty">{{ 'pet.keeper.noCareOptions' | translate }}</p> }
+            }
+          } @else {
+            <p class="pk-empty">{{ 'pet.roster.empty' | translate }}</p>
+          }
+        </div>
+      </div>
+      <div id="pk-panel-skills" role="tabpanel" aria-labelledby="pk-tab-skills" [hidden]="tab() !== 'skills'">
+        @if (tab() === 'skills') {
+          <ro-pet-training-panel [collection]="state().collection" [kafra]="state().stash.kafra"
+            (changeRank)="train($event)" (resetRanks)="resetTraining()" />
         }
-      } @else {
-        <ro-pet-training-panel [collection]="state().collection" [kafra]="state().stash.kafra"
-          (changeRank)="train($event)" (resetRanks)="resetTraining()" />
-      }
-    </div>
-    <div id="pk-note" class="info-panel" role="status">
-      @if (state().error || message()) {
-        <span>{{ state().error ? (state().error | translate) : message() }}</span>
-      } @else if (tab() !== 'skills') {
-        <span class="muted">
-          {{
-            (tab() === 'acc'
-              ? 'pet.keeper.accessoryHint'
-              : 'pet.keeper.evolutionHint'
-            ) | translate
-          }}
-        </span>
-      }
-    </div>
-    <div roWindowFooter class="btn-row pad">
-      <span class="spacer"></span
-      ><button id="pk-close" roButton type="button" (click)="close()">
-        {{ 'global.close' | translate }}
-      </button>
+      </div>
+      <div id="pk-note" role="status" [class.pk-active-note]="state().error || message() || tab() === 'care'">
+        @if (state().error || message()) {
+          {{ state().error ? (state().error | translate) : message() }}
+        } @else if (tab() === 'care') {
+          <b>{{ 'pet.keeper.carryNote' | translate }}</b>
+          <small>{{ 'pet.keeper.accessoryHint' | translate }}</small>
+        }
+      </div>
     </div>
   </ro-window>
 </dialog>

@@ -1191,7 +1191,7 @@ async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
         reset: true,
         steps: [{ keys: ['ArrowLeft'] }],
         panel: 'ro-petkeeper dialog[open]',
-        close: 'ro-petkeeper [roWindowFooter] button',
+        close: 'ro-petkeeper .ro-window-close',
       },
       {
         npcId: 'stylist',
@@ -1207,7 +1207,7 @@ async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
         reset: true,
         steps: [{ keys: ['ArrowLeft'] }],
         panel: 'ro-achievements dialog[open]',
-        close: 'ro-achievements #chr-close',
+        close: 'ro-achievements .ro-window-close',
       },
       {
         npcId: 'tower',

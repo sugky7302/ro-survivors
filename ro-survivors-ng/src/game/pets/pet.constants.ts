@@ -6,6 +6,7 @@ export const PET_INTIMACY_SECONDS = 5;
 export const PET_ACCESSORY_PRICE = 200;
 export const PET_ACCESSORY_MULTIPLIER = 1.5;
 export const PET_EVOLUTION_KILLS = 5;
+export const PET_EVOLUTION_KILL_EXEMPT_ID = 'aliza';
 /** 原作 main un(boss)：一般怪物 0.001、頭目與小頭目 0.01；實際機率再乘上掉落倍率。 */
 export const PET_EGG_DROP_CHANCE = { mob: 0.001, boss: 0.01 } as const;
 export const PET_INTIMACY_TIERS = [

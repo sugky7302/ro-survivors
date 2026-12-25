@@ -63,6 +63,7 @@ export class PetTrainingPanelComponent {
   protected readonly categories = CATEGORIES;
   protected readonly sectionKeys = SECTION_KEYS;
   protected readonly category = signal<(typeof CATEGORIES)[number]>('gather');
+  protected readonly confirmReset = signal(false);
   protected readonly ranks = computed(() => this.collection().training ?? EMPTY_PET_TRAINING);
   protected readonly refund = computed(() => petTrainingRefund(this.ranks(), zenyToKafra));
   protected readonly cards = computed(() => {

@@ -1,15 +1,30 @@
 <div class="training">
-  <nav [attr.aria-label]="'pet.training.categories' | translate">
+  <nav #categoriesBar [attr.aria-label]="'pet.training.categories' | translate">
     @for (item of categories; track item) {
       <button roButton type="button" [attr.aria-pressed]="category() === item"
-        [variant]="category() === item ? 'primary' : 'default'" (click)="category.set(item)">
+        [variant]="category() === item ? 'primary' : 'default'" (click)="confirmReset.set(false); category.set(item)">
         {{ sectionKeys[item] | translate }}
       </button>
     }
-    <button roButton type="button" class="reset" [disabled]="refund() === 0" (click)="resetRanks.emit()">
+    <button #resetButton roButton type="button" class="reset" [disabled]="refund() === 0"
+      [attr.aria-expanded]="confirmReset()" aria-controls="pk-reset-confirmation" (click)="confirmReset.set(!confirmReset())">
       {{ 'pet.training.reset' | translate }}
       @if (refund() > 0) { <small>{{ 'pet.training.refund' | translate: { n: amount(refund()) } }}</small> }
     </button>
+    <section id="pk-reset-confirmation" class="reset-confirmation" [hidden]="!confirmReset()"
+      aria-labelledby="pk-reset-title">
+      <div>
+        <b id="pk-reset-title">{{ 'pet.keeper.resetTitle' | translate }}</b>
+        <p>{{ 'pet.keeper.resetPreview' | translate: { n: amount(refund()) } }}</p>
+      </div>
+      <button roButton type="button" size="small" (click)="confirmReset.set(false); resetButton.focus()">
+        {{ 'global.cancel' | translate }}
+      </button>
+      <button roButton type="button" size="small" variant="danger" [disabled]="refund() === 0"
+        (click)="confirmReset.set(false); resetRanks.emit(); categoriesBar.querySelector('button')?.focus()">
+        {{ 'pet.keeper.resetConfirm' | translate }}
+      </button>
+    </section>
   </nav>
   <ul class="training-cards">
     @for (card of cards(); track card.title) {
