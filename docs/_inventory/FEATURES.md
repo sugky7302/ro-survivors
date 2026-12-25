@@ -72,7 +72,7 @@
 
 | # | slug | 功能 | FSD | 單機 | 證據來源 |
 |---|---|---|---|---|---|
-| D1 | `npc-shop` | 篩選並批次出售裝備與卡片換卡普拉點數，以共用報價購買礦石 | `widgets` 加 `features/npc-shop` | 簡化（只留本機分支） | t26 #23、t28 #16 |
+| D1 | `npc-shop` | 篩選並批次出售裝備與卡片換卡普拉點數，以共用報價購買礦石 | `widgets` 加 `features/npc-shop` | 桌面三欄保留商品密度，手機兩欄。明細顯示成交前後餘額，工坊可原位補礦。 | t26 #23、t28 #16、[agy 版交易介面](../npc-shop/PLAN.md#11-agy-版交易介面) |
 | D2 | `blacksmith` | 精煉、安全門檻、爆裝警告、原位補礦與缺料來源 | `features/refine-gear` | 保留 | t27 §8.4、t28 #17 |
 | D3 | `jeweler` | 寶石合成、打洞、鑲嵌、粉塵 | `entities/jewel` 加 `features/jewel-crafting` | 保留 | t28 #18 |
 | D4 | `pets` | 寵物收藏、攜帶、親密度、配件、進化 | `entities/pet` 加 `features/manage-pets` | 保留 | t26 #21、t28 #19 |

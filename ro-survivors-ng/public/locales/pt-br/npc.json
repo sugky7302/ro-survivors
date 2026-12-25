@@ -414,6 +414,8 @@
     "sellableStatus": "Vendável",
     "perCard": "pontos por carta",
     "selectionCounts": "{gear} equipamentos · {cards} cartas",
+    "saleTotal": "Total {amount}",
+    "balanceBefore": "Saldo atual {amount}",
     "balanceAfter": "Saldo após a venda: {amount}",
     "confirmAction": "Confirmar venda",
     "returnSocketedCards": "As cartas encaixadas no equipamento vendido voltam à coleção.",

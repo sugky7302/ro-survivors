@@ -2,10 +2,10 @@
   --shop-ink: light-dark(#234687, var(--ro-blue-3));
   --shop-muted: light-dark(#465d7f, var(--ro-muted, #adbedc));
   --shop-line: light-dark(#c9d9f1, var(--ro-border));
-  --shop-field: light-dark(#f4f7fc, var(--ro-panel));
+  --shop-field: light-dark(#f3f7fd, var(--ro-panel));
   --shop-card: light-dark(#fff, var(--ro-surface));
-  --shop-note: light-dark(#e8f0fc, var(--ro-panel-2));
-  --shop-picked: light-dark(#e8f0ff, #273957);
+  --shop-note: light-dark(#e8effa, var(--ro-panel-2));
+  --shop-picked: light-dark(#eaf2ff, #273957);
   --shop-success: light-dark(#e5f3ec, #173831);
   --shop-success-ink: light-dark(#175e48, #b6efd8);
   --shop-warn: light-dark(#fcf0d7, #3b3022);
@@ -14,7 +14,7 @@
 
 dialog {
   width: min(1280px, calc(100% - 12px));
-  height: min(844px, calc(100% - 12px));
+  height: min(844px, calc(100dvh - 12px));
   max-width: none;
   max-height: none;
   padding: 0;
@@ -27,16 +27,20 @@ dialog {
 dialog::backdrop { background: var(--ro-modal-backdrop, #16274585); }
 
 .shop-window {
+  --fs-xl: 18px;
   height: 100%;
   max-width: none;
   box-sizing: border-box;
+  border-radius: 14px;
   background: var(--shop-field);
 }
+
+.shop-window ::ng-deep > .ro-title { min-height: 54px; padding-block: 8px; }
 
 .wallet {
   border-radius: 999px;
   padding: 4px 9px;
-  background: var(--shop-note);
+  background: light-dark(#f0f5ff, var(--ro-panel-2));
   color: var(--shop-ink);
   font-size: 12px;
   text-shadow: none;
@@ -53,10 +57,10 @@ dialog::backdrop { background: var(--ro-modal-backdrop, #16274585); }
   gap: 9px;
 }
 
-.shop-content { height: 100%; padding: 12px clamp(12px, 2.5vw, 38px) 0; }
+.shop-content { height: 100%; padding: 12px 18px 0; }
 .trade-panel { flex: 1; }
-.sell-columns { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 12px; flex: 1; }
-.sell-columns:has(.sale-details.expanded) { grid-template-columns: 164px minmax(0, 1fr) 228px; }
+.sell-columns { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: 12px; flex: 1; }
+.sell-columns:has(.sale-details.expanded) { grid-template-columns: 152px minmax(0, 1fr) minmax(204px, 20%); }
 
 .sell-heading, .sell-tools, .ore-detail, .item-name, .card-quantity, .footer-actions {
   display: flex;
@@ -69,11 +73,11 @@ dialog::backdrop { background: var(--ro-modal-backdrop, #16274585); }
 .sell-tools, .footer-actions { flex-wrap: wrap; }
 .footer-actions { justify-content: flex-end; }
 .sell-tools > button:first-child, .mobile-details-toggle { display: none; }
-.sell-heading h2, .sale-details h2, .confirmation h2, .shop-note h2 { margin: 0; font-size: 16px; }
-.sell-heading button { min-height: 30px; }
+.sell-heading h2, .sale-details h2, .confirmation h2, .shop-note h2 { margin: 0; font-size: 16px; color: var(--ro-text); }
+.sell-heading button { min-height: 30px; margin: 0; }
 
 .filters, .items, .sale-details, .buy, .confirmation { overflow: auto; scrollbar-gutter: stable; }
-.filters { display: flex; flex-direction: column; gap: 9px; padding-inline-end: 2px; }
+.filters { display: flex; flex-direction: column; gap: 7px; scrollbar-gutter: auto; }
 #shop-filters { display: grid; gap: 4px; }
 #shop-filters > button {
   width: 100%;
@@ -81,23 +85,24 @@ dialog::backdrop { background: var(--ro-modal-backdrop, #16274585); }
   border: 1px solid var(--shop-line);
   border-radius: 9px;
   color: var(--shop-ink);
-  background: var(--shop-note);
+  background: var(--shop-field);
 }
-#shop-filters > button.active { background: var(--shop-card); border-color: var(--ro-blue-1); box-shadow: inset 0 0 0 1px var(--ro-blue-1); }
+#shop-filters > button.active { background: var(--shop-note); border-color: var(--ro-blue-1); box-shadow: inset 0 0 0 1px var(--ro-blue-1); }
 #shop-filters > button.active::before { content: '✓'; margin-inline-end: 4px; }
 #shop-filters > button:disabled { opacity: 0.65; }
-#shop-tiers { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-#shop-tiers > small { flex-basis: 100%; }
+#shop-tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+#shop-tiers > small, #shop-tiers > button:last-child:nth-child(even) { grid-column: 1 / -1; }
 #shop-tiers [aria-pressed=true] { outline: 1px solid var(--ro-blue-2); }
 
 .batch-select { position: relative; }
 .batch-select > summary {
-  padding: 9px 11px;
+  padding: 7px 11px;
   cursor: pointer;
   border: 1px solid var(--shop-line);
   border-radius: 9px;
   font-weight: 700;
   background: var(--shop-card);
+  box-shadow: 0 2px 1px light-dark(#1b4c9326, #0003);
 }
 .batch-options {
   position: absolute;
@@ -143,7 +148,7 @@ dialog::backdrop { background: var(--ro-modal-backdrop, #16274585); }
 .shop-cell:focus-visible, .card-cell:focus-within, .shop-cell:hover, .card-cell:hover { border-color: var(--ro-blue-1); }
 .card-cell { padding: 0; }
 .card-cell .shop-cell { width: 100%; border: 0; background: transparent; }
-.picked { border-color: var(--ro-blue-1); background: var(--shop-picked); }
+.picked { border-color: var(--ro-blue-1); background: var(--shop-picked); box-shadow: inset 0 0 0 1px var(--ro-blue-1); }
 .item-name { min-width: 0; font-size: 13px; gap: 4px; }
 .item-name b { overflow-wrap: anywhere; }
 .item-name img, .ore-detail img { width: 22px; height: 22px; object-fit: contain; flex: none; }
@@ -151,24 +156,37 @@ dialog::backdrop { background: var(--ro-modal-backdrop, #16274585); }
 .shop-cell small, .ore-detail small, .ore-shortfalls, .sale-lines { color: var(--shop-muted); }
 .shop-cell small, .item-state { font-size: 11px; }
 .item-state {
+  border: 1px solid var(--shop-line);
   padding: 2px 5px;
-  border-radius: 5px;
+  border-radius: 8px;
   background: var(--shop-note);
   font-weight: 700;
 }
-.picked .item-state { color: var(--shop-success-ink); background: var(--shop-success); }
+.item-state.unavailable { color: var(--shop-muted); background: var(--shop-field); }
+.picked .item-state { border-color: light-dark(#cfe6da, var(--shop-line)); color: var(--shop-success-ink); background: var(--shop-success); }
 .card-cell > .card-quantity { display: none; }
 
 .sale-details {
-  align-self: start;
-  max-height: 100%;
   display: none;
-  padding: 10px;
-  border-radius: 11px;
+  padding: 12px 14px;
+  border: 1px solid var(--shop-line);
+  border-radius: 12px;
   background: var(--shop-note);
+  font-size: 12px;
 }
 .sale-details.expanded { display: block; }
 .sale-details p, .shop-note p { margin: 5px 0; }
+.sale-totals {
+  display: grid;
+  gap: 3px;
+  margin-block-start: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--shop-line);
+  border-radius: 10px;
+  background: var(--shop-card);
+}
+.sale-totals > strong { font-size: 14px; color: var(--ro-text); }
+.sale-totals > small { color: var(--shop-muted); }
 .sale-lines { list-style: none; padding: 0; margin: 0; font-size: 12px; }
 .sale-lines li { display: flex; flex-wrap: wrap; gap: 2px 8px; justify-content: space-between; padding-block: 3px; }
 
@@ -223,26 +241,36 @@ dialog::backdrop { background: var(--ro-modal-backdrop, #16274585); }
 .shop-message:not(:empty) { flex: none; }
 
 .shop-footer {
-  margin: 8px clamp(12px, 2.5vw, 38px) 10px;
-  padding: 6px 10px;
+  box-sizing: border-box;
+  min-height: 54px;
+  margin: 8px 18px 12px;
+  padding: 8px 15px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-radius: 11px;
+  border: 1px solid var(--shop-line);
+  border-radius: 12px;
   background: var(--shop-note);
 }
 .shop-footer:not(:has(button)) { display: none; }
 .shop-footer:has(.footer-actions:only-child) { justify-content: flex-end; }
 #shop-total { display: grid; gap: 2px; min-width: 0; font-size: 12px; }
+#shop-total > b { color: var(--ro-text); }
+#shop-total > span { font-weight: 700; }
+#shop-sell-btn.primary:not(:disabled) {
+  background: light-dark(#2855a1, var(--ro-btn-primary-mid));
+  box-shadow: 0 2px var(--ro-btn-primary-shadow);
+  text-shadow: none;
+}
 
 @media (min-width: 851px) {
   .shop-grid { gap: 5px; }
   .shop-cell, .card-cell {
     box-sizing: border-box;
-    min-height: 62px;
-    gap: 2px;
-    padding: 4px 5px;
+    min-height: 60px;
+    gap: 1px;
+    padding: 3px 5px;
   }
   .card-cell { padding: 0; }
   .item-name { font-size: 12px; line-height: 1.15; }
@@ -254,7 +282,12 @@ dialog::backdrop { background: var(--ro-modal-backdrop, #16274585); }
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    padding-block: 1px;
   }
+}
+
+@media (min-width: 1160px) {
+  .sell-columns:has(.sale-details.expanded) .shop-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
 
 @media (max-width: 850px) {
@@ -283,18 +316,22 @@ dialog::backdrop { background: var(--ro-modal-backdrop, #16274585); }
   .filters-open .filters { display: flex; }
   #shop-filters { display: flex; flex-wrap: wrap; }
   #shop-filters > button { width: auto; }
+  #shop-tiers { display: flex; flex-wrap: wrap; }
   .sale-details { grid-row: 2; max-height: 28vh; }
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shop-cell, .card-cell { min-height: 78px; }
+  .shop-cell, .card-cell { min-height: 99px; padding: 7px 8px; }
+  .card-cell { padding: 0; }
   .card-cell > .card-quantity { display: flex; padding: 0 6px 6px; }
   .ore-row { grid-template-columns: minmax(0, 1fr); background: var(--shop-note); }
-  .shop-footer { padding-inline: 8px; }
+  .shop-footer { margin-inline: 12px; padding-inline: 10px; }
+  #shop-total { display: block; }
+  #shop-total > b::after { content: ' · '; }
 }
 
 @media (max-width: 480px) {
-  dialog { width: 100%; height: 100%; }
-  .shop-window { border-radius: 0; }
-  .shop-content { padding-inline: 12px; }
+  dialog { width: calc(100% - 8px); height: calc(100dvh - 8px); }
+  .shop-window ::ng-deep > .ro-title { min-height: 48px; }
+  .shop-content { padding: 10px 12px 0; }
   .sell-tools { gap: 5px; }
   .sell-tools > button, .batch-select > summary { font-size: 12px; }
 }
