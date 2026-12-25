@@ -25,6 +25,7 @@
     "savesWarning": "清除瀏覽器的網站資料會刪除存檔。清除前先匯出。",
     "chapter": "章節",
     "results": "搜尋結果",
+    "noResults": "找不到符合搜尋的結果。",
     "postmanDesc": "在南門發送版本公告信。",
     "trainingDesc": "在廣場中央練習招式與限時測試，不影響存檔。"
   },

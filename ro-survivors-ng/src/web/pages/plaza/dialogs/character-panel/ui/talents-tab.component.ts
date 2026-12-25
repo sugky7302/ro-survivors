@@ -3,8 +3,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -12,7 +12,7 @@ import type { Character } from '@game/characters';
 import { getEquipmentById } from '@game/equipment';
 import type { AccountStash } from '@game/inventory';
 import { GearSlotKind, type WeaponType } from '@game/items';
-import { getJob, JobId } from '@game/jobs';
+import { getJob, type JobId } from '@game/jobs';
 import {
   getJobLineage, getRemainingTalentPoints, getTalentPointsBudget,
   getTotalSpentPoints,
@@ -184,21 +184,15 @@ export class TalentsTabComponent {
   readonly allocateTalent = output<string>();
   readonly deallocateTalent = output<string>();
   readonly resetTalents = output<JobId>();
-  readonly activeJobId = signal<JobId>(JobId.Swordsman);
-
+  private readonly characterId = computed(() => this.character().id);
   readonly currentJob = computed(() => this.character().promotion ?? this.character().job);
+  /** 換角或轉職時預選現職。同一角色的配點更新會保留手動選擇。 */
+  readonly activeJobId = linkedSignal({
+    source: () => ({ id: this.characterId(), job: this.currentJob() }),
+    computation: ({ job }) => job,
+  });
   readonly lineageJobs = computed(() => getJobLineage(this.currentJob()));
   readonly showLockedPromotion = computed(() => TALENT_JOB_META[this.currentJob()]?.rank === 1);
-
-  constructor() {
-    effect(() => {
-      const lineage = this.lineageJobs();
-      const cur = this.activeJobId();
-      if (!lineage.includes(cur)) {
-        this.activeJobId.set(this.currentJob());
-      }
-    });
-  }
 
   readonly spentInActiveJob = computed(() =>
     getTotalSpentPoints(this.character().talents, this.activeJobId()),

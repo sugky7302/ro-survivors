@@ -690,8 +690,8 @@ describe('CharacterPanelComponent', () => {
     const { fixture } = await createFixture({ promotion: 'knight', jobLevel: 50 });
     const events = bindChanges(fixture);
     selectTab(fixture, 7);
-    click(fixture, '.job-switch .pill-btn:last-child');
     const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.tree-jobs > button:last-child')?.getAttribute('aria-pressed')).toBe('true');
     expect(root.querySelector('.spec-btn')).toBeNull();
     for (const branch of [0, 1, 2]) {
       const node = getJobTalents('knight').find(n => n.branch === branch && n.row === 0)!;
@@ -699,6 +699,32 @@ describe('CharacterPanelComponent', () => {
       expect(events.at(-1)?.character.talents[node.id]).toBe(1);
     }
     expect(events.at(-1)?.character.spec).toBeUndefined();
+  });
+
+  it('同一角色在前職配點及退點後保留選擇，換角後預選現職', async () => {
+    const { fixture, character } = await createFixture({ promotion: 'knight', jobLevel: 20, talents: {} });
+    const events = bindChanges(fixture);
+    const root: HTMLElement = fixture.nativeElement;
+    const previousJob = '.tree-jobs > button:first-child';
+    const currentJob = '.tree-jobs > button:last-child';
+    selectTab(fixture, 7);
+    click(fixture, previousJob);
+
+    const node = root.querySelector<HTMLElement>('[data-talent-id="swordsman.0.coup"]')!;
+    node.click();
+    fixture.detectChanges();
+    expect(events.at(-1)?.character.talents['swordsman.0.coup']).toBeGreaterThan(0);
+    expect(root.querySelector(previousJob)?.getAttribute('aria-pressed')).toBe('true');
+
+    node.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(events).toHaveLength(2);
+    expect(events.at(-1)?.character.talents['swordsman.0.coup'] ?? 0).toBe(0);
+    expect(root.querySelector(previousJob)?.getAttribute('aria-pressed')).toBe('true');
+
+    fixture.componentRef.setInput('character', { ...character, id: 'c-ui-2' });
+    fixture.detectChanges();
+    expect(root.querySelector(currentJob)?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('舊進階角色不需購買第二專精即可投入螺旋擊刺', async () => {
@@ -722,6 +748,7 @@ describe('CharacterPanelComponent', () => {
       talents: { [first.id]: 2, [second.id]: 1 } }, { kafra: 199 });
     const events = bindChanges(fixture);
     selectTab(fixture, 7);
+    click(fixture, '.job-switch .pill-btn:first-child');
     click(fixture, '[data-testid="reset-talents"]');
     await answer(fixture, 'confirm');
     expect(events.at(-1)?.character.talents).toEqual({ [second.id]: 1 });

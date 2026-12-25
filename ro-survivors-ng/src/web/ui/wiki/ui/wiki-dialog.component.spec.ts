@@ -106,6 +106,7 @@ it('百科顯示單機廣場 NPC、寵物親密度及成就點數', async () => 
   expect(rows[0].cells[2].textContent?.trim()).toBe(String(firstCategory.reduce((sum, { points }) => sum + points, 0)));
 });
 
+/** 開啟指定百科章節，並提供操作搜尋欄與內容區的方法。 */
 async function openWikiSection(section: WikiSectionId) {
   TestBed.configureTestingModule({
     providers: [
@@ -119,9 +120,17 @@ async function openWikiSection(section: WikiSectionId) {
   await i18n.setLocale('zh-TW');
   fixture.componentRef.setInput('initialSection', section);
   fixture.detectChanges();
-  const page: HTMLElement = fixture.nativeElement.querySelector('.wk-detail');
+  const root: HTMLElement = fixture.nativeElement;
+  const page = root.querySelector<HTMLElement>('.wk-detail')!;
   return {
     page,
+    root,
+    search: (query: string) => {
+      const input = root.querySelector<HTMLInputElement>('input[type="search"]')!;
+      input.value = query;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    },
     open: (section: WikiSectionId) => {
       fixture.componentRef.setInput('initialSection', section);
       fixture.detectChanges();
@@ -341,6 +350,63 @@ it('支援搜尋過濾章節與點擊跨條目跳轉按鈕切換章節', async (
   expect(start.page.querySelector('.wk-jump')).toBeTruthy();
   start.click('.wk-jump');
   expect(start.page.querySelector('.wk-banner h3')?.textContent).toContain('素質');
+});
+
+it.each([
+  { section: 'talents', row: '[data-talent]' },
+  { section: 'monsters', row: '[data-monster]' },
+  { section: 'events', row: '[data-event]' },
+] as const)('百科 $section 搜尋無命中時清空清單，空白查詢時恢復', async ({ section, row }) => {
+  const wiki = await openWikiSection(section);
+  const initialCount = wiki.page.querySelectorAll(row).length;
+  expect(initialCount).toBeGreaterThan(0);
+
+  wiki.search('zzzzzz');
+  expect(wiki.page.querySelectorAll(row)).toHaveLength(0);
+  expect(wiki.page.textContent).toContain('找不到');
+
+  wiki.search('　 ');
+  expect(wiki.page.querySelectorAll(row)).toHaveLength(initialCount);
+  expect(wiki.page.textContent).not.toContain('找不到');
+
+  wiki.search('');
+  expect(wiki.page.querySelectorAll(row)).toHaveLength(initialCount);
+});
+
+it('百科的章節名稱與章內職業名稱仍可搜尋', async () => {
+  const wiki = await openWikiSection('talents');
+  const initialCount = wiki.page.querySelectorAll('[data-talent]').length;
+
+  wiki.search('天賦圖鑑');
+  expect(wiki.page.querySelectorAll('[data-talent]')).toHaveLength(initialCount);
+  expect(wiki.page.textContent).not.toContain('找不到');
+
+  wiki.search('劍士');
+  expect(wiki.page.querySelectorAll('ro-wiki-atlas details[open]')).toHaveLength(1);
+  expect(wiki.page.querySelector('ro-wiki-atlas summary')?.textContent).toContain('劍士');
+  expect(wiki.page.textContent).not.toContain('找不到');
+});
+
+it('百科仍可由跨章搜尋結果跳至命中的魔物', async () => {
+  const wiki = await openWikiSection('start');
+  wiki.search('波利');
+  const result = wiki.root.querySelector<HTMLButtonElement>('.wk-results button[data-result="monsters"]');
+  expect(result?.textContent).toContain('波利');
+  result!.click();
+  TestBed.tick();
+  const names = [...wiki.page.querySelectorAll('[data-monster] td:first-child')].map(row => row.textContent);
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.every(name => name?.includes('波利'))).toBe(true);
+});
+
+it('百科首頁的搜尋無命中時顯示提示，清空後返回章節內容', async () => {
+  const wiki = await openWikiSection('start');
+  wiki.search('zzzzzz');
+  expect(wiki.page.textContent).toContain('找不到');
+  expect(wiki.page.querySelector('.wk-step-card')).toBeNull();
+
+  wiki.search('');
+  expect(wiki.page.querySelector('.wk-step-card')).not.toBeNull();
 });
 
 it('各部位卡片章依擴充內容開關顯示或隱藏擴充卡片與立繪路徑，且不標「擴充」', async () => {
