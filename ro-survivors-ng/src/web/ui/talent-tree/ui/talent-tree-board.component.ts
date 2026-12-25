@@ -185,8 +185,9 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
     :host(.character) .intro b { color:var(--ro-text); }
     :host(.character) .filters { align-items:center; gap:6px; margin:0; }
     :host(.character) .filters label { flex:0 1 auto; }
+    :host(.character) .filters select { padding:5px 7px; }
     :host(.character) .pool { grid-column:1/-1; overflow:auto; max-height:100%; align-items:stretch; gap:8px; }
-    :host(.character) .card { gap:5px; padding:8px 10px; min-block-size:108px; }
+    :host(.character) .card { gap:5px; padding:8px 10px; min-block-size:105px; }
     :host(.character) .card[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--ro-blue-2); border-color:var(--ro-blue-2); }
     :host(.character) .status { border:1px solid var(--ro-line); }
     :host(.character) .card[aria-pressed=true] .status {
