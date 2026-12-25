@@ -1,34 +1,60 @@
-<div id="save-transfer-actions">
-  <button roButton size="small" type="button" (click)="requestExport()">
-    {{ 'equipment.forge.compatibleExport' | translate }}
-  </button>
-  <button roButton size="small" type="button" data-export-full (click)="requestExport('full')">
-    {{ 'equipment.forge.fullBackup' | translate }}
-  </button>
-  <button roButton size="small" type="button" [disabled]="busy()" (click)="fileInput.click()">
-    {{ 'character.save.import' | translate }}
-  </button>
-  <button roButton size="small" type="button" data-copy-code [disabled]="busy()" (click)="requestExport('full'); showCode.set(!!save())">
-    {{ 'character.save.copyCode' | translate }}
-  </button>
-  <button roButton size="small" type="button" data-paste-code [disabled]="busy()" (click)="paste()">
-    {{ 'character.save.pasteCode' | translate }}
-  </button>
-  <button roButton size="small" type="button" data-history [disabled]="busy()" (click)="loadHistory()">
-    {{ 'character.save.history' | translate }}
-  </button>
-  <button roButton size="small" type="button" data-migrate [disabled]="busy()" (click)="requestMigration()">
-    {{ 'character.save.migrate' | translate }}
-  </button>
-  <input
-    #fileInput
-    type="file"
-    accept=".json,application/json"
-    hidden
-    (change)="readFile(fileInput)"
-  />
-</div>
-<dialog #preview [attr.aria-label]="title() | translate" (cancel)="close($event)">
+<button id="open-save-manager" roButton type="button" aria-haspopup="dialog"
+  aria-controls="save-manager" [disabled]="busy()" (click)="manager.showModal()">
+  {{ 'character.save.manager' | translate }}
+</button>
+<dialog #manager id="save-manager" class="save-manager" [attr.aria-label]="'character.save.manager' | translate">
+  <ro-window [windowTitle]="'character.save.manager' | translate">
+    <button roWindowHeaderExtra roButton class="manager-close" type="button" autofocus
+      [attr.aria-label]="'global.close' | translate" (click)="manager.close()">×</button>
+    <div id="save-transfer-actions" [attr.aria-busy]="busy()">
+      <section>
+        <h3>{{ 'character.save.backupGroup' | translate }}</h3>
+        <div class="save-group">
+          <button type="button" data-export-full [disabled]="busy()" (click)="requestExport('full')">
+            <strong>{{ 'equipment.forge.fullBackup' | translate }}</strong>
+            <span>{{ 'character.save.fullDescription' | translate }}</span>
+          </button>
+          <button type="button" data-export-compatible [disabled]="busy()" (click)="requestExport()">
+            <strong>{{ 'equipment.forge.compatibleExport' | translate }}</strong>
+            <span>{{ 'character.save.compatibleDescription' | translate }}</span>
+          </button>
+          <button type="button" data-copy-code [disabled]="busy()" (click)="requestExport('full'); showCode.set(!!save())">
+            <strong>{{ 'character.save.copyCode' | translate }}</strong>
+            <span>{{ 'character.save.copyDescription' | translate }}</span>
+          </button>
+        </div>
+      </section>
+      <section>
+        <h3>{{ 'character.save.importGroup' | translate }}</h3>
+        <div class="save-group">
+          <button type="button" data-import-file [disabled]="busy()" (click)="fileInput.click()">
+            <strong>{{ 'character.save.import' | translate }}</strong>
+            <span>{{ 'character.save.importDescription' | translate }}</span>
+          </button>
+          <button type="button" data-paste-code [disabled]="busy()" (click)="paste()">
+            <strong>{{ 'character.save.pasteCode' | translate }}</strong>
+            <span>{{ 'character.save.pasteDescription' | translate }}</span>
+          </button>
+          <button type="button" data-migrate [disabled]="busy()" (click)="requestMigration()">
+            <strong>{{ 'character.save.migrate' | translate }}</strong>
+            <span>{{ 'character.save.migrateDescription' | translate }}</span>
+          </button>
+        </div>
+      </section>
+      <section>
+        <h3>{{ 'character.save.recordGroup' | translate }}</h3>
+        <div class="save-group">
+          <button type="button" data-history [disabled]="busy()" (click)="loadHistory()">
+            <strong>{{ 'character.save.history' | translate }}</strong>
+            <span>{{ 'character.save.historyDescription' | translate }}</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </ro-window>
+</dialog>
+<input #fileInput type="file" accept=".json,application/json" hidden (change)="readFile(fileInput)" />
+<dialog #preview class="save-preview" [attr.aria-label]="title() | translate" (cancel)="close($event)">
   <ro-window [windowTitle]="title() | translate">
     @if (intent() === 'paste') {
       <label for="save-code-input">{{ 'character.save.pasteHint' | translate }}</label>

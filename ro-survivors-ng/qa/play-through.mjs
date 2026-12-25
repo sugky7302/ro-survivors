@@ -186,8 +186,8 @@ async function run() {
 
     // 2. 建角
     currentStep = '02-character-create';
-    await cdp.wait('#charselect #slots button.slot.empty', { timeoutMs: 15_000 });
-    await cdp.click('#charselect .roster-actions .spacer + button');
+    await cdp.wait('#charselect #btn-create', { timeoutMs: 15_000 });
+    await cdp.click('#charselect #btn-create');
     await cdp.wait('app-character-create dialog[open]', { timeoutMs: 10_000 });
     await cdp.fill('app-character-create input[type="text"]', CHAR_NAME);
     // 測試分配一點素質確認表單互動正常。
@@ -545,17 +545,18 @@ async function run() {
       timeoutMs: 15_000,
       label: '等待角色格出現且選取完成',
     });
-    await cdp.wait('#save-transfer-actions button:first-of-type', { timeoutMs: 10_000 });
+    await cdp.click('#open-save-manager');
+    await cdp.wait('[data-export-compatible]', { timeoutMs: 10_000 });
     await cdp.wait(300);
 
-    await cdp.click('#save-transfer-actions button:first-of-type');
+    await cdp.click('[data-export-compatible]');
     const previewOpened = await cdp
-      .wait('app-save-transfer dialog[open]', { timeoutMs: 2000 })
+      .wait('app-save-transfer .save-preview[open]', { timeoutMs: 2000 })
       .catch(() => false);
     if (!previewOpened) {
-      await cdp.click('#save-transfer-actions button:first-of-type');
+      await cdp.click('[data-export-compatible]');
     }
-    await cdp.wait('app-save-transfer dialog[open] [roWindowFooter] button.primary', {
+    await cdp.wait('app-save-transfer .save-preview[open] [roWindowFooter] button.primary', {
       timeoutMs: 10_000,
       label: '匯出存檔預覽視窗',
     });
@@ -563,7 +564,7 @@ async function run() {
     await checkpoint(cdp, outDir, 19, 'export-save');
 
     const downloaded = await cdp.download(() =>
-      cdp.click('app-save-transfer dialog[open] [roWindowFooter] button.primary'),
+      cdp.click('app-save-transfer .save-preview[open] [roWindowFooter] button.primary'),
     );
     assert.match(downloaded.filename, /\.json$/i, `匯出檔名應為 JSON：${downloaded.filename}`);
 

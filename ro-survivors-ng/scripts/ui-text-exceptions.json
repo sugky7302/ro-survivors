@@ -18,12 +18,6 @@
       "text:Angular · Three.js": 1
     }
   },
-  "src/web/pages/character-select/ui/characters.page.html": {
-    "reason": "動態模板片段（Base/Job Lv 標籤待抽 key）",
-    "values": {
-      "text:Base Lv  · Job Lv": 1
-    }
-  },
   "src/web/ui/pause-summary/ui/pause-summary.component.ts": {
     "reason": "RO 慣用縮寫（原作以字面呈現，不翻譯）：Base Lv / Job Lv / DPS",
     "values": {

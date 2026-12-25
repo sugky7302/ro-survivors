@@ -618,23 +618,23 @@ async function ngImportSaveOnce(cdp, ngUrl, profile, savePath) {
 
   await cdp.click('#splash button.sp-submit');
   await cdp.wait(async () => cdp.evaluate(() => location.pathname === '/characters'), { timeoutMs: 15_000 });
-  await cdp.wait('#charselect #save-transfer-actions', { timeoutMs: 15_000 });
+  await cdp.wait('#charselect #open-save-manager', { timeoutMs: 15_000 });
   await cdp.wait(200);
   await cdp.setFileInputFiles('app-save-transfer input[type="file"]', [savePath]);
-  await cdp.wait('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type', { timeoutMs: 10_000 });
-  await cdp.click('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type');
+  await cdp.wait('app-save-transfer .save-preview[open] [roWindowFooter] button:last-of-type', { timeoutMs: 10_000 });
+  await cdp.click('app-save-transfer .save-preview[open] [roWindowFooter] button:last-of-type');
   await cdp.wait(
     async () =>
       cdp.evaluate(() => {
-        const dlg = document.querySelector('app-save-transfer dialog[open]');
+        const dlg = document.querySelector('app-save-transfer .save-preview[open]');
         if (!dlg) return true;
         return dlg.querySelectorAll('[roWindowFooter] button').length === 1;
       }),
     { timeoutMs: 10_000 },
   );
-  if (await cdp.visible('app-save-transfer dialog[open] [roWindowFooter] button')) {
-    await cdp.click('app-save-transfer dialog[open] [roWindowFooter] button');
-    await cdp.wait('app-save-transfer dialog[open]', { hidden: true, timeoutMs: 8000 });
+  if (await cdp.visible('app-save-transfer .save-preview[open] [roWindowFooter] button')) {
+    await cdp.click('app-save-transfer .save-preview[open] [roWindowFooter] button');
+    await cdp.wait('app-save-transfer .save-preview[open]', { hidden: true, timeoutMs: 8000 });
   }
   await cdp.wait('#slots button.slot:not(.empty)', { timeoutMs: 10_000 });
 }

@@ -82,7 +82,7 @@ export type RoBrandVariant = (typeof RoBrandVariant)[keyof typeof RoBrandVariant
     }
     .brand.compact {
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: var(--ro-brand-compact-margin, 12px);
       line-height: 1;
     }
     .brand-name {
@@ -110,7 +110,7 @@ export type RoBrandVariant = (typeof RoBrandVariant)[keyof typeof RoBrandVariant
         drop-shadow(0 10px 14px rgb(40 30 10 / 0.4));
     }
     .brand.compact .brand-ro {
-      font-size: clamp(44px, 6vw, 72px);
+      font-size: var(--ro-brand-compact-ro-size, clamp(44px, 6vw, 72px));
       filter: drop-shadow(1.5px 0 0 #5a3206) drop-shadow(-1.5px 0 0 #5a3206)
         drop-shadow(0 -1.5px 0 #5a3206) drop-shadow(0 3px 0 #5a3206)
         drop-shadow(0 6px 10px rgb(40 30 10 / 0.4));
@@ -134,7 +134,7 @@ export type RoBrandVariant = (typeof RoBrandVariant)[keyof typeof RoBrandVariant
     }
     .brand.compact .brand-sub {
       padding: 0.14em 1.1em 0.1em;
-      font-size: clamp(17px, 2.2vw, 26px);
+      font-size: var(--ro-brand-compact-name-size, clamp(17px, 2.2vw, 26px));
       filter: drop-shadow(0 6px 8px rgb(20 40 110 / 0.35));
     }
     .brand-pill {
@@ -160,16 +160,16 @@ export type RoBrandVariant = (typeof RoBrandVariant)[keyof typeof RoBrandVariant
         gap: 6px;
       }
       .brand.compact {
-        margin-bottom: 8px;
+        margin-bottom: var(--ro-brand-compact-margin, 8px);
         gap: 5px;
       }
     }
     @media (max-width: 590px) {
       .brand.compact .brand-ro {
-        font-size: 38px;
+        font-size: var(--ro-brand-compact-ro-size, 38px);
       }
       .brand.compact .brand-sub {
-        font-size: 15px;
+        font-size: var(--ro-brand-compact-name-size, 15px);
       }
       .brand.compact .brand-pill {
         font-size: var(--fs-sm);

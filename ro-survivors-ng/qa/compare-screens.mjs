@@ -1006,25 +1006,25 @@ async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
     // 進入角色列表並匯入共同存檔
     await cdp.click('#splash button.sp-submit');
     await cdp.wait(async () => cdp.evaluate(() => location.pathname === '/characters'), { timeoutMs: 15_000 });
-    await cdp.wait('#charselect #save-transfer-actions', { timeoutMs: 15_000 });
+    await cdp.wait('#charselect #open-save-manager', { timeoutMs: 15_000 });
     await cdp.wait(300);
     await cdp.setFileInputFiles('app-save-transfer input[type="file"]', [savePath]);
-    await cdp.wait('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type', {
+    await cdp.wait('app-save-transfer .save-preview[open] [roWindowFooter] button:last-of-type', {
       timeoutMs: 10_000,
     });
-    await cdp.click('app-save-transfer dialog[open] [roWindowFooter] button:last-of-type');
+    await cdp.click('app-save-transfer .save-preview[open] [roWindowFooter] button:last-of-type');
     await cdp.wait(
       async () =>
         cdp.evaluate(() => {
-          const dlg = document.querySelector('app-save-transfer dialog[open]');
+          const dlg = document.querySelector('app-save-transfer .save-preview[open]');
           if (!dlg) return true;
           return dlg.querySelectorAll('[roWindowFooter] button').length === 1;
         }),
       { timeoutMs: 10_000 },
     );
-    if (await cdp.visible('app-save-transfer dialog[open] [roWindowFooter] button')) {
-      await cdp.click('app-save-transfer dialog[open] [roWindowFooter] button');
-      await cdp.wait('app-save-transfer dialog[open]', { hidden: true, timeoutMs: 8000 });
+    if (await cdp.visible('app-save-transfer .save-preview[open] [roWindowFooter] button')) {
+      await cdp.click('app-save-transfer .save-preview[open] [roWindowFooter] button');
+      await cdp.wait('app-save-transfer .save-preview[open]', { hidden: true, timeoutMs: 8000 });
     }
     await cdp.wait('#slots button.slot:not(.empty)', { timeoutMs: 10_000 });
     await cdp.wait(400);
@@ -1034,7 +1034,8 @@ async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
 
     // 4. 設定
     await safeStep('04-options', async () => {
-      await cdp.click('#charselect .roster-actions button:nth-of-type(5)');
+      await cdp.click('#charselect .entry-menu');
+      await cdp.click('#charselect [data-entry-options]');
       await cdp.wait('app-options dialog[open]', { timeoutMs: 10_000 });
       await cdp.wait(250);
       await snap('04-options');
@@ -1044,9 +1045,7 @@ async function captureAngular(ngUrl, profile, savePath, onlyPlaza = false) {
 
     // 5. 建角
     await safeStep('05-charcreate', async () => {
-      await cdp.click('#slots button.slot.empty');
-      await cdp.wait('#charselect .roster-actions .spacer + button:not([disabled])', { timeoutMs: 8000 });
-      await cdp.click('#charselect .roster-actions .spacer + button');
+      await cdp.click('#charselect #btn-create');
       await cdp.wait('app-character-create dialog[open]', { timeoutMs: 10_000 });
       await cdp.wait(400);
       await snap('05-charcreate');

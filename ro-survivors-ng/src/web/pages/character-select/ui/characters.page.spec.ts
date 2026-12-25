@@ -1,6 +1,6 @@
 import { SaveHistory } from '@web/adapters/save-transfer';
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
@@ -32,6 +32,20 @@ const manifest: AssetManifest = {
   equipment: { headgear: {}, weapons: {}, shields: {}, dual: {} },
   characters: { bodies: {}, heads: { m: {}, f: {} } },
 };
+
+/** 以原生按鈕觸發選角操作選單中的指定項目。 */
+function chooseRoleAction(fixture: ComponentFixture<CharactersComponent>, action: string): void {
+  const host = fixture.nativeElement as HTMLElement;
+  host.querySelector<HTMLButtonElement>('#role-more-trigger')!.click();
+  fixture.detectChanges();
+  host.querySelector<HTMLButtonElement>(`#role-more [data-role-${action}]`)!.click();
+  fixture.detectChanges();
+}
+
+/** 以持久的格位編號尋找按鈕。一般名單會省略未使用格位。 */
+function findSlot(host: HTMLElement, slot: number): HTMLButtonElement | null {
+  return host.querySelector<HTMLButtonElement>(`#slots [data-slot="${slot}"]`);
+}
 
 it('B2/B4 由選角匯入與再匯出 v1，刷新欄位與摘要，重開後保留頭像與偏好', async () => {
   const character = (id: string, name: string, slot: number) => ({ id, name, slot, job: 'swordsman',
@@ -68,11 +82,12 @@ it('B2/B4 由選角匯入與再匯出 v1，刷新欄位與摘要，重開後保�
     const fixture = TestBed.createComponent(CharactersComponent);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    const findSlot = (index: number) => root.querySelectorAll('#slots .slot')[index];
-    expect(findSlot(4).textContent).toContain('Old Hero');
-    root.querySelectorAll<HTMLButtonElement>('.roster-actions button')[2].click();
+    expect(findSlot(root, 4)?.textContent).toContain('Old Hero');
+    chooseRoleAction(fixture, 'move');
+    expect(findSlot(root, 4)?.classList.contains('moving')).toBe(true);
+    root.querySelector<HTMLButtonElement>('#open-save-manager')!.click();
     fixture.detectChanges();
-    expect(findSlot(4).classList.contains('moving')).toBe(true);
+    expect(root.querySelectorAll('#save-manager[open] #save-transfer-actions button')).toHaveLength(7);
     const imported = vi.fn();
     const transfer: SaveTransferComponent = fixture.debugElement.query(By.directive(SaveTransferComponent)).componentInstance;
     transfer.imported.subscribe(imported);
@@ -86,31 +101,33 @@ it('B2/B4 由選角匯入與再匯出 v1，刷新欄位與摘要，重開後保�
       input.dispatchEvent(new Event('change', { bubbles: true }));
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(root.querySelector('app-save-transfer dialog[open]')?.textContent).toMatch(/First Hero[\s\S]*Later Hero/);
+        expect(root.querySelector('app-save-transfer .save-preview[open]')?.textContent).toMatch(/First Hero[\s\S]*Later Hero/);
       });
     };
     await preview();
     expect(values.get(account)).toBe('{"kafra":40}');
-    root.querySelector<HTMLButtonElement>('app-save-transfer dialog[open] [roWindowFooter] button:first-child')!.click();
+    root.querySelector<HTMLButtonElement>('app-save-transfer .save-preview[open] [roWindowFooter] button:first-child')!.click();
     fixture.detectChanges();
     expect(downloads).toHaveLength(0);
     expect(values.get(account)).toBe('{"kafra":40}');
     await preview();
-    root.querySelector<HTMLButtonElement>('app-save-transfer dialog[open] button.primary')!.click();
+    root.querySelector<HTMLButtonElement>('app-save-transfer .save-preview[open] button.primary')!.click();
     await vi.waitFor(() => expect(imported).toHaveBeenCalledOnce());
     fixture.detectChanges();
     expect(downloads[0]).toMatch(/^ro-survivors-backup-/);
-    expect(findSlot(4).classList.contains('empty')).toBe(true);
-    expect(findSlot(1).classList.contains('selected')).toBe(true);
+    expect(findSlot(root, 4)).toBeNull();
+    expect(findSlot(root, 1)?.classList.contains('selected')).toBe(true);
     expect(root.querySelector('#slot-info')?.textContent).toContain('First Hero');
-    expect(root.querySelector('#profile-bar')?.textContent).toMatch(/2\/15[\s\S]*585/);
+    expect(root.querySelector('.roster-count')?.textContent).toContain('2/15');
+    expect(root.querySelector('#pb-kafra')?.textContent).toContain('585');
     expect(values.get(settings)).toBe('{"lang":"zh-TW","music":0.25}');
     expect(values.get(portrait)).toBe('{"portrait":"drops"}');
 
-    root.querySelector<HTMLButtonElement>('#save-transfer-actions button:first-child')!.click();
+    root.querySelector<HTMLButtonElement>('.save-preview[open] [roWindowFooter] button:first-child')!.click();
+    root.querySelector<HTMLButtonElement>('[data-export-compatible]')!.click();
     fixture.detectChanges();
-    expect(root.querySelector('app-save-transfer dialog[open] summary')?.textContent).toContain('First Hero');
-    root.querySelector<HTMLButtonElement>('app-save-transfer dialog[open] button.primary')!.click();
+    expect(root.querySelector('app-save-transfer .save-preview[open] summary')?.textContent).toContain('First Hero');
+    root.querySelector<HTMLButtonElement>('app-save-transfer .save-preview[open] button.primary')!.click();
     expect(downloads[1]).toMatch(/^ro-survivors-save-/);
     fixture.destroy();
     const reopened = TestBed.createComponent(CharactersComponent);
@@ -129,7 +146,7 @@ it('B2/B4 由選角匯入與再匯出 v1，刷新欄位與摘要，重開後保�
 });
 
 describe('本機角色選擇頁', () => {
-  it('顯示 15 欄，可在欄位 0 建立、移動並透過確認刪除', async () => {
+  it('空名單以建立角色為主，移動時才顯示 15 格，並保留刪除確認', async () => {
     const values = new Map<string, string>();
     const port = {
       keys: () => [...values.keys()],
@@ -180,10 +197,9 @@ describe('本機角色選擇頁', () => {
       const characters = TestBed.inject(CharacterRepository);
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(host.querySelectorAll('#slots .slot')).toHaveLength(15);
-
-      const buttons = () => [...host.querySelectorAll<HTMLButtonElement>('.roster-actions button')];
-      buttons()[5].click();
+      expect(host.querySelectorAll('#slots .slot')).toHaveLength(0);
+      expect(host.querySelector('#btn-play')).toBeNull();
+      host.querySelector<HTMLButtonElement>('#btn-create')!.click();
       fixture.detectChanges();
       const form = host.querySelector<HTMLFormElement>('#character-create-form');
       const input = form?.querySelector('input');
@@ -196,14 +212,15 @@ describe('本機角色選擇頁', () => {
       expect(characters.read()).toHaveLength(1);
       expect(characters.read()[0]).toMatchObject({ name: '諾亞', slot: 0 });
 
-      buttons()[2].click();
-      fixture.detectChanges();
-      host.querySelectorAll<HTMLButtonElement>('#slots .slot')[14].click();
+      chooseRoleAction(fixture, 'move');
+      expect(host.querySelectorAll('#slots [data-slot]')).toHaveLength(15);
+      expect(host.querySelector('#btn-play')).toBeNull();
+      expect(host.querySelector('#cancel-move')).not.toBeNull();
+      findSlot(host, 14)!.click();
       fixture.detectChanges();
       expect(characters.read()[0].slot).toBe(14);
 
-      buttons()[0].click();
-      fixture.detectChanges();
+      chooseRoleAction(fixture, 'delete');
       const dialog = [...host.querySelectorAll<HTMLDialogElement>('dialog')].find(
         (entry) => entry.open,
       );
@@ -213,6 +230,17 @@ describe('本機角色選擇頁', () => {
       fixture.detectChanges();
       expect(values.get(CHARACTER_STORAGE_KEY)).toBe('[]');
       fixture.destroy();
+
+      values.set(CHARACTER_STORAGE_KEY, '{');
+      const unreadable = TestBed.createComponent(CharactersComponent);
+      unreadable.detectChanges();
+      await unreadable.whenStable();
+      unreadable.detectChanges();
+      const unreadableHost = unreadable.nativeElement as HTMLElement;
+      expect(unreadableHost.querySelector('.roster-error[role="alert"]')).not.toBeNull();
+      expect(unreadableHost.querySelector('#btn-create, #btn-play')).toBeNull();
+      expect(unreadableHost.querySelector('#open-save-manager')).not.toBeNull();
+      unreadable.destroy();
     } finally {
       context.mockRestore();
       for (const [key, previous] of [
@@ -358,31 +386,25 @@ describe('本機角色選擇頁', () => {
       fixture.detectChanges();
 
       const host = fixture.nativeElement as HTMLElement;
-      const slots = host.querySelectorAll<HTMLButtonElement>('#slots .slot');
+      // 進入角色列表仍選取最小的已用格位。未使用格位合併為一個創角入口。
+      expect(findSlot(host, 1)?.classList.contains('selected')).toBe(true);
+      expect(findSlot(host, 6)?.classList.contains('selected')).toBe(false);
+      expect(findSlot(host, 0)).toBeNull();
+      expect(host.querySelectorAll('#btn-create')).toHaveLength(1);
 
-      // 即使 activeId 指向 slot 6，進入角色列表時仍選取編號最小欄位（slot 1）。
-      expect(slots[1].classList.contains('selected')).toBe(true);
-      expect(slots[6].classList.contains('selected')).toBe(false);
-
-      // 空格顯示「空欄位」。
-      expect(slots[0].classList.contains('empty')).toBe(true);
-      expect(slots[0].textContent).toContain('空欄位');
-
-      // 底部資訊欄顯示雙欄 6 項統計（含小時與分鐘格式化）。
       const slotInfo = host.querySelector<HTMLElement>('#slot-info')!;
-      expect(slotInfo.querySelectorAll('.grid > div')).toHaveLength(6);
+      expect(slotInfo.querySelectorAll('.character-record > div')).toHaveLength(4);
       expect(slotInfo.textContent).toContain('Alpha');
       expect(slotInfo.textContent).toContain('劍士');
       expect(slotInfo.textContent).toContain('5');
       expect(slotInfo.textContent).toContain('3 勝');
       expect(slotInfo.textContent).toContain('24');
-      expect(slotInfo.textContent).toContain('1850');
+      expect(slotInfo.textContent).toContain('1,850');
       expect(slotInfo.textContent).toContain('1 小時 15 分');
 
-      // 個人資訊列包含圓形頭像、✎ 徽章、藍色標題列（訪客＋角色 2/15）與卡普拉點數。
-      expect(host.querySelector('#pb-portrait .pb-edit')?.textContent).toContain('✎');
-      expect(host.querySelector('#profile-bar .pb-name')?.textContent).toContain('訪客');
-      expect(host.querySelector('#profile-bar .pb-name')?.textContent).toContain('2/15');
+      expect(host.querySelector('#pb-portrait')?.getAttribute('aria-label')).toContain('更換頭像');
+      expect(host.querySelector('#pb-name')?.textContent).toContain('訪客');
+      expect(host.querySelector('.roster-count')?.textContent).toContain('2/15');
       expect(host.querySelector('#pb-kafra')?.textContent).toContain('256');
 
       // 角色欄位預覽載入外觀頭飾（優先覆蓋裝備頭飾）、武器與盾牌並繪製多圖層，且依包圍盒留白不裁切頭頂（dy >= 4）。
@@ -392,11 +414,10 @@ describe('本機角色選擇頁', () => {
       const drawnYs = drawImageSpy.mock.calls.map((call) => Number(call[6]));
       expect(drawnYs.every((dy) => dy >= 4)).toBe(true);
 
-      // 切換選取空格時顯示建立提示。
-      slots[0].click();
+      // 切換已用格位時，已選角色面板隨之更新。
+      findSlot(host, 6)!.click();
       fixture.detectChanges();
-      expect(slotInfo.textContent).toContain('空欄位');
-      expect(slotInfo.textContent).toContain('建立');
+      expect(slotInfo.textContent).not.toContain('Alpha');
 
       // 包圍盒計算函式涵蓋高頭飾與武器不溢出。
       const bounds = measurePaperdollBounds(bodySprite, undefined, { weapon: weaponSprite, shield: shieldSprite, headgear: [] }, ['idle', 'ready'], 0);
@@ -496,14 +517,10 @@ describe('本機角色選擇頁', () => {
       await fixture.whenStable();
       fixture.detectChanges();
 
-      const slots = () => host.querySelectorAll<HTMLButtonElement>('#slots .slot');
-      const actions = () => host.querySelectorAll<HTMLButtonElement>('.roster-actions button');
-
       // 預設選中欄位 2（Alpha）；點擊移動再點擊已佔用的欄位 8（Beta）→ 兩者交換且各自裝備歸原角色
-      expect(slots()[2].classList.contains('selected')).toBe(true);
-      actions()[2].click();
-      fixture.detectChanges();
-      slots()[8].click();
+      expect(findSlot(host, 2)?.classList.contains('selected')).toBe(true);
+      chooseRoleAction(fixture, 'move');
+      findSlot(host, 8)!.click();
       fixture.detectChanges();
 
       const afterSwap = repo.read();
@@ -513,23 +530,21 @@ describe('本機角色選擇頁', () => {
       expect(swappedB.slot).toBe(2);
       expect(swappedA.equipped).toEqual({ weapon: 'w-a' });
       expect(swappedB.equipped).toEqual({ weapon: 'w-b' });
-      expect(slots()[8].classList.contains('selected')).toBe(true);
+      expect(findSlot(host, 8)?.classList.contains('selected')).toBe(true);
 
       // 目前選中 Alpha（劍士，位在 slot 8）；按下「排序」後依職業與等級重編為 slot 0（劍士 Alpha）、slot 1（法師 Beta），且選中焦點持續追蹤 Alpha
-      actions()[3].click();
-      fixture.detectChanges();
+      chooseRoleAction(fixture, 'sort');
       const afterSort = repo.read();
       const sortedA = afterSort.find((c) => c.id === 'swap-a')!;
       const sortedB = afterSort.find((c) => c.id === 'swap-b')!;
       expect([sortedA.slot, sortedB.slot]).toEqual([0, 1]);
-      expect(slots()[sortedA.slot].classList.contains('selected')).toBe(true);
+      expect(findSlot(host, sortedA.slot)?.classList.contains('selected')).toBe(true);
       expect(host.querySelector('#slot-info')?.textContent).toContain('Alpha');
 
       // 開啟刪除對話框後按「取消」不得寫入或刪除任何鍵
       write.mockClear();
       remove.mockClear();
-      actions()[0].click();
-      fixture.detectChanges();
+      chooseRoleAction(fixture, 'delete');
       const openDialog = [...host.querySelectorAll<HTMLDialogElement>('dialog')].find((d) => d.open);
       const cancelBtn = [...(openDialog?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find(
         (btn) => !btn.classList.contains('danger'),

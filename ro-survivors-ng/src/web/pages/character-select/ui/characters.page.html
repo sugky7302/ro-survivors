@@ -1,146 +1,149 @@
-<main id="charselect">
-  <app-entry-backdrop />
-  <app-entry-toolbar (wiki)="openWiki()" />
-  <app-profile-bar
-    [count]="characters().length"
-    [maximum]="maximum"
-    [achievements]="profile().count"
-    [achievementMaximum]="achievementMaximum"
-    [kafra]="stash().kafra"
-  />
-  <ro-brand
-    class="brand"
-    variant="compact"
-    [subtitle]="'global.brand.subtitle' | translate"
-  />
-  <ro-window class="select-window" [windowTitle]="'character.select.heading' | translate">
-    <app-save-transfer (imported)="refresh()" />
-    <div id="slots" [attr.aria-label]="'character.select.characters' | translate" role="group">
-      @for (item of slots(); track item.slot) {
-        <button
-          type="button"
-          class="slot"
-          [class.empty]="!item.character"
-          [class.selected]="item.slot === selectedSlot()"
-          [class.moving]="item.character && moving() === item.character.id"
-          [class.drop]="!!moving() && item.character?.id !== moving()"
-          [attr.aria-pressed]="item.slot === selectedSlot()"
-          [draggable]="!!item.character && !loadingFailed()"
-          (dragstart)="beginDrag($event, item.character)"
-          (dragover)="acceptDrag($event)"
-          (drop)="drop($event, item.slot)"
-          (click)="pick(item.slot)"
-          (dblclick)="item.character ? play() : openCreation()"
-        >
-          @if (item.character; as character) {
-            <app-slot-character-preview
-              [character]="character"
-              [inventory]="stash().inventory"
-              [worn]="wornFor(character)"
-              [selected]="item.slot === selectedSlot()"
-            />
-            <div class="slot-name">{{ character.name }}</div>
-            <div class="slot-job">
-              <span>{{ jobLabel(character) }}</span>
-              <small>Base Lv {{ character.level ?? 1 }} · Job Lv {{ character.jobLevel ?? 1 }}</small>
-            </div>
-          } @else {
-            <span aria-hidden="true" class="slot-plus">{{ moving() ? '⇄' : '+' }}</span>
-            <span>{{ (moving() ? 'character.select.moveHere' : 'character.select.emptySlot') | translate }}</span>
-          }
-        </button>
-      }
-    </div>
-    <div id="slot-info" class="info-panel" aria-live="polite">
-      @if (movingCharacter(); as moved) {
-        {{
-          'character.select.movePrompt'
-            | translate: { who: moved.name }
-        }}
-      } @else if (selected(); as character) {
-        <div class="grid">
-          <div>{{ 'global.name' | translate }}: <b class="n">{{ character.name }}</b></div>
-          <div>Job: <b>{{ jobLabel(character) }}</b></div>
-          <div>
-            {{ 'character.select.runs' | translate }}: <b>{{ character.record.runs ?? 0 }}</b>
-            ({{ 'character.select.wins' | translate: { n: character.record.wins ?? 0 } }})
-          </div>
-          <div>
-            {{ 'character.select.bestRunLevel' | translate }}: <b>{{ character.record.bestLevel ?? 0 }}</b>
-          </div>
-          <div>
-            {{ 'character.select.monsterKills' | translate }}: <b>{{ character.record.totalKills ?? 0 }}</b>
-          </div>
-          <div>
-            {{ 'character.select.playTime' | translate }}: <b>{{ playTime(character) }}</b>
-          </div>
-        </div>
-      } @else {
-        <span [innerHTML]="'character.select.emptySlotHint' | translate"></span>
-      }
-    </div>
+<main id="charselect" (keydown.escape)="cancelMovementFromKeyboard($event)">
+  <app-entry-backdrop [staticBackdrop]="true" />
+  <header class="character-header">
+    <ro-brand class="brand" variant="compact" />
+    <app-profile-bar [achievements]="profile().count"
+      [achievementMaximum]="achievementMaximum" [kafra]="stash().kafra" />
+    <app-entry-toolbar [compact]="true" (wiki)="openWiki()" (options)="options.set(true)" />
+  </header>
+
+  <ro-window class="select-window" [padded]="false" [windowTitle]="'character.select.myCharacters' | translate">
+    <app-save-transfer roWindowHeaderExtra (imported)="refresh()" />
     @if (error()) {
-      <p class="error" role="alert">{{ error() | translate }}</p>
+      <p class="error roster-error" role="alert">{{ error() | translate }}</p>
     }
-    <div roWindowFooter class="btn-row pad roster-actions">
-      <button
-        roButton
-        type="button"
-        [disabled]="!selected() || !!moving() || loadingFailed()"
-        (click)="openDelete()"
-      >
-        {{ 'global.delete' | translate }}
-      </button>
-      <button
-        roButton
-        type="button"
-        [disabled]="!selected() || !!moving() || loadingFailed()"
-        (click)="openRename()"
-      >
-        {{ 'global.rename' | translate }}
-      </button>
-      <button
-        roButton
-        type="button"
-        [active]="!!moving()"
-        [disabled]="!selected() || loadingFailed()"
-        (click)="startMove()"
-      >
-        {{ (moving() ? 'global.cancel' : 'global.move') | translate }}
-      </button>
-      <button
-        roButton
-        type="button"
-        [attr.title]="'character.select.sortHint' | translate"
-        [disabled]="characters().length < 2 || !!moving() || loadingFailed()"
-        (click)="sort()"
-      >
-        {{ 'global.sort' | translate }}
-      </button>
-      <button roButton type="button" (click)="options.set(true)">
-        ⚙ {{ 'global.options' | translate }}
-      </button>
-      <span class="spacer"></span>
-      <button
-        roButton
-        type="button"
-        [disabled]="!!selected() || !!moving() || loadingFailed()"
-        (click)="openCreation()"
-      >
-        {{ 'global.create' | translate }}
-      </button>
-      <button
-        roButton
-        variant="primary"
-        id="btn-play"
-        type="button"
-        [disabled]="!selected() || !!moving() || navigating() || loadingFailed()"
-        (click)="play()"
-      >
-        {{ 'character.select.play' | translate }}
-      </button>
-    </div>
+    @if (characters().length || moving()) {
+      <div class="roster-layout" [class.placing]="!!moving()">
+        <section class="roster" aria-labelledby="roster-title">
+          <div class="roster-heading">
+            <h2 id="roster-title">{{ (moving() ? 'character.select.move' : 'character.select.roster') | translate }}</h2>
+            <span class="roster-count">{{ 'character.profile.slots' | translate: { n: characters().length, max: maximum } }}</span>
+          </div>
+          @if (movingCharacter(); as moved) {
+            <p class="move-help" aria-live="polite">{{ 'character.select.movePrompt' | translate: { who: moved.name } }}</p>
+          }
+          <div id="slots" #rosterGrid [class.full]="!moving() && characters().length === maximum">
+            @for (item of visibleSlots(); track item.slot) {
+              <button type="button" class="slot" [class.empty]="!item.character"
+                [class.selected]="!moving() && item.slot === selectedSlot()" [attr.data-slot]="item.slot"
+                [class.moving]="!!item.character && moving() === item.character.id"
+                [attr.aria-disabled]="moving() && moving() === item.character?.id ? true : null"
+                [attr.aria-pressed]="moving() ? null : item.slot === selectedSlot()"
+                [disabled]="loadingFailed() || navigating()"
+                [draggable]="!!item.character && !loadingFailed() && !navigating()"
+                (dragstart)="beginDrag($event, item.character)" (dragend)="finishDrag()"
+                (dragover)="acceptDrag($event)" (drop)="drop($event, item.slot)"
+                (click)="pick(item.slot)" (dblclick)="play()">
+                @if (moving()) {
+                  <small class="slot-number">{{ 'character.select.slotNumber' | translate: { n: item.slot + 1 } }}</small>
+                }
+                @if (item.character; as character) {
+                  <span class="slot-art" aria-hidden="true">
+                    <app-slot-character-preview [character]="character" [inventory]="stash().inventory"
+                      [worn]="wornFor(character)" [selected]="!moving() && item.slot === selectedSlot()" />
+                  </span>
+                  <span class="slot-copy">
+                    <strong class="slot-name">{{ character.name }}</strong>
+                    <span class="slot-job">{{ jobLabel(character) }}</span>
+                    <small class="slot-level">{{ 'character.select.baseLevel' | translate: { n: character.level ?? 1 } }}</small>
+                  </span>
+                  @if (!moving() && item.slot === selectedSlot()) {
+                    <span class="check" aria-hidden="true">✓</span>
+                  }
+                } @else {
+                  <strong>{{ 'character.select.moveHere' | translate }}</strong>
+                }
+              </button>
+            }
+            @if (!moving() && characters().length < maximum && !loadingFailed()) {
+              <button id="btn-create" #createTrigger class="slot create-card" type="button"
+                [disabled]="navigating()" (click)="openCreation()">
+                <span class="create-plus" aria-hidden="true">＋</span>
+                <strong>{{ 'character.select.create' | translate }}</strong>
+              </button>
+            }
+          </div>
+          @if (moving()) {
+            <button #cancelMove id="cancel-move" roButton type="button" (click)="cancelMovement()">
+              {{ 'character.select.cancelMove' | translate }}
+            </button>
+          }
+        </section>
+
+        @if (!moving()) {
+          @if (selected(); as character) {
+            <section class="selected-panel" id="slot-info" [attr.aria-label]="'character.select.selected' | translate">
+              <div class="hero" [style.--field-scene]="'url(' + fieldScene + ')'">
+                <div class="hero-copy" aria-live="polite">
+                  <span class="selected-badge"><span aria-hidden="true">✓</span> {{ 'character.select.selected' | translate }}</span>
+                  <h2>{{ character.name }}</h2>
+                  <p class="hero-job">{{ jobLabel(character) }}</p>
+                  <div class="levels">
+                    <span>{{ 'character.select.baseLevel' | translate: { n: character.level ?? 1 } }}</span>
+                    <span>{{ 'character.select.jobLevel' | translate: { n: character.jobLevel ?? 1 } }}</span>
+                  </div>
+                </div>
+                <div class="hero-side">
+                  <button #moreTrigger id="role-more-trigger" roButton type="button" aria-haspopup="dialog"
+                    aria-controls="role-more" [disabled]="loadingFailed() || navigating()"
+                    [attr.aria-label]="'character.select.roleMore' | translate: { who: character.name }"
+                    (click)="openMore()"><span aria-hidden="true">⋯</span> {{ 'character.select.more' | translate }}</button>
+                  <app-slot-character-preview [character]="character" [inventory]="stash().inventory"
+                    [worn]="wornFor(character)" [selected]="true" />
+                </div>
+              </div>
+              <dl class="character-record">
+                <div><dt>{{ 'character.select.runs' | translate }}</dt>
+                  <dd>{{ 'character.select.runCount' | translate: { n: character.record.runs ?? 0 } }} · {{ 'character.select.wins' | translate: { n: character.record.wins ?? 0 } }}</dd></div>
+                <div><dt>{{ 'character.select.bestRunLevel' | translate }}</dt>
+                  <dd>Lv {{ character.record.bestLevel ?? 0 }}</dd></div>
+                <div><dt>{{ 'character.select.monsterKills' | translate }}</dt>
+                  <dd>{{ (character.record.totalKills ?? 0).toLocaleString(locale()) }}</dd></div>
+                <div><dt>{{ 'character.select.playTime' | translate }}</dt><dd>{{ playTime(character) }}</dd></div>
+              </dl>
+              <div class="main-action">
+                <button id="btn-play" roButton variant="primary" type="button" [disabled]="navigating() || loadingFailed()"
+                  [attr.aria-busy]="navigating()" (click)="play()">
+                  {{ 'character.select.play' | translate }} <span aria-hidden="true">›</span>
+                </button>
+              </div>
+            </section>
+          }
+        }
+      </div>
+    } @else if (!loadingFailed()) {
+      <div class="empty-roster">
+        <span class="roster-count">{{ 'character.profile.slots' | translate: { n: 0, max: maximum } }}</span>
+        <section class="empty-card" [style.--field-scene]="'url(' + fieldScene + ')'">
+          <app-monster-portrait monster="poring" aria-hidden="true" />
+          <h2>{{ 'character.select.emptyTitle' | translate }}</h2>
+          <p>{{ 'character.select.emptyDescription' | translate }}</p>
+          <div class="main-action">
+            <button id="btn-create" #createTrigger roButton variant="primary" type="button" (click)="openCreation()">
+              <span aria-hidden="true">＋</span> {{ 'character.select.create' | translate }}
+            </button>
+          </div>
+        </section>
+      </div>
+    }
   </ro-window>
+
+  <dialog #moreDialog id="role-more" class="more-dialog"
+    [attr.aria-label]="'character.select.roleMore' | translate: { who: selected()?.name ?? '' }">
+    <ro-window [windowTitle]="'character.select.roleMore' | translate: { who: selected()?.name ?? '' }">
+      <button roWindowHeaderExtra roButton class="more-close" type="button"
+        [attr.aria-label]="'global.close' | translate" (click)="moreDialog.close()">×</button>
+      <div class="role-actions">
+        <button type="button" data-role-rename autofocus (click)="moreDialog.close(); openRename()">{{ 'global.rename' | translate }}</button>
+        <button type="button" data-role-move (click)="moreDialog.close(); startMove()">{{ 'character.select.move' | translate }}</button>
+        <button type="button" data-role-sort [disabled]="characters().length < 2" (click)="moreDialog.close(); sort()">
+          {{ 'global.sort' | translate }}<small>{{ 'character.select.sortHint' | translate }}</small>
+        </button>
+        <button type="button" data-role-delete class="delete-action"
+          (click)="moreDialog.close(); openDelete()">{{ 'character.select.deleteTitle' | translate }}</button>
+      </div>
+    </ro-window>
+  </dialog>
 
   @if (creating() !== null) {
     <app-character-create
