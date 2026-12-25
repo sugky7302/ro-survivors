@@ -51,6 +51,7 @@
       }
     </div>
     <div class="ops-foot">
+      <ng-content />
       @if (model().shortage; as shortage) {
         <p class="ro-shortage hint" role="status">{{ shortage }}</p>
       }
