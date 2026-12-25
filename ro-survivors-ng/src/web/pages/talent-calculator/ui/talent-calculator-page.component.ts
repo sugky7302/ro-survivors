@@ -26,6 +26,7 @@ import {
   getJobTalents,
 } from '@game/skills';
 import { SkillTooltipDirective, type SkillTooltipData } from '@web/ui/skill';
+import { RoButtonDirective } from '@web/ui/controls';
 import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService, localeKeySegment, localeOptions, type Locale } from '@web/adapters/locale';
@@ -45,7 +46,7 @@ interface JobLineVm {
 @Component({
   selector: 'ro-talent-calculator-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TalentTreeBoardComponent, TranslatePipe, SkillTooltipDirective],
+  imports: [RouterLink, TalentTreeBoardComponent, TranslatePipe, SkillTooltipDirective, RoButtonDirective],
   template: `
     <div class="calc-shell">
       <main class="calc-main">
@@ -75,7 +76,7 @@ interface JobLineVm {
 
           <p class="calc-readonly">{{ 'talent.calculator.readOnly' | translate }}</p>
           @if (wikiReturn; as source) {
-            <button type="button" class="home-link" (click)="returnToWiki(source)">
+            <button type="button" roButton size="small" (click)="returnToWiki(source)">
               {{ 'talent.calculator.returnWiki' | translate }}
             </button>
           }
@@ -188,6 +189,7 @@ interface JobLineVm {
                     'talent.calculator.points'
                       | translate: { n: store.spentPoints(), max: maxJobLevel }
                   }}
+                  · {{ 'talent.panel.available' | translate: { n: maxJobLevel - store.spentPoints() } }}
                 </b>
                 <span class="mode-group">
                   <button
