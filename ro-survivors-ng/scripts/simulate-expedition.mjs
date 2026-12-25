@@ -17,21 +17,28 @@ const { BASE_LIMITS } = load('src/game/equipment/base-progress.ts');
 const { getBaseJob } = load('src/game/jobs/jobs.rules.ts');
 const { jobSkillIds } = load('src/game/skills/expedition-catalog.ts');
 const { ACTIVE_SKILL_SPECS } = load('src/game/skills/skill-specs.catalog.ts');
-const { allocateTalent, getJobTalents } = load('src/game/talents/talent.rules.ts');
+const { allocateTalent, getJobTalents, talentCost } = load('src/game/talents/talent.rules.ts');
+const { prepareExpedition } = load('src/game/modes/expedition/entry.ts');
+const { computeCharacterGearScore } = load('src/game/equipment/stats/gear-score.ts');
 const weapons = {
   knight: 1402, crusader: 1104, wizard: 1601, sage: 1550, hunter: 1701, bard: 1901, priest: 1601,
   monk: 1501, assassin: 1252, rogue: 1201, blacksmith: 1301, alchemist: 1301, star_gladiator: 1801, soul_linker: 1601,
 };
 export const jobs = Object.keys(weapons);
 
-/** 依目錄順序使用本職十點預算，讓同專精的所有裝備、難度與種子共用相同解鎖。 */
-export function sampleTalents(job, spec) {
+/** 依目錄順序使用本職點數預算，讓同專精的所有裝備、難度與種子共用相同解鎖。 */
+export function sampleTalents(job, spec, budget = 10) {
   let talents = {};
+  let spent = 0;
   for (const node of getJobTalents(job)) {
     if (node.branch !== spec) continue;
+    const cost = talentCost(node);
+    if (spent + cost > budget) continue;
     const result = allocateTalent(node.id, job, 10, talents, spec);
-    if (result.changed) talents = result.talents;
-    if (Object.values(talents).reduce((sum, cost) => sum + cost, 0) === 10) break;
+    if (!result.changed) continue;
+    talents = result.talents;
+    spent += cost;
+    if (spent === budget) break;
   }
   if (!Object.keys(talents).length) throw Error('樣本沒有解鎖天賦 ' + job + '/' + spec);
   return talents;
@@ -40,7 +47,7 @@ export function sampleTalents(job, spec) {
 const SAMPLE_OPTIONS = new Set([
   'job', 'spec', 'tier', 'difficulty', 'seed', 'stat', 'stageId', 'strategy', 'elixir', 'traceBoss', 'steer',
   'focusBoss', 'bossMovement', 'growthLevel', 'armor', 'legacyMvp', 'fixedSkills', 'legacyStar', 'dynamic',
-  'monsterLevel', 'fullSet', 'calibration', 'coreSkill',
+  'monsterLevel', 'fullSet', 'calibration', 'coreSkill', 'researchSetup', 'checkpointMs',
 ]);
 
 /**
@@ -53,7 +60,7 @@ export function sample(options, campaign) {
   const {
     job, spec, tier, difficulty, seed, stat, stageId = 'prontera', strategy = 'single', elixir, traceBoss, steer,
     focusBoss, bossMovement, growthLevel, armor, legacyMvp, fixedSkills, legacyStar, dynamic, monsterLevel, fullSet,
-    calibration, coreSkill,
+    calibration, coreSkill, researchSetup, checkpointMs,
   } = options;
   const base = getBaseJob(job);
   const hero = createCharacter({ name: 'Sample', slot: 0, job: base, stats: initialStats(), look: DEFAULT_CHARACTER_LOOK },
@@ -66,7 +73,7 @@ export function sample(options, campaign) {
       tier, fp: BASE_LIMITS[tier].fp, ...(tier > 1 && { branch: 'power' }),
     },
   }] : [];
-  const stats = growthLevel && monsterLevel ? { str: 1, dex: 1, agi: 1, vit: 1, int: 1, luk: 1 }
+  const stats = growthLevel && (monsterLevel || researchSetup) ? { str: 1, dex: 1, agi: 1, vit: 1, int: 1, luk: 1 }
     : { str: 10, dex: 10, agi: 10, vit: 10, int: 10, luk: 10 };
   if (stat) stats[stat] += 10;
   const level = growthLevel ?? 40;
@@ -114,24 +121,36 @@ export function sample(options, campaign) {
     const skill = ACTIVE_SKILL_SPECS[id];
     return skill && !skill.needsShield && !skill.weapons?.length && !id.startsWith('atk_');
   });
-  const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats, talents: sampleTalents(job, spec),
+  const character = { ...hero, job, spec, promotion: job, level, jobLevel: 10, stats, talents: sampleTalents(job, spec, researchSetup ? 8 : 10),
     expedition: { core: core ?? null, banished: [] }, equipped };
   const settings = applyHuntLevel(DEFAULT_DIFFICULTY, difficulty);
   const hunt = prepareHunt(getWorldEntryForStage(stageId, true), settings);
-  const { initial } = expeditionConfigs({
-    character: campaign?.roster?.[0] ?? character, stageId, stash: campaign?.stash ?? normalizeAccountStash({ inventory }), difficulty: settings,
-    expandedContent: true, ...(hunt && { hunt }), standaloneBalanceRules: true,
+  const entry = {
+    character: campaign?.roster?.[0] ?? character, stageId, stash: campaign?.stash ?? normalizeAccountStash({ inventory }),
+    difficulty: settings, expandedContent: true,
+  };
+  const config = researchSetup ? prepareExpedition({
+    ...entry, resuming: false, useIncense: false, gearScore: computeCharacterGearScore(entry.character, entry.stash),
+  }) : {
+    ...entry, ...(hunt && { hunt }), standaloneBalanceRules: true,
     gearEffectRules: 2, skillLevelAffixRules: true, overflowRules: true,
-  }, { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
+  };
+  if (!config) throw Error('研究樣本未通過正式入場');
+  const { initial } = expeditionConfigs(config,
+    { seed, rules: arenaVersionRules(), debugEvents: false, walkGrid: null, isWalkable: () => true });
   const priority = strategy === 'basic' ? ['basic'] : strategy === 'single' ? [core] : [];
   if (elixir) priority.unshift(elixir);
   const rules = { ...initial, ...(calibration && { levelCalibrationOverride: calibration }), ...(monsterLevel && { monsterLevelRules: true, dynamicLevelRules: false }), ...(dynamic && { dynamicLevelRules: true,
     character: { ...initial.character, stagesCleared: [stageId] } }), ...(legacyMvp && { mvpSkillRules: false }), ...(legacyStar && { starSkillRules: false }) };
-  return simulateExpedition(rules, {
+  let checkpoint;
+  const result = simulateExpedition(rules, {
     fixedSkills,
+    ...(checkpointMs !== undefined && { checkpoint: { atMs: checkpointMs, record: value => { checkpoint = value; } } }),
+    ...(strategy === 'attack-first' && { pickStrategy: strategy }),
     traceBoss, steer, focusBoss, bossMovement, priority, targetItem: campaign?.target ?? itemId,
     onSettled: campaign && (result => Object.assign(campaign, result)),
   });
+  return checkpointMs === undefined ? result : { ...result, checkpoint };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
