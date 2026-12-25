@@ -45,7 +45,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
     'bash', 'arrow_shower', 'holy_smite', 'napalm', 'holy_light', 'atk_bow', 'double_strafe', 'arrow_repel', 'throw_stone', 'shuriken', 'kunai', 'huuma',
     'atk_shuriken', 'spear_boomerang', 'beast_strafing', 'phantasmic_arrow', 'arrow_vulcan', 'finger_offensive', 'axe_boomerang',
     'atk_sword', 'atk_twohand', 'atk_axe', 'atk_axe2', 'atk_spear', 'atk_lance', 'atk_dagger', 'atk_blunt',
-    'atk_katar', 'atk_book', 'atk_whip', 'sword_dance', 'arcane_shot', 'pierce', 'auto_counter', 'holy_cross',
+    'atk_katar', 'atk_book', 'atk_whip', 'sword_dance', 'arcane_shot', 'auto_counter', 'holy_cross',
     'grand_cross', 'earth_spike', 'heavens_drive', 'magnus_exorcismus', 'brandish_spear', 'combo_finish',
     'asura_strike', 'sonic_blow', 'grimtooth', 'raid', 'intimidate', 'axe_tornado', 'rush_quake',
     'ore_discovery', 'falling_star', 'esma', 'estun', 'tornado_kick', 'heel_drop', 'roundhouse',
