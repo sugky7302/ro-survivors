@@ -26,7 +26,8 @@ export function resetTrial(storage: StoragePort): void {
   };
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([character]));
   storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ inventory: [sword] }));
-  storage.write(SETTINGS_KEY, JSON.stringify({ music: 0, ambient: 0 }));
+  // 為重擊、爆燃與原有戰鬥音效同時播放保留輸出餘裕。
+  storage.write(SETTINGS_KEY, JSON.stringify({ music: 0, ambient: 0, sfx: 0.42 }));
 }
 
 /** 進場前只顯示天賦名稱和開始按鈕。開局沿用正式戰鬥元件。 */
