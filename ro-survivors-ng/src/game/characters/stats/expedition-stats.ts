@@ -1,5 +1,6 @@
 import type { CharacterStats, PrimaryStat } from '../character.types';
 import { PRIMARY_STATS } from '../character-growth.rules';
+import type { BattlePlayerStats } from './stats.types';
 
 /** Base Lv.1 使用職業生命，從第二級起每級增加固定生命。 */
 export const BASE_HP_PER_LEVEL = 5;
@@ -9,6 +10,14 @@ export function luckRewards(luk: number) {
   const excess = Math.max(0, luk - 100);
   const effective = Math.min(100, Math.max(0, luk)) + 100 * excess / (100 + excess);
   return { goldBonus: effective * 0.003, discoveryBonus: effective * 0.002 };
+}
+
+/** 提供首張遠征與狩獵的掉落倍率。城鎮預覽省略局內貪婪祕藥。 */
+export function fieldRewardStats(
+  stats: Pick<BattlePlayerStats, 'zenyMult' | 'luckGoldBonus' | 'luckDiscoveryBonus'>,
+  greedBonus = 0,
+) {
+  return { zenyMult: stats.zenyMult + (stats.luckGoldBonus + greedBonus), discovery: stats.luckDiscoveryBonus };
 }
 
 /** 計算單一素質的收益。指定加成標籤時才使用技能倍率。 */

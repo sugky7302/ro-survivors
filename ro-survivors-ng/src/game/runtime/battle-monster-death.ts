@@ -16,6 +16,7 @@ import { BattlePickupKind } from '../events/loot';
 import { registerComboKill } from '../combat/combo-system';
 import { runKillHooks } from '../talents/talent-hooks';
 import { fieldTable } from '../difficulty/hunt-rewards';
+import { fieldRewardStats } from '../characters/stats/expedition-stats';
 import { elixirBonus } from '../run-items/expedition-items';
 import { altarRewardBonus, huntWithAltarBonus } from '../altar/altar';
 import { rollMonsterDeathDrops } from '../loot/loot-system';
@@ -134,7 +135,8 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
   }
 
   const table = this.config.hunt || this.waveState.fieldRoute ? fieldTable(this.config.hunt?.selection.level) : undefined;
-  const zenyMult = this.stats.zenyMult + (table ? this.stats.luckGoldBonus + elixirBonus(this.runItemSlots, 'greed') : 0);
+  const { zenyMult, discovery } = table
+    ? fieldRewardStats(this.stats, elixirBonus(this.runItemSlots, 'greed')) : this.stats;
   this.kills += 1;
   if (this.derived.ext['xmasCookieHeal'] && this.kills % 25 === 0) {
     this.healPlayer(this.stats.maxHp * this.derived.ext['xmasCookieHeal']);
@@ -255,7 +257,7 @@ export function killMonster(this: BattleMonsterDeath, monster: RuntimeMonster, s
     lastMeatAtSec: this.lastMeatAtSec,
     playerHp: this.hp,
     playerMaxHp: this.stats.maxHp,
-    discovery: table ? this.stats.luckDiscoveryBonus : this.stats.discovery,
+    discovery,
     // 兩張卡共用一次擲骰。首領分支不抽取額外經驗寶石。
     extraGemChance: this.stats.extraGemChance + (this.derived.ext['orcArcherChance'] &&
       getMonsterAttributes(monster.defId)?.race === MonsterRace.Demihuman ? this.derived.ext['orcArcherChance'] : 0),

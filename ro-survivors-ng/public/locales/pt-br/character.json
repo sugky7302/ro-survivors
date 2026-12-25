@@ -356,8 +356,6 @@
       "area": "Conjuração em área −2% a cada 3 pontos",
       "crit": "Crítico +0,3% por ponto",
       "perfect": "Esquiva total (+1% de esquiva perfeita a cada 10 LUK, máx. 50%)",
-      "gold": "Na partida · Ouro +0,3% por ponto, menos após 100",
-      "discovery": "Na partida · Descoberta +0,2% por ponto, menos após 100",
       "lukResist": "Outras resistências a estados +1% a cada 3 pontos",
       "curseChance": "Resistência a sofrer maldição +1% por ponto",
       "skill": "Dano de habilidades afins +0,5% por ponto"

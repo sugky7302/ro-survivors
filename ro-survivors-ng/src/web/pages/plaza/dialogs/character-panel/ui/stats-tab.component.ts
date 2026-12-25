@@ -427,8 +427,8 @@ export class StatsTabComponent {
       ] },
       { titleKey: 'character.stats.groupReward', rows: [
         { labelKey: 'attribute.derived.exp', text: `+${pct(d.expMultPct - 100)}` },
-        { labelKey: 'attribute.derived.zeny', text: `+${pct(d.zenyMultPct - 100)}` },
-        { labelKey: 'attribute.derived.discovery', text: `+${pct(d.discoveryPct)}` },
+        { labelKey: 'attribute.derived.zeny', text: fields.gold },
+        { labelKey: 'attribute.derived.discovery', text: fields.discovery },
       ] },
     ];
   });

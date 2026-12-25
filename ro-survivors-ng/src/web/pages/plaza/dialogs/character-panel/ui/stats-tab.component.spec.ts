@@ -117,6 +117,45 @@ describe('角色面板狀態頁：一次調整 10 點（使用者 2026-12-25）'
 });
 
 describe('素質名稱的加成提示', () => {
+  describe.each([false, true])('探索者套裝與金幣卡片啟用 %s', (withRewards) => {
+    it.each([
+      [1, 0, 0.3, 0.2],
+      [16, 0, 4.8, 3.2],
+      [98, 77, 42.9, 28.6],
+    ])('基本 LUK %i 加裝備 LUK %i 後，收益與說明框顯示相同的出征值',
+      async (luk, gearLuk, gold, discovery) => {
+        TestBed.configureTestingModule({});
+        const i18n = TestBed.inject(TranslateService);
+        await i18n.setLocale('zh-TW');
+        await i18n.preloadDomains(['character', 'attribute']);
+        const { fixture, root } = render({ ...initialStats(), luk }, 99);
+        const tab = fixture.componentInstance;
+        const head = { uid: 'head', itemId: 2207, cards: [], baseProgress: { tier: 2 as const, fp: 6 },
+          affixes: gearLuk ? [{ stat: 'luk', value: gearLuk, tier: 3 }] : [] };
+        const garment = { uid: 'cape', itemId: 2502, cards: [4206], baseProgress: { tier: 2 as const, fp: 6 } };
+        const shoes = { uid: 'shoes', itemId: 2402, cards: [], baseProgress: { tier: 2 as const, fp: 6 } };
+        fixture.componentRef.setInput('stash', normalizeAccountStash({
+          inventory: withRewards ? [head, garment, shoes] : [head],
+        }));
+        fixture.componentRef.setInput('character', { ...tab.character(), equipped: withRewards
+          ? { head_top: 'head', garment: 'cape', shoes: 'shoes' } : { head_top: 'head' },
+        });
+        fixture.detectChanges();
+
+        expect(tab.primaryRows().find(row => row.stat === 'luk')?.equipBonus).toBe(gearLuk);
+        const values = [...root.querySelectorAll('#cp-derived .stat-group:last-child dd')].map(row => row.textContent?.trim());
+        const goldText = `+${(gold + (withRewards ? 25 : 0)).toFixed(1)}%`;
+        const discoveryText = `+${(discovery + (withRewards ? 5 : 0)).toFixed(1)}%`;
+        expect(values).toEqual(['+0%', goldText, discoveryText]);
+        const lines = tab.primaryRows().find(row => row.stat === 'luk')!.tooltip.body!.lines!;
+        expect(lines[2]).toContain(`金幣 · ${goldText} → `);
+        expect(lines[3]).toContain(`尋寶率 · ${discoveryText} → `);
+        if (gearLuk) {
+          expect(lines[3]).toContain(withRewards ? '（33.571% → 33.636%）' : '（28.571% → 28.636%）');
+        }
+      });
+  });
+
   it.each([false, true])('配裝狀態 %s 時，六項提示都符合加點前後右欄的數字與單位', async (equipped) => {
     TestBed.configureTestingModule({});
     const i18n = TestBed.inject(TranslateService);
@@ -138,7 +177,7 @@ describe('素質名稱的加成提示', () => {
       vit: ['maxHp', 'def', 'mdef'],
       int: ['matk', 'mdef', 'castSingleMax', 'castAreaMax'],
       dex: ['rangedAtk', 'castSingleMax', 'castAreaMax'],
-      luk: ['critChance', 'flee'],
+      luk: ['critChance', 'flee', 'zeny', 'discovery'],
     };
     /** 擷取右欄呈現的原文，排除配點後才出現的方向符號。 */
     const panel = () => new Map(tab.derivedGroups().flatMap(group => group.rows.map(row => [row.labelKey, row.text])));
@@ -174,7 +213,7 @@ describe('素質名稱的加成提示', () => {
     const vit = rows.find(row => row.stat === 'vit')!.tooltip.body!.lines!;
     expect(agi[1]).toContain('0% → 0%（0.2% → 0.4%）');
     expect(luk[1]).toContain('再加 3 點提升');
-    expect(luk[3]).toContain('1.4% → 1.6%');
+    expect(luk[3]).toContain('+1.4% → +1.6%');
     expect(vit[1]).toContain('再加 2 點提升');
     expect(vit[2]).toContain('再加 4 點提升');
     expect(vit[3]).toContain('112% → 114%');
@@ -193,7 +232,7 @@ describe('素質名稱的加成提示', () => {
       vit: ['maxHp', 'def', 'vitMdef', 'potion', 'vitResist', 'vitPartial', 'curseDuration'],
       int: ['matk', 'mdef', 'intSingle', 'intArea', 'intResist', 'intPartial'],
       dex: ['rangedAtk', 'single', 'area'],
-      luk: ['crit', 'perfect', 'gold', 'discovery', 'lukResist', 'curseChance'],
+      luk: ['crit', 'perfect', 'attribute.derived.zeny', 'attribute.derived.discovery', 'lukResist', 'curseChance'],
     };
     for (const [stat, keys] of Object.entries(rules)) {
       const name = root.querySelector<HTMLElement>(`.prim-row[data-stat="${stat}"] .prim-name`)!;
@@ -204,7 +243,7 @@ describe('素質名稱的加成提示', () => {
       expect(tip?.id).toBeTruthy();
       expect(name.getAttribute('aria-describedby')).toBe(tip?.id);
       expect(tip?.body?.lines?.map(line => line.split(' · ')[0]))
-        .toEqual(keys.map(key => i18n.t('character.stats.effects.' + key)));
+        .toEqual(keys.map(key => i18n.t(key.startsWith('attribute.') ? key : 'character.stats.effects.' + key)));
       if (stat === 'luk') expect(tip?.body?.lines?.[1]).toContain('2% → 3%');
       name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
       expect(overlay.tooltip()).toBeFalsy();

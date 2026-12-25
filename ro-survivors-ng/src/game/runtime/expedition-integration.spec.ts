@@ -1,6 +1,8 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { statusCardBonus } from '../cards/regional-effects';
 import { createEmptyMonsterStatuses } from '../combat/damage-pipeline';
+import { previewStatEffects } from '../equipment/loadouts/stat-effects';
+import * as drops from '../loot/loot-system';
 import { normalizeAccountStash } from '../inventory/account-stash';
 import { arenaVersionRules, expeditionConfigs } from '../modes/expedition/expedition-config';
 import { expeditionUpgrade } from '../progression/level-up-options';
@@ -150,4 +152,36 @@ it('施放端與面板共用裝備攻速和副素質', () => {
   const host = sim.buildSkillHost(sim.getBuffSnapshot());
   expect(host.stats.attackRate).toBe(0.08);
   expect(host.derived.scalingStats).toEqual({ agi: sim.stats.agi, vit: sim.stats.vit, luk: sim.stats.luk });
+});
+
+it.each([
+  [1, false], [16, false], [175, false],
+  [1, true], [16, true], [175, true],
+])('總 LUK %i、探索者套裝與金幣卡片 %s 時，首張遠征的掉落沿用面板倍率', (luk, withRewards) => {
+  const { first, setup } = legacyExpedition();
+  const character: typeof first = { ...first, stats: { ...first.stats, luk }, equipped: withRewards
+    ? { head_top: 'head', garment: 'cape', shoes: 'shoes' } : {},
+  };
+  const stash = normalizeAccountStash({ inventory: withRewards ? [
+    { uid: 'head', itemId: 2207, cards: [], baseProgress: { tier: 2, fp: 6 } },
+    { uid: 'cape', itemId: 2502, cards: [4206], baseProgress: { tier: 2, fp: 6 } },
+    { uid: 'shoes', itemId: 2402, cards: [], baseProgress: { tier: 2, fp: 6 } },
+  ] : [] });
+  const { values, summary } = previewStatEffects(character, stash);
+  const sim = new DefaultBattleSimulator();
+  const roll = vi.spyOn(drops, 'rollMonsterDeathDrops');
+  try {
+    for (const firstExpedition of [true, false]) {
+      sim.init({ ...setup, character, stash, stageId: 'prontera', firstExpedition, rng: () => 0 });
+      sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 30, y: sim.playerY, hp: 1 });
+      sim.killMonster(sim.monsters[0]!);
+      const input = roll.mock.lastCall?.[0];
+      expect(input?.fieldTable).toBe(firstExpedition ? 1 : undefined);
+      expect(input?.zenyMult).toBeCloseTo(firstExpedition ? 1 + values.gold / 100 : sim.stats.zenyMult, 12);
+      expect(input?.discovery).toBeCloseTo(firstExpedition ? values.discovery / 100 : sim.stats.discovery, 12);
+      expect(sim.stats.expMult * 100).toBeCloseTo(summary.derived.expMultPct, 12);
+    }
+  } finally {
+    roll.mockRestore();
+  }
 });

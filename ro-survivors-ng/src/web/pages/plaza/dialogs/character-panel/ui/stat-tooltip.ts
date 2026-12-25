@@ -16,7 +16,14 @@ export function formatStatPreview(preview: Preview, display: NumberDisplay, i18n
   /** 秒數保留兩位小數，只有實際耗時為零才算瞬發。 */
   const cast = (seconds: number) => seconds > 0
     ? `${Math.round(seconds * 100) / 100} s` : i18n.t('character.stats.instant');
+  /** 收益保留一位小數，讓低 LUK 的加成也能在面板上顯示。 */
+  const reward = (percent: number) => {
+    const rounded = Number(percent.toFixed(1));
+    return (rounded >= 0 ? '+' : '') + rounded + '%';
+  };
   return {
+    gold: reward(preview.values.gold),
+    discovery: reward(preview.values.discovery),
     meleeAtk: `${num(d.atk)} (${Math.round(d.powerMelee * 100)}%)`,
     rangedAtk: `${num(d.atkRanged)} (${Math.round(d.powerRanged * 100)}%)`,
     matk: `${num(d.matk)} (${Math.round(d.powerMagic * 100)}%)`,
@@ -45,10 +52,12 @@ export function statTooltip(
   const lines: string[] = [];
   /** 保留面板文字，只有取整掩蓋單點差異時才補充精確值。 */
   const row = (key: keyof Preview['values'], unit = '', rule: string = key) => {
+    const labelKey = key === 'gold' ? 'attribute.derived.zeny'
+      : key === 'discovery' ? 'attribute.derived.discovery' : 'character.stats.effects.' + rule;
     /** 面板未列出的效果與補充精度最多保留三位小數。 */
     const precise = (preview: Preview) => Number(preview.values[key].toFixed(3)) + unit;
     const now = beforeFields[key] ?? precise(current);
-    let line = i18n.t('character.stats.effects.' + rule) + ' · ' + now;
+    let line = i18n.t(labelKey) + ' · ' + now;
     if (next && afterFields) {
       const after = afterFields[key] ?? precise(next);
       line += ' → ' + after;
