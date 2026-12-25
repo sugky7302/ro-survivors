@@ -67,7 +67,10 @@ export interface SimulationOptions {
   /** 未命中明確優先清單時，選第一張牌或依攻擊用途排序。 */
   readonly pickStrategy?: 'mixed' | 'attack-first';
   /** 記錄指定時刻以前的最後完整步進。提前結束時記錄結算狀態。 */
-  readonly checkpointMs?: number;
+  readonly checkpoint?: {
+    readonly atMs: number;
+    readonly record: (snapshot: ReturnType<typeof readCheckpoint>) => void;
+  };
   readonly targetItem?: number;
   /** 連續樣本在正式結算成功後接收合成進度。 */
   readonly onSettled?: (result: RunSettlement) => void;
@@ -118,7 +121,8 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   let bossMs: number | null = null;
   let firstSkillFiveMs: number | null = null;
   let thresholdMs: number | null = null;
-  let checkpoint: ReturnType<typeof readCheckpoint> | undefined;
+  let checkpointRecorded = false;
+  const checkpoint = options.checkpoint;
   const soulLinker = (character.promotion ?? character.job) === 'soul_linker';
   const maxTicks = Math.ceil((sim.waveState.script.runLengthSec + 240) * 1000 / step);
   for (let tick = 0; tick < maxTicks && !sim.summary; tick++) {
@@ -133,8 +137,9 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
         : steeringInput(x, y, sim.mapBounds, sim.monsters, sim.pickups, options.focusBoss);
       nextDecision += 200;
     }
-    if (!checkpoint && options.checkpointMs !== undefined && sim.elapsedMs + step >= options.checkpointMs - 1e-6) {
-      checkpoint = readCheckpoint(sim);
+    if (checkpoint && !checkpointRecorded && sim.elapsedMs + step >= checkpoint.atMs - 1e-6) {
+      checkpoint.record(readCheckpoint(sim));
+      checkpointRecorded = true;
     }
     if (options.fullView) sim.step(step, input);
     else sim.stepIntermediate(step, input);
@@ -180,6 +185,7 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   }
   const result = sim.summary;
   if (!result || result.aborted) throw new Error('樣本未正常結算，不能歸入死亡或逾時。');
+  if (checkpoint && !checkpointRecorded) checkpoint.record(readCheckpoint(sim));
   const outcome = result.victory ? 'victory' : sim.waveState.fieldRoute && result.elapsedMs >= FIELD_DEADLINE_MS
     ? 'timeout' : 'death';
   let serial = 0;
@@ -194,7 +200,6 @@ export function simulateExpedition(config: BattleInitConfig, options: Simulation
   const total = Object.values(damage).reduce((a, b) => a + b, 0);
   const shares = Object.fromEntries(Object.entries(damage).map(([id, amount]) => [id, amount / (total || 1)]));
   return {
-    ...(options.checkpointMs !== undefined && { checkpoint: checkpoint ?? readCheckpoint(sim) }),
     bossTrace: observer?.finish(),
     distance: options.steer ? distance : undefined,
     outcome, seed, step, elapsedMs: result.elapsedMs, survived180: result.elapsedMs >= 180000,

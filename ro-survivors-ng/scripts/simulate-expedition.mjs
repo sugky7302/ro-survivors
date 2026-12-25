@@ -142,12 +142,15 @@ export function sample(options, campaign) {
   if (elixir) priority.unshift(elixir);
   const rules = { ...initial, ...(calibration && { levelCalibrationOverride: calibration }), ...(monsterLevel && { monsterLevelRules: true, dynamicLevelRules: false }), ...(dynamic && { dynamicLevelRules: true,
     character: { ...initial.character, stagesCleared: [stageId] } }), ...(legacyMvp && { mvpSkillRules: false }), ...(legacyStar && { starSkillRules: false }) };
-  return simulateExpedition(rules, {
-    fixedSkills, checkpointMs,
+  let checkpoint;
+  const result = simulateExpedition(rules, {
+    fixedSkills,
+    ...(checkpointMs !== undefined && { checkpoint: { atMs: checkpointMs, record: value => { checkpoint = value; } } }),
     ...(strategy === 'attack-first' && { pickStrategy: strategy }),
     traceBoss, steer, focusBoss, bossMovement, priority, targetItem: campaign?.target ?? itemId,
     onSettled: campaign && (result => Object.assign(campaign, result)),
   });
+  return checkpointMs === undefined ? result : { ...result, checkpoint };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
