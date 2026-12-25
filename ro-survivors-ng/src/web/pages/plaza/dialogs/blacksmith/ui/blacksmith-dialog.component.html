@@ -1,7 +1,7 @@
   <div class="forge-screen" role="dialog" (keydown.escape)="endDustVisit($event)" [attr.aria-label]="'npc.names.smith' | translate">
     <header class="forge-top">
       <h1 class="forge-title"><i aria-hidden="true">◆</i>{{ 'npc.names.smith' | translate }}</h1>
-      <ro-tabs class="forge-tabs" [tabs]="workTabs()" [activeId]="service().id"
+      <ro-tabs class="forge-tabs" appearance="raised" [tabs]="workTabs()" [activeId]="service().id"
         [ariaLabel]="'npc.names.smith' | translate" (activeIdChange)="selectTab($event)" />
       <span class="forge-wallet">{{ 'npc.workshop.kafra' | translate: { count: stash().kafra } }}</span>
       <button type="button" class="forge-close" [attr.aria-label]="'global.close' | translate" (click)="closed.emit()">✕</button>

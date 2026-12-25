@@ -66,7 +66,7 @@ export interface RoTabItem {
     }
 
     .raised .tab-btn {
-      min-height: 32px;
+      min-height: var(--tab-min-height, 32px);
       min-width: 0;
       padding: 4px 10px;
       border: 1px solid transparent;
@@ -80,6 +80,10 @@ export interface RoTabItem {
 
     @media (max-width: 480px) {
       .raised .tab-btn { padding-inline: 4px; }
+    }
+
+    .raised .tab-btn:hover:not(:disabled, [aria-selected="true"]) {
+      background-color: color-mix(in srgb, var(--ro-blue-2) 12%, transparent);
     }
 
     .raised .tab-btn[aria-selected="true"] {
