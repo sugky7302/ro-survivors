@@ -356,8 +356,8 @@
       "area": "Lanzamiento en área −2% cada 3 puntos",
       "crit": "Crítico +0,3% por punto",
       "perfect": "Evasión total (+1% de evasión perfecta cada 10 LUK, máx. 50%)",
-      "gold": "En partida · Oro +0,3% por punto, menos tras 100",
-      "discovery": "En partida · Hallazgo +0,2% por punto, menos tras 100",
+      "gold": "{name} +0,3% por punto, menos a partir de 100 puntos",
+      "discovery": "{name} +0,2% por punto, menos a partir de 100 puntos",
       "lukResist": "Otras resistencias a estados +1% cada 3 puntos",
       "curseChance": "Resistencia a sufrir maldición +1% por punto",
       "skill": "Daño de habilidades afines +0,5% por punto"

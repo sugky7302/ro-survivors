@@ -362,8 +362,8 @@
       "area": "Area cast time −2% per 3 points",
       "crit": "Critical chance +0.3% per point",
       "perfect": "Total flee (perfect flee +1% per 10 LUK, 50% cap)",
-      "gold": "Run Gold +0.3% per point, less after 100",
-      "discovery": "Run Discovery +0.2% per point, less after 100",
+      "gold": "{name} +0.3% per point, less after 100 points",
+      "discovery": "{name} +0.2% per point, less after 100 points",
       "lukResist": "Other status resistances +1% per 3 points",
       "curseChance": "Curse chance resistance +1% per point",
       "skill": "Matching skill damage +0.5% per point"

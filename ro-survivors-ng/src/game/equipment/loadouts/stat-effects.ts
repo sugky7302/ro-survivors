@@ -1,5 +1,6 @@
 import type { Character } from '../../characters/character.types';
 import { computeLoadoutStats, summarizeLoadoutStats } from '../../characters/stats/battle-stat-projection';
+import { fieldRewardStats } from '../../characters/stats/expedition-stats';
 import { weaponTiming } from '../../combat/attack-speed';
 import { activeTiming } from '../../combat/cast-time';
 import { CAST_EXAMPLE_SECONDS } from '../../characters/combat-preview';
@@ -18,6 +19,7 @@ export function previewStatEffects(character: Character, stash: AccountStash) {
     castMs: CAST_EXAMPLE_SECONDS[mode] * 1000, actionMs: 300, cooldownMs: 0,
   }, mode, { dex, int, castReduction: castHaste }).castMs / 1000;
   const pool = expeditionPool(character, loadout);
+  const { zenyMult, discovery } = fieldRewardStats(stats);
   return {
     summary: summarizeLoadoutStats(computed),
     giantWhisper: Boolean(derived.ext['giantWhisper']),
@@ -30,7 +32,7 @@ export function previewStatEffects(character: Character, stash: AccountStash) {
       maxHp: stats.maxHp, def: stats.def, mdef: stats.mdef, potion: stats.potionMult * 100,
       regen5: stats.regen5, aspd: attack.aspd, overflow: attack.bonus * 100, flee: stats.flee * 100,
       single: cast('single'), area: cast('area'), crit: stats.critChance * 100,
-      perfect: stats.perfectFlee, gold: (stats.zenyMult - 1 + stats.luckGoldBonus) * 100, discovery: stats.luckDiscoveryBonus * 100,
+      perfect: stats.perfectFlee, gold: (zenyMult - 1) * 100, discovery: discovery * 100,
     },
   };
 }

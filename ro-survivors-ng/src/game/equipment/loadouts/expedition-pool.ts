@@ -1,5 +1,6 @@
 import type { Character } from '../../characters/character.types';
 import { computeLoadoutStats } from '../../characters/stats/battle-stat-projection';
+import { fieldRewardStats } from '../../characters/stats/expedition-stats';
 import type { BattleLoadoutSummary } from '../../characters/stats/compute-battle-stats';
 import { weaponTiming } from '../../combat/attack-speed';
 import { maxSkillSlotsForRank } from '../../combat/combat.constants';
@@ -78,14 +79,15 @@ export function expeditionGearPreview(character: Character, stash: AccountStash)
   const trigger = collectGearTriggers(items, true).find(rule => rule.event === 'OnHit' &&
     rule.skill === 'meteor_storm' && rule.cooldownMs === 250);
   const sets = expeditionSets(items);
+  const { zenyMult, discovery } = fieldRewardStats(stats);
   return {
     hit: Number(hit.toFixed(2)),
     interval: Number(interval.toFixed(2)),
     dps: interval ? Number((1000 * hit / interval).toFixed(2)) : 0,
     aspd: Math.round(weaponTiming({ agi: stats.agi, flat: stats.flatAspd, percent: stats.attackRate }).rawAspd * 100) / 100,
     meteor: Math.round((trigger?.chance ?? 0) * 100),
-    discovery: Math.round(stats.luckDiscoveryBonus * 1000) / 10,
-    gold: Math.round((stats.luckGoldBonus + sets.gold) * 1000) / 10,
+    discovery: Math.round(discovery * 1000) / 10,
+    gold: Math.round((zenyMult - 1) * 1000) / 10,
     explorer: sets.pieces,
   };
 }
