@@ -131,14 +131,16 @@ export class DemoBarComponent {
     this.scrubTick.set(null);
   }
 
-  /** 讓方向鍵每次定位一秒，Home 與 End 沿用範圍輸入的原生行為。 */
-  protected onTrackKey(event: KeyboardEvent): void {
+  /** 從時間軸目前顯示的值前後定位一秒，保留 Home 與 End 的原生行為。 */
+  protected onTrackKey(event: KeyboardEvent, track: HTMLInputElement): void {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key;
     if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown') return;
     event.preventDefault();
     const direction = key === 'ArrowLeft' || key === 'ArrowDown' ? -1 : 1;
-    this.commitSeek(Math.max(0, Math.min(this.totalTicks(), this.trackTick() + direction * this.tickRate())));
+    const tick = Math.max(0, Math.min(this.totalTicks(), track.valueAsNumber + direction * this.tickRate()));
+    track.valueAsNumber = tick;
+    this.commitSeek(tick);
   }
 
   /** 只接受重播已支援的倍速。 */

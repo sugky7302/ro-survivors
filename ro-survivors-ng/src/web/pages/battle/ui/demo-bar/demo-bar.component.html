@@ -19,7 +19,7 @@
     [attr.aria-label]="'battle.replay.goToThisMoment' | translate"
     [attr.aria-valuetext]="currentClock() + ' / ' + totalClock()" data-ui-click
     (input)="scrubTick.set(track.valueAsNumber)" (change)="commitSeek(track.valueAsNumber)"
-    (keydown)="onTrackKey($event)" />
+    (keydown)="onTrackKey($event, track)" />
 
   <div class="demo-ctrl">
     <button type="button" roButton class="demo-play" [attr.aria-keyshortcuts]="'Space'"

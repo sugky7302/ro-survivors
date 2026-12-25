@@ -81,6 +81,8 @@ describe('本機重播控制列', () => {
     expect(seek).not.toHaveBeenCalled();
     range.dispatchEvent(new Event('change', { bubbles: true }));
     expect(seek).toHaveBeenCalledExactlyOnceWith(360);
+    range.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(seek).toHaveBeenLastCalledWith(390);
     const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
     element.querySelector('.demo-play')!.dispatchEvent(space);
     expect(space.defaultPrevented).toBe(false);
