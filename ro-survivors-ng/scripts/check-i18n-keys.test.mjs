@@ -95,3 +95,20 @@ test('K5 和 K6 同時檢查戰鬥與百科的翻譯呼叫', (t) => {
     '繁中缺少 key chat.summary.ready。',
   ]);
 });
+
+test('任一語系的同一物件有重複 key 時回報檔案、行號與路徑', (t) => {
+  const { root, write } = makeFixture(t);
+  write('public/locales/en-us/pet/training.json', [
+    '{',
+    '  "title": "Pet skills",',
+    '  "summary": {',
+    '    "practice": "Practice ({boss})",',
+    '    "practice": "Practice"',
+    '  }',
+    '}',
+  ].join('\n'));
+  const { errors } = checkI18nKeys(root);
+  assert.deepEqual(errors.filter(({ message }) => message.startsWith('重複')), [
+    { file: 'public/locales/en-us/pet/training.json:5', message: '重複的 key summary.practice。' },
+  ]);
+});
