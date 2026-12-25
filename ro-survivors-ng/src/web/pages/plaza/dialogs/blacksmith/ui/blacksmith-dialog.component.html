@@ -1,4 +1,4 @@
-  <div class="forge-screen" role="dialog" [attr.aria-label]="'npc.names.smith' | translate">
+  <div class="forge-screen" role="dialog" (keydown.escape)="endDustVisit($event)" [attr.aria-label]="'npc.names.smith' | translate">
     <header class="forge-top">
       <h1 class="forge-title"><i aria-hidden="true">◆</i>{{ 'npc.names.smith' | translate }}</h1>
       <ro-tabs class="forge-tabs" [tabs]="workTabs()" [activeId]="service().id"
@@ -6,10 +6,26 @@
       <span class="forge-wallet">{{ 'npc.workshop.kafra' | translate: { count: stash().kafra } }}</span>
       <button type="button" class="forge-close" [attr.aria-label]="'global.close' | translate" (click)="closed.emit()">✕</button>
     </header>
+    @if (returnNotice()) {
+      <p class="workshop-visit-notice" role="status">{{ returnNotice() }}</p>
+    }
+    @if (dismantleVisit()) {
+      <div class="workshop-visit-notice">
+        <p>{{ 'npc.shop.dustVisitHint' | translate }}</p>
+        <button roButton type="button" data-return-from-dismantle (click)="endDustVisit()">
+          {{ 'npc.shop.returnUpgrade' | translate }}
+        </button>
+      </div>
+    }
     <div class="forge-layout">
       <ng-container *ngTemplateOutlet="layout" />
     </div>
   </div>
+
+@if (shopVisit(); as visit) {
+  <ro-npc-shop [characterId]="character().id" [initialTab]="visit.tab"
+    [workshop]="visit" (closed)="closeWorkshopShop()" />
+}
 
 <ng-template #layout>
   @let shown = upgraded() ?? selectedGear();
@@ -155,7 +171,21 @@
         } @else if (rerollModel(); as model) {
           <ro-blacksmith-reroll-board [model]="model" [target]="rerollIndex()" [choice]="selectedChoice()" [saving]="saving()"
             [message]="lastMessage()?.text ?? ''" (setTarget)="rerollIndex.set($event)" (toggleLock)="onForgeLock($event)"
-            (setChoice)="selectedChoice.set($event)" (primary)="onRerollPrimary()" />
+            (setChoice)="selectedChoice.set($event)" (primary)="onRerollPrimary()">
+            @if (!model.choice && model.shortage && !saving()) {
+              @if (model.ore.owned < 1) {
+                <button roButton type="button" data-supply-reroll
+                  (click)="openWorkshopShop('buy', { id: rerollOre, count: 1, operationCost: model.rerollCost, reroll: true })">
+                  {{ 'npc.shop.buyOre' | translate: { name: model.ore.name } }}
+                </button>
+              }
+              @if (model.kafra < model.rerollCost) {
+                <button roButton type="button" data-supply-kafra (click)="openWorkshopShop('sell')">
+                  {{ 'npc.shop.sellForKafra' | translate }}
+                </button>
+              }
+            }
+          </ro-blacksmith-reroll-board>
         } @else if (candidates().length) {
           <p class="work-muted">{{ (activeTab() === 'refine' ? 'npc.blacksmith.chooseGear' : 'npc.blacksmith.chooseEquipment') | translate }}</p>
         }
@@ -167,7 +197,18 @@
       } @else if (upgrade(); as draft) {
         <ro-blacksmith-upgrade-panel role="tabpanel" [attr.aria-label]="activeLabel()" data-work-tab="upgrade" data-upgrade-panel
           [draft]="draft" [name]="displayName(draft.gear)" [forgeDust]="stash().forgeDust ?? 0" [kafra]="stash().kafra"
-          [job]="character().job" [saving]="saving()" [(choices)]="upgradeChoices" (confirm)="onUpgrade()" />
+          [job]="character().job" [saving]="saving()" [(choices)]="upgradeChoices" (confirm)="onUpgrade()">
+          @if ((stash().forgeDust ?? 0) < draft.dust) {
+            <button roButton type="button" data-supply-dust (click)="beginDustVisit()">
+              {{ 'npc.shop.visitDismantle' | translate }}
+            </button>
+          }
+          @if (stash().kafra < draft.kafra) {
+            <button roButton type="button" data-supply-kafra (click)="openWorkshopShop('sell')">
+              {{ 'npc.shop.sellForKafra' | translate }}
+            </button>
+          }
+        </ro-blacksmith-upgrade-panel>
       } @else if (gear && basePromotion()) {
         <ro-blacksmith-base-board role="tabpanel" [attr.aria-label]="activeLabel()" data-work-tab="refine"
           [gear]="gear" [name]="displayName(gear)" [meta]="gearMeta(gear)" [stones]="stash().baseStones ?? {}"
@@ -273,6 +314,22 @@
               <span>{{ oreName(info.ore) }} ×{{ info.oreCount }}</span>
               <strong>{{ 'npc.workshop.ownedCount' | translate: { count: info.oreOwned } }}</strong>
             </div>
+          }
+          @if (refineSupply(); as supply) {
+            @if (supply.ore; as ore) {
+              <button roButton type="button" data-supply-ore (click)="openWorkshopShop('buy', ore)">
+                {{ 'npc.shop.buyOre' | translate: { name: oreName(ore.id) } }}
+              </button>
+            } @else if (supply.dropSource) {
+              <button roButton type="button" data-supply-source (click)="showOreSources()">
+                {{ 'npc.shop.viewOreSource' | translate }}
+              </button>
+            }
+            @if (supply.missingKafra) {
+              <button roButton type="button" data-supply-kafra (click)="openWorkshopShop('sell', supply.ore)">
+                {{ 'npc.shop.sellForKafra' | translate }}
+              </button>
+            }
           }
           @if (info && targetOptions().length) {
             <div class="wk-row batch-row">

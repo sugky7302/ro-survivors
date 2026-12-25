@@ -1,1 +1,1 @@
-export { NpcShopComponent } from './ui/npc-shop.component';
+export { NpcShopComponent, type WorkshopOreRequest } from './ui/npc-shop.component';

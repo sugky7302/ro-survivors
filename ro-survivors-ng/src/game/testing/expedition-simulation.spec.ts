@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { normalizeAccountStash } from '../inventory/account-stash';
-import { simulateExpedition } from './expedition-simulation';
+import { selectAttackFirstCard, simulateExpedition } from './expedition-simulation';
+import type { BattlePickerChoice } from '../progression/picker-state';
 import { legacyExpedition } from './legacy-expedition';
 
 it('固定種子只省略畫面投影，T17 結算、傷害、選卡和掉落一致', { timeout: 60000 }, () => {
@@ -15,7 +16,7 @@ it('固定種子只省略畫面投影，T17 結算、傷害、選卡和掉落一
   };
   const options = { stepMs: 50, priority: ['bash'] };
   const result = simulateExpedition(config, options);
-  expect(result).toEqual(simulateExpedition(config, { ...options, fullView: true }));
+  expect(result).toEqual(simulateExpedition(config, { ...options, fullView: true, pickStrategy: 'mixed' }));
   expect(result).toMatchObject({ outcome: 'victory', thresholdMs: null, firstSkillFiveMs: 98750, bossMs: 814000,
     damage: { atk_sword: 25835, bash: 5557 } });
   expect(result.choices).toHaveLength(33);
@@ -42,4 +43,17 @@ it('未達入場條件時不開局也不發獎', () => {
   expect(result.outcome).toBe('rejected');
   expect(result.reasons?.length).toBeGreaterThan(0);
   expect(result).not.toHaveProperty('gold');
+});
+
+
+it('攻擊優先從現有牌面選傷害技，低血量時改選治療', () => {
+  /** 建立策略測試所需的合法手牌，不執行整場平衡量測。 */
+  function card(kind: BattlePickerChoice['kind'], targetId: string): BattlePickerChoice {
+    return { id: kind + ':' + targetId, kind, targetId, rarity: 0, titleKey: '', descriptionKey: '', icon: '' };
+  }
+  const cards = [card('new_skill', 'kaahi'), card('new_skill', 'estin'), card('heal', 'hp')];
+  expect(selectAttackFirstCard(cards, [], 1, true)).toBe(1);
+  expect(selectAttackFirstCard(cards, [], 0.24, true)).toBe(2);
+  expect(selectAttackFirstCard([cards[0], card('new_skill', 'kaupe')], [], 1, true)).toBe(0);
+  expect(selectAttackFirstCard([cards[0], card('new_skill', 'bash')], [], 1, false)).toBe(1);
 });

@@ -135,6 +135,7 @@
           }
         }
       </p>
+      <ng-content />
       <button type="button" roButton variant="primary" data-upgrade [disabled]="!ready() || saving()" (click)="confirm.emit()">
         {{ 'npc.blacksmith.upgrade.title' | translate }}
       </button>
