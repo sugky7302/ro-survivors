@@ -165,6 +165,36 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     slot, nameKey, itemId: null, icon: '', quality: null, qualityCls: '', level: 0, state: 'empty',
   });
 
+  it('局內道具抽屜保留名稱與統計鈕，點擊外部才要求關閉', async () => {
+    const fixture = await render({ runItemSlotViews: [emptySlot('bag1', 'skill.picker.items')] });
+    const root: HTMLElement = fixture.nativeElement;
+    const close = vi.fn();
+    const toggle = vi.fn();
+    fixture.componentInstance.closeDrawer.subscribe(close);
+    fixture.componentInstance.toggleDrawer.subscribe(toggle);
+    fixture.componentRef.setInput('layout', 'portrait');
+    fixture.detectChanges();
+    const button = root.querySelector<HTMLButtonElement>('[data-battle-panel="items"]')!;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    fixture.componentRef.setInput('drawer', 'items');
+    fixture.detectChanges();
+    const drawer = root.querySelector<HTMLElement>('#battle-hud-drawer')!;
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(drawer.getAttribute('aria-label')).toBe(TestBed.inject(TranslateService).t('hud.drawer.items'));
+    expect(drawer.querySelector('header, .ro-window-close')).toBeNull();
+    expect(drawer.querySelector('#run-stats-btn')).toBeTruthy();
+    drawer.querySelector<HTMLElement>('#runitems')!.click();
+    button.querySelector('b')!.click();
+    expect(toggle).toHaveBeenCalledWith('items');
+    expect(close).not.toHaveBeenCalled();
+    document.body.click();
+    expect(close).toHaveBeenCalledTimes(1);
+    fixture.componentRef.setInput('drawer', 'quest');
+    fixture.detectChanges();
+    document.body.click();
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
   it('大直向的局內道具列只隨抽屜縮放，並沿用手機道具尺寸', async () => {
     const fixture = await render({ runItemSlotViews: [
       emptySlot('bag1', 'skill.picker.items'),

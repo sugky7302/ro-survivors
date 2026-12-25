@@ -84,6 +84,7 @@
 }
 
 .basic-info-row {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
@@ -727,7 +728,11 @@
 .hud-compact .hud-center { display: contents; }
 .hud-compact .boss-bar { grid-area: boss; inline-size: min(100%, 360px); }
 .hud-compact .basic-info { inline-size: auto; padding: 5px 0 5px 5px; }
-.hud-compact .basic-info-row { align-items: flex-start; }
+.hud-compact .basic-info-row {
+  /* 圓鈕留在網格預留的右欄，垂直位置跟隨頭像與血條所在的列。 */
+  --hud-pause-left: calc(100% + 2px);
+  align-items: flex-start;
+}
 .hud-compact .hud-portrait { inline-size: 43px; block-size: 43px; }
 .hud-compact .hud-lv { padding: 0 3px; bottom: -5px; font-size: 10px; }
 .hud-compact #lv { font-size: inherit; }
@@ -846,6 +851,7 @@
   overflow: hidden;
   pointer-events: auto;
 }
+.hud-drawer.items-drawer { grid-template-rows: minmax(0, 1fr); }
 .hud-drawer > header {
   display: flex;
   align-items: center;
@@ -924,6 +930,10 @@
 }
 .hud-landscape .basic-info {
   max-inline-size: calc(var(--landscape-top-width) - var(--hud-left) - 54px);
+}
+.hud-landscape .basic-info-row {
+  /* 橫向面板右緣由 --landscape-top-width 決定，保留 44px 點按區與 10px 留白。 */
+  --hud-pause-left: calc(var(--landscape-top-width) - var(--hud-left) - 5px - 44px - 10px);
 }
 .hud-landscape:has(.hud-drawer) {
   --landscape-field-width: calc(100% - var(--landscape-drawer-width) - 5px);
