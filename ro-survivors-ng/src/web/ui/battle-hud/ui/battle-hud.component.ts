@@ -95,7 +95,20 @@ const MAX_BOSS_ROWS = 6;
                   @if (compact()) { <ng-container [ngTemplateOutlet]="chestCost" /> }
                 </div>
               </div>
-              <ng-content select="[battleHudPause]" />
+              @if (showPause()) {
+                <button
+                  roButton type="button"
+                  class="tc-btn tc-pause"
+                  data-nosound="touch-ui"
+                  [attr.aria-label]="'battle.pause.title' | translate"
+                  (click)="pause.emit()"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>
+                    <rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>
+                  </svg>
+                </button>
+              }
             </div>
             @if (!compact()) {
               <ng-container [ngTemplateOutlet]="quest" />
@@ -164,7 +177,8 @@ const MAX_BOSS_ROWS = 6;
       }
       <ng-template #elapsedClock>
         @let time = clock();
-        <time id="timer" class="timer" [attr.datetime]="'PT' + time.elapsed + 'S'">{{ time.text }}</time>
+        <time id="timer" class="timer" [attr.datetime]="'PT' + time.mainSeconds + 'S'"
+          [attr.aria-label]="clockLabel()">{{ time.text }}</time>
       </ng-template>
       <ng-template #counters>
         <span class="chip" id="kills" data-testid="hud-kills">☠ {{ view().kills }}</span>
@@ -319,7 +333,7 @@ const MAX_BOSS_ROWS = 6;
         }
         <nav class="hud-dock" [attr.aria-label]="'hud.drawer.navigation' | translate">
           @for (panel of panels; track panel) {
-            @if (panel !== 'chat' || !replay()) {
+            @if ((panel !== 'chat' || (!replay() && showChat())) && (panel !== 'quest' || showQuest())) {
               <button roButton type="button" [attr.data-battle-panel]="panel"
                 [attr.aria-pressed]="drawer() === panel" [attr.aria-controls]="drawer() === panel ? 'battle-hud-drawer' : null"
                 [variant]="drawer() === panel ? 'primary' : 'default'" (click)="toggleDrawer.emit(panel)">
@@ -357,6 +371,18 @@ export class BattleHudComponent {
     const dps = this.damageTotals()?.totalDps;
     return dps === undefined ? null : this.damageNumber(dps);
   });
+
+  /** 顯示由戰鬥宿主處理的暫停操作。 */
+  readonly showPause = input(false);
+  /** 要求宿主暫停目前場次。 */
+  readonly pause = output<void>();
+  /** 宿主沒有聊天或任務資料時可省略入口。 */
+  readonly showChat = input(true);
+  readonly showQuest = input(true);
+  /** 有局內時限時，主計時器顯示剩餘時間。 */
+  readonly timeLimitMs = input<number>();
+  /** 可選的主計時器標籤。 */
+  readonly clockLabel = input<string>();
 
   /** 回放模式省略戰鬥聊天。 */
   readonly replay = input(false);
@@ -419,13 +445,14 @@ export class BattleHudComponent {
   /** 同時呈現經過時間及目前期限。撿寶期限優先於 MVP 期限。 */
   protected readonly clock = computed(() => {
     const { elapsedMs, mvpEnrageAtMs, lootUntilMs } = this.view();
-    const elapsed = Math.floor(elapsedMs / 1000);
+    const limit = this.timeLimitMs();
+    const mainSeconds = limit == null ? Math.floor(elapsedMs / 1000) : Math.max(0, Math.ceil((limit - elapsedMs) / 1000));
     const deadline = lootUntilMs ?? mvpEnrageAtMs;
     const mvp = lootUntilMs == null;
     const remaining = deadline == null ? 0 : Math.max(0, Math.ceil((deadline - elapsedMs) / 1000));
     return {
-      elapsed,
-      text: this.formatClock(elapsed),
+      mainSeconds,
+      text: this.formatClock(mainSeconds),
       countdown: deadline == null ? null : {
         seconds: remaining,
         text: this.formatClock(remaining),

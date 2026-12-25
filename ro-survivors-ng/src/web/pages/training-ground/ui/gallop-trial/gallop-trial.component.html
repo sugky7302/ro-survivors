@@ -1,47 +1,71 @@
-<main class="trial" aria-labelledby="gallop-title">
-  <header>
-    <h1 id="gallop-title">{{ 'training.gallop.title' | translate }}</h1>
-    @if (visible() && !report()) {
-      <progress [value]="elapsedSec()" [max]="durationSec" [attr.aria-label]="'training.gallop.time' | translate"></progress>
-      <button type="button" (click)="togglePause()">
-        {{ (paused() ? 'training.status.resume' : 'training.status.pause') | translate }}
-      </button>
-      <button type="button" (click)="finish()">{{ 'training.gallop.finish' | translate }}</button>
-    }
-  </header>
-  <section class="arena">
-    <battle-arena-canvas [visible]="visible()" />
-    <span #marker class="speed-marker" aria-hidden="true" hidden></span>
-    <span #beam class="pierce-beam" aria-hidden="true" hidden></span>
-    @if (!running()) {
-      <section class="panel" aria-labelledby="gallop-setup">
-        <h2 id="gallop-setup">{{ (choosing() ? 'training.gallop.chooseMode' : 'training.gallop.setup') | translate }}</h2>
+<main class="trial" data-ro-tooltip-region [style.--battle-ui-scale]="scale()"
+  [attr.aria-label]="'training.gallop.title' | translate">
+  <battle-arena-canvas [visible]="visible()" />
+  @if (visible() && hudView(); as view) {
+    <battle-hud [view]="view" [layout]="layout()" [drawer]="drawer()"
+      [showPause]="!paused() && !report()" [showChat]="false" [showQuest]="false"
+      [timeLimitMs]="durationMs" [clockLabel]="'training.gallop.time' | translate"
+      [damageTotals]="drawer() === 'damage' ? dpsView() : undefined"
+      [attr.inert]="paused() || report() ? '' : null"
+      (pause)="togglePause()" (runStats)="toggleStats()" (toggleStats)="toggleStats()"
+      (toggleDps)="toggleDps()" (toggleDrawer)="toggleDrawer($event)" (closeDrawer)="closeDrawer()">
+      @if (dpsOpen()) {
+        <dps-meter battleHudDps [embedded]="compact()" [view]="dpsView()" />
+      }
+      @if (statView(); as stats) {
+        <battle-stat-window battleHudStats class="trial-stats" [class.embedded]="compact()" [embedded]="compact()" [view]="stats" (close)="toggleStats()" />
+      }
+    </battle-hud>
+  }
+  <span #marker class="speed-marker" aria-hidden="true" hidden></span>
+  <span #beam class="pierce-beam" aria-hidden="true" hidden></span>
+  @if (!running()) {
+    <div class="trial-overlay">
+      <ro-window [windowTitle]="'training.gallop.title' | translate">
+        <h2>{{ (choosing() ? 'training.gallop.chooseMode' : 'training.gallop.setup') | translate }}</h2>
         <p>{{ 'training.gallop.location' | translate }}</p>
+        <p>{{ 'training.gallop.controls' | translate }}</p>
         @if (failed()) {
           <p role="alert">{{ 'training.errors.loadFailed' | translate }}</p>
         }
         <div class="actions">
-          <button type="button" data-mode="on" (click)="start(true)">{{ 'training.gallop.on' | translate }}</button>
-          <button type="button" data-mode="off" (click)="start(false)">{{ 'training.gallop.off' | translate }}</button>
+          <button roButton variant="primary" type="button" data-mode="on" (click)="start(true)">{{ 'training.gallop.on' | translate }}</button>
+          <button roButton type="button" data-mode="off" (click)="start(false)">{{ 'training.gallop.off' | translate }}</button>
           @if (!choosing()) {
-            <button type="button" data-mode="choose" (click)="choosing.set(true)">{{ 'training.gallop.playerChoice' | translate }}</button>
+            <button roButton type="button" data-mode="choose" (click)="choosing.set(true)">{{ 'training.gallop.playerChoice' | translate }}</button>
           }
         </div>
-      </section>
-    } @else if (!visible()) {
-      <p class="panel" role="status">{{ 'training.status.pendingArena' | translate }}</p>
-    } @else if (report(); as result) {
-      <section class="panel" aria-labelledby="gallop-report" aria-live="polite">
-        <h2 id="gallop-report">{{ 'training.gallop.results' | translate }}</h2>
-        <dl>
+      </ro-window>
+    </div>
+  } @else if (!visible()) {
+    <div class="trial-overlay" role="status">
+      <ro-window [windowTitle]="'training.gallop.title' | translate">{{ 'training.status.pendingArena' | translate }}</ro-window>
+    </div>
+  } @else if (report(); as result) {
+    <div class="trial-overlay">
+      <ro-window [windowTitle]="'training.gallop.results' | translate" role="dialog" aria-modal="true"
+        [attr.aria-label]="'training.gallop.results' | translate">
+        <dl id="gallop-report">
           <div><dt>{{ 'training.gallop.movement' | translate }}</dt><dd>{{ (result.movementRatio * 100).toFixed(0) }}%</dd></div>
           <div><dt>{{ 'training.gallop.ready' | translate }}</dt><dd>{{ result.readyCount }}</dd></div>
           <div><dt>{{ 'training.gallop.thrusts' | translate }}</dt><dd>{{ result.castCount }}</dd></div>
           <div><dt>{{ 'training.gallop.perThrust' | translate }}</dt><dd>{{ result.targetsPerCast.toFixed(1) }}</dd></div>
           <div><dt>{{ 'training.gallop.lost' | translate }}</dt><dd>{{ result.stoppedCount }}</dd></div>
         </dl>
-        <button type="button" (click)="reset()">{{ 'training.gallop.next' | translate }}</button>
-      </section>
-    }
-  </section>
+        <div class="actions">
+          <button roButton variant="primary" type="button" (click)="reset()">{{ 'training.gallop.next' | translate }}</button>
+        </div>
+      </ro-window>
+    </div>
+  } @else if (paused()) {
+    <div class="trial-overlay">
+      <ro-window class="pause-window" [windowTitle]="'battle.pause.title' | translate" role="dialog" aria-modal="true"
+        [attr.aria-label]="'battle.pause.title' | translate">
+        <div class="pause-actions">
+          <button roButton variant="primary" type="button" (click)="togglePause()">{{ 'training.status.resume' | translate }}</button>
+          <button roButton type="button" (click)="finish()">{{ 'training.gallop.finish' | translate }}</button>
+        </div>
+      </ro-window>
+    </div>
+  }
 </main>

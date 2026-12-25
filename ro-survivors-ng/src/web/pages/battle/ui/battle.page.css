@@ -9,16 +9,6 @@
     background: var(--ro-menu-backdrop);
   }
   .battle-loading { position: absolute; inset: 0; z-index: 54; display: grid; place-items: center; color: #fff; font-size: var(--fs-lg, 18px); }
-  .tc-btn { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; width: 46px; height: 46px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--ro-blue-3); line-height: 0; background: var(--hud-panel, rgba(18, 22, 42, 0.86)); border: 1px solid var(--ro-border); box-shadow: var(--hud-shadow, 0 2px 8px rgba(0, 0, 0, 0.35)); opacity: 0.88; transition: transform 0.08s; cursor: pointer; }
-  .tc-btn:active { transform: scale(0.92); color: #fff; background: var(--ro-title); }
-  .tc-btn svg { display: block; flex: none; }
-  .tc-pause {
-    position: absolute;
-    inset-block: 0;
-    left: var(--hud-pause-left, calc(50cqw + 130px - var(--hud-left)));
-    z-index: 2;
-    margin: auto 0;
-  }
   .battle-hud { position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
   .battle-announcements {
     position: relative;
@@ -142,10 +132,6 @@
 }
 
 
-.battle-hud.compact .tc-pause {
-  inline-size: 44px;
-  block-size: 44px;
-}
 .battle-hud.compact .battle-stats-panel { max-block-size: none; overflow: visible; }
 
 .battle-hud:not(.compact) :is(.endless-hud, .battle-announcements) { grid-area: auto; }

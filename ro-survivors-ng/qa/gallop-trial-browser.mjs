@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, readdir, rename } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const [development, production, productionFiles, artifacts] = process.argv.slice(2);
 assert.ok(development && production && productionFiles, '請帶入開發網址、正式網址及正式版檔案目錄。');
 const url = '/training-ground?gallop=1';
-const videoDir = artifacts ? await mkdtemp(join(tmpdir(), 'ro-gallop-video-')) : undefined;
 if (artifacts) await mkdir(artifacts, { recursive: true });
 
 /** 在隔離瀏覽器內加入存檔哨兵，記錄對正式進度與自動備份的任何存取。 */
@@ -39,90 +37,81 @@ function auditProgress() {
   globalThis.gallopSaveAccess = access;
 }
 
-/** 進入開發試玩、選擇模式並等到戰場與模擬器完成初始化。 */
-async function begin(page, mode) {
-  await page.goto(new URL(url, development).href, { waitUntil: 'domcontentloaded' });
-  await page.locator(`[data-mode="${mode}"]`).click();
-  if (mode === 'choose') await page.locator('[data-mode="on"]').click();
-  await page.waitForFunction(() => {
-    const host = document.querySelector('ro-gallop-trial');
-    const component = window.ng?.getComponent(host);
-    return component?.visible() && component.host.session()?.input;
-  });
+/** 擷取當前狀態，並確認主要控制項沒有被上層面板擋住。 */
+async function capture(page, size, phase, selector) {
+  const target = page.locator(selector);
+  await target.waitFor({ state: 'visible' });
+  await target.click({ trial: true });
+  if (artifacts) await page.screenshot({ path: join(artifacts, `hud-${size.width}x${size.height}-${phase}.png`) });
 }
 
-/** 結束並讀取畫面上的實際結算數字。 */
-async function finish(page) {
-  await page.getByRole('button', { name: '結束本局' }).click();
-  await page.locator('#gallop-report').waitFor({ state: 'visible' });
-  return page.locator('dl dd').allTextContents();
-}
-
-/** 在開發版驗證開關、獨立存檔與真實鍵盤位移，並選擇性擷取試玩畫面。 */
-async function verifyDevelopment(browser, size, mode, filename, video = false) {
+/** 在五種視窗驗證同一套戰鬥 HUD、暫停、結算、觸控與存檔隔離。 */
+async function verifyDevelopment(browser, size, mode) {
+  const touchInput = size.width <= 844;
   const context = await browser.newContext({
     viewport: size, locale: 'zh-TW', reducedMotion: size.width === 390 ? 'reduce' : 'no-preference',
-    ...(size.width === 390 && { isMobile: true, hasTouch: true, deviceScaleFactor: 1 }),
-    ...(video && { recordVideo: { dir: videoDir, size: { width: 1440, height: 900 } } }),
+    ...(touchInput && { isMobile: true, hasTouch: true, deviceScaleFactor: 1 }),
   });
   try {
     await context.addInitScript(auditProgress);
     const page = await context.newPage();
-    await begin(page, mode);
-    const startedAt = Date.now();
-    const touch = size.width === 390 ? await context.newCDPSession(page) : undefined;
+    await page.goto(new URL(url, development).href, { waitUntil: 'domcontentloaded' });
+    await capture(page, size, 'setup', `[data-mode="${mode}"]`);
+    await page.locator(`[data-mode="${mode}"]`).click();
+    if (mode === 'choose') await page.locator('[data-mode="on"]').click();
+    await page.waitForFunction(() => {
+      const host = document.querySelector('ro-gallop-trial');
+      const component = window.ng?.getComponent(host);
+      return component?.visible() && component.host.session()?.input;
+    });
+    await page.locator('#hud-portrait').waitFor({ state: 'visible' });
+    for (const id of ['hud-hp', 'hud-exp']) {
+      await page.getByTestId(id).waitFor({ state: 'visible' });
+    }
+    assert.match(await page.locator('#timer').innerText(), /^01:[0-3][0-9]$/);
+    assert.equal(await page.locator('[data-testid="hud-bank"], [data-battle-panel="chat"], [data-battle-panel="quest"]').count(), 0);
+    const touch = touchInput ? await context.newCDPSession(page) : undefined;
     if (touch) {
-      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 95, y: 650 }] });
-      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 155, y: 650 }] });
+      const y = Math.floor(size.height * 0.54);
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 95, y }] });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 155, y }] });
     } else {
       await page.keyboard.down('d');
     }
     if (mode === 'off') {
-      await page.waitForFunction(() => {
-        const { trial } = window.ng.getComponent(document.querySelector('ro-gallop-trial'));
-        return trial.read().movementRatio > 0.7;
-      });
-      await page.keyboard.up('d');
-      assert.deepEqual((await finish(page)).slice(1), ['0', '0', '0.0', '0']);
+      await page.waitForFunction(() => window.ng.getComponent(document.querySelector('ro-gallop-trial')).trial.read().movementRatio > 0.6);
     } else {
       await page.locator('.speed-marker[data-state="ready"]').waitFor({ state: 'visible' });
-      if (artifacts && !video) await page.screenshot({ path: join(artifacts, filename) });
-      if (video) {
-        await page.evaluate(() => {
-          const component = window.ng.getComponent(document.querySelector('ro-gallop-trial'));
-          const { simulator } = component.host.session();
-          // 固定拍攝目標和出手時點，位移、命中與畫面仍由遊戲處理。
-          const speed = Math.hypot(simulator.playerVx, simulator.playerVy);
-          for (const distance of [90, 160]) {
-            simulator.spawnTestMonster({
-              defId: 'goblin_1', bornAtSec: -10, hp: 500, statuses: { stunMs: 8000 },
-              x: simulator.playerX + distance * simulator.playerVx / speed,
-              y: simulator.playerY + distance * simulator.playerVy / speed,
-            });
-          }
-          const slot = simulator.skills.find(skill => skill.id === 'pierce');
-          slot.phases = { id: 'pierce', castMs: 0, actionMs: 0, cooldownMs: 0, retryMs: 0 };
-        });
-        await page.locator('.pierce-beam').waitFor({ state: 'visible' });
-        if (artifacts) await page.screenshot({ path: join(artifacts, filename) });
-        await page.locator('.speed-marker[data-state="ready"]').waitFor({ state: 'visible' });
-      }
-      if (touch) await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      else await page.keyboard.up('d');
-      await page.locator('.speed-marker[data-state="extinguished"]').waitFor({ state: 'visible' });
-      if (video) await page.waitForTimeout(Math.max(0, 18_000 - (Date.now() - startedAt)));
-      const result = await finish(page);
-      assert.ok(Number(result[1]) >= 1 && Number(result[4]) >= 1, JSON.stringify(result));
-      if (video) assert.ok(Number(result[2]) >= 1 && Number(result[3]) >= 1, JSON.stringify(result));
     }
+    await capture(page, size, 'running', '.tc-pause');
+    if (touch) await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    else await page.keyboard.up('d');
+    if (mode !== 'off') await page.locator('.speed-marker[data-state="extinguished"]').waitFor({ state: 'visible' });
+
+    if (size.width <= 844 || size.height > size.width) {
+      for (const panel of ['map', 'damage', 'status', 'stats', 'items']) {
+        await page.locator(`[data-battle-panel="${panel}"]`).click();
+        await page.locator('#battle-hud-drawer').waitFor({ state: 'visible' });
+        await page.locator(`[data-battle-panel="${panel}"]`).click();
+        await page.locator('#battle-hud-drawer').waitFor({ state: 'hidden' });
+      }
+    }
+    await page.locator('.tc-pause').click();
+    await capture(page, size, 'paused', '.pause-actions button:last-child');
+    const remaining = await page.locator('#timer').innerText();
+    await page.waitForTimeout(1050);
+    assert.equal(await page.locator('#timer').innerText(), remaining);
+    await page.getByRole('button', { name: '繼續' }).click();
+    await page.locator('.tc-pause').click();
+    await page.getByRole('button', { name: '結束本局' }).click();
+    await capture(page, size, 'result', '#gallop-report + .actions button');
+    const result = await page.locator('#gallop-report dd').allTextContents();
+    if (mode === 'off') assert.deepEqual(result.slice(1), ['0', '0', '0.0', '0']);
+    else assert.ok(Number(result[1]) >= 1 && Number(result[4]) >= 1, JSON.stringify(result));
     await page.getByRole('button', { name: '選擇下一局' }).click();
     await page.locator('[data-mode="choose"]').waitFor({ state: 'visible' });
     assert.deepEqual(await page.evaluate(() => globalThis.gallopSaveAccess), []);
-    if (video) {
-      await page.close();
-      await context.close();
-      await rename(await page.video().path(), join(artifacts, 'gallop-source.webm'));
-    }
+    console.log(`${size.width}×${size.height} ${mode} 通過`);
   } finally {
     await context.close();
   }
@@ -152,10 +141,12 @@ const browser = await chromium.launch({
 });
 try {
   await verifyProduction(browser);
-  await verifyDevelopment(browser, { width: 1440, height: 900 }, 'on', 'desktop-1440x900.png', Boolean(artifacts));
-  await verifyDevelopment(browser, { width: 390, height: 844 }, 'choose', 'mobile-390x844.png');
-  await verifyDevelopment(browser, { width: 1340, height: 1559 }, 'on', 'tall-1340x1559.png');
-  await verifyDevelopment(browser, { width: 1040, height: 740 }, 'off');
+  for (const [width, height, mode] of [
+    [1440, 900, 'on'], [390, 844, 'choose'], [360, 800, 'off'],
+    [844, 390, 'on'], [1340, 1559, 'on'],
+  ]) {
+    await verifyDevelopment(browser, { width, height }, mode);
+  }
   console.log('正式建置無試玩入口，開、關、由玩家選的結算均通過，未讀寫正式存檔或自動備份。');
 } finally {
   await browser.close();

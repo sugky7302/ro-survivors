@@ -6,21 +6,8 @@
   <battle-hud #hud class="battle-hud" [class.compact]="compactHud()" [class.dps-open]="dpsVisible()" [view]="hudView()" [damageTotals]="activeDrawer() === 'damage' ? dpsView() : undefined"
     [layout]="hudLayout()" [drawer]="activeDrawer()" [replay]="!!activeReplay()"
     (bank)="pressBank()" (toggleDps)="toggleDps()" (toggleStats)="toggleStatsWindow()"
+    [showPause]="canShowPause()" (pause)="togglePause()"
     (runStats)="toggleStatsWindow()" (toggleDrawer)="toggleDrawer($event)" (closeDrawer)="closeDrawer()">
-    @if (canShowPause()) {
-      <button
-        roButton battleHudPause type="button"
-        class="tc-btn tc-pause"
-        data-nosound="touch-ui"
-        [attr.aria-label]="'battle.pause.title' | translate"
-        (click)="togglePause()"
-      >
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>
-          <rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" stroke="none"/>
-        </svg>
-      </button>
-    }
     @if (dpsVisible()) {
       <dps-meter battleHudDps class="dps-meter" [embedded]="compactHud()" [view]="dpsView()" />
     }

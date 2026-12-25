@@ -1,14 +1,20 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DOCUMENT, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { BattlePhase, type BattleState } from '@game';
 import { createGallopTrial, GALLOP_TRIAL_DURATION_MS, GALLOP_TRIAL_SPAWN_CELL } from '@game/stages';
-import { BattleSessionHost, pageDamageNumberOptions } from '@web/adapters/battle';
-import { TranslatePipe } from '@web/adapters/locale';
+import { battlePortraitUrl, BattleSessionHost, pageDamageNumberOptions } from '@web/adapters/battle';
+import { TranslatePipe, TranslateService } from '@web/adapters/locale';
+import { ArenaPanelClock, buildHudView, buildStatView, type HudContext } from '@web/ui/arena-panels';
+import { BattleHudComponent, battleHudUiScale, resolveBattleHudLayout, type BattleHudDrawer, type BattleHudView } from '@web/ui/battle-hud';
+import { BattleStatWindowComponent, type BattleStatWindowView } from '@web/ui/battle-stat-window';
+import { DpsMeterComponent, type DpsView } from '@web/ui/dps-meter';
+import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
 import { BattleArenaCanvasComponent } from '@web/ui/game-canvas';
 
 /** 載入於開發版訓練場入口。場次僅接收合成資料，離開或重開時釋放所有遊戲資源。 */
 @Component({
   selector: 'ro-gallop-trial',
-  imports: [BattleArenaCanvasComponent, TranslatePipe],
+  imports: [BattleArenaCanvasComponent, BattleHudComponent, BattleStatWindowComponent, DpsMeterComponent,
+    RoButtonDirective, RoWindowComponent, TranslatePipe],
   providers: [BattleSessionHost],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './gallop-trial.component.html',
@@ -16,6 +22,11 @@ import { BattleArenaCanvasComponent } from '@web/ui/game-canvas';
 })
 export class GallopTrialComponent {
   private readonly host = inject(BattleSessionHost);
+  private readonly translate = inject(TranslateService);
+  private readonly document = inject(DOCUMENT);
+  private readonly hud = viewChild(BattleHudComponent);
+  private readonly panelClock = new ArenaPanelClock();
+  private portraitUrl = '';
   private readonly canvas = viewChild.required(BattleArenaCanvasComponent);
   private readonly marker = viewChild.required<ElementRef<HTMLElement>>('marker');
   private readonly beam = viewChild.required<ElementRef<HTMLElement>>('beam');
@@ -29,8 +40,19 @@ export class GallopTrialComponent {
   protected readonly paused = signal(false);
   protected readonly visible = signal(false);
   protected readonly failed = signal(false);
-  protected readonly elapsedSec = signal(0);
-  protected readonly durationSec = GALLOP_TRIAL_DURATION_MS / 1000;
+  protected readonly durationMs = GALLOP_TRIAL_DURATION_MS;
+  private readonly viewportWidth = signal(this.document.defaultView?.innerWidth ?? 0);
+  protected readonly layout = signal(this.readLayout());
+  protected readonly scale = computed(() => battleHudUiScale(this.layout(), this.viewportWidth()));
+  protected readonly compact = computed(() => this.layout() !== 'desktop');
+  protected readonly drawer = signal<BattleHudDrawer | null>(null);
+  private readonly desktopStatsOpen = signal(false);
+  private readonly desktopDpsOpen = signal(false);
+  private readonly statsOpen = computed(() => this.compact() ? this.drawer() === 'stats' : this.desktopStatsOpen());
+  protected readonly dpsOpen = computed(() => this.compact() ? this.drawer() === 'damage' : this.desktopDpsOpen());
+  protected readonly hudView = signal<BattleHudView | null>(null);
+  protected readonly statView = signal<BattleStatWindowView | null>(null);
+  protected readonly dpsView = signal<DpsView>({ entries: [], totalDamage: 0 });
   protected readonly report = signal<ReturnType<NonNullable<typeof this.trial>['read']> | null>(null);
 
   /** 用同一組入場資料重開，上一局的時間、事件與結果一併捨棄。 */
@@ -44,7 +66,11 @@ export class GallopTrialComponent {
       config, seed: config.seed, spawnCell: GALLOP_TRIAL_SPAWN_CELL, debugEvents: false, damageNumbers: pageDamageNumberOptions,
     }, {
       readOverlays: () => ({ reward: false, dropReveal: false, compactDrops: true, options: false, picker: false }),
-      requestPause: () => this.togglePause(),
+      requestPause: () => {
+        if (!this.paused() && this.drawer()) this.closeDrawer();
+        else if (!this.paused() && this.desktopStatsOpen()) this.toggleStats();
+        else this.togglePause();
+      },
       onHide: () => { if (!this.paused()) this.togglePause(); },
       onPaint: state => this.paint(state),
       onState: () => {},
@@ -53,8 +79,13 @@ export class GallopTrialComponent {
       onBattleEvents: () => {},
       onPresentationEvents: () => {},
       onCheckpoint: () => {},
-      onAppearance: () => {},
-      prepareTranslations: () => Promise.resolve(),
+      onAppearance: async (manifest, character, parts) => {
+        const url = await battlePortraitUrl(manifest, character.look, parts);
+        if (this.host.session() !== session) return;
+        this.portraitUrl = url;
+        this.refreshHud(session.state, true);
+      },
+      prepareTranslations: () => this.translate.preloadDomains(['stage']),
     });
     try {
       await session.mount();
@@ -62,6 +93,7 @@ export class GallopTrialComponent {
       session.simulator?.setAutoSelectSkills(true);
       session.simulator?.setAutoSelectChests(true);
       this.visible.set(session.visible());
+      this.refreshHud(session.state, true);
     } catch {
       if (this.host.session() !== session) return;
       this.reset();
@@ -79,7 +111,13 @@ export class GallopTrialComponent {
     this.paused.set(false);
     this.choosing.set(false);
     this.failed.set(false);
-    this.elapsedSec.set(0);
+    this.portraitUrl = '';
+    this.hudView.set(null);
+    this.statView.set(null);
+    this.drawer.set(null);
+    this.desktopStatsOpen.set(false);
+    this.desktopDpsOpen.set(false);
+    this.dpsView.set({ entries: [], totalDamage: 0 });
     this.report.set(null);
     this.marker().nativeElement.hidden = true;
     this.beam().nativeElement.hidden = true;
@@ -92,6 +130,7 @@ export class GallopTrialComponent {
     const wasPaused = this.paused();
     arena.state = arena.simulator.setPaused(!wasPaused);
     this.paused.set(arena.state.phase === BattlePhase.Paused);
+    this.refreshHud(arena.state, true);
   }
 
   /** 按下結束、死亡或到達時限時，把同一份單局統計留在畫面。 */
@@ -103,12 +142,81 @@ export class GallopTrialComponent {
     this.marker().nativeElement.hidden = this.beam().nativeElement.hidden = true;
   }
 
+  /** 讀取視窗實際尺寸，供共用 HUD 選擇手機、桌面或直長版。 */
+  private readLayout() {
+    const viewport = this.document.defaultView;
+    return viewport ? resolveBattleHudLayout(viewport.innerWidth, viewport.innerHeight) : 'desktop';
+  }
+
+  /** 跨越桌面與緊湊版時關閉原版型的面板。 */
+  @HostListener('window:resize')
+  protected resize(): void {
+    const next = this.readLayout();
+    this.viewportWidth.set(this.document.defaultView?.innerWidth ?? 0);
+    if ((next === 'desktop') !== !this.compact()) {
+      this.drawer.set(null);
+      this.desktopStatsOpen.set(false);
+      this.desktopDpsOpen.set(false);
+    }
+    this.layout.set(next);
+    this.refreshHud(this.host.session()?.state ?? null, true);
+  }
+
+  /** 緊湊版一次開啟一個抽屜，並以同一戰況立即更新。 */
+  protected toggleDrawer(panel: BattleHudDrawer): void {
+    this.drawer.set(this.drawer() === panel ? null : panel);
+    this.refreshHud(this.host.session()?.state ?? null, true);
+  }
+
+  /** 關閉目前抽屜，讓操作回到戰場。 */
+  protected closeDrawer(): void {
+    const panel = this.drawer();
+    if (panel) this.toggleDrawer(panel);
+  }
+
+  /** 桌面直接開啟小地圖旁的本局傷害面板。 */
+  protected toggleDps(): void {
+    this.desktopDpsOpen.update(open => !open);
+    this.refreshHud(this.host.session()?.state ?? null, true);
+  }
+
+  /** 共用角色按鈕依版型開啟面板或抽屜。 */
+  protected toggleStats(): void {
+    if (this.compact()) {
+      this.toggleDrawer('stats');
+      return;
+    }
+    this.desktopStatsOpen.update(open => !open);
+    this.refreshHud(this.host.session()?.state ?? null, true);
+  }
+
+  /** 發佈正式 HUD 的即時戰況。試玩沿用自動選卡，因此不提供手動開選單。 */
+  private refreshHud(state: BattleState | null, immediate = false): void {
+    const arena = this.host.session();
+    if (!arena || !state) return;
+    const statsOpen = this.statsOpen();
+    const showDps = this.dpsOpen();
+    const sample = this.panelClock.sample(state, immediate, statsOpen, showDps, this.dpsView().elapsedSec);
+    if (!sample) return;
+    const context: HudContext = {
+      state, simulator: arena.simulator, manifest: arena.manifest, baseInitConfig: arena.baseInitConfig,
+      stageId: state.wave.stageId, translate: this.translate, label: this.translate.translate.bind(this.translate),
+      mapId: arena.mapId, scene: arena.scene, story: arena.story, statsOpen, showDps,
+      portraitUrl: this.portraitUrl, zenyIconUrl: arena.zenyIconUrl, minimapUrl: arena.minimapUrl,
+    };
+    this.hudView.set({ ...buildHudView(context, state), banking: false, bankCount: 0 });
+    if (sample.dps) this.dpsView.set(sample.dps);
+    if (!statsOpen) this.statView.set(null);
+    else if (sample.stats || immediate) this.statView.set(buildStatView(context));
+  }
+
   /** 在場景完成投影後定位腳下燈與地面槍線，畫面提示不改變模擬時間。 */
   private paint(state: BattleState): void {
     const session = this.host.session();
     if (!session?.scene || !this.trial || this.report()) return;
     const at = state.wave.elapsedMs;
-    this.elapsedSec.set(Math.min(this.durationSec, Math.floor(at / 1000)));
+    this.hud()?.paintCooldowns(state.player.skills);
+    this.refreshHud(state);
     if (state.summary || state.player.dead || at >= GALLOP_TRIAL_DURATION_MS - 1e-6) {
       this.finish();
       return;
