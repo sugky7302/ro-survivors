@@ -113,8 +113,9 @@ ro-character-panel {
     box-shadow: 0 6px 20px #15284a30;
 
     .ro-title { position:relative; min-height:46px; justify-content:flex-start; padding-inline-end:52px; gap:6px; }
-    .ro-title::before { display:inline; content:'◆'; font-size:12px; color:#e8efff; }
+    .ro-title::before { display:none; }
     .ro-title .ro-title-text { min-width:0; }
+    .ro-title .ro-title-text::before { content:'◆'; margin-inline-end:6px; color:#e8efff; font-size:12px; }
     .cp-header { margin-inline-start: auto; gap: 4px; }
     .cp-header > * { min-width: 0; padding: 2px 8px; }
     .cp-tabrow, .cp-tab-body { padding-inline: var(--job-inset); }
@@ -140,7 +141,7 @@ ro-character-panel {
 
   @media (max-width: 880px) {
     .panel-window.cp-job .ro-title { padding-inline-end: 10px; }
-    .panel-window.cp-job .ro-title-text { flex-basis:calc(100% - 22px); padding-inline-end:38px; }
+    .panel-window.cp-job .ro-title-text { flex-basis:100%; padding-inline-end:38px; }
   }
   @media (max-width: 600px) {
     .panel-window.cp-job { width:calc(100% - 16px); --job-inset:10px; }
