@@ -58,9 +58,9 @@
   --ro-btn-hover-top: light-dark(#ffffff, #4a5a76);
   --ro-btn-hover-bottom: light-dark(#e9eefb, #52637f);
   --ro-btn-hover-border: light-dark(#6f8fd8, #a9bde0);
-  /* 主要按鈕：深色以強調色填滿，白字對比 ≥ 4.5:1。 */
+  /* 主要按鈕：頂端保留高光，文字區的白字對比至少為 4.5:1。 */
   --ro-btn-primary-top: light-dark(#a6c2f7, #4c6fc8);
-  --ro-btn-primary-mid: light-dark(#6f92e0, #4c6fc8);
+  --ro-btn-primary-mid: #4c6fc8;
   --ro-btn-primary-bottom: light-dark(#4d6fbf, #4160b6);
   --ro-btn-primary-border: light-dark(#2f4a8a, #8fb0f2);
   --ro-btn-primary-shadow: light-dark(#2f4a8a, #1b2740);

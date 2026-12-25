@@ -107,22 +107,30 @@
     border-color 0.15s;
 }
 
-.ro-btn:hover:not(:disabled, .active, .on, .sel, [aria-pressed="true"], [aria-selected="true"]) {
-  background: linear-gradient(var(--ro-btn-hover-top), var(--ro-btn-hover-bottom));
-  border-color: var(--ro-btn-hover-border);
+.ro-btn:hover:not(:where(:disabled, [aria-disabled="true"], .active, .on, .sel, [aria-pressed="true"], [aria-selected="true"])) {
+  --ro-btn-primary-fill: light-dark(#385cae, #3958a9);
+  --ro-btn-danger-fill: #a62f2f;
+
+  &:not(:where(.primary, .danger)) {
+    background: linear-gradient(var(--ro-btn-hover-top), var(--ro-btn-hover-bottom));
+    border-color: var(--ro-btn-hover-border);
+  }
 }
 
-.ro-btn:active:not(:disabled) {
+.ro-btn:active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(2px);
   box-shadow:
     0 0 var(--ro-btn-shadow),
     inset 0 1px var(--ro-btn-inset);
 }
 
+/* 亮色高光只佔上方 3px，避開小按鈕的文字區。 */
 .ro-btn.primary {
   color: #fff;
   background: linear-gradient(
-    var(--ro-btn-primary-top), var(--ro-btn-primary-mid) 50%, var(--ro-btn-primary-bottom));
+    var(--ro-btn-primary-top),
+    var(--ro-btn-primary-fill, var(--ro-btn-primary-mid)) 3px 50%,
+    var(--ro-btn-primary-bottom));
   border-color: var(--ro-btn-primary-border);
   text-shadow: 1px 1px 0 #1d2d57;
   box-shadow:
@@ -130,7 +138,7 @@
     inset 0 1px rgba(255, 255, 255, 0.55);
 }
 
-.ro-btn.primary:active:not(:disabled) {
+.ro-btn.primary:active:not(:disabled, [aria-disabled="true"]) {
   box-shadow:
     0 0 var(--ro-btn-primary-shadow),
     inset 0 1px rgba(255, 255, 255, 0.55);
@@ -138,7 +146,7 @@
 
 .ro-btn.danger {
   color: #fff;
-  background: linear-gradient(#e57c7c, #c44343 50%, #9b2c2c);
+  background: linear-gradient(#e57c7c, var(--ro-btn-danger-fill, #c44343) 3px 50%, #9b2c2c);
   border-color: #701d1d;
   text-shadow: 1px 1px 0 #4d1313;
   box-shadow:
@@ -169,6 +177,7 @@
   background: linear-gradient(var(--ro-btn-disabled-top), var(--ro-btn-disabled-bottom));
   border-color: var(--ro-btn-disabled-border);
   box-shadow: none;
+  text-shadow: none;
   opacity: 0.8;
   cursor: default;
   filter: grayscale(0.35);

@@ -10,8 +10,10 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(path.join(root, 'src/web/shared/styles/tokens.css'), 'utf8');
 
-/** 取得權杖的淺色與深色值；只支援 `light-dark(#hex, #hex)` 形式。 */
+/** 取得兩種主題的十六進位色碼，固定色在兩種主題下共用。 */
 function token(name) {
+  const fixed = new RegExp(`${name}:\\s*(#[a-f0-9]+);`, 'i').exec(css);
+  if (fixed) return { light: fixed[1], dark: fixed[1] };
   const match = new RegExp(`${name}:\\s*light-dark\\(([^,]+),\\s*([^)]+)\\)`).exec(css);
   assert.ok(match, `找不到權杖 ${name} 的 light-dark 值`);
   return { light: match[1].trim(), dark: match[2].trim() };
