@@ -17,7 +17,8 @@ import { TranslatePipe } from '@web/adapters/locale';
   template: `
     @if (windowTitle()) {
       <div class="ro-title">
-        <span class="ro-title-text">{{ windowTitle() }}</span>
+        <ng-content select="[roWindowTitleStart]" />
+        <span class="ro-title-text">{{ windowTitle() }}<ng-content select="[roWindowTitleSuffix]" /></span>
         <ng-content select="[roWindowHeaderExtra]" />
         @if (closable()) {
           <button
@@ -40,6 +41,10 @@ import { TranslatePipe } from '@web/adapters/locale';
     :host {
       display: flex;
       flex-direction: column;
+    }
+
+    .ro-title:has(> [roWindowTitleStart])::before {
+      display: none;
     }
 
     .ro-window-close {

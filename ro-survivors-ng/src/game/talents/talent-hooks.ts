@@ -630,14 +630,15 @@ export function resolveKaupeCounter(host: TalentHookActionHost, attacker?: HitHo
 }
 
 /**
- * 執行全部 8 個 `ha.hurt` 鉤子，回傳經天賦修正後的傷害值（0 表示完全吸收／擋下／免死）。
+ * 執行受擊天賦。新版將凱阿希回血量交給呼叫端，僅於本次受擊後存活時套用。
  * 對應 bundle：`#5, #6, #7, #31, #35, #44, #50, #51`。
  */
 export function runHurtHooks(
   host: TalentHookActionHost,
   incomingDamage: number,
   attacker?: HitHookTarget,
-): { readonly damage: number; readonly kaizelSaved: boolean } {
+  deferKaahiHeal = false,
+): { readonly damage: number; readonly kaizelSaved: boolean; readonly kaahiHeal?: number } {
   const { derived, stats, buffs, hookState, nowSec, rng } = host;
   let dmg = incomingDamage;
   if (dmg <= 0) return { damage: 0, kaizelSaved: false };
@@ -712,8 +713,11 @@ export function runHurtHooks(
     resolveKaupeCounter(host, attacker);
     return { damage: 0, kaizelSaved: false };
   }
+  let kaahiHeal: number | undefined;
   if (buffs.kaahi) {
-    host.healPlayer(host.playerMaxHp * (0.02 + queryTalentExt(derived, 'kaahiHeal')));
+    const amount = host.playerMaxHp * (0.02 + queryTalentExt(derived, 'kaahiHeal'));
+    if (deferKaahiHeal) kaahiHeal = amount;
+    else host.healPlayer(amount);
     const thorn = queryTalentExt(derived, 'kaahiThorn');
     if (thorn > 0 && attacker && !attacker.dead) {
       host.dealFlatDamage({
@@ -731,7 +735,7 @@ export function runHurtHooks(
     return { damage: 0, kaizelSaved: true };
   }
 
-  return { damage: dmg, kaizelSaved: false };
+  return { damage: dmg, kaizelSaved: false, ...(kaahiHeal !== undefined && { kaahiHeal }) };
 }
 
 /**

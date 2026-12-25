@@ -6128,7 +6128,7 @@
   "merchant2Maximize": {
     "name": "Poder máximo",
     "description": {
-      "1": "Mammonita gasta 5 zeny al usarse (si los tienes) y entonces hace +35% de daño y un 15% de su daño a los enemigos a 1,5 m de su objetivo (crece con el alcance cuerpo a cuerpo). En la Endless Tower, donde no hay zeny, lo hace siempre sin gastar nada."
+      "1": "Mammonita gasta 5 zeny al usarse (si los tienes) y entonces hace +35% de daño y un 15% de su daño a los enemigos a 1,5 m de su objetivo (crece con el alcance cuerpo a cuerpo). En la Torre Infinita, donde no hay zeny, lo hace siempre sin gastar nada."
     }
   },
   "merchant2Melt": {

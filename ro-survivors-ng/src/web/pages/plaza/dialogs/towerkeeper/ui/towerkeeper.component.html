@@ -1,183 +1,247 @@
-<ro-expedition-window [heading]="'tower.keeper.towerGuardian' | translate" [closeLabel]="'tower.keeper.close' | translate" (closed)="close.emit()">
-  <nav expeditionSide class="stg-list" [attr.aria-label]="'tower.keeper.towerGuardian' | translate">
-    @for (tab of tabs(); track tab.id) {
-      <button class="stg-card tk-nav-card" type="button" [class.sel]="activeTab() === tab.id"
-        [attr.aria-current]="activeTab() === tab.id ? 'true' : null" [attr.data-tab]="tab.id"
-        (click)="selectTab(tab.id)">
-        <span class="stg-face"><img [src]="iconUrl(tab.icon)" alt="" /></span>
-        <span class="stg-card-info">
-          <b>{{ tab.label | translate }}</b>
-          <small>{{ tab.subtitle | translate: tab.args }}</small>
+<ro-window class="tk-window work-window" [windowTitle]="'tower.keeper.endlessTower' | translate"
+  [closable]="true" [padded]="false" [closeLabel]="'tower.keeper.close' | translate" (closed)="close.emit()">
+  <ro-sprite-preview roWindowTitleStart class="tk-guardian" sprite="npc_tower" [width]="24" [height]="36" aria-hidden="true" />
+  <small roWindowTitleSuffix class="tk-guardian-name">{{ 'tower.keeper.towerGuardian' | translate }}</small>
+  <span roWindowHeaderExtra class="tk-wallet" role="status">
+    {{ 'tower.keeper.nFreePoints' | translate: { n: number(availablePoints()) } }}
+  </span>
+
+  <div class="tk-shell">
+    <ro-tabs appearance="raised" idPrefix="tk" [ariaLabel]="'tower.keeper.endlessTower' | translate"
+      [tabs]="tabs()" [activeId]="activeTab()" (activeIdChange)="selectTab($event)" />
+    <div class="tk-scroll" #detail>
+      @for (tab of tabs(); track tab.id) {
+        <section class="tk-page" role="tabpanel" [id]="'tk-panel-' + tab.id"
+          [attr.aria-labelledby]="'tk-tab-' + tab.id" [hidden]="activeTab() !== tab.id">
+          @if (activeTab() === tab.id) {
+            @switch (tab.id) {
+              @case ('tower') {
+                <div class="tk-floor-top">
+                  <div class="tk-best-summary">
+                    @if (bestRecord(); as record) {
+                      {{ 'tower.keeper.bestRunSummary' | translate: { floor: record.floor, score: number(record.score) } }}
+                    } @else if (progress().best > 0) {
+                      {{ 'tower.keeper.bestFloor' | translate }} · {{ 'tower.keeper.floorN' | translate: { n: progress().best } }}
+                    } @else {
+                      {{ 'tower.keeper.noRecords' | translate }}
+                    }
+                  </div>
+                  <details class="tk-rules">
+                    <summary>{{ 'tower.keeper.rulesAndRewards' | translate }}</summary>
+                    <p>{{ 'tower.keeper.killNonstopChainCombosAndClimbFloorByFloorWit' | translate }}</p>
+                    <p>{{ 'tower.keeper.youStartWithTheseSkillsAtRank1ThereIsNoExpNoC' | translate }}</p>
+                  </details>
+                </div>
+
+                <div class="tk-map">
+                  <div class="tk-floor-picker tk-card">
+                    @if (canEnter()) {
+                        <div class="tk-floor-current">
+                          <strong>{{ currentBlock().name | translate }}</strong>
+                          <label class="tk-floor-input">
+                            <span>{{ 'tower.keeper.floor' | translate }}</span>
+                            <input #floorInput type="number" min="1" [max]="maxFloor()" [value]="selectedFloor()"
+                              (input)="onFloorInput($event)" (change)="floorInput.value = selectedFloor().toString()" />
+                          </label>
+                          <span class="tk-muted">/ {{ maxFloor() }}</span>
+                        </div>
+                        @if (floorSpec(); as spec) {
+                          <p class="tk-floor-time">{{ (spec.mvp ? 'tower.keeper.mvpFloorTime' : 'tower.keeper.normalFloorTime') | translate: { n: spec.seconds } }}</p>
+                        }
+                    } @else if (!eligible()) {
+                      <strong>{{ 'tower.keeper.promotionLocked' | translate }}</strong>
+                      <p>{{ 'tower.keeper.onlyCharactersWithA2ndJobCanEnterTheTower' | translate }}</p>
+                      <button type="button" roButton (click)="viewJob.emit()">{{ 'tower.keeper.viewJob' | translate }}</button>
+                    } @else {
+                      <strong>{{ 'tower.keeper.firstAreaLocked' | translate }}</strong>
+                      <p>{{ 'tower.keeper.theTowerIsClosedToYouDefeatTheMvpOfStageWithT' | translate: { stage: (floorBlocks[0].name | translate) } }}</p>
+                    }
+                  </div>
+
+                  <div class="tk-floors" role="group" [attr.aria-label]="'tower.keeper.towerFloors' | translate">
+                    @for (block of floorBlocks; track block.stageId) {
+                      @let locked = !eligible() || block.first > maxFloor();
+                      @let selected = !locked && currentBlock() === block;
+                      @let cleared = !locked && progress().best >= block.last;
+                      <button type="button" class="tk-floor" [class.locked]="locked" [class.sel]="selected"
+                        [class.cleared]="cleared" [attr.aria-pressed]="selected" [disabled]="locked"
+                        (click)="manualFloor.set(block.first)">
+                        <img [src]="blockArt(block.stageId)" alt="" />
+                        <strong>{{ block.name | translate }}</strong>
+                        <span class="tk-floor-meta">
+                          <small>{{ 'tower.keeper.floorsAB' | translate: { a: block.first, b: block.last } }}</small>
+                          @if (selected) {
+                            <span class="tk-state">{{ 'tower.keeper.floorN' | translate: { n: selectedFloor() } }} · {{ 'tower.keeper.selected' | translate }}</span>
+                          }
+                          @if (!selected || cleared) {
+                            <span class="tk-state">{{ (locked ? 'tower.keeper.locked' : cleared ? 'tower.keeper.cleared' : 'tower.keeper.areaOpen') | translate }}</span>
+                          }
+                        </span>
+                      </button>
+                    }
+                  </div>
+
+                  @if (eligible() && nextBlock(); as block) {
+                    <div class="tk-next tk-card">
+                      @if (canEnter()) {
+                        <strong>{{ 'tower.keeper.nextArea' | translate: { stage: (block.name | translate) } }}</strong>
+                      }
+                      <p>{{ 'tower.keeper.unlockArea' | translate: { mvp: nextMvpNames(), a: block.first, b: block.last } }}</p>
+                      <button type="button" roButton (click)="viewStage.emit(block.stageId)">
+                        {{ 'tower.keeper.viewRequirements' | translate }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+
+              @case ('skills') {
+                <div class="tk-card tk-skills">
+                  <h3>{{ 'tower.keeper.skillsForTheTower' | translate }} <span class="tk-count">{{ slotCount() }}/{{ skillLimit() }}</span></h3>
+                  <div class="tk-slots">
+                    @for (slot of skillSlots(); track $index) {
+                      @if (slot; as skill) {
+                        @let fixed = fixedSkills().includes(skill.id);
+                        <button class="tk-slot" type="button" roButton [disabled]="fixed" [roSkillTooltip]="skill.id"
+                          [attr.aria-label]="fixed ? (skillName(skill.id) | translate) + ' · ' + ('tower.keeper.fromATalent' | translate)
+                            : ('tower.keeper.removeSkill' | translate: { skill: (skillName(skill.id) | translate) })"
+                          (click)="toggleSkill(skill.id)">
+                          <img [src]="iconUrl(skill.icon)" alt="" />
+                          {{ skillName(skill.id) | translate }}
+                          <span aria-hidden="true">{{ fixed ? '🔒' : '×' }}</span>
+                        </button>
+                      } @else {
+                        <span class="tk-empty-slot">{{ 'tower.keeper.emptySlot' | translate }}</span>
+                      }
+                    }
+                  </div>
+                </div>
+                <div class="tk-card tk-skills">
+                  <h3>{{ 'tower.keeper.available' | translate }}</h3>
+                  <p class="tk-muted">{{ 'tower.keeper.skillRequirements' | translate }}</p>
+                  <div class="tk-tiles">
+                    @for (skill of skillPool(); track skill.id) {
+                      @let fixed = fixedSkills().includes(skill.id);
+                      @let selected = fixed || chosenSkills().includes(skill.id);
+                      <button type="button" roButton class="tk-tile" [class.on]="selected"
+                        [disabled]="fixed || (!selected && slotCount() >= skillLimit())"
+                        [attr.aria-pressed]="selected" [attr.data-skill]="skill.id" [roSkillTooltip]="skill.id"
+                        (click)="toggleSkill(skill.id)">
+                        <img [src]="iconUrl(skill.icon)" alt="" />
+                        <span><b>{{ skillName(skill.id) | translate }}</b><small>{{ (fixed ? 'tower.keeper.fromATalent' : selected ? 'tower.keeper.selected' : 'tower.keeper.availableSkill') | translate }}</small></span>
+                        @if (selected) { <span aria-hidden="true">{{ fixed ? '🔒' : '✓' }}</span> }
+                      </button>
+                    }
+                  </div>
+                  @if (saveError()) {
+                    <p role="alert">{{ 'tower.keeper.couldnTSaveTheChanges' | translate }}</p>
+                  }
+                </div>
+                <p class="tk-muted">{{ 'tower.keeper.youStartWithTheseSkillsAtRank1ThereIsNoExpNoC' | translate }}</p>
+              }
+
+              @case ('upgrades') {
+                <div class="tk-upgrades">
+                  @for (group of upgradeGroups; track group.label) {
+                    <section class="tk-card tk-upgrade-group">
+                      <h3>{{ group.label | translate }}</h3>
+                      @for (item of group.items; track item.id) {
+                        @let cost = upgradeCost(item.id);
+                        <div class="tk-upgrade">
+                          <span><b>{{ item.nameKey | translate }}</b> {{ progress().ups[item.id] ?? 0 }} / {{ item.maximum }}</span>
+                          <button type="button" roButton [disabled]="!canBuyUpgrade(item.id, item.maximum)"
+                            [attr.aria-labelledby]="'tk-upgrade-' + item.id" (click)="requestUpgrade.emit(item.id)">
+                            <span class="tk-sr-only" [id]="'tk-upgrade-' + item.id">
+                              {{ item.nameKey | translate }} ·
+                              {{ (cost > availablePoints() ? 'tower.keeper.insufficientTowerPoints' : cost ? 'tower.keeper.buyRank' : 'tower.keeper.maxed') | translate: { n: number(cost) } }}
+                            </span>
+                            {{ (cost > availablePoints() ? 'tower.keeper.insufficientTowerPoints' : cost ? 'tower.keeper.buyRank' : 'tower.keeper.maxed') | translate: { n: number(cost) } }}
+                          </button>
+                        </div>
+                      }
+                    </section>
+                  }
+                </div>
+              }
+
+              @case ('records') {
+                <section class="tk-card tk-best">
+                  <h3>{{ 'tower.keeper.bestRun' | translate }}</h3>
+                  @if (bestRecord(); as record) {
+                    <p>{{ 'tower.keeper.bestRunSummary' | translate: { floor: record.floor, score: number(record.score) } }} · {{ date(record.clearedAt) }}</p>
+                  } @else {
+                    <p>{{ 'tower.keeper.noRecords' | translate }}</p>
+                  }
+                  @if (progress().best > 0 && progress().best !== bestRecord()?.floor) {
+                    <p>{{ 'tower.keeper.bestFloor' | translate }} · {{ 'tower.keeper.floorN' | translate: { n: progress().best } }}</p>
+                  }
+                </section>
+                <section class="tk-replays">
+                  <h3>{{ 'tower.keeper.localReplays' | translate }}</h3>
+                  @for (item of replays(); track item.id) {
+                    <div class="tk-replay-row">
+                      <span [id]="'tk-replay-' + $index">
+                        {{ 'tower.keeper.replayRunSummary' | translate: { floor: item.floor, score: number(item.score) } }} · {{ date(item.startedAt) }}
+                      </span>
+                      <button type="button" roButton class="tk-replay" id="tk-play-{{ $index }}"
+                        [attr.aria-labelledby]="'tk-play-' + $index + ' tk-replay-' + $index" (click)="replay.emit(item.id)">
+                        {{ 'tower.keeper.playReplay' | translate }}
+                      </button>
+                    </div>
+                  } @empty {
+                    <p>{{ 'tower.keeper.noLocalReplays' | translate }}</p>
+                  }
+                </section>
+              }
+            }
+          }
+        </section>
+      }
+    </div>
+
+    @if (activeTab() === 'tower' && canEnter() && floorSpec(); as spec) {
+      <footer class="tk-actions">
+        <span>
+          {{ 'tower.keeper.floorN' | translate: { n: selectedFloor() } }}
+          <span class="tk-footer-time"> · {{ (spec.mvp ? 'tower.keeper.mvpFloorTime' : 'tower.keeper.normalFloorTime') | translate: { n: spec.seconds } }}</span>
         </span>
-      </button>
-    }
-  </nav>
-
-  <div expeditionDetail #detail>
-    @switch (activeTab()) {
-      @case ('tower') {
-        <header class="stg-banner tk-banner">
-          <span class="stg-banner-lv">{{ 'tower.keeper.labelpisosDe1Minuto' | translate }}</span>
-          <ro-sprite-preview class="stg-banner-mvp" sprite="npc_tower" [width]="144" [height]="166" />
-          <dl class="tk-chips">
-            <div><dt>{{ 'tower.keeper.bestScore' | translate }}</dt><dd>{{ bestRecord()?.score ?? 0 }}</dd></div>
-            <div><dt>{{ 'tower.keeper.bestFloor' | translate }}</dt><dd>{{ progress().best }}</dd></div>
-            <div><dt>{{ 'tower.keeper.towerPoints' | translate }}</dt><dd>{{ availablePoints() }}</dd></div>
-          </dl>
-          <div class="stg-banner-text">
-            <h3>{{ 'tower.keeper.endlessTower' | translate }}</h3>
-            <p>{{ 'tower.keeper.killNonstopChainCombosAndClimbFloorByFloorWit' | translate }}</p>
-          </div>
-        </header>
-
-        <section class="stg-sec tk-entry">
-          @if (!eligible()) {
-            <p class="ro-shortage">{{ 'tower.keeper.onlyCharactersWithA2ndJobCanEnterTheTower' | translate }}</p>
-          } @else if (maxFloor() <= 0) {
-            <p class="ro-shortage">{{ 'tower.keeper.theTowerIsClosedToYouDefeatTheMvpOfStageWithT' | translate: { stage: (firstStage | translate) } }}</p>
-          } @else {
-            <div class="tk-floor-row">
-              <label>
-                {{ 'tower.keeper.floor' | translate }}
-                <input type="number" min="1" [max]="maxFloor()" [value]="selectedFloor()" (input)="onFloorInput($event)" />
-                <small>/ {{ maxFloor() }}</small>
-              </label>
-              <button type="button" roButton variant="primary" class="tk-enter" (click)="enterTower.emit(selectedFloor())">
-                {{ 'tower.keeper.playFloorN' | translate: { n: selectedFloor() } }}
-              </button>
-            </div>
+        <button type="button" roButton variant="primary" class="tk-enter" (click)="enterTower.emit(selectedFloor())">
+          {{ 'tower.keeper.playFloorN' | translate: { n: selectedFloor() } }}
+        </button>
+      </footer>
+    } @else if (activeTab() === 'upgrades') {
+      <footer class="tk-actions">
+        <div>
+          <p>{{ 'tower.keeper.spentTowerPoints' | translate: { n: number(progress().spent) } }} · {{ 'tower.keeper.kafraPoints' | translate }} {{ number(kafra()) }}</p>
+          @if (!canReset()) {
+            <p class="tk-muted">{{ (progress().spent <= 0 ? 'tower.keeper.noSpentPoints' : 'tower.keeper.insufficientResetKafra') | translate: { n: number(resetCost) } }}</p>
           }
-        </section>
-
-        <section class="stg-sec">
-          <h4>{{ 'tower.keeper.towerFloors' | translate }}</h4>
-          <div class="tk-floors">
-            @for (block of floorBlocks; track block.first) {
-              <button type="button" class="tk-floor" [class.locked]="!eligible() || block.first > maxFloor()"
-                [class.sel]="selectedFloor() >= block.first && selectedFloor() <= block.last"
-                [attr.aria-pressed]="selectedFloor() >= block.first && selectedFloor() <= block.last"
-                [disabled]="!eligible() || block.first > maxFloor()" [style.--floor-art]="blockArt(block.stageId)"
-                (click)="selectedFloor.set(block.first)">
-                <strong>{{ block.name | translate }}</strong>
-                <small>{{ 'tower.keeper.floorsAB' | translate: { a: block.first, b: block.last } }}</small>
-                @if (!eligible() || block.first > maxFloor()) {
-                  <span class="tk-lock" [attr.aria-label]="'tower.keeper.locked' | translate">🔒</span>
-                } @else if (progress().best >= block.last) {
-                  <span class="tk-lock" [attr.aria-label]="'tower.keeper.cleared' | translate">✓</span>
-                }
-              </button>
-            }
-          </div>
-        </section>
-      }
-
-      @case ('skills') {
-        <section class="stg-sec">
-          <h4>{{ 'tower.keeper.skillsForTheTower' | translate }} <span class="tk-count">{{ slotCount() }}/{{ skillLimit() }}</span></h4>
-          <div class="tk-slots">
-            @for (slot of skillSlots(); track $index) {
-              @if (slot; as skill) {
-                <button class="tk-slot on" type="button" [disabled]="fixedSkills().includes(skill.id)"
-                  [attr.aria-label]="skillName(skill.id) | translate" [roSkillTooltip]="skill.id"
-                  (click)="toggleSkill(skill.id)">
-                  <img [src]="iconUrl(skill.icon)" alt="" />
-                </button>
-              } @else {
-                <span class="tk-slot" aria-hidden="true"></span>
-              }
-            }
-          </div>
-        </section>
-        <section class="stg-sec">
-          <h4>{{ 'tower.keeper.available' | translate }}</h4>
-          <div class="tk-tiles">
-            @for (skill of skillPool(); track skill.id) {
-              @let fixed = fixedSkills().includes(skill.id);
-              @let selected = fixed || chosenSkills().includes(skill.id);
-              <button type="button" class="tk-tile" [class.on]="selected" [disabled]="fixed || (!selected && slotCount() >= skillLimit())"
-                [attr.aria-pressed]="selected" [attr.data-skill]="skill.id" [roSkillTooltip]="skill.id" (click)="toggleSkill(skill.id)">
-                <img [src]="iconUrl(skill.icon)" alt="" />
-                <span><b>{{ skillName(skill.id) | translate }}</b><small>{{ (fixed ? 'tower.keeper.fromATalent' : 'tower.keeper.on') | translate }}</small></span>
-                @if (selected) { <span aria-hidden="true">{{ fixed ? '🔒' : '✓' }}</span> }
-              </button>
-            }
-          </div>
-          @if (saveError()) {
-            <p role="alert">{{ 'tower.keeper.couldnTSaveTheChanges' | translate }}</p>
-          }
-        </section>
-        <section class="stg-sec">
-          <p>{{ 'tower.keeper.youStartWithTheseSkillsAtRank1ThereIsNoExpNoC' | translate }}</p>
-        </section>
-      }
-
-      @case ('upgrades') {
-        <section class="stg-sec">
-          <div class="tk-upgrade-heading">
-            <h4>{{ 'tower.keeper.towerUpgrades' | translate }}</h4>
-            <span>{{ 'tower.keeper.nFreePoints' | translate: { n: availablePoints() } }}</span>
-          </div>
-          <div class="tk-tiles">
-            @for (item of upgrades; track item.id) {
-              <button type="button" class="tk-tile tk-upgrade" [disabled]="!canBuyUpgrade(item.id, item.maximum)"
-                (click)="requestUpgrade.emit(item.id)">
-                <span>
-                  <b>{{ item.nameKey | translate }}</b>
-                  <small>{{ progress().ups[item.id] ?? 0 }}/{{ item.maximum }}</small>
-                </span>
-                @if (upgradeCost(item.id); as cost) {
-                  <small><span [class.ro-shortage]="cost > availablePoints()">
-                    {{ cost }} {{ 'tower.keeper.towerPoints' | translate }}
-                  </span></small>
-                } @else {
-                  <small>{{ 'tower.keeper.maxed' | translate }}</small>
-                }
-              </button>
-            }
-          </div>
-          <div class="tk-reset-row">
-            <span>{{ 'tower.keeper.kafraPoints' | translate }} {{ kafra() }}</span>
-            <button type="button" roButton class="tk-reset"
-              [disabled]="kafra() < resetCost || progress().spent <= 0" (click)="reset.emit()"
-              [title]="'tower.keeper.allUpgradesGoBackToRank0AndYouGetTheSpentPoin' | translate">
-              {{ 'tower.keeper.resetUpgrades' | translate }}
-              <b [class.ro-shortage]="progress().spent > 0 && kafra() < resetCost">
-                {{ resetCost }} {{ 'tower.keeper.kp' | translate }}
-              </b>
-            </button>
-          </div>
-        </section>
-      }
-
-      @case ('records') {
-        <section class="stg-sec tk-best">
-          <h4>{{ 'tower.keeper.bestScore' | translate }}</h4>
-          @if (bestRecord(); as record) {
-            <p>{{ 'tower.keeper.floorN' | translate: { n: record.floor } }} · {{ 'tower.keeper.score' | translate }} {{ record.score }} · {{ record.clearedAt | date: 'short' }}</p>
-          } @else {
-            <p>{{ 'tower.keeper.noRecords' | translate }}</p>
-          }
-        </section>
-        <section class="stg-sec tk-replays">
-          <h4>{{ 'tower.keeper.localReplays' | translate }}</h4>
-          @if (replays().length) {
-            <div class="tk-replay-list">
-              @for (item of replays(); track item.id) {
-                <button type="button" roButton class="tk-replay" (click)="replay.emit(item.id)">
-                  {{ 'tower.keeper.localReplay' | translate }} · {{ 'tower.keeper.floorN' | translate: { n: item.floor } }} · {{ 'tower.keeper.score' | translate }} {{ item.score }}
-                </button>
-              }
-            </div>
-          } @else {
-            <p>{{ 'tower.keeper.noLocalReplays' | translate }}</p>
-          }
-        </section>
-      }
+        </div>
+        <button #resetButton type="button" roButton variant="danger" class="tk-reset" [disabled]="!canReset()" (click)="showReset()">
+          {{ 'tower.keeper.resetUpgrades' | translate }}
+        </button>
+      </footer>
     }
   </div>
+</ro-window>
 
-  <ng-container expeditionFooter>
-    <span class="spacer"></span>
-    <button type="button" roButton class="tk-close" (click)="close.emit()">{{ 'tower.keeper.close' | translate }}</button>
-  </ng-container>
-</ro-expedition-window>
+<dialog #resetDialog class="tk-reset-dialog" aria-labelledby="tk-reset-heading" aria-describedby="tk-reset-refund tk-reset-cost"
+  (cancel)="finishReset(false, $event)">
+  <div class="tk-reset-body">
+    <section class="tk-reset-warning">
+      <h3 id="tk-reset-heading">{{ 'tower.keeper.confirmResetTitle' | translate }}</h3>
+      <p id="tk-reset-refund">
+        {{ 'tower.keeper.resetRefund' | translate: { refund: number(progress().spent), from: number(availablePoints()), to: number(availablePoints() + progress().spent) } }}
+      </p>
+    </section>
+    <p id="tk-reset-cost" class="tk-card">
+      {{ 'tower.keeper.resetKafraPreview' | translate: { cost: number(resetCost), balance: number(kafra() - resetCost) } }}
+    </p>
+    <div class="tk-reset-actions">
+      <button #resetCancel type="button" roButton class="tk-reset-cancel" (click)="finishReset(false)">{{ 'global.cancel' | translate }}</button>
+      <button type="button" roButton variant="danger" class="tk-reset-confirm" [disabled]="!canReset()" (click)="finishReset(true)">
+        {{ 'tower.keeper.confirmReset' | translate }}
+      </button>
+    </div>
+  </div>
+</dialog>

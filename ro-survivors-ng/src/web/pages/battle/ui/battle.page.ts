@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
 import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
 import { BattleArenaCanvasComponent } from '@web/ui/game-canvas';
@@ -69,7 +70,7 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 @Component({
   selector: 'app-battle',
   providers: [BattleSessionHost],
-  imports: [BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe, BattleStatWindowComponent],
+  imports: [NgTemplateOutlet, BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './battle.page.html',
   styleUrl: './battle.page.css',

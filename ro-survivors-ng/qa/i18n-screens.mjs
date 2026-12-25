@@ -127,14 +127,8 @@ async function scan(language, screens) {
           Array.from({ length: count }, (_, index) => index + 1));
       }
       if (npc === 'tower') {
-        const tabs = await cdp.evaluate(() => [...document.querySelectorAll('towerkeeper [data-tab]')]
-          .map((button) => button.dataset.tab));
-        assert.ok(tabs.length > 1, '塔樓應有多個頁籤。');
-        for (const id of tabs) {
-          const tab = `towerkeeper [data-tab="${id}"]`;
-          await selectNavigation(cdp, tab, 'aria-current');
-          await capture(cdp, screens, `tower.${id}`, selector);
-        }
+        await captureTabs(cdp, screens, 'tower', selector, 'towerkeeper [role=tab]',
+          ['tower', 'skills', 'upgrades', 'records']);
       }
       if (npc === 'librarian') {
         const sections = await cdp.evaluate(() => [...document.querySelectorAll('ro-wiki-dialog [data-section]')]

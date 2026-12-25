@@ -3,7 +3,7 @@
   @if (!sceneVisible() && !error()) {
     <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
   }
-  @if (touchDevice()) {
+  @if (touchDevice() && !activeReplay()) {
     <button
       type="button"
       class="tc-btn tc-pause"
@@ -48,13 +48,12 @@
       }
     </div>
   </div>
-  @if (endlessView(); as tower) {
-    <aside id="endless-hud" class="endless-hud">
+  <ng-template #towerStatus let-tower let-showSpeed="showSpeed">
       <div class="eh-row">
         <strong>{{ 'battle.ui.floorN' | translate: { n: tower.floor } }}</strong>
         <span class="eh-time">{{ formatClock(tower.timeLeftMs) }}</span>
         <span class="eh-score">{{ towerScoreText(tower) }}</span>
-        @if (!activeReplay()) {
+        @if (showSpeed) {
           <button
             type="button"
             id="speed-btn"
@@ -75,12 +74,18 @@
       @if (tower.announcementKey) {
         <div class="eh-announce">{{ tower.announcementKey | translate: towerAnnouncementArgs(tower.announcementArgs) }}</div>
       }
-    </aside>
-    @if (tower.combo >= 2) {
-      <aside id="endless-combo" class="endless-combo">
-        <b>{{ tower.combo }}</b>
-        <span>×{{ tower.comboMult.toFixed(1) }}</span>
+  </ng-template>
+  @if (endlessView(); as tower) {
+    @if (!activeReplay()) {
+      <aside id="endless-hud" class="endless-hud">
+        <ng-container *ngTemplateOutlet="towerStatus; context: { $implicit: tower, showSpeed: true }" />
       </aside>
+      @if (tower.combo >= 2) {
+        <aside id="endless-combo" class="endless-combo">
+          <b>{{ tower.combo }}</b>
+          <span>×{{ tower.comboMult.toFixed(1) }}</span>
+        </aside>
+      }
     }
   }
   @if (activeReplay(); as demo) {
@@ -94,7 +99,16 @@
       (seek)="seekReplay($event)"
       (speedChange)="setReplaySpeed($event)"
       (exit)="backToTown()"
-    />
+    >
+      <div replayTowerStatus class="replay-tower-status">
+        @if (endlessView(); as tower) {
+          <ng-container *ngTemplateOutlet="towerStatus; context: { $implicit: tower, showSpeed: false }" />
+          @if (tower.combo >= 2) {
+            <span>{{ 'battle.replay.combo' | translate }} {{ tower.combo }} · ×{{ tower.comboMult.toFixed(1) }}</span>
+          }
+        }
+      </div>
+    </battle-demo-bar>
   }
   @if (sceneVisible() && dialogue(); as line) {
     <battle-story-dialogue [line]="line" (advance)="advanceStory()" />

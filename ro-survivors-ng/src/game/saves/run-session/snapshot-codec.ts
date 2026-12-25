@@ -107,6 +107,7 @@ export function isRunSnapshotV1(value: unknown, isStage: (id: string) => boolean
   if (value['affixTierRules'] !== undefined && value['affixTierRules'] !== 1) return false;
   if (value['gearEffectRules'] !== undefined && value['gearEffectRules'] !== 1 && value['gearEffectRules'] !== 2) return false;
   if (value['zeroDamageSkillRules'] !== undefined && value['zeroDamageSkillRules'] !== 1) return false;
+  if (value['kaahiPostHitHealRules'] !== undefined && value['kaahiPostHitHealRules'] !== 1) return false;
   if (value['deadTargetMultiHitRules'] !== undefined && value['deadTargetMultiHitRules'] !== 1) return false;
   if (value['meatPickupRules'] !== undefined && value['meatPickupRules'] !== 1) return false;
   const loadout = value['forgeLoadout'];
