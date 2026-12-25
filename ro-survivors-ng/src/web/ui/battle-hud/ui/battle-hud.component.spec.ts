@@ -126,15 +126,15 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('[data-testid="hud-hp-text"]')?.textContent?.trim()).toBe('100 / 100 +25');
 
-    for (const [fillSelector, shieldSelector] of [
-      ['.bar.hp > div:first-child', '[data-testid="hud-shield"]'],
-      ['#player-bar .pb-fill', '[data-testid="hud-player-shield"]'],
+    for (const [fillSelector, shieldSelector, lightness] of [
+      ['.bar.hp > div:first-child', '[data-testid="hud-shield"]', '48%'],
+      ['#player-bar .pb-fill', '[data-testid="hud-player-shield"]', '56%'],
     ]) {
       const fill = root.querySelector<HTMLElement>(fillSelector)!;
       const shield = root.querySelector<HTMLElement>(shieldSelector)!;
       expect(fill.style.getPropertyValue('--hp-h')).toBe('140');
       expect(fill.style.getPropertyValue('--hp-s')).toBe('88%');
-      expect(fill.style.getPropertyValue('--hp-l')).toBe('56%');
+      expect(fill.style.getPropertyValue('--hp-l')).toBe(lightness);
       expect(fill.style.width).toBe('80%');
       expect(shield.style.insetInlineStart).toBe(fill.style.width);
       expect(shield.style.width).toBe('20%');

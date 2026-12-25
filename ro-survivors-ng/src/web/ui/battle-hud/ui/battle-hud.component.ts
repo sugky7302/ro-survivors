@@ -15,7 +15,7 @@ import { TranslatePipe } from '@web/adapters/locale';
 import { RoButtonDirective, RoQualityTooltipDirective } from '@web/ui/controls';
 import type { BattleHudView, PlayerStatusHudView } from '../model/battle-hud.view';
 import type { CooldownSample } from '../model/cooldown-progress';
-import { hpBarTone, playerBarSegments } from '../model/hp-bar-color';
+import { avatarHpBarTone, hpBarTone, playerBarSegments } from '../model/hp-bar-color';
 import type { BattleHudDrawer, BattleHudLayout } from '../model/battle-hud-layout';
 import { BattleHudBottomBarComponent } from './battle-hud-bottom-bar.component';
 import { BattleHudMinimapComponent } from './battle-hud-minimap.component';
@@ -79,9 +79,9 @@ const MAX_BOSS_ROWS = 6;
                   [attr.aria-valuemax]="view().maxHp" [attr.aria-valuenow]="view().hp" [attr.aria-valuetext]="playerHpText()">
                   <div
                     [style.width.%]="hpSegments().hp"
-                    [style.--hp-h]="hpTone().h"
-                    [style.--hp-s]="hpTone().s + '%'"
-                    [style.--hp-l]="hpTone().l + '%'"
+                    [style.--hp-h]="avatarHpTone().h"
+                    [style.--hp-s]="avatarHpTone().s + '%'"
+                    [style.--hp-l]="avatarHpTone().l + '%'"
                   ></div>
                   @if (hpSegments().shield > 0) {
                     <div class="shield-fill" data-testid="hud-shield" [style.width.%]="hpSegments().shield" [style.inset-inline-start.%]="hpSegments().hp"></div>
@@ -469,6 +469,9 @@ export class BattleHudComponent {
 
   /** 色調只由實際生命比例決定。 */
   protected readonly hpTone = computed(() => hpBarTone(this.hpPct() / 100));
+
+  /** 頭像血條沿用共用色階，並在接近滿血時降低亮度。 */
+  protected readonly avatarHpTone = computed(() => avatarHpBarTone(this.hpPct() / 100));
 
   /** 玩家血量與護盾分開顯示。 */
   protected playerHpText(): string {
