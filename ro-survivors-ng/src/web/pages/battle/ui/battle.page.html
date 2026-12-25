@@ -64,18 +64,16 @@
         }
       </div>
     </div>
-    @if (endlessView(); as tower) {
-      @if (!activeReplay()) {
-        <aside battleHudTower id="endless-hud" class="endless-hud">
-          <ng-container *ngTemplateOutlet="towerStatus; context: { $implicit: tower, showSpeed: true }" />
-          @if (tower.combo >= 2) {
-            <aside id="endless-combo" class="endless-combo">
-              <b>{{ tower.combo }}</b>
-              <span>×{{ tower.comboMult.toFixed(1) }}</span>
-            </aside>
-          }
-        </aside>
-      }
+    @if (!activeReplay() && endlessView(); as tower) {
+      <aside battleHudTower id="endless-hud" class="endless-hud">
+        <ng-container *ngTemplateOutlet="towerStatus; context: { $implicit: tower, showSpeed: true }" />
+        @if (tower.combo >= 2) {
+          <aside id="endless-combo" class="endless-combo">
+            <b>{{ tower.combo }}</b>
+            <span>×{{ tower.comboMult.toFixed(1) }}</span>
+          </aside>
+        }
+      </aside>
     }
   </battle-hud>
   @if (sceneVisible() && !activeReplay() && !compactHud()) {
