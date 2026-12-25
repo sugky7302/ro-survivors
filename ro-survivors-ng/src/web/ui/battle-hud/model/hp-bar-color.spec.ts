@@ -1,17 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { hpBarTone, playerBarSegments } from './hp-bar-color';
+import { avatarHpBarTone, hpBarTone, playerBarSegments } from './hp-bar-color';
 
 describe('玩家血條顏色與護盾', () => {
-  it('半血維持亮藍，半血以下切換到暖色', () => {
-    expect(hpBarTone(0.5)).toEqual({ h: 212, s: 85, l: 54 });
-    expect(hpBarTone(0.45)).toEqual({ h: 32.8, s: 100, l: 54.4 });
-    expect(hpBarTone(1)).toEqual({ h: 212, s: 85, l: 62 });
+  it.each([
+    [1, { h: 140, s: 88, l: 56 }],
+    [0.75, { h: 123.75, s: 88, l: 54.75 }],
+    [0.6, { h: 114, s: 88, l: 54 }],
+    [0.5, { h: 53, s: 100, l: 54 }],
+  ])('生命比例 %s 使用鮮綠至亮黃的色調', (ratio, tone) => {
+    expect(hpBarTone(ratio)).toEqual(tone);
+  });
+
+  it('半血至四分之一血之間經橘色銜接亮紅', () => {
+    const tone = hpBarTone(0.35);
+    expect(tone.h).toBeCloseTo(21.2);
+    expect(tone.s).toBe(100);
+    expect(tone.l).toBeCloseTo(58.8);
   });
 
   it('四分之一血與更低血量使用亮紅', () => {
-    expect(hpBarTone(0.3)).toEqual({ h: 17.2, s: 100, l: 55.6 });
     expect(hpBarTone(0.25)).toEqual({ h: 0, s: 100, l: 62 });
     expect(hpBarTone(0)).toEqual({ h: 0, s: 100, l: 62 });
+  });
+
+  it('頭像由四分之三血平順加深至滿血，保留共用色相與飽和度', () => {
+    expect(avatarHpBarTone(1)).toEqual({ ...hpBarTone(1), l: 44 });
+    expect(avatarHpBarTone(0.875)).toEqual({ ...hpBarTone(0.875), l: hpBarTone(0.875).l - 6 });
+    expect(avatarHpBarTone(0.7505).l).toBeCloseTo(hpBarTone(0.7505).l, 3);
+    for (const ratio of [0.75, 0.6, 0.5, 0.35, 0.25, 0.18]) {
+      expect(avatarHpBarTone(ratio)).toEqual(hpBarTone(ratio));
+    }
   });
 
   it('只有護盾時將護盾貼齊血條起點', () => {

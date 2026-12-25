@@ -90,6 +90,11 @@
   width: 100%;
 }
 
+@media (orientation: landscape) and (hover: hover) and (pointer: fine) {
+  /* 暫停鈕由戰鬥頁投影，仍依共用 HUD 的桌面版型決定是否顯示。 */
+  :host ::ng-deep .hud:not(.hud-compact) .basic-info-row > .tc-pause { display: none; }
+}
+
 .hud-portrait {
   position: relative;
   z-index: 1;

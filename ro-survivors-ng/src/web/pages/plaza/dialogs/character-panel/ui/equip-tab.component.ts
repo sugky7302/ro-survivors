@@ -15,13 +15,14 @@ import {
   signal,
   type TemplateRef,
 } from '@angular/core';
+import { formatRewardPercent } from './stat-tooltip';
 import { gearStatTotals } from './gear-comparison';
 import { ItemPagesComponent, itemPages } from './item-pages.component';
 import { NgTemplateOutlet } from '@angular/common';
 import type { AccountStash, GearInstance, WornCosmetics } from '@game/inventory';
 import { PRIMARY_STATS, type Character } from '@game/characters';
 import {
-  canEquipInSlot, getCardSlotCount,
+  canEquipInSlot, computeDerivedCombatStats, equipGearItem, getCardSlotCount,
   getEquipmentById, canJobEquipItem, findOtherHolderName, canManageGearSockets,
 } from '@game/equipment';
 import {
@@ -93,7 +94,7 @@ interface ComparisonRowVm {
   readonly current: string;
   readonly next: string;
   readonly delta: string;
-  readonly up: boolean;
+  readonly up?: boolean;
 }
 
 @Component({
@@ -223,7 +224,10 @@ export class EquipTabComponent {
     /** 基礎攻防優先，其餘依共用詞綴順序排列。 */
     const order = (key: string) => BASE_STAT_KEYS.includes(key)
       ? BASE_STAT_KEYS.indexOf(key) : BASE_STAT_KEYS.length + gearAffixOrder(key);
-    return [...new Set([...current.keys(), ...next.keys()])]
+    const hasGearDiscovery = current.has('discovery') || next.has('discovery');
+    current.delete('discovery');
+    next.delete('discovery');
+    const rows: ComparisonRowVm[] = [...new Set([...current.keys(), ...next.keys()])]
       .map((key) => ({ key, from: current.get(key) ?? 0, to: next.get(key) ?? 0 }))
       .filter(({ from, to }) => Math.abs(to - from) >= 1e-6)
       .sort((a, b) => order(a.key) - order(b.key))
@@ -236,6 +240,23 @@ export class EquipTabComponent {
           delta: amount ? `${up ? '+' : '−'}${amount}` : up ? '▲' : '▼',
         };
       });
+    const character = this.character();
+    const stash = this.stash();
+    const equipped = equipGearItem(character, stash, cand.gear.uid, this.selectedSlot(), this.otherCharacters());
+    if (!equipped.ok) return rows;
+    const before = Number(computeDerivedCombatStats(character, stash).discoveryPct.toFixed(1));
+    const after = Number(computeDerivedCombatStats(equipped.character, stash).discoveryPct.toFixed(1));
+    const from = formatRewardPercent(before);
+    const to = formatRewardPercent(after);
+    if (hasGearDiscovery || from !== to) {
+      const label = this.i18n.t('character.stats.dropDiscovery.title');
+      rows.push({
+        current: from + ' ' + label, next: to + ' ' + label,
+        delta: from === to ? '—' : formatRewardPercent(after - before).replace('-', '−'),
+        up: from === to ? undefined : after > before,
+      });
+    }
+    return rows;
   });
 
   /** 將數值與屬性名稱格式化為單一字串。基礎攻防取整數。 */

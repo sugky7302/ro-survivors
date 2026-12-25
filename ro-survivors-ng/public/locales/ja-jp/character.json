@@ -362,6 +362,14 @@
       "curseChance": "呪いの発生耐性は 1 ごとに +1%",
       "skill": "対応スキル威力は 1 ごとに +0.5%"
     },
+    "dropDiscovery": {
+      "title": "ドロップ探索率",
+      "luck": "LUK {points} · {value}",
+      "set": "探検者2点セット · {value}",
+      "gear": "装備 · 元の値 {raw}、適用値 {applied}",
+      "gearCapped": "装備 · 元の値 {raw}、適用値 {applied}（上限 {cap}）",
+      "scope": "装備の探索率は遠征・狩猟のドロップに適用。カード選択、宝箱、精算素材には影響しません。"
+    },
     "allocationHint": "+：上げる · +を右クリック：10上げる · −：下げる",
     "allocationHintTouch": "+：上げる · +を長押し：10上げる · −：下げる",
     "base": "基本",

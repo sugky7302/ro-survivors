@@ -22,8 +22,8 @@ import {
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
-import { RoButtonDirective, RoQualityTooltipDirective } from '@web/ui/controls';
-import { formatStatPreview, statTooltip } from './stat-tooltip';
+import { RoButtonDirective, RoQualityTooltipDirective, type QualityTooltipContent } from '@web/ui/controls';
+import { discoveryTooltip, formatStatPreview, statTooltip } from './stat-tooltip';
 import { previewStatEffects } from '@game/equipment';
 
 /** 顯示實戰衍生值，配點後可標出變化方向。 */
@@ -31,6 +31,7 @@ interface DerivedRowVm {
   readonly labelKey: string;
   readonly text: string;
   readonly change?: 'up' | 'down';
+  readonly tooltip?: QualityTooltipContent;
 }
 
 /** 依用途歸類的能力值，供右欄分組顯示。 */
@@ -144,7 +145,7 @@ const LONG_PRESS_MS = 500;
               <dl>
                 @for (row of group.rows; track row.labelKey) {
                   <div class="derived-item" [class.hit]="!!row.change" [class.up]="row.change === 'up'" [class.down]="row.change === 'down'">
-                    <dt>{{ row.labelKey | translate }}</dt>
+                    <dt [attr.tabindex]="row.tooltip ? 0 : null" [roQualityTooltip]="row.tooltip ?? null">{{ row.labelKey | translate }}</dt>
                     <dd>@if (row.change === 'up') {▲ }@else if (row.change === 'down') {▼ }{{ row.text }}</dd>
                   </div>
                 }
@@ -428,7 +429,8 @@ export class StatsTabComponent {
       { titleKey: 'character.stats.groupReward', rows: [
         { labelKey: 'attribute.derived.exp', text: `+${pct(d.expMultPct - 100)}` },
         { labelKey: 'attribute.derived.zeny', text: fields.gold },
-        { labelKey: 'attribute.derived.discovery', text: fields.discovery },
+        { labelKey: 'character.stats.dropDiscovery.title', text: fields.discovery,
+          tooltip: discoveryTooltip(this.preview(), this.i18n) },
       ] },
     ];
   });

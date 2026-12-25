@@ -119,8 +119,26 @@ describe('BattleHudComponent 戰鬥狀態', () => {
   });
 
   it('有護盾時在生命數值後獨立顯示護盾', async () => {
-    const fixture = await render({ hp: 106, maxHp: 106, shield: 95 });
-    expect(fixture.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('106 / 106 +95');
+    const fixture = await render({
+      hp: 100, maxHp: 100, shield: 25,
+      playerBar: { x: 640, y: 420, scale: 1.2, hpRatio: 1, shieldRatio: 0.25 },
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('[data-testid="hud-hp-text"]')?.textContent?.trim()).toBe('100 / 100 +25');
+
+    for (const [fillSelector, shieldSelector, lightness] of [
+      ['.bar.hp > div:first-child', '[data-testid="hud-shield"]', '44%'],
+      ['#player-bar .pb-fill', '[data-testid="hud-player-shield"]', '56%'],
+    ]) {
+      const fill = root.querySelector<HTMLElement>(fillSelector)!;
+      const shield = root.querySelector<HTMLElement>(shieldSelector)!;
+      expect(fill.style.getPropertyValue('--hp-h')).toBe('140');
+      expect(fill.style.getPropertyValue('--hp-s')).toBe('88%');
+      expect(fill.style.getPropertyValue('--hp-l')).toBe(lightness);
+      expect(fill.style.width).toBe('80%');
+      expect(shield.style.insetInlineStart).toBe(fill.style.width);
+      expect(shield.style.width).toBe('20%');
+    }
     TestBed.resetTestingModule();
     const none = await render({ hp: 106, maxHp: 106 });
     expect(none.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('106 / 106');
