@@ -3,6 +3,7 @@ import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe, TranslateService, type TranslationArgs } from '@web/adapters/locale';
 import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
+import { displayBattleDps } from '@web/ui/dps-meter';
 import { SummaryLootComponent, type SummaryLootItemView, type SummaryLootView } from './summary-loot.component';
 import { pauseQuitAction, pauseQuitLabel } from '../model/pause-quit.rules';
 import {
@@ -467,8 +468,7 @@ export class PauseSummaryComponent {
   protected totalDps(): number {
     const s = this.summary();
     if (!s) return 0;
-    const seconds = Math.floor(s.elapsedMs / 1000);
-    return seconds > 0 ? s.totalDamage / seconds : 0;
+    return displayBattleDps(s.totalDamage, s.elapsedMs / 1000);
   }
 
   /** 計算相對於排名的傷害條長度。 */

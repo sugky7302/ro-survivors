@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, Injector, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { CHAT_CHANNELS, ChatChannel, ChatLog, COMBAT_CATEGORIES, type ChatMessage } from '@web/adapters/chat-log';
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { CHEAT_USAGE, parseCheatCommand } from '@game/stages';
@@ -15,13 +15,13 @@ import { TranslatePipe, TranslateService, type TranslationArgs } from '@web/adap
   templateUrl: './chat-log.component.html',
   styleUrl: './chat-log.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'data-chat-panel': '' },
+  host: { 'data-chat-panel': '', '[class.embedded]': 'embedded()' },
 })
 export class ChatLogComponent {
   protected readonly log = inject(ChatLog);
   private readonly preferences = inject(PlayerPreferencesRepository);
   private readonly injector = inject(Injector);
-  private readonly input = viewChild<ElementRef<HTMLInputElement>>('composer');
+  private readonly composer = viewChild<ElementRef<HTMLInputElement>>('composer');
   private readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
   protected readonly media = globalThis.matchMedia?.('(max-width: 720px), (pointer: coarse)');
   protected readonly mobile = signal(Boolean(this.media?.matches));
@@ -41,6 +41,10 @@ export class ChatLogComponent {
   private followsNewest = true;
   readonly command = output<CheatCommand>();
   readonly composerFocus = output<void>();
+  /** 戰鬥抽屜負責開關，聊天保留頻道、篩選及輸入。 */
+  readonly embedded = input(false);
+  /** 保留對話紀錄與輸入草稿，抽屜關閉時卸載可見內容。 */
+  readonly open = input(true);
 
   /** 記住裝置的初始收合方式。 */
   constructor() {
@@ -61,6 +65,10 @@ export class ChatLogComponent {
     };
     this.media?.addEventListener('change', listener);
     effect(() => {
+      if (!this.open()) {
+        this.typing.set(false);
+        return;
+      }
       this.log.linesForTab();
       if (this.followsNewest) afterNextRender(() => this.scrollToEnd(), { injector: this.injector });
     });
@@ -76,7 +84,7 @@ export class ChatLogComponent {
   }
 
   /** 回傳目前裝置上實際套用的收合狀態。 */
-  protected collapsed(): boolean { return this.log.preferences().collapsed ?? this.mobile(); }
+  protected collapsed(): boolean { return !this.embedded() && (this.log.preferences().collapsed ?? this.mobile()); }
 
   /**
    * 由頁面的 Enter 快捷鍵呼叫：展開聊天框並進入輸入狀態（輸入框可用、聊天框不透明）。
@@ -86,13 +94,13 @@ export class ChatLogComponent {
     if (this.typing() && !this.collapsed()) return;
     if (this.collapsed()) this.log.collapse(false);
     this.typing.set(true);
-    afterNextRender(() => this.input()?.nativeElement.focus(), { injector: this.injector });
+    afterNextRender(() => this.composer()?.nativeElement.focus(), { injector: this.injector });
   }
 
   /** 離開輸入狀態並交還鍵盤。由滑鼠送出時，焦點也可能在送出按鈕上。 */
   endTyping(): void {
     this.typing.set(false);
-    const composer = this.input()?.nativeElement;
+    const composer = this.composer()?.nativeElement;
     const focused = composer?.ownerDocument.activeElement;
     if (focused instanceof HTMLElement && composer?.form?.contains(focused)) focused.blur();
   }
@@ -180,7 +188,7 @@ export class ChatLogComponent {
     this.endTyping();
     if (!value) return;
     this.text.set('');
-    const composer = this.input()?.nativeElement;
+    const composer = this.composer()?.nativeElement;
     if (composer) composer.value = '';
     this.draft = '';
     if (!value.startsWith('/')) {

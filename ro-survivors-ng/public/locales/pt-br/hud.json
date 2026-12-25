@@ -80,6 +80,7 @@
     "runStats": "Atributos da partida"
   },
   "display": {
+    "hp": "Vida",
     "chestNZ": "baú {n} z",
     "levelUps": "Níveis",
     "mvp": "MVP",
@@ -100,5 +101,20 @@
   "countdown": {
     "loot": "Tempo para pegar o saque",
     "mvp": "Tempo restante para derrotar o MVP"
+  },
+  "drawer": {
+    "map": "Mapa",
+    "damage": "Dano",
+    "status": "Estados",
+    "quest": "Missão",
+    "stats": "Atributos",
+    "chat": "Chat",
+    "items": "Itens da partida",
+    "close": "Fechar",
+    "navigation": "Informações de combate",
+    "noQuest": "Nenhuma missão ativa",
+    "noStatus": "Nenhum estado ativo",
+    "zoomIn": "Ampliar o mapa",
+    "zoomOut": "Reduzir o mapa"
   }
 }

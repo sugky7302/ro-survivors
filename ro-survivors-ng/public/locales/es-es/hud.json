@@ -80,6 +80,7 @@
     "runStats": "Estadísticas de la partida"
   },
   "display": {
+    "hp": "Salud",
     "chestNZ": "cofre {n} z",
     "levelUps": "Subidas",
     "mvp": "MVP",
@@ -100,5 +101,20 @@
   "countdown": {
     "loot": "Tiempo para recoger el botín",
     "mvp": "Tiempo para vencer al MVP"
+  },
+  "drawer": {
+    "map": "Mapa",
+    "damage": "Daño",
+    "status": "Estados",
+    "quest": "Misión",
+    "stats": "Atributos",
+    "chat": "Chat",
+    "items": "Objetos",
+    "close": "Cerrar",
+    "navigation": "Información de combate",
+    "noQuest": "No hay ninguna misión activa",
+    "noStatus": "No hay estados activos",
+    "zoomIn": "Acercar el mapa",
+    "zoomOut": "Alejar el mapa"
   }
 }

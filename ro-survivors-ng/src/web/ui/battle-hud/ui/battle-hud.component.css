@@ -93,21 +93,7 @@
   position: relative;
   z-index: 1;
   flex: none;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, var(--ro-surface), light-dark(#dfe7f8, var(--ro-panel-2)) 55%, light-dark(#b3c6ec, var(--ro-selected)));
-  border: 2px solid var(--ro-blue-1);
-  box-shadow: 0 0 0 2px light-dark(#fff, var(--ro-highlight)), 0 3px 8px #0006, inset 0 -6px 12px #3a559a40;
-  display: grid;
-  place-items: center;
-}
-
-.hud-portrait-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  image-rendering: pixelated;
+  --ro-player-portrait-size: 72px;
 }
 
 .hud-initial {
@@ -178,10 +164,7 @@
   inset: 0;
 }
 
-/* 使用者 2026-12-08：血條與經驗條採用扁平樣式（不用立體突出效果）：
-   圓角矩形、半透明深藍實心槽底、1px 細邊，填色是單色（血條）或極淡的水平漸層。
-   血條顏色仍照原作（hue 212／亮度 22+0.4k）並依血量轉橘、轉紅，
-   換色靠 `background-color` 的 transition，因此不會在門檻跳色。 */
+/* 血量及護盾並排。數值使用獨立圖層，避免因填色寬度變短而被裁掉。 */
 .bar.hp,
 .bar.exp {
   /* 槽底：半透明深藍實心 + 1px 細邊（扁平，無內陰影）。 */
@@ -190,37 +173,56 @@
 }
 
 .bar.hp {
-  height: 16px;
-  margin-top: 6px;
+  height: 20px;
+  margin-top: 5px;
   border-radius: 8px;
 }
 
 /* 血條填色：單色（h/s/l 由 `hpBarTone()` 依血量算出）+ 極淡的水平漸層。
    只有 `background-color` 參與 transition，漸層本身不會跟著跳色。 */
-.bar.hp > div {
+.bar.hp > div:first-child {
   background-color: hsl(var(--hp-h) var(--hp-s) var(--hp-l));
   background-image: linear-gradient(90deg, rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
   border-radius: inherit;
   transition: background-color 320ms ease-out;
 }
 
-/* 護盾條：疊在血條上，以最大生命為 100%；灰白色、50% 透明，與血條顏色分開。 */
-.bar.hp > .shield-fill {
-  background-color: rgb(225 225 228 / 50%);
-  border-right: 1px solid rgb(255 255 255 / 70%);
-  border-radius: inherit;
-  transition: width 160ms ease-out;
+.bar.hp > .shield-fill,
+.pb-shield {
+  background: repeating-linear-gradient(135deg, #aeb2bb 0 3px, #d4d7dc 3px 6px);
   pointer-events: none;
 }
 
-.bar.hp.low > div {
+.bar.hp > .shield-fill { border-inline-start: 1px solid #fff9; }
+
+.hp-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 2px #172033;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 2px #172033;
+  white-space: nowrap;
+}
+
+.bar.hp.low > div:first-child,
+.pb-fill.low {
   animation: hp-low 0.7s ease-in-out infinite alternate;
 }
 
 @keyframes hp-low {
-  to { filter: brightness(1.35); }
+  to { filter: brightness(1.2); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .bar.hp.low > div:first-child, .pb-fill.low { animation: none; }
+}
 
 .hud-exp {
   display: flex;
@@ -306,7 +308,7 @@
   position: absolute;
   width: 50px;
   height: 7px;
-  padding: 1px;
+  border: 1px solid rgb(16 19 28 / 85%);
   box-sizing: border-box;
   background: rgb(16 19 28 / 85%);
   transform-origin: center top;
@@ -316,22 +318,12 @@
 .pb-fill {
   position: relative;
   height: 100%;
-  background: #2fd04a;
+  background: hsl(var(--hp-h) var(--hp-s) var(--hp-l));
 }
 
 .pb-shield {
   position: absolute;
-  left: 1px;
-  top: 1px;
-  bottom: 1px;
-  max-width: calc(100% - 2px);
-  background: rgb(225 225 228 / 50%);
-  border-right: 1px solid rgb(255 255 255 / 70%);
-  pointer-events: none;
-}
-
-.pb-fill.low {
-  background: #e8402c;
+  inset-block: 0;
 }
 
 .pb-fill::after {
@@ -497,7 +489,7 @@
   .hud-bars { padding: 0 8px 4px 37px; margin-left: -29px; }
   .hud-name { font-size: var(--fs-sm); margin: 0 -8px 0 -37px; padding: 2px 8px 2px 37px; }
   .hud-name small { font-size: var(--fs-xs); }
-  .bar.hp { height: 14px; }
+  .bar.hp { height: 19px; }
   .hud-exp { margin-top: 3px; }
   .timer-box {
     display: grid;
@@ -617,3 +609,245 @@
 .element-tag[data-element='undead'] {
   background: linear-gradient(#9aa88a, #3e4a32);
 }
+
+/* 三欄只在遠征戰鬥啟用。中央頭目列與兩側面板各自使用可用欄寬。 */
+.hud-center { display: contents; }
+
+.hud-managed {
+  --hud-left: max(12px, env(safe-area-inset-left));
+  --hud-right: max(12px, env(safe-area-inset-right));
+  --hud-top: max(10px, env(safe-area-inset-top));
+  --hud-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+.hud-managed .hud-top-layout {
+  grid-template: "profile center corner" / minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  padding: var(--hud-top) var(--hud-right) 0 var(--hud-left);
+}
+
+.hud-managed .hud-center {
+  grid-area: center;
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.hud-managed .boss-bar {
+  position: static;
+  transform: none;
+  inline-size: min(100%, 440px);
+  justify-self: center;
+}
+
+.hud-managed .basic-info {
+  inline-size: min(100%, 340px);
+}
+
+.hud-managed .hud-gear-effects {
+  position: static;
+  align-items: flex-start;
+}
+
+.hud-managed .hud-initial { color: var(--ro-blue-3); }
+.hud-managed .hud-lv {
+  background: var(--ro-title);
+  border-color: var(--ro-btn-primary-border);
+  text-shadow: var(--outline);
+}
+.hud-managed .hud-name { border-color: var(--ro-btn-primary-border); text-shadow: var(--outline); }
+.hud-managed .hud-name small { color: inherit; }
+.hud-managed .bar.exp > div { background: var(--exp); }
+
+.hud-managed .hud-map-panels {
+  grid-area: corner;
+  grid-template: "map" "dps" "controls" / minmax(0, 1fr);
+  margin: 0;
+}
+
+.hud-managed .hud-map-panels .hud-map-controls { grid-area: controls; justify-self: end; }
+.hud-managed .hud-dps { inline-size: min(100%, 340px); --dps-list-height: min(25dvh, 240px); }
+
+.hud-compact {
+  --ui: 1;
+  --hud-left: max(8px, env(safe-area-inset-left));
+  --hud-right: max(8px, env(safe-area-inset-right));
+  --hud-top: max(6px, env(safe-area-inset-top));
+  --dock-size: 46px;
+  --skill-size: 49px;
+  --dock-offset: calc(var(--hud-bottom) + var(--dock-size) + 4px);
+  --drawer-offset: calc(var(--dock-offset) + var(--skill-size) + 5px);
+}
+
+.hud-compact .hud-top-layout {
+  grid-template:
+    "profile pause"
+    "area area"
+    "timer timer"
+    "tower tower"
+    "boss boss"
+    "alerts alerts" / minmax(0, 1fr) 49px;
+  gap: 4px 5px;
+  align-items: center;
+}
+
+.hud-compact .hud-top:not(:has(.tc-pause)) .hud-top-layout {
+  grid-template-columns: minmax(0, 1fr) 0;
+}
+.hud-compact .hud-top-layout::before {
+  content: '';
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: stretch;
+  min-block-size: 54px;
+  border: 1px solid var(--ro-border);
+  border-radius: 12px;
+  box-shadow: var(--hud-shadow);
+  background: var(--hud-panel);
+}
+.hud-compact .hud-center { display: contents; }
+.hud-compact .boss-bar { grid-area: boss; inline-size: min(100%, 360px); }
+.hud-compact .basic-info { inline-size: auto; padding-inline-start: 5px; }
+.hud-compact .hud-portrait { inline-size: 43px; block-size: 43px; }
+.hud-compact .hud-lv { padding: 0 3px; bottom: -5px; font-size: 10px; }
+.hud-compact #lv { font-size: inherit; }
+.hud-compact .hud-bars { padding: 0 2px 3px 6px; margin: 0; background: transparent; border: 0; box-shadow: none; }
+.hud-compact .hud-name { display: flex; align-items: baseline; gap: 4px; padding: 2px 4px; margin: 0; border-radius: 5px; font-size: var(--fs-xs); }
+.hud-compact .hud-identity { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.hud-compact .hud-name :is(.timer, .chip) {
+  background: none; border: 0; box-shadow: none; padding: 0; color: inherit; text-shadow: inherit;
+}
+.hud-compact .hud-name .timer { font-size: inherit; letter-spacing: 0; }
+.hud-compact .hud-name #kills { margin-inline-start: auto; }
+.hud-compact .hud-name #zeny img { inline-size: 12px; block-size: 12px; }
+.hud-compact .hud-name small { margin-inline-start: 2px; font-size: var(--fs-xs); }
+.hud-compact .bar.hp { block-size: 19px; margin-block-start: 3px; }
+.hud-compact .hud-exp { margin-block-start: 2px; line-height: 1.1; font-size: 9px; }
+.hud-compact .hud-exp span:last-child { min-width: 0; }
+.hud-compact .timer-box {
+  inline-size: auto;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  max-inline-size: 100%;
+  gap: 3px;
+  margin: 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.hud-compact .timer { padding: 2px 8px; font-size: var(--fs-md); line-height: 1.05; }
+.hud-compact .timer-countdown { padding-inline: 4px; font-size: var(--fs-xs); }
+.hud-compact .hud-chips { inline-size: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.hud-compact .chip { display: inline-flex; gap: 3px; white-space: nowrap; padding: 1px 4px; font-size: var(--fs-xs); }
+.hud-compact #chest-cost { margin: 0; padding: 0; border: 0; }
+.hud-compact #weather { color: var(--ro-text); text-shadow: none; font-size: inherit; }
+.hud-compact .hud-chips:empty { display: none; }
+.hud-compact .bank-btn { min-block-size: 44px; white-space: normal; }
+
+.hud-compact-area {
+  grid-area: area;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  width: fit-content;
+  max-inline-size: 100%;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: var(--fs-xs);
+  color: var(--ro-text);
+  background: var(--hud-panel);
+}
+.hud-compact-area:empty { display: none; }
+
+.hud-dock, .hud-drawer { position: absolute; z-index: 5; }
+.hud-dock {
+  inset: auto var(--hud-right) var(--hud-bottom) var(--hud-left);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.hud-dock button {
+  min-inline-size: 44px;
+  min-block-size: var(--dock-size);
+  margin: 0;
+  padding: 2px;
+  border-radius: 8px;
+  font-size: var(--fs-xs);
+  line-height: 1.06;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+
+.hud-drawer {
+  inset: auto var(--hud-right) var(--drawer-offset) var(--hud-left);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-block-size: min(28dvh, 270px, calc(50dvh - var(--drawer-offset) - 42px));
+  color: var(--ro-text);
+  background: var(--ro-surface);
+  border: 1px solid var(--ro-border);
+  border-radius: var(--radius-window);
+  box-shadow: var(--hud-shadow);
+  overflow: hidden;
+  pointer-events: auto;
+}
+.hud-drawer > header {
+  display: flex;
+  padding-block: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  text-shadow: var(--outline);
+  padding-inline-start: 12px;
+}
+.hud-drawer > header::before { display: none; }
+.hud-drawer > header button { margin: 0; min-inline-size: 44px; min-block-size: 44px; }
+.hud-drawer-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 5px 8px;
+}
+.hud-drawer p { margin: 8px 0; }
+.hud-drawer .hud-map { inline-size: min(100%, 254px); margin-inline: auto; }
+.hud-drawer .hud-statuses { pointer-events: auto; }
+.hud-drawer .status-row { display: flex; flex-wrap: wrap; }
+.hud-drawer .status-badge { min-inline-size: 44px; min-block-size: 44px; }
+
+@media (max-width: 760px) and (min-height: 780px) and (orientation: portrait) {
+  .hud-compact {
+    --hud-top: max(38px, env(safe-area-inset-top));
+    --hud-bottom: max(30px, env(safe-area-inset-bottom));
+  }
+}
+.hud-drawer .hud-gear-effects { margin-block-start: 4px; }
+
+.hud-landscape {
+  --rail-width: 64px;
+  --dock-offset: var(--hud-bottom);
+  --drawer-offset: var(--hud-bottom);
+}
+.hud-landscape .hud-top-layout { inline-size: min(60%, 490px); }
+.hud-landscape .hud-dock {
+  grid-auto-flow: row;
+  inset: var(--hud-top) var(--hud-right) auto auto;
+  inline-size: var(--rail-width);
+}
+.hud-landscape .hud-drawer {
+  inset-inline: auto calc(var(--hud-right) + var(--rail-width) + 5px);
+  inline-size: min(34%, 340px);
+  max-block-size: min(68dvh, 315px);
+}
+.hud-landscape .hud-drawer .hud-map { inline-size: min(100%, 178px); }
+
+.hud-tall {
+  --dock-size: clamp(58px, 7.4vw, 100px);
+  --skill-size: clamp(65px, 7vw, 100px);
+}
+.hud.hud-tall > .hud-top { zoom: 1.45; }
+@media (min-width: 1100px) { .hud.hud-tall > .hud-top { zoom: 2; } }
+.hud-tall .hud-drawer { max-block-size: min(27dvh, calc(50dvh - var(--drawer-offset) - 60px)); }
+.hud-tall .hud-dock button, .hud-tall .hud-drawer > header { font-size: var(--fs-lg); }
+.hud-tall .hud-drawer > header button { min-block-size: 54px; min-inline-size: 54px; }

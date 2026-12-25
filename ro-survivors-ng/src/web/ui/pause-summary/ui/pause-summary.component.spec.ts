@@ -105,15 +105,15 @@ describe('PauseSummaryComponent', () => {
     expect(notice?.previousElementSibling?.textContent).toContain('+0');
   });
 
-  it('結算總 DPS 使用顯示的整秒數，未滿一秒時顯示零', async () => {
+  it('結算總 DPS 使用完整經過時間，保留未滿一秒的傷害', async () => {
     const root = await render(summary({ elapsedMs: 163_950, totalDamage: 41_210 }), 'zh-TW');
     expect(root.querySelector('.go-chip:nth-child(2) b')?.textContent).toBe('2:43');
     expect(root.querySelector('[data-testid="summary-dps"]')?.previousElementSibling?.textContent)
-      .toMatch(/41\.21K\s*·\s*253 DPS/i);
+      .toMatch(/41\.21K\s*·\s*251 DPS/i);
 
     const firstSecond = await render(summary({ elapsedMs: 950, totalDamage: 10 }), 'zh-TW');
     expect(firstSecond.querySelector('[data-testid="summary-dps"]')?.previousElementSibling?.textContent)
-      .toMatch(/10\s*·\s*0 DPS/i);
+      .toMatch(/10\s*·\s*11 DPS/i);
   });
 
   it('結算畫面列出全部戰利品與 DPS 摘要', async () => {

@@ -56,6 +56,34 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('[data-testid="cd-firebolt"].ready')).toBeTruthy();
   });
 
+  it('血量與護盾數值獨立於填色，且只出現在血條內', async () => {
+    const fixture = await render({ hp: 7, maxHp: 9876543, shield: 12 });
+    const root: HTMLElement = fixture.nativeElement;
+    const hp = root.querySelector<HTMLElement>('[data-testid="hud-hp"]')!;
+    const label = root.querySelector<HTMLElement>('[data-testid="hud-hp-text"]')!;
+    expect(label.parentElement).toBe(hp);
+    expect(hp.getAttribute('role')).toBe('meter');
+    expect(hp.getAttribute('aria-valuetext')).toBe(label.textContent?.trim());
+    expect(label.textContent).toContain('+12');
+    expect(root.querySelector('.hud-name')?.contains(label)).toBe(false);
+  });
+
+  it('窄版只掛載開啟的狀態抽屜，關閉後改由底部按鈕重新開啟', async () => {
+    const fixture = await render({ playerStatuses: [
+      { id: 'poison', labelKey: 'hud.status.poison', iconUrl: 'poison.png', isBuff: false },
+    ] });
+    fixture.componentRef.setInput('layout', 'portrait');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('[data-testid="hud-player-statuses"]')).toBeNull();
+    const button = root.querySelector<HTMLButtonElement>('[data-battle-panel="status"]')!;
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    fixture.componentRef.setInput('drawer', 'status');
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('[data-testid="hud-player-statuses"]')).toBeTruthy();
+  });
+
   it('HP 低於 25% 時 HP 條加上 low（原作 k<25）', async () => {
     const low = await render({ hp: 24, maxHp: 100 });
     expect(low.nativeElement.querySelector('[data-testid="hud-hp"]').classList.contains('low')).toBe(true);
@@ -64,9 +92,9 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(ok.nativeElement.querySelector('[data-testid="hud-hp"]').classList.contains('low')).toBe(false);
   });
 
-  it('有護盾時血量文字為生命加護盾除以最大生命（106 + 95 顯示 201 / 106）', async () => {
+  it('有護盾時在生命數值後獨立顯示護盾', async () => {
     const fixture = await render({ hp: 106, maxHp: 106, shield: 95 });
-    expect(fixture.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('201 / 106');
+    expect(fixture.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('106 / 106 +95');
     TestBed.resetTestingModule();
     const none = await render({ hp: 106, maxHp: 106 });
     expect(none.nativeElement.querySelector('[data-testid="hud-hp-text"]').textContent.replace(/\s+/g, ' ').trim()).toBe('106 / 106');

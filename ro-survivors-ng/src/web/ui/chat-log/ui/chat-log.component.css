@@ -334,3 +334,14 @@ form button,
     min-block-size: 44px;
   }
 }
+
+:host(.embedded) {
+  position: static;
+  display: block;
+  inline-size: 100%;
+  opacity: 1;
+}
+
+:host(.embedded) :is(button, input, .chat-filters label) { min-block-size: 44px; }
+:host(.embedded) button { min-inline-size: 44px; }
+:host(.embedded) .chat-scroll { max-block-size: min(var(--chat-h, 160px), 20dvh); }

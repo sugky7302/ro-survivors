@@ -116,7 +116,7 @@ describe('LevelUpPickerComponent', () => {
     const view = source === 'chest' ? chestPicker() : picker();
     const ranks = [0, 1, 2, 3, 4, 5, 6];
     const choices = ranks.map((rarity) => ({
-      ...view.choices[1]!, id: view.choices[1]!.id + ':' + rarity, rarity,
+      ...view.choices[1]!, id: view.choices[1]!.id + ':' + rarity, rarity, focused: rarity === 4,
     }));
     const { root } = await openPicker({ ...view, choices });
     const slots = Array.from(root.querySelectorAll<HTMLElement>('.pk-slot'));
@@ -124,6 +124,9 @@ describe('LevelUpPickerComponent', () => {
     expect(slots.map((slot) => slot.querySelector('.pk-badge.quality-badge')?.textContent?.trim()))
       .toEqual(['普通', '優秀', '稀有', '史詩', '傳說', '遺物', '遺物']);
     expect(slots.every((slot) => slot.querySelector('.pk-title-band > .pk-name'))).toBe(true);
+    expect(slots.map(slot => slot.querySelector('.pk-ornament')?.getAttribute('data-trim')))
+      .toEqual(['0', '1', '2', '3', '4', '5', '5']);
+    expect(slots[4]?.querySelector('.pk-card.focused .pk-ornament')?.getAttribute('aria-hidden')).toBe('true');
     expect(slots[0]?.querySelector('.pk-aura')).toBeNull();
     for (const slot of slots.slice(1)) {
       const aura = slot.querySelector<HTMLElement>('.pk-aura')!;

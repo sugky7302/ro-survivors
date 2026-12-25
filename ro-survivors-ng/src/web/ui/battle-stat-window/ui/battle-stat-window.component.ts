@@ -16,10 +16,11 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
   template: `
     <ro-window
       class="stat-window"
-      [windowTitle]="'battle.stats.title' | translate"
-      [closable]="true"
+      [windowTitle]="embedded() ? '' : ('battle.stats.title' | translate)"
+      [closable]="!embedded()"
       [closeLabel]="'battle.stats.close' | translate"
-      width="min(660px, calc(100vw - 24px))"
+      [width]="embedded() ? '100%' : 'min(660px, calc(100vw - 24px))'"
+      [class.embedded]="embedded()"
       (closed)="close.emit()"
     >
       <p class="stat-sub" data-testid="battle-stat-sub">
@@ -105,6 +106,10 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
       display: block;
       pointer-events: auto;
     }
+
+    .stat-window { max-inline-size: 100%; }
+    .stat-window.embedded { box-shadow: none; border: 0; }
+    .embedded .stat-scroll { max-block-size: 20dvh; touch-action: pan-x pan-y; }
 
     .stat-sub {
       margin: 0 0 6px;
@@ -213,6 +218,8 @@ import type { BattleStatWindowView } from '../model/battle-stat-window.view';
 export class BattleStatWindowComponent {
   private readonly preferences = inject(PlayerPreferencesRepository);
   readonly view = input.required<BattleStatWindowView>();
+  /** 窄版抽屜提供視窗標題及關閉操作。 */
+  readonly embedded = input(false);
   readonly close = output<void>();
 
   /** 保留百分比和素質點的精度，依設定縮寫一萬以上的數值。 */

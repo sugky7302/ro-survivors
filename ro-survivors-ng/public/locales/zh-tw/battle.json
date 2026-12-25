@@ -199,6 +199,7 @@
   },
   "minimap": { "close": "關閉小地圖", "open": "開啟小地圖" },
   "damage": {
+    "source": "來源",
     "title": "本局傷害",
     "empty": "尚未造成傷害。",
     "total": "總計",
@@ -207,8 +208,8 @@
     "upgradeCardBonus": "升級卡增傷",
     "skillDamageBonus": "傷害加成",
     "highestHit": "最高單擊",
-    "ofDamage": "傷害 %",
-    "dealingDamageSince": "開始造成傷害",
+    "ofDamage": "占比",
+    "dealingDamageSince": "首次命中",
     "poison": "毒",
     "bleeding": "流血"
   },

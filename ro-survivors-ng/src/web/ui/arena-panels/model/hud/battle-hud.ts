@@ -139,7 +139,7 @@ function buildPlayerWorldBar(context: HudContext, state: BattleState): BattleHud
   const projected = context.scene.projectPlayerFeet(player.x, player.y);
   if (!projected) return null;
   const hpRatio = player.maxHp > 0 ? Math.max(0, Math.min(1, player.hp / player.maxHp)) : 0;
-  const shieldRatio = player.maxHp > 0 && player.shield > 0 ? Math.min(1, player.shield / player.maxHp) : 0;
+  const shieldRatio = player.maxHp > 0 && player.shield > 0 ? player.shield / player.maxHp : 0;
   return { ...projected, hpRatio, ...(shieldRatio > 0 && { shieldRatio }) };
 }
 

@@ -101,7 +101,7 @@ describe('戰利品與傷害結算', () => {
       { skillId: 'magnum', totalDamage: 400, hits: 5, kills: 2, maxHit: 120, sinceSec: 2, byPart: {} },
     ], 10000);
     expect(totalDamage).toBe(1000);
-    expect(dps[0]).toEqual({ name: 'skill.bash.name', damage: 600, dps: 600 / 9, ratio: 0.6 });
-    expect(dps[1]).toEqual({ name: 'skill.magnum.name', damage: 400, dps: 400 / 8, ratio: 0.4 });
+    expect(dps[0]).toEqual({ name: 'skill.bash.name', damage: 600, dps: 600 / 10, ratio: 0.6 });
+    expect(dps[1]).toEqual({ name: 'skill.magnum.name', damage: 400, dps: 400 / 10, ratio: 0.4 });
   });
 });

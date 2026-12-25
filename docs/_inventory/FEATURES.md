@@ -93,12 +93,12 @@
 | E6 | `monsters` | 怪物資料、普通、精英、mini、MVP、AI | `entities/monster` | 保留 | t27 §5.1 |
 | E7 | `waves` | 1 分鐘波次、無盡波次、自由模式、時間到流星雨 | `features/waves` | 保留 | t27 §5.2 |
 | E8 | `boss` | MVP 限時登場、Boss 血條、狂暴 | `features/boss` | 保留 | t27 §11.1 |
-| E9 | `level-up-picker` | 升級三選一、Reroll、Banish、Focus、累積升級 | `widgets/levelup-picker` 加 `features/pick-upgrade` | 保留 | t27 §4.2、t28 #12 |
+| E9 | `level-up-picker` | 升級三選一、Reroll、Banish、Focus、累積升級、雙框紋飾 | `widgets/levelup-picker` 加 `features/pick-upgrade` | 保留 | t27 §4.2、t28 #12 |
 | E10 | `loot` | 掉落、拾取範圍、限時撿寶、稀有掉落揭曉、zeny、素材 | `features/loot` | 保留 | t27 §7.1、§7.3、t28 #15 |
 | E11 | `run-items` | 局內藥水、靈藥、祝福、料理 | `entities/run-item` | 保留 | t27 §7.2 |
 | E12 | `combo` | 連擊計分、最佳連擊 | `features/combo` | 保留 | t27 §5.3 |
-| E13 | `battle-hud` | HP、EXP、Buff、技能列、計時、小地圖、任務框、局內屬性面板 | `widgets/battle-hud` | 保留 | t27 §14、t28 #11 |
-| E14 | `dps-meter` | 即時 DPS 面板、結算傷害摘要 | `widgets/dps-meter` | 簡化（移除組隊模式） | t26 #24 |
+| E13 | `battle-hud` | HP 與獨立護盾、EXP、Buff、技能列、計時、小地圖、任務進度、局內素質、窄版抽屜 | `widgets/battle-hud` | 保留 | t27 §14、t28 #11 |
+| E14 | `dps-meter` | 四欄即時傷害、來源詳情、結算傷害摘要、整場時間 DPS | `widgets/dps-meter` | 簡化（移除組隊模式） | t26 #24 |
 | E15 | `pause-summary` | 暫停、自動暫停、結算畫面 | `widgets/pause-menu` 加 `widgets/run-summary` | 保留 | t27 §15、t28 #15 |
 | E16 | `run-snapshot` | 未完成關卡快照、繼續、捨棄 | `entities/run-session` 加 `features` | 保留 | t26 #4、`run.v1.*` |
 | E17 | `endless-tower` | 無盡之塔、樓層、Deity、詛咒、塔內強化、塔 HUD、倍速 | `widgets` 加 `features/tower-*` | 四頁常駐。樓層顯示六區首領與目前配置。強化分組，重置須確認。本機重播時間軸支援鍵盤。 | t27 §6.3、§10、t28 #14、[agy 版樓層介面](../endless-tower/PLAN.md#11-agy-版樓層介面) |

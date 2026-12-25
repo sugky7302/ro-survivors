@@ -44,7 +44,7 @@ function makeTimingPage() {
     togglePause(): void;
     arena: () => { state?: BattleState; simulator?: { setPaused: () => BattleState } };
   }, {
-    hudView, dpsView, showDps, endlessView, statsOpen, buildStatView, statView: signal(null), phase: signal('running'),
+    hudView, dpsView, showDps, endlessView, statsOpen, buildStatView, closeDrawer: () => {}, compactHud: () => false, statView: signal(null), phase: signal('running'),
     refreshStory: vi.fn(), storage: { write: vi.fn() },
     buildHudView: (state: BattleState) => ({ ...initial, ...state.wave }),
     panelClock: new ArenaPanelClock(),
@@ -59,7 +59,7 @@ function timingState(elapsedMs: number, damageLog = screenshotDamage): BattleSta
 }
 
 describe('戰鬥計時與即時 DPS', () => {
-  it('MVP 倒數為 02:43 時，HUD 顯示 02:49 並用 169 秒計算總 DPS', async () => {
+  it('MVP 倒數為 02:43 時，HUD 顯示 02:49 並用 169.6 秒計算總 DPS', async () => {
     await TestBed.configureTestingModule({ imports: [BattleHudComponent, DpsMeterComponent] }).compileComponents();
     const translate = TestBed.inject(TranslateService);
     await translate.setLocale('zh-TW');
@@ -77,7 +77,7 @@ describe('戰鬥計時與即時 DPS', () => {
 
     expect(hud.nativeElement.querySelector('#timer').textContent.trim()).toBe('02:49');
     expect(hud.nativeElement.querySelector('.timer-countdown time').textContent.trim()).toBe('02:43');
-    expect(meter.nativeElement.querySelector('[data-testid="dps-total"] b').textContent).toMatch(/41\.21K\s*·\s*244 DPS/i);
+    expect(meter.nativeElement.querySelector('[data-testid="dps-total"] b').textContent).toMatch(/41\.21K\s*·\s*243 DPS/i);
   });
 
   it('塔樓跟隨 HUD 的 100 ms 間隔。關閉面板不組裝能力值及 DPS', () => {
@@ -156,14 +156,14 @@ describe('戰鬥計時與即時 DPS', () => {
       page.throttleHud(timingState(163_010));
       expect(hudView().elapsedMs).toBe(163_010);
       expect(dpsView().elapsedSec).toBe(163.01);
-      expect(dpsView().totalDps).toBeCloseTo(41_210 / 163, 6);
+      expect(dpsView().totalDps).toBeCloseTo(41_210 / 163.01, 6);
 
       now.mockReturnValue(1110);
       page.state = timingState(163_200, [{ ...screenshotDamage[0]!, totalDamage: 42_000 }]);
       page.togglePause();
       expect(hudView().elapsedMs).toBe(163_200);
       expect(dpsView().totalDamage).toBe(42_000);
-      expect(dpsView().totalDps).toBeCloseTo(42_000 / 163, 6);
+      expect(dpsView().totalDps).toBeCloseTo(42_000 / 163.2, 6);
     } finally {
       now.mockRestore();
     }
@@ -188,8 +188,14 @@ function makePage() {
     togglePause(): void;
     /** 結束暫停後檢查戰鬥輸入。 */
     resume(): void;
-    /** 模擬觸控暫停操作。 */
-    touchPause(): void;
+    activeDrawer: ReturnType<typeof signal<null>>;
+    picker: ReturnType<typeof signal<object | null>>;
+    dialogue: () => boolean;
+    reward: () => boolean;
+    activeReplay: () => null;
+    sceneVisible: () => boolean;
+    /** 回報戰鬥暫停按鈕目前是否可用。 */
+    canShowPause(): boolean;
     /** 驗證設定面板攔截戰鬥操作。 */
     openOptions(): void;
     /** 驗證關閉設定後恢復輸入條件。 */
@@ -206,6 +212,12 @@ function makePage() {
     state: { phase: 'running', summary: false },
     setInputEnabled: (enabled: boolean) => { calls.push(enabled ? 'attach' : 'detach'); },
   });
+  page.activeDrawer = signal(null);
+  page.picker = signal<object | null>(null);
+  page.sceneVisible = () => true;
+  page.dialogue = () => false;
+  page.reward = () => false;
+  page.activeReplay = () => null;
   page.phase = phase;
   page.showOptions = showOptions;
   page.hasActiveDropReveal = () => false;
@@ -229,11 +241,11 @@ describe('戰鬥頁暫停選單', () => {
     expect(phase()).toBe('running');
   });
 
-  it('觸控暫停鈕（touchPause）：running → paused', () => {
-    const { page, phase } = makePage();
-    page.touchPause();
-    expect(page.state!.phase).toBe('paused');
-    expect(phase()).toBe('paused');
+  it('戰鬥中可用暫停按鈕，升級選卡時收起按鈕', () => {
+    const { page } = makePage();
+    expect(page.canShowPause()).toBe(true);
+    page.picker.set({});
+    expect(page.canShowPause()).toBe(false);
   });
 
   it('由暫停選單開啟系統設定再關閉，仍保持暫停直到按繼續', () => {

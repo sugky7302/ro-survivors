@@ -80,6 +80,7 @@
     "runStats": "ランのステータス"
   },
   "display": {
+    "hp": "HP",
     "chestNZ": "宝箱 {n} z",
     "levelUps": "レベルアップ",
     "mvp": "MVP",
@@ -100,5 +101,20 @@
   "countdown": {
     "loot": "戦利品の回収残り時間",
     "mvp": "MVP撃破の残り時間"
+  },
+  "drawer": {
+    "map": "マップ",
+    "damage": "与ダメージ",
+    "status": "状態",
+    "quest": "クエスト",
+    "stats": "能力値",
+    "chat": "チャット",
+    "items": "ランアイテム",
+    "close": "閉じる",
+    "navigation": "戦闘情報",
+    "noQuest": "進行中のクエストはありません",
+    "noStatus": "適用中の状態はありません",
+    "zoomIn": "マップを拡大",
+    "zoomOut": "マップを縮小"
   }
 }

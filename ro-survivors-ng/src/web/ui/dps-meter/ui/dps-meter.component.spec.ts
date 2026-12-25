@@ -50,17 +50,19 @@ describe('DpsMeterComponent', () => {
     const row = root.querySelector('.dps-val')!;
     const hit = root.querySelector('[data-testid="dps-max-hit"]')!;
     expect(total.textContent).toContain('1M · 33.97K');
-    expect(row.textContent).toContain('1M (33.97K, 100%)');
+    expect(row.textContent).toContain('1M');
+    expect(row.parentElement?.textContent).toContain('33.97K');
     expect(hit.textContent?.trim()).toBe('1.23K');
 
     TestBed.inject(PlayerPreferencesRepository).patch({ numberDisplay: 'raw' });
     fixture.detectChanges();
     expect(total.textContent).toContain('999995 · 33970');
-    expect(row.textContent).toContain('999995 (33970, 100%)');
+    expect(row.textContent).toContain('999995');
+    expect(row.parentElement?.textContent).toContain('33970');
     expect(hit.textContent?.trim()).toBe('1234');
   });
 
-  it('顯示各來源 DPS、相對百分比、pC 深淺樣式，懸停時呈現最高單擊與開始時間', async () => {
+  it('顯示各來源 DPS、相對百分比、欄位，懸停時呈現最高單擊與開始時間', async () => {
     await TestBed.configureTestingModule({ imports: [DpsMeterComponent] }).compileComponents();
     const fixture = TestBed.createComponent(DpsMeterComponent);
     const computedView = buildDpsViewFromEntries(
@@ -76,12 +78,12 @@ describe('DpsMeterComponent', () => {
     const root: HTMLElement = fixture.nativeElement;
     const rows = root.querySelectorAll<HTMLElement>('.dps-row');
     expect(rows).toHaveLength(2);
-    expect(rows[0].classList.contains('full')).toBe(true);
+    expect(root.querySelectorAll('th')).toHaveLength(4);
     expect(rows[0].textContent).toContain('18K');
-    expect(rows[0].textContent).toContain('900');
+    expect(rows[0].textContent).toContain('600');
     expect(rows[0].textContent).toContain('90%');
     expect(rows[1].textContent).toContain('2K');
-    expect(rows[1].textContent).toContain('200');
+    expect(rows[1].textContent).toContain('67');
     expect(rows[1].textContent).toContain('10%');
     expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('20K');
     expect(root.querySelector('[data-testid="dps-total"]')?.textContent).toContain('667');

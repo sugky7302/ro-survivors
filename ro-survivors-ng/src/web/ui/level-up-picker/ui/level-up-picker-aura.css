@@ -1,4 +1,4 @@
-/* 光暈置於卡面後方。紋理由一次取樣的多層雜訊產生，動畫只改變位移與透明度。 */
+/* 光暈放在卡片下方。各級加強邊框與靜態光暈，只在進場後做一次合成動畫。 */
 .pk-card-frame {
   position: relative;
   display: flex;
@@ -6,80 +6,44 @@
   isolation: isolate;
 }
 
+.pk-slot[data-quality='1'] { --pk-spread: 5px; --pk-intensity: 52%; }
+.pk-slot[data-quality='2'] { --pk-spread: 8px; --pk-intensity: 68%; }
+.pk-slot[data-quality='3'] { --pk-spread: 10px; --pk-intensity: 80%; }
+.pk-slot[data-quality='4'] { --pk-spread: 13px; --pk-intensity: 94%; }
+.pk-slot[data-quality='5'] { --pk-spread: 15px; --pk-intensity: 100%; }
+.pk-slot:not([data-quality='0']) { --pk-edge: var(--quality-accent-dark); }
+
 .pk-aura {
-  --mist-x: 24px;
-  --mist-y: 44px;
   position: absolute;
   z-index: -1;
-  inset: calc(-1 * var(--mist-y)) calc(-1 * var(--mist-x));
+  inset: 1px;
+  border-radius: 13px;
+  box-shadow: 0 0 2px 1px var(--pk-edge), 0 0 var(--pk-spread) 2px color-mix(in srgb, var(--pk-edge) var(--pk-intensity), transparent);
   pointer-events: none;
-  mask-image:
-    linear-gradient(transparent, black var(--mist-y), black calc(100% - var(--mist-y)), transparent),
-    linear-gradient(90deg, transparent, black var(--mist-x), black calc(100% - var(--mist-x)), transparent);
-  mask-composite: intersect;
-  opacity: .88;
-  transition: opacity .16s ease-out;
+  animation: pk-frame-light .5s ease-out both;
+}
+.pk-slot:is([data-quality='4'], [data-quality='5']) .pk-aura {
+  animation-duration: .85s;
+  box-shadow: 0 0 2px 2px var(--pk-edge), 0 0 var(--pk-spread) 3px var(--pk-edge);
 }
 
-.pk-aura::before, .pk-aura::after {
-  content: '';
-  position: absolute;
-  inset: -9px;
-  background: var(--quality-accent-dark);
-  mask: url('./quality-mist.png') center / 100% 100% no-repeat;
-  animation: pk-mist 2.6s ease-in-out infinite alternate;
-  animation-delay: calc(var(--pk-i, 0) * -.41s);
+@keyframes pk-frame-light {
+  from { transform: scale(.985); opacity: .35; }
+  45% { opacity: 1; }
+  to { transform: scale(1); opacity: .93; }
 }
 
-.pk-aura::after {
-  inset: -17px;
-  background: color-mix(in oklab, var(--quality-accent-dark) 84%, white);
-  opacity: .58;
-  animation-direction: alternate-reverse;
-  animation-delay: calc(-1.3s + var(--pk-i, 0) * -.41s);
-  animation-duration: 3.4s;
-}
+/* 隱藏到選卡進場結束，避免在進場時多建一個動畫圖層。 */
+.pk-revealing .pk-aura { visibility: hidden; animation: none; }
 
-@keyframes pk-mist {
-  from { transform: translateY(7px) scaleX(.95); opacity: .60; }
-  to { transform: translateY(-9px) scaleX(1.06); opacity: .95; }
-}
-
-.pk-card-frame:has(.pk-card:is(:hover, :focus-visible)) .pk-aura { opacity: 1; }
-
-/* 卡片進場時先省去雲霧的遮罩合成。卡片就位後再淡入光暈。 */
-.pk-revealing .pk-aura {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.pk-revealing .pk-aura::before,
-.pk-revealing .pk-aura::after {
-  animation: none;
-}
-
-.motion-reduced .pk-aura {
-  transition: none;
-}
-
-.motion-reduced .pk-aura::before,
-.motion-reduced .pk-aura::after {
-  animation: none;
-}
-
-@media (max-width: 720px) and (orientation: portrait) {
-  /* 讓霧光在選卡區左右 6px 留白內淡出，避免被捲動容器截出直邊。 */
-  .pk-aura {
-    --mist-x: 6px;
-    --mist-y: 16px;
+@media (max-width: 760px) and (orientation: portrait) {
+  .pk-aura { --pk-spread-mobile: min(10px, var(--pk-spread)); box-shadow: 0 0 var(--pk-spread-mobile) 2px var(--pk-edge); }
+  .pk-slot:is([data-quality='4'], [data-quality='5']) .pk-aura {
+    box-shadow: 0 0 2px 2px var(--pk-edge), 0 0 var(--pk-spread-mobile) 2px var(--pk-edge);
   }
 }
 
-@media (max-width: 720px) and (orientation: portrait) and (max-height: 760px) {
-  .pk-aura { --mist-y: 11px; }
-}
-
+.motion-reduced .pk-aura { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .pk-aura { transition: none; }
-  .pk-aura::before, .pk-aura::after { animation: none; }
+  .pk-aura { animation: none; }
 }
