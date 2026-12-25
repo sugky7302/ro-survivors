@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ACCOUNT_STASH_STORAGE_KEY, PET_CATALOG, PET_STORAGE_KEY, petSignature } from '@game/inventory';
+import { ACCOUNT_STASH_STORAGE_KEY, ACHIEVEMENT_STORAGE_KEY, PET_CATALOG, PET_STORAGE_KEY, petSignature } from '@game/inventory';
 import { CHARACTER_STORAGE_KEY, type CharacterV1 } from '@game/characters';
 import { AssetManifestService, type AssetManifest } from '@web/adapters/assets';
 import { supportedLocales, TranslateService } from '@web/adapters/locale';
@@ -62,31 +62,57 @@ afterEach(() => {
 });
 
 describe('PetKeeperComponent', () => {
-  it('zh-TW 下以名稱字典翻譯寵物配件，未擁有寵物顯示「未解鎖」而非購買按鈕', async () => {
+  it('空收藏仍能查看飾品條件，未解鎖時不提供購買操作', async () => {
     const storage = createBrowserStorage(() => sessionStorage);
     storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
-    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 256 }));
     storage.write(PET_STORAGE_KEY, JSON.stringify({ pets: {} }));
 
     const fixture = await showPetKeeper(storage);
-
-    const el = fixture.nativeElement as HTMLElement;
-    const text = el.querySelector('#pk-list')?.textContent ?? '';
-    expect(text).toContain('寵物書包');
-    expect(text).toContain('寵物髮帶');
-    expect(text).toContain('寵物蛋殼帽');
-    expect(text).toContain('寵物圍兜兜');
-    expect(text).toContain('潛水頭盔');
-    expect(text).toContain('蝗蟲眼鏡');
-    expect(text).toContain('死亡之扣環');
-
-    // 未擁有寵物時顯示「未解鎖」文字，無停用的購買按鈕
-    const lockedBadges = el.querySelectorAll('#pk-list .pk-locked');
-    expect(lockedBadges.length).toBeGreaterThan(5);
-    expect(lockedBadges[0]?.textContent?.trim()).toBe('未解鎖');
-    expect(el.querySelectorAll('#pk-list button').length).toBe(0);
-    expect(el.querySelector('#pk-kafra')?.classList.contains('kafra')).toBe(true);
+    const root: HTMLElement = fixture.nativeElement;
+    const picker = root.querySelector<HTMLSelectElement>('#pk-pet-select')!;
+    expect(picker.getAttribute('aria-label')).toBe('選擇寵物');
+    picker.value = 'poring';
+    picker.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const card = root.querySelector('#pk-accessory')!;
+    expect(card.textContent).toContain('寵物書包');
+    expect(card.textContent).toContain('未解鎖');
+    expect(card.querySelector('button')).toBeNull();
   });
+
+  it('同一隻寵物可以購買飾品與進化，滿足進化條件時進度條填滿', async () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
+    storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 200 }));
+    storage.write(ACHIEVEMENT_STORAGE_KEY, JSON.stringify({ kills: { mastering: 5 } }));
+    storage.write(PET_STORAGE_KEY, JSON.stringify({ pets: { poring: { intimacy: 960 } } }));
+
+    const fixture = await showPetKeeper(storage);
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('[role=tab][aria-selected=true]')?.textContent?.trim()).toBe('培育');
+
+    const buy = root.querySelector<HTMLButtonElement>('#pk-accessory button')!;
+    expect(buy.textContent).toContain('購買波利飾品');
+    buy.click();
+    fixture.detectChanges();
+    expect(root.querySelector('#pk-accessory')?.textContent).toContain('已穿戴');
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!).kafra).toBe(0);
+
+    const evolution = root.querySelector('#pk-evolution-mastering')!;
+    const progress = evolution.querySelector('progress')!;
+    expect(progress.max).toBe(100);
+    expect(progress.value).toBe(100);
+    const evolve = evolution.querySelector<HTMLButtonElement>('.pk-result button')!;
+    expect(evolve.textContent).toContain('進化為波利之王');
+    evolve.click();
+    fixture.detectChanges();
+    expect(evolution.textContent).toContain('已取得');
+    expect(JSON.parse(storage.read(PET_STORAGE_KEY)!).pets).toMatchObject({
+      poring: { intimacy: 960, acc: true },
+      mastering: { intimacy: 250 },
+    });
+  });
+
   it('五個語系都載入完整的寵物技能名稱、效果、操作及提示', async () => {
     const storage = createBrowserStorage(() => sessionStorage);
     storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
@@ -114,7 +140,7 @@ describe('PetKeeperComponent', () => {
     expect(keys).toHaveLength(67);
     await i18n.setLocale('en');
     const english = new Map(keys.map((key) => [key, i18n.translate(key)]));
-    root.querySelectorAll<HTMLButtonElement>('[role=tab]')[2].click();
+    root.querySelectorAll<HTMLButtonElement>('[role=tab]')[1].click();
     fixture.detectChanges();
 
     for (const locale of supportedLocales) {
@@ -155,7 +181,7 @@ describe('PetKeeperComponent', () => {
     }));
     const fixture = await showPetKeeper(storage);
     const root: HTMLElement = fixture.nativeElement;
-    root.querySelectorAll<HTMLButtonElement>('[role=tab]')[2].click();
+    root.querySelectorAll<HTMLButtonElement>('[role=tab]')[1].click();
     fixture.detectChanges();
     const cards = () => [...root.querySelectorAll<HTMLLIElement>('.training-card')];
     const firstHint = () => cards()[0].querySelector('.training-hint')!;
@@ -179,11 +205,11 @@ describe('PetKeeperComponent', () => {
     const fixture = await showPetKeeper(storage);
     const el = fixture.nativeElement as HTMLElement;
     const tabs = el.querySelectorAll<HTMLButtonElement>('[role=tab]');
-    tabs[2].click();
+    tabs[1].click();
     fixture.detectChanges();
     const cards = () => [...el.querySelectorAll<HTMLLIElement>('.training-card')];
     const plus = (card: HTMLLIElement) => card.querySelector<HTMLButtonElement>('.training-actions button:last-child')!;
-    expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(cards()).toHaveLength(3);
     expect(plus(cards()[1]).disabled).toBe(true);
     expect(cards()[1].querySelector('.training-hint')?.textContent).toBe('先解鎖寵物撿結晶，才能升級這項技能。');
@@ -200,7 +226,18 @@ describe('PetKeeperComponent', () => {
     expect(plus(cards()[1]).disabled).toBe(true);
     expect(cards()[1].querySelector('.training-hint')?.textContent).toBe('先把結晶牧者降到 0 階，才能解鎖這項技能。');
     expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!).kafra).toBe(326);
-    el.querySelector<HTMLButtonElement>('ro-pet-training-panel .reset')!.click();
+    const reset = el.querySelector<HTMLButtonElement>('ro-pet-training-panel .reset')!;
+    reset.click();
+    fixture.detectChanges();
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!).kafra).toBe(326);
+    const confirmation = el.querySelector('#pk-reset-confirmation')!;
+    expect(confirmation.textContent).toContain('118');
+    confirmation.querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!).kafra).toBe(326);
+    reset.click();
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('#pk-reset-confirmation button:last-child')!.click();
     fixture.detectChanges();
     expect(JSON.parse(storage.read(ACCOUNT_STASH_STORAGE_KEY)!)).toMatchObject({ kafra: 444 });
     expect(JSON.parse(storage.read(PET_STORAGE_KEY)!)).toMatchObject({

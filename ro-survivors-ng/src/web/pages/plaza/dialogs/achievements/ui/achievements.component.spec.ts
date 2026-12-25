@@ -36,6 +36,11 @@ describe('AchievementsComponent（事蹟記錄者）', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('#chr-log')).toBeTruthy();
+    el.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1].click();
+    fixture.detectChanges();
     const pointsBadge = el.querySelector('#chr-points');
     expect(pointsBadge?.classList.contains('kafra')).toBe(true);
     expect(pointsBadge?.textContent).toContain('事蹟點數');
@@ -45,7 +50,7 @@ describe('AchievementsComponent（事蹟記錄者）', () => {
     expect(firstPerk?.querySelector('button')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       '升級 · 3',
     );
-    expect(el.querySelector('#chr-perks .info-panel')?.textContent).toContain(
+    expect(el.querySelector('.info-panel')?.textContent).toContain(
       '每一級為每局多一次使用次數',
     );
   });
@@ -73,7 +78,7 @@ describe('AchievementsComponent（事蹟記錄者）', () => {
     const el = fixture.nativeElement as HTMLElement;
     // 有未讀成就時預設切至成就紀錄分頁，顯示已完成數、點數與「新」標記。
     const achievementCount = ACHIEVEMENT_CATALOG.length;
-    expect(el.querySelector('#chr-points')?.textContent).toMatch(/4\s*\/\s*4/);
+    expect(el.querySelector('.log-summary')?.textContent).toMatch(/可用 4 點.*累計 4 點/s);
     expect(el.querySelector('.log-summary')?.textContent).toContain(`2/${achievementCount}`);
     expect(el.querySelectorAll('#chr-log .new').length).toBe(2);
 
@@ -93,19 +98,57 @@ describe('AchievementsComponent（事蹟記錄者）', () => {
     expect(categorySum).toBe(achievementCount);
 
     // 切回強化分頁並購買 3 點強化：點數剩餘 1 / 4，剩餘點數不足時按鈕停用
-    el.querySelectorAll<HTMLButtonElement>('[role="tab"]')[0].click();
+    el.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1].click();
     fixture.detectChanges();
     const firstUpgrade = el.querySelector<HTMLButtonElement>('#chr-perks .chr-perk button')!;
     expect(firstUpgrade.disabled).toBe(false);
     firstUpgrade.click();
     fixture.detectChanges();
-    expect(el.querySelector('#chr-points')?.textContent).toMatch(/1\s*\/\s*4/);
+    expect(el.querySelector('.log-summary')?.textContent).toMatch(/可用 1 點.*累計 4 點/s);
     expect(el.querySelector<HTMLButtonElement>('#chr-perks .chr-perk button')?.disabled).toBe(true);
     const saved = JSON.parse(storage.read(ACHIEVEMENT_STORAGE_KEY) ?? '{}');
     expect(saved.perks?.reroll).toBe(1);
     expect(saved.seen).toContain('clear_prontera');
     expect(saved.seen).toContain('clear_sewer');
     fixture.destroy();
+  });
+
+  it('新項優先可切回目錄順序，只看未完成不影響全體進度或本次新標記', async () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    storage.write(ACHIEVEMENT_STORAGE_KEY, JSON.stringify({ stages: ['sewer'], seen: [] }));
+    TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.preloadDomains(['achievement', 'monster', 'equipment']);
+    await i18n.setLocale('zh-TW');
+    const fixture = TestBed.createComponent(AchievementsComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.chr-row')?.textContent).toContain('已達成');
+    const order = root.querySelector<HTMLSelectElement>('#chr-order')!;
+    order.value = 'catalog';
+    order.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(root.querySelector('.chr-row')?.querySelector('.new')).toBeNull();
+    const toggle = root.querySelector<HTMLButtonElement>('#chr-incomplete')!;
+    toggle.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.achieved')).toBeNull();
+    expect(root.querySelectorAll('.chr-row')).toHaveLength(ACHIEVEMENT_CATALOG.length - 1);
+    expect(root.querySelector('.log-summary')?.textContent).toContain(`1/${ACHIEVEMENT_CATALOG.length}`);
+    toggle.click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.new')).toHaveLength(1);
+    fixture.destroy();
+
+    // 再次開窗時已有可用點數，且上次開窗已將新項寫為已讀。
+    const reopened = TestBed.createComponent(AchievementsComponent);
+    reopened.detectChanges();
+    await reopened.whenStable();
+    const next = reopened.nativeElement as HTMLElement;
+    expect(next.querySelector('#chr-perks')).toBeTruthy();
+    expect(next.querySelector('.has-new')).toBeNull();
   });
 
   it('放逐首階須確認，取消不扣點，重開沿用帳號資格並保留角色', async () => {
@@ -134,10 +177,10 @@ describe('AchievementsComponent（事蹟記錄者）', () => {
     expect(root.querySelector('[data-banish-status]')?.textContent).toContain('首階需 3 點');
     press(buy);
     press('[data-cancel-banish]');
-    expect(root.querySelector('#chr-points')?.textContent).toMatch(/4\s*\/\s*4/);
+    expect(root.querySelector('.log-summary')?.textContent).toMatch(/可用 4 點.*累計 4 點/s);
     press(buy);
     press('[data-confirm-banish]');
-    expect(root.querySelector('#chr-points')?.textContent).toMatch(/1\s*\/\s*4/);
+    expect(root.querySelector('.log-summary')?.textContent).toMatch(/可用 1 點.*累計 4 點/s);
     expect(root.querySelector<HTMLButtonElement>(buy)?.disabled).toBe(true);
     first.destroy();
     const second = await open();

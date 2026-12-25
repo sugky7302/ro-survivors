@@ -1,142 +1,264 @@
-<dialog #dialog [attr.aria-label]="'achievement.chronicle.chroniclerOfDeeds' | translate" (cancel)="close($event)">
-  <ro-window class="chronicle-window" [windowTitle]="'achievement.chronicle.chroniclerOfDeeds' | translate">
-    <div class="shop-top">
-      <ro-tabs [tabs]="tabs()" [activeId]="tab()" (activeIdChange)="confirmBanish.set(false); tab.set($event)" [ariaLabel]="'achievement.chronicle.chroniclerOfDeeds' | translate" />
-      <span id="chr-points" class="kafra"
-        >{{ 'achievement.chronicle.deedPoints' | translate }}: <b>{{ points().available }}</b> /
-        {{ points().earned }}</span
-      >
-    </div>
-    @if (tab() === 'perks') {
-      <div id="chr-perks">
-        <div class="chr-list">
-          @for (perk of perks; track perk.id) {
-            @let currentRank = rank(perk.id);
-            <div class="chr-perk" [attr.data-perk]="perk.id">
-              <div class="chr-info">
-                <b>{{ perk.name | translate }}</b>
-                <small>{{ perk.desc | translate }}</small>
-                @if (perk.id === 'banish') {
-                  <small data-banish-status>
-                    {{ (banishAccess().unlocked ? 'achievement.chronicle.banishUnlocked' : 'achievement.chronicle.banishUnlock')
-                      | translate: { cost: banishAccess().cost } }}
-                  </small>
-                }
-                <div
-                  class="chr-pips"
-                  [attr.aria-label]="
-                    ('achievement.chronicle.level' | translate) + ' ' + currentRank + '/' + perk.cost.length
-                  "
-                >
-                  @for (cost of perk.cost; track $index) {
-                    <i [class.on]="$index < currentRank"></i>
-                  }
-                  <span>
-                    @if (perk.cost.length > 1) {
+<dialog
+  #dialog
+  [attr.aria-label]="'achievement.chronicle.chroniclerOfDeeds' | translate"
+  (cancel)="close($event)"
+>
+  <ro-window
+    class="work-window chronicle-window"
+    [windowTitle]="'achievement.chronicle.chroniclerOfDeeds' | translate"
+    [closable]="true"
+    [closeLabel]="'achievement.chronicle.close' | translate"
+    (closed)="close()"
+  >
+    <span roWindowHeaderExtra id="chr-points" class="kafra work-wallet">
+      {{ 'achievement.chronicle.balance' | translate: { n: points().available } }}
+    </span>
+    <div class="chronicle-content">
+      <div class="log-summary">
+        <b>{{ 'achievement.chronicle.overall' | translate }} {{ completed() }}/{{ total }}</b>
+        <span>{{ 'achievement.chronicle.available' | translate: { n: points().available } }}</span>
+        <span>{{ 'achievement.chronicle.earned' | translate: { n: points().earned } }}</span>
+        <progress
+          [attr.aria-label]="'achievement.chronicle.overall' | translate"
+          [value]="completed()"
+          [max]="total"
+        ></progress>
+      </div>
+      <ro-tabs
+        appearance="raised"
+        [tabs]="tabs()"
+        [activeId]="tab()"
+        (activeIdChange)="confirmBanish.set(false); tab.set($event)"
+        [ariaLabel]="'achievement.chronicle.chroniclerOfDeeds' | translate"
+      />
+      @if (tab() === 'perks') {
+        <div id="chr-perks">
+          <div class="chr-list">
+            @for (perk of perks; track perk.id) {
+              @let currentRank = rank(perk.id);
+              <div class="chr-perk" [attr.data-perk]="perk.id">
+                <div class="chr-info">
+                  <b>{{ perk.name | translate }}</b>
+                  <small>{{ perk.desc | translate }}</small>
+                  @if (perk.id === 'banish') {
+                    <small data-banish-status>
                       {{
-                        'achievement.chronicle.nMaxUsesPerRun'
-                          | translate: { n: currentRank, max: perk.cost.length }
+                        (banishAccess().unlocked
+                          ? 'achievement.chronicle.banishUnlocked'
+                          : 'achievement.chronicle.banishUnlock'
+                        ) | translate: { cost: banishAccess().cost }
                       }}
-                    } @else {
-                      {{ (currentRank > 0 ? 'achievement.chronicle.unlocked' : 'achievement.chronicle.locked') | translate }}
+                    </small>
+                  }
+                  <div
+                    class="chr-pips"
+                    [attr.aria-label]="
+                      ('achievement.chronicle.level' | translate) +
+                      ' ' +
+                      currentRank +
+                      '/' +
+                      perk.cost.length
+                    "
+                  >
+                    @for (cost of perk.cost; track $index) {
+                      <i [class.on]="$index < currentRank"></i>
                     }
-                  </span>
+                    <span>
+                      @if (perk.cost.length > 1) {
+                        {{
+                          'achievement.chronicle.nMaxUsesPerRun'
+                            | translate: { n: currentRank, max: perk.cost.length }
+                        }}
+                      } @else {
+                        {{
+                          (currentRank > 0
+                            ? 'achievement.chronicle.unlocked'
+                            : 'achievement.chronicle.locked'
+                          ) | translate
+                        }}
+                      }
+                    </span>
+                  </div>
                 </div>
+                @if (perk.id === 'banish' && !currentRank && confirmBanish()) {
+                  <div class="chr-confirm">
+                    <button
+                      roButton
+                      size="small"
+                      variant="primary"
+                      type="button"
+                      data-confirm-banish
+                      [disabled]="points().available < banishAccess().cost"
+                      (click)="unlockBanish()"
+                    >
+                      {{
+                        'achievement.chronicle.confirmUnlock'
+                          | translate: { cost: banishAccess().cost }
+                      }}
+                    </button>
+                    <button
+                      roButton
+                      size="small"
+                      type="button"
+                      data-cancel-banish
+                      (click)="confirmBanish.set(false)"
+                    >
+                      {{ 'achievement.chronicle.cancelUnlock' | translate }}
+                    </button>
+                  </div>
+                } @else if (currentRank < perk.cost.length) {
+                  <button
+                    roButton
+                    size="small"
+                    [attr.aria-label]="
+                      'achievement.chronicle.upgradeLabel'
+                        | translate
+                          : {
+                              name: (perk.name | translate),
+                              n: perk.cost[currentRank],
+                            }
+                    "
+                    [variant]="points().available >= perk.cost[currentRank] ? 'primary' : 'default'"
+                    type="button"
+                    [disabled]="points().available < perk.cost[currentRank]"
+                    (click)="
+                      perk.id === 'banish' && !currentRank
+                        ? confirmBanish.set(true)
+                        : buy(perk.id, currentRank)
+                    "
+                  >
+                    {{ 'achievement.chronicle.upgrade' | translate }} ·
+                    <span [class.ro-shortage]="points().available < perk.cost[currentRank]">{{
+                      perk.cost[currentRank]
+                    }}</span>
+                  </button>
+                } @else {
+                  <span class="chr-maxed">{{ 'achievement.chronicle.maximo' | translate }}</span>
+                }
               </div>
-              @if (perk.id === 'banish' && !currentRank && confirmBanish()) {
-                <div class="chr-confirm">
-                  <button roButton size="small" variant="primary" type="button" data-confirm-banish
-                    [disabled]="points().available < banishAccess().cost" (click)="unlockBanish()">
-                    {{ 'achievement.chronicle.confirmUnlock' | translate: { cost: banishAccess().cost } }}
-                  </button>
-                  <button roButton size="small" type="button" data-cancel-banish (click)="confirmBanish.set(false)">
-                    {{ 'achievement.chronicle.cancelUnlock' | translate }}
-                  </button>
-                </div>
-              } @else if (currentRank < perk.cost.length) {
+            }
+          </div>
+        </div>
+      } @else {
+        <div id="chr-log-tab">
+          <div class="toolbar">
+            <select
+              #categoryPicker
+              class="mobile-category"
+              [value]="category()"
+              [attr.aria-label]="'achievement.chronicle.category' | translate"
+              (change)="category.set(categoryPicker.value)"
+            >
+              @for (filter of categories; track filter.id) {
+                <option [value]="filter.id">
+                  {{ 'achievement.chronicle.category' | translate }} · {{ filter.name | translate }}
+                </option>
+              }
+            </select>
+            <div
+              id="chr-filters"
+              class="filters"
+              role="group"
+              [attr.aria-label]="'achievement.chronicle.achievements' | translate"
+            >
+              @for (filter of categories; track filter.id) {
                 <button
                   roButton
                   size="small"
-                  [variant]="points().available >= perk.cost[currentRank] ? 'primary' : 'default'"
                   type="button"
-                  [disabled]="points().available < perk.cost[currentRank]"
-                  (click)="perk.id === 'banish' && !currentRank ? confirmBanish.set(true) : buy(perk.id, currentRank)"
+                  [active]="category() === filter.id"
+                  [attr.aria-pressed]="category() === filter.id"
+                  (click)="category.set(filter.id)"
                 >
-                  {{ 'achievement.chronicle.upgrade' | translate }} ·
-                  <span [class.ro-shortage]="points().available < perk.cost[currentRank]">{{ perk.cost[currentRank] }}</span>
+                  {{ filter.name | translate }}
                 </button>
-              } @else {
-                <span class="chr-maxed">{{ 'achievement.chronicle.maximo' | translate }}</span>
               }
             </div>
-          }
-        </div>
-        <div class="info-panel" role="status">
-          @if (message()) {
-            <span>{{ message() }}</span>
-          } @else {
-            <span class="muted">{{
-              'achievement.chronicle.eachRankIsOneMoreUsePerRunUsesShowUpAsButtons'
-                | translate
-            }}</span>
-          }
-        </div>
-      </div>
-    } @else {
-      <div id="chr-log-tab">
-        <div id="chr-filters" class="filters" role="group" [attr.aria-label]="'achievement.chronicle.achievements' | translate">
-          @for (filter of categories; track filter.id) {
             <button
+              id="chr-incomplete"
               roButton
               size="small"
               type="button"
-              [active]="category() === filter.id"
-              [attr.aria-pressed]="category() === filter.id"
-              (click)="category.set(filter.id)"
+              [active]="incompleteOnly()"
+              [attr.aria-pressed]="incompleteOnly()"
+              (click)="incompleteOnly.set(!incompleteOnly())"
             >
-              {{ filter.name | translate }}
+              {{ 'achievement.chronicle.incomplete' | translate }}
             </button>
-          }
-        </div>
-        <p class="log-summary">{{ 'achievement.chronicle.achievements' | translate }} · {{ completed() }}/{{ total }}</p>
-        <div id="chr-log" class="chr-list chr-scroll">
-          @for (row of rows(); track row.definition.id) {
-            <div class="chr-row" [class.achieved]="row.value >= row.definition.goal">
-              <div class="chr-info">
-                <b
-                  >{{ localize(row.definition.name, row.definition) }}
-                  @if (newIds().has(row.definition.id)) {
-                    <span class="new">{{ 'achievement.chronicle.new' | translate }}</span>
+          </div>
+          <div class="toolbar">
+            <b>{{ 'achievement.chronicle.goals' | translate }}</b>
+            <select
+              id="chr-order"
+              #order
+              [value]="newFirst() ? 'new' : 'catalog'"
+              [attr.aria-label]="'achievement.chronicle.order' | translate"
+              (change)="newFirst.set(order.value === 'new')"
+            >
+              <option value="new">{{ 'achievement.chronicle.newFirst' | translate }}</option>
+              <option value="catalog">{{ 'achievement.chronicle.catalog' | translate }}</option>
+            </select>
+          </div>
+          <div id="chr-log" class="chr-list chr-scroll">
+            @for (row of rows(); track row.definition.id) {
+              <div class="chr-row" [class.achieved]="row.value >= row.definition.goal">
+                <div class="chr-info">
+                  <b
+                    >{{ localize(row.definition.name, row.definition) }}
+                    @if (newIds().has(row.definition.id)) {
+                      <span class="new">{{ 'achievement.chronicle.new' | translate }}</span>
+                    }
+                  </b>
+                  <small>{{ localize(row.definition.description, row.definition) }}</small>
+                  <span class="progress-row">
+                    {{
+                      (row.value >= row.definition.goal
+                        ? 'achievement.chronicle.complete'
+                        : 'achievement.chronicle.progress'
+                      ) | translate
+                    }}
+                    · {{ row.value }}/{{ row.definition.goal }}
+                    <progress
+                      [attr.aria-label]="localize(row.definition.name, row.definition)"
+                      [value]="row.value"
+                      [max]="row.definition.goal"
+                    ></progress>
+                  </span>
+                </div>
+                @if (row.definition.reward; as reward) {
+                  @if (equipmentReward(reward)) {
+                    <ro-gear-icon
+                      [itemId]="reward"
+                      [label]="rewardName(reward) | translate"
+                      size="small"
+                    />
+                  } @else {
+                    <img
+                      class="reward"
+                      [src]="rewardIcon(reward)"
+                      [alt]="rewardName(reward) | translate"
+                    />
                   }
-                </b>
-                <small>{{ localize(row.definition.description, row.definition) }}</small>
-                <span class="progress-row"
-                  ><progress
-                    [attr.aria-label]="localize(row.definition.name, row.definition)"
-                    [value]="row.value"
-                    [max]="row.definition.goal"
-                  ></progress
-                  >{{ row.value }}/{{ row.definition.goal }}</span
-                >
-              </div>
-              @if (row.definition.reward; as reward) {
-                @if (equipmentReward(reward)) {
-                  <ro-gear-icon [itemId]="reward" [label]="rewardName(reward) | translate" size="small" />
-                } @else {
-                  <img class="reward" [src]="rewardIcon(reward)" [alt]="rewardName(reward) | translate" />
                 }
-              }
-              <b class="done">+{{ row.definition.points }}</b>
-            </div>
-          }
+                <b class="done">{{
+                  'achievement.chronicle.rewardPoints' | translate: { n: row.definition.points }
+                }}</b>
+              </div>
+            } @empty {
+              <p role="status">{{ 'achievement.chronicle.empty' | translate }}</p>
+            }
+          </div>
         </div>
+      }
+      <div class="info-panel" role="status">
+        @if (message()) {
+          {{ message() }}
+        } @else if (tab() === 'perks') {
+          {{ 'achievement.chronicle.eachRankIsOneMoreUsePerRunUsesShowUpAsButtons' | translate }}
+        } @else {
+          {{ 'achievement.chronicle.seenHint' | translate }}
+        }
       </div>
-    }
-    <div roWindowFooter class="btn-row pad">
-      <span class="spacer"></span
-      ><button id="chr-close" roButton type="button" (click)="close()">
-        {{ 'achievement.chronicle.close' | translate }}
-      </button>
     </div>
   </ro-window>
 </dialog>

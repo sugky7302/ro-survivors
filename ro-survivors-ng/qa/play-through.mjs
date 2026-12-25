@@ -498,7 +498,7 @@ async function run() {
       resetSpawn: true,
       walkSteps: [{ keys: ['ArrowLeft'] }],
       dialogSel: 'ro-petkeeper dialog[open]',
-      closeSel: 'ro-petkeeper [roWindowFooter] button',
+      closeSel: 'ro-petkeeper .ro-window-close',
     });
 
     currentStep = '16-npc-cosmetics';
@@ -521,7 +521,7 @@ async function run() {
       resetSpawn: true,
       walkSteps: [{ keys: ['ArrowLeft'] }],
       dialogSel: 'ro-achievements dialog[open]',
-      closeSel: 'ro-achievements #chr-close',
+      closeSel: 'ro-achievements .ro-window-close',
     });
 
     currentStep = '18-npc-wiki';

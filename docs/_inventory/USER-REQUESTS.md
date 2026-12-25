@@ -388,3 +388,4 @@
 | 2026-12-25 | 按 agy 版重做礦石商人，保留桌面商品密度、預設販賣與工坊原位補料。 | [礦石商人](../npc-shop/PLAN.md#11-agy-版交易介面) | `change/ore-merchant-agy` | 已實作，待擁有者審核 | [agy 版設計](https://www.figma.com/design/KMhqMFT1r2oZwuMitskTPZ?node-id=3-3) |
 | 2026-12-25 | 無盡之塔改用四個常駐分頁，完整顯示六區。強化分組，重置前預覽費用及返還點數。改善本機重播控制與鍵盤定位。 | [endless-tower](../endless-tower/PLAN.md#10-使用者決定與偏離原作) | 此變更 | 已實作，待合併 | [核准的無盡之塔設計](https://www.figma.com/design/rihKEPAiciCV7fopqmWpqC?node-id=3-6) |
 | 2026-12-25 | 按 agy 版重做無盡之塔，顯示六區首領與目前配置，保留重置確認及重播控制。 | [無盡之塔](../endless-tower/PLAN.md#11-agy-版樓層介面) | `change/endless-tower-agy` | 已實作，待擁有者審核 | [agy 版設計](https://www.figma.com/design/KMhqMFT1r2oZwuMitskTPZ?node-id=3-440) |
+| 2026-12-25 | 依 agy 設計重做寵物管理員與事蹟記錄者。培育集中飾品與進化，達標時填滿進度條。零點且無新成就時預設開啟成就，已達成項目加上文字。 | [寵物](../pets/PLAN.md#10-使用者決定與偏離原作)、[成就](../achievements/PLAN.md#10-使用者決定與偏離原作) | 此變更 | 已實作，待擁有者審核。角色與百科捷徑另案。 | [agy 審核稿](https://www.figma.com/design/KMhqMFT1r2oZwuMitskTPZ) |

@@ -1,7 +1,7 @@
 import { PET_DEFINITIONS } from './pets.catalog';
 import type { PetBonus, PetDefinition } from './pet-catalog.schema';
 import {
-  FESTIVAL_SNAKE_PET_ID, PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EVOLUTION_KILLS,
+  FESTIVAL_SNAKE_PET_ID, PET_ACCESSORY_MULTIPLIER, PET_ACCESSORY_PRICE, PET_EVOLUTION_KILLS, PET_EVOLUTION_KILL_EXEMPT_ID,
   PET_INITIAL_INTIMACY, PET_INTIMACY_SECONDS, PET_INTIMACY_TIERS, PET_MAX_INTIMACY,
 } from './pet.constants';
 import type { PetCollection, PetEvolutionResult, PetPurchaseResult, PetRunResult } from './pet.types';
@@ -101,6 +101,6 @@ export function evolvePet(
   if (Object.hasOwn(collection.pets, id)) return { ok: false, reason: 'already-owned' };
   if (!Object.hasOwn(collection.pets, base)) return { ok: false, reason: 'missing-parent' };
   if (collection.pets[base].intimacy < PET_INTIMACY_TIERS[2].min) return { ok: false, reason: 'not-loyal' };
-  if (id !== 'aliza' && (kills[id] ?? 0) < PET_EVOLUTION_KILLS) return { ok: false, reason: 'not-enough-kills' };
+  if (id !== PET_EVOLUTION_KILL_EXEMPT_ID && (kills[id] ?? 0) < PET_EVOLUTION_KILLS) return { ok: false, reason: 'not-enough-kills' };
   return { ok: true, collection: grantPet(collection, id, now) };
 }
