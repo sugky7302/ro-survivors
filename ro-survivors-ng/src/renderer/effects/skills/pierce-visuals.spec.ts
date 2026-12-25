@@ -125,7 +125,9 @@ describe('連刺呈現', () => {
     visuals.pause([hit]);
     expect(points.array).toEqual(new Float32Array(visible));
     visuals.render([], 55, 0, pose, 1, 'high', false);
-    expect(mesh.geometry.drawRange.count).toBe(90);
+    expect(mesh.geometry.drawRange.count).toBe(78);
+    visuals.render([], 60, 0, pose, 1, 'high', false);
+    expect(mesh.geometry.drawRange.count).toBe(78);
     visuals.clear();
     expect(mesh.visible).toBe(false);
     visuals.dispose();

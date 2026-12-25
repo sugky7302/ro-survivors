@@ -188,7 +188,10 @@ export class PierceVisuals {
     if (now < (firstIndex === 2 ? contact : this.castStart + first)) return;
     if (!weapon.readPierceWeaponTip(this.aimX, this.aimZ, this.tip)) return;
     for (let index = firstIndex; index < STROKES.length; index += 1) {
-      const age = now - (index === 2 ? contact : this.castStart + (index === 0 ? first : second));
+      const start = index === 2 ? contact : this.castStart + (index === 0 ? first : second);
+      // 暫停期間抵達的接觸可能先於本地視覺時鐘。跳過尚未出現的前刺，避免主刺後又重新出手。
+      if (index < 2 && start >= contact) continue;
+      const age = now - start;
       if (age < 0 || age >= duration) continue;
       const stroke = STROKES[index]!;
       const life = age / duration;
