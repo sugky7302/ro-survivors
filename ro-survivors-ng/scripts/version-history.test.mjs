@@ -7,6 +7,19 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { calculateReleases, commitBump } from './version-history.mjs';
 
+test('改號日固定為 0.6.0，之後依規則遞增', () => {
+  const commit = (date, subject) => ({ date, hash: date, subject });
+  const before = commit('2026-12-24', 'feat: 改號前');
+  const versions = (...commits) => calculateReleases(commits).map(({ version }) => version);
+  assert.deepEqual(versions(before), ['0.1.0', '0.2.0']);
+  assert.deepEqual(versions(before, commit('2026-12-25', 'feat: 改號日')), ['0.1.0', '0.2.0', '0.6.0']);
+  assert.deepEqual(
+    versions(commit('2026-12-25', 'change: 改號日'), commit('2026-12-26', 'fix: 次日'), commit('2026-12-27', 'feat: 後續')),
+    ['0.1.0', '0.6.0', '0.6.1', '0.7.0'],
+  );
+  assert.deepEqual(versions(before, commit('2026-12-26', 'fix: 改號日沒有提交')), ['0.1.0', '0.2.0', '0.6.1']);
+});
+
 test('依提交類型分類，並辨識相容性變更和有玩法影響的重構', () => {
   assert.equal(commitBump({ subject: 'feat(battle): 新功能' }), 'minor');
   for (const type of ['fix', 'change', 'perf']) {

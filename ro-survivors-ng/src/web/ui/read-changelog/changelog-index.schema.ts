@@ -11,8 +11,6 @@ const changelogIndex = z.strictObject({
   $source: z.string().min(1),
   revision: z.string().min(1),
   ng: releaseIds,
-  standalone: releaseIds,
-  archive: releaseIds,
 });
 
 export default changelogIndex;

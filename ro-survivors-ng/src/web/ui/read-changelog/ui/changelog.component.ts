@@ -42,28 +42,20 @@ import type { ReleaseNote } from '../model/changelog';
               [attr.aria-label]="'title.news.title' | translate"
               (keydown)="navigateReleases($event)"
             >
-              @for (group of groups(); track group.label) {
-                <div class="news-tab-group" role="group" [attr.aria-label]="group.label | translate">
-                  <span class="news-series" aria-hidden="true">{{ group.label | translate }}</span>
-                  <div class="news-tab-items">
-                    @for (note of group.notes; track $index) {
-                      @let tabIndex = group.start + $index;
-                      <button
-                        type="button"
-                        role="tab"
-                        [id]="'news-body-' + tabIndex"
-                        [class.active]="index() === tabIndex"
-                        [attr.aria-selected]="index() === tabIndex"
-                        aria-controls="news-body"
-                        [tabIndex]="index() === tabIndex ? 0 : -1"
-                        [attr.data-i]="tabIndex"
-                        (click)="selectRelease(tabIndex)"
-                      >
-                        {{ note.tab }}
-                      </button>
-                    }
-                  </div>
-                </div>
+              @for (note of releases(); track note.id) {
+                <button
+                  type="button"
+                  role="tab"
+                  [id]="'news-body-' + $index"
+                  [class.active]="index() === $index"
+                  [attr.aria-selected]="index() === $index"
+                  aria-controls="news-body"
+                  [tabIndex]="index() === $index ? 0 : -1"
+                  [attr.data-i]="$index"
+                  (click)="selectRelease($index)"
+                >
+                  {{ note.tab }}
+                </button>
               }
             </div>
           }
@@ -161,22 +153,6 @@ import type { ReleaseNote } from '../model/changelog';
       scrollbar-width: thin;
       background: var(--ro-panel-2);
     }
-    .news-tab-group, .news-tab-items {
-      display: flex;
-      flex: none;
-    }
-    .news-tab-group { flex-direction: column; }
-    .news-tab-items {
-      gap: 4px;
-      min-width: 0;
-    }
-    .news-series {
-      padding: 4px 12px;
-      font-size: var(--fs-sm);
-      font-weight: 900;
-      color: var(--ro-blue-3);
-      white-space: nowrap;
-    }
     .news-tabs button {
       flex: none;
       border: 1px solid transparent;
@@ -229,6 +205,9 @@ import type { ReleaseNote } from '../model/changelog';
       margin: 14px 0 4px;
       font-size: var(--fs-lg);
       font-weight: 900;
+      color: var(--ro-blue-2);
+    }
+    :host ::ng-deep .news-body a {
       color: var(--ro-blue-2);
     }
     :host ::ng-deep .news-body p {
@@ -307,8 +286,6 @@ import type { ReleaseNote } from '../model/changelog';
         border-right: 1px solid var(--ro-line);
         scrollbar-gutter: stable;
       }
-      .news-tab-items { flex-direction: column; }
-      .news-tab-group + .news-tab-group { margin-top: 8px; }
       .news-tabs button {
         padding: 7px 12px;
         border-right: none;
@@ -332,7 +309,6 @@ import type { ReleaseNote } from '../model/changelog';
         overflow-x: auto;
         border-bottom: 1px solid var(--ro-line);
       }
-      .news-tab-group + .news-tab-group { margin-inline-start: 8px; }
       .news-tabs button {
         padding: 6px 14px;
         border-bottom: none;
@@ -363,14 +339,6 @@ export class ChangelogComponent {
   protected readonly index = signal(0);
   protected readonly documentLocale = computed(() => publicationLocale(this.i18n.locale()));
   protected readonly entry = computed(() => this.releases()[this.index()]);
-  protected readonly groups = computed(() => {
-    const ng = this.releases().filter((note) => note.series === 'ng');
-    const original = this.releases().filter((note) => note.series === 'original');
-    return [
-      { label: 'title.news.ngSeries', start: 0, notes: ng },
-      { label: 'title.news.originalSeries', start: ng.length, notes: original },
-    ];
-  });
 
   /** 開啟時依語系載入公告。切換語系時保留使用者選定的版本。 */
   constructor() {
@@ -409,7 +377,7 @@ export class ChangelogComponent {
     this.index.set(next);
   }
 
-  /** 以方向鍵在兩組版本間移動，並同步顯示新選取的公告。 */
+  /** 以方向鍵在版本間移動，並同步顯示新選取的公告。 */
   protected navigateReleases(event: KeyboardEvent): void {
     const count = this.releases().length;
     if (count === 0) return;

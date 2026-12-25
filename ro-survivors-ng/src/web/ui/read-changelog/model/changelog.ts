@@ -10,7 +10,6 @@ export interface ReleaseNote {
   readonly title: string;
   readonly tab: string;
   readonly html: string;
-  readonly series: 'ng' | 'original';
 }
 
 const PublicationLocale = {
@@ -27,6 +26,8 @@ interface StructuredRelease {
   readonly version: string;
   readonly date: string;
   readonly changes: readonly string[];
+  /** 移植來源說明，顯示在該版公告最上方。 */
+  readonly origin?: string;
 }
 
 const releaseIndex: ChangelogIndex = catalogIndex;
@@ -99,22 +100,30 @@ function readRelease(group: LocaleCatalog, id: string): StructuredRelease {
     version: readText(release, 'version'),
     date: readText(release, 'date'),
     changes: Object.keys(changes).map((key) => readText(changes, key)),
+    origin: typeof release['origin'] === 'string' ? release['origin'] : undefined,
   };
 }
 
-/** 依版本索引渲染指定系列的公告，供完整更新紀錄使用。 */
-function releaseNotes(catalog: LocaleCatalog, series: ReleaseNote['series']): readonly ReleaseNote[] {
+const ORIGIN_HOST = 'www.ro-survivors.com';
+
+/** 將移植來源說明中的網址轉成另開分頁的安全連結。 */
+function renderOrigin(origin: string): string {
+  const link = `<a href="https://${ORIGIN_HOST}" target="_blank" rel="noopener noreferrer">${ORIGIN_HOST}</a>`;
+  return `<p>${escapeHtml(origin).replace(ORIGIN_HOST, link)}</p>`;
+}
+
+/** 依版本索引的順序渲染公告。 */
+function releaseNotes(catalog: LocaleCatalog): readonly ReleaseNote[] {
   const heading = escapeHtml(readText(catalog, 'heading'));
-  const index = series === 'ng' ? releaseIndex.ng : releaseIndex.standalone;
-  const group = readGroup(catalog, series === 'ng' ? 'ngReleases' : 'releases');
-  return index.map((id) => {
+  const group = readGroup(catalog, 'ngReleases');
+  return releaseIndex.ng.map((id) => {
     const release = readRelease(group, id);
+    const origin = release.origin ? renderOrigin(release.origin) : '';
     return {
       id,
       title: release.date ? `${release.version} — ${release.date}` : release.version,
       tab: release.version,
-      html: `<h3>${heading}</h3><ul>${release.changes.map(renderStandaloneChange).join('')}</ul>`,
-      series,
+      html: `${origin}<h3>${heading}</h3><ul>${release.changes.map(renderStandaloneChange).join('')}</ul>`,
     };
   });
 }
@@ -124,23 +133,8 @@ export function publicationLocale(locale: Locale): PublicationLocale {
   return locale === PublicationLocale.Es || locale === PublicationLocale.ZhTW ? locale : PublicationLocale.En;
 }
 
-/** 依公告發布語系延遲載入完整紀錄。版本順序由同一份索引決定。 */
+/** 依公告發布語系延遲載入完整紀錄。版本順序由版本索引決定。 */
 export async function loadNews(locale: Locale): Promise<readonly ReleaseNote[]> {
   const catalog = await loadLocaleDomain(publicationLocale(locale), 'changelog');
-  const standalone = readGroup(catalog, 'standalone');
-  const archive = readGroup(catalog, 'archive');
-  return [
-    ...releaseNotes(standalone, 'ng'),
-    ...releaseNotes(standalone, 'original'),
-    ...releaseIndex.archive.map((id) => {
-      const release = readGroup(archive, id);
-      return {
-        id,
-        title: readText(release, 'title'),
-        tab: readText(release, 'tab'),
-        html: readText(release, 'html'),
-        series: 'original' as const,
-      };
-    }),
-  ];
+  return releaseNotes(readGroup(catalog, 'standalone'));
 }

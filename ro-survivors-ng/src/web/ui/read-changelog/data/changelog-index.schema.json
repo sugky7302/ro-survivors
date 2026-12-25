@@ -21,31 +21,13 @@
         "type": "string",
         "pattern": "^[a-z][a-zA-Z0-9]*$"
       }
-    },
-    "standalone": {
-      "minItems": 1,
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^[a-z][a-zA-Z0-9]*$"
-      }
-    },
-    "archive": {
-      "minItems": 1,
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^[a-z][a-zA-Z0-9]*$"
-      }
     }
   },
   "required": [
     "$schema",
     "$source",
     "revision",
-    "ng",
-    "standalone",
-    "archive"
+    "ng"
   ],
   "additionalProperties": false
 }
