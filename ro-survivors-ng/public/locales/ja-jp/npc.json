@@ -414,6 +414,8 @@
     "sellableStatus": "売却可能",
     "perCard": "ポイント／枚",
     "selectionCounts": "装備 {gear} 個・カード {cards} 枚",
+    "saleTotal": "合計 {amount}",
+    "balanceBefore": "現在の残高 {amount}",
     "balanceAfter": "売却後の残高 {amount}",
     "confirmAction": "売却を確定",
     "returnSocketedCards": "売却した装備に挿したカードはコレクションに戻ります。",

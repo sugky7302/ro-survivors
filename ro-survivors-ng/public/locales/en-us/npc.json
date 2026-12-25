@@ -414,6 +414,8 @@
     "sellableStatus": "Sellable",
     "perCard": "points per card",
     "selectionCounts": "{gear} gear · {cards} cards",
+    "saleTotal": "Total {amount}",
+    "balanceBefore": "Current balance {amount}",
     "balanceAfter": "Balance after sale: {amount}",
     "confirmAction": "Confirm sale",
     "returnSocketedCards": "Cards socketed in sold equipment return to the card collection.",

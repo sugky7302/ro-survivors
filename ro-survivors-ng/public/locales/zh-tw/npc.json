@@ -414,6 +414,8 @@
     "sellableStatus": "可售",
     "perCard": "點／張",
     "selectionCounts": "{gear} 件裝備 · {cards} 張卡片",
+    "saleTotal": "總計 {amount}",
+    "balanceBefore": "現有餘額 {amount}",
     "balanceAfter": "成交後餘額 {amount}",
     "confirmAction": "確認販賣",
     "returnSocketedCards": "鑲嵌在售出裝備上的卡片會退回卡冊。",
