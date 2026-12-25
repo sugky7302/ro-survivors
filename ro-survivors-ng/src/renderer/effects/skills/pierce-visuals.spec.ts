@@ -70,6 +70,19 @@ describe('連刺呈現', () => {
     expect(mesh.geometry.getAttribute('color').getW(1)).toBeLessThan(0.5);
   });
 
+  it('矛尖靠近矮怪時維持槍線方向', () => {
+    const { visuals, mesh, pose, points } = fixture();
+    pose.readPierceWeaponTip.mockImplementation((_dx, _dz, tip) => {
+      tip.set(115, 100, 0);
+      return true;
+    });
+    visuals.render([cast()], 0, 0, pose, 1, 'high', true);
+    visuals.render([hit], 110, 0, pose, 1, 'high', true);
+    expect(mesh.geometry.drawRange.count).toBe(36);
+    expect(points.getX(29) - points.getX(24)).toBe(20);
+    expect(points.getY(29) - points.getY(24)).toBe(-9);
+  });
+
   it('落空仍繪製槍線。減少動態效果只保留第三刺與靜態星芒', () => {
     const { visuals, mesh, pose } = fixture();
     visuals.render([cast()], 0, 0, pose, 1, 'high', true);
@@ -109,8 +122,10 @@ describe('連刺呈現', () => {
     visuals.render([cast()], 0, 0, pose, 1, 'high', false);
     visuals.render([], 55, 0, pose, 1, 'high', false);
     const visible = [...points.array];
-    visuals.render([], 55, 0, pose, 1, 'high', false);
+    visuals.pause([hit]);
     expect(points.array).toEqual(new Float32Array(visible));
+    visuals.render([], 55, 0, pose, 1, 'high', false);
+    expect(mesh.geometry.drawRange.count).toBe(90);
     visuals.clear();
     expect(mesh.visible).toBe(false);
     visuals.dispose();

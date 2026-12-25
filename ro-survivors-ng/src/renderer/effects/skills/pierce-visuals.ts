@@ -63,6 +63,7 @@ export class PierceVisuals {
   private readonly normal = new THREE.Vector3();
   private readonly axis = new THREE.Vector3();
   private readonly midpoint = new THREE.Vector3();
+  private readonly pausedEvents: BattleEvent[] = [];
   private vertices = 0;
   private nextImpact = 0;
   private cast?: PierceCast;
@@ -94,24 +95,9 @@ export class PierceVisuals {
   /** 推進可見戰鬥時間。傷害事件開始命中星芒；施放事件只開始槍線。 */
   render(events: readonly BattleEvent[], now: number, direction: number, weapon: PierceWeaponPose,
     opacity: number, quality: BattleDisplaySettings['fxQuality'], reduced: boolean): void {
-    for (const event of events) {
-      if (event.type === 'skill_cast' && event.skillId === 'pierce') {
-        this.cast = event;
-        this.thrustActive = true;
-        this.castStart = now;
-        this.contactAt = -Infinity;
-        this.contactReach = 0;
-        this.contactHeight = undefined;
-        this.direction = direction;
-        const facing = (direction - 6) * Math.PI / 4;
-        const hasAim = event.dirX !== 0 || event.dirY !== 0;
-        this.aimX = hasAim ? event.dirX : Math.cos(facing);
-        this.aimZ = hasAim ? event.dirY : Math.sin(facing);
-        this.weaponRevision = weapon.pierceWeaponRevision;
-      } else if (isDirectMonsterHit(event) && event.skillId === 'pierce') {
-        this.addImpact(event, now);
-      }
-    }
+    this.readEvents(this.pausedEvents, now, direction, weapon.pierceWeaponRevision);
+    this.pausedEvents.length = 0;
+    this.readEvents(events, now, direction, weapon.pierceWeaponRevision);
     if (this.cast && (this.direction !== direction || this.weaponRevision !== weapon.pierceWeaponRevision)) {
       this.thrustActive = false;
     }
@@ -128,6 +114,37 @@ export class PierceVisuals {
       attribute.clearUpdateRanges();
       attribute.addUpdateRange(0, this.vertices * attribute.itemSize);
       attribute.needsUpdate = true;
+    }
+  }
+
+  /** 保留目前的頂點，直到恢復時再接收暫停後送到場景的連刺事件。 */
+  pause(events: readonly BattleEvent[]): void {
+    for (const event of events) {
+      if ((event.type === 'skill_cast' || isDirectMonsterHit(event)) && event.skillId === 'pierce') {
+        this.pausedEvents.push(event);
+      }
+    }
+  }
+
+  /** 依交付順序更新施放和命中。每次傷害都可借用一個星芒。 */
+  private readEvents(events: readonly BattleEvent[], now: number, direction: number, weaponRevision: number): void {
+    for (const event of events) {
+      if (event.type === 'skill_cast' && event.skillId === 'pierce') {
+        this.cast = event;
+        this.thrustActive = true;
+        this.castStart = now;
+        this.contactAt = -Infinity;
+        this.contactReach = 0;
+        this.contactHeight = undefined;
+        this.direction = direction;
+        const facing = (direction - 6) * Math.PI / 4;
+        const hasAim = event.dirX !== 0 || event.dirY !== 0;
+        this.aimX = hasAim ? event.dirX : Math.cos(facing);
+        this.aimZ = hasAim ? event.dirY : Math.sin(facing);
+        this.weaponRevision = weaponRevision;
+      } else if (isDirectMonsterHit(event) && event.skillId === 'pierce') {
+        this.addImpact(event, now);
+      }
     }
   }
 
@@ -167,8 +184,10 @@ export class PierceVisuals {
       this.thrustActive = false;
       return;
     }
+    const firstIndex = reduced || delay === 0 ? 2 : 0;
+    if (now < (firstIndex === 2 ? contact : this.castStart + first)) return;
     if (!weapon.readPierceWeaponTip(this.aimX, this.aimZ, this.tip)) return;
-    for (let index = reduced || delay === 0 ? 2 : 0; index < STROKES.length; index += 1) {
+    for (let index = firstIndex; index < STROKES.length; index += 1) {
       const age = now - (index === 2 ? contact : this.castStart + (index === 0 ? first : second));
       if (age < 0 || age >= duration) continue;
       const stroke = STROKES[index]!;
@@ -178,8 +197,9 @@ export class PierceVisuals {
       const dz = this.aimZ * Math.cos(stroke.angle) + this.aimX * Math.sin(stroke.angle);
       const tipReach = (this.tip.x - cast.x) * dx + (this.tip.z - cast.y) * dz;
       const length = index === 2 && this.contactReach > 0 ? Math.max(20, this.contactReach - tipReach + 8) : stroke.length;
-      const height = index === 2 ? this.contactHeight ?? this.tip.y : this.tip.y;
-      // 只向前延伸。武器遇到近身怪物時，保留短槍尖以免反折。
+      // 矛尖靠近矮怪時限制落差，避免橫刺垂直折進怪物腳下。
+      const lift = index === 2 ? (this.contactHeight ?? this.tip.y) - this.tip.y : 0;
+      const height = this.tip.y + THREE.MathUtils.clamp(lift, -length * 0.45, length * 0.45);
       this.end.set(this.tip.x + dx * length, height, this.tip.z + dz * length);
       const width = stroke.width * (reduced ? 1 : 1 - life * 0.64);
       this.diamond(this.tip, this.end, width, SILVER_BLUE, opacity * weight * stroke.opacity, 0.30);
@@ -246,6 +266,7 @@ export class PierceVisuals {
     this.thrustActive = false;
     this.aimX = 1;
     this.aimZ = 0;
+    this.pausedEvents.length = 0;
     for (const impact of this.impacts) impact.start = -Infinity;
     this.mesh.visible = false;
   }

@@ -403,8 +403,10 @@ export function bindBattleScene(services: BattleRenderServices,
         this.playerVisuals.render(visibleState, ground, now, events, Boolean(cinematicPlayer));
         if (rewound || cinematicPlayer || player.dead) {
           this.pierceVisuals.clear();
+        } else if (physicsPaused) {
+          this.pierceVisuals.pause(events);
         } else {
-          if (!physicsPaused) this.pierceTimeMs += deltaMs;
+          this.pierceTimeMs += deltaMs;
           const moving = player.moving && (player.vx !== 0 || player.vy !== 0);
           const direction = paperdollDirection(moving ? player.vx : player.facingX, moving ? player.vy : player.facingY);
           const warningActive = visibleState.monsters.some(monster => monster.bossTelegraphs?.length);
