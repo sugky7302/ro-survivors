@@ -321,8 +321,10 @@
   },
   "stats": {
     "effects": {
-      "next": "Cambio desde 1: ahora → +1",
-      "current": "Cambio desde 1 (máx.)",
+      "next": "Total actual → +1 punto",
+      "current": "Total actual (máx.)",
+      "threshold": "Sube en {n} puntos",
+      "unchanged": "Sin cambios",
       "counter": "Probabilidad de aturdir al contraatacar ×3 con DEX base 77",
       "whisperstr": "Carta: ATQ base +20 con STR base 80",
       "whispervit": "Carta: HP máx. +3% con VIT base 80",
@@ -353,9 +355,9 @@
       "single": "Lanzamiento individual −1% por punto",
       "area": "Lanzamiento en área −2% cada 3 puntos",
       "crit": "Crítico +0,3% por punto",
-      "perfect": "Evasión perfecta +1% cada 10, con límite de evasión",
-      "gold": "Oro +0,3% por punto, menos tras 100",
-      "discovery": "Hallazgo +0,2% por punto, menos tras 100",
+      "perfect": "Evasión total (+1% de evasión perfecta cada 10 LUK, máx. 50%)",
+      "gold": "En partida · Oro +0,3% por punto, menos tras 100",
+      "discovery": "En partida · Hallazgo +0,2% por punto, menos tras 100",
       "lukResist": "Otras resistencias a estados +1% cada 3 puntos",
       "curseChance": "Resistencia a sufrir maldición +1% por punto",
       "skill": "Daño de habilidades afines +0,5% por punto"

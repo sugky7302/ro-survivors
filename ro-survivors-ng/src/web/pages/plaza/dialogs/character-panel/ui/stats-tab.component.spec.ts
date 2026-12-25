@@ -117,6 +117,69 @@ describe('角色面板狀態頁：一次調整 10 點（使用者 2026-12-25）'
 });
 
 describe('素質名稱的加成提示', () => {
+  it.each([false, true])('配裝狀態 %s 時，六項提示都符合加點前後右欄的數字與單位', async (equipped) => {
+    TestBed.configureTestingModule({});
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['character', 'attribute']);
+    const { fixture } = render({ str: 9, agi: 9, vit: 9, int: 9, dex: 9, luk: 9 }, 99);
+    const tab = fixture.componentInstance;
+    const base = tab.character();
+    if (equipped) {
+      const unarmed = tab.derived().atk;
+      const weapon = { uid: 'sword', itemId: 1104, refine: 3, quality: 2, cards: [4001] };
+      fixture.componentRef.setInput('stash', normalizeAccountStash({ inventory: [weapon] }));
+      fixture.componentRef.setInput('character', { ...base, equipped: { weapon: weapon.uid } });
+      expect(tab.derived().atk).toBeGreaterThan(unarmed);
+    }
+    const fields = {
+      str: ['meleeAtk'],
+      agi: [null, 'flee'],
+      vit: ['maxHp', 'def', 'mdef'],
+      int: ['matk', 'mdef', 'castSingleMax', 'castAreaMax'],
+      dex: ['rangedAtk', 'castSingleMax', 'castAreaMax'],
+      luk: ['critChance', 'flee'],
+    };
+    /** 擷取右欄呈現的原文，排除配點後才出現的方向符號。 */
+    const panel = () => new Map(tab.derivedGroups().flatMap(group => group.rows.map(row => [row.labelKey, row.text])));
+    tab.adjustStat.subscribe(({ stat, delta }) => {
+      const character = tab.character();
+      const stats = { ...character.stats, [stat]: character.stats[stat] + delta };
+      fixture.componentRef.setInput('character', { ...character, stats });
+    });
+    for (const { stat } of tab.primaryRows()) {
+      const lines = tab.primaryRows().find(row => row.stat === stat)!.tooltip.body!.lines!;
+      const before = panel();
+      tab.applyAdjustment(stat, 1);
+      fixture.detectChanges();
+      expect(tab.character().stats[stat]).toBe(10);
+      const after = panel();
+      fields[stat].forEach((field, index) => {
+        if (!field) return;
+        const key = 'attribute.derived.' + field;
+        expect(lines[index]).toContain(`${before.get(key)} → ${after.get(key)}`);
+      });
+    }
+  });
+
+  it('區分取整隱藏的變化與尚未跨過的門檻', async () => {
+    TestBed.configureTestingModule({});
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['character', 'attribute']);
+    const { fixture } = render({ ...initialStats(), luk: 7, vit: 6 }, 99);
+    const rows = fixture.componentInstance.primaryRows();
+    const agi = rows.find(row => row.stat === 'agi')!.tooltip.body!.lines!;
+    const luk = rows.find(row => row.stat === 'luk')!.tooltip.body!.lines!;
+    const vit = rows.find(row => row.stat === 'vit')!.tooltip.body!.lines!;
+    expect(agi[1]).toContain('0% → 0%（0.2% → 0.4%）');
+    expect(luk[1]).toContain('再加 3 點提升');
+    expect(luk[3]).toContain('1.4% → 1.6%');
+    expect(vit[1]).toContain('再加 2 點提升');
+    expect(vit[2]).toContain('再加 4 點提升');
+    expect(vit[3]).toContain('112% → 114%');
+  });
+
   it('逐項聚焦時只列出對應能力，Escape 關閉並移除描述關聯', async () => {
     TestBed.configureTestingModule({});
     const i18n = TestBed.inject(TranslateService);
@@ -142,7 +205,7 @@ describe('素質名稱的加成提示', () => {
       expect(name.getAttribute('aria-describedby')).toBe(tip?.id);
       expect(tip?.body?.lines?.map(line => line.split(' · ')[0]))
         .toEqual(keys.map(key => i18n.t('character.stats.effects.' + key)));
-      if (stat === 'luk') expect(tip?.body?.lines?.[1]).toContain('0% → 1%');
+      if (stat === 'luk') expect(tip?.body?.lines?.[1]).toContain('2% → 3%');
       name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
       expect(overlay.tooltip()).toBeFalsy();
       expect(name.hasAttribute('aria-describedby')).toBe(false);
@@ -170,7 +233,7 @@ describe('素質名稱的加成提示', () => {
     expect(lines).not.toContain(i18n.t(job === 'mage' ? 'character.stats.effects.heal' : 'character.stats.effects.mantle'));
   });
 
-  it('觸控滿點素質只顯示目前加成，點外部關閉且不配點', async () => {
+  it('觸控滿點素質只顯示目前總值，點外部關閉且不配點', async () => {
     TestBed.configureTestingModule({});
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
@@ -183,6 +246,8 @@ describe('素質名稱的加成提示', () => {
     name.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
     name.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'touch' }));
     expect(overlay.tooltip()?.body?.lines?.[0]).toContain('近戰 ATK');
+    const melee = fixture.componentInstance.derivedGroups()[0]!.rows[0]!.text;
+    expect(overlay.tooltip()?.body?.lines?.[0]).toContain(' · ' + melee);
     expect(overlay.tooltip()?.body?.lines?.[0]).not.toContain('→');
     root.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
     expect(overlay.tooltip()).toBeFalsy();

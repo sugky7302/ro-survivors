@@ -15,16 +15,16 @@ import {
 } from '@angular/core';
 import type { AccountStash } from '@game/inventory';
 import {
-  PRIMARY_STATS, STAT_MINIMUM, STAT_MAXIMUM, canRaiseStat, activeTiming, hasteFactor,
-  CAST_EXAMPLE_SECONDS, initialStats, remainingStatPoints, statUpgradeCost, type Character,
+  PRIMARY_STATS, STAT_MINIMUM, STAT_MAXIMUM, canRaiseStat, hasteFactor,
+  initialStats, remainingStatPoints, statUpgradeCost, type Character,
   type PrimaryStat,
 } from '@game/characters';
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective, RoQualityTooltipDirective } from '@web/ui/controls';
-import { statTooltip } from './stat-tooltip';
-import { computeCharacterStats, previewStatEffects } from '@game/equipment';
+import { formatStatPreview, statTooltip } from './stat-tooltip';
+import { previewStatEffects } from '@game/equipment';
 
 /** 顯示實戰衍生值，配點後可標出變化方向。 */
 interface DerivedRowVm {
@@ -370,7 +370,8 @@ export class StatsTabComponent {
     remainingStatPoints(this.character().level, this.character().stats),
   );
 
-  private readonly totals = computed(() => computeCharacterStats(this.character(), this.stash()));
+  private readonly preview = computed(() => previewStatEffects(this.character(), this.stash()));
+  private readonly totals = computed(() => this.preview().summary);
   readonly derived = computed(() => this.totals().derived);
 
   private pressTimer: ReturnType<typeof setTimeout> | undefined;
@@ -389,42 +390,38 @@ export class StatsTabComponent {
   private readonly rawGroups = computed<readonly DerivedGroupVm[]>(() => {
     const d = this.derived();
     const display = this.preferences.preferences().numberDisplay;
-    const { dex, int } = this.totals().primary;
+    const fields = formatStatPreview(this.preview(), display, this.i18n);
+    /** 依玩家偏好縮寫面板上的整數。 */
     const num = (value: number): string => formatCompactNumber(value, display);
+    /** 將百分點四捨五入為面板百分比。 */
     const pct = (value: number): string => `${Math.round(value)}%`;
+    /** 以技能冷卻倍率計算面板減免百分點。 */
     const reduction = (haste: number): number => Math.round((1 - hasteFactor(haste)) * 100);
-    /** 角色面板的兩種詠唱範例共用正式減免公式。 */
-    const example = (mode: 'single' | 'area'): string => {
-      const seconds = activeTiming({
-        castMs: CAST_EXAMPLE_SECONDS[mode] * 1000, actionMs: 300, cooldownMs: 0,
-      }, mode, { dex, int, castReduction: d.castHaste }).castMs / 1000;
-      return seconds > 0 ? `${Math.round(seconds * 100) / 100} s` : this.i18n.translate('character.stats.instant');
-    };
     return [
       { titleKey: 'character.stats.groupAttack', rows: [
-        { labelKey: 'attribute.derived.meleeAtk', text: `${num(d.atk)} (${pct(d.powerMelee * 100)})` },
-        { labelKey: 'attribute.derived.rangedAtk', text: `${num(d.atkRanged)} (${pct(d.powerRanged * 100)})` },
-        { labelKey: 'attribute.derived.matk', text: `${num(d.matk)} (${pct(d.powerMagic * 100)})` },
+        { labelKey: 'attribute.derived.meleeAtk', text: fields.meleeAtk },
+        { labelKey: 'attribute.derived.rangedAtk', text: fields.rangedAtk },
+        { labelKey: 'attribute.derived.matk', text: fields.matk },
         { labelKey: 'attribute.derived.damage', text: `+${pct(d.damageMultPct - 100)}` },
-        { labelKey: 'attribute.derived.critChance', text: pct(d.critChancePct) },
+        { labelKey: 'attribute.derived.critChance', text: fields.crit },
         { labelKey: 'attribute.derived.critDamage', text: pct(d.critMultPct) },
         { labelKey: 'attribute.derived.pierce', text: pct(d.piercePct) },
         { labelKey: 'attribute.derived.doubleCast', text: pct(d.doubleChancePct) },
       ] },
       { titleKey: 'character.stats.groupSurvival', rows: [
-        { labelKey: 'attribute.derived.maxHp', text: num(d.maxHp) },
+        { labelKey: 'attribute.derived.maxHp', text: fields.maxHp },
         { labelKey: 'attribute.derived.regen', text: `${num(d.regen)} HP/s` },
-        { labelKey: 'attribute.derived.def', text: `${num(d.def)} (−${d.damageReductionPct}%)` },
-        { labelKey: 'attribute.derived.mdef', text: `${num(d.mdef)} (−${d.magicReductionPct}%)` },
+        { labelKey: 'attribute.derived.def', text: fields.def },
+        { labelKey: 'attribute.derived.mdef', text: fields.mdef },
         { labelKey: 'attribute.derived.generalReduction', text: `${d.generalReductionPct}%` },
         { labelKey: 'attribute.derived.armor', text: num(d.armor) },
-        { labelKey: 'attribute.derived.flee', text: pct(d.fleePct) },
+        { labelKey: 'attribute.derived.flee', text: fields.flee },
       ] },
       { titleKey: 'character.stats.groupTempo', rows: [
         { labelKey: 'attribute.derived.haste', text: `${Math.round(d.haste * 100)} (-${reduction(d.haste)}% ${this.i18n.translate('character.stats.cooldownSuffix')})` },
         { labelKey: 'attribute.derived.castSpeed', text: `${Math.round(d.castHaste * 100)} (-${reduction(d.castHaste)}%)` },
-        { labelKey: 'attribute.derived.castSingleMax', text: example('single') },
-        { labelKey: 'attribute.derived.castAreaMax', text: example('area') },
+        { labelKey: 'attribute.derived.castSingleMax', text: fields.single },
+        { labelKey: 'attribute.derived.castAreaMax', text: fields.area },
         { labelKey: 'attribute.derived.speed', text: `+${pct(d.speedMultPct - 100)}` },
         { labelKey: 'attribute.derived.area', text: `+${pct(d.areaMultPct - 100)}` },
       ] },
@@ -459,14 +456,14 @@ export class StatsTabComponent {
   readonly primaryRows = computed(() => {
     const char = this.character();
     const totalPrimary = this.totals().primary;
-    const preview = previewStatEffects(char, this.stash());
+    const preview = this.preview();
     return PRIMARY_STATS.map((stat) => {
       const value = char.stats[stat];
       const equipBonus = Math.round(totalPrimary[stat] - value);
       return {
         stat,
         label: this.i18n.t(`attribute.stat.${stat}`),
-        tooltip: statTooltip(stat, char, this.stash(), preview, this.i18n),
+        tooltip: statTooltip(stat, char, this.stash(), preview, this.i18n, this.preferences.preferences().numberDisplay),
         value,
         equipBonus,
         cost: statUpgradeCost(value),

@@ -321,8 +321,10 @@
   },
   "stats": {
     "effects": {
-      "next": "Ganho desde 1: atual → +1",
-      "current": "Ganho desde 1 (máx.)",
+      "next": "Total atual → +1 ponto",
+      "current": "Total atual (máx.)",
+      "threshold": "Aumenta em {n} pontos",
+      "unchanged": "Sem alteração",
       "counter": "Chance de atordoar ao contra-atacar ×3 com DEX base 77",
       "whisperstr": "Carta: ATQ base +20 com STR base 80",
       "whispervit": "Carta: HP máx. +3% com VIT base 80",
@@ -353,9 +355,9 @@
       "single": "Conjuração individual −1% por ponto",
       "area": "Conjuração em área −2% a cada 3 pontos",
       "crit": "Crítico +0,3% por ponto",
-      "perfect": "Esquiva perfeita +1% a cada 10, com limite de esquiva",
-      "gold": "Ouro +0,3% por ponto, menos após 100",
-      "discovery": "Descoberta +0,2% por ponto, menos após 100",
+      "perfect": "Esquiva total (+1% de esquiva perfeita a cada 10 LUK, máx. 50%)",
+      "gold": "Na partida · Ouro +0,3% por ponto, menos após 100",
+      "discovery": "Na partida · Descoberta +0,2% por ponto, menos após 100",
       "lukResist": "Outras resistências a estados +1% a cada 3 pontos",
       "curseChance": "Resistência a sofrer maldição +1% por ponto",
       "skill": "Dano de habilidades afins +0,5% por ponto"

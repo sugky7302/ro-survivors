@@ -1,5 +1,5 @@
 import type { Character } from '../../characters/character.types';
-import { computeLoadoutStats } from '../../characters/stats/battle-stat-projection';
+import { computeLoadoutStats, summarizeLoadoutStats } from '../../characters/stats/battle-stat-projection';
 import { weaponTiming } from '../../combat/attack-speed';
 import { activeTiming } from '../../combat/cast-time';
 import { CAST_EXAMPLE_SECONDS } from '../../characters/combat-preview';
@@ -9,7 +9,8 @@ import { expeditionPool } from './expedition-pool';
 
 /** 沿用角色面板的配裝與開局規則，保留取整前的攻擊和機率，讓單點差異可見。 */
 export function previewStatEffects(character: Character, stash: AccountStash) {
-  const { stats, derived, loadout } = computeLoadoutStats({ character, stash });
+  const computed = computeLoadoutStats({ character, stash });
+  const { stats, derived, loadout } = computed;
   const { agi, dex, int, castHaste, flatAspd, attackRate } = stats;
   const attack = weaponTiming({ agi, flat: flatAspd, percent: attackRate });
   /** 以面板的最大詠唱範例顯示秒數，保留瞬發下限。 */
@@ -18,6 +19,7 @@ export function previewStatEffects(character: Character, stash: AccountStash) {
   }, mode, { dex, int, castReduction: castHaste }).castMs / 1000;
   const pool = expeditionPool(character, loadout);
   return {
+    summary: summarizeLoadoutStats(computed),
     giantWhisper: Boolean(derived.ext['giantWhisper']),
     hpRegen: Boolean(stats.regenPct5),
     skills: new Set(pool.map(skill => skill.id)),
@@ -25,10 +27,10 @@ export function previewStatEffects(character: Character, stash: AccountStash) {
     values: {
       counter: (derived.ext['counterStunChance'] ?? 0) * 100,
       meleeAtk: stats.atk, rangedAtk: stats.atkRanged, matk: stats.matk,
-      maxHp: stats.maxHp, def: stats.def, mdef: stats.mdef, potion: (stats.potionMult - 1) * 100,
+      maxHp: stats.maxHp, def: stats.def, mdef: stats.mdef, potion: stats.potionMult * 100,
       regen5: stats.regen5, aspd: attack.aspd, overflow: attack.bonus * 100, flee: stats.flee * 100,
       single: cast('single'), area: cast('area'), crit: stats.critChance * 100,
-      perfect: stats.perfectFlee, gold: stats.luckGoldBonus * 100, discovery: stats.luckDiscoveryBonus * 100,
+      perfect: stats.perfectFlee, gold: (stats.zenyMult - 1 + stats.luckGoldBonus) * 100, discovery: stats.luckDiscoveryBonus * 100,
     },
   };
 }

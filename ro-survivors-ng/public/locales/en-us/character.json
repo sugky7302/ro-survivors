@@ -327,8 +327,10 @@
   },
   "stats": {
     "effects": {
-      "next": "Gain over 1 point: now → +1",
-      "current": "Gain over 1 point (max)",
+      "next": "Current total → +1 point",
+      "current": "Current total (max)",
+      "threshold": "Increases in {n} points",
+      "unchanged": "No change",
       "counter": "Stun counter chance triples at base DEX 77",
       "whisperstr": "Card grants +20 base ATK at base STR 80",
       "whispervit": "Card grants +3% max HP at base VIT 80",
@@ -359,9 +361,9 @@
       "single": "Single cast time −1% per point",
       "area": "Area cast time −2% per 3 points",
       "crit": "Critical chance +0.3% per point",
-      "perfect": "Perfect flee +1% per 10 points, within flee cap",
-      "gold": "Gold +0.3% per point, less after 100",
-      "discovery": "Discovery +0.2% per point, less after 100",
+      "perfect": "Total flee (perfect flee +1% per 10 LUK, 50% cap)",
+      "gold": "Run Gold +0.3% per point, less after 100",
+      "discovery": "Run Discovery +0.2% per point, less after 100",
       "lukResist": "Other status resistances +1% per 3 points",
       "curseChance": "Curse chance resistance +1% per point",
       "skill": "Matching skill damage +0.5% per point"
