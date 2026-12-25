@@ -1,69 +1,70 @@
 <main id="splash">
-  <app-entry-backdrop />
-  <app-entry-toolbar (wiki)="openWiki()" />
-  <ro-brand
-    class="sp-logo"
-    variant="splash"
-    [subtitle]="'global.brand.subtitle' | translate"
-  >
-    @if (updating() !== null) {
-      <p class="sp-update" role="status">
-        {{ 'title.updating' | translate: { p: updating() ?? 0 } }}
-      </p>
-    }
-  </ro-brand>
-  @if (backup.needsPermission()) {
-    <button
-      roButton
-      type="button"
-      id="sp-backup-reauth"
-      class="sp-backup-reauth"
-      (click)="backup.reauthorize()"
-    >
-      {{ 'global.backup.reauthorize' | translate }}
-    </button>
-  }
-  <ro-window class="sp-card" [windowTitle]="'title.welcome' | translate">
-    <div class="sp-pane">
-      <div class="sp-feat">
-        <img src="assets/items/1101.png" alt="" />
-        <span>{{ 'title.invitation' | translate }}</span>
-      </div>
-      @if (state(); as current) {
-        @switch (current.phase) {
-          @case ('loading') {
-            <button roButton variant="primary" type="button" id="sp-play" class="sp-submit" disabled>
-              <i class="sp-fill" [style.width.%]="current.percent" aria-hidden="true"></i>
-              <span>{{ 'title.loadingProgress' | translate: { p: current.percent } }}</span>
-            </button>
-          }
-          @case ('ready') {
-            <button
-              roButton
-              variant="primary"
-              type="button"
-              id="sp-play"
-              class="sp-submit ready"
-              [disabled]="navigating()"
-              (click)="play()"
-            >
-              <span>{{ 'title.play' | translate }}</span>
-            </button>
-          }
-          @case ('failed') {
-            <p class="sp-error" role="status">
-              {{ 'title.loadingFailed' | translate }}
+  <div class="sp-scene">
+    <app-entry-backdrop />
+    <app-entry-toolbar (wiki)="openWiki()" />
+    <div class="sp-stage">
+      <div class="sp-lead">
+        <ro-brand
+          class="sp-logo"
+          variant="splash"
+          [subtitle]="'global.brand.subtitle' | translate"
+        >
+          @if (updating() !== null) {
+            <p class="sp-update" role="status">
+              {{ 'title.updating' | translate: { p: updating() ?? 0 } }}
             </p>
-            <button roButton variant="primary" type="button" id="sp-play" class="sp-submit" (click)="load()">
-              <span>{{ 'global.retry' | translate }}</span>
-            </button>
           }
+        </ro-brand>
+        <p class="sp-invitation">{{ 'title.invitation' | translate }}</p>
+        <div class="sp-start">
+          @if (state(); as current) {
+            @switch (current.phase) {
+              @case ('loading') {
+                <button roButton variant="primary" type="button" id="sp-play" class="sp-submit" disabled>
+                  <i class="sp-fill" [style.width.%]="current.percent" aria-hidden="true"></i>
+                  <span>{{ 'title.loadingProgress' | translate: { p: current.percent } }}</span>
+                </button>
+              }
+              @case ('ready') {
+                <button
+                  roButton
+                  variant="primary"
+                  type="button"
+                  id="sp-play"
+                  class="sp-submit ready"
+                  [disabled]="navigating()"
+                  (click)="play()"
+                >
+                  <span>{{ 'title.play' | translate }}</span>
+                </button>
+              }
+              @case ('failed') {
+                <p class="sp-error" role="status">
+                  {{ 'title.loadingFailed' | translate }}
+                </p>
+                <button roButton variant="primary" type="button" id="sp-play" class="sp-submit" (click)="load()">
+                  <span>{{ 'global.retry' | translate }}</span>
+                </button>
+              }
+            }
+          }
+        </div>
+        <small class="sp-status" id="sp-version">{{ versionText }}</small>
+        @if (backup.needsPermission()) {
+          <button
+            roButton
+            type="button"
+            id="sp-backup-reauth"
+            class="sp-backup-reauth"
+            (click)="backup.reauthorize()"
+          >
+            {{ 'global.backup.reauthorize' | translate }}
+          </button>
         }
-      }
-      <small class="sp-status" id="sp-version">{{ versionText }}</small>
+      </div>
+      <ro-title-showcase [ready]="state().phase === 'ready'" />
     </div>
-  </ro-window>
-  <ro-title-showcase [ready]="state().phase === 'ready'" />
+  </div>
   <footer class="sp-foot">
     <p class="sp-legal">
       {{
@@ -75,9 +76,7 @@
       <button type="button" class="sp-link" id="sp-legal-link" (click)="legal.showModal()">
         {{ 'title.legal.notice' | translate }}
       </button>
-      <span aria-hidden="true"> · </span>
       <a routerLink="/credits">{{ 'global.credits' | translate }}</a>
-      <span aria-hidden="true"> · </span>
       <span>{{ 'title.legal.originalAuthor' | translate }}</span>
     </p>
   </footer>

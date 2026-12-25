@@ -85,7 +85,11 @@ describe('標題入口', () => {
       expect(host.querySelector('#sp-version')?.textContent?.trim()).toBe('v0.4.0 · abc1234');
       expect(host.querySelector('app-entry-toolbar #news-btn')).toBeTruthy();
       expect(host.querySelectorAll('app-changelog')).toHaveLength(1);
-      expect(host.querySelector('.sp-feat')).toBeTruthy();
+      expect(host.querySelector('.sp-invitation')?.textContent).toContain('無需下載');
+      // 開始按鈕直接放在場景上，不再包視窗；法務說明位於場景之外的頁尾。
+      expect(host.querySelector('#sp-play')?.closest('ro-window')).toBeNull();
+      expect(host.querySelector('.sp-scene .sp-foot')).toBeNull();
+      expect(host.querySelector('#splash > .sp-foot')).toBeTruthy();
       expect(host.querySelector('.sp-legal')?.textContent).toContain('Gravity Co., Ltd.');
       expect(host.querySelector('.sp-meta')?.textContent).toContain('原作者為R大');
       fixture.destroy();

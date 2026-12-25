@@ -7,16 +7,7 @@
   (focusin)="focused.set(true)"
   (focusout)="leaveFocus($event)"
 >
-  <div class="showcase-heading">
-    <h2 id="showcase-heading">{{ 'title.showcase.heading' | translate }}</h2>
-    @if (!reducedMotion()) {
-      <button roButton type="button" class="rotation" [attr.aria-label]="(paused() ? 'title.showcase.resume' : 'title.showcase.pause') | translate"
-        (click)="paused.set(!paused()); playing.set(null)">
-        @if (paused()) { <span class="resume-icon" aria-hidden="true"></span> }
-        @else { <span class="pause-icon" aria-hidden="true"></span> }
-      </button>
-    }
-  </div>
+  <h2 id="showcase-heading" class="sr-only">{{ 'title.showcase.heading' | translate }}</h2>
   <div class="showcase-body">
     <div class="arrows">
       <button roButton type="button" class="previous" [attr.aria-label]="'title.showcase.previous' | translate"
@@ -47,6 +38,7 @@
             }
           </div>
           <div class="caption">
+            <small class="label" aria-hidden="true">{{ 'title.showcase.heading' | translate }}</small>
             <h3>{{ (base + '.title') | translate }}</h3>
             <p>{{ (base + '.description') | translate }}</p>
           </div>
@@ -54,11 +46,20 @@
       }
     </div>
   </div>
-  <div class="markers" role="group" [attr.aria-label]="'title.showcase.slidesLabel' | translate">
-    @for (slide of slides; track slide.id; let index = $index) {
-      <button class="marker" type="button" [attr.aria-current]="index === active() ? 'true' : null"
-        [attr.aria-label]="('title.showcase.slides.' + slide.id + '.title') | translate"
-        aria-controls="showcase-track" (click)="goTo(index)"></button>
+  <div class="controls">
+    <div class="markers" role="group" [attr.aria-label]="'title.showcase.slidesLabel' | translate">
+      @for (slide of slides; track slide.id; let index = $index) {
+        <button class="marker" type="button" [attr.aria-current]="index === active() ? 'true' : null"
+          [attr.aria-label]="('title.showcase.slides.' + slide.id + '.title') | translate"
+          aria-controls="showcase-track" (click)="goTo(index)"></button>
+      }
+    </div>
+    @if (!reducedMotion()) {
+      <button roButton type="button" class="rotation" [attr.aria-label]="(paused() ? 'title.showcase.resume' : 'title.showcase.pause') | translate"
+        (click)="paused.set(!paused()); playing.set(null)">
+        @if (paused()) { <span class="resume-icon" aria-hidden="true"></span> }
+        @else { <span class="pause-icon" aria-hidden="true"></span> }
+      </button>
     }
   </div>
   <p class="sr-only" aria-live="polite">

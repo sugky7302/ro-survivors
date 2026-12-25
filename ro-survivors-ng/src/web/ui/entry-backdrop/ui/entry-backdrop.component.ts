@@ -52,20 +52,27 @@ const groups = [
     }
     .sp-bg {
       background-size: cover;
-      background-position: 80% center;
-      filter: saturate(1.1) brightness(0.78) contrast(1.06);
+      background-position: var(--entry-bg-position, 80% center);
+      filter: var(--entry-bg-filter, saturate(1.1) brightness(0.78) contrast(1.06));
       inset: -4%;
       animation: drift 38s ease-in-out infinite alternate;
     }
     .sp-veil {
-      background:
+      background: var(
+        --entry-veil,
         radial-gradient(ellipse 85% 80% at 55% 45%, transparent 55%, rgba(18, 10, 36, 0.6) 100%),
-        linear-gradient(180deg, rgba(36, 18, 64, 0.4), transparent 35%, rgba(18, 12, 36, 0.35));
+        linear-gradient(180deg, rgba(36, 18, 64, 0.4), transparent 35%, rgba(18, 12, 36, 0.35))
+      );
     }
     canvas {
       width: 100%;
       height: 100%;
       image-rendering: pixelated;
+    }
+    /* 頁面可把地面行進收進底部走道；預設沿用整個背景高度。 */
+    #sp-parade {
+      top: var(--entry-walk-top, 0%);
+      height: calc(100% - var(--entry-walk-top, 0%));
     }
     @keyframes drift {
       from {
