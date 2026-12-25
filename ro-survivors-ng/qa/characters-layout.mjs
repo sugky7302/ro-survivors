@@ -282,6 +282,83 @@ async function screenshotStates(browser) {
   }
 }
 
+/** 檢查面板本身及共用視窗外框滿寬，避免露出底部的遊戲操作。 */
+async function assertFullWidthSheet(page, selector, view) {
+  const sheet = page.locator(`${selector}[open]`);
+  await sheet.waitFor();
+  for (const region of [sheet, sheet.locator('ro-window')]) {
+    const bounds = await region.boundingBox();
+    assert.ok(bounds, `${view.label} ${selector} 沒有可見範圍`);
+    assert.ok(Math.abs(bounds.x) <= 1, `${view.label} ${selector} 左端為 ${bounds.x}px`);
+    assert.ok(Math.abs(bounds.width - view.width) <= 1, `${view.label} ${selector} 寬為 ${bounds.width}px`);
+  }
+  const bounds = await sheet.boundingBox();
+  assert.ok(Math.abs(bounds.y + bounds.height - view.height) <= 1, `${view.label} ${selector} 未貼齊底部`);
+  assert.ok(bounds.y >= -1, `${view.label} ${selector} 超出頂部`);
+}
+
+/** 驗證兩種底部面板的寬度與分組字型，以及桌面取消移動的位置。 */
+async function testSheets(browser, screenshotDir) {
+  const views = [
+    { label: 'phone', width: 390, height: 844, touch: true },
+    { label: 'landscape', width: 844, height: 390, touch: true },
+    { label: 'phone-compact', width: 360, height: 640, touch: true },
+    { label: 'tall', width: 1340, height: 1559 },
+  ];
+  if (screenshotDir) await mkdir(screenshotDir, { recursive: true });
+  for (const view of views) {
+    await withRoster(browser, view, async page => {
+      await page.locator('#role-more-trigger').click();
+      await assertFullWidthSheet(page, '#role-more', view);
+      if (screenshotDir) await page.screenshot({ path: path.join(screenshotDir, `${view.label}-more.png`) });
+      await page.keyboard.press('Escape');
+      await page.locator('#role-more[open]').waitFor({ state: 'hidden' });
+
+      await page.locator('#open-save-manager').click();
+      await assertFullWidthSheet(page, '#save-manager', view);
+      const headings = await page.locator('#save-manager h3').evaluateAll(elements => elements.map(heading => {
+        const style = getComputedStyle(heading);
+        const swatch = document.createElement('span');
+        swatch.style.color = 'var(--ro-blue-3)';
+        heading.append(swatch);
+        const expected = getComputedStyle(swatch).color;
+        swatch.remove();
+        return [style.color === expected, style.textShadow, style.fontSynthesis, style.fontWeight];
+      }));
+      assert.deepEqual(headings, Array.from({ length: 3 }, () => [true, 'none', 'none', '600']));
+      if (view.label === 'tall') {
+        const phoneFontSize = await page.locator('#save-manager .save-group button span').first().evaluate(
+          description => parseFloat(getComputedStyle(description).fontSize) * 390 / innerWidth,
+        );
+        assert.ok(phoneFontSize >= 12, '寬幅直向縮到手機寬度後，存檔說明維持至少 12px');
+      }
+      if (view.label === 'landscape') {
+        const body = page.locator('#save-manager .ro-body');
+        const scrollable = await body.evaluate(element => {
+          element.scrollTop = element.scrollHeight;
+          const reachedEnd = element.scrollTop + element.clientHeight >= element.scrollHeight - 1;
+          element.scrollTop = 0;
+          return reachedEnd;
+        });
+        assert.ok(scrollable, '橫向短視窗可捲至存檔管理清單底部');
+      }
+      if (screenshotDir) await page.screenshot({ path: path.join(screenshotDir, `${view.label}-save.png`) });
+    });
+  }
+
+  await withRoster(browser, { width: 1440, height: 900 }, async page => {
+    await roleAction(page, 'move');
+    await page.locator('#cancel-move').waitFor();
+    const roster = await page.locator('#slots').boundingBox();
+    const cancel = await page.locator('#cancel-move').boundingBox();
+    assert.ok(roster && cancel);
+    assert.ok(Math.abs(roster.x + roster.width / 2 - (cancel.x + cancel.width / 2)) <= 1);
+    assert.ok(cancel.y >= roster.y + roster.height + 8);
+    assert.ok(cancel.width >= 200 && cancel.height >= 48);
+    if (screenshotDir) await page.screenshot({ path: path.join(screenshotDir, 'desktop-move.png') });
+  });
+}
+
 /** 驗證長名字、其他語系及讀檔失敗狀態仍能維持可用入口。 */
 async function testVariants(browser) {
   const long = fixtures(3);
@@ -307,15 +384,21 @@ async function testVariants(browser) {
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] });
 try {
-  if (mode !== 'flows') {
-    await screenshotStates(browser);
-    console.log('四個尺寸的選角畫面與捲動檢查通過。');
-  }
-  if (mode !== 'shots') {
-    await testRoster(browser);
-    await testSaves(browser);
-    await testVariants(browser);
-    console.log('選角、角色更動、存檔七入口與資料前後比對通過。');
+  if (mode === 'sheets') {
+    await testSheets(browser, output);
+    console.log('四種視窗的滿寬面板、存檔分組標題及桌面取消移動的位置通過。');
+  } else {
+    if (mode !== 'flows') {
+      await screenshotStates(browser);
+      console.log('四個尺寸的選角畫面與捲動檢查通過。');
+    }
+    if (mode !== 'shots') {
+      await testRoster(browser);
+      await testSaves(browser);
+      await testVariants(browser);
+      await testSheets(browser);
+      console.log('選角、角色更動、存檔七入口與資料前後比對通過。');
+    }
   }
 } finally {
   await browser.close();

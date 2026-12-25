@@ -9,6 +9,9 @@
   margin: 0 0 6px;
   color: var(--ro-blue-3);
   font-size: var(--fs-lg);
+  font-weight: 600;
+  font-synthesis: none;
+  text-shadow: none;
 }
 .save-group {
   display: grid;
@@ -50,14 +53,37 @@
 .save-manager ro-window { max-height: calc(100dvh / var(--ui) - 24px); }
 .manager-close { min-width: 44px; min-height: 44px; padding: 0; }
 .save-preview button { min-height: 44px; }
-@media (max-width: 680px) {
+@media (max-width: 680px), (min-width: 681px) and (max-height: 520px), (min-width: 821px) and (aspect-ratio < 1 / 1) {
   .save-manager {
     position: fixed;
     inset: auto 0 0;
     width: 100%;
     max-width: none;
+    max-height: 100dvh;
     margin: 0;
+    overflow: hidden;
+    zoom: 1;
+  }
+  .save-manager ro-window {
+    max-width: none;
+    max-height: 100dvh;
     padding-bottom: env(safe-area-inset-bottom);
+    border-radius: var(--radius-window) var(--radius-window) 0 0;
+  }
+  .save-manager ::ng-deep ro-window > .ro-body { overflow-y: auto; }
+}
+@media (min-width: 821px) and (aspect-ratio < 1 / 1) {
+  #save-transfer-actions h3,
+  .save-group strong { font-size: var(--entry-control-font, var(--fs-lg)); }
+  .save-group span { font-size: calc(var(--entry-control-font, var(--fs-lg)) * .9); }
+  .save-group button {
+    min-height: var(--entry-control-size, 50px);
+    line-height: 1.2;
+  }
+  .manager-close {
+    min-width: var(--entry-control-size, 44px);
+    min-height: var(--entry-control-size, 44px);
+    font-size: var(--entry-control-font, var(--fs-lg));
   }
 }
 dialog {
