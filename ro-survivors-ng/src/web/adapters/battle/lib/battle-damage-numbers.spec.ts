@@ -164,7 +164,7 @@ describe('暴擊浮字', () => {
         centers.push([x + w / 2, y + h / 2]),
     } as unknown as CanvasRenderingContext2D;
     numbers.draw(ctx, 360, 640, x => ({ x, y: 300, scale: 1 }));
-    expect(centers[0]![0]).toBeGreaterThanOrEqual(55 * 1.8 * 1.25 / 2);
+    expect(centers[0]![0]).toBeGreaterThanOrEqual(55 * 1.8 * 1.25 / 2 + 2);
     expect(Math.abs(centers[0]![1]! - 300)).toBeGreaterThan(72);
     expect(centers[1]).toEqual(centers[2]);
     expect(centers[2]).toEqual([65, 300]);
@@ -187,6 +187,8 @@ describe('暴擊浮字', () => {
     expect(tops).toHaveLength(4);
     expect(tops[0]).toBeCloseTo(60 - 32 * 1.8 * 1.25 / 2);
     for (const top of tops.slice(1)) expect(top).toBeGreaterThanOrEqual(Math.min(128, height / 4));
+    // 兩段白字與總傷在同一條窄欄內。總傷保留頂端，白字須讓出至少一個字高。
+    for (const top of tops.slice(1, 3)) expect(top - tops[3]!).toBeGreaterThanOrEqual(32 * 1.8 * 1.25);
     numbers.dispose();
   });
 

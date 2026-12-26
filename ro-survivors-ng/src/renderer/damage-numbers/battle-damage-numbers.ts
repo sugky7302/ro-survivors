@@ -84,6 +84,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
   const PLACEMENTS = [
     [0, 0], [-0.5, 0], [0.5, 0], [-1, 0], [1, 0], [0, -1], [0, 1],
     [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.5], [0, 1.5],
+    [-1, 1.5], [1, 1.5], [0, 2], [-1, 2], [1, 2],
   ] as const;
   const TOTAL_COLOR = '#ffe066';
 
@@ -318,7 +319,9 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     /** 先保留原位和上幀位移，再從鄰近位置選出字形重疊最少且未超出畫面的中心。 */
     private placeNumber(item: Floating, width: number, height: number): void {
       const { halfWidth: w, halfHeight: h } = item;
-      const x = Math.max(w, Math.min(width - w, item.screenX));
+      // 圖集字形會取整像素，左右各留兩像素。窄於字形時置中，讓兩側等量裁切。
+      const marginX = Math.min(width / 2, w + 2);
+      const x = Math.max(marginX, Math.min(width - marginX, item.screenX));
       // 堆疊字形在頂部保留戰況列空間。原本就靠近頂端的單段字只限制向上避讓。
       const safeTop = Math.min(128, height / 4) + h;
       const minY = item.stackHeight || item.kind === NumberKind.Total
@@ -331,7 +334,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         const offset = PLACEMENTS[i];
         const dx = offset ? offset[0] * step : item.shiftX;
         const dy = offset ? offset[1] * step : item.shiftY;
-        const cx = Math.max(w, Math.min(width - w, x + dx));
+        const cx = Math.max(marginX, Math.min(width - marginX, x + dx));
         const cy = Math.max(minY, Math.min(height - h, y + dy));
         // 輕微重疊時優先維持上幀位置，避免兩個相近候選點反覆換位。
         let score = i < 0 ? 0 : 0.04 * (Math.abs(dx) + Math.abs(dy) + step) * h;
@@ -383,10 +386,14 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         // 暴擊字先占位。星芒可以重疊，兩者都維持原本的動畫軌跡。
         if (item.kind === NumberKind.Critical) this.occupied.push(item);
       }
+      // 總傷先占位，讓連擊白字朝旁邊或下方避讓。繪製仍依原圖層順序。
+      for (const item of this.numbers) {
+        if (item.screenWidth && item.kind === NumberKind.Total) this.placeNumber(item, width, height);
+      }
       for (const item of this.numbers) {
         const { screenWidth: w, screenHeight: h } = item;
         if (!w) continue;
-        if (item.kind !== NumberKind.Critical && item.kind !== NumberKind.Burst) {
+        if (item.kind === NumberKind.Normal || item.kind === NumberKind.Hit) {
           this.placeNumber(item, width, height);
         }
         ctx.globalAlpha = item.pose.opacity;
