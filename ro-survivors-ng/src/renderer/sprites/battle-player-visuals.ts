@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { hasPlayerImpact, playerImpactPose } from '../effects/hit-feedback/player-hit-feedback';
 import type { BattleEvent, BattlePlayerState, BattleState, CharacterLook } from '@game/presentation';
 import { SpriteBillboard, placeUprightBillboard } from './sprite-billboard';
+import { PaperdollWeaponTip } from './paperdoll-weapon-tip';
 import { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
 import type { AssetManifest } from '../resources/manifest.types';
 import type { PaperdollEquipmentAssets, PaperdollEquipmentLook } from '../resources/paperdoll.types';
@@ -96,6 +97,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
 
   /** 管理玩家、寵物與獵鷹的場景呈現和最新外觀載入。 */
   class BattlePlayerVisuals {
+    private readonly weaponTip = new PaperdollWeaponTip();
     private readonly playerAnimation = new PaperdollAnimationClock();
     private falconFlights?: InstanceType<typeof BattleFalconFlights>;
     private playerPose?: { action: string; until: number };
@@ -114,6 +116,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     private playerCloakUntilMs = 0;
     private playerImpactAtMs = Number.NEGATIVE_INFINITY;
     private disposed = false;
+    private readonly pierceHeightSample = new THREE.Vector3();
     private readonly mantleLight = { value: 0 };
     private readonly mantleTrail = new PsiMantleTrail();
     private shieldRing?: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
@@ -134,6 +137,32 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
 
     /** 提供技能特效需要的目前手推車素材。 */
     get cart(): SpriteAsset | undefined { return this.appearance?.equipment?.cart; }
+
+    /** 讀取外觀載入版本。換武器或坐騎時，舊槍線須立即結束。 */
+    get pierceWeaponRevision(): number { return this.lookRevision; }
+
+    /** 從已擺位的武器精靈取得本幀槍線起點。 */
+    readPierceWeaponTip(dx: number, dz: number, output: THREE.Vector3): boolean {
+      return this.weaponTip.read(this.camera, dx, dz, this.groundHeight, output);
+    }
+
+    /** 量測身體和頭部在畫面中的高度，讓騎乘、步行及不同畫布比例使用同一尺標。 */
+    readPierceHeight(): number {
+      let top = -Infinity;
+      let bottom = Infinity;
+      for (const role of ['body', 'head']) {
+        const mesh = this.playerLayers.get(role)?.object3d;
+        if (!mesh?.visible) continue;
+        const vertices = mesh.geometry.getAttribute('position');
+        for (let index = 0; index < vertices.count; index++) {
+          this.pierceHeightSample.fromBufferAttribute(vertices, index);
+          const { y } = mesh.localToWorld(this.pierceHeightSample).project(this.camera);
+          top = Math.max(top, y);
+          bottom = Math.min(bottom, y);
+        }
+      }
+      return Math.max(0, top - bottom);
+    }
 
     /** 記錄本幀玩家受擊與劇情受擊，供角色動作使用。 */
     recordHitFeedback(events: readonly BattleEvent[], now: number): void {
@@ -187,6 +216,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       melee?: MeleeContactPose,
     ): void {
       const appearance = this.appearance;
+      this.weaponTip.setFrame();
       if (!appearance) return;
       const player = state.player;
       const { body, head, equipment, pet, falcon } = appearance;
@@ -270,6 +300,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         billboard.object3d.scale.y *= pose.scaleY;
         billboard.object3d.rotateZ(pose.roll);
         billboard.object3d.visible = true;
+        if (role === 'weapon') this.weaponTip.setFrame(asset, frameData, billboard.object3d);
         const material = billboard.object3d.material as THREE.MeshBasicMaterial;
         const coated = mantle && role !== 'falcon' && role !== 'cart';
         material.color.setHex(coated && pose.tint === 0xffffff ? 0xa9bcff : pose.tint);
