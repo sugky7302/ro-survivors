@@ -1,6 +1,6 @@
 import { getSpriteFrameEntry } from '../sprites/paperdoll-layers';
 import * as THREE from 'three';
-import { type DamageNumberPose, criticalNumberStyle, damageNumberPose, NumberKind, NUMBER_MOTION } from './critical-number-style';
+import { type DamageNumberPose, criticalNumberStyle, damageNumberPose, HIT_SCALE, NumberKind, NUMBER_MOTION } from './critical-number-style';
 import type { BattleSpriteBatches } from '../sprites/battle-sprite-batches';
 import { DamageNumberSpritePool } from './damage-number-sprite-pool';
 import { DamageNumberTextures, type DamageNumberInk } from './damage-number-textures';
@@ -43,6 +43,11 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     kind: NumberKind;
     at: number;
     totalTargetId?: number;
+    ink?: DamageNumberInk;
+    shiftX: number;
+    shiftY: number;
+    halfWidth: number;
+    halfHeight: number;
     replacedAt?: number;
     x: number;
     y: number;
@@ -69,17 +74,23 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
 
   const LIMIT = { high: 120, mid: 60, low: 25 } as const;
   // 黃字彈出時比白字大，預留兩者半高與描邊的距離。
-  const TOTAL_GAP = 36;
+  const TOTAL_GAP = 40;
   const START_LIFT = 60;
   const CRITICAL_ATLAS_SCALE = 2.4;
   const BURST_HEIGHT = 58;
   // 星爆圖案的重心在第 30.6 像素。底部補透明空間，讓圖案與數字共用中心及縮放。
   const BURST_BOTTOM_PADDING = 3;
+  // 水平與垂直方向都限制在命中點附近，先嘗試較小的水平位移。
+  const PLACEMENTS = [
+    [0, 0], [-0.5, 0], [0.5, 0], [-1, 0], [1, 0], [0, -1], [0, 1],
+    [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.5], [0, 1.5],
+  ] as const;
   const TOTAL_COLOR = '#ffe066';
 
   /** 每個場景獨立計時與持有精靈，暫停或倒轉不保留跨局排程。 */
   class BattleDamageNumbers {
     private readonly numbers: Floating[] = [];
+    private readonly occupied: Floating[] = [];
     private readonly sequences = new Map<DamageNumberSeries, Map<number, Sequence>>();
     private readonly anchor: ProjectedDamageNumber = { x: 0, y: 0, scale: 0 };
     private clock = 0;
@@ -145,7 +156,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       const count = direct && !event.numberSeries && Number.isInteger(event.hitCount)
         ? Math.min(32, event.hitCount!, amount) : 1;
       if (count > 1) {
-        const step = count > 6 ? 18 : 24;
+        const step = (count > 6 ? 18 : 24) * HIT_SCALE;
         const gap = count > 6 ? 50 : 70;
         const top = (count - 1) * step;
         const limit = LIMIT[this.preferences.fxQuality];
@@ -231,6 +242,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         sprite, key: entry.key, kind, at, x: event.x, y: this.heightAt(event.x, event.y), z: event.y,
         vx: velocity ?? direction * motion.vx * (1 + Math.random()), offset, stackHeight,
         width: width * burstScale, height: height * burstScale,
+        ink: entry.ink, shiftX: 0, shiftY: 0, halfWidth: 0, halfHeight: 0,
         pose: { lift: 0, drift: 0, scale: 1, opacity: 0 },
         screenX: 0, screenY: 0, screenWidth: 0, screenHeight: 0,
       };
@@ -303,15 +315,51 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       this.numbers.length = kept;
     }
 
+    /** 先保留原位和上幀位移，再從鄰近位置選出字形重疊最少且未超出畫面的中心。 */
+    private placeNumber(item: Floating, width: number, height: number): void {
+      const { halfWidth: w, halfHeight: h } = item;
+      const x = Math.max(w, Math.min(width - w, item.screenX));
+      const y = Math.max(h, Math.min(height - h, item.screenY));
+      const step = 32 * this.preferences.damageNumberScale;
+      let best = Infinity;
+      // 固定搜尋範圍和次數，避免密集怪群讓浮字一路偏離命中點。
+      for (let i = -1; i < PLACEMENTS.length; i++) {
+        const offset = PLACEMENTS[i];
+        const dx = offset ? offset[0] * step : item.shiftX;
+        const dy = offset ? offset[1] * step : item.shiftY;
+        const cx = Math.max(w, Math.min(width - w, x + dx));
+        const cy = Math.max(h, Math.min(height - h, y + dy));
+        // 輕微重疊時優先維持上幀位置，避免兩個相近候選點反覆換位。
+        let score = i < 0 ? 0 : 0.04 * (Math.abs(dx) + Math.abs(dy) + step) * h;
+        for (const other of this.occupied) {
+          const overlapX = w + other.halfWidth + 2 - Math.abs(cx - other.screenX);
+          if (overlapX <= 0) continue;
+          const overlapY = h + other.halfHeight + 2 - Math.abs(cy - other.screenY);
+          if (overlapY <= 0) continue;
+          score += Math.min(overlapX, 2 * w, 2 * other.halfWidth) * Math.min(overlapY, 2 * h, 2 * other.halfHeight);
+          if (score >= best) break;
+        }
+        if (score >= best) continue;
+        best = score;
+        item.screenX = cx;
+        item.screenY = cy;
+        if (score === 0) break;
+      }
+      item.shiftX = item.screenX - x;
+      item.shiftY = item.screenY - y;
+      this.occupied.push(item);
+    }
+
     /** 以 CSS 像素套用位移，鏡頭縮放不會改變連擊間距。畫面頂部不足時等比例縮短堆疊。 */
     draw(ctx: CanvasRenderingContext2D, width: number, height: number, project: ProjectNumber): void {
       if (!this.criticalOnOverlay || !this.numbers.length) return;
       ctx.save();
       ctx.imageSmoothingEnabled = false;
+      this.occupied.length = 0;
       for (const item of this.numbers) {
         const { sprite, pose } = item;
-        if (!sprite.visible) continue;
         item.screenWidth = 0;
+        if (!sprite.visible) continue;
         const anchor = project(item.x, item.y + START_LIFT, item.z, this.anchor);
         if (!anchor) continue;
         const scale = this.preferences.damageNumberScale * pose.scale;
@@ -322,13 +370,26 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         const x = anchor.x + pose.drift;
         const y = anchor.y - pose.lift - item.offset * stack;
         if (x + w / 2 < 0 || x - w / 2 > width || y + h / 2 < 0 || y - h / 2 > height) continue;
-        ctx.globalAlpha = pose.opacity;
-        ctx.drawImage(sprite.material.map!.image as HTMLCanvasElement, x - w / 2, y - h / 2, w, h);
         item.screenX = x;
         item.screenY = y;
         item.screenWidth = w;
         item.screenHeight = h;
+        item.halfWidth = (item.ink?.width ?? item.width) * scale / 2;
+        item.halfHeight = (item.ink?.height ?? item.height) * scale / 2;
+        // 暴擊字先占位。星芒可以重疊，兩者都維持原本的動畫軌跡。
+        if (item.kind === NumberKind.Critical) this.occupied.push(item);
       }
+      for (const item of this.numbers) {
+        const { screenWidth: w, screenHeight: h } = item;
+        if (!w) continue;
+        if (item.kind !== NumberKind.Critical && item.kind !== NumberKind.Burst) {
+          this.placeNumber(item, width, height);
+        }
+        ctx.globalAlpha = item.pose.opacity;
+        ctx.drawImage(item.sprite.material.map!.image as HTMLCanvasElement,
+          item.screenX - w / 2, item.screenY - h / 2, w, h);
+      }
+      this.occupied.length = 0;
       ctx.restore();
     }
 
