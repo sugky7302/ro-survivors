@@ -27,7 +27,7 @@ export class BattleSessionHost implements OnDestroy {
   ): BattleArenaSession {
     this.unmount();
     const { config } = options;
-    this.battleSfx.setTrialImpactMix(Boolean(config.knightTalentTrial || config.gunpowderBashTrial || config.wizardTalentsTrial === 'icePrison'));
+    this.battleSfx.setTrialImpactMix(Boolean(config.knightTalentTrial || config.gunpowderBashTrial || config.wizardTalentsTrial));
     const run = new BattleArenaSession(elements, options, hooks, this.zone, this.battleSfx, this.audio,
       () => this.preferences.preferences(), this.translate);
     this.current.set(run);

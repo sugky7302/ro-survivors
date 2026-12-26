@@ -1,101 +1,145 @@
-import { CylinderGeometry, Group, TorusGeometry, Vector3 } from 'three';
-import { placeWizardSegment, wizardCrystal, wizardMesh, type WizardEffectMotion, type WizardGround } from './wizard-talent-geometry';
+import {
+  BufferGeometry, type Camera, DoubleSide, Float32BufferAttribute, type Group, Mesh, Object3D, ShaderMaterial, Vector3,
+} from 'three';
+import { animateIceShards, columnMatrix, iceBatch, planIceShards } from './ice-prison-visuals';
+import type { IcePrisonModel } from './ice-prison-model';
+import { impactGroundMark } from './impact-vfx';
+import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
-/** 以讀取順序描出發光雷徑。外層供剪影，內層標出雷光實際前進的方向。 */
-function needleArc(group: Group, path: readonly Vector3[], width: number): Group[] {
-  return path.slice(1).map((to, index) => {
-    const segment = new Group();
-    const glow = wizardMesh(segment, new CylinderGeometry(width, width, 1, 5), 0x5545ff, 0.8);
-    const core = wizardMesh(segment, new CylinderGeometry(width * 0.48, width * 0.48, 1, 5), 0xdbffff, 0.98);
-    glow.name = 'thunder-needle-trunk';
-    core.renderOrder = 0.79;
-    placeWizardSegment(glow, path[index]!, to);
-    placeWizardSegment(core, path[index]!, to);
-    group.add(segment);
-    return segment;
-  });
+export const NEEDLE_BOLT_MS = 175;
+const NEEDLE_MS = 710;
+
+/** 雷光由同一批次繪製。細支線只參與表現，落點一律由模擬事件提供。 */
+interface ArcStroke {
+  readonly path: readonly Vector3[];
+  readonly width: number;
 }
 
-/** 將兩端之間的冰針與雷光鎖在同一條路徑。縮短時不額外外推傷害方向。 */
-function needleBridge(ground: WizardGround, start: Vector3, end: Vector3): Vector3[] {
-  const length = Math.hypot(end.x - start.x, end.z - start.z);
-  const count = Math.max(2, Math.ceil(length / 37));
-  const axisX = -(end.z - start.z) / Math.max(length, 1);
-  const axisZ = (end.x - start.x) / Math.max(length, 1);
-  return Array.from({ length: count + 1 }, (_, index) => {
-    const point = start.clone().lerp(end, index / count);
-    if (index !== 0 && index !== count) {
-      const zig = (index % 2 ? 1 : -1) * Math.min(14, length * 0.16);
-      point.x += axisX * zig;
-      point.z += axisZ * zig;
+const ARC_VERT = `
+  varying vec2 page;
+  void main() {
+    page=uv;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  }
+`;
+const ARC_FRAG = `
+  varying vec2 page;
+  uniform float alpha;
+  uniform float pulse;
+  void main() {
+    float edge=abs(page.y*2.-1.);
+    float filament=1.-smoothstep(.13,.53,edge);
+    float halo=1.-smoothstep(.39,1.,edge);
+    vec3 struck=mix(vec3(.48,.31,.82),vec3(.94,.91,1.),filament);
+    gl_FragColor=vec4(struck,alpha*(filament*.87+halo*.29)*(.66+pulse*.34));
+  }
+`;
+
+/** 沿折線建立帶連續接縫的雷光帶。斜向相機可讀，同一批次合併主幹與支線。 */
+function arcMesh(group: Group, strokes: readonly ArcStroke[], camera?: Camera): Mesh<BufferGeometry, ShaderMaterial> {
+  const vertices: number[] = [], uv: number[] = [];
+  const indices: number[] = [];
+  const view = camera?.getWorldDirection(new Vector3()) ?? new Vector3(.1, -.7, -.7);
+  const tangent = new Vector3(), lateral = new Vector3();
+  for (const { path, width } of strokes) {
+    for (let i = 0; i < path.length; i++) {
+      const point = path[i]!;
+      tangent.subVectors(path[Math.min(i + 1, path.length - 1)]!, path[Math.max(0, i - 1)]!);
+      lateral.crossVectors(tangent, view).normalize().multiplyScalar(width * (1 - .28 * i / path.length));
+      const base = vertices.length / 3;
+      vertices.push(point.x + lateral.x, point.y + lateral.y, point.z + lateral.z,
+        point.x - lateral.x, point.y - lateral.y, point.z - lateral.z);
+      uv.push(i / path.length, 0, i / path.length, 1);
+      if (i) indices.push(base - 2, base - 1, base, base - 1, base + 1, base);
     }
-    point.y = ground(point.x, point.z) + 72;
-    return point;
-  });
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  geometry.setIndex(indices);
+  const mesh = new Mesh(geometry, new ShaderMaterial({
+    vertexShader: ARC_VERT, fragmentShader: ARC_FRAG, side: DoubleSide, forceSinglePass: true,
+    depthWrite: false, transparent: true, uniforms: { alpha: { value: 0 }, pulse: { value: 0 } },
+  }));
+  mesh.name = 'thunder-needle-trunk';
+  mesh.renderOrder = .78;
+  group.add(mesh);
+  return mesh;
 }
 
-/** 沿真正受擊的敵人架起冰針，近身時改用高空落雷與地面冠狀衝擊。 */
+/** 主幹在命中點閉合。額外折點只改變雷光輪廓。 */
+function chainPath(hits: readonly Vector3[], ground: WizardGround): Vector3[] {
+  const points = [hits[0]!];
+  for (let i = 1; i < hits.length; i++) {
+    const from = hits[i - 1]!, to = hits[i]!;
+    const dx = to.x - from.x, dz = to.z - from.z;
+    const distance = Math.hypot(dx, dz);
+    const count = Math.max(1, Math.ceil(distance / 33));
+    for (let j = 1; j < count; j++) {
+      const phase = j / count, jiggle = Math.min(17, distance * .24) * (j % 2 ? 1 : -1);
+      const x = from.x + dx * phase - dz * jiggle / distance;
+      const z = from.z + dz * phase + dx * jiggle / distance;
+      points.push(new Vector3(x, ground(x, z) + 60 + (j % 2 ? 15 : 0), z));
+    }
+    points.push(to);
+  }
+  return points;
+}
+
+/** 以實際敵人座標畫落雷、沿線引電與冰屑。冰針使用冰牢的共用貼圖和逐柱地形支撐。 */
 export function addThunderIceNeedleVisual(
   group: Group, ground: WizardGround, x: number, y: number,
-  targets: readonly { readonly x: number; readonly y: number }[],
+  targets: readonly { readonly x: number; readonly y: number }[], model?: IcePrisonModel, camera?: Camera, low = false,
 ): WizardEffectMotion {
-  const anchor = new Vector3(x, ground(x, y) + 72, y);
-  const hits = targets.length > 0 ? targets.map(point => new Vector3(point.x, ground(point.x, point.y) + 72, point.y)) : [anchor];
-  const tail = hits.at(-1)!;
-  const vertical = hits.length === 1 || Math.hypot(tail.x - x, tail.z - y) < 85;
-  const branches: Vector3[][] = [];
-  let path: Vector3[];
-  if (vertical) {
-    path = [
-      new Vector3(x - 51, anchor.y + 204, y - 37),
-      new Vector3(x - 16, anchor.y + 166, y + 16),
-      new Vector3(x - 42, anchor.y + 117, y + 4),
-      new Vector3(x + 31, anchor.y + 77, y - 17),
-      new Vector3(x - 22, anchor.y + 35, y + 14),
-      anchor,
-    ];
-    branches.push([path[3]!, new Vector3(x + 73, anchor.y + 44, y - 5),
-      new Vector3(x + 102, ground(x + 102, y + 34) + 13, y + 34)]);
-    branches.push([path[2]!, new Vector3(x - 82, anchor.y + 63, y - 21),
-      new Vector3(x - 99, ground(x - 99, y - 43) + 13, y - 43)]);
-  } else {
-    path = hits.slice(1).flatMap((target, index) => needleBridge(ground, hits[index]!, target).slice(index ? 1 : 0));
+  const hits = (targets.length ? targets : [{ x, y }]).map(p => new Vector3(p.x, ground(p.x, p.y) + 46, p.y));
+  const center = hits[0]!;
+  const vertical = [new Vector3(x - 52, center.y + 207, y - 31), new Vector3(x - 10, center.y + 174, y + 9),
+    new Vector3(x - 36, center.y + 131, y - 9), new Vector3(x + 21, center.y + 89, y - 24),
+    new Vector3(x - 13, center.y + 47, y + 10), center];
+  const strokes: ArcStroke[] = [{ path: vertical, width: 17 }];
+  const path = chainPath(hits, ground);
+  if (path.length > 1) strokes.push({ path, width: 12 });
+  for (const side of low ? [1] : [-1, 1]) {
+    const fork = vertical[side < 0 ? 2 : 3]!;
+    strokes.push({ width: 7, path: [fork, new Vector3(x + side * 62, center.y + 71, y - 16),
+      new Vector3(x + side * 83, ground(x + side * 83, y + 12) + 23, y + 12)] });
   }
-  const bridgePins = vertical ? [] : path.filter((_, index) => index % 2 === 1);
-  const pins = [...hits, ...bridgePins].map((point, index) => {
-    const primary = index < hits.length;
-    const pin = wizardCrystal(group, primary ? 24 : 17, primary ? 119 : 92, 0.92);
-    pin.name = primary ? 'thunder-ice-needle' : 'thunder-bridge-needle';
-    pin.position.set(point.x, ground(point.x, point.z) + 2, point.z);
-    pin.rotation.y = index * 1.16;
-    return { pin, primary };
+  const bolt = arcMesh(group, strokes, camera);
+  const bridge = path.slice(1, -1).filter((p, i) => i % 2 === 0 && !hits.includes(p));
+  const needles = [...hits, ...bridge];
+  const pins = iceBatch(group, needles.length, bridge.length ? 'thunder-bridge-needle' : 'thunder-ice-needle',
+    model?.pillar, model?.atlas);
+  const marks = hits.map(point => {
+    const mesh = impactGroundMark(group, ground, point.x, point.z, 46, 'frost');
+    mesh.name = 'thunder-needle-hit';
+    return mesh;
   });
-  if (vertical) {
-    const ring = wizardMesh(group, new TorusGeometry(88, 4.4, 5, 44).rotateX(-Math.PI / 2), 0x9a76ff, 0.77);
-    ring.position.set(x, ground(x, y) + 9, y);
-    ring.name = 'thunder-needle-impact-crown';
-  }
-  const main = needleArc(group, path, vertical ? 16 : 13);
-  const groundRail = vertical ? [] : needleArc(group, path.map(point =>
-    new Vector3(point.x, ground(point.x, point.z) + 13, point.z)), 9);
-  const forks = branches.flatMap(points => needleArc(group, points, 7));
-  if (vertical && hits.length > 1) {
-    forks.push(...needleArc(group, hits, 11));
-  }
-  const halos = hits.map(point => {
-    const halo = wizardMesh(group, new TorusGeometry(29, 4.6, 5, 22).rotateX(-Math.PI / 2), 0xb6f6ff, 0.9);
-    halo.position.set(point.x, ground(point.x, point.z) + 13, point.z);
-    halo.name = 'thunder-needle-hit';
-    return halo;
-  });
+  const shards = iceBatch(group, low ? 8 : 24, 'ice-prison-chip');
+  const scatter = planIceShards(shards.count, .64, 72);
+  const pose = new Object3D();
   return (progress, reduced) => {
-    const head = reduced ? main.length : Math.max(1, Math.ceil(progress * main.length * 5.5));
-    main.forEach((segment, index) => { segment.visible = index < head; });
-    groundRail.forEach((segment, index) => { segment.visible = index < head; });
-    for (const segment of forks) segment.visible = reduced || progress > 0.115;
-    for (const { pin, primary } of pins) pin.scale.y = reduced ? 1 : Math.min(1, (primary ? 0.68 : 0.44) + progress * 4);
-    for (const halo of halos) {
-      halo.scale.x = halo.scale.z = reduced ? 1 : 0.84 + Math.min(progress * 3, 1) * 0.36;
+    const elapsed = progress * NEEDLE_MS;
+    const strike = elapsed - NEEDLE_BOLT_MS;
+    const rise = reduced ? 1 : Math.min(1, .33 + elapsed / 93);
+    const flash = strike >= 0 ? Math.max(0, 1 - strike / 142) : 0;
+    const warning = strike < 0 ? Math.max(0, 1 - Math.abs(elapsed - 125) / 83) : 0;
+    needles.forEach((point, index) => {
+      const core = index < hits.length;
+      columnMatrix(pose, ground, point.x, point.z, core ? 26 : 14, (core ? 115 : 77) * rise,
+        index * 1.37, 0);
+      pins.setMatrixAt(index, pose.matrix);
+    });
+    pins.instanceMatrix.needsUpdate = true;
+    pins.material.uniforms['flash']!.value = flash * (reduced ? .35 : .92) + warning * .37;
+    pins.userData['wizardAlpha'] = Math.min(1, (1 - progress) * 3.5);
+    bolt.visible = strike >= 0 && strike < 435;
+    bolt.material.uniforms['alpha']!.value = strike < 0 ? 0 :
+      (Math.max(0, 1 - Math.max(0, strike - 49) / 380) ** 1.42) * (reduced ? .52 : 1);
+    bolt.material.uniforms['pulse']!.value = flash;
+    for (const mark of marks) {
+      mark.material.uniforms['time']!.value = strike < 0 ? -.05 : strike / 530;
+      mark.material.uniforms['alpha']!.value = strike < 0 ? .19 + warning * .65 : Math.max(0, 1 - strike / 505);
     }
+    animateIceShards(shards, pose, ground, x, y, scatter, strike, reduced);
   };
 }

@@ -1,12 +1,29 @@
 import { type Camera, Group, InstancedMesh, Mesh, ShaderMaterial } from 'three';
-import { addDoublePageChantVisual, addDoublePageContactVisual } from './double-page-chant-visuals';
+import { addDoublePageChantVisual, addDoublePageContactVisual, PAGE_CAST_MS, type WizardCeiling } from './double-page-chant-visuals';
+import { DoublePageModelCache } from './double-page-book-model';
 import { addIcePrisonVisual, ICE_PRISON_DISPLAY_MS } from './ice-prison-visuals';
 import { IcePrisonModelCache } from './ice-prison-model';
-import { addThunderIceNeedleVisual } from './thunder-ice-needle-visuals';
+import { addThunderIceNeedleVisual, NEEDLE_BOLT_MS } from './thunder-ice-needle-visuals';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
 /** 冰牢扣血後留給冰柱完成圍合的呈現時間。 */
 export const ICE_PRISON_PRESENTATION_MS = 33;
+
+export const WIZARD_VISUAL_SOUNDS = {
+  needleIce: 'battle/talent-needle-ice.wav',
+  needleThunder: 'battle/talent-needle-thunder.wav',
+  pageFlip: 'battle/talent-page-flip.wav',
+  pageCast: 'battle/talent-page-cast.wav',
+} as const;
+
+/** 與接觸影格一同交付的試玩音效。 */
+export type WizardCue = (typeof WIZARD_VISUAL_SOUNDS)[keyof typeof WIZARD_VISUAL_SOUNDS];
+
+/** 視覺時間線採用同一組時間點，掉幀時兩個媒體仍一起交付。 */
+const SOUND_TIMELINE: Readonly<Record<string, readonly (readonly [number, WizardCue])[]>> = {
+  fx_trial_thunder_ice_needle: [[0, WIZARD_VISUAL_SOUNDS.needleIce], [NEEDLE_BOLT_MS, WIZARD_VISUAL_SOUNDS.needleThunder]],
+  fx_trial_double_page_chant: [[0, WIZARD_VISUAL_SOUNDS.pageFlip], [PAGE_CAST_MS, WIZARD_VISUAL_SOUNDS.pageCast]],
+};
 
 /** 只消化巫師天賦的特效事件。普通箭術仍由原有圖層繪製。 */
 interface WizardVisualEvent {
@@ -27,12 +44,16 @@ interface WizardVisual {
   readonly motion?: WizardEffectMotion;
   elapsedMs: number;
   startsAtPaint?: boolean;
+  cueIndex: number;
 }
 
 /** 使用戰場的技能圖層接收天賦事件，離場或效果結束就釋放網格。 */
 export class WizardTalentVisuals {
   private readonly active: WizardVisual[] = [];
   private readonly iceModels = new IcePrisonModelCache();
+  private readonly bookModels = new DoublePageModelCache();
+  private bookTerrain?: WizardCeiling;
+  private readonly cues: WizardCue[] = [];
   private iceCastModel?: IcePrisonModelCache['current'];
   private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
@@ -43,6 +64,17 @@ export class WizardTalentVisuals {
   /** 預先載入場景共用的冰柱，不等待下載完成。 */
   preloadIcePrison(): void {
     this.iceModels.preload();
+  }
+
+  /** 註冊渲染地表高度並啟動魔法書背景下載。 */
+  preloadDoublePage(ceiling: WizardCeiling): void {
+    this.bookTerrain = ceiling;
+    this.bookModels.preload();
+  }
+
+  /** 渲染後送出本格新跨過的音效時間點。 */
+  drainCues(): readonly WizardCue[] {
+    return this.cues.length ? this.cues.splice(0) : this.cues;
   }
 
   /** 消化一筆辨識到的事件。回傳 false 時由宿主繼續交給原本的技能圖層。 */
@@ -68,10 +100,12 @@ export class WizardTalentVisuals {
         break;
       case 'fx_trial_thunder_ice_needle':
         motion = addThunderIceNeedleVisual(group, this.ground, x, y,
-          points.length > 0 ? points : targetX === undefined || targetY === undefined ? [{ x, y }] : [{ x, y }, { x: targetX, y: targetY }]);
+          points.length > 0 ? points : targetX === undefined || targetY === undefined ? [{ x, y }] : [{ x, y }, { x: targetX, y: targetY }],
+          this.iceModels.current, this.camera, this.lowIceQuality());
         break;
       case 'fx_trial_double_page_chant':
-        motion = addDoublePageChantVisual(group, this.ground, x, y, points, this.camera);
+        motion = addDoublePageChantVisual(group, this.ground, x, y, points, this.camera,
+          this.bookModels.current, this.bookTerrain, this.lowIceQuality());
         break;
       case 'fx_trial_page_contact':
         motion = addDoublePageContactVisual(group, this.ground, points.length > 0 ? points : [{ x, y }]);
@@ -79,12 +113,12 @@ export class WizardTalentVisuals {
       default: return false;
     }
     motion?.(0, this.reducedMotion?.matches ?? false);
-    if (fx.startsWith('fx_trial_ice_prison')) group.userData['iceVfx'] = true;
     this.parent.add(group);
     // 預備晶柱保留到同一個聲畫接觸事件抵達。
     const lifespan = fx === 'fx_trial_ice_prison' ? ICE_PRISON_DISPLAY_MS :
       (durationMs ?? 450) + (fx === 'fx_trial_ice_prison_close' ? ICE_PRISON_PRESENTATION_MS : 0);
-    this.active.push({ group, durationMs: lifespan, motion, elapsedMs: 0, startsAtPaint: fx === 'fx_trial_ice_prison' });
+    this.active.push({ group, durationMs: lifespan, motion, elapsedMs: 0, cueIndex: 0,
+      startsAtPaint: fx === 'fx_trial_ice_prison' || Boolean(SOUND_TIMELINE[fx]) });
     return true;
   }
 
@@ -103,11 +137,17 @@ export class WizardTalentVisuals {
       }
       const progress = effect.elapsedMs / effect.durationMs;
       effect.motion?.(progress, reduced);
+      const timeline = SOUND_TIMELINE[effect.group.name];
+      let cue = timeline?.[effect.cueIndex];
+      while (cue && effect.elapsedMs >= cue[0]) {
+        this.cues.push(cue[1]);
+        cue = timeline?.[++effect.cueIndex];
+      }
       const fading = effect.group.name === 'fx_trial_ice_prison_close' ? 1 : Math.min(1, (1 - progress) * 3.2);
       effect.group.traverse(object => {
         if (!(object instanceof Mesh)) return;
         const material = object.material as import('three').Material;
-        if (effect.group.userData['iceVfx'] && material instanceof ShaderMaterial) {
+        if (material instanceof ShaderMaterial) {
           const alpha = material.uniforms['alpha'];
           if (alpha) alpha.value = (object.userData['wizardAlpha'] ?? alpha.value) * fading * opacity;
           return;
@@ -122,6 +162,8 @@ export class WizardTalentVisuals {
     for (const { group } of this.active) if (group.parent) this.release(group);
     this.active.length = 0;
     this.iceModels.dispose();
+    this.bookModels.dispose();
+    this.cues.length = 0;
     this.iceCastModel = undefined;
   }
 
