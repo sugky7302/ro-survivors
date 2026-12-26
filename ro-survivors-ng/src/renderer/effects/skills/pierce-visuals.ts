@@ -31,10 +31,11 @@ const STROKES = [
 ] as const;
 const SPARK_ANGLES = [-1.12, -0.74, -0.37, 0.24, 0.53, 0.91, 2.68];
 const MAX_IMPACTS = 16;
-const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (6 + SPARK_ANGLES.length * 2) + 18 * 6) * 6;
+const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (6 + SPARK_ANGLES.length * 2) + 18 * 18) * 6;
 const DARK_BLUE = new THREE.Color(0x153d85);
 const ICE_BLUE = new THREE.Color(0x219cff);
 const WAKE_BLUE = new THREE.Color(0x59ceff);
+const TRIDENT_STEEL = new THREE.Color(0xffcf77);
 const WHITE_CORE = new THREE.Color(0xf5fcff);
 const ZERO = new THREE.Vector2();
 const MAX_THRUST_ANGLE = THREE.MathUtils.degToRad(25);
@@ -91,9 +92,9 @@ export class PierceVisuals {
   private weaponRevision = 0;
 
   /** 共用一個材質和動態幾何。槍線在地面軌跡上方、傷害浮字下方。 */
-  constructor(parent: THREE.Object3D, private readonly camera: THREE.Camera,
+  constructor(parent: THREE.Group, private readonly camera: THREE.Camera,
     private readonly ground: (x: number, z: number) => number) {
-    this.trident = new TridentPierceVisuals(ground);
+    this.trident = new TridentPierceVisuals(parent, ground, camera);
     this.geometry.setAttribute('position', this.positions);
     this.geometry.setAttribute('color', this.colors);
     this.mesh.name = 'pierce-visuals';
@@ -122,8 +123,8 @@ export class PierceVisuals {
       this.height = weapon.readPierceHeight() || this.height;
       if (!Number.isFinite(this.contactAt) || !this.trident.isContact(this.contactAt)) this.drawThrusts(now, weapon, opacity, quality, reduced);
       this.drawImpacts(now, opacity, quality, reduced);
-      this.trident.draw(now, this.height, opacity, reduced, this.projectTrident, this.paintTrident);
     }
+    this.trident.draw(now, this.height, opacity, quality, reduced, this.projectTrident, this.paintTrident);
     this.geometry.setDrawRange(0, this.vertices);
     this.mesh.visible = this.vertices > 0;
     if (!this.mesh.visible) return;
@@ -138,7 +139,7 @@ export class PierceVisuals {
   pause(events: readonly BattleEvent[]): void {
     for (const event of events) {
       if (((event.type === 'skill_cast' || isDirectMonsterHit(event)) && event.skillId === 'pierce') ||
-          (event.type === 'fx' && (event.fx === 'fx_trident_lance' || event.fx === 'fx_trident_pin'))) {
+          (event.type === 'fx' && (event.fx === 'fx_trident_lance' || event.fx === 'fx_trident_pin' || event.fx === 'fx_trident_ready'))) {
         this.pausedEvents.push(event);
       }
     }
@@ -160,7 +161,7 @@ export class PierceVisuals {
         this.aimX = hasAim ? event.dirX : Math.cos(facing);
         this.aimZ = hasAim ? event.dirY : Math.sin(facing);
         this.weaponRevision = weaponRevision;
-      } else if (event.type === 'fx' && this.trident.add(event, now)) {
+      } else if (event.type === 'fx' && this.trident.add(event, now) && event.fx !== 'fx_trident_ready') {
         this.thrustActive = false;
       } else if (isDirectMonsterHit(event) && event.skillId === 'pierce' && event.part !== 'tridentPierce') {
         this.addImpact(event, now);
@@ -225,8 +226,10 @@ export class PierceVisuals {
       const drift = distance > 1e-5 ? Math.atan2(this.castAxis.cross(this.axis), this.castAxis.dot(this.axis)) : 0;
       const stroke = STROKES[index]!;
       // 為前兩刺保留微偏角，避免陡角夾限後兩道槍光重疊。
-      const limit = MAX_THRUST_ANGLE - Math.abs(stroke.angle);
-      const angle = THREE.MathUtils.clamp(drift, -limit, limit) + stroke.angle;
+      const trident = this.trident.isReady(now);
+      const spreadAngle = stroke.angle * (trident ? 2.15 : 1);
+      const limit = MAX_THRUST_ANGLE - Math.abs(spreadAngle);
+      const angle = THREE.MathUtils.clamp(drift, -limit, limit) + spreadAngle;
       this.axis.copy(this.castAxis).rotateAround(ZERO, angle);
       const through = this.height * (main ? 0.22 : 0.03);
       const length = Math.max(distance + through, stroke.length * this.height);
@@ -256,7 +259,7 @@ export class PierceVisuals {
         this.diamond(this.point, this.end, width * 1.08, WAKE_BLUE, alpha * (residual ? 0.62 : 0.38), 0.24);
       }
       this.diamond(this.start, this.end, width * 1.11, DARK_BLUE, alpha * 0.82, 0.38);
-      this.diamond(this.start, this.end, width, ICE_BLUE, alpha, 0.38);
+      this.diamond(this.start, this.end, width, trident ? TRIDENT_STEEL : ICE_BLUE, alpha, 0.38);
       this.diamond(this.start, this.end, width * 0.43, WHITE_CORE, alpha, 0.42);
     }
   }
@@ -365,6 +368,7 @@ export class PierceVisuals {
   /** 從場景移除批次網格並釋放 GPU 資源。 */
   dispose(): void {
     this.clear();
+    this.trident.dispose();
     this.mesh.removeFromParent();
     this.geometry.dispose();
     this.material.dispose();

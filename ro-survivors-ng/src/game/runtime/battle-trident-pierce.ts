@@ -1,5 +1,4 @@
 import { atMeleeContact, type MeleeContact } from '../events/melee-contact';
-import { skillCastVolume } from '../skills/battle-skill-audio';
 import { MonsterTier } from '../monsters/monster.constants';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
@@ -71,6 +70,6 @@ export function strikeTridentPierce(
   }
   if (!landed) return;
   host.events.push(atMeleeContact({
-    type: 'sfx', sound: 'ef_hit2', volume: skillCastVolume('ef_hit2', 0.44), limit: 1,
+    type: 'sfx', sound: 'talentTridentImpact', volume: 0.74, limit: 1, minIntervalMs: 55,
   }, contact));
 }

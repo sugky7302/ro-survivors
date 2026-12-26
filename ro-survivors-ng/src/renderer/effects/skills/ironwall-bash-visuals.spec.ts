@@ -1,4 +1,4 @@
-import { Group, Mesh } from 'three';
+import { Group, InstancedMesh, Mesh, ShaderMaterial, Texture } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { IronwallBashVisuals } from './ironwall-bash-visuals';
 
@@ -39,6 +39,8 @@ describe('鐵壁重槌呈現', () => {
     effect.update(hero, 60, 1, false);
     expect(held.visible).toBe(false);
     expect(thrown.visible).toBe(true);
+    expect(group.getObjectByName('ironwall-swing')?.visible).toBe(true);
+    expect(group.getObjectByName('ironwall-impact')).toBeUndefined();
     effect.update(hero, 60, 1, false);
     expect(thrown.position.x).toBeGreaterThan(59);
     expect(thrown.position.y).toBeGreaterThan(12);
@@ -46,6 +48,8 @@ describe('鐵壁重槌呈現', () => {
     effect.add(raise);
     effect.update(hero, 16, 1, false);
     expect(thrown.visible).toBe(false);
+    expect(group.getObjectByName('ironwall-swing')?.visible).toBe(false);
+    expect(group.getObjectByName('ironwall-impact')?.visible).toBe(true);
     expect(held.visible).toBe(true);
     effect.dispose();
   });
@@ -64,5 +68,34 @@ describe('鐵壁重槌呈現', () => {
     expect(shots).toHaveLength(8);
     expect(shots.at(-1)?.position.toArray()).toEqual([85, 129, 26]);
     effect.dispose();
+  });
+
+  it('落槌沿坡面留下短暫地裂，低畫質限制碎石和塵土，減少動態時只保留裂紋', () => {
+    const group = new Group();
+    const stone = new Texture();
+    const releaseStone = vi.spyOn(stone, 'dispose');
+    const effect = new IronwallBashVisuals(group, (x, y) => x / 2 + y, () => 'low', undefined, () => stone);
+    effect.add({ ...raise, fx: 'fx_ironwall_land', x: 160, y: 36, radius: 55 });
+    effect.update(hero, 120, 1, false);
+    const mark = group.getObjectByName('ironwall-impact') as Mesh;
+    const rocks = group.getObjectByName('ironwall-rocks') as InstancedMesh;
+    const dust = group.getObjectByName('ironwall-dust') as InstancedMesh;
+    const points = mark.geometry.getAttribute('position');
+    for (let i = 0; i < points.count; i++) {
+      expect(points.getY(i)).toBeCloseTo((160 + points.getX(i)) / 2 + 36 + points.getZ(i) + 4);
+    }
+    expect(rocks.count).toBe(5);
+    expect(dust.count).toBe(3);
+    expect(rocks.visible && dust.visible).toBe(true);
+    effect.update(hero, 800, .7, true);
+    expect(rocks.visible || dust.visible).toBe(false);
+    expect((mark.material as ShaderMaterial).uniforms['time']!.value).toBe(350);
+    const release = vi.spyOn(mark.geometry, 'dispose');
+    effect.update(hero, 16, 1, false);
+    expect(release).toHaveBeenCalledOnce();
+    expect(group.getObjectByName('ironwall-impact')).toBeUndefined();
+    effect.dispose();
+    expect(releaseStone).not.toHaveBeenCalled();
+    stone.dispose();
   });
 });

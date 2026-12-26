@@ -1,5 +1,4 @@
 import { atMeleeContact, type MeleeContact } from '../events/melee-contact';
-import { skillCastVolume } from '../skills/battle-skill-audio';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { IRONWALL_BASH } from '../talents/ironwall-bash';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -30,7 +29,7 @@ function shatter(
   host.events.push(
     atMeleeContact({ type: 'fx', x, y, radius: 55, fx: smashed ? 'fx_ironwall_land' : 'fx_ironwall_break', durationMs: 480,
       targetX: preferred?.x ?? x + host.facingX, targetY: preferred?.y ?? y + host.facingY }, contact),
-    atMeleeContact({ type: 'sfx', sound: 'ef_hit2', volume: skillCastVolume('ef_hit2', 0.66), limit: 1 }, contact),
+    atMeleeContact({ type: 'sfx', sound: 'talentIronwallImpact', volume: 0.82, limit: 1, minIntervalMs: 55 }, contact),
   );
   let damageLeft = power;
   for (const [index, candidate] of candidates.entries()) {

@@ -440,7 +440,8 @@ export function bindBattleScene(services: BattleRenderServices,
         this.bossVisuals.render(visibleState, this.fxOpacity);
         this.damageNumbers.beginFrame(frameMs);
         this.renderEvents(events, visibleState, timestamp);
-        if (player.ironwallShield) this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt);
+        if (player.ironwallShield) this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt,
+              () => this.fxQuality, this.world.cameraRef, () => this.mageVisuals.ironwallStoneTexture());
         this.ironwallVisuals?.update(player, skillVisualDt, this.fxOpacity, reducedMotion,
           Boolean(timing?.melee && !timing.melee.contact && !timing.melee.recovery), warningActive);
         this.stageView?.render(storyFrame, this.world.cameraRef, this.fxOpacity, dtSec * 1000);
@@ -806,7 +807,8 @@ export function bindBattleScene(services: BattleRenderServices,
             this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
           }
           if (event.fx.startsWith('fx_ironwall_')) {
-            this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt);
+            this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt,
+              () => this.fxQuality, this.world.cameraRef, () => this.mageVisuals.ironwallStoneTexture());
             this.ironwallVisuals.add(event);
           } else {
             this.mageVisuals.add(event, state.player, this.playerVisuals.cart);

@@ -89,6 +89,12 @@ export interface BattleArenaHooks {
   prepareTranslations(): Promise<unknown>;
 }
 
+/** 找出隨接觸畫面交付的樣板音效，避免同一事件提早播放。 */
+function isPaintedTalentSound(event: BattleEvent): boolean {
+  return event.type === 'sfx' && (event.sound === 'talentIcePrisonImpact' ||
+    event.sound === 'talentTridentImpact' || event.sound === 'talentIronwallImpact');
+}
+
 /** 宿主所持有的 WebGL 畫布、疊層與提示節點。 */
 export interface BattleArenaCanvasElements {
   readonly canvas: HTMLCanvasElement;
@@ -215,7 +221,9 @@ export class BattleArenaSession {
     if (this.driver.signal.aborted) return;
     this.manifest = manifest;
     const talentImpact = config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
-      config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact : undefined;
+      config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact :
+      config.knightTalentTrial === 'trident' ? TALENT_IMPACT_SFX.talentTridentImpact :
+      config.knightTalentTrial === 'ironwall' ? TALENT_IMPACT_SFX.talentIronwallImpact : undefined;
     if (talentImpact) this.battleSfx.prepareTrialImpact(talentImpact);
     for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
     const battleSounds = new Set([
@@ -652,9 +660,9 @@ export class BattleArenaSession {
       playBattleAudio(contact.events, { ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier) });
     }
     const presented = this.readyIceContact(frame.events, now);
-    const rawIceSound = frame.events.find(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
+
     if (frame.events.length) {
-      playBattleAudio(rawIceSound ? frame.events.filter(event => event !== rawIceSound) : frame.events, {
+      playBattleAudio(frame.events.filter(event => !isPaintedTalentSound(event)), {
         ...sound, playerImpact,
         critical: frame.events.some(event => !legacyMeleeFeedback.has(event) && criticalMonsterHitTier(event)),
       });
@@ -662,11 +670,11 @@ export class BattleArenaSession {
     if (presented.length) this.hooks.onPresentationEvents(state, presented);
     if (this.driver.signal.aborted) return;
     if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose);
-    const iceSound = presented.find(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
-    if (iceSound) {
-      // 等冰柱真的送進畫布才起音，避免掉幀時聲音先於冰柱合攏。
+    const impactSounds = presented.filter(isPaintedTalentSound);
+    if (impactSounds.length) {
+      // 以實際提交畫布的影格起音。掉幀時，撞擊聲仍與接觸畫面同步。
       const contactAt = performance.now();
-      playBattleAudio([iceSound], { ...sound, playerImpact: false, critical: false,
+      playBattleAudio(impactSounds, { ...sound, playerImpact: false, critical: false,
         audibleAtMs: contactAt, impactAtMs: contactAt, signal: this.driver.signal });
     }
     this.hooks.onPaint(state);

@@ -6,9 +6,9 @@ import {
 /** 供地表痕跡與粒子查詢戰場的表面高度。 */
 export type ImpactGround = (x: number, y: number) => number;
 
-const IMPACT_SURFACES = ['frost', 'ember'] as const;
+const IMPACT_SURFACES = ['frost', 'ember', 'steel'] as const;
 
-/** 冰霜與焦土共用取樣與壽命，各自指定材質色與碎屑行為。 */
+/** 地面痕跡共用取樣，各自指定材質色與碎屑行為。 */
 type ImpactSurface = typeof IMPACT_SURFACES[number];
 
 const UV_VERTEX = `
@@ -53,6 +53,7 @@ const SURFACE_SHADER = `
   uniform float time;
   uniform float alpha;
   uniform bool frost;
+  uniform bool steel;
   uniform float iceDetail;
   ${IMPACT_GRAIN}
   void main() {
@@ -83,6 +84,12 @@ const SURFACE_SHADER = `
       vec3 pale=mix(vec3(.28,.39,.56),vec3(.77,.89,.99),clamp(split*.46+wave*.62+grit*.31,0.,1.));
       vec3 glacial=mix(pale,vec3(.91,.98,1.),clamp(wave*.47+strike+fog,0.,1.));
       gl_FragColor=vec4(glacial,min(.91,rim*(.21+split*.34+strike)+wave*.66+fog)*alpha);
+    } else if (steel) {
+      float gouge=1.-smoothstep(.022,.084,abs(p.y+.075*sin(p.x*8.)+(mottled-.5)*.14));
+      float cuts=branch*split*.58;
+      float profile=1.-smoothstep(.39,.84,abs(p.x));
+      vec3 edge=mix(vec3(.16,.12,.09),vec3(.80,.69,.46),hot*.48+grit*.42);
+      gl_FragColor=vec4(edge,rim*profile*(gouge*.79+cuts)*alpha);
     } else {
       float scar=max(split*.59,branch);
       vec3 low=mix(vec3(.035,.022,.021),vec3(.23,.105,.050),grit);
@@ -97,12 +104,12 @@ const SURFACE_SHADER = `
 
 /** 建立遮罩貼合地形的裂痕與局部染色。呼叫端負責釋放此網格。 */
 export function impactGroundMark(group: Group, ground: ImpactGround, x: number, y: number,
-  radius: number, surface: ImpactSurface): Mesh<BufferGeometry, ShaderMaterial> {
+  radius: number, surface: ImpactSurface, heading = 0): Mesh<BufferGeometry, ShaderMaterial> {
   const mesh = new Mesh<BufferGeometry, ShaderMaterial>(
-    new PlaneGeometry(radius * 2, radius * 2, 12, 12).rotateX(-Math.PI / 2),
+    new PlaneGeometry(radius * 2, radius * 2, 12, 12).rotateX(-Math.PI / 2).rotateY(-heading),
     new ShaderMaterial({ vertexShader: UV_VERTEX, fragmentShader: SURFACE_SHADER,
       transparent: true, depthWrite: false, depthTest: false, side: DoubleSide, forceSinglePass: true,
-      uniforms: { frost: { value: surface === 'frost' }, alpha: { value: 1 }, time: { value: 0 }, iceDetail: { value: 0 } },
+      uniforms: { frost: { value: surface === 'frost' }, steel: { value: surface === 'steel' }, alpha: { value: 1 }, time: { value: 0 }, iceDetail: { value: 0 } },
     }),
   );
   const positions = mesh.geometry.attributes['position']!;
@@ -143,8 +150,9 @@ export class ImpactParticles {
   /** 粒子各自使用固定分布，相同落點重播可用相同輪廓。 */
   constructor(parent: Group, private readonly kind: ImpactSurface, private readonly camera?: Camera) {
     const ice = kind === 'frost';
-    this.debris = this.createBatch(parent, ice ? 22 : 31, ice ? 0x8ae8ff : 0xff8b24, false);
-    this.mist = this.createBatch(parent, ice ? 9 : 13, ice ? 0xbbecff : 0xb28a78, true);
+    const steel = kind === 'steel';
+    this.debris = this.createBatch(parent, steel ? 11 : ice ? 22 : 31, steel ? 0xe9bd74 : ice ? 0x8ae8ff : 0xff8b24, false);
+    this.mist = this.createBatch(parent, steel ? 4 : ice ? 9 : 13, steel ? 0xb7a484 : ice ? 0xbbecff : 0xb28a78, true);
   }
 
   /** 更新重力、尺寸和透明度。減少動態時直接停在展開姿勢。 */
@@ -173,7 +181,8 @@ export class ImpactParticles {
       this.pose.position.set(px, ground(px, py) + lift, py);
       if (this.camera) this.pose.quaternion.copy(this.camera.quaternion);
       this.pose.rotateZ(vapor ? i : i + t * (i % 2 ? 8 : -8));
-      const size = vapor ? 37 + seed * 45 + t * 65 : 8 + 19 * seed;
+      const size = this.kind === 'steel' ? (vapor ? 21 + seed * 28 + t * 27 : 5 + 10 * seed ** 1.6) :
+        vapor ? 37 + seed * 45 + t * 65 : 8 + 19 * seed;
       this.pose.scale.set(size * (vapor ? 1.5 : .66), size, 1);
       this.pose.updateMatrix();
       batch.setMatrixAt(i, this.pose.matrix);

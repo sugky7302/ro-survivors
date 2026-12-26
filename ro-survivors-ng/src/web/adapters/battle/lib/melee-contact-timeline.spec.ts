@@ -94,6 +94,28 @@ describe('近戰接觸時間軸', () => {
     expect(timeline.frame([], 1150, 300, 1).events).toEqual([land]);
   });
 
+  it.each([
+    ['pierce', 'talentTridentImpact', 'fx_trident_lance'],
+    ['bash', 'talentIronwallImpact', 'fx_ironwall_land'],
+  ] as const)('掉幀時仍在 %s 實際呈現的接觸影格交付專屬音效', (skillId, sound, fx) => {
+    const cast: BattleEvent = { type: 'skill_cast', skillId, castAction: 'attack', x: 0, y: 0, dirX: 1, dirY: 0 };
+    const impact: BattleEvent = { type: 'fx', fx, x: 100, y: 0, radius: 24, angle: 0 };
+    const audio: BattleEvent = { type: 'sfx', sound };
+    meleeContacts.set(cast, { contacts: new Map(), events: [impact, audio] });
+    const timeline = new MeleeContactTimeline();
+    const start = timeline.frame([cast], 1000, 350, 1);
+    expect(start.audio.flatMap(entry => entry.events)).not.toContain(audio);
+    expect(start.events).not.toContain(audio);
+    if (skillId === 'pierce') {
+      expect(start.events).toContainEqual({ ...impact, fx: 'fx_trident_ready', durationMs: 175 });
+    }
+    expect(timeline.frame([], 1174, 350, 1).events).toEqual([]);
+    const painted = timeline.frame([], 1219, 350, 1);
+    expect(painted.pose?.contact).toBe(true);
+    expect(painted.events).toEqual([impact, audio]);
+    expect(timeline.frame([], 1235, 350, 1).events).toEqual([]);
+  });
+
   it('140 毫秒普攻在下一擊前顯示接觸格，即使繪製跨過接觸時點', () => {
     const { events } = firstStrike(1000);
     const timeline = new MeleeContactTimeline();
