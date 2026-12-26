@@ -19,6 +19,8 @@ export interface SpriteFrameRect {
   originY: number;
   mirrorX?: true;
   atlasScale?: number;
+  /** 線性取樣的影格須避開鄰格，單位為貼圖像素。 */
+  uvInset?: number;
 }
 
 /** 把 sprite JSON 的影格陣列轉成矩形。 */
@@ -164,12 +166,16 @@ export class SpriteBillboard {
     positions.setXYZ(3, right, bottom, 0);
     positions.needsUpdate = true;
     const uvs = geometry.getAttribute('uv') as THREE.BufferAttribute;
-    const u0 = (frame.x + (frame.mirrorX ? frame.w : 0)) / imageWidth;
-    const u1 = (frame.x + (frame.mirrorX ? 0 : frame.w)) / imageWidth;
-    uvs.setXY(0, u0, frame.y / imageHeight);
-    uvs.setXY(1, u1, frame.y / imageHeight);
-    uvs.setXY(2, u0, (frame.y + frame.h) / imageHeight);
-    uvs.setXY(3, u1, (frame.y + frame.h) / imageHeight);
+    const inset = frame.uvInset ?? 0;
+    const uStart = (frame.x + Math.min(inset, frame.w / 2)) / imageWidth;
+    const uEnd = (frame.x + frame.w - Math.min(inset, frame.w / 2)) / imageWidth;
+    const vStart = (frame.y + Math.min(inset, frame.h / 2)) / imageHeight;
+    const vEnd = (frame.y + frame.h - Math.min(inset, frame.h / 2)) / imageHeight;
+    const [u0, u1] = frame.mirrorX ? [uEnd, uStart] : [uStart, uEnd];
+    uvs.setXY(0, u0, vStart);
+    uvs.setXY(1, u1, vStart);
+    uvs.setXY(2, u0, vEnd);
+    uvs.setXY(3, u1, vEnd);
     uvs.needsUpdate = true;
     this.mesh.scale.setScalar(1);
   }

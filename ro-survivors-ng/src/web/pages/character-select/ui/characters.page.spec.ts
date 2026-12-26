@@ -385,6 +385,7 @@ describe('本機角色選擇頁', () => {
     const contextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
       drawImage: drawImageSpy,
       clearRect: vi.fn(),
+      setTransform: vi.fn(),
       imageSmoothingEnabled: true,
     } as unknown as CanvasRenderingContext2D);
     const richManifest: AssetManifest = {
@@ -463,7 +464,7 @@ describe('本機角色選擇頁', () => {
       await vi.waitFor(() => expect(drawImageSpy.mock.calls.length).toBeGreaterThanOrEqual(4));
       expect(loadedUrls.some((url) => url.includes('headgear_2220_f.json'))).toBe(true);
       expect(loadedUrls.some((url) => url.includes('headgear_2211_f.json'))).toBe(false);
-      const drawnYs = drawImageSpy.mock.calls.map((call) => Number(call[6]));
+      const drawnYs = drawImageSpy.mock.calls.filter(call => call.length === 9).map((call) => Number(call[6]));
       expect(drawnYs.every((dy) => dy >= 4)).toBe(true);
 
       // 切換已用格位時，已選角色面板隨之更新。

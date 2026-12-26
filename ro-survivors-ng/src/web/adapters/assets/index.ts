@@ -13,5 +13,6 @@ export {
 } from '@renderer/preview';
 export {
   drawCreationPreview, drawPetPreview, drawEquipmentPreview, drawSlotPreview, measurePreview,
+  drawPlayerPaletteSwatch, PaperdollPreviewSurface,
   type MeasuredPreview, type PreviewSprite,
 } from '@renderer/preview';

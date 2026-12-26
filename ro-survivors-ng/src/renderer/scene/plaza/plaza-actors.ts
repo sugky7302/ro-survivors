@@ -1,7 +1,7 @@
 import type { Point, WalkGrid } from '@engine';
 import type { SpriteAsset } from '../../resources/sprite.types';
 import type { PaperdollEquipmentAssets } from '../../resources/paperdoll.types';
-import { paperdollFrameRect, placePaperdollBillboard } from '../../sprites/paperdoll-billboard';
+import { paperdollFrameRect, placePaperdollBillboard, PlayerPaperdollTextures } from '../../sprites/paperdoll-billboard';
 import {
   PAPERDOLL_WALK_CYCLE_MS, PaperdollAnimationClock, paperdollAnimationFrame, paperdollDirection,
 } from '../../sprites/paperdoll-animation';
@@ -52,6 +52,7 @@ export class PlazaActors {
   private readonly playerAnimation = new PaperdollAnimationClock();
   // 遮擋順序會隨方向改變。以部位保存貼圖，避免轉向時兩個圖層互相重傳圖集。
   private readonly playerLayers = new Map<string, SpriteBillboard>();
+  private readonly playerTextures: PlayerPaperdollTextures;
   private petBillboard?: SpriteBillboard;
   private readonly petAnimation = new PaperdollAnimationClock();
   private appearance?: PlazaAppearance;
@@ -62,7 +63,9 @@ export class PlazaActors {
     private readonly world: WorldRenderer,
     private readonly petPatrol: PetPatrol,
     private readonly heightAt: (x: number, y: number) => number,
-  ) {}
+  ) {
+    this.playerTextures = new PlayerPaperdollTextures(world.rendererRef);
+  }
 
   /** 保留同一寵物的巡邏進度，換裝時一併釋放舊部件。 */
   setAppearance(appearance: PlazaAppearance): void {
@@ -73,6 +76,7 @@ export class PlazaActors {
     }
     this.releaseLayers();
     this.appearance = appearance;
+    this.playerTextures.setAppearance(appearance);
   }
 
   /** 釋放角色與寵物的貼圖，讓共用圖集留在素材快取。 */
@@ -87,6 +91,7 @@ export class PlazaActors {
   private releaseLayers(): void {
     for (const layer of this.playerLayers.values()) layer.dispose();
     this.playerLayers.clear();
+    this.playerTextures.release();
   }
 
   /** 依角色動作與鏡頭方向合成紙娃娃。 */
@@ -112,7 +117,8 @@ export class PlazaActors {
       }
       billboard.object3d.renderOrder = 3 + i;
       billboard.object3d.name = role;
-      applyFrame(billboard, asset, frame);
+      this.playerTextures.draw(billboard, asset, frame);
+      billboard.object3d.visible = true;
       placePaperdollBillboard(billboard.object3d, this.world.cameraRef, player.x, ground, player.y, i);
     }
   }
