@@ -207,9 +207,9 @@ it('原生金字塔只看最低等級，後續四關使用擴充標籤', async (
   expect(root.querySelector('.stg-bosses')?.textContent).toContain('冰暴騎士');
   const toyLootImgs = [...root.querySelectorAll<HTMLImageElement>('.stg-loots img')];
   expect(toyLootImgs.map((img) => img.getAttribute('src'))).toEqual([
-    'assets/items/2311.png',
+    'hd/items/v1/2311.webp',
     'assets/../expansion/cards/4324.png',
-    'assets/items/18725.png',
+    'hd/items/v1/18725.webp',
     'assets/../expansion/cards/4318.png',
   ]);
   expect(toyLootImgs.map(img => img.closest('ro-gear-icon')?.getAttribute('aria-label') ?? img.alt)).toEqual([
