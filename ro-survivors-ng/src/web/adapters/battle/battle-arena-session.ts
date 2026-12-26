@@ -27,7 +27,7 @@ import { ORBIT_CAMERA, type Point as Point2 } from '@engine';
 import type { TranslateService, Translator } from '@web/adapters/locale';
 import type { WalkGrid } from '@engine';
 import {
-  CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS, playBattleAudio, resolveBattleBgmTrack,
+  CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS, playBattleAudio, resolveBattleBgmTrack, TALENT_IMPACT_SFX,
 } from '@web/adapters/audio/battle';
 import { createBattleScene, type BattleScene } from './lib/battle-visuals';
 import type { BattleSceneDamageNumberOptions, MeleeContactPose } from '@renderer';
@@ -213,6 +213,14 @@ export class BattleArenaSession {
     const manifest = await fetchAssetManifest();
     if (this.driver.signal.aborted) return;
     this.manifest = manifest;
+    const talentImpact = config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
+      config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact : undefined;
+    if (talentImpact) {
+      this.battleSfx.preloadSfx(talentImpact);
+      // WebKit 的觸控手勢在放開時才允許建立音訊環境。只替兩個試玩樣板補解鎖。
+      document.addEventListener('click', () => this.battleSfx.unlockTrialGesture(),
+        { capture: true, passive: true, signal: this.driver.signal });
+    }
     for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
     const battleSounds = new Set([
       'hit_sword', 'ef_hit2', 'attack_dagger',

@@ -6,8 +6,10 @@ import {
 /** 供地表痕跡與粒子查詢戰場的表面高度。 */
 export type ImpactGround = (x: number, y: number) => number;
 
+const IMPACT_SURFACES = ['frost', 'ember'] as const;
+
 /** 冰霜與焦土共用取樣與壽命，各自指定材質色與碎屑行為。 */
-export type ImpactSurface = 'frost' | 'ember';
+type ImpactSurface = typeof IMPACT_SURFACES[number];
 
 const UV_VERTEX = `
   varying vec2 page;

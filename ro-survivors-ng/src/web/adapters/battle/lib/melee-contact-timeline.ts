@@ -22,6 +22,7 @@ interface PendingContact {
 interface ScheduledContactAudio {
   readonly events: readonly BattleEvent[];
   readonly audibleAtMs: number;
+  readonly impactAtMs: number;
   readonly maxDurationMs?: number;
   readonly signal: AbortSignal;
 }
@@ -83,7 +84,7 @@ export class MeleeContactTimeline {
       this.pending.push(pending);
       if (contact.events.length) {
         audio.push({ events: contact.events.filter(event => !meleeDeathSounds.has(event)),
-          audibleAtMs: pending.contactMs + AUDIO_FRAME_OFFSET_MS, signal: this.lifetime.signal,
+          audibleAtMs: pending.contactMs + AUDIO_FRAME_OFFSET_MS, impactAtMs: pending.contactMs, signal: this.lifetime.signal,
           ...(duration < 240 && { maxDurationMs: duration * 0.7 }) });
       }
     }

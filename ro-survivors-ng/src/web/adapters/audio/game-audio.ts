@@ -64,7 +64,7 @@ export class GameAudio {
     if (!ctx || this.disposed || this.resumePending || !this.isStalled()) return;
     if (globalThis.document?.hidden) return;
     this.resumePending = ctx.resume().catch(() => undefined).finally(() => {
-      this.resumePending = null;
+      if (this.ctx === ctx) this.resumePending = null;
     });
   }
 
@@ -104,6 +104,20 @@ export class GameAudio {
     }
     this.resumeEffects();
     this.applyVolumes();
+  }
+
+  /** 由試玩按鈕提供可信手勢。WebKit 已中斷的環境重新建立，避免沿用未完成的解鎖。 */
+  unlockTrialGesture(): void {
+    if (this.disposed || navigator.userActivation?.isActive === false) return;
+    const context = this.ctx;
+    if ((context?.state as string | undefined) === 'interrupted' && context) {
+      this.resetSfx();
+      this.ctx = null;
+      this.resumePending = null;
+      this.gains.clear();
+      void context.close().catch(() => undefined);
+    }
+    this.unlock();
   }
 
   /** 重用單一循環播放器，同一首曲目保留播放位置。 */

@@ -40,7 +40,7 @@ export function impactIcePrison(host: WizardTalentHost, strike: WizardTalentStri
     .slice(0, MAX_TARGETS);
   host.events.push(
     { type: 'fx', x: center.x, y: center.y, radius: ICE_PRISON_RADIUS, fx: 'fx_trial_ice_prison', durationMs: 770 },
-    { type: 'sfx', sound: 'ef_frostdiver2', volume: 0.59, limit: 1 },
+    { type: 'sfx', sound: 'talentIcePrisonImpact', volume: 0.9, limit: 1 },
   );
   // 集中傷害在最靠圈心的敵人，使冰柱夾擊能收掉中心目標。
   // 依權重分配同一份施放預算，避免目標數增加時提高傷害上限。

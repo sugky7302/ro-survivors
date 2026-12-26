@@ -117,7 +117,7 @@ describe('巫師試玩天賦', () => {
     const boss = enemy(sim, 133, 25, MonsterTier.Mvp);
     const events = advance(sim, 350);
     expect(talentDamage(events, 'icePrison')).toHaveLength(2);
-    expect(events).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_frostdiver2' }));
+    expect(events).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'talentIcePrisonImpact' }));
     expect(first.statuses.icePrisonUntilMs).toBeGreaterThan(sim.elapsedMs);
     expect(first.statuses.freezeMs).toBe(0);
     expect(boss.statuses.icePrisonUntilMs).toBeUndefined();
