@@ -35,7 +35,7 @@ const FRAGMENT = `
       float shell = 1. - smoothstep(.02, .13, abs(length(p) - .66));
       float shine = 1. - smoothstep(.02, .30, distance(p, vec2(-.25, .36)));
       gl_FragColor = vec4(mix(vec3(.51,.72,.18), vec3(.88,1.,.61), shine),
-        edge * (shell*.63 + shine*.39) * (1. - smoothstep(.30,.53,phase)) * strength);
+        edge * (shell*.78 + shine*.47) * (1. - smoothstep(.30,.53,phase)) * strength);
       return;
     }
     vec2 flow = vec2(.61,-1.09) * t + vec2(seed*1.73,seed*.59);
@@ -47,11 +47,11 @@ const FRAGMENT = `
     float density = envelope * (.43 + folds*.42 + wisps*.15);
     float tint = clamp(folds*.82 + wisps*.37,0.,1.);
     vec3 purple = mix(vec3(.29,.12,.47),vec3(.69,.32,.89),tint);
-    float spores = smoothstep(.68,.89,gritNoise(p*11.3 + flow*1.63)) * envelope;
+    float spores = smoothstep(.63,.86,gritNoise(p*11.3 + flow*1.63)) * envelope;
     vec3 color = mix(purple,vec3(.62,.84,.28),spores*.88);
     float delay = mod(seed,5.)*.017;
     float rise = smoothstep(delay,delay+.14,phase);
-    float fade = 1. - smoothstep(.66,1.,phase);
+    float fade = 1. - smoothstep(.82,1.,phase);
     gl_FragColor = vec4(color,density*edge*rise*fade*strength);
   }
 `;
@@ -129,13 +129,13 @@ export class VenomTrailVisuals {
     const slot = index % 5;
     const along = bubble ? 7 + slot * 5 : trail.reach * (slot / 5 + (secondary ? 0.095 : 0.045));
     const side = index % 2 ? -1 : 1;
-    const spread = side * (bubble ? 12 + slot * 3 + phase * 27 : 14 + phase * (secondary ? 23 : 19));
+    const spread = side * (bubble ? 23 + slot * 5 + phase * 30 : 14 + phase * (secondary ? 23 : 19));
     const u = Math.cos(trail.angle);
     const v = Math.sin(trail.angle);
     const x = trail.x + u * along - v * spread;
     const y = trail.y + v * along + u * spread;
-    const lift = bubble ? 9 + slot * 4 + phase * 132 : 18 + (secondary ? 29 : 12) * phase + slot * 2;
-    const size = bubble ? 12 + slot * 3 : 78 + slot * 5 + phase * (secondary ? 44 : 62);
+    const lift = bubble ? 19 + slot * 6 + phase * 145 : 18 + (secondary ? 29 : 12) * phase + slot * 2;
+    const size = bubble ? 15 + slot * 3 : 78 + slot * 5 + phase * (secondary ? 44 : 62);
     this.pose.position.set(x, this.ground(x, y) + lift, y);
     if (this.camera) this.pose.quaternion.copy(this.camera.quaternion);
     else this.pose.quaternion.identity();
