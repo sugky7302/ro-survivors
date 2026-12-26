@@ -1,16 +1,21 @@
-import { Float32BufferAttribute, Shape, ShapeGeometry, ShapeUtils, Vector2 } from 'three';
+import { type BufferGeometry, Float32BufferAttribute, type Texture, Shape, ShapeGeometry, ShapeUtils, Vector2 } from 'three';
 import type { BattleEvent } from '@game/presentation';
 
 /** 刺客天賦的落點。座標、方向及範圍由實際結算事件提供。 */
 export type AssassinFx = Extract<BattleEvent, { type: 'fx' }>;
 
-/** 一片使用世界座標錨定的剪影。筆畫留在玩家與首領預警的後方。 */
-export interface AssassinFxPiece {
-  readonly shape: Shape;
+/**
+ * 使用世界座標錨定的一片光效。傳入網格時由 stamp 接管並釋放，貼圖仍由素材快取持有。
+ */
+export type AssassinFxPiece = {
   readonly color: number;
   readonly opacity: number;
-  readonly feather?: number;
-}
+  readonly map?: Texture;
+  readonly additive?: boolean;
+} & (
+  | { readonly shape: Shape; readonly feather?: number; readonly geometry?: never }
+  | { readonly geometry: BufferGeometry; readonly shape?: never; readonly feather?: never }
+);
 
 /** 以封閉輪廓建立剪影，保留交接點的尖角。 */
 export function polygon(points: readonly (readonly [number, number])[]): Shape {

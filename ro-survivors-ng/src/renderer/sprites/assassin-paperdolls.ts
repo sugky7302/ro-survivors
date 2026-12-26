@@ -49,8 +49,16 @@ export class AssassinPaperdolls {
     }
     if (echo.finale) {
       const opposite = echo.lane === 'right' ? 'left' : 'right';
+      const turn = Math.PI * 0.55;
+      const c = Math.cos(turn);
+      const s = Math.sin(turn);
+      const dx = echo.x - event.x;
+      const dy = echo.y - event.y;
+      const sx = echo.fromX - event.x;
+      const sy = echo.fromY - event.y;
       this.add({ ...event, assassinEcho: { ...echo, lane: opposite, finale: undefined,
-        x: 2 * event.x - echo.x, y: 2 * event.y - echo.y } }, now);
+        x: event.x + dx * c - dy * s, y: event.y + dx * s + dy * c,
+        fromX: event.x + sx * c - sy * s, fromY: event.y + sx * s + sy * c } }, now);
     }
   }
 
@@ -60,8 +68,11 @@ export class AssassinPaperdolls {
       const { event, born, layers, trailDelayMs = 0 } = pose;
       for (const layer of layers.values()) layer.object3d.visible = false;
       const age = now - born;
-      const windup = event.assassinEcho!.windingMs ?? 0;
-      const duration = windup ? windup + (trailDelayMs ? 105 : 90) : lane === 'red' ? 285 : 145;
+      const echo = event.assassinEcho!;
+      const sonic = event.fx === 'fx_cross_sonic';
+      const step = echo.strikeIndex ?? 0;
+      const windup = echo.windingMs ?? 0;
+      const duration = sonic ? (step === 7 ? 220 : 161) : windup ? windup + (trailDelayMs ? 105 : 90) : 285;
       if (age >= duration) {
         for (const layer of layers.values()) layer.dispose();
         this.poses.delete(lane);
@@ -69,18 +80,23 @@ export class AssassinPaperdolls {
       }
       if (!appearance || hidden || (trailDelayMs && (reduced || lowQuality || age < trailDelayMs + 18))) continue;
       const poseAge = Math.max(0, age - trailDelayMs);
-      const echo = event.assassinEcho!;
-      const progress = !windup || reduced ? 1 : Math.min(poseAge / windup, 1);
+      const dashMs = Math.max(22, 57 - step * 5);
+      const progress = reduced ? 1 : sonic ? 0.42 + 0.58 * Math.min(poseAge / dashMs, 1)
+        : !windup ? 1 : Math.min(poseAge / windup, 1);
       const x = echo.fromX + (echo.x - echo.fromX) * progress;
       const y = echo.fromY + (echo.y - echo.fromY) * progress;
       const { body, head, equipment } = appearance;
       const direction = paperdollDirection(event.x - x, event.y - y, this.cameraYaw());
       const action = windup ? 'walk' : 'attack';
-      const frame = paperdollAnimationFrame(body.data, action, direction, windup ? poseAge : 87 + (reduced ? 0 : age * 0.72), 190, Boolean(windup));
+      const frozen = sonic && step === 7 && age < 58;
+      const frame = paperdollAnimationFrame(body.data, action, direction,
+        windup ? poseAge : 87 + (reduced || frozen ? 0 : age * 0.72), 190, Boolean(windup));
       const parts = composePaperdollLayers(body, head, equipment, action, direction, frame);
-      const opacity = trailDelayMs ? (0.62 - trailDelayMs / 275) * Math.min(1, (duration - age) / 100)
+      const hold = step === 7 ? 66 : 35;
+      const opacity = sonic ? 0.9 * (1 - Math.max(0, age - hold) / (duration - hold))
+        : trailDelayMs ? (0.62 - trailDelayMs / 275) * Math.min(1, (duration - age) / 100)
         : (lane === 'red' ? 0.83 : 0.66) * (windup ? 0.9 : 1 - age / duration);
-      const color = trailDelayMs ? 0xe34767 : lane === 'red' ? 0xff1645 : lane === 'right' ? 0xb990ff : 0xffba53;
+      const color = sonic ? lane === 'right' ? 0xe9dfff : 0xffebd1 : trailDelayMs ? 0xe34767 : 0xff1645;
       for (const [i, { role, asset, entry, dx, dy }] of parts.entries()) {
         // 殘像只取頭身兩層。追影最前方的裝備仍由完整紙娃娃繪製。
         if (trailDelayMs && role !== 'body' && role !== 'head') continue;
@@ -93,7 +109,7 @@ export class AssassinPaperdolls {
           layers.set(role, layer);
           const material = layer.object3d.material as MeshBasicMaterial;
           // 提亮暗色裝備，讓左右分身在滿場怪物和石地上仍保有角色輪廓。
-          material.onBeforeCompile = shader => {
+          if (!sonic) material.onBeforeCompile = shader => {
             shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
               '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, diffuse, 0.42);');
           };

@@ -8,7 +8,8 @@ import type { AssassinBattleHost } from './assassin-battle-host';
 const SONIC = 'sonic_blow';
 export const CROSS_SONIC_PART = 'crossSonic';
 const GAP_MS = 82;
-const FLANK_DISTANCE = 100;
+const FLANK_DISTANCE = 78;
+const ECHO_APPROACH = 114;
 const MAX_DAMAGE = 24_000;
 const hitNumbers = new WeakMap<NonNullable<AssassinTrialState['sonic']>, DamageNumberSeries>();
 
@@ -77,17 +78,20 @@ export function tickCrossSonic(host: AssassinBattleHost): void {
   if (side) combo.secondary = target.id;
   else combo.primary = target.id;
   const unit = host.monstersById.get(target.id)!;
-  const angle = Math.atan2(unit.y - host.playerY, unit.x - host.playerX);
-  const flank = side ? -FLANK_DISTANCE : FLANK_DISTANCE;
-  // 每一步把刀光轉過三個八分方向。兩具分身及實際命中點維持原位。
-  const strikeAngle = angle + combo.step * Math.PI * 0.75;
+  // 只調整分身站位。三格一跳可輪過八個方位，換目標時不會重置輪序。
+  const flankAngle = Math.PI * (0.125 + combo.step * 0.75);
+  const facingX = Math.cos(flankAngle);
+  const facingY = Math.sin(flankAngle);
+  const strikeAngle = flankAngle + Math.PI;
   const damage = Math.floor(combo.damage * (combo.step + 1) / 8) - Math.floor(combo.damage * combo.step / 8);
   host.events.push(
     { type: 'fx', fx: 'fx_cross_sonic', x: unit.x, y: unit.y, radius: 96, angle: strikeAngle, durationMs: 550,
       assassinEcho: { lane: side ? 'right' : 'left', strikeIndex: combo.step,
-        x: unit.x - Math.sin(angle) * flank, y: unit.y + Math.cos(angle) * flank,
-        fromX: host.playerX, fromY: host.playerY, ...(combo.step === 7 && { finale: true as const }) } },
-    { type: 'sfx', sound: 'talentCrossSonicImpact', volume: 0.49 + combo.step * 0.045, limit: 3 },
+        x: unit.x + facingX * FLANK_DISTANCE, y: unit.y + facingY * FLANK_DISTANCE,
+        fromX: unit.x + facingX * ECHO_APPROACH, fromY: unit.y + facingY * ECHO_APPROACH,
+        ...(combo.step === 7 && { finale: true as const }) } },
+    { type: 'sfx', sound: combo.step === 7 ? 'talentCrossSonicFinale' : 'talentCrossSonicImpact',
+      volume: combo.step === 7 ? 0.92 : 0.53 + combo.step * 0.038, limit: 3 },
   );
   // 同一敵人累計八刀的浮字。續玩時只為剩下未呈現的段數建立一組新浮字。
   let series = hitNumbers.get(combo);

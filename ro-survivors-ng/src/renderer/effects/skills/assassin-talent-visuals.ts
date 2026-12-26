@@ -1,4 +1,4 @@
-import { type Camera, type BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3, type Scene, type WebGLRenderer } from 'three';
+import { AdditiveBlending, NormalBlending, type Texture, type Camera, type BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3, type Scene, type WebGLRenderer } from 'three';
 import type { AssassinFx, AssassinFxPiece, AssassinStampMotion } from './assassin-fx-art';
 import { drawCrossSonic } from './cross-sonic-visuals';
 import { drawRedShadow, drawRedShadowDash } from './red-shadow-visuals';
@@ -48,6 +48,7 @@ export class AssassinTalentVisuals {
     private readonly ground: (x: number, y: number) => number,
     private readonly camera?: Camera,
     private readonly lowQuality = () => false,
+    private readonly crossLens: () => Texture | null = () => null,
   ) {
     this.venom = new VenomTrailVisuals(group, ground, camera);
   }
@@ -56,7 +57,7 @@ export class AssassinTalentVisuals {
   async preload(renderer: WebGLRenderer, world: Scene): Promise<void> {
     if (!this.camera || !renderer.compileAsync || this.prepared) return;
     const source = new Group();
-    const preview = new AssassinTalentVisuals(source, () => 0, this.camera, this.lowQuality);
+    const preview = new AssassinTalentVisuals(source, () => 0, this.camera, this.lowQuality, this.crossLens);
     this.prepared = preview;
     preview.add({ type: 'fx', fx: 'fx_cross_sonic', x: 0, y: 0, radius: 96, angle: 0,
       assassinEcho: { lane: 'left', x: 0, y: 0, fromX: 0, fromY: 0, finale: true } });
@@ -73,7 +74,7 @@ export class AssassinTalentVisuals {
   /** 顯示已成交的接觸。非刺客事件交回既有技能圖層。 */
   add(event: AssassinFx): boolean {
     switch (event.fx) {
-      case 'fx_cross_sonic': drawCrossSonic(this, event); this.impact(event, CROSS, 46 + (event.assassinEcho?.strikeIndex ?? 0) * 3); return true;
+      case 'fx_cross_sonic': drawCrossSonic(this, event, this.crossLens() ?? undefined); this.impact(event, CROSS, 46 + (event.assassinEcho?.strikeIndex ?? 0) * 3); return true;
       case 'fx_venom_fangs':
         drawVenomFangs(this, event);
         this.venom.add(event);
@@ -107,7 +108,10 @@ export class AssassinTalentVisuals {
   stamp(
     x: number, y: number, lift: number, duration: number, parts: readonly AssassinFxPiece[], angle?: number, motion: AssassinStampMotion = {},
   ): void {
-    if (motion.detail && (this.lowQuality() || this.reduced?.matches)) return;
+    if (motion.detail && (this.lowQuality() || this.reduced?.matches)) {
+      for (const part of parts) part.geometry?.dispose();
+      return;
+    }
     const previous = motion.channel && this.active.findIndex(effect => effect.motion.channel === motion.channel);
     if (typeof previous === 'number' && previous >= 0) {
       this.release(this.active[previous]!);
@@ -128,9 +132,12 @@ export class AssassinTalentVisuals {
     }
     const drift = new Vector3(motion.driftX ?? 0, motion.driftY ?? 0, 0);
     drift.applyQuaternion(root.quaternion);
-    const layers = parts.map(({ shape, color, opacity, feather }, index) => {
-      const mesh = new Mesh(assassinPieceGeometry(shape, feather), new MeshBasicMaterial({
-        color, opacity, vertexColors: feather !== undefined, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+    const layers = parts.map(({ shape, color, opacity, feather, geometry, map, additive }, index) => {
+      const model = geometry ?? assassinPieceGeometry(shape!, feather);
+      const mesh = new Mesh(model, new MeshBasicMaterial({
+        color, opacity, map: map ?? null, vertexColors: model.hasAttribute('color'),
+        blending: additive ? AdditiveBlending : NormalBlending,
+        transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
       }));
       // 以筆畫層次排序，避免透明剪影蓋住同一枚牙尖的亮面。
       mesh.renderOrder = (motion.order ?? 0.72) + index * 0.018;

@@ -16,6 +16,7 @@ export const TALENT_IMPACT_SFX = {
   talentIcePrisonImpact: 'battle/talent-ice-prison-impact.wav',
   talentGunpowderImpact: 'battle/talent-gunpowder-impact.wav',
   talentCrossSonicImpact: 'battle/talent-cross-sonic-impact.wav',
+  talentCrossSonicFinale: 'battle/talent-cross-sonic-finale.wav',
   talentVenomFangsImpact: 'battle/talent-venom-fangs-impact.wav',
   talentRedShadowImpact: 'battle/talent-red-shadow-impact.wav',
 } as const satisfies Readonly<Record<string, string>>;
@@ -28,7 +29,7 @@ export const ASSASSIN_IMPACT_SFX = {
 
 /** 辨認與刺客刀光在同一個影格出現的打擊聲。 */
 export function isAssassinImpactSound(sound: string): boolean {
-  return Object.values(ASSASSIN_IMPACT_SFX).some(id => id === sound);
+  return sound === 'talentCrossSonicFinale' || Object.values(ASSASSIN_IMPACT_SFX).some(id => id === sound);
 }
 
 /** 兩個變體共用三個聲部，並限制暴擊群聚時的起音頻率。 */

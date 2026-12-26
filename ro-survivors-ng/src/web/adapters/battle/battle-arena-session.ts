@@ -220,6 +220,7 @@ export class BattleArenaSession {
       config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
       config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact : undefined;
     if (talentImpact) this.battleSfx.prepareTrialImpact(talentImpact);
+    if (config.assassinTrial === 'cross_sonic') this.battleSfx.prepareTrialImpact(TALENT_IMPACT_SFX.talentCrossSonicFinale);
     const wizardSounds = config.wizardTalentsTrial === 'thunderIceNeedle'
       ? [WIZARD_VISUAL_SOUNDS.needleIce, WIZARD_VISUAL_SOUNDS.needleThunder]
       : config.wizardTalentsTrial === 'doublePageChant' ? [WIZARD_VISUAL_SOUNDS.pageFlip, WIZARD_VISUAL_SOUNDS.pageCast] : [];
