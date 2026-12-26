@@ -168,10 +168,9 @@ export class BattleArenaSession {
     return this.options.config.stageId;
   }
 
-  /** 把當前顯示與音效偏好交給已建立的資源。 */
+  /** 把當前畫面設定交給已建立的場景及排程器。 */
   applyPreferences(): void {
     const prefs = this.preferences();
-    this.battleSfx.setConfig(prefs);
     this.driver.setFpsLimit(resolveFpsLimit(prefs));
     this.scene?.applyDisplaySettings(prefs);
   }
