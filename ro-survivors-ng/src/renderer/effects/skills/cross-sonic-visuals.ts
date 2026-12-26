@@ -1,29 +1,38 @@
 import { Shape } from 'three';
 import { polygon, type AssassinFx, type AssassinFxCanvas } from './assassin-fx-art';
 
-/** 兩側以不同刀光區分。末刀讓兩道弧線交會於同一個受傷點。 */
+/** 以帶缺口的刀背勾勒單次斬擊。較短的內刃留出受擊者的輪廓。 */
+function blade(scale: number): Shape {
+  const shape = new Shape();
+  shape.moveTo(-72 * scale, -16 * scale);
+  shape.quadraticCurveTo(-19 * scale, 43 * scale, 80 * scale, 13 * scale);
+  shape.lineTo(48 * scale, 9 * scale);
+  shape.lineTo(28 * scale, 14 * scale);
+  shape.quadraticCurveTo(-16 * scale, 14 * scale, -72 * scale, -16 * scale);
+  shape.closePath();
+  return shape;
+}
+
+/** 交替使用冷暖刀光。上一刀只保留薄殘光，避免相鄰方向疊成亮塊。 */
 export function drawCrossSonic(view: AssassinFxCanvas, event: AssassinFx): void {
   const angle = event.angle ?? 0;
-  const side = event.assassinEcho?.lane === 'right' ? 'right' : 'left';
-  /** 帶尖端和寬刃腹的封閉弧線，沿刀光朝向放在落點。 */
-  function arc(scale: number): Shape {
-    const shape = new Shape();
-    shape.moveTo(-92 * scale, -18 * scale);
-    shape.quadraticCurveTo(-18 * scale, 82 * scale, 96 * scale, 5 * scale);
-    shape.quadraticCurveTo(15 * scale, 31 * scale, -92 * scale, -18 * scale);
-    return shape;
+  const violet = event.assassinEcho?.lane === 'right';
+  const hue = violet ? 0xb3a0ff : 0xffbd79;
+  const { x, y } = event;
+  view.stamp(x, y, 22, 135, [
+    { shape: blade(1.16), color: violet ? 0x352353 : 0x543220, opacity: 0.81 },
+    { shape: blade(1), color: hue, opacity: 0.93 },
+    { shape: polygon([[-56, -5], [-17, 22], [62, 13], [-12, 16]]), color: 0xfff4dd, opacity: 0.95 },
+  ], angle, { holdMs: 18 });
+  view.stamp(x, y, 22, 170, [
+    { shape: blade(0.84), color: hue, opacity: 0.36 },
+  ], angle - 0.18, { delayMs: 23, holdMs: 47, driftX: 14, driftY: -8, detail: true, order: 0.69 });
+  view.stamp(x, y, 25, 75, [
+    { shape: polygon([[-22, -7], [-5, -3], [10, -19], [5, -2], [33, 2], [5, 5], [-6, 15], [-3, 5]]),
+      color: 0xfff4da, opacity: 0.9 },
+  ], angle, { holdMs: 12 });
+  if (event.assassinEcho?.finale) {
+    view.stamp(x, y, 21, 156, [{ shape: blade(0.94), color: 0xf4cd9b, opacity: 0.76 }],
+      angle + Math.PI * 0.63, { holdMs: 27 });
   }
-  /** 同側的下一刀更新刀光，維持整組連斬的清楚輪廓。 */
-  function stamp(turn: number, lane: 'left' | 'right'): void {
-    const violet = lane === 'right';
-    view.stamp(event.x, event.y, 19, event.durationMs ?? 550, [
-      { shape: arc(1.09), color: violet ? 0x29134f : 0x592c13, opacity: 0.95 },
-      { shape: arc(1), color: violet ? 0xb888ff : 0xffc16a, opacity: 0.93 },
-      { shape: polygon([[-65, -10], [-9, 37], [78, 6], [3, 26]]), color: 0xfffde3, opacity: 0.98 },
-      { shape: polygon([[-64, -25], [-105, -3], [-80, 9], [-24, 26], [-38, 1]]),
-        color: violet ? 0x9d60ef : 0xde842c, opacity: 0.62 },
-    ], turn, { channel: 'sonic:' + lane, holdMs: 410 });
-  }
-  stamp(angle, side);
-  if (event.assassinEcho?.finale) stamp(angle + Math.PI * 0.66, side === 'left' ? 'right' : 'left');
 }

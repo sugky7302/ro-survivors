@@ -27,7 +27,7 @@ import { ORBIT_CAMERA, type Point as Point2 } from '@engine';
 import type { TranslateService, Translator } from '@web/adapters/locale';
 import type { WalkGrid } from '@engine';
 import {
-  CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS, playBattleAudio, resolveBattleBgmTrack, TALENT_IMPACT_SFX,
+  ASSASSIN_IMPACT_SFX, isAssassinImpactSound, CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS, playBattleAudio, resolveBattleBgmTrack, TALENT_IMPACT_SFX,
 } from '@web/adapters/audio/battle';
 import { createBattleScene, type BattleScene } from './lib/battle-visuals';
 import type { BattleSceneDamageNumberOptions, MeleeContactPose } from '@renderer';
@@ -215,11 +215,12 @@ export class BattleArenaSession {
     const manifest = await fetchAssetManifest();
     if (this.driver.signal.aborted) return;
     this.manifest = manifest;
-    const talentImpact = config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
+    const talentImpact = config.assassinTrial ? TALENT_IMPACT_SFX[ASSASSIN_IMPACT_SFX[config.assassinTrial]] :
+      config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
       config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact : undefined;
     if (talentImpact) {
       this.battleSfx.prepareTrialImpact(talentImpact);
-      // WebKit 的觸控點擊允許重新解鎖中斷的音訊環境。只替兩個試玩樣板補解鎖。
+      // WebKit 的觸控點擊允許重新解鎖中斷的音訊環境。只在具有同步音效的試玩補解鎖。
       document.addEventListener('click', () => this.battleSfx.unlockTrialGesture(),
         { capture: true, passive: true, signal: this.driver.signal });
     }
@@ -658,9 +659,10 @@ export class BattleArenaSession {
       playBattleAudio(contact.events, { ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier) });
     }
     const presented = this.readyIceContact(frame.events, now);
-    const rawIceSound = frame.events.find(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
+    const immediateAudio = frame.events.filter(event => event.type !== 'sfx' ||
+      (event.sound !== 'talentIcePrisonImpact' && !isAssassinImpactSound(event.sound)));
     if (frame.events.length) {
-      playBattleAudio(rawIceSound ? frame.events.filter(event => event !== rawIceSound) : frame.events, {
+      playBattleAudio(immediateAudio, {
         ...sound, playerImpact,
         critical: frame.events.some(event => !legacyMeleeFeedback.has(event) && criticalMonsterHitTier(event)),
       });
@@ -668,11 +670,12 @@ export class BattleArenaSession {
     if (presented.length) this.hooks.onPresentationEvents(state, presented);
     if (this.driver.signal.aborted) return;
     if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose);
-    const iceSound = presented.find(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
-    if (iceSound) {
-      // 等冰柱真的送進畫布才起音，避免掉幀時聲音先於冰柱合攏。
+    const contactSounds = presented.filter(event => event.type === 'sfx' &&
+      (event.sound === 'talentIcePrisonImpact' || isAssassinImpactSound(event.sound)));
+    if (contactSounds.length) {
+      // 接觸影格送入畫布後再起音，掉幀時聲音和刀光仍在同一次呈現。
       const contactAt = performance.now();
-      playBattleAudio([iceSound], { ...sound, playerImpact: false, critical: false,
+      playBattleAudio(contactSounds, { ...sound, playerImpact: false, critical: false,
         audibleAtMs: contactAt, impactAtMs: contactAt, signal: this.driver.signal });
     }
     this.hooks.onPaint(state);

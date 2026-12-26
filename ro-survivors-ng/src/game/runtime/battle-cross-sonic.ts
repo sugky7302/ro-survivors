@@ -3,7 +3,6 @@ import type { AssassinTrialState } from './assassin-trial-state';
 import { sharedSkillUpgrades } from '../skills/skill-modifiers';
 import { executeActiveSkill } from '../skills/active-skill-casts';
 import type { RuntimeSkillSlot, SkillExecutionHost } from '../skills/skill-execution-host';
-import { skillHitVolume } from '../skills/battle-skill-audio';
 import type { AssassinBattleHost } from './assassin-battle-host';
 
 const SONIC = 'sonic_blow';
@@ -54,6 +53,9 @@ export function beginCrossSonic(host: AssassinBattleHost, target: number, amount
     primary: target, secondary: second?.id ?? target, step: 0, nextMs: host.elapsedMs,
     reach, damage: Math.min(MAX_DAMAGE, Math.max(8, Math.round(amount * (crit ? 2.50 : 2.66)))), crit,
   };
+  const victim = host.monstersById.get(target);
+  if (victim) host.events.push({ type: 'fx', fx: 'fx_assassin_ready', x: host.playerX, y: host.playerY,
+    radius: 1, durationMs: 90, angle: Math.atan2(victim.y - host.playerY, victim.x - host.playerX) });
   state.demo = false;
 }
 
@@ -77,14 +79,15 @@ export function tickCrossSonic(host: AssassinBattleHost): void {
   const unit = host.monstersById.get(target.id)!;
   const angle = Math.atan2(unit.y - host.playerY, unit.x - host.playerX);
   const flank = side ? -FLANK_DISTANCE : FLANK_DISTANCE;
-  const strikeAngle = angle + (side ? -1 : 1) * Math.PI / 3;
+  // 每一步把刀光轉過三個八分方向。兩具分身及實際命中點維持原位。
+  const strikeAngle = angle + combo.step * Math.PI * 0.75;
   const damage = Math.floor(combo.damage * (combo.step + 1) / 8) - Math.floor(combo.damage * combo.step / 8);
   host.events.push(
     { type: 'fx', fx: 'fx_cross_sonic', x: unit.x, y: unit.y, radius: 96, angle: strikeAngle, durationMs: 550,
       assassinEcho: { lane: side ? 'right' : 'left',
         x: unit.x - Math.sin(angle) * flank, y: unit.y + Math.cos(angle) * flank,
         fromX: host.playerX, fromY: host.playerY, ...(combo.step === 7 && { finale: true as const }) } },
-    { type: 'sfx', sound: 'attack_dagger', volume: skillHitVolume('attack_dagger') * 0.46, limit: 2 },
+    { type: 'sfx', sound: 'talentCrossSonicImpact', volume: combo.step === 7 ? 0.78 : 0.54, limit: 3 },
   );
   // 同一敵人累計八刀的浮字。續玩時只為剩下未呈現的段數建立一組新浮字。
   let series = hitNumbers.get(combo);

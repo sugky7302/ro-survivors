@@ -53,7 +53,7 @@ export class AssassinPaperdolls {
       for (const layer of layers.values()) layer.object3d.visible = false;
       const age = now - born;
       const windup = event.assassinEcho!.windingMs ?? 0;
-      const duration = windup ? windup + 40 : 660;
+      const duration = windup ? windup + 40 : lane === 'red' ? 235 : 145;
       if (age >= duration) {
         for (const layer of layers.values()) layer.dispose();
         this.poses.delete(lane);
@@ -67,9 +67,9 @@ export class AssassinPaperdolls {
       const { body, head, equipment } = appearance;
       const direction = paperdollDirection(event.x - x, event.y - y, this.cameraYaw());
       const action = windup ? 'walk' : 'attack';
-      const frame = paperdollAnimationFrame(body.data, action, direction, reduced ? 86 : age, 190, Boolean(windup));
+      const frame = paperdollAnimationFrame(body.data, action, direction, windup ? age : 87 + (reduced ? 0 : age * 0.72), 190, Boolean(windup));
       const parts = composePaperdollLayers(body, head, equipment, action, direction, frame);
-      const opacity = 0.94 * (windup ? 1 : 1 - Math.max(0, (age - 405) / 255));
+      const opacity = (lane === 'red' ? 0.75 : 0.66) * (windup ? 0.86 : 1 - age / duration);
       const color = lane === 'red' ? 0xff1645 : lane === 'right' ? 0xb990ff : 0xffba53;
       for (const [i, { role, asset, entry, dx, dy }] of parts.entries()) {
         const rect = asset.data.frames[entry[0]];

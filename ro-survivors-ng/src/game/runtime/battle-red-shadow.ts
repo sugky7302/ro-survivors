@@ -1,4 +1,3 @@
-import { skillHitVolume } from '../skills/battle-skill-audio';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import type { AssassinTrialState } from './assassin-trial-state';
 import type { AssassinBattleHost } from './assassin-battle-host';
@@ -50,7 +49,7 @@ export function tickRedShadow(host: AssassinBattleHost): void {
   if (!target) return;
   if (strike.reason === 'demo') state.demo = false;
   showRedShadow(host, target, 0);
-  host.events.push({ type: 'sfx', sound: 'attack_dagger', volume: skillHitVolume('attack_dagger') * 0.86, limit: 1 });
+  host.events.push({ type: 'sfx', sound: 'talentRedShadowImpact', volume: 0.83, limit: 1 });
   // 暴擊是紅影的觸發條件。追擊使用自己的刀光，保留直接命中的浮字與閃白。
   host.applyRawDamageToMonster(host.monstersById.get(target.id)!, strike.damage, false,
     'atk_katar', 'neutral', undefined, 'redShadow.' + strike.reason, undefined, undefined, true);

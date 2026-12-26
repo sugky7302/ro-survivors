@@ -29,6 +29,10 @@ export interface AssassinStampMotion {
   readonly rise?: number;
   readonly liftAtMs?: number;
   readonly holdMs?: number;
+  readonly driftX?: number;
+  readonly driftY?: number;
+  readonly detail?: boolean;
+  readonly order?: number;
 }
 
 /** 依世界落點與方向擺放剪影，由技能圖層管理其生命週期。 */

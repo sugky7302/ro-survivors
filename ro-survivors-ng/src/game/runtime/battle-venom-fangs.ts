@@ -2,7 +2,6 @@ import { BOSS_POISON_MULT, DOT_TICK_INTERVAL_SEC } from '../combat/battle-consta
 import { checkStatusImmunity } from '../combat/status-effects';
 import { getMonsterAttributes, MonsterTier } from '../monsters';
 import { executeActiveSkill } from '../skills/active-skill-casts';
-import { skillHitVolume } from '../skills/battle-skill-audio';
 import type { RuntimeSkillSlot, SkillExecutionHost } from '../skills/skill-execution-host';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import type { AssassinBattleHost } from './assassin-battle-host';
@@ -26,9 +25,17 @@ export function castVenomFangs(sim: AssassinBattleHost, slot: RuntimeSkillSlot, 
   const activeCasts = new Set(sim.projectiles.map(projectile => projectile.hitFlags?.['venomFangsCast']));
   state.venomSpent = state.venomSpent.filter(id => activeCasts.has(id));
   const cast = sim.nextEntityId++;
+  let drewBlade = false;
   return executeActiveSkill(slot, {
     ...host,
-    spawnProjectile: shot => host.spawnProjectile({ ...shot, hitFlags: { ...shot.hitFlags, venomFangsCast: cast } }),
+    spawnProjectile: shot => {
+      if (!drewBlade) {
+        drewBlade = true;
+        sim.events.push({ type: 'fx', fx: 'fx_assassin_ready', x: sim.playerX, y: sim.playerY,
+          radius: 0, angle: Math.atan2(shot.vy, shot.vx), durationMs: 140 });
+      }
+      host.spawnProjectile({ ...shot, hitFlags: { ...shot.hitFlags, venomFangsCast: cast } });
+    },
   });
 }
 
@@ -79,7 +86,7 @@ export function strikeVenomFangs(
   if (!row.length && candidates[0]) row.push(candidates[0]);
   host.events.push(
     { type: 'fx', fx: 'fx_venom_fangs', x: center.x, y: center.y, radius: COLLISION_REACH, angle, durationMs: 740 },
-    { type: 'sfx', sound: 'attack_dagger', volume: skillHitVolume('attack_dagger') * 0.73, limit: 1 },
+    { type: 'sfx', sound: 'talentVenomFangsImpact', volume: 0.77, limit: 1 },
   );
   const damage = Math.min(MAX_PHYSICAL_DAMAGE, Math.max(row.length, Math.round(amount * (cast === undefined ? 4.75 : 5.74))));
   // 牙陣至少碰到每個目標一次。先補足可擊殺者，剩餘的傷害留給隊列後方。
