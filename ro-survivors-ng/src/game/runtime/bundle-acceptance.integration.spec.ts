@@ -227,7 +227,7 @@ describe('E7 波次與戰局期限', () => {
     const runDeadline = restore(config({ rng: () => 0 }), { ...fight, time: 899.95 });
     const deadlineEvents = advance(runDeadline, 3500);
     expect(deadlineEvents).toEqual(expect.arrayContaining([
-      { type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' },
+      { type: 'announce', key: 'battle.ui.meteorShowerStarted' },
       expect.objectContaining({ type: 'fx', fx: 'tex_magic_target' }),
       expect.objectContaining({ type: 'fx', fx: 'str_meteor' }),
       expect.objectContaining({ type: 'damage', isPlayerTarget: true, skillId: 'hazard' }),
@@ -237,7 +237,7 @@ describe('E7 波次與戰局期限', () => {
 
     const mvpDeadline = restore(config({ rng: () => 0 }), { ...fight, time: 839.95, mvpUntil: 840 });
     expect(advance(mvpDeadline, 3500)).toEqual(expect.arrayContaining([
-      { type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' },
+      { type: 'announce', key: 'battle.ui.meteorShowerStarted' },
       expect.objectContaining({ type: 'fx', fx: 'str_meteor' }),
       expect.objectContaining({ type: 'damage', isPlayerTarget: true, skillId: 'hazard' }),
       { type: 'battle_end', victory: false },
@@ -305,7 +305,7 @@ describe('E8 頭目通告、生命與限時擊殺', () => {
     });
     expect(sim.step(50, idle).wave.mvpEnraged).toBe(false);
     const onDeadline = advance(sim, 50);
-    expect(onDeadline).toContainEqual({ type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' });
+    expect(onDeadline).toContainEqual({ type: 'announce', key: 'battle.ui.meteorShowerStarted' });
     expect(onDeadline.filter((event) => event.type === 'boss_enrage')).toHaveLength(0);
     expect(sim.getState().monsters[0]?.enraged).toBe(false);
     expect(advance(sim, 500).filter((event) => event.type === 'announce')).toHaveLength(0);

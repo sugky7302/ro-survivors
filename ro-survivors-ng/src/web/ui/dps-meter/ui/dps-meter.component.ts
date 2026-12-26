@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
-import { TranslatePipe } from '@web/adapters/locale';
+import { translateDamagePart, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
 import { formatDamageSince, formatDpsPercent } from '../model/dps-meter.rules';
 import type { DpsEntryView, DpsView } from '../model/dps-meter.view';
@@ -10,6 +10,7 @@ import type { DpsEntryView, DpsView } from '../model/dps-meter.view';
 interface DpsRowModel {
   readonly id: string;
   readonly entry: DpsEntryView;
+  readonly partText: string;
   readonly percentText: string;
   readonly compactDamage: string;
   readonly compactDps: string | null;
@@ -51,7 +52,7 @@ interface DpsRowModel {
                       <button type="button" [attr.aria-expanded]="activeDetail()?.id === row.id"
                         [attr.aria-controls]="activeDetail()?.id === row.id ? 'battle-dps-detail' : null"
                         (focus)="focusedKey.set(row.id)" (blur)="focusedKey.set(null)">
-                        {{ row.entry.skillKey | translate }}@if (row.entry.part) { · {{ row.entry.part | translate }} }
+                        {{ row.entry.skillKey | translate }}@if (row.partText) { · {{ row.partText }} }
                       </button>
                       <span class="dps-fill" [style.width.%]="row.entry.ratio * 100" aria-hidden="true"></span>
                     </td>
@@ -66,7 +67,7 @@ interface DpsRowModel {
           @if (activeDetail(); as detail) {
             <section id="battle-dps-detail" class="dps-detail" data-testid="dps-detail">
               <div class="dps-detail-head">
-                <b>{{ detail.entry.skillKey | translate }}@if (detail.entry.part) { · {{ detail.entry.part | translate }} }</b>
+                <b>{{ detail.entry.skillKey | translate }}@if (detail.partText) { · {{ detail.partText }} }</b>
                 @if (selectedKey()) {
                   <button roButton type="button" (click)="restoreList($event)">{{ 'battle.replay.return' | translate }}</button>
                 }
@@ -132,6 +133,7 @@ interface DpsRowModel {
 })
 export class DpsMeterComponent {
   private readonly preferences = inject(PlayerPreferencesRepository);
+  private readonly translate = inject(TranslateService);
   readonly view = input.required<DpsView>();
   /** 抽屜已有標題，點按來源時改以完整寬度顯示詳情。 */
   readonly embedded = input(false);
@@ -144,6 +146,7 @@ export class DpsMeterComponent {
   protected readonly rows = computed<readonly DpsRowModel[]>(() => this.view().entries.map((entry, index) => ({
     id: entry.key ?? `${entry.skillKey}#${index}`,
     entry,
+    partText: entry.part ? translateDamagePart(entry.part, key => this.translate.t(key)) : '',
     percentText: formatDpsPercent(entry.ratio),
     compactDamage: this.formatWhole(entry.damage),
     compactDps: entry.dps === undefined ? null : this.formatWhole(entry.dps),

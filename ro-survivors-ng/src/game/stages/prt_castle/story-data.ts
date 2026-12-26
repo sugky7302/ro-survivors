@@ -30,7 +30,7 @@ export const CASTLE_SCENES = {
 
 /** 城堡任務沿用現有的翻譯鍵。 */
 export const CASTLE_QUEST_KEYS = {
-  defend: 'Aguanta el asalto orco junto al rey: {time}',
-  orc: 'Vence a {mvp}',
-  finished: 'Historia superada',
+  defend: 'battle.dataLabel.holdOffTheOrcAssaultBesideTheKingTimeX160f332b',
+  orc: 'battle.dataLabel.defeatMvpXe3435dc7',
+  finished: 'global.storyReward.completed',
 } as const;

@@ -43,9 +43,9 @@ interface Beat {
 }
 
 const ELITE_DIALOGUE = {
-  sniper: ['Nadia', 'Seis orcos y uno grande. Me quedo con los de la izquierda.'],
-  priest: ['Padre Matthias', 'Aguanta. Odín todavía no ha terminado contigo.'],
-  paladin: ['Sir Aldric', '¡Ahora, todos a la vez!'],
+  sniper: ['battle.story.castleElite.nadia', 'battle.story.castleElite.nadiaLine'],
+  priest: ['battle.story.castleElite.matthias', 'battle.story.castleElite.matthiasLine'],
+  paladin: ['battle.story.castleElite.aldric', 'battle.story.castleElite.aldricLine'],
 } as const satisfies Record<string, Line>;
 
 // main I8.eliteFight @522759。從 Sniper 對話結束起算，對話等待不計入。

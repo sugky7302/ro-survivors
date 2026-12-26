@@ -150,6 +150,10 @@
     "cuadroDeDano": "Damage breakdown",
     "rankN": "Rank {n}",
     "freeChest": "Free chest!",
+    "chestBanked": "Chest saved under Level-ups",
+    "freeChestBanked": "Free chest! Saved under Level-ups",
+    "monsterAppeared": "{name} has appeared!",
+    "meteorShowerStarted": "Time’s up! Meteor shower!",
     "nameLine": "{name}: «{line}»",
     "fury": "Fury!",
     "nameIsEnraged": "{name} is enraged!",
@@ -330,6 +334,14 @@
     "youReSoGoodAtThis": "You're so good at this!"
   },
   "story": {
+    "castleElite": {
+      "nadia": "Nadia",
+      "nadiaLine": "Six orcs and one big one. I’ll take the ones on the left.",
+      "matthias": "Father Matthias",
+      "matthiasLine": "Hang in there. Odin isn’t done with you yet.",
+      "aldric": "Sir Aldric",
+      "aldricLine": "Now, all together!"
+    },
     "awakeningCall": "Before you leave for Geffen, let me awaken the power within you.",
     "awakeningGift": "You have awakened. You can learn one more skill and reach Job Level 100.",
     "selene": "Selene",
@@ -1411,6 +1423,9 @@
     "charge": "Merman Charge"
   },
   "bossAttack": {
+    "krakenTentacles": "Kraken tentacles!",
+    "sprout": "Sprout!",
+    "callGuards": "Guards!",
     "lordStrike": "Lord’s Strike",
     "darkMeteors": "Dark Meteors",
     "darkWave": "Wave of Darkness",

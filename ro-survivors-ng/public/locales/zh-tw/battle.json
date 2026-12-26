@@ -150,6 +150,10 @@
     "cuadroDeDano": "本局傷害",
     "rankN": "等級 {n}",
     "freeChest": "免費寶箱！",
+    "chestBanked": "寶箱已存入「升級」",
+    "freeChestBanked": "免費寶箱！已存入「升級」",
+    "monsterAppeared": "{name} 出現了！",
+    "meteorShowerStarted": "時間到！流星雨來襲！",
     "nameLine": "{name}: «{line}»",
     "fury": "狂怒！",
     "nameIsEnraged": "{name} 暴怒了！",
@@ -330,6 +334,14 @@
     "youReSoGoodAtThis": "你真的很會耶！"
   },
   "story": {
+    "castleElite": {
+      "nadia": "娜迪亞",
+      "nadiaLine": "六個獸人，還有一個大塊頭。左邊的交給我。",
+      "matthias": "馬提亞斯神父",
+      "matthiasLine": "撐住。奧丁還有事要交給你。",
+      "aldric": "奧德里克爵士",
+      "aldricLine": "就是現在，一起上！"
+    },
     "awakeningCall": "前往吉芬之前，讓我喚醒你一直藏在心底的力量。",
     "awakeningGift": "你已覺醒。現在能再學一項技能，職業等級也能提升到 100 級了。",
     "selene": "瑟蕾娜",
@@ -1411,6 +1423,9 @@
     "charge": "魚人衝鋒"
   },
   "bossAttack": {
+    "krakenTentacles": "克拉肯的觸手！",
+    "sprout": "發芽吧！",
+    "callGuards": "守衛！",
     "lordStrike": "魔王重擊",
     "darkMeteors": "暗黑隕石",
     "darkWave": "黑暗波動",
