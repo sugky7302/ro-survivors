@@ -1,4 +1,21 @@
 {
+  "wizardTrial": {
+    "hint": "Combat runs automatically. After leveling up, open the banked upgrades to choose a card.",
+    "name": "Wizard Talent Trial",
+    "choose": "Choose a talent to try"
+  },
+  "icePrison": {
+    "name": "Crystal Prison",
+    "description": "Cold Bolt raises four ice pillars that crush and root nearby enemies."
+  },
+  "thunderIceNeedle": {
+    "name": "Thunder Needle",
+    "description": "Cold Bolt plants an ice needle that sends lightning through enemies in a line."
+  },
+  "doublePageChant": {
+    "name": "Double-Page Casting",
+    "description": "Finishing a Fire Bolt cast opens a second page that fires at the nearest threat."
+  },
   "gunpowderBash": {
     "name": "Gunpowder Bash",
     "description": "When Bash hits, a wave of Magnum Break erupts beneath the target."

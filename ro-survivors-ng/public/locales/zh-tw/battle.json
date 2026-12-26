@@ -1633,6 +1633,9 @@
     "spectralCross": "死靈十字斬"
   },
   "damagePart": {
+    "icePrison": "冰晶牢",
+    "thunderIceNeedle": "引雷冰針",
+    "doublePageChant": "雙頁詠唱",
     "gunpowderBash": "火藥狂擊",
     "bolt": "Bolt",
     "centinela": "哨兵",

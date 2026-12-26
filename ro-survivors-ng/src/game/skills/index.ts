@@ -36,3 +36,5 @@ export { SkillCastMode, SkillKind, SkillRegKind, SkillTag, SkillType, SkillUpgra
 export { effectValue, getJobSkillPool, getSkill, getSkillDataMaxRank, getSkillTags, hasTag, skillLevelValue, skillsByKind, skillTooltipDescription } from './skills.rules'
 export type { SkillCast, SkillDef, SkillEffect } from './skills.schema';
 export * from '../talents';
+
+export { isWizardTrialTalent } from '../talents/wizard-trial-id';

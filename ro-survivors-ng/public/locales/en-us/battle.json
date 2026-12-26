@@ -1633,6 +1633,9 @@
     "spectralCross": "Spectral Cross"
   },
   "damagePart": {
+    "icePrison": "Crystal Prison",
+    "thunderIceNeedle": "Thunder Needle",
+    "doublePageChant": "Double-Page Casting",
     "gunpowderBash": "Gunpowder Bash",
     "bolt": "Bolt",
     "centinela": "Sentinel",

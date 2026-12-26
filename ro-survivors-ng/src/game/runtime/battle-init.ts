@@ -78,6 +78,8 @@ export interface BattleInitConfig {
   readonly expeditionPlan?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
   /** 開發試玩使用首級限定卡與四分鐘結算，波次仍由正式關卡供應。 */
   readonly gunpowderBashTrial?: true;
+  /** 試玩只抽出開場指定的一張巫師天賦。 */
+  readonly wizardTalentsTrial?: import('../talents/wizard-trial').WizardTrialTalent;
   /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */
   readonly training?: true;
   /** 舊重播和舊快照直接指定 false。 */

@@ -1,4 +1,21 @@
 {
+  "wizardTrial": {
+    "hint": "戰鬥會自動進行。升級後，點「升級」打開三選一。",
+    "name": "巫師天賦試玩",
+    "choose": "選一張天賦試玩"
+  },
+  "icePrison": {
+    "name": "冰晶牢",
+    "description": "冰箭一命中，四座冰柱就會夾傷並定住附近敵人。"
+  },
+  "thunderIceNeedle": {
+    "name": "引雷冰針",
+    "description": "冰箭插出冰針，雷光沿著冰針擊穿一排敵人。"
+  },
+  "doublePageChant": {
+    "name": "雙頁詠唱",
+    "description": "火箭詠唱完成時，第二頁會對最近的威脅補上一發火箭。"
+  },
   "gunpowderBash": {
     "name": "火藥狂擊",
     "description": "狂擊砸中敵人時，腳下炸開一圈怒爆火浪。"
