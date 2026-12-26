@@ -117,3 +117,26 @@ it('冰針與主幹在扣血事件的同一繪製影格出現，兩個聲部只�
   visual.dispose();
   expect(layer.children).toHaveLength(0);
 });
+
+it('雙頁法術彈在接觸當格抵達模擬最後解析的兩個落點', () => {
+  const layer = new Group();
+  const visual = new WizardTalentVisuals(layer, () => 0);
+  visual.add({ fx: 'fx_trial_double_page_chant', x: 0, y: 0, radius: 60, durationMs: 730,
+    points: [{ x: 100, y: 100 }, { x: 200, y: 100 }] });
+  visual.update(16, 1);
+  visual.update(280, 1);
+
+  visual.add({ fx: 'fx_trial_page_contact', x: 130, y: 145, radius: 60, durationMs: 580,
+    points: [{ x: 130, y: 145 }, { x: 170, y: 183 }] });
+  visual.update(24, 1);
+  const spells = layer.getObjectByName('wizard-page-magic') as InstancedMesh;
+  const transform = new Matrix4();
+  spells.getMatrixAt(5, transform);
+  expect(transform.elements.slice(12, 15)).toEqual([130, 30, 145]);
+  spells.getMatrixAt(6, transform);
+  expect(transform.elements.slice(12, 15)).toEqual([170, 30, 183]);
+  expect(layer.getObjectByName('wizard-page-contact')!.visible).toBe(true);
+  visual.update(16, 1);
+  expect(layer.getObjectByName('wizard-page-arrow')!.visible).toBe(false);
+  visual.dispose();
+});
