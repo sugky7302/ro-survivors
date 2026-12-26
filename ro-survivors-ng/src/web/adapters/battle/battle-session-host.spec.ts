@@ -9,7 +9,7 @@ import { MenuAudio } from '@web/adapters/settings';
 import type { BattleArenaHooks, BattleArenaMountOptions } from './battle-arena-session';
 import { BattleSessionHost } from './battle-session-host';
 
-it('切換場次後只同步新場次，離頁時釋放最後場次與共用播放器', () => {
+it('離頁停止最後場次，跨頁沿用播放器並在應用程式銷毀時關閉', () => {
   const preferences = signal(DEFAULT_PREFERENCES);
   const stop = vi.fn();
   TestBed.configureTestingModule({
@@ -30,6 +30,7 @@ it('切換場次後只同步新場次，離頁時釋放最後場次與共用播�
   const options = { config: { stageId: 'prontera' } } as BattleArenaMountOptions;
   const hooks = {} as BattleArenaHooks;
   const dispose = vi.spyOn(GameAudio.prototype, 'dispose');
+  const resetSfx = vi.spyOn(GameAudio.prototype, 'resetSfx');
   try {
     const first = host.createSession(elements, options, hooks);
     const applyFirst = vi.spyOn(first, 'applyPreferences');
@@ -46,11 +47,20 @@ it('切換場次後只同步新場次，離頁時釋放最後場次與共用播�
     expect(applyFirst).toHaveBeenCalledOnce();
     expect(applySecond).toHaveBeenCalledTimes(2);
     const release = vi.spyOn(second, 'dispose');
-    TestBed.resetTestingModule();
+    host.ngOnDestroy();
     expect(release).toHaveBeenCalledWith({ releaseContext: true });
     expect(host.session()).toBeNull();
+    expect(dispose).not.toHaveBeenCalled();
+    const nextHost = TestBed.runInInjectionContext(() => new BattleSessionHost());
+    nextHost.createSession(elements, options, hooks);
+    nextHost.ngOnDestroy();
+    expect(resetSfx).toHaveBeenCalledTimes(3);
+    expect(new Set(resetSfx.mock.contexts).size).toBe(1);
+
+    TestBed.resetTestingModule();
     expect(dispose).toHaveBeenCalledOnce();
   } finally {
+    resetSfx.mockRestore();
     dispose.mockRestore();
   }
 });
