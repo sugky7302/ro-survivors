@@ -402,7 +402,16 @@
 
 @media (min-width: 821px) and (aspect-ratio < 1 / 1) {
   .mobile-tools {
-    --menu-unit: clamp(1px, 0.14vw, 2px);
+    /* 隨頁面的直向比例放大，在整張畫面縮到約 390px 時仍保有觸控尺寸。 */
+    --menu-unit: calc(var(--t) * 0.26);
+    --radius-btn: calc(10 * var(--menu-unit));
+    --radius-btn-sm: calc(8 * var(--menu-unit));
+    --radius-window: calc(12 * var(--menu-unit));
+  }
+
+  .mobile-trigger,
+  .mobile-panel {
+    border-width: var(--menu-unit);
   }
 }
 
