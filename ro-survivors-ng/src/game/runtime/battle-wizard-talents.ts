@@ -10,7 +10,7 @@ import { nearestWizardTarget, type WizardTalentHost } from './wizard-talent-hit'
 
 const RETRY_RADIUS = 132;
 const MIN_TRIGGER_GAP_MS = 3900;
-const DAMAGE_FACTORS = { icePrison: 2.03, thunderIceNeedle: 1.65, doublePageChant: 1.9 } as const;
+const DAMAGE_FACTORS = { icePrison: 2.14, thunderIceNeedle: 1.65, doublePageChant: 1.9 } as const;
 
 /** 設定需和續玩資料選中同一張天賦。正式局與失去必要技能的局不會執行試玩效果。 */
 export function activeWizardTalent(host: Pick<WizardTalentHost, 'config' | 'skills'>): WizardTrialState | undefined {

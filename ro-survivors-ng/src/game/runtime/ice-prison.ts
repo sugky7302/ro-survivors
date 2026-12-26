@@ -8,6 +8,7 @@ export const ICE_PRISON_WINDUP_MS = 218;
 const ROOT_MS = 820;
 const ROOT_GAP_MS = 6_500;
 const MAX_TARGETS = 6;
+const CENTER_TARGET_WEIGHT = 3;
 
 /** 用冰箭附近最密的一群決定中心。在數量相同時優先選角色外側的敵群。 */
 export function aimIcePrison(host: WizardTalentHost, anchor: SkillTargetRef): SkillTargetRef {
@@ -41,8 +42,9 @@ export function impactIcePrison(host: WizardTalentHost, strike: WizardTalentStri
     { type: 'fx', x: center.x, y: center.y, radius: ICE_PRISON_RADIUS, fx: 'fx_trial_ice_prison', durationMs: 770 },
     { type: 'sfx', sound: 'ef_frostdiver2', volume: 0.59, limit: 1 },
   );
-  // 首敵承受兩份，其餘敵人各承受一份。整圈加總仍是一份施放預算。
-  const totalWeight = candidates.length + 1;
+  // 集中傷害在最靠圈心的敵人，使冰柱夾擊能收掉中心目標。
+  // 依權重分配同一份施放預算，避免目標數增加時提高傷害上限。
+  const totalWeight = CENTER_TARGET_WEIGHT + candidates.length - 1;
   for (const [index, target] of candidates.entries()) {
     const monster = host.monstersById.get(target.id);
     if (monster?.tier === MonsterTier.Normal &&
@@ -51,7 +53,7 @@ export function impactIcePrison(host: WizardTalentHost, strike: WizardTalentStri
       host.events.push({ type: 'fx', x: target.x, y: target.y, radius: target.radius,
         fx: 'fx_trial_ice_prison_enemy', durationMs: ROOT_MS });
     }
-    const share = (index === 0 ? 2 : 1) / totalWeight;
+    const share = (index === 0 ? CENTER_TARGET_WEIGHT : 1) / totalWeight;
     dealWizardTalentHit(host, target, 'coldbolt', 'icePrison', 'water', strike.rawDamage * share, center);
   }
 }
