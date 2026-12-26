@@ -43,14 +43,17 @@ const GROUND_STRIKE = `
     float fault = abs(sin(angle * 5. + grit * .65 + r * 2.)) * r;
     float split = (1. - smoothstep(.009, .054, fault)) *
       (1. - smoothstep(.35, .82, r + .13 * sin(angle * 13.)));
-    float ring = abs(r - (.12 + .73 * min(1., time / 290.)) + .055 * (grit - .5));
-    float wave = (1. - smoothstep(.034, .131, ring)) * (1. - smoothstep(192., 415., time));
+    float front = r - (.28 + .55 * min(1., time / 250.)) + .055 * (grit - .5);
+    float energy = 1. - smoothstep(210., 415., time);
+    float wave = (1. - smoothstep(.026, .123, abs(front))) * energy;
+    float raisedDust = (1. - smoothstep(.048, .172, abs(front + .039))) * energy;
     float spark = (1. - smoothstep(52., 189., time)) *
       (1. - smoothstep(.06, .52 + .21 * pow(abs(cos(angle * 4.)), 8.), r));
     vec3 stone = mix(vec3(.38, .29, .21), vec3(.065, .045, .032), split);
-    vec3 color = mix(stone, vec3(1., .82, .48), max(wave, spark));
+    stone = mix(stone, vec3(.23, .14, .07), raisedDust * .69);
+    vec3 color = mix(stone, vec3(1., .81, .43), max(wave, spark));
     color = mix(color, vec3(1., .99, .88), max(spark, wave * .67));
-    gl_FragColor = vec4(color, edge * alpha * min(.96, .12 + split * .77 + wave * .78 + spark));
+    gl_FragColor = vec4(color, edge * alpha * min(.96, .10 + split * .77 + wave * .95 + raisedDust * .41 + spark));
   }
 `;
 
@@ -364,16 +367,16 @@ export class IronwallBashVisuals {
     material.uniforms['alpha']!.value = strength * Math.min(1, (SCAR_MS - age) / 320);
     const quality = this.quality();
     this.dust.mist.count = quality === 'low' ? 3 : quality === 'mid' ? 6 : 9;
-    this.dust.update(x, z, this.ground, this.strikeRadius, 1, reduced ? 1 : age / 720, strength * 1.1, reduced);
+    this.dust.update(x, z, this.ground, this.strikeRadius, 1, reduced ? 1 : age / 720, strength * 1.62, reduced);
     if (this.dust.mist.visible) {
       const mist = this.dust.mist;
       for (let i = 0; i < mist.count; i++) {
         mist.getMatrixAt(i, this.pose.matrix);
         // 沿世界高度拉長共用煙團，保留每團原有的鏡頭朝向與水平散布。
         const m = this.pose.matrix.elements;
-        m[1] *= 2.6;
-        m[5] *= 2.6;
-        m[13] += (150 + i % 3 * 50) * Math.min(1, age / 320);
+        m[1] *= 3.15;
+        m[5] *= 3.15;
+        m[13] += (195 + i % 3 * 65) * Math.min(1, age / 245);
         mist.setMatrixAt(i, this.pose.matrix);
       }
     }
