@@ -5,7 +5,7 @@ import { IcePrisonModelCache } from './ice-prison-model';
 import { addThunderIceNeedleVisual } from './thunder-ice-needle-visuals';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
-/** 冰牢扣血後保留給聲音輸出緩衝的視覺時間。 */
+/** 冰牢扣血後留給冰柱完成圍合的呈現時間。 */
 export const ICE_PRISON_PRESENTATION_MS = 33;
 
 /** 只消化巫師天賦的特效事件。普通箭術仍由原有圖層繪製。 */
@@ -80,7 +80,7 @@ export class WizardTalentVisuals {
     motion?.(0, this.reducedMotion?.matches ?? false);
     if (fx.startsWith('fx_trial_ice_prison')) group.userData['iceVfx'] = true;
     this.parent.add(group);
-    // 呈現端短暫對齊冰牢接觸聲，預備晶柱也延長同一段視覺時間。
+    // 預備晶柱保留到同一個聲畫接觸事件抵達。
     const lifespan = fx === 'fx_trial_ice_prison' ? ICE_PRISON_DISPLAY_MS :
       (durationMs ?? 450) + (fx === 'fx_trial_ice_prison_close' ? ICE_PRISON_PRESENTATION_MS : 0);
     this.active.push({ group, durationMs: lifespan, motion, elapsedMs: 0 });

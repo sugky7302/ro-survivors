@@ -658,15 +658,9 @@ export class BattleArenaSession {
       playBattleAudio(contact.events, { ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier) });
     }
     const presented = this.readyIceContact(frame.events, now);
-    const iceSound = frame.events.find(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
-    if (iceSound) {
-      // 同一個呈現期限供畫面與 Web Audio 使用。聲音可在下一個繪製影格前排入輸出。
-      const contactAt = now + ICE_PRISON_PRESENTATION_MS;
-      playBattleAudio([iceSound], { ...sound, playerImpact: false, critical: false,
-        audibleAtMs: contactAt, impactAtMs: contactAt, signal: this.driver.signal });
-    }
+    const rawIceSound = frame.events.find(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
     if (frame.events.length) {
-      playBattleAudio(iceSound ? frame.events.filter(event => event !== iceSound) : frame.events, {
+      playBattleAudio(rawIceSound ? frame.events.filter(event => event !== rawIceSound) : frame.events, {
         ...sound, playerImpact,
         critical: frame.events.some(event => !legacyMeleeFeedback.has(event) && criticalMonsterHitTier(event)),
       });
@@ -674,10 +668,17 @@ export class BattleArenaSession {
     if (presented.length) this.hooks.onPresentationEvents(state, presented);
     if (this.driver.signal.aborted) return;
     if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose);
+    const iceSound = presented.find(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
+    if (iceSound) {
+      // 等冰柱真的送進畫布才起音，避免掉幀時聲音先於冰柱合攏。
+      const contactAt = performance.now();
+      playBattleAudio([iceSound], { ...sound, playerImpact: false, critical: false,
+        audibleAtMs: contactAt, impactAtMs: contactAt, signal: this.driver.signal });
+    }
     this.hooks.onPaint(state);
   }
 
-  /** 只延後已完成的冰牢視覺接觸，讓專屬撞擊音先進入輸出緩衝。模擬和音效事件維持原時刻。 */
+  /** 將已完成的冰牢畫面與配音排進同一個呈現影格。模擬時刻照常推進。 */
   private readyIceContact(events: readonly BattleEvent[], now: number): readonly BattleEvent[] {
     if (this.options.config.wizardTalentsTrial !== 'icePrison') return events;
     const ready = this.pendingIceContact;
@@ -693,8 +694,9 @@ export class BattleArenaSession {
       event.type === 'damage' && event.part === 'icePrison');
     for (const event of events) {
       const ice = event.type === 'fx' && (event.fx === 'fx_trial_ice_prison' || event.fx === 'fx_trial_ice_prison_enemy');
+      const sound = event.type === 'sfx' && event.sound === 'talentIcePrisonImpact';
       const collapse = event.type === 'monster_die' && struck.some(hit => hit.x === event.x && hit.y === event.y);
-      if (ice || (event.type === 'damage' && event.part === 'icePrison') || collapse) impacts.push(event);
+      if (ice || sound || (event.type === 'damage' && event.part === 'icePrison') || collapse) impacts.push(event);
       else released.push(event);
     }
     this.pendingIceContact = { atMs: now + ICE_PRISON_PRESENTATION_MS, events: impacts };
