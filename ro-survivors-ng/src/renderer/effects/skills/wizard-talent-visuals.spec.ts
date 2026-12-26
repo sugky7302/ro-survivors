@@ -83,28 +83,33 @@ it('雙頁書採用完整的地表高度，翻頁與火箭分開送出音效', (
   expect(visual.drainCues()).toEqual(['battle/talent-page-cast.wav']);
   expect(arrow.visible).toBe(true);
   const material = vi.spyOn(arrow.material, 'dispose');
-  visual.update(730, 1);
+  visual.update(530, 1);
+  expect(book.scale.x).toBeLessThan(51);
+  expect(book.children[0]!.rotation.z).toBeLessThan(-1);
+  visual.update(180, 1);
   expect(layer.children).toHaveLength(0);
   expect(material).toHaveBeenCalledOnce();
   expect(visual.drainCues()).toHaveLength(0);
   visual.dispose();
 });
 
-it('冰針先插入並預警。落雷首格才點亮主幹並交付雷聲', () => {
+it('冰針與主幹在扣血事件的同一繪製影格出現，兩個聲部只交付一次', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   const layer = new Group();
   const visual = new WizardTalentVisuals(layer, () => 0);
-  visual.add({ fx: 'fx_trial_thunder_ice_needle', x: 10, y: 20, radius: 56,
+  visual.add({ fx: 'fx_trial_thunder_ice_needle', x: 10, y: 20, radius: 56, durationMs: 710,
     points: [{ x: 10, y: 20 }, { x: 120, y: 70 }, { x: 180, y: 84 }] });
   expect(layer.children[0]!.children.filter(child => child.name === 'thunder-needle-hit')).toHaveLength(3);
   expect(layer.getObjectByName('thunder-bridge-needle')).toBeDefined();
   const bolt = layer.getObjectByName('thunder-needle-trunk')!;
-  expect(bolt.visible).toBe(false);
-  visual.update(70, 1);
-  expect(visual.drainCues()).toEqual(['battle/talent-needle-ice.wav']);
-  visual.update(175, 1);
   expect(bolt.visible).toBe(true);
-  expect(visual.drainCues()).toEqual(['battle/talent-needle-thunder.wav']);
+  visual.update(70, 1);
+  expect(visual.drainCues()).toEqual(['battle/talent-needle-ice.wav', 'battle/talent-needle-thunder.wav']);
+  visual.update(420, 1);
+  expect(bolt.visible).toBe(true);
+  expect(visual.drainCues()).toEqual([]);
+  visual.update(150, 1);
+  expect(bolt.visible).toBe(false);
   expect(visual.add({ fx: 'fx_coldbolt', x: 10, y: 20, radius: 40 })).toBe(false);
   visual.dispose();
   expect(layer.children).toHaveLength(0);

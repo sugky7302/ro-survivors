@@ -1,5 +1,5 @@
 import {
-  Box3, type BufferGeometry, Mesh, MeshStandardMaterial, NoColorSpace, type Texture,
+  Box3, type BufferGeometry, Mesh, MeshStandardMaterial, type Texture,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -62,8 +62,6 @@ export class DoublePageModelCache {
       if (!geometry) continue;
       geometry.computeBoundingBox();
       bounds.union(geometry.boundingBox!);
-      atlas.colorSpace = NoColorSpace;
-      atlas.needsUpdate = true;
       parts.push({ pose, geometry, atlas });
     }
     const kept = new Set(parts.map(part => part.atlas));
