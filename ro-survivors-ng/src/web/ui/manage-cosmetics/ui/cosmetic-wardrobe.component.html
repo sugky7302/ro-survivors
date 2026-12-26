@@ -55,7 +55,7 @@
           [attr.title]="name(entry.id)"
           (click)="candidate.set(entry.id)"
         >
-          <img [src]="icon(entry.id)" alt="" />
+          <img [roItemIcon]="icon(entry.id)" alt="" />
           @if (!owns().has(entry.id)) {
             <small aria-hidden="true">🔒</small>
           }

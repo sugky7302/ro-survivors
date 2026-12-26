@@ -1,6 +1,7 @@
 export { CharacterGender } from './manifest.types';
 export type * from './manifest.types';
 export * from './asset-url';
+export * from './hd-item-icon';
 export * from './manifest-loader';
 export * from './palette-swapper';
 export * from './paperdoll-composer';

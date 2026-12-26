@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -33,7 +34,7 @@ const slotLabels = {
 /** 呈現可用外觀與穿戴選項，將選擇交給上層處理。 */
 @Component({
   selector: 'ro-cosmetic-wardrobe',
-  imports: [CharacterPaperdollComponent, TranslatePipe, RoButtonDirective],
+  imports: [RoItemIconDirective, CharacterPaperdollComponent, TranslatePipe, RoButtonDirective],
   providers: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cosmetic-wardrobe.component.html',

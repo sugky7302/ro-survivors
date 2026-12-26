@@ -13,7 +13,7 @@ import type { BattleRenderServices } from '../../scene/battle-render-services';
 export function bindBattlePickupVisuals(services: BattleRenderServices) {
   const {
     getRarityByIndex, JEWEL_COLOR_META, loadSpriteAsset, resolveManifestIconUrl,
-    resolveManifestItemIconUrl, resolveManifestSpritePath, BattlePickupKind, gemIconForValue,
+    resolveHdItemIcon, resolveManifestItemIconUrl, resolveManifestSpritePath, BattlePickupKind, gemIconForValue,
   } = services;
 
   /** 掉落物網格和各自的呈現時間，不影響拾取或物理。 */
@@ -260,10 +260,16 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
         url = resolveManifestIconUrl(this.manifest, iconId) ?? this.manifest.icons[iconId];
       }
       if (!url) return;
-      const icon = await loadImage(url);
+      const hdUrl = resolveHdItemIcon(url);
+      const hdIcon = hdUrl ? await loadImage(hdUrl).catch(() => null) : null;
+      const icon = hdIcon ?? await loadImage(url);
       if (this.disposed || this.pickupViews.get(pickup.id)?.billboard !== billboard) return;
-      billboard.setTexture(icon);
-      billboard.setFrame({ x: 0, y: 0, w: icon.width, h: icon.height, originX: icon.width / 2, originY: icon.height / 2 });
+      // 原圖為 24 像素。高清貼圖沿用原本的世界尺寸和中心點。
+      if (hdIcon) billboard.setSmoothIcon(hdIcon, 24);
+      else {
+        billboard.setTexture(icon);
+        billboard.setFrame({ x: 0, y: 0, w: icon.width, h: icon.height, originX: icon.width / 2, originY: icon.height / 2 });
+      }
       billboard.object3d.visible = true;
     }
 

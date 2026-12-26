@@ -44,6 +44,7 @@ interface BattleAssets {
   readonly resolveManifestMapUrl: (manifest: AssetManifest, key: string) => string | null;
   readonly resolveManifestFxTextureUrl: (manifest: AssetManifest, key: string) => string | null;
   readonly resolveManifestIconUrl: (manifest: AssetManifest, key: string) => string | null;
+  readonly resolveHdItemIcon: (original: string) => string | null;
   readonly resolveManifestItemIconUrl: (manifest: AssetManifest, key: number | string) => string | null;
   readonly loadSpriteAsset: (path: string, palette?: number) => Promise<SpriteAsset>;
   readonly loadPaperdollBodyAndHead: (

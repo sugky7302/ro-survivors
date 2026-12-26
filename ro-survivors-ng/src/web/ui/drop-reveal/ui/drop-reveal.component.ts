@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -32,7 +33,7 @@ const BURST_PARTICLES = Array.from({ length: 28 }, (_, index) => {
 /** 原作 reveal() 和 nextReveal() 的單機掉落揭曉。 */
 @Component({
   selector: 'app-drop-reveal',
-  imports: [RoGearIconComponent, TranslatePipe, RoButtonDirective, RoTooltipContentComponent],
+  imports: [RoItemIconDirective, RoGearIconComponent, TranslatePipe, RoButtonDirective, RoTooltipContentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './drop-reveal.component.html',
   styleUrl: './drop-reveal.component.css',

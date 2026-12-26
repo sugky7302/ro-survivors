@@ -1,3 +1,4 @@
+export * from './item-icon.directive';
 export * from './app-version';
 export * from './detail-footer.component';
 export * from './gear-icon/gear-icon.component';

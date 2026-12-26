@@ -21,7 +21,7 @@
               @if (item.artUrl) {
                 <img class="art" [src]="item.artUrl" alt="" />
               } @else {
-                <img class="icon" [src]="item.iconUrl" alt="" />
+                <img class="icon" [roItemIcon]="item.iconUrl" alt="" />
               }
             </div>
           }

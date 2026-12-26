@@ -27,6 +27,42 @@ function renderIcon() {
 }
 
 describe('共用裝備圖示', () => {
+  it('高清圖失敗後只重試原圖，再次失敗顯示編號，更換裝備後重新查找高清圖', () => {
+    const fixture = TestBed.createComponent(RoGearIconComponent);
+    fixture.componentRef.setInput('itemId', 1104);
+    fixture.detectChanges();
+    const icon: HTMLElement = fixture.nativeElement;
+    const image = icon.querySelector('img')!;
+    expect(image.getAttribute('src')).toBe('hd/items/v1/1104.webp');
+    expect(image.style.imageRendering).toBe('auto');
+    image.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(image.getAttribute('src')).toBe('assets/items/1104.png');
+    expect(image.style.imageRendering).toBe('');
+    image.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(icon.textContent).toContain('#1104');
+    fixture.componentRef.setInput('itemId', 1105);
+    fixture.detectChanges();
+    expect(icon.querySelector('img')?.getAttribute('src')).toBe('hd/items/v1/1105.webp');
+  });
+
+  it('重用圖片元素時，前一件裝備的載入失敗不影響下一件裝備', () => {
+    const fixture = TestBed.createComponent(RoGearIconComponent);
+    fixture.componentRef.setInput('itemId', 1104);
+    fixture.detectChanges();
+    const icon: HTMLElement = fixture.nativeElement;
+    const image = icon.querySelector('img')!;
+    image.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(image.getAttribute('src')).toBe('assets/items/1104.png');
+    fixture.componentRef.setInput('itemId', 1105);
+    fixture.detectChanges();
+    expect(icon.querySelector('img')).toBe(image);
+    expect(image.getAttribute('src')).toBe('hd/items/v1/1105.webp');
+    expect(image.style.imageRendering).toBe('auto');
+  });
+
   it('將八階品質與三種尺寸保留在框上，供共用色票和尺寸規則選取', () => {
     const fixture = renderIcon();
     const icon: HTMLElement = fixture.nativeElement;
