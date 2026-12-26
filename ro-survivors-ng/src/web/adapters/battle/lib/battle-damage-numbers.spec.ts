@@ -171,6 +171,25 @@ describe('暴擊浮字', () => {
     numbers.dispose();
   });
 
+  it.each([320, 640])('畫面高 %i 時，連擊與總傷為戰況列留白，單段字保留原位', height => {
+    const { numbers } = setup(true);
+    numbers.applySettings({ damageNumberScale: 1.8 });
+    numbers.add({ ...HIT, x: 80 }, '#fff', 0);
+    numbers.add({ ...HIT, x: 300, hitCount: 2 }, '#fff', 0);
+    numbers.beginFrame(70);
+    numbers.update(true, new Matrix4());
+    const tops: number[] = [];
+    const ctx = { save: vi.fn(), restore: vi.fn(),
+      drawImage: (_image: HTMLCanvasElement, _x: number, y: number, _w: number, h: number) =>
+        tops.push(y + (h - 32 * 1.8 * 1.25) / 2),
+    } as unknown as CanvasRenderingContext2D;
+    numbers.draw(ctx, 400, height, x => ({ x, y: x === 80 ? 60 : 190, scale: 1 }));
+    expect(tops).toHaveLength(4);
+    expect(tops[0]).toBeCloseTo(60 - 32 * 1.8 * 1.25 / 2);
+    for (const top of tops.slice(1)) expect(top).toBeGreaterThanOrEqual(Math.min(128, height / 4));
+    numbers.dispose();
+  });
+
   it('未標示累加的獨立命中、持續傷害與玩家受擊都不產生黃字', () => {
     const { numbers, labels, update } = setup();
     const series = { endsAtMs: 120 };

@@ -319,7 +319,11 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     private placeNumber(item: Floating, width: number, height: number): void {
       const { halfWidth: w, halfHeight: h } = item;
       const x = Math.max(w, Math.min(width - w, item.screenX));
-      const y = Math.max(h, Math.min(height - h, item.screenY));
+      // 堆疊字形在頂部保留戰況列空間。原本就靠近頂端的單段字只限制向上避讓。
+      const safeTop = Math.min(128, height / 4) + h;
+      const minY = item.stackHeight || item.kind === NumberKind.Total
+        ? safeTop : Math.max(h, Math.min(safeTop, item.screenY));
+      const y = Math.max(minY, Math.min(height - h, item.screenY));
       const step = 32 * this.preferences.damageNumberScale;
       let best = Infinity;
       // 固定搜尋範圍和次數，避免密集怪群讓浮字一路偏離命中點。
@@ -328,7 +332,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         const dx = offset ? offset[0] * step : item.shiftX;
         const dy = offset ? offset[1] * step : item.shiftY;
         const cx = Math.max(w, Math.min(width - w, x + dx));
-        const cy = Math.max(h, Math.min(height - h, y + dy));
+        const cy = Math.max(minY, Math.min(height - h, y + dy));
         // 輕微重疊時優先維持上幀位置，避免兩個相近候選點反覆換位。
         let score = i < 0 ? 0 : 0.04 * (Math.abs(dx) + Math.abs(dy) + step) * h;
         for (const other of this.occupied) {
