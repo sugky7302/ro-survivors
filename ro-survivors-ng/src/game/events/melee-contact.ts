@@ -2,6 +2,8 @@ import type { BattleEvent } from './battle-event';
 
 /** 一次近戰施放的呈現資料。只在當下的事件物件之間傳遞，不影響快照或模擬順序。 */
 export interface MeleeContact {
+  /** 每次連刺只由第一個實際命中分出兩道槍影。 */
+  tridentPierceSpent?: true;
   readonly contacts: Map<number, MeleeContactTarget>;
   readonly events: BattleEvent[];
   readonly fallbackSound?: Extract<BattleEvent, { type: 'sfx' }>;

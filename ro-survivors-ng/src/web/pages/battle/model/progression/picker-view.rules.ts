@@ -40,6 +40,8 @@ export function resolvePickerCardIcon(
 ): string {
   if (choice.icon.startsWith('talent-icons/')) return choice.icon;
   if (choice.icon === 'gunpowder_bash') return 'talent-icons/gunpowder-bash.png';
+  if (choice.icon === 'trident_pierce') return 'talent-icons/trident-pierce.svg';
+  if (choice.icon === 'ironwall_bash') return 'talent-icons/ironwall-bash.svg';
   const isSkill = choice.kind === BattlePickerChoiceKind.NewSkill ||
     choice.kind === BattlePickerChoiceKind.UpgradeSkill || choice.kind === BattlePickerChoiceKind.Passive;
   const basic = choice.targetId.startsWith('atk_');

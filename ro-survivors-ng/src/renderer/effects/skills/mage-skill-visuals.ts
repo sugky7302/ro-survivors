@@ -1226,6 +1226,11 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
     /** 基礎圖層沒有冰牢素材。天賦圖層可覆寫預載。 */
     preloadIcePrison(): void {}
 
+    /** 讀取與投石共用的原作石材貼圖。 */
+    ironwallStoneTexture(): THREE.Texture | null {
+      return this.fileTexture('tex_stone');
+    }
+
     /** 子類別可先載入雙頁詠唱使用的魔法書。 */
     preloadDoublePage(_ceiling: import('./double-page-chant-visuals').WizardCeiling): void {}
 

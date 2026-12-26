@@ -15,6 +15,7 @@ import type { StagePresentation as StageModule, StageView } from '../stages/stag
 import { deepTideAreaVisuals } from '../stages/deep_tide_rift/deep-tide-attacks';
 import { createRodProjectileTexture } from '../effects/skills/rod-projectile';
 import type { EffectMesh, bindBattleBossVisuals } from '../effects/encounters/battle-boss-visuals';
+import { IronwallBashVisuals } from '../effects/skills/ironwall-bash-visuals';
 import { PierceVisuals } from '../effects/skills/pierce-visuals';
 import { paperdollDirection } from '../sprites/paperdoll-animation';
 import { BattleCastBars } from '../effects/skills/battle-cast-bars';
@@ -142,6 +143,7 @@ export function bindBattleScene(services: BattleRenderServices,
     private readonly castVisuals: InstanceType<typeof BattleCastVisuals>;
     private rodTexture?: THREE.DataTexture;
     private readonly pierceVisuals: PierceVisuals;
+    private ironwallVisuals?: IronwallBashVisuals;
     private pierceTimeMs = 0;
     private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
     private fxQuality = DEFAULT_PREFERENCES.fxQuality;
@@ -269,6 +271,31 @@ export function bindBattleScene(services: BattleRenderServices,
       } catch {
         // 預編譯只是暖機，失敗時仍交給正式渲染處理。
       }
+    }
+
+    /** 在試玩畫布顯示前提交一次重槌材質，避免首次接觸等待 GPU 編譯。 */
+    preloadIronwall(state: BattleState): void {
+      const { x, y, facingX, facingY } = state.player;
+      const landing = { x: x + facingX * 65, y: y + facingY * 65 };
+      const timing = { deltaMs: 16, speed: 1 };
+      this.render(state, [{
+        type: 'fx', fx: 'fx_ironwall_throw', x, y, radius: 40, targetX: landing.x, targetY: landing.y,
+      }], undefined, timing);
+      this.render(state, [
+        { type: 'fx', fx: 'fx_ironwall_land', ...landing, radius: 55 },
+        { type: 'fx', fx: 'fx_ironwall_chip', ...landing, radius: 22, targetX: landing.x + 35, targetY: landing.y },
+      ], undefined, timing);
+      this.ironwallVisuals?.clear();
+    }
+
+    /** 在載入畫面提交槍痕及粒子材質。清除圖形後保留已編譯的材質。 */
+    preloadTrident(state: BattleState): void {
+      const { x, y, facingX, facingY } = state.player;
+      this.render(state, [{
+        type: 'fx', fx: 'fx_trident_lance', x, y, radius: 25, angle: 0,
+        targetX: x + facingX * 65, targetY: y + facingY * 65,
+      }], undefined, { deltaMs: 16, speed: 1 });
+      this.pierceVisuals.clear();
     }
 
     /** 等待地圖、掉落物、命中材質及浮字素材就緒。 */
@@ -404,15 +431,16 @@ export function bindBattleScene(services: BattleRenderServices,
         this.playerVisuals.recordCloak(events, elapsedMs, rewound);
         if (rewound) this.damageNumbers.clearNumbers();
         this.playerVisuals.render(visibleState, ground, now, events, Boolean(cinematicPlayer), cinematicPlayer ? undefined : timing?.melee);
+        const warningActive = visibleState.monsters.some(monster => monster.bossTelegraphs?.length);
         if (rewound || cinematicPlayer || player.dead) {
           this.pierceVisuals.clear();
+          this.ironwallVisuals?.clear();
         } else if (physicsPaused) {
           this.pierceVisuals.pause(events);
         } else {
           this.pierceTimeMs += deltaMs;
           const moving = player.moving && (player.vx !== 0 || player.vy !== 0);
           const direction = paperdollDirection(moving ? player.vx : player.facingX, moving ? player.vy : player.facingY);
-          const warningActive = visibleState.monsters.some(monster => monster.bossTelegraphs?.length);
           this.pierceVisuals.render(events, this.pierceTimeMs, direction, this.playerVisuals,
             this.fxOpacity * (warningActive ? 0.62 : 1), this.fxQuality, reducedMotion);
         }
@@ -437,6 +465,10 @@ export function bindBattleScene(services: BattleRenderServices,
         this.bossVisuals.render(visibleState, this.fxOpacity);
         this.damageNumbers.beginFrame(frameMs);
         this.renderEvents(events, visibleState, timestamp);
+        if (player.ironwallShield) this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt,
+              () => this.fxQuality, this.world.cameraRef, () => this.mageVisuals.ironwallStoneTexture());
+        this.ironwallVisuals?.update(player, skillVisualDt, this.fxOpacity, reducedMotion,
+          Boolean(timing?.melee && !timing.melee.contact && !timing.melee.recovery), warningActive);
         this.stageView?.render(storyFrame, this.world.cameraRef, this.fxOpacity, dtSec * 1000);
         this.updateBossFlights(deltaMs, state);
         this.updateRangedSprites(dtSec * 1000);
@@ -523,6 +555,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.stageView?.dispose();
       this.mageVisuals.dispose();
       this.pierceVisuals.dispose();
+      this.ironwallVisuals?.dispose();
       this.mapTorches?.dispose();
       this.castBars.dispose();
       this.castVisuals.dispose();
@@ -808,7 +841,13 @@ export function bindBattleScene(services: BattleRenderServices,
           if ((event.fx === 'fx_arrow_rain_circle' || event.fx === 'fx_scatter_area') && event.durationMs) {
             this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
           }
-          this.mageVisuals.add(event, state.player, this.playerVisuals.cart);
+          if (event.fx.startsWith('fx_ironwall_')) {
+            this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt,
+              () => this.fxQuality, this.world.cameraRef, () => this.mageVisuals.ironwallStoneTexture());
+            this.ironwallVisuals.add(event);
+          } else {
+            this.mageVisuals.add(event, state.player, this.playerVisuals.cart);
+          }
           if (event.sprite) {
             void this.spawnRangedSprite(event.sprite, event.x, event.y, event.spriteOptions).catch(() => undefined);
           } else if (event.strKey) {

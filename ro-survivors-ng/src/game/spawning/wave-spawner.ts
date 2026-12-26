@@ -639,6 +639,8 @@ export interface SpawnTickHost {
   /** 是否正處於勝利後 15 秒撿寶寬限期（寬限期內不觸發流星雨，對齊 `this.closeAt >= 0`）。 */
   readonly lootGraceActive?: boolean;
   readonly holdThroneSpawns?: boolean;
+  /** 試玩可縮短普通怪進場距離，沿用波次上限與倍率。 */
+  readonly ordinarySpawnRange?: readonly [number, number];
   readonly monsters: readonly RuntimeMonster[];
   readonly rng: () => number;
   nextMonsterId(): number;
@@ -987,7 +989,8 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
         // 只分走魔菇同一槽內的四分之一，保留生怪節奏、其他機率與亂數順序。
         defId = 'moss_lantern';
       }
-      const pt = pickSpawnPoint(host.playerX, host.playerY, spawnBounds, 420, 620, rng);
+      const [minDist, maxDist] = host.ordinarySpawnRange ?? [420, 620];
+      const pt = pickSpawnPoint(host.playerX, host.playerY, spawnBounds, minDist, maxDist, rng);
       if (state.connectedSpawnable && !state.connectedSpawnable(pt.x, pt.y)) continue;
       const mob = createRuntimeMonster({
         id: host.nextMonsterId(),

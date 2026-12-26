@@ -150,6 +150,41 @@ describe('連刺呈現', () => {
     expect(mesh.visible).toBe(false);
   });
 
+  it.each([false, true])('三道槍線在同一槍口相隔 35 毫秒啟動，接觸先交付火花。減少動態為 %s', reduced => {
+    const { visuals, mesh, pose, point, camera } = fixture();
+    const paths = [{ x: 88, y: 0 }, { x: 89, y: -38 }, { x: 101, y: 44 }];
+    const effects = paths.map((end, index) => ({
+      type: 'fx', fx: 'fx_trident_lance', x: 0, y: 0, targetX: end.x, targetY: end.y, radius: 14,
+      angle: index === 0 ? 0 : index === 1 ? -1 : 1,
+    } as const));
+    visuals.render([cast(110, paths[0])], 0, 6, pose, 1, 'high', reduced);
+    pose.readPierceWeaponTip.mockClear();
+    const sparkVertices = reduced ? 36 : 90;
+    visuals.render([{ ...hit, ...paths[0] }, ...effects], 110, 6, pose, 1, 'high', reduced);
+    expect(pose.readPierceWeaponTip).toHaveBeenCalledOnce();
+    expect(mesh.geometry.drawRange.count).toBe(24 + sparkVertices);
+    visuals.render([], 144, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(24 + sparkVertices);
+    visuals.render([], 145, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(48 + sparkVertices);
+    visuals.render([], 180, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(72 + sparkVertices);
+    visuals.render([], 330, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(72);
+    const projectedTip = new THREE.Vector3(55, 40, 0).project(camera);
+    const origin = new THREE.Vector2(projectedTip.x * camera.aspect, projectedTip.y);
+    const [middle, left, right] = [0, 24, 48].map(index => {
+      expect(point(index).distanceTo(origin)).toBeLessThan(0.00001);
+      return point(index + 5).sub(origin);
+    });
+    expect(left!.cross(middle!) * right!.cross(middle!)).toBeLessThan(0);
+    expect(middle!.length()).toBeGreaterThan(Math.max(left!.length(), right!.length()));
+    visuals.render([], 545, 6, pose, 1, 'high', reduced);
+    expect(mesh.visible).toBe(true);
+    visuals.render([], 560, 6, pose, 1, 'high', reduced);
+    expect(mesh.visible).toBe(false);
+  });
+
   it('暫停保留影格，恢復時只補實際接觸，離場釋放幾何及材質', () => {
     const { visuals, mesh, pose, parent, buffer } = fixture();
     const geometry = vi.spyOn(mesh.geometry, 'dispose');

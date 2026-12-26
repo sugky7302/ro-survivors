@@ -1,3 +1,4 @@
+import { demonstrateKnightTalent } from './battle-knight-trial';
 import { advanceWizardTalent } from './battle-wizard-talents';
 import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
 import { activeMirror, hitMirror } from '../skills/mirror-image';
@@ -159,6 +160,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
   if (!playerStatusMods?.incapacitated) {
     const skillHost = this.buildSkillHost(buffSnap);
+    if (!playerStatusMods?.cannotCastSkills) demonstrateKnightTalent(this, skillHost);
     for (const slot of this.skills) {
       tickSkillSlot(slot, clampedDtMs, skillHost, playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal');
     }
@@ -176,6 +178,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
       playerY: this.playerY,
       bounds: this.mapBounds,
       difficulty: this.getSpawnDifficulty(),
+      ...(this.config.knightTalentTrial && { ordinarySpawnRange: [145, 240] }),
       isStory: Boolean(this.config.isStory),
       escort: rescue?.phase === 'escort',
       lootGraceActive: this.victoryGraceMs !== null,

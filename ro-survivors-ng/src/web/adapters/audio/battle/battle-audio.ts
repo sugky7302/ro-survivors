@@ -13,6 +13,8 @@ export { GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, ZENY_PICKUP_SFX } from '@game';
 
 // 各樣板以一個獨立聲部播放撞擊與尾段，避免和原招或怪物傷害共用播放上限。
 export const TALENT_IMPACT_SFX = {
+  talentTridentImpact: 'battle/talent-trident-impact.wav',
+  talentIronwallImpact: 'battle/talent-ironwall-impact.wav',
   talentIcePrisonImpact: 'battle/talent-ice-prison-impact.wav',
   talentGunpowderImpact: 'battle/talent-gunpowder-impact.wav',
 } as const satisfies Readonly<Record<string, string>>;

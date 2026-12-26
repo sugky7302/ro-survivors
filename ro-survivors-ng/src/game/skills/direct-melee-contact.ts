@@ -9,7 +9,8 @@ const contactSkills = new Set(['atk_sword', 'atk_twohand', 'atk_spear', 'atk_lan
 export function withDirectMeleeContact(host: SkillExecutionHost, spec: ActiveSkillSpec): SkillExecutionHost {
   const gunpowderBashTargets = spec.id === 'bash' ? host.gunpowderBashTargets : undefined;
   const gunpowderBash = gunpowderBashTargets !== undefined;
-  if ((!gunpowderBash && !contactSkills.has(spec.id)) || host.skillHitContext?.copy || host.skillHitContext?.extraEcho ||
+  const ironwall = spec.id === 'bash' && host.ironwallBash === true;
+  if ((!gunpowderBash && !ironwall && !contactSkills.has(spec.id)) || host.skillHitContext?.copy || host.skillHitContext?.extraEcho ||
       host.skillHitContext?.triggerOrigin) return host;
   const contact: MeleeContact = {
     contacts: new Map(),
@@ -23,7 +24,7 @@ export function withDirectMeleeContact(host: SkillExecutionHost, spec: ActiveSki
     ...host,
     ...(gunpowderBashTargets && { findNearestEnemies: gunpowderBashTargets }),
     meleeContact: contact,
-    emitSkillCast: (skillId, x, y, isCast) => host.emitSkillCast(skillId, x, y, gunpowderBash ? false : isCast, contact),
+    emitSkillCast: (skillId, x, y, isCast) => host.emitSkillCast(skillId, x, y, gunpowderBash || ironwall ? false : isCast, contact),
     emitSfx: (sound, volume, limit) => host.emitSfx(sound, volume, limit, sound === spec.sound ? contact : undefined),
     emitFx: (x, y, radius, fx, durationMs, target) =>
       host.emitFx(x, y, radius, fx, durationMs, target, fx === `fx_${spec.id}` ? contact : undefined),

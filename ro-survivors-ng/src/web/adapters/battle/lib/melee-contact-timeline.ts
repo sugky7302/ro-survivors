@@ -76,12 +76,22 @@ export class MeleeContactTimeline {
         type: 'fx', fx: 'fx_gunpowder_bash_ready', x: event.x, y: event.y, radius: powder.radius,
         targetX: powder.x, targetY: powder.y, durationMs: duration * CONTACT_RATIO * speed,
       });
+      const trident = contact.events.find(candidate => candidate.type === 'fx' &&
+        candidate.fx === 'fx_trident_lance' && candidate.angle === 0);
+      if (trident?.type === 'fx') visible.push({
+        ...trident, fx: 'fx_trident_ready', durationMs: duration * CONTACT_RATIO * speed,
+      });
       const pending: PendingContact = {
         cast: event, contact, startMs: now, contactMs: now + duration * CONTACT_RATIO, endMs: now + duration,
         defeated: this.lastMonsters.filter(monster => contact.contacts.get(monster.id)?.defeated),
         played: false,
       };
       this.pending.push(pending);
+      for (const fx of contact.events) {
+        if (fx.type === 'fx' && fx.beforeMeleeContact) {
+          visible.push({ ...fx, durationMs: duration * CONTACT_RATIO * speed });
+        }
+      }
       if (contact.events.length) {
         audio.push({ events: contact.events.filter(event => !meleeDeathSounds.has(event)),
           audibleAtMs: pending.contactMs + AUDIO_FRAME_OFFSET_MS, impactAtMs: pending.contactMs, signal: this.lifetime.signal,
@@ -96,6 +106,7 @@ export class MeleeContactTimeline {
       touching = pending;
       for (const id of pending.contact.contacts.keys()) this.flashes.set(id, now + FLASH_MS);
       for (const event of pending.contact.events) {
+        if (event.type === 'fx' && event.beforeMeleeContact) continue;
         if (event.type !== 'sfx' || meleeDeathSounds.has(event)) visible.push(event);
       }
     }

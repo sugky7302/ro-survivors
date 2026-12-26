@@ -1,4 +1,16 @@
 {
+  "knightTrial": {
+    "title": "騎士天賦試玩",
+    "start": "開始遊戲"
+  },
+  "tridentPierce": {
+    "name": "三叉連刺",
+    "description": "第三刺伸出兩道槍影，刺向兩側敵人並短暫定身，落空的槍影改刺主敵。"
+  },
+  "ironwallBash": {
+    "name": "鐵壁重槌",
+    "description": "狂擊立起一面盾，受擊時迸出鐵片反打，沒受擊就用下一次狂擊砸出。"
+  },
   "wizardTrial": {
     "hint": "戰鬥會自動進行。升級後，點「升級」打開三選一。",
     "name": "巫師天賦試玩",
