@@ -91,15 +91,21 @@ function sparkColor(element: string | undefined): number {
   }
 }
 
-/** 高階暴擊以少量額外火花提示，沿用原本的色彩與群組上限。 */
+/** 高階暴擊以少量額外火花提示。已有專屬命中特效的連刺沿用獨立的火花。 */
 export function hitSparkGroups(hits: readonly MonsterHit[], reducedMotion: boolean): readonly HitSpark[] {
-  return hits.slice(0, MAX_HIT_SPARK_GROUPS_PER_FRAME).map((hit) => ({
-    x: hit.x,
-    y: hit.y,
-    count: (hit.crit ? 10 + 2 * Math.min(2, Math.max(0, (hit.critTier ?? 1) - 1)) : 8) / (reducedMotion ? 2 : 1),
-    durationMs: hit.crit ? 280 : 240,
-    color: sparkColor(hit.element),
-  }));
+  const sparks: HitSpark[] = [];
+  for (const hit of hits) {
+    if (hit.skillId === 'pierce') continue;
+    sparks.push({
+      x: hit.x,
+      y: hit.y,
+      count: (hit.crit ? 10 + 2 * Math.min(2, Math.max(0, (hit.critTier ?? 1) - 1)) : 8) / (reducedMotion ? 2 : 1),
+      durationMs: hit.crit ? 280 : 240,
+      color: sparkColor(hit.element),
+    });
+    if (sparks.length === MAX_HIT_SPARK_GROUPS_PER_FRAME) break;
+  }
+  return sparks;
 }
 
 /** 將受擊區域的整數格座標組成索引鍵。 */

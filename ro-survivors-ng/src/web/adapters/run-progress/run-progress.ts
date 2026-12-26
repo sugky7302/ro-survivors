@@ -14,6 +14,7 @@ import {
   patchProgressValues, readProgressEntries, readProgressValue, replaceProgressEntries,
 } from '@web/adapters/save-game';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
+import { createUuidV4 } from '@web/shared/uuid';
 import {
   clearedTowerDyes, planRunDyes, RunMode, planRunSettlement, skippedStoryRewards, type RunRewards,
   type StoryRewardChoice,
@@ -141,7 +142,7 @@ export class RunProgress {
       achievements: readProgressValue(this.storage, ACHIEVEMENT_STORAGE_KEY) as Partial<AchievementProgress> | undefined,
       cosmetics: parseCosmeticCollection(readProgressValue(this.storage, COSMETICS_STORAGE_KEY)),
       pets: parsePetCollection(readProgressValue(this.storage, PET_STORAGE_KEY)),
-      now: Date.now(), makeUid: () => globalThis.crypto.randomUUID(),
+      now: Date.now(), makeUid: createUuidV4,
     });
     if (!changes) return 0;
     const entries = new Map(readProgressEntries(this.storage));

@@ -101,6 +101,17 @@ describe('C2 技能升級實戰', () => {
     expect(upgraded[0]?.amount).toBeGreaterThan(base[0]!.amount);
   });
 
+  it('連刺每次出手只對有效目標結算一次傷害與命中聲', () => {
+    const near = [monster('poring', 122, 100_000)];
+    const events = advance(skillFight('pierce', near), 560);
+    expect(events.filter(event => event.type === 'skill_cast' && event.skillId === 'pierce')).toHaveLength(1);
+    expect(damage(events, 'pierce')).toHaveLength(1);
+    expect(events.filter(event => event.type === 'sfx' && event.sound === 'ef_hit2')).toHaveLength(1);
+    const noTargets = advance(skillFight('pierce', []), 560);
+    expect(noTargets.some(event => event.type === 'skill_cast' && event.skillId === 'pierce')).toBe(false);
+    expect(damage(noTargets, 'pierce')).toHaveLength(0);
+  });
+
   it('C2 選擇 +area 後，Magnum Break 命中原範圍以外的敵人', () => {
     const baseSim = skillFight('magnum', []);
     const upgradedSim = skillFight('magnum', [], { aspect: 'area', roll: 0.4, rarity: 2 });
