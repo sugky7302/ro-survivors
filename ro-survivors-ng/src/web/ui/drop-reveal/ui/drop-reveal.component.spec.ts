@@ -105,7 +105,7 @@ describe('DropRevealComponent', () => {
     expect(root.querySelector('.dr-get')?.getAttribute('aria-disabled')).toBe('true');
     expect(root.querySelector('.dr-name')?.textContent).toBe('波利之王');
     expect(root.querySelector('.dr-q')?.textContent).toBe('傳說');
-    expect(root.querySelector('.dr-card .icon')?.getAttribute('src')).toBe('assets/items/1202.png');
+    expect(root.querySelector('.dr-card .icon')?.getAttribute('src')).toBe('hd/items/v2/1202.webp');
     expect(root.querySelector('.dr-stats')).toBeNull();
 
     vi.advanceTimersByTime(600);

@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, computed, input, output, viewChild, viewChildren } from '@angular/core';
 import { SkillTooltipDirective } from '@web/ui/skill';
@@ -9,7 +10,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
 /** 戰鬥底部技能列與局內道具列子元件（對齊原作 `#skillbar` 與 `#runitems`）。 */
 @Component({
   selector: 'battle-hud-bottom-bar',
-  imports: [NgTemplateOutlet, TranslatePipe, SkillTooltipDirective, RoQualityTooltipDirective, RoButtonDirective],
+  imports: [RoItemIconDirective, NgTemplateOutlet, TranslatePipe, SkillTooltipDirective, RoQualityTooltipDirective, RoButtonDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud-bottom-bar.component.css',
   template: `
@@ -28,7 +29,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
           [roSkillTooltip]="skill.tooltip ?? { id: skill.id, nameKey: skill.nameKey, icon: skill.icon, level: skill.level }"
           [tooltipOpenOnClick]="true" tooltipPlacement="above" [attr.data-testid]="'cd-' + skill.id">
           @if (skill.icon) {
-            <img [src]="skill.icon" [alt]="skill.nameKey | translate" />
+            <img [roItemIcon]="skill.icon" [alt]="skill.nameKey | translate" />
           } @else {
             <b class="skill-name">{{ skill.nameKey | translate }}</b>
           }
@@ -64,7 +65,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
                 <div class="run-slot" [class]="slot.qualityCls" [attr.data-item]="slot.slot"
                   [attr.data-slot]="slot.slot" [attr.aria-label]="label" tabindex="0"
                   [roQualityTooltip]="slot.tooltip ?? { title: label, quality: slot.quality ?? 0 }">
-                  @if (slot.tooltip?.body?.icon || slot.icon; as icon) { <img [src]="icon" alt="" /> }
+                  @if (slot.tooltip?.body?.icon || slot.icon; as icon) { <img [roItemIcon]="icon" alt="" /> }
                   <span class="lvl">+{{ slot.level }}</span>
                 </div>
               }
@@ -89,7 +90,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
         @for (item of runItems()!; track item.id) {
           <div class="run-slot" [attr.data-item]="item.id" tabindex="0"
             [attr.aria-label]="item.id | translate" [roQualityTooltip]="item.tooltip ?? { title: item.id | translate }">
-            <img [src]="item.icon" alt="" />
+            <img [roItemIcon]="item.icon" alt="" />
             @if (item.level > 0) {
               <span class="lvl">+{{ item.level }}</span>
             }

@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import {
   ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, OnDestroy, OnInit, output, signal,
 } from '@angular/core';
@@ -27,7 +28,7 @@ const REDUCED_MOTION_MS = 150;
 /** 原作 ml、Gw 與 _b 的選卡呈現。所有選卡操作都交給戰鬥控制器。 */
 @Component({
   selector: 'level-up-picker',
-  imports: [TranslatePipe, RoQualityTooltipDirective, SkillTooltipDirective, StatDeltaRowsComponent],
+  imports: [RoItemIconDirective, TranslatePipe, RoQualityTooltipDirective, SkillTooltipDirective, StatDeltaRowsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKeydown($event)' },
   templateUrl: './level-up-picker.component.html',

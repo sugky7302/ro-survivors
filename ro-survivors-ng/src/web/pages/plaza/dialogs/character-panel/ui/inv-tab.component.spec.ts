@@ -95,8 +95,10 @@ it('C5 不預選物品、已裝備 E 徽章、背包標題與詞綴明細', asyn
   expect(root.querySelector('.browse-detail')?.textContent).toContain('Selecciona un objeto');
   expect(root.querySelector('.box-title h2')?.textContent).toContain('Mi inventario');
   expect(root.querySelector('.box-title .inv-count')?.textContent).toBe('2');
-  // E 徽章
-  expect(root.querySelector('[data-uid="w1"] ro-gear-icon .equipped')?.textContent).toBe('E');
+  const slot = root.querySelector('[data-uid="w1"] ro-gear-icon')!;
+  expect(slot.querySelector('img')?.getAttribute('src')).toContain('1104.webp');
+  expect(slot.querySelector('.badge.equipped')?.textContent).toBe('E');
+  expect(slot.querySelector('.badge.refine')?.textContent).toBe('+3');
   // 選取已裝備武器
   root.querySelector<HTMLButtonElement>('[data-uid="w1"]')!.click();
   fixture.detectChanges();

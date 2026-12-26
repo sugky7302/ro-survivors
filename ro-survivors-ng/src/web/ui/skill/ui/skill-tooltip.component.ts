@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService, type TranslationArgs } from '@web/adapters/locale';
@@ -11,12 +12,12 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
 @Component({
   selector: 'ro-skill-tooltip',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [RoItemIconDirective, TranslatePipe],
   host: { role: 'tooltip', popover: 'manual' },
   template: `
     @if (placement() === 'above') {
       <header class="st-head quality-on-dark">
-        @if (icon(); as url) { <img [src]="url" alt="" /> }
+        @if (icon(); as url) { <img [roItemIcon]="url" alt="" /> }
         <div>
           <b [class.quality-badge]="data().quality != null" [attr.data-quality]="data().quality">{{ name() }} @if (originalName(); as original) { <span>({{ original }})</span> }</b>
           <small>{{ subtitle() }}</small>

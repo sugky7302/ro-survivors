@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
 
-import { SPRITE_NEAR_BIAS, placeUprightBillboard } from './sprite-billboard';
+import { SpriteBillboard, SPRITE_NEAR_BIAS, placeUprightBillboard } from './sprite-billboard';
 
 /** 建立俯視鏡頭，回傳鏡頭與其視線方向，供直立擺放的斷言使用。 */
 function topDownCamera(pitch: number, yaw: number): { camera: THREE.PerspectiveCamera; back: THREE.Vector3 } {
@@ -51,4 +51,19 @@ it('同層精靈共用偏量，圖層越靠前越接近鏡頭', () => {
   placeUprightBillboard(pet, camera, 10, 0, 10, 0);
   placeUprightBillboard(front, camera, 10, 0, 10, 3);
   expect(front.position.clone().sub(pet.position).dot(back)).toBeCloseTo(1.8);
+});
+
+it('高清地面圖示使用平滑縮放，維持原本的中心與世界尺寸', () => {
+  const image = { width: 96, height: 96 } as HTMLImageElement;
+  const billboard = new SpriteBillboard(image, 1);
+  billboard.setSmoothIcon(image, 24);
+  const mesh = billboard.object3d;
+  const texture = (mesh.material as THREE.MeshBasicMaterial).map!;
+  expect(texture.minFilter).toBe(THREE.LinearMipmapLinearFilter);
+  expect(texture.magFilter).toBe(THREE.LinearFilter);
+  expect(texture.generateMipmaps).toBe(true);
+  expect([...mesh.geometry.getAttribute('position').array]).toEqual([
+    -12, 12, 0, 12, 12, 0, -12, -12, 0, 12, -12, 0,
+  ]);
+  billboard.dispose();
 });

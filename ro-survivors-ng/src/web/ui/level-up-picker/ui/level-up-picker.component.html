@@ -34,7 +34,7 @@
               }"
               tooltipPlacement="above">
               @if (slot.icon) {
-                <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate" />
+                <img [roItemIcon]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate" />
               }
               <small class="lvl">{{ slot.level }}</small>
             </span>
@@ -62,7 +62,7 @@
               @switch (slot.state) {
                 @case ('filled') {
                   @if (slot.icon) {
-                    <img [src]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate: slot.nameArgs" />
+                    <img [roItemIcon]="iconUrl(slot.icon)" [alt]="slot.nameKey | translate: slot.nameArgs" />
                   }
                   <span class="run-refine">+{{ slot.level ?? 0 }}</span>
                 }
@@ -104,7 +104,7 @@
                 <span class="pk-ribbon"><span>{{ fresh | translate }}</span></span>
               }
               @if (card.icon) {
-                <span class="pk-art"><img [src]="iconUrl(card.icon)" alt="" /></span>
+                <span class="pk-art"><img [roItemIcon]="iconUrl(card.icon)" alt="" /></span>
               }
               <span class="pk-copy">
                 <span class="pk-title-band">

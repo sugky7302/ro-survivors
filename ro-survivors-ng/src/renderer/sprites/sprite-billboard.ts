@@ -124,6 +124,20 @@ export class SpriteBillboard {
     return this.mesh;
   }
 
+  /** 以指定的邏輯寬度顯示置中的獨立圖示。平滑取樣只套用於此精靈自有的貼圖。 */
+  setSmoothIcon(image: HTMLImageElement, logicalWidth: number): void {
+    this.setTexture(image);
+    if (this.disposed || !this.texture) return;
+    this.texture.generateMipmaps = true;
+    this.texture.minFilter = THREE.LinearMipmapLinearFilter;
+    this.texture.magFilter = THREE.LinearFilter;
+    this.texture.needsUpdate = true;
+    this.setFrame({
+      x: 0, y: 0, w: image.width, h: image.height, originX: image.width / 2, originY: image.height / 2,
+      atlasScale: logicalWidth / image.width,
+    });
+  }
+
   /** 更新圖集。傳入共用貼圖時，呼叫端須保留貼圖至所有精靈釋放後。 */
   setTexture(image: HTMLImageElement | HTMLCanvasElement, sharedTexture?: THREE.Texture): void {
     if (this.disposed) return;

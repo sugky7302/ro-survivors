@@ -634,7 +634,7 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
         box-shadow: none;
       }
 
-      .grid-cell img, .gear-cell ro-gear-icon img {
+      .mat-cell > img {
         width: 28px;
         height: 28px;
         image-rendering: pixelated;
@@ -647,11 +647,22 @@ const MATERIAL_REFINE_ORES: ReadonlySet<number> = new Set([1010, 1011, 984, 985]
         inset: auto 3px 3px auto;
       }
 
-      .gear-cell ro-gear-icon .refine { color: var(--ro-blue-3); background: transparent; }
       .gear-cell ro-gear-icon .fresh { top: 5px; right: 5px; }
       .gear-cell ro-gear-icon:has(.locked) .fresh { right: 16px; }
       .gear-cell[aria-pressed=true]::after { content: '✓'; position: absolute; top: 0; left: 0; background: #245896; color: white; }
-      .mat-cell .badge { position: absolute; right: 2px; bottom: 1px; font-size: 10px; font-weight: 900; }
+      .mat-cell .badge {
+        position: absolute;
+        right: 2px;
+        bottom: 1px;
+        padding-inline: 2px;
+        border-radius: 3px;
+        background: #151b25e8;
+        box-shadow: 0 0 0 1px #ffffffa6;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 900;
+        line-height: 1.2;
+      }
       .inv-bottom { margin-top: auto; padding-top: 3px; }
       .bulk-list { max-height: 24vh; overflow: auto; }
       .muted-empty { grid-column: 1 / -1; text-align: center; }
