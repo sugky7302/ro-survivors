@@ -53,10 +53,10 @@ export class WizardTalentVisuals {
         addThunderIceNeedleVisual(group, this.ground, x, y, targetX, targetY, fx === 'fx_trial_needle_contact');
         break;
       case 'fx_trial_double_page_chant':
-        motion = addDoublePageChantVisual(group, this.ground, x, y, targetX ?? x, targetY ?? y, radius > 30, this.camera);
+        motion = addDoublePageChantVisual(group, this.ground, x, y, this.camera);
         break;
       case 'fx_trial_page_contact':
-        addDoublePageContactVisual(group, this.ground, x, y, targetX ?? x, targetY ?? y);
+        addDoublePageContactVisual(group, this.ground, x, y, targetX ?? x, targetY ?? y, radius > 30, this.camera);
         break;
       default: return false;
     }

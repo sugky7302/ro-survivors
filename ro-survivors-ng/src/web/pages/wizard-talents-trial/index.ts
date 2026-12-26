@@ -28,7 +28,7 @@ function resetWizardTrial(storage: StoragePort): void {
     job: 'mage', name: '試玩巫師', slot: 0, look: DEFAULT_CHARACTER_LOOK,
     stats: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 },
   }, { id: TRIAL_CHARACTER, createdAt: 0, characters: [] });
-  const staff = createStarterGear('trial-staff', 1604, novice.id);
+  const staff = { ...createStarterGear('trial-staff', 1604, novice.id), refine: 5 };
   const armor = { ...createStarterGear('trial-coat', 2308, novice.id), refine: 7 };
   const garment = { ...createStarterGear('trial-mantle', 2504, novice.id), refine: 7 };
   const shoes = { ...createStarterGear('trial-boots', 2406, novice.id), refine: 7 };
@@ -40,7 +40,7 @@ function resetWizardTrial(storage: StoragePort): void {
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([character]));
   storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ inventory: [staff, armor, garment, shoes] }));
   storage.write(DIFFICULTY_STORAGE_KEY, JSON.stringify({
-    ...DEFAULT_DIFFICULTY, count: 2.6, damage: 0.72, hp: 2.5, speed: 1.18, events: 1.4, bank: 1,
+    ...DEFAULT_DIFFICULTY, count: 2.6, damage: 1.2, hp: 2.5, speed: 1.25, events: 1.4, bank: 1,
   }));
   storage.write(SETTINGS_KEY, JSON.stringify({ music: 0, ambient: 0, sfx: 0.42 }));
 }

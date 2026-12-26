@@ -12,18 +12,18 @@ export function planDoublePageChant(
   const second = nearestWizardTarget(host, origin, 380, main.id);
   const target = second ?? main;
   host.events.push({
-    type: 'fx', ...origin, targetX: target.x, targetY: target.y, radius: second ? 25 : 35,
-    durationMs: DOUBLE_PAGE_FLIGHT_MS + 290, fx: 'fx_trial_double_page_chant',
+    type: 'fx', ...origin, radius: second ? 25 : 35,
+    durationMs: DOUBLE_PAGE_FLIGHT_MS + 370, fx: 'fx_trial_double_page_chant',
   });
   return { dueMs: host.elapsedMs + DOUBLE_PAGE_FLIGHT_MS, targetId: target.id, x: target.x, y: target.y,
-    fromX: origin.x, fromY: origin.y, rawDamage };
+    fromX: origin.x, fromY: origin.y, rawDamage, ...(!second && { combined: true }) };
 }
 
 /** 落地時以重查結果發出命中效果與數字。第二頁永遠只結算一發。 */
 export function impactDoublePageChant(host: WizardTalentHost, strike: WizardTalentStrike, target: SkillTargetRef): void {
   host.events.push(
     { type: 'fx', x: target.x, y: target.y, targetX: strike.fromX, targetY: strike.fromY,
-      radius: 29, durationMs: 360, fx: 'fx_trial_page_contact' },
+      radius: strike.combined ? 35 : 25, durationMs: 540, fx: 'fx_trial_page_contact' },
     { type: 'sfx', sound: 'ef_firehit', volume: 0.62, limit: 1 },
   );
   dealWizardTalentHit(host, target, 'firebolt', 'doublePageChant', 'fire', strike.rawDamage, { x: strike.fromX, y: strike.fromY });

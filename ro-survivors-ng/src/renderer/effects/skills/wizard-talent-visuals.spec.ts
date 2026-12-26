@@ -34,13 +34,15 @@ it('減少動態保留書頁和火箭。過期與卸載釋放網格幾何與材�
     radius: 25, durationMs: 490 });
   const book = layer.getObjectByName('wizard-double-page-book')!;
   expect(book.position.toArray()).toEqual([56, 59, 0]);
+  visual.add({ fx: 'fx_trial_page_contact', x: 130, y: 80, targetX: 0, targetY: 0, radius: 25, durationMs: 540 });
   const arrow = layer.getObjectByName('wizard-page-arrow') as Mesh<never, MeshBasicMaterial>;
   const start = arrow.position.clone();
   const material = vi.spyOn(arrow.material, 'dispose');
   const geometry = vi.spyOn(arrow.geometry, 'dispose');
   visual.update(100, 0.5);
   expect(arrow.position.toArray()).toEqual(start.toArray());
-  expect(arrow.material.opacity).toBeCloseTo(0.455);
+  expect(arrow.position.toArray()).toEqual([130, 34, 80]);
+  expect(arrow.material.opacity).toBeCloseTo(0.48);
   visual.update(500, 1);
   expect(layer.children).toHaveLength(0);
   expect(material).toHaveBeenCalledOnce();
