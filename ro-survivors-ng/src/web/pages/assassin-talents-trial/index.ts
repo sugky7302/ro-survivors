@@ -50,16 +50,21 @@ export function resetAssassinTrial(storage: StoragePort): void {
     </main>
   `,
   styles: `
-    :host { display: grid; min-height: 100dvh; place-items: center; }
-    main { box-sizing: border-box; display: grid; justify-items: start; gap: 1rem; width: min(100%, 34rem); padding: 1.25rem; }
-    h1 { margin: 0; }
+    :host { display: grid; min-height: 100dvh; place-items: center; background: var(--ro-menu-backdrop); }
+    main { box-sizing: border-box; display: grid; justify-items: start; gap: 1rem; width: min(100% - 1rem, 34rem);
+      padding: 1.25rem; background: var(--ro-panel); border: 1px solid var(--ro-border); border-radius: var(--radius-window); }
+    h1 { margin: 0; color: var(--ro-blue-3); font-size: var(--fs-2xl); }
+    button { min-height: 44px; }
+    button:focus-visible { outline: 2px solid var(--ro-blue-3); outline-offset: 2px; }
     [role="group"] { display: grid; gap: .5rem; width: 100%; }
-    .talent { display: flex; align-items: center; gap: 1rem; padding: .8rem; text-align: start; color: inherit;
-      background: #242021; border: 1px solid #605351; border-radius: .35rem; cursor: pointer; }
-    .talent[aria-pressed="true"] { border-color: #e7b97e; background: #3c2927; }
+    .talent { display: flex; align-items: center; gap: 1rem; padding: .8rem; text-align: start; color: var(--ro-text);
+      background: var(--ro-surface); border: 1px solid var(--ro-border); border-radius: var(--radius-btn); cursor: pointer; }
+    .talent[aria-pressed="true"] { border-color: var(--ro-blue-2); background: var(--ro-selected);
+      box-shadow: inset 0 0 0 2px var(--ro-blue-2); }
     .talent img { flex: 0 0 auto; image-rendering: pixelated; }
     .talent span { display: grid; gap: .25rem; }
-    .talent small { color: #ebd9c8; }
+    .talent strong { color: var(--ro-blue-3); font-size: var(--fs-xl); }
+    .talent small { font-size: var(--fs-lg); line-height: 1.5; }
   `,
 })
 export class AssassinTalentsTrialPage {
