@@ -277,8 +277,14 @@ export function bindBattleScene(services: BattleRenderServices,
     preloadIronwall(state: BattleState): void {
       const { x, y, facingX, facingY } = state.player;
       const landing = { x: x + facingX * 65, y: y + facingY * 65 };
-      this.render(state, [{ type: 'fx', fx: 'fx_ironwall_land', ...landing, radius: 55 }],
-        undefined, { deltaMs: 16, speed: 1 });
+      const timing = { deltaMs: 16, speed: 1 };
+      this.render(state, [{
+        type: 'fx', fx: 'fx_ironwall_throw', x, y, radius: 40, targetX: landing.x, targetY: landing.y,
+      }], undefined, timing);
+      this.render(state, [
+        { type: 'fx', fx: 'fx_ironwall_land', ...landing, radius: 55 },
+        { type: 'fx', fx: 'fx_ironwall_chip', ...landing, radius: 22, targetX: landing.x + 35, targetY: landing.y },
+      ], undefined, timing);
       this.ironwallVisuals?.clear();
     }
 
