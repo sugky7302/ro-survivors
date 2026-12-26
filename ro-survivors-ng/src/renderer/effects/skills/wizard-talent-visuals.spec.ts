@@ -1,9 +1,13 @@
-import { Group, InstancedMesh, Matrix4, Mesh, type MeshBasicMaterial, type ShaderMaterial } from 'three';
+import { CanvasTexture, Group, InstancedMesh, Matrix4, Mesh, type MeshBasicMaterial, type ShaderMaterial } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { iceRootSupport } from './ice-prison-visuals';
+import { NeedleStrAtlas } from './thunder-needle-str';
 import { WizardTalentVisuals } from './wizard-talent-visuals';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 it('六根冰柱各自取樣坡面，合攏後停頓，再由碎冰接續', () => {
   const scene = new Group();
@@ -83,29 +87,72 @@ it('雙頁書採用完整的地表高度，翻頁與火箭分開送出音效', (
   expect(visual.drainCues()).toEqual(['battle/talent-page-cast.wav']);
   expect(arrow.visible).toBe(true);
   const material = vi.spyOn(arrow.material, 'dispose');
-  visual.update(730, 1);
+  visual.update(530, 1);
+  expect(book.scale.x).toBeLessThan(51);
+  expect(book.children[0]!.rotation.z).toBeLessThan(-1);
+  visual.update(180, 1);
   expect(layer.children).toHaveLength(0);
   expect(material).toHaveBeenCalledOnce();
   expect(visual.drainCues()).toHaveLength(0);
   visual.dispose();
 });
 
-it('冰針先插入並預警。落雷首格才點亮主幹並交付雷聲', () => {
-  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+it('原作電光與冰針同格亮起，沿線切換貼圖，兩個聲部只交付一次', () => {
+  const motion = { matches: false };
+  vi.stubGlobal('matchMedia', () => motion);
+  const frames = Array.from({ length: 4 }, (_, i) => ({
+    u: i / 4, v: 0, du: .25, dv: 1, width: 95, height: 256,
+  }));
+  const texture = new CanvasTexture(document.createElement('canvas'));
+  vi.spyOn(NeedleStrAtlas.prototype, 'prepare').mockReturnValue({
+    texture, trunk: frames, field: frames, links: frames, bursts: frames,
+  });
   const layer = new Group();
   const visual = new WizardTalentVisuals(layer, () => 0);
-  visual.add({ fx: 'fx_trial_thunder_ice_needle', x: 10, y: 20, radius: 56,
+  visual.add({ fx: 'fx_trial_thunder_ice_needle', x: 10, y: 20, radius: 56, durationMs: 710,
     points: [{ x: 10, y: 20 }, { x: 120, y: 70 }, { x: 180, y: 84 }] });
-  expect(layer.children[0]!.children.filter(child => child.name === 'thunder-needle-hit')).toHaveLength(3);
+  const bolt = layer.getObjectByName('thunder-needle-trunk') as Mesh;
+  const uv = bolt.geometry.getAttribute('uv');
   expect(layer.getObjectByName('thunder-bridge-needle')).toBeDefined();
-  const bolt = layer.getObjectByName('thunder-needle-trunk')!;
-  expect(bolt.visible).toBe(false);
-  visual.update(70, 1);
-  expect(visual.drainCues()).toEqual(['battle/talent-needle-ice.wav']);
-  visual.update(175, 1);
   expect(bolt.visible).toBe(true);
-  expect(visual.drainCues()).toEqual(['battle/talent-needle-thunder.wav']);
+  expect(uv.getX(0)).toBe(0);
+  visual.update(17, 1);
+  expect(visual.drainCues()).toEqual(['battle/talent-needle-ice.wav', 'battle/talent-needle-thunder.wav']);
+  visual.update(105, 1);
+  expect(uv.getX(0)).toBe(.5);
+  motion.matches = true;
+  visual.update(60, 1);
+  expect(uv.getX(0)).toBe(.25);
+  visual.update(100, 1);
+  expect(uv.getX(0)).toBe(.25);
+  visual.update(153, 1);
+  expect(bolt.visible).toBe(false);
+  expect(visual.drainCues()).toEqual([]);
   expect(visual.add({ fx: 'fx_coldbolt', x: 10, y: 20, radius: 40 })).toBe(false);
   visual.dispose();
+  texture.dispose();
   expect(layer.children).toHaveLength(0);
+});
+
+it('雙頁法術彈在接觸當格抵達模擬最後解析的兩個落點', () => {
+  const layer = new Group();
+  const visual = new WizardTalentVisuals(layer, () => 0);
+  visual.add({ fx: 'fx_trial_double_page_chant', x: 0, y: 0, radius: 60, durationMs: 730,
+    points: [{ x: 100, y: 100 }, { x: 200, y: 100 }] });
+  visual.update(16, 1);
+  visual.update(280, 1);
+
+  visual.add({ fx: 'fx_trial_page_contact', x: 130, y: 145, radius: 60, durationMs: 580,
+    points: [{ x: 130, y: 145 }, { x: 170, y: 183 }] });
+  visual.update(24, 1);
+  const spells = layer.getObjectByName('wizard-page-magic') as InstancedMesh;
+  const transform = new Matrix4();
+  spells.getMatrixAt(5, transform);
+  expect(transform.elements.slice(12, 15)).toEqual([130, 30, 145]);
+  spells.getMatrixAt(6, transform);
+  expect(transform.elements.slice(12, 15)).toEqual([170, 30, 183]);
+  expect(layer.getObjectByName('wizard-page-contact')!.visible).toBe(true);
+  visual.update(16, 1);
+  expect(layer.getObjectByName('wizard-page-arrow')!.visible).toBe(false);
+  visual.dispose();
 });

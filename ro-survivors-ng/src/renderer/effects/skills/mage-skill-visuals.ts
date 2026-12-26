@@ -1295,6 +1295,13 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       return pending;
     }
 
+    /** 借用已預載的原作雷系素材。未就緒時由天賦在下一格重試。 */
+    protected needleStrSources(): readonly [StrAnimationAsset, StrAnimationAsset] | undefined {
+      const lightning = this.readyStr.get('str_lightning'), storm = this.readyStr.get('str_thunderstorm');
+      if (lightning && storm) return [lightning, storm];
+      return undefined;
+    }
+
     /** 將特效放在世界座標，並支援從指定時間開始播放。 */
     private addStr(id: string, point: Point, scale: number, options?: StrVisualOptions): void {
       if (!this.manifest.str?.[id]) return;

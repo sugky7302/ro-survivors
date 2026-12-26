@@ -47,7 +47,8 @@ export function bindBattleRenderer(
       const [group, , ground, camera] = args;
       this.assassinTalents = new AssassinTalentVisuals(group, ground, camera,
         () => readFxQuality() === 'low', () => this.fileTexture('tex_lens1'));
-      this.wizardTalents = new WizardTalentVisuals(group, ground, camera, () => readFxQuality() === 'low');
+      this.wizardTalents = new WizardTalentVisuals(group, ground, camera, () => readFxQuality() === 'low',
+        () => this.needleStrSources());
       this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, () => this.fileTexture('tex_bigbang'));
     }
 

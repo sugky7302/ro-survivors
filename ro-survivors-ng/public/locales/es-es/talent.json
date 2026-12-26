@@ -6,7 +6,7 @@
   },
   "icePrison": {
     "name": "Prisión de cristal",
-    "description": "La Flecha de hielo levanta cuatro pilares que dañan e inmovilizan a los enemigos cercanos."
+    "description": "La Flecha de hielo levanta seis grupos de pilares de hielo que dañan e inmovilizan a los enemigos cercanos."
   },
   "thunderIceNeedle": {
     "name": "Aguja de trueno",
@@ -14,7 +14,7 @@
   },
   "doublePageChant": {
     "name": "Hechizo a dos páginas",
-    "description": "Al terminar de lanzar Descarga de Fuego, dos grimorios disparan al objetivo inicial y a la amenaza más cercana."
+    "description": "Al terminar de lanzar Descarga de Fuego, las dos páginas de un grimorio disparan al objetivo inicial y a la amenaza más cercana."
   },
   "gunpowderBash": {
     "name": "Golpe de pólvora",

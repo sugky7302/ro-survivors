@@ -1,9 +1,11 @@
 import { type Camera, Group, InstancedMesh, Mesh, ShaderMaterial } from 'three';
-import { addDoublePageChantVisual, addDoublePageContactVisual, PAGE_CAST_MS, type WizardCeiling } from './double-page-chant-visuals';
+import { addDoublePageChantVisual, addDoublePageContactVisual, PAGE_CAST_MS, type DoublePageChantVisual, type WizardCeiling } from './double-page-chant-visuals';
 import { DoublePageModelCache } from './double-page-book-model';
 import { addIcePrisonVisual, ICE_PRISON_DISPLAY_MS } from './ice-prison-visuals';
 import { IcePrisonModelCache } from './ice-prison-model';
 import { addThunderIceNeedleVisual, NEEDLE_BOLT_MS } from './thunder-ice-needle-visuals';
+import { NeedleStrAtlas } from './thunder-needle-str';
+import type { StrAnimationAsset } from '../../resources/str.types';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
 /** 冰牢扣血後留給冰柱完成圍合的呈現時間。 */
@@ -42,6 +44,7 @@ interface WizardVisual {
   readonly group: Group;
   readonly durationMs: number;
   readonly motion?: WizardEffectMotion;
+  readonly land?: DoublePageChantVisual['land'];
   elapsedMs: number;
   startsAtPaint?: boolean;
   cueIndex: number;
@@ -50,6 +53,7 @@ interface WizardVisual {
 /** 使用戰場的技能圖層接收天賦事件，離場或效果結束就釋放網格。 */
 export class WizardTalentVisuals {
   private readonly active: WizardVisual[] = [];
+  private readonly needleAtlas = new NeedleStrAtlas();
   private readonly iceModels = new IcePrisonModelCache();
   private readonly bookModels = new DoublePageModelCache();
   private bookTerrain?: WizardCeiling;
@@ -59,7 +63,8 @@ export class WizardTalentVisuals {
 
   /** 借用地形取樣。每個效果自行管理網格資源。 */
   constructor(private readonly parent: Group, private readonly ground: WizardGround, private readonly camera?: Camera,
-    private readonly lowIceQuality: () => boolean = () => false) {}
+    private readonly lowIceQuality: () => boolean = () => false,
+    private readonly needleSources?: () => readonly [StrAnimationAsset, StrAnimationAsset] | undefined) {}
 
   /** 預先載入場景共用的冰柱，不等待下載完成。 */
   preloadIcePrison(): void {
@@ -86,6 +91,7 @@ export class WizardTalentVisuals {
     const group = new Group();
     group.name = fx;
     let motion: WizardEffectMotion | undefined;
+    let land: DoublePageChantVisual['land'] | undefined;
     switch (fx) {
       case 'fx_trial_ice_prison_close':
       case 'fx_trial_ice_prison':
@@ -101,15 +107,24 @@ export class WizardTalentVisuals {
       case 'fx_trial_thunder_ice_needle':
         motion = addThunderIceNeedleVisual(group, this.ground, x, y,
           points.length > 0 ? points : targetX === undefined || targetY === undefined ? [{ x, y }] : [{ x, y }, { x: targetX, y: targetY }],
-          this.iceModels.current, this.camera, this.lowIceQuality());
+          this.iceModels.current, this.camera, this.lowIceQuality(),
+          () => this.needleAtlas.prepare(this.needleSources?.()));
         break;
-      case 'fx_trial_double_page_chant':
-        motion = addDoublePageChantVisual(group, this.ground, x, y, points, this.camera,
+      case 'fx_trial_double_page_chant': {
+        const cast = addDoublePageChantVisual(group, this.ground, x, y, points, this.camera,
           this.bookModels.current, this.bookTerrain, this.lowIceQuality());
+        motion = cast.update;
+        land = cast.land;
         break;
-      case 'fx_trial_page_contact':
-        motion = addDoublePageContactVisual(group, this.ground, points.length > 0 ? points : [{ x, y }]);
+      }
+      case 'fx_trial_page_contact': {
+        const impacts = points.length > 0 ? points : [{ x, y }];
+        // 這個短效果不會和下一次詠唱重疊。以最後命中點校正彈道結束的位置。
+        this.active.find(effect => effect.land)?.land?.(impacts);
+        motion = addDoublePageContactVisual(group, this.ground, impacts, this.camera,
+          this.bookTerrain, this.lowIceQuality());
         break;
+      }
       default: return false;
     }
     motion?.(0, this.reducedMotion?.matches ?? false);
@@ -117,8 +132,8 @@ export class WizardTalentVisuals {
     // 預備晶柱保留到同一個聲畫接觸事件抵達。
     const lifespan = fx === 'fx_trial_ice_prison' ? ICE_PRISON_DISPLAY_MS :
       (durationMs ?? 450) + (fx === 'fx_trial_ice_prison_close' ? ICE_PRISON_PRESENTATION_MS : 0);
-    this.active.push({ group, durationMs: lifespan, motion, elapsedMs: 0, cueIndex: 0,
-      startsAtPaint: fx === 'fx_trial_ice_prison' || Boolean(SOUND_TIMELINE[fx]) });
+    this.active.push({ group, durationMs: lifespan, motion, land, elapsedMs: 0, cueIndex: 0,
+      startsAtPaint: fx === 'fx_trial_ice_prison' || fx === 'fx_trial_page_contact' || Boolean(SOUND_TIMELINE[fx]) });
     return true;
   }
 
@@ -162,6 +177,7 @@ export class WizardTalentVisuals {
     for (const { group } of this.active) if (group.parent) this.release(group);
     this.active.length = 0;
     this.iceModels.dispose();
+    this.needleAtlas.dispose();
     this.bookModels.dispose();
     this.cues.length = 0;
     this.iceCastModel = undefined;
