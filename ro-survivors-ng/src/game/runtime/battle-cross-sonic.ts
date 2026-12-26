@@ -84,10 +84,10 @@ export function tickCrossSonic(host: AssassinBattleHost): void {
   const damage = Math.floor(combo.damage * (combo.step + 1) / 8) - Math.floor(combo.damage * combo.step / 8);
   host.events.push(
     { type: 'fx', fx: 'fx_cross_sonic', x: unit.x, y: unit.y, radius: 96, angle: strikeAngle, durationMs: 550,
-      assassinEcho: { lane: side ? 'right' : 'left',
+      assassinEcho: { lane: side ? 'right' : 'left', strikeIndex: combo.step,
         x: unit.x - Math.sin(angle) * flank, y: unit.y + Math.cos(angle) * flank,
         fromX: host.playerX, fromY: host.playerY, ...(combo.step === 7 && { finale: true as const }) } },
-    { type: 'sfx', sound: 'talentCrossSonicImpact', volume: combo.step === 7 ? 0.78 : 0.54, limit: 3 },
+    { type: 'sfx', sound: 'talentCrossSonicImpact', volume: 0.49 + combo.step * 0.045, limit: 3 },
   );
   // 同一敵人累計八刀的浮字。續玩時只為剩下未呈現的段數建立一組新浮字。
   let series = hitNumbers.get(combo);

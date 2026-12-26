@@ -12,6 +12,7 @@ interface AssassinImpact {
   readonly y: number;
   readonly radius: number;
   readonly angle: number;
+  readonly strength: number;
   readonly mark: ReturnType<typeof impactGroundMark>;
   readonly particles?: ImpactParticles;
   age: number;
@@ -67,12 +68,23 @@ export class AssassinTalentVisuals {
   /** 顯示已成交的接觸。非刺客事件交回既有技能圖層。 */
   add(event: AssassinFx): boolean {
     switch (event.fx) {
-      case 'fx_cross_sonic': drawCrossSonic(this, event); this.impact(event, CROSS, 44); return true;
+      case 'fx_cross_sonic': drawCrossSonic(this, event); this.impact(event, CROSS, 46 + (event.assassinEcho?.strikeIndex ?? 0) * 3); return true;
       case 'fx_venom_fangs': drawVenomFangs(this, event); this.impact(event, VENOM, 55); return true;
       case 'fx_assassin_ready':
+        if (event.radius === 0) {
+          this.stamp(event.x, event.y, 30, 190, [
+            { shape: polygon([[3, -7], [53, -23], [143, -15], [180, 2], [119, 0], [43, -1]]),
+              color: 0x992fdf, opacity: 0.84 },
+            { shape: polygon([[9, -6], [54, -19], [147, -13], [176, 1], [119, -6], [54, -7]]),
+              color: 0xaed035, opacity: 0.96 },
+            { shape: polygon([[27, -7], [55, -15], [145, -11], [172, 0], [118, -8], [55, -10]]),
+              color: 0xf1ffbd, opacity: 0.97 },
+          ], event.angle, { holdMs: 48 });
+          return true;
+        }
         this.stamp(event.x, event.y, 36, event.durationMs ?? 130, [
           { shape: polygon([[-38, -4], [15, -2], [30, 0], [12, 3], [-38, 1]]),
-            color: event.radius === 0 ? 0xd3ee84 : 0xdceaff, opacity: 0.75 },
+            color: 0xdceaff, opacity: 0.75 },
         ], event.angle, { holdMs: 20, detail: true });
         return true;
       case 'fx_venom_fangs_burst': drawVenomBurst(this, event); return true;
@@ -163,9 +175,10 @@ export class AssassinTalentVisuals {
     if (this.impacts.length === 4) this.releaseImpact(this.impacts.shift()!);
     const { x, y } = event;
     const mark = impactGroundMark(this.group, this.ground, x, y, radius, 'ember', tint.ground);
-    const particles = !this.lowQuality() && !this.reduced?.matches && (event.fx !== 'fx_cross_sonic' || event.assassinEcho?.finale)
+    const particles = !this.lowQuality() && !this.reduced?.matches
       ? new ImpactParticles(this.group, 'ember', this.camera, tint) : undefined;
-    this.impacts.push({ x, y, radius, angle: event.angle ?? 0, mark, particles, age: 0 });
+    const strength = event.fx === 'fx_cross_sonic' ? 0.65 + (event.assassinEcho?.strikeIndex ?? 0) * 0.05 : 1;
+    this.impacts.push({ x, y, radius, angle: event.angle ?? 0, strength, mark, particles, age: 0 });
   }
 
   /** 碎片及地面痕跡淡出時與刀光使用相同的暫停規則。 */
@@ -182,7 +195,7 @@ export class AssassinTalentVisuals {
       impact.mark.material.uniforms['time']!.value = t;
       impact.mark.material.uniforms['alpha']!.value = opacity * (1 - t) * 0.52;
       impact.particles?.update(impact.x, impact.y, this.ground, impact.radius, t * 1.7, (t - 0.12) * 1.1,
-        this.lowQuality() ? 0 : opacity * 0.64, this.reduced?.matches === true, impact.angle);
+        this.lowQuality() ? 0 : opacity * impact.strength * 0.87, this.reduced?.matches === true, impact.angle);
     }
   }
 

@@ -135,9 +135,10 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       private readonly cameraYaw: () => number,
       private readonly reducedMotion: () => boolean,
       renderer?: THREE.WebGLRenderer,
+      private readonly lowFxQuality = () => false,
     ) {
-      this.assassinPaperdolls = new AssassinPaperdolls(scene, camera, groundHeight, cameraYaw);
       this.playerTextures = new PlayerPaperdollTextures(renderer);
+      this.assassinPaperdolls = new AssassinPaperdolls(scene, camera, groundHeight, cameraYaw, this.playerTextures);
       this.petBillboard.object3d.visible = false;
       this.scene.add(this.petBillboard.object3d);
     }
@@ -332,7 +333,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       }
       this.renderShield(player, ground, mantle);
       this.renderMirror(state, now, cinematic);
-      this.assassinPaperdolls.update(this.appearance, now, this.reducedMotion(), cinematic || player.dead);
+      this.assassinPaperdolls.update(this.appearance, now, this.reducedMotion(), cinematic || player.dead, this.lowFxQuality());
       this.petBillboard.object3d.visible = false;
       const petPose = state.pet;
       if (pet && petPose && !player.dead) {

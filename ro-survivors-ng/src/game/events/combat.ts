@@ -158,6 +158,8 @@ export type CombatEvent =
         readonly fromX: number;
         readonly fromY: number;
         readonly windingMs?: number;
+        /** 八方音速用零起算的連斬順序安排刀光與打擊層次。 */
+        readonly strikeIndex?: number;
         readonly finale?: true;
       };
       /** 依實際攻擊順序排列的世界落點。只供多點特效重建路徑。 */

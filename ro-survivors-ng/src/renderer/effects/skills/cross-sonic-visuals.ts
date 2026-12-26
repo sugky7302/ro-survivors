@@ -1,38 +1,61 @@
-import { Shape } from 'three';
-import { polygon, type AssassinFx, type AssassinFxCanvas } from './assassin-fx-art';
+import { Path, Shape } from 'three';
+import { polygon, type AssassinFx, type AssassinFxCanvas, type AssassinFxPiece } from './assassin-fx-art';
 
-/** 以帶缺口的刀背勾勒單次斬擊。較短的內刃留出受擊者的輪廓。 */
-function blade(scale: number): Shape {
+/** 斬線的刀腹向外拋開。各色層共用刃尖和接觸方向。 */
+function blade(length: number, width: number, offset = 0): Shape {
   const shape = new Shape();
-  shape.moveTo(-72 * scale, -16 * scale);
-  shape.quadraticCurveTo(-19 * scale, 43 * scale, 80 * scale, 13 * scale);
-  shape.lineTo(48 * scale, 9 * scale);
-  shape.lineTo(28 * scale, 14 * scale);
-  shape.quadraticCurveTo(-16 * scale, 14 * scale, -72 * scale, -16 * scale);
+  shape.moveTo(-length, -19 + offset);
+  shape.quadraticCurveTo(-20, 25 + width + offset, length, 16 + offset);
+  shape.quadraticCurveTo(-18, 25 - width * 0.5 + offset, -length, -19 + offset);
   shape.closePath();
   return shape;
 }
 
-/** 交替使用冷暖刀光。上一刀只保留薄殘光，避免相鄰方向疊成亮塊。 */
+/** 抽出衝擊環的中心，露出受擊者與浮字。 */
+function shockEdge(radius: number, inner: number): Shape {
+  const shape = new Shape();
+  shape.absellipse(0, 0, radius, radius * 0.58, 0, Math.PI * 2, false, 0);
+  const hole = new Path();
+  hole.absellipse(0, 0, inner, inner * 0.58, 0, Math.PI * 2, true, 0);
+  shape.holes.push(hole);
+  return shape;
+}
+
+/** 保留各刀的有色外緣至後半段。白熱核心和接觸星芒只在當刀點亮。 */
 export function drawCrossSonic(view: AssassinFxCanvas, event: AssassinFx): void {
   const angle = event.angle ?? 0;
+  const step = event.assassinEcho?.strikeIndex ?? 0;
+  const finale = event.assassinEcho?.finale === true;
   const violet = event.assassinEcho?.lane === 'right';
-  const hue = violet ? 0xb3a0ff : 0xffbd79;
+  const tint = violet ? 0xb293ff : 0xffa343;
+  const shade = violet ? 0x4b209a : 0x97401d;
   const { x, y } = event;
-  view.stamp(x, y, 22, 135, [
-    { shape: blade(1.16), color: violet ? 0x352353 : 0x543220, opacity: 0.81 },
-    { shape: blade(1), color: hue, opacity: 0.93 },
-    { shape: polygon([[-56, -5], [-17, 22], [62, 13], [-12, 16]]), color: 0xfff4dd, opacity: 0.95 },
-  ], angle, { holdMs: 18 });
-  view.stamp(x, y, 22, 170, [
-    { shape: blade(0.84), color: hue, opacity: 0.36 },
-  ], angle - 0.18, { delayMs: 23, holdMs: 47, driftX: 14, driftY: -8, detail: true, order: 0.69 });
-  view.stamp(x, y, 25, 75, [
-    { shape: polygon([[-22, -7], [-5, -3], [10, -19], [5, -2], [33, 2], [5, 5], [-6, 15], [-3, 5]]),
-      color: 0xfff4da, opacity: 0.9 },
-  ], angle, { holdMs: 12 });
-  if (event.assassinEcho?.finale) {
-    view.stamp(x, y, 21, 156, [{ shape: blade(0.94), color: 0xf4cd9b, opacity: 0.76 }],
-      angle + Math.PI * 0.63, { holdMs: 27 });
-  }
+  const length = Math.min(event.radius, 79 + step * 2.4);
+  const width = 30 + step * 1.7;
+  const trail: AssassinFxPiece[] = [
+    { shape: blade(length, width + 7, -5), color: shade, opacity: 0.72 },
+    { shape: blade(length * 0.98, width * 0.82, -1), color: tint, opacity: 0.86 },
+  ];
+  view.stamp(x, y, 22, 730 - step * 20, trail, angle, { holdMs: 215, detail: true, order: 0.68 });
+  view.stamp(x, y, 22, finale ? 280 : 210, [
+    { shape: blade(length, width + 4, -3), color: tint, opacity: 0.97 },
+    { shape: blade(length * 0.93, width * 0.50, 4), color: violet ? 0xe3ccff : 0xffd293, opacity: 0.98 },
+    { shape: blade(length * 0.83, width * 0.24, 7), color: 0xffffed, opacity: 1 },
+  ], angle, { holdMs: finale ? 84 : 43 });
+  const spark = 22 + step * 3;
+  view.stamp(x, y, 25, 96 + step * 6, [
+    { shape: polygon([[-spark, -5], [-7, -3], [6, -spark * 0.65], [7, -3], [spark, 2],
+      [9, 8], [-5, spark * 0.57], [-5, 7]]), color: tint, opacity: 0.97 },
+    { shape: polygon([[-spark * 0.65, 0], [-3, -2], [5, -spark * 0.42], [4, 0],
+      [spark * 0.63, 1], [5, 5], [-3, spark * 0.4], [-3, 4]]), color: 0xfffff8, opacity: 1 },
+  ], angle, { holdMs: 22 + step * 3 });
+  if (!finale) return;
+  view.stamp(x, y, 21, 235, [
+    { shape: blade(length, width + 6), color: 0xb684ff, opacity: 0.92 },
+    { shape: blade(length * 0.86, width * 0.34, 6), color: 0xfff0be, opacity: 0.99 },
+  ], angle + Math.PI * 0.55, { holdMs: 74, order: 0.78 });
+  view.stamp(x, y, 13, 260, [
+    { shape: shockEdge(86, 73), color: 0xffb466, opacity: 0.8 },
+    { shape: shockEdge(83, 77), color: 0xffffd6, opacity: 0.96 },
+  ], undefined, { holdMs: 50, detail: true, order: 0.70 });
 }

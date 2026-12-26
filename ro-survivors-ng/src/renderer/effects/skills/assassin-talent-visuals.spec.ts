@@ -18,6 +18,8 @@ describe('刺客接觸特效', () => {
     view.update(270, 0.8);
     expect(layer.children.slice(0, 5).every(root => root.visible)).toBe(true);
     view.update(191, 0.8);
+    expect(layer.children).toHaveLength(2);
+    view.update(100, 0.8);
     expect(layer.children).toHaveLength(0);
     expect(dispose).toHaveBeenCalledOnce();
   });
@@ -27,8 +29,8 @@ describe('刺客接觸特效', () => {
     const view = new AssassinTalentVisuals(layer, () => 0);
     view.add({ type: 'fx', fx: 'fx_cross_sonic', x: 10, y: 20, angle: 0, radius: 96,
       assassinEcho: { lane: 'right', x: 10, y: 92, fromX: 0, fromY: 0, finale: true } });
-    expect(layer.children.slice(0, 4).map(root => root.position.toArray())).toEqual([
-      [10, 22, 20], [10, 22, 20], [10, 25, 20], [10, 21, 20],
+    expect(layer.children.slice(0, 5).map(root => root.position.toArray())).toEqual([
+      [10, 22, 20], [10, 22, 20], [10, 25, 20], [10, 21, 20], [10, 13, 20],
     ]);
     const start = layer.children.length;
     expect(view.add({ type: 'fx', fx: 'fx_red_shadow_dash', x: 100, y: 20, angle: Math.PI, radius: 108,
@@ -47,7 +49,7 @@ describe('刺客接觸特效', () => {
       view.add({ type: 'fx', fx: 'fx_venom_fangs', x: 0, y: 0, angle: 0, radius: 205 });
       view.update(10, 1);
       expect(layer.children.slice(0, 5).every(root => root.visible && root.position.y === 2)).toBe(true);
-      view.update(500, 1);
+      view.update(600, 1);
       expect(layer.children).toHaveLength(0);
       view.dispose();
     } finally {

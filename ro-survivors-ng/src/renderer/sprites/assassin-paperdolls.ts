@@ -4,7 +4,7 @@ import type { SpriteAsset } from '../resources/sprite.types';
 import type { PaperdollEquipmentAssets } from '../resources/paperdoll.types';
 import { composePaperdollLayers } from './paperdoll-layers';
 import { paperdollAnimationFrame, paperdollDirection } from './paperdoll-animation';
-import { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
+import { paperdollFrameRect, placePaperdollBillboard, type PlayerPaperdollTextures } from './paperdoll-billboard';
 import { SpriteBillboard } from './sprite-billboard';
 
 /** 只讀取分身需要的身體、頭部與裝備圖集。 */
@@ -18,10 +18,11 @@ interface EchoAppearance {
 interface EchoPose {
   readonly event: AssassinFx;
   readonly born: number;
+  readonly trailDelayMs?: number;
   readonly layers: Map<string, SpriteBillboard>;
 }
 
-/** 用正式角色圖集繪製刺客分身。每場最多保留左右分身及一具紅影。 */
+/** 用正式角色圖集繪製刺客分身。每場保留左右分身、一道紅影及最多三道紅影殘像。 */
 export class AssassinPaperdolls {
   private readonly poses = new Map<string, EchoPose>();
 
@@ -31,6 +32,7 @@ export class AssassinPaperdolls {
     private readonly camera: PerspectiveCamera,
     private readonly ground: (x: number, y: number) => number | undefined,
     private readonly cameraYaw: () => number,
+    private readonly textures: PlayerPaperdollTextures,
   ) {}
 
   /** 接收模擬器的落點。八方音速末刀同時更新兩側分身。 */
@@ -39,6 +41,12 @@ export class AssassinPaperdolls {
     if (!echo) return;
     const previous = this.poses.get(echo.lane);
     this.poses.set(echo.lane, { event, born: now, layers: previous?.layers ?? new Map() });
+    if (echo.lane === 'red' && echo.windingMs) {
+      for (const delay of [32, 65, 98]) {
+        const key = 'red:' + delay;
+        this.poses.set(key, { event, born: now, trailDelayMs: delay, layers: this.poses.get(key)?.layers ?? new Map() });
+      }
+    }
     if (echo.finale) {
       const opposite = echo.lane === 'right' ? 'left' : 'right';
       this.add({ ...event, assassinEcho: { ...echo, lane: opposite, finale: undefined,
@@ -47,31 +55,35 @@ export class AssassinPaperdolls {
   }
 
   /** 使用單局的呈現時鐘。減少動態時只顯示已抵達的分身和斬擊姿勢。 */
-  update(appearance: EchoAppearance | null, now: number, reduced: boolean, hidden: boolean): void {
+  update(appearance: EchoAppearance | null, now: number, reduced: boolean, hidden: boolean, lowQuality: boolean): void {
     for (const [lane, pose] of this.poses) {
-      const { event, born, layers } = pose;
+      const { event, born, layers, trailDelayMs = 0 } = pose;
       for (const layer of layers.values()) layer.object3d.visible = false;
       const age = now - born;
       const windup = event.assassinEcho!.windingMs ?? 0;
-      const duration = windup ? windup + 90 : lane === 'red' ? 235 : 145;
+      const duration = windup ? windup + (trailDelayMs ? 105 : 90) : lane === 'red' ? 285 : 145;
       if (age >= duration) {
         for (const layer of layers.values()) layer.dispose();
         this.poses.delete(lane);
         continue;
       }
-      if (!appearance || hidden) continue;
+      if (!appearance || hidden || (trailDelayMs && (reduced || lowQuality || age < trailDelayMs + 18))) continue;
+      const poseAge = Math.max(0, age - trailDelayMs);
       const echo = event.assassinEcho!;
-      const progress = !windup || reduced ? 1 : 1 - (1 - Math.min(age / windup, 1)) ** 2;
+      const progress = !windup || reduced ? 1 : Math.min(poseAge / windup, 1);
       const x = echo.fromX + (echo.x - echo.fromX) * progress;
       const y = echo.fromY + (echo.y - echo.fromY) * progress;
       const { body, head, equipment } = appearance;
       const direction = paperdollDirection(event.x - x, event.y - y, this.cameraYaw());
       const action = windup ? 'walk' : 'attack';
-      const frame = paperdollAnimationFrame(body.data, action, direction, windup ? age : 87 + (reduced ? 0 : age * 0.72), 190, Boolean(windup));
+      const frame = paperdollAnimationFrame(body.data, action, direction, windup ? poseAge : 87 + (reduced ? 0 : age * 0.72), 190, Boolean(windup));
       const parts = composePaperdollLayers(body, head, equipment, action, direction, frame);
-      const opacity = (lane === 'red' ? 0.75 : 0.66) * (windup ? 0.86 : 1 - age / duration);
-      const color = lane === 'red' ? 0xff1645 : lane === 'right' ? 0xb990ff : 0xffba53;
+      const opacity = trailDelayMs ? (0.62 - trailDelayMs / 275) * Math.min(1, (duration - age) / 100)
+        : (lane === 'red' ? 0.83 : 0.66) * (windup ? 0.9 : 1 - age / duration);
+      const color = trailDelayMs ? 0xe34767 : lane === 'red' ? 0xff1645 : lane === 'right' ? 0xb990ff : 0xffba53;
       for (const [i, { role, asset, entry, dx, dy }] of parts.entries()) {
+        // 殘像只取頭身兩層。追影最前方的裝備仍由完整紙娃娃繪製。
+        if (trailDelayMs && role !== 'body' && role !== 'head') continue;
         const rect = asset.data.frames[entry[0]];
         if (!rect) continue;
         let layer = layers.get(role);
@@ -86,13 +98,12 @@ export class AssassinPaperdolls {
               '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, diffuse, 0.42);');
           };
         }
-        layer.setTexture(asset.image);
-        layer.setFrame(paperdollFrameRect(rect, dx, dy));
+        this.textures.draw(layer, asset, paperdollFrameRect(rect, dx, dy));
         const mesh = layer.object3d;
         placePaperdollBillboard(mesh, this.camera, x, this.ground(x, y) ?? 0, y, i);
         mesh.visible = true;
         // 畫在頭目預警之前，且不會因地形深度裁掉身體下半部。
-        mesh.renderOrder = 0.94 + i * 0.003;
+        mesh.renderOrder = (trailDelayMs ? 0.86 - trailDelayMs * 0.0006 : 0.94) + i * 0.003;
         const material = mesh.material as MeshBasicMaterial;
         material.depthTest = false;
         material.color.setHex(color);

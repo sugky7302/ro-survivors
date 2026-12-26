@@ -230,7 +230,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.playerVisuals = new BattlePlayerVisuals(
         this.world.sceneRef, this.world.cameraRef, manifest, (x, y) => this.terrain.heightAt(x, y),
         () => this.camera.yaw, () => this.reducedMotion?.matches ?? false,
-        this.world.rendererRef,
+        this.world.rendererRef, () => this.fxQuality === 'low',
       );
       this.pickups = new BattlePickupVisuals(
         this.world.sceneRef, this.world.cameraRef, manifest, (x, y) => this.terrain.heightAt(x, y),
