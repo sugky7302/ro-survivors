@@ -23,6 +23,7 @@ export class GameAudio {
   private readonly preloadedSfx = new Map<string, Promise<ArrayBuffer | null>>();
   private readonly bufferCache = new Map<string, AudioBuffer>();
   private readonly sfxOnsets = new WeakMap<AudioBuffer, number>();
+  private trialImpactMix = false;
 
   /** 監聽視窗焦點及解鎖手勢。擁有者離場時須呼叫 dispose。 */
   constructor(config: AudioConfig = DEFAULT_AUDIO_CONFIG) {
@@ -101,6 +102,7 @@ export class GameAudio {
         gain.connect(this.ctx.destination);
         this.gains.set(group, gain);
       }
+      if (this.trialImpactMix) this.limitTrialSfx(this.ctx);
     }
     this.resumeEffects();
     this.applyVolumes();
@@ -118,6 +120,39 @@ export class GameAudio {
       void context.close().catch(() => undefined);
     }
     this.unlock();
+  }
+
+  /** 啟用樣板專用的 SFX 峰值保護。音樂、介面和原有增益仍分開計算。 */
+  useTrialImpactMix(): void {
+    if (this.disposed || this.trialImpactMix) return;
+    this.trialImpactMix = true;
+    if (this.ctx) this.limitTrialSfx(this.ctx);
+  }
+
+  /** 在第一個接觸前將短打擊音解碼，以免首擊停在取樣解碼。 */
+  prepareTrialImpact(url: string): void {
+    this.preloadSfx(url);
+    if (this.ctx) void this.loadBuffer(url).catch(() => undefined);
+  }
+
+  /** 先壓縮密集聲部，再以平滑曲線收斂超峰值訊號。只接在樣板的戰鬥聲道。 */
+  private limitTrialSfx(ctx: AudioContext): void {
+    const gain = this.gains.get('sfx');
+    if (!gain) return;
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -12;
+    compressor.knee.value = 10;
+    compressor.ratio.value = 16;
+    compressor.attack.value = 0.001;
+    compressor.release.value = 0.09;
+    const ceiling = ctx.createWaveShaper();
+    ceiling.curve = Float32Array.from({ length: 2_049 }, (_, index) => {
+      const x = index / 1_024 - 1;
+      const over = Math.max(0, Math.abs(x) - 0.65);
+      return Math.sign(x) * (Math.min(Math.abs(x), 0.65) + 0.24 * Math.tanh(over / 0.24));
+    });
+    gain.disconnect();
+    gain.connect(compressor).connect(ceiling).connect(ctx.destination);
   }
 
   /** 重用單一循環播放器，同一首曲目保留播放位置。 */

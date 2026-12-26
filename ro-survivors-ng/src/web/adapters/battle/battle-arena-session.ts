@@ -216,8 +216,8 @@ export class BattleArenaSession {
     const talentImpact = config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
       config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact : undefined;
     if (talentImpact) {
-      this.battleSfx.preloadSfx(talentImpact);
-      // WebKit 的觸控手勢在放開時才允許建立音訊環境。只替兩個試玩樣板補解鎖。
+      this.battleSfx.prepareTrialImpact(talentImpact);
+      // WebKit 的觸控點擊允許重新解鎖中斷的音訊環境。只替兩個試玩樣板補解鎖。
       document.addEventListener('click', () => this.battleSfx.unlockTrialGesture(),
         { capture: true, passive: true, signal: this.driver.signal });
     }
