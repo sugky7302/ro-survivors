@@ -5,6 +5,7 @@ import {
   effect,
   ElementRef,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -19,18 +20,20 @@ import type { ReleaseNote } from '../model/changelog';
   imports: [RoButtonDirective, RoWindowComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button
-      type="button"
-      id="news-btn"
-      class="sp-news-btn"
-      [class.fresh]="unread()"
-      (click)="open()"
-    >
-      {{ 'title.news.title' | translate }}
-      @if (unread()) {
-        <span class="visually-hidden">{{ 'title.news.unread' | translate }}</span>
-      }
-    </button>
+    @if (showTrigger()) {
+      <button
+        type="button"
+        id="news-btn"
+        class="sp-news-btn"
+        [class.fresh]="unread()"
+        (click)="open()"
+      >
+        {{ 'title.news.title' | translate }}
+        @if (unread()) {
+          <span class="visually-hidden">{{ 'title.news.unread' | translate }}</span>
+        }
+      </button>
+    }
     <dialog #dialog id="news-popup" [attr.aria-label]="'title.news.title' | translate" (cancel)="close($event)">
       <ro-window class="news-window" [windowTitle]="'title.news.title' | translate" [padded]="false">
         <div class="news-main">
@@ -326,6 +329,9 @@ import type { ReleaseNote } from '../model/changelog';
 })
 /** 顯示可切換版本的更新公告。 */
 export class ChangelogComponent {
+  /** 由外部提供公告按鈕時，隱藏元件預設的按鈕。 */
+  readonly showTrigger = input(true);
+
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
@@ -395,7 +401,7 @@ export class ChangelogComponent {
   }
 
   /** 開啟最新公告並記錄已讀版本。 */
-  protected open(): void {
+  open(): void {
     this.userPicked.set(false);
     this.index.set(0);
     this.opened.set(true);

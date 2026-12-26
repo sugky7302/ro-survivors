@@ -336,6 +336,12 @@ dialog::backdrop {
   }
 }
 @media (min-width: 821px) and (aspect-ratio < 1 / 1) {
+  app-entry-toolbar {
+    --t: min(1vw, 13.4px);
+    padding: calc(1.9 * var(--t) + env(safe-area-inset-top))
+      max(calc(2.6 * var(--t)), env(safe-area-inset-right)) 0
+      max(calc(2.6 * var(--t)), env(safe-area-inset-left));
+  }
   #splash {
     --entry-veil: linear-gradient(180deg, rgb(12 16 46 / 0.6), rgb(12 16 46 / 0.46) 42%, rgb(12 16 46 / 0.2));
   }
@@ -359,15 +365,8 @@ dialog::backdrop {
     --entry-veil: linear-gradient(180deg, rgb(12 16 46 / 0.55), rgb(12 16 46 / 0.5) 45%, rgb(12 16 46 / 0.2));
   }
   app-entry-toolbar {
-    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0
+    padding: calc(10px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0
       max(12px, env(safe-area-inset-left));
-  }
-  app-entry-toolbar ::ng-deep .sp-top {
-    gap: 6px;
-  }
-  app-entry-toolbar ::ng-deep :is(.sp-news-btn, .sp-lang-btn) {
-    padding: 0 12px;
-    font-size: 14px;
   }
   .sp-stage {
     flex-direction: column;
@@ -404,15 +403,6 @@ dialog::backdrop {
   .sp-meta {
     justify-content: center;
     max-width: none;
-  }
-}
-@media (max-width: 360px) {
-  app-entry-toolbar ::ng-deep .sp-top {
-    gap: 4px;
-  }
-  app-entry-toolbar ::ng-deep :is(.sp-news-btn, .sp-lang-btn) {
-    padding: 0 8px;
-    font-size: 13px;
   }
 }
 /* 手機的展示區佔滿寬度，在它下方留一條走道，地面怪物才看得見。 */

@@ -22,6 +22,10 @@
   "options": "設定",
   "auto": "自動",
   "language": "言語",
+  "entryMenu": {
+    "title": "メニュー",
+    "back": "戻る"
+  },
   "move": "移動",
   "accept": "承諾",
   "saveChangesFailed": "変更を保存できませんでした。",
