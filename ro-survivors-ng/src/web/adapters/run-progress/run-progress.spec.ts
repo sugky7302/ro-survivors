@@ -160,13 +160,18 @@ describe('RunProgress', () => {
     expect(readAccountStash(storage, [normalizeCharacter(character)])).toMatchObject({ kafra: 650, cards: { 4001: 1 } });
   });
 
-  it('以原作 v1 快照結算裝備、卡片、經驗與擊殺紀錄，重試不會重複領取', () => {
+  it('缺少 randomUUID 時仍可從原作 v1 快照結算，重試不會重複領取', () => {
     const { storage, run, chars } = setup();
     storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ kafra: 650, cards: { 4001: 1 } }));
     run.suspend(character.id, originalSnapshot);
     expect(run.read(character.id)).toMatchObject({ time: 65.25, player: { x: 1000, y: 1200 } });
 
-    expect(run.discard(character.id)?.stage).toBe('louyang');
+    vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
+    try {
+      expect(run.discard(character.id)?.stage).toBe('louyang');
+    } finally {
+      vi.unstubAllGlobals();
+    }
     expect(run.discard(character.id)).toBeNull();
     const [settled] = chars.read();
     expect(settled.record).toMatchObject({ runs: 1, wins: 0, totalKills: 7, totalTime: 65 });
@@ -174,7 +179,10 @@ describe('RunProgress', () => {
     expect(settled.jobExp).toBeGreaterThan(0);
     const stash = readAccountStash(storage, [settled]);
     expect(stash).toMatchObject({ kafra: 650, cards: { 4001: 3 }, materials: { 22682: 1 } });
-    expect(stash.inventory).toMatchObject([{ itemId: 1110, quality: 2, isNew: true }]);
+    expect(stash.inventory).toMatchObject([{
+      itemId: 1110, quality: 2, isNew: true,
+      uid: expect.stringMatching(/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/),
+    }]);
     expect(readProgressValue(storage, ACHIEVEMENT_STORAGE_KEY)).toMatchObject({ kills: { poring: 7 }, runs: 1 });
     expect(readProgressValue(storage, PET_STORAGE_KEY)).toBeDefined();
   });
