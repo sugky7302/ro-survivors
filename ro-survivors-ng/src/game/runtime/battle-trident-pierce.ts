@@ -40,18 +40,36 @@ export function strikeTridentPierce(
   const amount = Math.floor(damage * SHADOW_FACTOR);
   if (!amount) return;
   const pinned = new Set<RuntimeMonster>();
+  /** 在接觸影格送出從角色到實際落點的槍線。 */
+  const lance = (target: RuntimeMonster, lane: number): void => {
+    host.events.push(atMeleeContact({
+      type: 'fx', fx: 'fx_trident_lance', x: host.playerX, y: host.playerY, radius: target.radius,
+      targetX: target.x, targetY: target.y, angle: lane,
+    }, contact));
+  };
+  let landed = false;
   nearby.sort((a, b) => a.distance - b.distance);
-  for (const aim of targets) {
+  for (const [index, aim] of targets.entries()) {
     const target = host.canTargetMonster(aim) ? aim
       : nearby.find(({ enemy }) => host.canTargetMonster(enemy))?.enemy;
     if (!target) continue;
+    const hp = target.hp;
     host.applyRawDamageToMonster(target, amount, false, 'pierce', element, undefined, TRIDENT_PIERCE_PART,
       undefined, undefined, /* suppressProcs= */ true, undefined, undefined, undefined, undefined, undefined, contact);
+    if (target.hp >= hp) continue;
+    if (!landed) lance(primary, 0);
+    landed = true;
+    lance(target, index === 0 ? -1 : 1);
     if (target !== primary || (!nearby.length && primary.tier !== MonsterTier.Normal)) pinned.add(target);
   }
   for (const target of pinned) {
-    if (host.canTargetMonster(target)) target.statuses.stunMs = Math.max(target.statuses.stunMs, HOLD_MS);
+    if (!host.canTargetMonster(target)) continue;
+    target.statuses.stunMs = Math.max(target.statuses.stunMs, HOLD_MS);
+    host.events.push(atMeleeContact({
+      type: 'fx', fx: 'fx_trident_pin', x: target.x, y: target.y, radius: target.radius, durationMs: HOLD_MS,
+    }, contact));
   }
+  if (!landed) return;
   host.events.push(atMeleeContact({
     type: 'sfx', sound: 'ef_hit2', volume: skillCastVolume('ef_hit2', 0.44), limit: 1,
   }, contact));

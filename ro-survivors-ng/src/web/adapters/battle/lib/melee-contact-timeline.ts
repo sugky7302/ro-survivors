@@ -76,6 +76,11 @@ export class MeleeContactTimeline {
         played: false,
       };
       this.pending.push(pending);
+      for (const fx of contact.events) {
+        if (fx.type === 'fx' && fx.beforeMeleeContact) {
+          visible.push({ ...fx, durationMs: duration * CONTACT_RATIO * speed });
+        }
+      }
       if (contact.events.length) {
         audio.push({ events: contact.events.filter(event => !meleeDeathSounds.has(event)),
           audibleAtMs: pending.contactMs + AUDIO_FRAME_OFFSET_MS, signal: this.lifetime.signal,
@@ -90,6 +95,7 @@ export class MeleeContactTimeline {
       touching = pending;
       for (const id of pending.contact.contacts.keys()) this.flashes.set(id, now + FLASH_MS);
       for (const event of pending.contact.events) {
+        if (event.type === 'fx' && event.beforeMeleeContact) continue;
         if (event.type !== 'sfx' || meleeDeathSounds.has(event)) visible.push(event);
       }
     }

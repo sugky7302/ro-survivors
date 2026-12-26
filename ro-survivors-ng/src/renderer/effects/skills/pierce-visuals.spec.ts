@@ -150,20 +150,29 @@ describe('連刺呈現', () => {
     expect(mesh.visible).toBe(false);
   });
 
-  it.each([false, true])('兩道槍影在主刺接觸時才出現，分別通過實際落點。減少動態為 %s', reduced => {
+  it.each([false, true])('三叉同時朝左、左下與右下刺出，近目標的槍尾仍在角色前方。減少動態為 %s', reduced => {
     const { visuals, mesh, pose, point, target } = fixture();
-    visuals.render([cast(110, hit)], 0, 6, pose, 1, 'high', reduced);
-    expect(mesh.geometry.drawRange.count).toBe(reduced ? 0 : 24);
-    const shadows = [-45, 45].map(y => ({ ...hit, part: 'tridentPierce', y }));
-    visuals.render([hit, ...shadows], 110, 6, pose, 1, 'high', reduced);
-    const main = reduced ? 18 : 72;
-    const impact = reduced ? 36 : 120;
-    expect(mesh.geometry.drawRange.count).toBe(main + impact * 3 + 48);
-    shadows.forEach((shadow, index) => {
-      const offset = main + impact + index * (impact + 24);
-      expect(aimAngle(point(offset), point(offset + 5), target(shadow.x, shadow.y))).toBeCloseTo(0, 4);
+    visuals.render([cast(110, { x: -15, y: 0 })], 0, 6, pose, 1, 'high', reduced);
+    const paths = [{ x: -15, y: 0 }, { x: -34, y: 22 }, { x: 20, y: 34 }];
+    const effects = paths.map((end, index) => ({
+      type: 'fx', fx: 'fx_trident_lance', x: 0, y: 0, targetX: end.x, targetY: end.y, radius: 14, angle: index === 0 ? 0 : index === 1 ? -1 : 1,
+    } as const));
+    const pin = { type: 'fx', fx: 'fx_trident_pin', x: -34, y: 22, radius: 14, durationMs: 250 } as const;
+    visuals.render([{ ...hit, ...paths[0] }, ...effects, pin], 110, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(126);
+    const center = target(0, 0);
+    paths.forEach((end, index) => {
+      const offset = index * 30;
+      const goal = target(end.x, end.y);
+      const wanted = goal.clone().sub(center).normalize();
+      const start = point(offset);
+      expect(start.clone().sub(center).dot(wanted)).toBeGreaterThan(0);
+      expect(point(offset + 5).sub(start).dot(wanted)).toBeGreaterThan(0);
+      expect(point(offset + 5).distanceTo(goal)).toBeLessThan(0.035);
     });
-    visuals.render([], 300, 6, pose, 1, 'high', reduced);
+    visuals.render([], 375, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(90);
+    visuals.render([], 504, 6, pose, 1, 'high', reduced);
     expect(mesh.visible).toBe(false);
   });
 

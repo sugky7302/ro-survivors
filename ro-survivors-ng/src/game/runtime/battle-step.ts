@@ -175,6 +175,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
       playerY: this.playerY,
       bounds: this.mapBounds,
       difficulty: this.getSpawnDifficulty(),
+      ...(this.config.knightTalentTrial && { ordinarySpawnRange: [145, 240] }),
       isStory: Boolean(this.config.isStory),
       escort: rescue?.phase === 'escort',
       lootGraceActive: this.victoryGraceMs !== null,

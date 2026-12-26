@@ -65,6 +65,8 @@ export interface BattlePlayerState {
   readonly hp: number;
   readonly maxHp: number;
   readonly shield: number;
+  /** 盾值中由鐵壁提供的部分。一般護盾的球罩不呈現這部分。 */
+  readonly ironwallShield?: number;
   readonly level: number;
   readonly exp: number;
   readonly expNext: number;

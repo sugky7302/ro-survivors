@@ -48,7 +48,7 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'emitSkillHitSound' | 'events' | 'expandedContent' | 'findEnemiesInRadius' | 'getBuffSnapshot'
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
   | 'monsterScalingRules' | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng'
-  | 'playerX' | 'playerY' | 'scheduled' | 'secondJobSkillRules'
+  | 'playerX' | 'playerY' | 'facingX' | 'facingY' | 'scheduled' | 'secondJobSkillRules'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'damageMonsterWithPipeline' | 'dealSkillDamage' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules' | 'waveState' | 'monstersById'

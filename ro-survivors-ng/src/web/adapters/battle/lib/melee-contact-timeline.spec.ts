@@ -80,6 +80,20 @@ describe('近戰接觸時間軸', () => {
     expect(timeline.frame([], 1176, 350, 1).events).toEqual([]);
   });
 
+  it('在狂擊預備幀先砸出舊盾，命中與聲音仍留在接觸幀', () => {
+    const cast: BattleEvent = { type: 'skill_cast', skillId: 'bash', castAction: 'attack', x: 0, y: 0, dirX: 1, dirY: 0 };
+    const launch: BattleEvent = { type: 'fx', fx: 'fx_ironwall_throw', x: 0, y: 0, radius: 44,
+      targetX: 120, targetY: 20, beforeMeleeContact: true };
+    const land: BattleEvent = { type: 'fx', fx: 'fx_ironwall_land', x: 120, y: 20, radius: 44 };
+    meleeContacts.set(cast, { contacts: new Map(), events: [launch, land] });
+    const timeline = new MeleeContactTimeline();
+    expect(timeline.frame([cast], 1000, 300, 1).events).toEqual([
+      { ...cast, contactDelayMs: 150 }, { ...launch, durationMs: 150 },
+    ]);
+    expect(timeline.frame([], 1149, 300, 1).events).toEqual([]);
+    expect(timeline.frame([], 1150, 300, 1).events).toEqual([land]);
+  });
+
   it('140 毫秒普攻在下一擊前顯示接觸格，即使繪製跨過接觸時點', () => {
     const { events } = firstStrike(1000);
     const timeline = new MeleeContactTimeline();

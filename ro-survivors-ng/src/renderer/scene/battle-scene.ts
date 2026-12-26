@@ -15,6 +15,7 @@ import type { StagePresentation as StageModule, StageView } from '../stages/stag
 import { deepTideAreaVisuals } from '../stages/deep_tide_rift/deep-tide-attacks';
 import { createRodProjectileTexture } from '../effects/skills/rod-projectile';
 import type { EffectMesh, bindBattleBossVisuals } from '../effects/encounters/battle-boss-visuals';
+import { IronwallBashVisuals } from '../effects/skills/ironwall-bash-visuals';
 import { PierceVisuals } from '../effects/skills/pierce-visuals';
 import { paperdollDirection } from '../sprites/paperdoll-animation';
 import { BattleCastBars } from '../effects/skills/battle-cast-bars';
@@ -142,6 +143,7 @@ export function bindBattleScene(services: BattleRenderServices,
     private readonly castVisuals: InstanceType<typeof BattleCastVisuals>;
     private rodTexture?: THREE.DataTexture;
     private readonly pierceVisuals: PierceVisuals;
+    private ironwallVisuals?: IronwallBashVisuals;
     private pierceTimeMs = 0;
     private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
     private fxQuality = DEFAULT_PREFERENCES.fxQuality;
@@ -403,15 +405,16 @@ export function bindBattleScene(services: BattleRenderServices,
         this.playerVisuals.recordCloak(events, elapsedMs, rewound);
         if (rewound) this.damageNumbers.clearNumbers();
         this.playerVisuals.render(visibleState, ground, now, events, Boolean(cinematicPlayer), cinematicPlayer ? undefined : timing?.melee);
+        const warningActive = visibleState.monsters.some(monster => monster.bossTelegraphs?.length);
         if (rewound || cinematicPlayer || player.dead) {
           this.pierceVisuals.clear();
+          this.ironwallVisuals?.clear();
         } else if (physicsPaused) {
           this.pierceVisuals.pause(events);
         } else {
           this.pierceTimeMs += deltaMs;
           const moving = player.moving && (player.vx !== 0 || player.vy !== 0);
           const direction = paperdollDirection(moving ? player.vx : player.facingX, moving ? player.vy : player.facingY);
-          const warningActive = visibleState.monsters.some(monster => monster.bossTelegraphs?.length);
           this.pierceVisuals.render(events, this.pierceTimeMs, direction, this.playerVisuals,
             this.fxOpacity * (warningActive ? 0.62 : 1), this.fxQuality, reducedMotion);
         }
@@ -436,6 +439,9 @@ export function bindBattleScene(services: BattleRenderServices,
         this.bossVisuals.render(visibleState, this.fxOpacity);
         this.damageNumbers.beginFrame(frameMs);
         this.renderEvents(events, visibleState, timestamp);
+        if (player.ironwallShield) this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt);
+        this.ironwallVisuals?.update(player, skillVisualDt, this.fxOpacity, reducedMotion,
+          Boolean(timing?.melee && !timing.melee.contact && !timing.melee.recovery), warningActive);
         this.stageView?.render(storyFrame, this.world.cameraRef, this.fxOpacity, dtSec * 1000);
         this.updateBossFlights(deltaMs, state);
         this.updateRangedSprites(dtSec * 1000);
@@ -522,6 +528,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.stageView?.dispose();
       this.mageVisuals.dispose();
       this.pierceVisuals.dispose();
+      this.ironwallVisuals?.dispose();
       this.mapTorches?.dispose();
       this.castBars.dispose();
       this.castVisuals.dispose();
@@ -792,7 +799,12 @@ export function bindBattleScene(services: BattleRenderServices,
           if ((event.fx === 'fx_arrow_rain_circle' || event.fx === 'fx_scatter_area') && event.durationMs) {
             this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
           }
-          this.mageVisuals.add(event, state.player, this.playerVisuals.cart);
+          if (event.fx.startsWith('fx_ironwall_')) {
+            this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt);
+            this.ironwallVisuals.add(event);
+          } else {
+            this.mageVisuals.add(event, state.player, this.playerVisuals.cart);
+          }
           if (event.sprite) {
             void this.spawnRangedSprite(event.sprite, event.x, event.y, event.spriteOptions).catch(() => undefined);
           } else if (event.strKey) {

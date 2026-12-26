@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { BattleEvent } from '@game/presentation';
+import { TridentPierceVisuals } from './trident-pierce-visuals';
 import { isDirectMonsterHit } from '../battle-hit-feedback';
 import type { BattleDisplaySettings } from '../../scene/battle-render-services';
 
@@ -21,7 +22,6 @@ interface PierceImpact {
   readonly origin: THREE.Vector3;
   start: number;
   tempo: number;
-  shadowSide: number;
 }
 
 const STROKES = [
@@ -31,9 +31,7 @@ const STROKES = [
 ] as const;
 const SPARK_ANGLES = [-1.12, -0.74, -0.37, 0.24, 0.53, 0.91, 2.68];
 const MAX_IMPACTS = 16;
-const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (10 + SPARK_ANGLES.length * 2)) * 6;
-const SHADOW_GOLD = new THREE.Color(0xffb522);
-const SHADOW_EDGE = new THREE.Color(0xad410b);
+const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (6 + SPARK_ANGLES.length * 2) + 18 * 6) * 6;
 const DARK_BLUE = new THREE.Color(0x153d85);
 const ICE_BLUE = new THREE.Color(0x219cff);
 const WAKE_BLUE = new THREE.Color(0x59ceff);
@@ -60,7 +58,7 @@ export class PierceVisuals {
   private readonly colors = new THREE.BufferAttribute(new Float32Array(MAX_VERTICES * 4), 4)
     .setUsage(THREE.DynamicDrawUsage);
   private readonly impacts: PierceImpact[] = Array.from({ length: MAX_IMPACTS }, () => ({
-    position: new THREE.Vector3(), origin: new THREE.Vector3(), start: -Infinity, tempo: 1, shadowSide: 0,
+    position: new THREE.Vector3(), origin: new THREE.Vector3(), start: -Infinity, tempo: 1,
   }));
   private readonly tip = new THREE.Vector3();
   private readonly contactPoint = new THREE.Vector3();
@@ -79,7 +77,9 @@ export class PierceVisuals {
   private readonly pausedEvents: BattleEvent[] = [];
   private vertices = 0;
   private nextImpact = 0;
-  private shadowSide = -1;
+  private readonly trident: TridentPierceVisuals;
+  private readonly projectTrident = this.project.bind(this);
+  private readonly paintTrident = this.diamond.bind(this);
   private cast?: PierceCast;
   private thrustActive = false;
   private castStart = 0;
@@ -93,6 +93,7 @@ export class PierceVisuals {
   /** 共用一個材質和動態幾何。槍線在地面軌跡上方、傷害浮字下方。 */
   constructor(parent: THREE.Object3D, private readonly camera: THREE.Camera,
     private readonly ground: (x: number, z: number) => number) {
+    this.trident = new TridentPierceVisuals(ground);
     this.geometry.setAttribute('position', this.positions);
     this.geometry.setAttribute('color', this.colors);
     this.mesh.name = 'pierce-visuals';
@@ -115,12 +116,13 @@ export class PierceVisuals {
       this.thrustActive = false;
     }
     this.vertices = 0;
-    if (opacity > 0 && (this.thrustActive || this.impacts.some(hit => now - hit.start < 176))) {
+    if (opacity > 0 && (this.thrustActive || this.impacts.some(hit => now - hit.start < 176) || this.trident.active(now))) {
       this.camera.updateMatrixWorld();
       this.aspect = this.camera.projectionMatrix.elements[5]! / this.camera.projectionMatrix.elements[0]!;
       this.height = weapon.readPierceHeight() || this.height;
-      this.drawThrusts(now, weapon, opacity, quality, reduced);
+      if (!Number.isFinite(this.contactAt) || !this.trident.isContact(this.contactAt)) this.drawThrusts(now, weapon, opacity, quality, reduced);
       this.drawImpacts(now, opacity, quality, reduced);
+      this.trident.draw(now, this.height, opacity, reduced, this.projectTrident, this.paintTrident);
     }
     this.geometry.setDrawRange(0, this.vertices);
     this.mesh.visible = this.vertices > 0;
@@ -135,7 +137,8 @@ export class PierceVisuals {
   /** 保留目前的頂點，直到恢復時再接收暫停後送到場景的連刺事件。 */
   pause(events: readonly BattleEvent[]): void {
     for (const event of events) {
-      if ((event.type === 'skill_cast' || isDirectMonsterHit(event)) && event.skillId === 'pierce') {
+      if (((event.type === 'skill_cast' || isDirectMonsterHit(event)) && event.skillId === 'pierce') ||
+          (event.type === 'fx' && (event.fx === 'fx_trident_lance' || event.fx === 'fx_trident_pin'))) {
         this.pausedEvents.push(event);
       }
     }
@@ -145,7 +148,6 @@ export class PierceVisuals {
   private readEvents(events: readonly BattleEvent[], now: number, direction: number, weaponRevision: number): void {
     for (const event of events) {
       if (event.type === 'skill_cast' && event.skillId === 'pierce') {
-        this.shadowSide = -1;
         this.cast = event;
         this.thrustActive = true;
         this.castStart = now;
@@ -158,7 +160,9 @@ export class PierceVisuals {
         this.aimX = hasAim ? event.dirX : Math.cos(facing);
         this.aimZ = hasAim ? event.dirY : Math.sin(facing);
         this.weaponRevision = weaponRevision;
-      } else if (isDirectMonsterHit(event) && event.skillId === 'pierce') {
+      } else if (event.type === 'fx' && this.trident.add(event, now)) {
+        this.thrustActive = false;
+      } else if (isDirectMonsterHit(event) && event.skillId === 'pierce' && event.part !== 'tridentPierce') {
         this.addImpact(event, now);
       }
     }
@@ -173,8 +177,6 @@ export class PierceVisuals {
     if (this.anchored[2]) impact.origin.copy(this.tips[2]!);
     else if (cast) impact.origin.set(cast.x, this.ground(cast.x, cast.y) + 26, cast.y);
     else impact.origin.set(event.x - 1, impact.position.y, event.y);
-    impact.shadowSide = event.part === 'tridentPierce' ? this.shadowSide : 0;
-    if (impact.shadowSide) this.shadowSide *= -1;
     impact.start = now;
     impact.tempo = pierceThrustTiming(cast?.contactDelayMs ?? 0).tempo;
     if (cast && this.contactAt !== now) {
@@ -276,10 +278,10 @@ export class PierceVisuals {
 
   /** 在受擊閃白上畫出輪廓清楚的星芒。降低特效品質時優先減少火花。 */
   private drawImpacts(now: number, opacity: number, quality: BattleDisplaySettings['fxQuality'], reduced: boolean): void {
-    for (const { position, origin, start, tempo, shadowSide } of this.impacts) {
+    for (const { position, origin, start, tempo } of this.impacts) {
       const age = (now - start) / tempo;
       const duration = quality === 'low' ? 120 : quality === 'mid' ? 145 : 176;
-      if (age < 0 || age >= duration) continue;
+      if (age < 0 || age >= duration || this.trident.isContact(start)) continue;
       const life = age / duration;
       const alpha = opacity * (reduced ? 0.88 : (0.92 + 0.08 * Math.min(1, age / 24)) * (1 - life ** 1.4));
       const size = this.height * (reduced ? 0.78 : 1 - life * 0.36);
@@ -287,9 +289,6 @@ export class PierceVisuals {
       this.project(origin, this.origin);
       this.axis.set(this.target.x - this.origin.x, this.target.y - this.origin.y).normalize();
       if (this.axis.lengthSq() < 1e-6) this.axis.set(1, 0);
-      if (shadowSide && life < 0.86) {
-        this.drawShadow(shadowSide, alpha, reduced ? 0 : life);
-      }
       const { x, y } = this.axis;
       this.impactRay(x, y, size * 0.36, size * 0.45, size * 0.124, alpha);
       this.impactRay(-y, x, size * 0.25, size * 0.28, size * 0.077, alpha * 0.94);
@@ -306,23 +305,6 @@ export class PierceVisuals {
         this.diamond(this.start, this.end, size * 0.018, WHITE_CORE, alpha * 0.9, 0.40);
       }
     }
-  }
-
-  /** 金色槍影從主槍兩側收束至實際傷害座標，獨敵時仍可分辨三支槍。 */
-  private drawShadow(side: number, alpha: number, life: number): void {
-    const spread = this.height * side * 0.43;
-    this.start.copy(this.origin);
-    this.start.x -= this.axis.y * spread;
-    this.start.y += this.axis.x * spread;
-    this.axis.set(this.target.x - this.start.x, this.target.y - this.start.y).normalize();
-    const through = this.height * 0.18;
-    this.end.set(this.target.x + this.axis.x * through, this.target.y + this.axis.y * through, this.target.z);
-    const width = this.height * 0.065 * (1 - life * 0.45);
-    this.diamond(this.start, this.end, width * 1.28, SHADOW_EDGE, alpha, 0.67);
-    this.diamond(this.start, this.end, width, SHADOW_GOLD, alpha, 0.67);
-    this.diamond(this.start, this.end, width * 0.46, WHITE_CORE, alpha, 0.67);
-    this.point.copy(this.start).lerp(this.end, 0.61);
-    this.diamond(this.point, this.end, width * 1.45, SHADOW_GOLD, alpha, 0.37);
   }
 
   /** 讓十字星芒的冰藍邊界蓋在閃白上，保留近白中心。 */
@@ -371,6 +353,7 @@ export class PierceVisuals {
   /** 捨棄上一次戰鬥的槍線與星芒，並保留場景緩衝區供重用。 */
   clear(): void {
     this.cast = undefined;
+    this.trident.clear();
     this.thrustActive = false;
     this.aimX = 1;
     this.aimZ = 0;

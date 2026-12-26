@@ -83,9 +83,10 @@ describe('騎士天賦試玩', () => {
     expect(first.capacity).toBe(Math.round(sim.stats.maxHp * 0.08));
     const events = bash(sim);
     const contact = events.flatMap(event => meleeContacts.get(event)?.events ?? []);
-    const breakFx = contact.find(event => event.type === 'fx' && event.fx === 'fx_ironwall_break');
+    const breakFx = contact.find(event => event.type === 'fx' && event.fx === 'fx_ironwall_land');
     const damage = contact.filter(event => event.type === 'damage' && event.part === IRONWALL_BASH_PART);
     expect(breakFx).toBeDefined();
+    expect(contact).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_ironwall_throw', beforeMeleeContact: true }));
     expect(damage).toHaveLength(1);
     expect(damage[0]).toMatchObject({ amount: first.power });
     expect(sim.config.expeditionPlan?.ironwall?.capacity).toBe(first.capacity);
@@ -107,6 +108,12 @@ describe('騎士天賦試玩', () => {
     expect(loaded.hurtPlayer(1, target, true)).toBe(true);
     expect(loaded.hp).toBe(hp);
     expect(loaded.config.expeditionPlan?.ironwall).toBeUndefined();
+    const breakEvents = loaded.drainEvents();
+    expect(breakEvents).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_ironwall_break' }));
+    expect(breakEvents).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_ironwall_shard',
+      targetX: target.x, targetY: target.y }));
+    expect(breakEvents.some(event => event.type === 'damage' && event.part === IRONWALL_BASH_PART)).toBe(false);
+    loaded.flushScheduledActions(120);
     expect(loaded.drainEvents()).toEqual(expect.arrayContaining([
       expect.objectContaining({ type: 'damage', amount: shield.power, part: IRONWALL_BASH_PART }),
     ]));

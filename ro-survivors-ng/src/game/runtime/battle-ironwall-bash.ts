@@ -14,7 +14,7 @@ const resolvedCasts = new WeakSet<MeleeContact>();
 
 /** 盾的狀態跟隨局內天賦快照，可在受擊前或下一次狂擊前還原。 */
 type IronwallHost = Pick<BattleSimulationContext,
-  'config' | 'stats' | 'playerX' | 'playerY' | 'events' | 'findEnemiesInRadius' |
+  'config' | 'stats' | 'playerX' | 'playerY' | 'facingX' | 'facingY' | 'events' | 'findEnemiesInRadius' |
   'monstersById' | 'canTargetMonster' | 'applyRawDamageToMonster'>;
 
 /** 受擊時以騎士為中心。砸下舊盾時，以該次狂擊的落點為中心。 */
@@ -26,8 +26,10 @@ function shatter(
     .sort((a, b) => Number(b.id === preferred?.id) - Number(a.id === preferred?.id) ||
       (a.x - x) ** 2 + (a.y - y) ** 2 - ((b.x - x) ** 2 + (b.y - y) ** 2))
     .slice(0, maxTargets);
+  const smashed = Boolean(contact);
   host.events.push(
-    atMeleeContact({ type: 'fx', x, y, radius: 55, fx: 'fx_ironwall_break', durationMs: 475 }, contact),
+    atMeleeContact({ type: 'fx', x, y, radius: 55, fx: smashed ? 'fx_ironwall_land' : 'fx_ironwall_break', durationMs: 480,
+      targetX: preferred?.x ?? x + host.facingX, targetY: preferred?.y ?? y + host.facingY }, contact),
     atMeleeContact({ type: 'sfx', sound: 'ef_hit2', volume: skillCastVolume('ef_hit2', 0.66), limit: 1 }, contact),
   );
   let damageLeft = power;
@@ -38,12 +40,12 @@ function shatter(
     if (damage <= 0) continue;
     damageLeft -= damage;
     host.events.push(atMeleeContact({
-      type: 'fx', x, y, radius: target.radius, fx: 'fx_ironwall_shard', durationMs: 400,
+      type: 'fx', x, y, radius: target.radius, fx: smashed ? 'fx_ironwall_chip' : 'fx_ironwall_shard', durationMs: 440,
       targetX: target.x, targetY: target.y,
     }, contact));
     // 盾傷只走直接扣血。它不再執行命中、擊殺卡片或其他天賦。
     host.applyRawDamageToMonster(target, damage, false, 'bash', 'neutral',
-      undefined, IRONWALL_BASH_PART, undefined, undefined, true,
+      undefined, IRONWALL_BASH_PART, smashed ? undefined : 120, undefined, true,
       undefined, undefined, undefined, undefined, undefined, contact);
   }
 }
@@ -61,7 +63,13 @@ export function raiseIronwall(
     power: Math.max(1, Math.round(bashDamage * damageFraction)),
   };
   host.config = { ...host.config, expeditionPlan: { ...plan, ironwall: shield } };
-  if (old) shatter(host, x, y, old.power, contact, target);
+  if (old) {
+    host.events.push(atMeleeContact({
+      type: 'fx', x: host.playerX, y: host.playerY, radius: 40, fx: 'fx_ironwall_throw',
+      targetX: x, targetY: y, beforeMeleeContact: true,
+    }, contact));
+    shatter(host, x, y, old.power, contact, target);
+  }
   host.events.push(atMeleeContact({
     type: 'fx', x: host.playerX, y: host.playerY, radius: 32,
     fx: 'fx_ironwall_raise', durationMs: 640, targetX: x, targetY: y,

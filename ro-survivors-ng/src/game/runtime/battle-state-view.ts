@@ -48,6 +48,8 @@ export function getState(this: BattleStateView): BattleState {
   const festival = viewFestivalRare(this.waveState.festivalRare, this.elapsedMs, this.waveState.script.stageId);
   const nextBoss = this.config.training ? undefined : this.waveState.script.bosses[this.waveState.nextBossIndex] ?? festival?.nextBoss;
 
+  const ironwallShield = this.config.knightTalentTrial === 'ironwall'
+    ? this.config.expeditionPlan?.ironwall?.capacity : undefined;
   const player: BattlePlayerState = {
     characterId: this.config.character.id,
     name: this.config.character.name,
@@ -69,8 +71,8 @@ export function getState(this: BattleStateView): BattleState {
     radius: PLAYER_COLLISION_RADIUS,
     hp: Math.max(0, Math.round(this.hp)),
     maxHp: this.stats.maxHp,
-    shield: Math.max(0, Math.round(this.shield + (this.config.knightTalentTrial === 'ironwall'
-      ? this.config.expeditionPlan?.ironwall?.capacity ?? 0 : 0))),
+    shield: Math.max(0, Math.round(this.shield + (ironwallShield ?? 0))),
+    ...(ironwallShield && { ironwallShield }),
     level: this.level,
     exp: Math.floor(this.exp),
     expNext: this.expNext,

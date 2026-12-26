@@ -12,14 +12,15 @@ import { RoButtonDirective } from '@web/ui/controls';
 export const KNIGHT_TRIAL_PATH = 'dev/knight-talents';
 const characterId = 'knight-talent-trial';
 const trials = [
-  { id: 'trident', icon: 'trident-pierce', nameKey: 'talent.tridentPierce.name', weapon: 1402 },
+  { id: 'trident', icon: 'trident-pierce', nameKey: 'talent.tridentPierce.name', weapon: 1407 },
   { id: 'ironwall', icon: 'ironwall-bash', nameKey: 'talent.ironwallBash.name', weapon: 1117 },
 ] as const;
 
 /** 進場前裝備與所選招式相容的武器，角色資料只存於開發路由的記憶體。 */
 function prepareTrial(storage: StoragePort, weaponId: number): void {
   for (const key of storage.keys()) storage.remove(key);
-  const stats = { str: 8, agi: 6, vit: 42, int: 1, dex: 12, luk: 1 };
+  const trident = weaponId === trials[0].weapon;
+  const stats = { str: trident ? 28 : 8, agi: 6, vit: trident ? 58 : 42, int: 1, dex: 12, luk: 1 };
   const novice = createCharacter({
     job: 'swordsman', name: '試玩騎士', slot: 0, look: DEFAULT_CHARACTER_LOOK,
     stats: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 },
