@@ -40,7 +40,7 @@ function tickTo(timeSec: number, opts: Partial<Parameters<typeof tickWaveSpawner
       onHordeAnnounce: () => {},
       onMeteorHurtPlayer: () => {},
       onMeteorImpact: () => {},
-      onAnnounce: (key) => { if (key?.includes('meteorito') || key?.includes('tiempo')) meteorAnnounce = true; },
+      onAnnounce: (key) => { if (key === 'battle.ui.meteorShowerStarted') meteorAnnounce = true; },
       emitFx: () => {},
       emitSfx: () => {},
       ...opts,

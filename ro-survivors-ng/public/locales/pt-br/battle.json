@@ -150,6 +150,10 @@
     "cuadroDeDano": "Quadro de dano",
     "rankN": "Grau {n}",
     "freeChest": "Baú grátis!",
+    "chestBanked": "Baú guardado em Níveis",
+    "freeChestBanked": "Baú grátis! Guardado em Níveis",
+    "monsterAppeared": "{name} apareceu!",
+    "meteorShowerStarted": "O tempo acabou! Chuva de meteoros!",
     "nameLine": "{name}: «{line}»",
     "fury": "Fúria!",
     "nameIsEnraged": "{name} está furioso!",
@@ -330,6 +334,14 @@
     "youReSoGoodAtThis": "Você manda muito bem nisso!"
   },
   "story": {
+    "castleElite": {
+      "nadia": "Nadia",
+      "nadiaLine": "Seis orcs e um grandão. Eu fico com os da esquerda.",
+      "matthias": "Padre Matthias",
+      "matthiasLine": "Aguente firme. Odin ainda tem planos para você.",
+      "aldric": "Sir Aldric",
+      "aldricLine": "Agora, todos juntos!"
+    },
     "awakeningCall": "Antes de partir para Geffen, deixe-me despertar o poder que há em você.",
     "awakeningGift": "Você despertou. Agora pode aprender mais uma habilidade e chegar ao nível de classe 100.",
     "selene": "Selene",
@@ -1411,6 +1423,9 @@
     "charge": "Investida do tritão"
   },
   "bossAttack": {
+    "krakenTentacles": "Tentáculos do Kraken!",
+    "sprout": "Brotem!",
+    "callGuards": "Guardas!",
     "lordStrike": "Golpe do senhor",
     "darkMeteors": "Meteoros sombrios",
     "darkWave": "Onda sombria",

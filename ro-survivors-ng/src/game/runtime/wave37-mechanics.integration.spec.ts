@@ -225,7 +225,7 @@ describe('Wave 37 模擬器整合驗證（runItems 一格一類、lootUntilMs、
 
     // 推進 700ms 使 meteorAcc 首次累積 >= 1 並發出預警圈（但未滿 0.5s）
     const warnEvents = advance(sim, 700);
-    expect(warnEvents).toContainEqual({ type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' });
+    expect(warnEvents).toContainEqual({ type: 'announce', key: 'battle.ui.meteorShowerStarted' });
     expect(warnEvents).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'tex_magic_target' }));
     expect(warnEvents.some((event) => event.type === 'shake')).toBe(false);
     expect(warnEvents.some((e) => e.type === 'fx' && e.fx === 'str_meteor')).toBe(false);

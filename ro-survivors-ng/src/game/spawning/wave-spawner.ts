@@ -877,7 +877,7 @@ export function tickWaveSpawner(state: WaveSpawnerState, host: SpawnTickHost): v
     if (!state.meteorsOn) {
       state.meteorsOn = true;
       state.mvpEnraged = true;
-      host.onAnnounce?.('¡Se acabó el tiempo! Lluvia de meteoritos');
+      host.onAnnounce?.('battle.ui.meteorShowerStarted');
     }
     const overSec = Math.max(0, elapsedSec - timeUpSec);
     state.meteorAcc += dtSec * Math.min(6, 1.5 + overSec / 8);
@@ -1057,7 +1057,7 @@ function spawnShamanUnit(
   const progress = Math.min(1, (scheduled / 60 - 1) / (finalMinute - 1));
   unit.hp = unit.maxHp = Math.round(20_000 + (1_100_000 - 20_000) * progress);
   host.addMonster(unit);
-  host.onAnnounce?.('¡{name} ha aparecido!', { name: unit.def.announcementNameKey ?? unit.def.name });
+  host.onAnnounce?.('battle.ui.monsterAppeared', { name: unit.def.announcementNameKey ?? unit.def.name });
   return unit;
 }
 
