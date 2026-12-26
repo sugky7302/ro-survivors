@@ -555,6 +555,16 @@ export function bindBattleScene(services: BattleRenderServices,
       this.mageVisuals.preloadIcePrison();
     }
 
+    /** 讓魔法書用實際渲染地表而非碰撞高度，背景下載不阻塞進場。 */
+    preloadDoublePage(): void {
+      this.mageVisuals.preloadDoublePage((...bounds) => this.terrain.surfaceCeiling(...bounds));
+    }
+
+    /** 在完成本格繪製後取出共用音效播放器要播放的試玩音效。 */
+    drainWizardCues(): ReturnType<InstanceType<typeof MageSkillVisuals>['drainWizardCues']> {
+      return this.mageVisuals.drainWizardCues();
+    }
+
     /** 預載戰場現有及登記的怪物素材。 */
     prepareMonsters(state: BattleState): Promise<void> {
       return this.monsterVisuals.prepareMonsters(state);

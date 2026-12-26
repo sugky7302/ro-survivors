@@ -283,6 +283,31 @@ export class TerrainRenderer {
     ) * this.heightScale;
   }
 
+  /** 取可見地板在矩形內的最高點。檢查裁切後三角形的角及對角線與矩形的交點。 */
+  surfaceCeiling(minX: number, minZ: number, maxX: number, maxZ: number): number {
+    const map = this.metadata, heights = this.heights;
+    if (!map || !heights) return this.heightAt(minX, minZ);
+    const left = (minX - this.mapOffsetX) / CELL_SIZE, right = (maxX - this.mapOffsetX) / CELL_SIZE;
+    const top = (minZ - this.mapOffsetY) / CELL_SIZE, bottom = (maxZ - this.mapOffsetY) / CELL_SIZE;
+    let peak = -Infinity;
+    for (let z = Math.max(0, Math.ceil(top) - 1); z <= Math.min(map.height - 1, Math.floor(bottom)); z++) {
+      for (let x = Math.max(0, Math.ceil(left) - 1); x <= Math.min(map.width - 1, Math.floor(right)); x++) {
+        const a = Math.max(0, left - x), b = Math.min(1, right - x);
+        const c = Math.max(0, top - z), d = Math.min(1, bottom - z);
+        const index = (z * map.width + x) * 4;
+        const nw = heights[index]!, ne = heights[index + 1]!, sw = heights[index + 2]!, se = heights[index + 3]!;
+        /** 使用地板網格相同的反對角線內插高度。 */
+        const sample = (u: number, v: number): number => -this.heightScale * (u + v <= 1
+          ? nw + (ne - nw) * u + (sw - nw) * v
+          : se + (sw - se) * (1 - u) + (ne - se) * (1 - v));
+        peak = Math.max(peak, sample(a, c), sample(a, d), sample(b, c), sample(b, d));
+        const lo = Math.max(a, 1 - d), hi = Math.min(b, 1 - c);
+        if (lo <= hi) peak = Math.max(peak, sample(lo, 1 - lo), sample(hi, 1 - hi));
+      }
+    }
+    return Number.isFinite(peak) ? peak : this.heightAt(minX, minZ);
+  }
+
   /** 世界座標是否可行走。 */
   isWalkable(x: number, y: number): boolean {
     if (this.disposed) return false;

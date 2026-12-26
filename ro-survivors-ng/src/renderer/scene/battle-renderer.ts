@@ -51,6 +51,16 @@ export function bindBattleRenderer(
       this.wizardTalents.preloadIcePrison();
     }
 
+    /** 預載魔法書並提供可見地表的覆蓋高度。 */
+    override preloadDoublePage(ceiling: Parameters<InstanceType<typeof MageVisuals>['preloadDoublePage']>[0]): void {
+      this.wizardTalents.preloadDoublePage(ceiling);
+    }
+
+    /** 取出與本格畫面同步的巫師試玩音效。 */
+    override drainWizardCues(): ReturnType<InstanceType<typeof MageVisuals>['drainWizardCues']> {
+      return this.wizardTalents.drainCues();
+    }
+
     /** 讀取正式紙娃娃正在使用的位置，讓砸擊尾跡從角色朝實際接觸點展開。 */
     override updatePlayerPoint(player: Parameters<InstanceType<typeof MageVisuals>['updatePlayerPoint']>[0]): void {
       this.gunpowderOrigin = player;

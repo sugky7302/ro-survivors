@@ -120,7 +120,7 @@ function angularIceFragment(): BufferGeometry {
 }
 
 /** 批次使用一份幾何與材質，圖層過期時只回收本次持有的實例。 */
-function iceBatch(group: Group, count: number, name: string, geometry?: BufferGeometry,
+export function iceBatch(group: Group, count: number, name: string, geometry?: BufferGeometry,
   atlas?: Texture): InstancedMesh<BufferGeometry, ShaderMaterial> {
   const shards = name === 'ice-prison-chip';
   const batch = new InstancedMesh(geometry ?? (shards ? angularIceFragment() : makeshiftIce()), new ShaderMaterial({
@@ -155,7 +155,7 @@ export function iceRootSupport(ground: ImpactGround, x: number, y: number, radiu
 }
 
 /** 逐根對坡面傾斜根部，晶柱上方依然保持垂直。只有延長的根部穿過地表。 */
-function columnMatrix(pose: Object3D, ground: ImpactGround, x: number, y: number,
+export function columnMatrix(pose: Object3D, ground: ImpactGround, x: number, y: number,
   width: number, height: number, angle: number, tilt: number): void {
   const foot = iceRootSupport(ground, x, y, width);
   pose.position.set(x, foot.y, y);
@@ -181,7 +181,7 @@ export function addIcePrisonVisual(
   const pose = new Object3D();
   // 讓冰柱之間的空隙面向玩家，片體不會越過命中的圓形邊界。
   const gap = player ? Math.atan2(player.y - y, player.x - x) - Math.PI / 6 : Math.PI / 6;
-  const shards = chips ? planShards(chips.count, gap, radius) : [];
+  const shards = chips ? planIceShards(chips.count, gap, radius) : [];
   return (progress, reduced) => {
     const elapsed = progress * ICE_PRISON_DISPLAY_MS;
     const fractureAge = elapsed - ICE_PRISON_FRACTURE_MS;
@@ -213,12 +213,12 @@ export function addIcePrisonVisual(
       }
       columns.instanceMatrix.needsUpdate = true;
     }
-    if (chips) animateShards(chips, pose, ground, x, y, shards, fractureAge, reduced);
+    if (chips) animateIceShards(chips, pose, ground, x, y, shards, fractureAge, reduced);
   };
 }
 
 /** 以固定亂數序列分散出射角、尺寸與飛行時間。大塊保留到落地，冰屑只閃過一次。 */
-function planShards(count: number, facing: number, radius: number): readonly IceShard[] {
+export function planIceShards(count: number, facing: number, radius: number): readonly IceShard[] {
   let seed = 173;
   /** 在本次取樣序列內產生固定的小數。 */
   const sample = (): number => {
@@ -241,7 +241,7 @@ function planShards(count: number, facing: number, radius: number): readonly Ice
 }
 
 /** 在同一個實例批次更新翻滾與滑動，保留地形高度與各片各自的消散時間。 */
-function animateShards(chips: InstancedMesh<BufferGeometry, ShaderMaterial>, pose: Object3D, ground: ImpactGround,
+export function animateIceShards(chips: InstancedMesh<BufferGeometry, ShaderMaterial>, pose: Object3D, ground: ImpactGround,
   x: number, y: number, shards: readonly IceShard[], age: number, reduced: boolean): void {
   chips.visible = age >= 0 && age < 702;
   if (!chips.visible) return;
