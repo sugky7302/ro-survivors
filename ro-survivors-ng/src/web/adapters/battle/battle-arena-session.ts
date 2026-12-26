@@ -317,6 +317,7 @@ export class BattleArenaSession {
     await Promise.all([
       scene.setPlayerLook(config.character.look, parts, pet, hasHunterFalcon(config.character)),
       scene.prepareMonsters(state),
+      config.assassinTrial ? scene.preloadAssassinTalents() : undefined,
       this.hooks.prepareTranslations(),
       theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
     ]);

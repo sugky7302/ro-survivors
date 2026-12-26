@@ -1,4 +1,4 @@
-import { type Camera, type BufferGeometry, Group, Mesh, MeshBasicMaterial, ShapeGeometry, Vector3 } from 'three';
+import { type Camera, type BufferGeometry, Group, Mesh, MeshBasicMaterial, ShapeGeometry, Vector3, type Scene, type WebGLRenderer } from 'three';
 import type { AssassinFx, AssassinFxPiece, AssassinStampMotion } from './assassin-fx-art';
 import { drawCrossSonic } from './cross-sonic-visuals';
 import { drawRedShadow, drawRedShadowDash } from './red-shadow-visuals';
@@ -36,6 +36,7 @@ interface ActiveAssassinFx {
 export class AssassinTalentVisuals {
   private readonly active: ActiveAssassinFx[] = [];
   private readonly impacts: AssassinImpact[] = [];
+  private prepared?: AssassinTalentVisuals;
   private readonly reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   /** 使用共用技能圖層與相機角度，地形高度由場景查詢。 */
@@ -45,6 +46,23 @@ export class AssassinTalentVisuals {
     private readonly camera?: Camera,
     private readonly lowQuality = () => false,
   ) {}
+
+  /** 載入時預編譯刀光、地痕和粒子。保留材質引用，避免第一刀重建同一套管線。 */
+  async preload(renderer: WebGLRenderer, world: Scene): Promise<void> {
+    if (!this.camera || !renderer.compileAsync || this.prepared) return;
+    const source = new Group();
+    const preview = new AssassinTalentVisuals(source, () => 0, this.camera, this.lowQuality);
+    this.prepared = preview;
+    preview.add({ type: 'fx', fx: 'fx_cross_sonic', x: 0, y: 0, radius: 96, angle: 0,
+      assassinEcho: { lane: 'left', x: 0, y: 0, fromX: 0, fromY: 0, finale: true } });
+    preview.update(56, 0);
+    try {
+      await renderer.compileAsync(source, this.camera, world);
+    } catch {
+      // 預編譯失敗時仍可由第一個實際接觸建立管線。
+      preview.dispose();
+    }
+  }
 
   /** 顯示已成交的接觸。非刺客事件交回既有技能圖層。 */
   add(event: AssassinFx): boolean {
@@ -132,6 +150,8 @@ export class AssassinTalentVisuals {
 
   /** 場景離開時回收仍在顯示的所有圖層。 */
   dispose(): void {
+    this.prepared?.dispose();
+    this.prepared = undefined;
     for (const impact of this.impacts) this.releaseImpact(impact);
     this.impacts.length = 0;
     for (const effect of this.active) this.release(effect);

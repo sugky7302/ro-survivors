@@ -550,6 +550,11 @@ export function bindBattleScene(services: BattleRenderServices,
       this.viewport.dispose(options);
     }
 
+    /** 在場景可互動前準備刺客天賦的命中材質。 */
+    preloadAssassinTalents(): Promise<void> {
+      return this.mageVisuals.preloadAssassinTalents(this.world.rendererRef, this.world.sceneRef);
+    }
+
     /** 為冰牢試玩預先準備地形上的共享模型，不延後開戰。 */
     preloadIcePrison(): void {
       this.mageVisuals.preloadIcePrison();

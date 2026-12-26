@@ -1,3 +1,4 @@
+import type { Scene, WebGLRenderer } from 'three';
 import type { BattleDisplaySettings, BattleRenderServices } from './battle-render-services';
 import { AssassinTalentVisuals } from '../effects/skills/assassin-talent-visuals';
 import { WizardTalentVisuals } from '../effects/skills/wizard-talent-visuals';
@@ -47,6 +48,11 @@ export function bindBattleRenderer(
       this.assassinTalents = new AssassinTalentVisuals(group, ground, camera, () => readFxQuality() === 'low');
       this.wizardTalents = new WizardTalentVisuals(group, ground, camera, () => readFxQuality() === 'low');
       this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, () => this.fileTexture('tex_bigbang'));
+    }
+
+    /** 在試玩開戰前編譯刺客刀光及貼地痕跡的材質。 */
+    override preloadAssassinTalents(renderer: WebGLRenderer, scene: Scene): Promise<void> {
+      return this.assassinTalents.preload(renderer, scene);
     }
 
     /** 為冰牢試玩預載共享素材。 */
