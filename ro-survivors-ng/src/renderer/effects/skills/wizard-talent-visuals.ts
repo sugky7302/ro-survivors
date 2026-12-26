@@ -1,4 +1,4 @@
-import { type Camera, Group, Mesh } from 'three';
+import { type Camera, Group, InstancedMesh, Mesh, ShaderMaterial } from 'three';
 import { addDoublePageChantVisual, addDoublePageContactVisual } from './double-page-chant-visuals';
 import { addIcePrisonEnemyVisual, addIcePrisonVisual } from './ice-prison-visuals';
 import { addThunderIceNeedleVisual } from './thunder-ice-needle-visuals';
@@ -47,7 +47,7 @@ export class WizardTalentVisuals {
             this.release(opening.group);
           }
         }
-        motion = addIcePrisonVisual(group, this.ground, x, y, radius, fx === 'fx_trial_ice_prison_close');
+        motion = addIcePrisonVisual(group, this.ground, x, y, radius, fx === 'fx_trial_ice_prison_close', this.camera);
         break;
       case 'fx_trial_ice_prison_enemy':
         motion = addIcePrisonEnemyVisual(group, this.ground, x, y, radius);
@@ -65,6 +65,7 @@ export class WizardTalentVisuals {
       default: return false;
     }
     motion?.(0, this.reducedMotion?.matches ?? false);
+    if (fx.startsWith('fx_trial_ice_prison')) group.userData['iceVfx'] = true;
     this.parent.add(group);
     this.active.push({ group, durationMs: durationMs ?? 450, motion, elapsedMs: 0 });
     return true;
@@ -85,7 +86,14 @@ export class WizardTalentVisuals {
       effect.motion?.(progress, reduced);
       const fading = effect.group.name === 'fx_trial_ice_prison_close' ? 1 : Math.min(1, (1 - progress) * 3.2);
       effect.group.traverse(object => {
-        if (object instanceof Mesh) object.material.opacity = object.userData['wizardAlpha'] * fading * opacity;
+        if (!(object instanceof Mesh)) return;
+        const material = object.material as import('three').Material;
+        if (effect.group.userData['iceVfx'] && material instanceof ShaderMaterial) {
+          const alpha = material.uniforms['alpha'];
+          if (alpha) alpha.value = (object.userData['wizardAlpha'] ?? alpha.value) * fading * opacity;
+          return;
+        }
+        material.opacity = object.userData['wizardAlpha'] * fading * opacity;
       });
     }
   }
@@ -103,6 +111,7 @@ export class WizardTalentVisuals {
       if (object instanceof Mesh) {
         object.geometry.dispose();
         (object.material as import('three').Material).dispose();
+        if (object instanceof InstancedMesh) object.dispose();
       }
     });
   }

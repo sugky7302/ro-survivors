@@ -70,6 +70,11 @@ export class MeleeContactTimeline {
         candidate.skillId === event.skillId && candidate.amount > 0) : undefined;
       visible.push({ ...event, contactDelayMs: duration * CONTACT_RATIO * speed,
         ...(hit?.type === 'damage' && { contactPoint: { x: hit.x, y: hit.y } }) });
+      const powder = contact.events.find(candidate => candidate.type === 'fx' && candidate.fx === 'fx_gunpowder_bash');
+      if (powder?.type === 'fx') visible.push({
+        type: 'fx', fx: 'fx_gunpowder_bash_ready', x: event.x, y: event.y, radius: powder.radius,
+        targetX: powder.x, targetY: powder.y, durationMs: duration * CONTACT_RATIO * speed,
+      });
       const pending: PendingContact = {
         cast: event, contact, startMs: now, contactMs: now + duration * CONTACT_RATIO, endMs: now + duration,
         defeated: this.lastMonsters.filter(monster => contact.contacts.get(monster.id)?.defeated),

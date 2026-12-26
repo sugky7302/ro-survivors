@@ -9,9 +9,10 @@ it('四座柱子各自取樣坡面，接觸後保留完整輪廓與前景排序'
   const visual = new WizardTalentVisuals(scene, (x, y) => x / 3 - y / 4);
   visual.add({ fx: 'fx_trial_ice_prison_close', x: 30, y: 30, radius: 90, durationMs: 140 });
   const closing = scene.children[0]!;
-  const openingX = closing.children[0]!.position.x;
+  const spire = closing.getObjectByName('ice-prison-pillar')!;
+  const openingX = spire.position.x;
   visual.update(100, 0.8);
-  expect(closing.children[0]!.position.x).toBeLessThan(openingX);
+  expect(spire.position.x).toBeLessThan(openingX);
   visual.add({ fx: 'fx_trial_ice_prison', x: 34, y: 30, radius: 148, durationMs: 770 });
   expect(scene.children).toHaveLength(1);
   const impact = scene.children[0]!;

@@ -36,22 +36,30 @@ export function bindBattleRenderer(
   class BattleSkillVisuals extends MageVisuals {
     private readonly wizardTalents: WizardTalentVisuals;
     private readonly gunpowderBash: GunpowderBashVisuals;
+    private gunpowderOrigin = { x: 0, y: 0 };
 
     /** 與現有技能特效共用圖層及可見戰鬥時鐘。 */
     constructor(...args: ConstructorParameters<typeof MageVisuals>) {
       super(...args);
-      const [group, manifest, ground, camera] = args;
+      const [group, , ground, camera] = args;
       this.wizardTalents = new WizardTalentVisuals(group, ground, camera);
-      this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, {
-        heat: services.resolveManifestFxTextureUrl(manifest, 'tex_bigbang'),
-        flame: services.resolveManifestFxTextureUrl(manifest, 'tex_ring_yellow'),
-      });
+      this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera);
+    }
+
+    /** 讀取正式紙娃娃正在使用的位置，讓砸擊尾跡從角色朝實際接觸點展開。 */
+    override updatePlayerPoint(player: Parameters<InstanceType<typeof MageVisuals>['updatePlayerPoint']>[0]): void {
+      this.gunpowderOrigin = player;
+      super.updatePlayerPoint(player);
     }
 
     /** 火藥狂擊的落點在世界座標固定，其他技能交給原有視覺。 */
     override add(...args: Parameters<InstanceType<typeof MageVisuals>['add']>): void {
       const [event] = args;
-      if (event.fx === 'fx_gunpowder_bash') this.gunpowderBash.add(event.x, event.y, event.radius);
+      if (event.fx === 'fx_gunpowder_bash_ready' && event.targetX !== undefined && event.targetY !== undefined) {
+        this.gunpowderBash.ready(event.x, event.y, event.targetX, event.targetY, event.durationMs ?? 0);
+      } else if (event.fx === 'fx_gunpowder_bash') {
+        this.gunpowderBash.add(event.x, event.y, event.radius, this.gunpowderOrigin.x, this.gunpowderOrigin.y);
+      }
       else if (event.fx === 'fx_gunpowder_bash_ignite') this.gunpowderBash.ignite(event.x, event.y, event.radius);
       else if (!this.wizardTalents.add(event)) super.add(...args);
     }
