@@ -678,10 +678,13 @@ export class BattleArenaSession {
     if (presented.length) this.hooks.onPresentationEvents(state, presented);
     if (this.driver.signal.aborted) return;
     if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose);
-    for (const cue of scene?.drainWizardCues() ?? []) {
-      void this.battleSfx.playSfx(cue, {
-        audibleAtMs: performance.now(), signal: this.driver.signal, limit: 1, volume: .84,
-      }).catch(() => undefined);
+    const wizardTrial = this.options.config.wizardTalentsTrial;
+    if (scene && (wizardTrial === 'thunderIceNeedle' || wizardTrial === 'doublePageChant')) {
+      for (const cue of scene.drainWizardCues()) {
+        void this.battleSfx.playSfx(cue, {
+          audibleAtMs: performance.now(), signal: this.driver.signal, limit: 1, volume: .84,
+        }).catch(() => undefined);
+      }
     }
     for (const impact of presented) {
       if (impact.type !== 'sfx' || !isPaintedTalentSound(impact)) continue;
