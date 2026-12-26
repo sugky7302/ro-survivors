@@ -29,7 +29,7 @@ export function tickAssassinTrial(sim: AssassinBattleHost, host: SkillExecutionH
   if (!state) return;
   const id = sim.config.assassinTrial;
   if (state.demo && !state.red && !skillsBlocked) {
-    const range = id === 'venom_fangs' ? 290 : id === 'red_shadow' ? 130 : 160;
+    const range = id === 'venom_fangs' ? 175 : id === 'red_shadow' ? 130 : 160;
     const target = sim.findNearestEnemies(1, range)[0];
     if (target) {
       const unit = sim.monstersById.get(target.id)!;

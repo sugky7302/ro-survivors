@@ -12,7 +12,8 @@ const MAX_GAP_MS = 2450;
 export function registerRedShadowHit(host: AssassinBattleHost, monster: RuntimeMonster, amount: number, crit: boolean): void {
   const state = host.assassinTrial!;
   const now = host.elapsedMs;
-  if (state.redLastHit === now) return;
+  // 普攻同時打中多個目標時，其後的暴擊仍可重設保底或觸發追擊。
+  if (state.redLastHit === now && !crit) return;
   if (state.redLastHit === undefined || now - state.redLastHit > MAX_GAP_MS) state.redSince = now;
   state.redLastHit = now;
   if (crit) state.redSince = now;

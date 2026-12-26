@@ -32,7 +32,7 @@ export function resetAssassinTrial(storage: StoragePort): void {
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([character]));
   storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ inventory: [weapon, armor, garment, shoes] }));
   storage.write(DIFFICULTY_STORAGE_KEY, JSON.stringify({
-    ...DEFAULT_DIFFICULTY, count: 1.65, damage: 0.7, hp: 1.3, speed: 1.1, events: 1.4,
+    ...DEFAULT_DIFFICULTY, count: 2.6, damage: 0.7, hp: 1.3, speed: 1.1, events: 1.4,
   }));
   storage.write(SETTINGS_KEY, JSON.stringify({ music: 0, ambient: 0, sfx: 0.42 }));
 }

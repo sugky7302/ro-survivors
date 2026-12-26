@@ -212,5 +212,9 @@ describe('刺客試玩天賦', () => {
     registerRedShadowHit(simulator, source, 100, true);
     expect(simulator.assassinTrial?.red).toBeUndefined();
     expect(simulator.assassinTrial?.redSince).toBe(11200);
+    simulator.elapsedMs = 16100;
+    registerRedShadowHit(simulator, source, 100, false);
+    registerRedShadowHit(simulator, stronger, 100, true);
+    expect(simulator.assassinTrial?.red).toMatchObject({ source: stronger.id, reason: 'crit' });
   });
 });

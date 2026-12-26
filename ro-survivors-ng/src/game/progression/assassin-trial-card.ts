@@ -14,6 +14,6 @@ export function assassinTrialCard(
     id: 'talent:' + id, kind: 'talent', targetId: id, rarity: 1,
     titleKey: 'talent.' + trial.key + '.name', descriptionKey: 'talent.' + trial.key + '.description',
     icon: 'talent-icons/' + id + '.png', badgeKey: 'talent.pool.card', subKey: 'talent.pool.card',
-    appliesToKeys: trial.labels.map(label => 'skill.' + label + '.name'),
+    appliesToKeys: [...trial.labels],
   };
 }

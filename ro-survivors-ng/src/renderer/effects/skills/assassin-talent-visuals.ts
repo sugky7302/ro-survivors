@@ -51,11 +51,12 @@ export class AssassinTalentVisuals {
         root.rotateZ(Math.atan2(direction.dot(up), direction.dot(right)));
       }
     }
-    const layers = parts.map(({ shape, color, opacity }) => {
+    const layers = parts.map(({ shape, color, opacity }, index) => {
       const mesh = new Mesh(new ShapeGeometry(shape), new MeshBasicMaterial({
         color, opacity, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
       }));
-      mesh.renderOrder = 0.8;
+      // 以筆畫層次排序，避免透明剪影蓋住同一枚牙尖的亮面。
+      mesh.renderOrder = 0.74 + index * 0.025;
       root.add(mesh);
       return { mesh, opacity };
     });

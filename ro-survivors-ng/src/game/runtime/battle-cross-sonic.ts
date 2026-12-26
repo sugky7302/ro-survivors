@@ -79,7 +79,8 @@ export function tickCrossSonic(host: AssassinBattleHost): void {
       ...(combo.step === 7 && { targetX: unit.x, targetY: unit.y }) },
     { type: 'sfx', sound: 'attack_dagger', volume: skillHitVolume('attack_dagger') * 0.46, limit: 2 },
   );
-  host.applyRawDamageToMonster(unit, damage, combo.crit, SONIC, 'neutral', undefined, CROSS_SONIC_PART,
+  // 整組共用一次暴擊判定。只在末刀標示暴擊，避免八組大字擋住接觸點。
+  host.applyRawDamageToMonster(unit, damage, combo.crit && combo.step === 7, SONIC, 'neutral', undefined, CROSS_SONIC_PART,
     undefined, undefined, true);
   combo.nextMs += GAP_MS;
   combo.step++;
