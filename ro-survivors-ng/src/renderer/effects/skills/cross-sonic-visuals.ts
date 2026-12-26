@@ -33,14 +33,14 @@ export function drawCrossSonic(view: AssassinFxCanvas, event: AssassinFx): void 
   const length = Math.min(event.radius, 79 + step * 2.4);
   const width = 30 + step * 1.7;
   const trail: AssassinFxPiece[] = [
-    { shape: blade(length, width + 7, -5), color: shade, opacity: 0.72 },
+    { shape: blade(length, width + 7, -5), color: shade, opacity: 0.72, feather: 3 },
     { shape: blade(length * 0.98, width * 0.82, -1), color: tint, opacity: 0.86 },
   ];
   view.stamp(x, y, 22, 730 - step * 20, trail, angle, { holdMs: 215, detail: true, order: 0.68 });
   view.stamp(x, y, 22, finale ? 280 : 210, [
-    { shape: blade(length, width + 4, -3), color: tint, opacity: 0.97 },
+    { shape: blade(length, width + 4, -3), color: tint, opacity: 0.97, feather: 3.6 },
     { shape: blade(length * 0.93, width * 0.50, 4), color: violet ? 0xe3ccff : 0xffd293, opacity: 0.98 },
-    { shape: blade(length * 0.83, width * 0.24, 7), color: 0xffffed, opacity: 1 },
+    { shape: blade(length * 0.83, width * 0.24, 7), color: 0xfffffa, opacity: 1 },
   ], angle, { holdMs: finale ? 84 : 43 });
   const spark = 22 + step * 3;
   view.stamp(x, y, 25, 96 + step * 6, [
@@ -51,8 +51,8 @@ export function drawCrossSonic(view: AssassinFxCanvas, event: AssassinFx): void 
   ], angle, { holdMs: 22 + step * 3 });
   if (!finale) return;
   view.stamp(x, y, 21, 235, [
-    { shape: blade(length, width + 6), color: 0xb684ff, opacity: 0.92 },
-    { shape: blade(length * 0.86, width * 0.34, 6), color: 0xfff0be, opacity: 0.99 },
+    { shape: blade(length, width + 6), color: 0xb684ff, opacity: 0.92, feather: 3.6 },
+    { shape: blade(length * 0.86, width * 0.34, 6), color: 0xfff9dc, opacity: 0.99 },
   ], angle + Math.PI * 0.55, { holdMs: 74, order: 0.78 });
   view.stamp(x, y, 13, 260, [
     { shape: shockEdge(86, 73), color: 0xffb466, opacity: 0.8 },

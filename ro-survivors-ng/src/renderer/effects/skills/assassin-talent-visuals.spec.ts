@@ -18,8 +18,10 @@ describe('刺客接觸特效', () => {
     view.update(270, 0.8);
     expect(layer.children.slice(0, 5).every(root => root.visible)).toBe(true);
     view.update(191, 0.8);
-    expect(layer.children).toHaveLength(2);
-    view.update(100, 0.8);
+    expect(layer.children.some(root => root.name === 'venom-trail')).toBe(true);
+    view.update(540, 0.8);
+    expect(layer.children.some(root => root.name === 'venom-trail')).toBe(true);
+    view.update(45, 0.8);
     expect(layer.children).toHaveLength(0);
     expect(dispose).toHaveBeenCalledOnce();
   });
@@ -50,6 +52,8 @@ describe('刺客接觸特效', () => {
       view.update(10, 1);
       expect(layer.children.slice(0, 5).every(root => root.visible && root.position.y === 2)).toBe(true);
       view.update(600, 1);
+      expect(layer.children.some(root => root.name === 'venom-trail')).toBe(true);
+      view.update(500, 1);
       expect(layer.children).toHaveLength(0);
       view.dispose();
     } finally {

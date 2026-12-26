@@ -32,28 +32,51 @@ function executionArc(length: number, depth: number, edge = 0): Shape {
   return arc;
 }
 
-/** 暗紅廣刃短暫停在命中點。白熱刃口退去後，切口分裂並向外彈開。 */
+/** 沿同一條曲線裁出雙尖刀痕。將任一側設為零即可沿中線切出半刃。 */
+function executionCut(length: number, upper: number, lower: number): Shape {
+  const cut = new Shape();
+  cut.moveTo(-length, -15);
+  cut.quadraticCurveTo(0, -34 + upper, length, 23);
+  cut.quadraticCurveTo(0, -34 - lower, -length, -15);
+  cut.closePath();
+  return cut;
+}
+
+/** 命中後收窄成白熱刀痕。一般模式會沿中線分刃，簡化模式只保留刀痕。 */
 export function drawRedShadow(view: AssassinFxCanvas, event: AssassinFx): void {
   const { x, y, angle } = event;
   const length = Math.min(event.radius, 108);
-  view.stamp(x, y, 24, 590, [
+  view.stamp(x, y, 24, 96, [
     { shape: executionArc(length, 72), color: 0x590823, opacity: 0.94 },
     { shape: executionArc(length * 0.99, 58, -3), color: 0xe22f51, opacity: 0.98 },
     { shape: executionArc(length * 0.96, 42, -12), color: 0x981136, opacity: 0.96 },
     { shape: executionArc(length * 0.92, 28, -22), color: 0xff6082, opacity: 0.92 },
-  ], angle, { holdMs: 163 });
-  view.stamp(x, y, 24, 226, [
+  ], angle, { holdMs: 24 });
+  view.stamp(x, y, 24, 92, [
     { shape: executionArc(length * 0.95, 21, -27), color: 0xffc5cb, opacity: 0.96 },
     { shape: executionArc(length * 0.87, 14, -29), color: 0xfffff0, opacity: 1 },
     { shape: polygon([[-42, -20], [-14, -9], [-6, -29], [4, -8], [41, 3], [8, 5],
       [20, 37], [-3, 16], [-25, 21], [-14, 5]]), color: 0xff5674, opacity: 0.9 },
     { shape: polygon([[-26, -14], [-7, -5], [0, -19], [5, -4], [25, 4], [2, 4],
       [10, 22], [-5, 10], [-14, 15], [-9, 4]]), color: 0xffe0d8, opacity: 1 },
-  ], angle, { holdMs: 82, order: 0.79 });
+  ], angle, { holdMs: 35, order: 0.79 });
+  // 印記的存續與停留時間都從命中起算，包含延遲顯示的時間。
+  view.stamp(x, y, 24, 224, [
+    { shape: executionCut(length, 10, 10), color: 0x51071a, opacity: 1 },
+    { shape: executionCut(length, 6, 6), color: 0xc51837, opacity: 1 },
+    { shape: executionCut(length, 2.5, 2.5), color: 0xfff6df, opacity: 1 },
+  ], angle, { delayMs: 54, holdMs: 192, order: 0.78 });
+
   for (const sign of [-1, 1]) {
-    view.stamp(x, y, 22, 550, [
-      { shape: polygon([[-76, -13], [-27, -29 + sign * 8], [-2, -11], [29, -3],
-        [76, 14], [17, 5 + sign * 10], [-21, -16 + sign * 8]]), color: sign < 0 ? 0xfd375e : 0x64132d, opacity: 0.81 },
-    ], angle, { delayMs: 112, holdMs: 205, driftY: sign * 25, detail: true, order: 0.78 });
+    const half = sign > 0 ? executionCut(length, 9, 0) : executionCut(length, 0, 9);
+    view.stamp(x, y, 24, 326, [
+      { shape: half, color: 0x890e27, opacity: 0.96 },
+    ], angle, { delayMs: 192, holdMs: 224, driftX: -sign * 14, driftY: sign * 48, detail: true });
+    view.stamp(x, y, 24, 352, [
+      { shape: polygon([[-length * 0.74, -19], [-length * 0.49, -19 + sign * 4],
+        [-length * 0.32, -18]]), color: 0xe42a42, opacity: 0.88 },
+      { shape: polygon([[length * 0.28, -7], [length * 0.44, -1 + sign * 5],
+        [length * 0.61, 4]]), color: 0xb71230, opacity: 0.94 },
+    ], angle, { delayMs: 206, holdMs: 240, driftX: sign * 32, driftY: sign * 82, detail: true });
   }
 }

@@ -1,10 +1,11 @@
-import { type Camera, type BufferGeometry, Group, Mesh, MeshBasicMaterial, ShapeGeometry, Vector3, type Scene, type WebGLRenderer } from 'three';
+import { type Camera, type BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3, type Scene, type WebGLRenderer } from 'three';
 import type { AssassinFx, AssassinFxPiece, AssassinStampMotion } from './assassin-fx-art';
 import { drawCrossSonic } from './cross-sonic-visuals';
 import { drawRedShadow, drawRedShadowDash } from './red-shadow-visuals';
 import { drawVenomFangs, drawVenomBurst } from './venom-fangs-visuals';
+import { VenomTrailVisuals } from './venom-trail-visuals';
 import { impactGroundMark, ImpactParticles } from './impact-vfx';
-import { polygon } from './assassin-fx-art';
+import { assassinPieceGeometry, polygon } from './assassin-fx-art';
 
 /** 單次接觸的地面痕跡和選用粒子。兩者共用同一個呈現時鐘。 */
 interface AssassinImpact {
@@ -37,6 +38,7 @@ interface ActiveAssassinFx {
 export class AssassinTalentVisuals {
   private readonly active: ActiveAssassinFx[] = [];
   private readonly impacts: AssassinImpact[] = [];
+  private readonly venom: VenomTrailVisuals;
   private prepared?: AssassinTalentVisuals;
   private readonly reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
@@ -46,7 +48,9 @@ export class AssassinTalentVisuals {
     private readonly ground: (x: number, y: number) => number,
     private readonly camera?: Camera,
     private readonly lowQuality = () => false,
-  ) {}
+  ) {
+    this.venom = new VenomTrailVisuals(group, ground, camera);
+  }
 
   /** 載入時預編譯刀光、地痕和粒子。保留材質引用，避免第一刀重建同一套管線。 */
   async preload(renderer: WebGLRenderer, world: Scene): Promise<void> {
@@ -56,6 +60,7 @@ export class AssassinTalentVisuals {
     this.prepared = preview;
     preview.add({ type: 'fx', fx: 'fx_cross_sonic', x: 0, y: 0, radius: 96, angle: 0,
       assassinEcho: { lane: 'left', x: 0, y: 0, fromX: 0, fromY: 0, finale: true } });
+    preview.add({ type: 'fx', fx: 'fx_venom_fangs', x: 0, y: 0, radius: 205, angle: 0 });
     preview.update(56, 0);
     try {
       await renderer.compileAsync(source, this.camera, world);
@@ -69,7 +74,11 @@ export class AssassinTalentVisuals {
   add(event: AssassinFx): boolean {
     switch (event.fx) {
       case 'fx_cross_sonic': drawCrossSonic(this, event); this.impact(event, CROSS, 46 + (event.assassinEcho?.strikeIndex ?? 0) * 3); return true;
-      case 'fx_venom_fangs': drawVenomFangs(this, event); this.impact(event, VENOM, 55); return true;
+      case 'fx_venom_fangs':
+        drawVenomFangs(this, event);
+        this.venom.add(event);
+        this.impact(event, VENOM, 55);
+        return true;
       case 'fx_assassin_ready':
         if (event.radius === 0) {
           this.stamp(event.x, event.y, 30, 190, [
@@ -119,9 +128,9 @@ export class AssassinTalentVisuals {
     }
     const drift = new Vector3(motion.driftX ?? 0, motion.driftY ?? 0, 0);
     drift.applyQuaternion(root.quaternion);
-    const layers = parts.map(({ shape, color, opacity }, index) => {
-      const mesh = new Mesh(new ShapeGeometry(shape), new MeshBasicMaterial({
-        color, opacity, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+    const layers = parts.map(({ shape, color, opacity, feather }, index) => {
+      const mesh = new Mesh(assassinPieceGeometry(shape, feather), new MeshBasicMaterial({
+        color, opacity, vertexColors: feather !== undefined, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
       }));
       // 以筆畫層次排序，避免透明剪影蓋住同一枚牙尖的亮面。
       mesh.renderOrder = (motion.order ?? 0.72) + index * 0.018;
@@ -136,6 +145,7 @@ export class AssassinTalentVisuals {
   /** 使用場景的呈現時鐘淡出，並直接釋放到期效果。 */
   update(dt: number, opacity: number): void {
     this.updateImpacts(dt, opacity);
+    this.venom.update(dt, opacity, this.lowQuality() || this.reduced?.matches === true);
     for (let index = this.active.length - 1; index >= 0; index--) {
       const effect = this.active[index]!;
       effect.age += dt;
@@ -164,6 +174,7 @@ export class AssassinTalentVisuals {
   dispose(): void {
     this.prepared?.dispose();
     this.prepared = undefined;
+    this.venom.dispose();
     for (const impact of this.impacts) this.releaseImpact(impact);
     this.impacts.length = 0;
     for (const effect of this.active) this.release(effect);
