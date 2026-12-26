@@ -670,12 +670,14 @@ export class BattleArenaSession {
     if (presented.length) this.hooks.onPresentationEvents(state, presented);
     if (this.driver.signal.aborted) return;
     if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose);
-    const impactSounds = presented.filter(isPaintedTalentSound);
-    if (impactSounds.length) {
-      // 以實際提交畫布的影格起音。掉幀時，撞擊聲仍與接觸畫面同步。
+    for (const impact of presented) {
+      if (impact.type !== 'sfx' || !isPaintedTalentSound(impact)) continue;
       const contactAt = performance.now();
-      playBattleAudio(impactSounds, { ...sound, playerImpact: false, critical: false,
-        audibleAtMs: contactAt, impactAtMs: contactAt, signal: this.driver.signal });
+      // 騎士音效在接觸影格提交後立即起音。未來時點的排程會丟棄已過期的播放。
+      const iceTiming = impact.sound === 'talentIcePrisonImpact'
+        ? { audibleAtMs: contactAt, impactAtMs: contactAt } : undefined;
+      playBattleAudio([impact], { ...sound, ...iceTiming, playerImpact: false, critical: false,
+        signal: this.driver.signal });
     }
     this.hooks.onPaint(state);
   }
