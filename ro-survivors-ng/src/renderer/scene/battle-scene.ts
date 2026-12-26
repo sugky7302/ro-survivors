@@ -288,6 +288,16 @@ export function bindBattleScene(services: BattleRenderServices,
       this.ironwallVisuals?.clear();
     }
 
+    /** 在載入畫面提交槍痕及粒子材質。清除圖形後保留已編譯的材質。 */
+    preloadTrident(state: BattleState): void {
+      const { x, y, facingX, facingY } = state.player;
+      this.render(state, [{
+        type: 'fx', fx: 'fx_trident_lance', x, y, radius: 25, angle: 0,
+        targetX: x + facingX * 65, targetY: y + facingY * 65,
+      }], undefined, { deltaMs: 16, speed: 1 });
+      this.pierceVisuals.clear();
+    }
+
     /** 等待地圖、掉落物、命中材質及浮字素材就緒。 */
     get ready(): Promise<void> {
       return Promise.all([this.viewport.ready, this.pickups.ready, this.damageNumbers.ready, this.hitPrograms]).then(() => undefined);

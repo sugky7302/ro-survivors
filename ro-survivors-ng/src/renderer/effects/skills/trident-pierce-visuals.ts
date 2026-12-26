@@ -1,4 +1,4 @@
-import { Color, Vector3, type Camera, type Group } from 'three';
+import { Color, Vector3, type Camera, type Group, type ShaderMaterial } from 'three';
 import { impactGroundMark, ImpactParticles, type ImpactGround } from './impact-vfx';
 import type { BattleDisplaySettings } from '../../scene/battle-render-services';
 import type { BattleEvent } from '@game/presentation';
@@ -42,6 +42,7 @@ export class TridentPierceVisuals {
   private readonly readyTarget = new Vector3();
   private readonly flashFrom = new Vector3();
   private readonly flashTo = new Vector3();
+  private scarMaterial?: ShaderMaterial;
   private scar?: ReturnType<typeof impactGroundMark>;
   private particles?: ImpactParticles;
   private impactX = 0;
@@ -76,7 +77,9 @@ export class TridentPierceVisuals {
     mark.radius = event.durationMs ?? 250;
     if (!pin && mark.lane === 0) {
       this.removeScar();
-      this.scar = impactGroundMark(this.group, this.ground, targetX, targetY, 68, 'steel', Math.atan2(targetY - y, targetX - x));
+      this.scar = impactGroundMark(this.group, this.ground, targetX, targetY, 68, 'steel',
+        Math.atan2(targetY - y, targetX - x), this.scarMaterial);
+      this.scarMaterial = this.scar.material;
       this.impactX = targetX;
       this.impactY = targetY;
     }
@@ -196,7 +199,6 @@ export class TridentPierceVisuals {
     if (!this.scar) return;
     this.scar.removeFromParent();
     this.scar.geometry.dispose();
-    this.scar.material.dispose();
     this.scar = undefined;
   }
 
@@ -218,13 +220,14 @@ export class TridentPierceVisuals {
     this.contact = -Infinity;
     this.readyUntil = -Infinity;
     this.removeScar();
-    this.particles?.dispose();
-    this.particles = undefined;
+    if (this.particles) this.particles.debris.visible = this.particles.mist.visible = false;
     for (const mark of this.marks) mark.time = -Infinity;
   }
 
   /** 場景退役時釋放地面和粒子的 GPU 資源。 */
   dispose(): void {
     this.clear();
+    this.scarMaterial?.dispose();
+    this.particles?.dispose();
   }
 }

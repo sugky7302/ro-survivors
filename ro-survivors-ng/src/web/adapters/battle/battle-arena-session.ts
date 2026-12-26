@@ -327,6 +327,7 @@ export class BattleArenaSession {
     ]);
     if (this.driver.signal.aborted || this.scene !== scene) return;
     if (config.knightTalentTrial === 'ironwall') scene.preloadIronwall(state);
+    if (config.knightTalentTrial === 'trident') scene.preloadTrident(state);
     scene.render(state, [], this.story?.frame, { deltaMs: 0, speed: 1 });
     this.visible.set(true);
     this.hooks.onAppearance(manifest, config.character, parts);
