@@ -1,4 +1,4 @@
-import { Group, InstancedMesh, Mesh, ShaderMaterial, Texture } from 'three';
+import { Group, InstancedMesh, Mesh, MeshBasicMaterial, PerspectiveCamera, ShaderMaterial, Texture } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { IronwallBashVisuals } from './ironwall-bash-visuals';
 
@@ -6,7 +6,7 @@ const hero = { x: 0, y: 0, facingX: 1, facingY: 0, moving: false, dead: false, i
 const raise = { type: 'fx', fx: 'fx_ironwall_raise', x: 0, y: 0, targetX: 10, targetY: 0, radius: 32 } as const;
 
 describe('鐵壁重槌呈現', () => {
-  it('厚實鋼板在角色前方從地面升起，直到盾值消失才隱藏', () => {
+  it('金邊十字盾在角色前方從地面升起，直到盾值消失才隱藏', () => {
     const group = new Group();
     const effect = new IronwallBashVisuals(group, () => 100);
     effect.add(raise);
@@ -28,7 +28,7 @@ describe('鐵壁重槌呈現', () => {
     expect(group.children).toHaveLength(0);
   });
 
-  it('整面牆於接觸前砸出，接觸時才立起下一面牆', () => {
+  it('舊盾從上方砸下，接觸時才立起下一面盾', () => {
     const group = new Group();
     const effect = new IronwallBashVisuals(group, () => 0);
     effect.add(raise);
@@ -39,11 +39,14 @@ describe('鐵壁重槌呈現', () => {
     effect.update(hero, 60, 1, false);
     expect(held.visible).toBe(false);
     expect(thrown.visible).toBe(true);
+    const height = thrown.position.y;
+    expect(height).toBeGreaterThan(190);
     expect(group.getObjectByName('ironwall-swing')?.visible).toBe(true);
     expect(group.getObjectByName('ironwall-impact')).toBeUndefined();
     effect.update(hero, 60, 1, false);
     expect(thrown.position.x).toBeGreaterThan(59);
     expect(thrown.position.y).toBeGreaterThan(12);
+    expect(thrown.position.y).toBeLessThan(height);
     effect.add({ ...raise, fx: 'fx_ironwall_land', x: 160 });
     effect.add(raise);
     effect.update(hero, 16, 1, false);
@@ -70,7 +73,7 @@ describe('鐵壁重槌呈現', () => {
     effect.dispose();
   });
 
-  it('落槌沿坡面留下短暫地裂，低畫質限制碎石和塵土，減少動態時只保留裂紋', () => {
+  it('落槌沿坡面留下短暫地裂，低畫質限制碎石和塵土，減少動態時保留白閃和裂紋', () => {
     const group = new Group();
     const stone = new Texture();
     const releaseStone = vi.spyOn(stone, 'dispose');
@@ -97,5 +100,43 @@ describe('鐵壁重槌呈現', () => {
     effect.dispose();
     expect(releaseStone).not.toHaveBeenCalled();
     stone.dispose();
+  });
+
+  it('直向低畫質與減少動態在接觸首幀保留白閃，落地盾停留後獨立淡出', () => {
+    const group = new Group();
+    const camera = new PerspectiveCamera(30, 390 / 844, 1, 5000);
+    camera.position.set(0, 1200, 1600);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    const effect = new IronwallBashVisuals(group, () => 0, () => 'low', camera);
+    effect.add({ ...raise, fx: 'fx_ironwall_land', radius: 55 });
+    effect.add(raise);
+    effect.update(hero, 130, 1, true);
+    const flash = group.getObjectByName('ironwall-flash') as Mesh;
+    const landed = group.getObjectByName('ironwall-landed')!;
+    const held = group.getObjectByName('ironwall-held')!;
+    const mark = group.getObjectByName('ironwall-impact') as Mesh;
+    expect(flash.visible && landed.visible && held.visible).toBe(true);
+    expect((flash.material as ShaderMaterial).uniforms['alpha']!.value).toBe(1);
+    expect(flash.quaternion.equals(camera.quaternion)).toBe(true);
+    const pxPerUnit = 844 * camera.projectionMatrix.elements[5]! / (2 * camera.position.length());
+    expect(flash.scale.x * pxPerUnit).toBeGreaterThan(245);
+    expect(flash.scale.y * pxPerUnit).toBeGreaterThan(230);
+    mark.geometry.computeBoundingBox();
+    expect(mark.geometry.boundingBox!.max.x).toBeLessThanOrEqual(240);
+    const landedFace = (landed.children[1] as Mesh).material as MeshBasicMaterial[];
+    const heldFace = (held.children[1] as Mesh).material as MeshBasicMaterial[];
+    effect.update(hero, 100, 1, true);
+    expect(landedFace[0]!.opacity).toBe(1);
+    effect.update(hero, 160, 1, true);
+    expect((flash.material as ShaderMaterial).uniforms['alpha']!.value).toBeLessThan(.2);
+    expect(landedFace[0]!.opacity).toBeGreaterThan(0);
+    expect(landedFace[0]!.opacity).toBeLessThan(1);
+    expect(heldFace[0]!.opacity).toBe(1);
+    effect.update(hero, 16, 1, true);
+    expect(landed.visible || flash.visible).toBe(false);
+    expect(held.visible && mark.visible).toBe(true);
+    effect.dispose();
+    expect(group.children).toHaveLength(0);
   });
 });

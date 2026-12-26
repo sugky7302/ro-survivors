@@ -89,7 +89,7 @@ const SURFACE_SHADER = `
       float cuts=branch*split*.58;
       float profile=1.-smoothstep(.39,.84,abs(p.x));
       vec3 edge=mix(vec3(.16,.12,.09),vec3(.80,.69,.46),hot*.48+grit*.42);
-      gl_FragColor=vec4(edge,rim*profile*(gouge*.79+cuts)*alpha);
+      gl_FragColor=vec4(edge,rim*profile*(gouge*.94+cuts)*alpha);
     } else {
       float scar=max(split*.59,branch);
       vec3 low=mix(vec3(.035,.022,.021),vec3(.23,.105,.050),grit);
@@ -104,9 +104,9 @@ const SURFACE_SHADER = `
 
 /** 建立遮罩貼合地形的裂痕與局部染色。呼叫端釋放此網格，也可提供保留至場次結束的材質。 */
 export function impactGroundMark(group: Group, ground: ImpactGround, x: number, y: number,
-  radius: number, surface: ImpactSurface, heading = 0, material?: ShaderMaterial): Mesh<BufferGeometry, ShaderMaterial> {
+  radius: number, surface: ImpactSurface, heading = 0, material?: ShaderMaterial, across = radius): Mesh<BufferGeometry, ShaderMaterial> {
   const mesh = new Mesh<BufferGeometry, ShaderMaterial>(
-    new PlaneGeometry(radius * 2, radius * 2, 12, 12).rotateX(-Math.PI / 2).rotateY(-heading),
+    new PlaneGeometry(radius * 2, across * 2, 12, 12).rotateX(-Math.PI / 2).rotateY(-heading),
     material ?? new ShaderMaterial({ vertexShader: UV_VERTEX, fragmentShader: SURFACE_SHADER,
       transparent: true, depthWrite: false, depthTest: false, side: DoubleSide, forceSinglePass: true,
       uniforms: { frost: { value: surface === 'frost' }, steel: { value: surface === 'steel' }, alpha: { value: 1 }, time: { value: 0 }, iceDetail: { value: 0 } },

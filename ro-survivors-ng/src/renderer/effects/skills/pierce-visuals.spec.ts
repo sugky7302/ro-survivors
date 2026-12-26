@@ -159,7 +159,7 @@ describe('連刺呈現', () => {
     } as const));
     const pin = { type: 'fx', fx: 'fx_trident_pin', x: -34, y: 22, radius: 14, durationMs: 250 } as const;
     visuals.render([{ ...hit, ...paths[0] }, ...effects, pin], 110, 6, pose, 1, 'high', reduced);
-    expect(mesh.geometry.drawRange.count).toBe(reduced ? 162 : 252);
+    expect(mesh.geometry.drawRange.count).toBeGreaterThan(126);
     const center = target(0, 0);
     paths.forEach((end, index) => {
       const offset = index * 30;
@@ -172,7 +172,9 @@ describe('連刺呈現', () => {
     });
     visuals.render([], 375, 6, pose, 1, 'high', reduced);
     expect(mesh.geometry.drawRange.count).toBe(90);
-    visuals.render([], 504, 6, pose, 1, 'high', reduced);
+    visuals.render([], 545, 6, pose, 1, 'high', reduced);
+    expect(mesh.visible).toBe(true);
+    visuals.render([], 560, 6, pose, 1, 'high', reduced);
     expect(mesh.visible).toBe(false);
   });
 

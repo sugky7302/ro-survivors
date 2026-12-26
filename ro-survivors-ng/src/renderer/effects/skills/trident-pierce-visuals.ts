@@ -16,14 +16,14 @@ interface TridentMark {
   radius: number;
 }
 
-const LIFE = 285;
-const SCAR_LIFE = 540;
-const SPARKS = [-1.16, -0.47, 0.25, 0.92, 2.63] as const;
+const LIFE = 450;
+const FLASH_LIFE = 190;
+const SCAR_LIFE = 620;
+const SPARKS = [-1.42, -0.65, -0.18, 0.31, 0.97, 1.78, 2.65] as const;
 const EDGE = new Color(0x502a16);
-const GOLD = new Color(0xd29d4e);
-const STEEL = new Color(0x253e85);
-const BLUE = new Color(0x92d9ff);
-const LIGHT = new Color(0xfff2c0);
+const GOLD = new Color(0xffb333);
+const HOT_EDGE = new Color(0xffdd78);
+const LIGHT = new Color(0xffffe6);
 
 /** 蓄積同一接觸批次的三條槍線與定身標記，依可見戰鬥時間淡出。 */
 export class TridentPierceVisuals {
@@ -43,10 +43,11 @@ export class TridentPierceVisuals {
   private readonly flashFrom = new Vector3();
   private readonly flashTo = new Vector3();
   private scarMaterial?: ShaderMaterial;
-  private scar?: ReturnType<typeof impactGroundMark>;
+  private readonly scars: ReturnType<typeof impactGroundMark>[] = [];
   private particles?: ImpactParticles;
   private impactX = 0;
   private impactY = 0;
+  private shaftReach = 0;
 
   /** 使用槍線批次繪製出手和命中。只有第一次變招接觸才配置地面與碎屑資源。 */
   constructor(private readonly group: Group, private readonly ground: ImpactGround, private readonly camera: Camera) {}
@@ -75,13 +76,21 @@ export class TridentPierceVisuals {
     mark.lane = event.angle ?? 0;
     mark.pin = pin;
     mark.radius = event.durationMs ?? 250;
-    if (!pin && mark.lane === 0) {
-      this.removeScar();
-      this.scar = impactGroundMark(this.group, this.ground, targetX, targetY, 68, 'steel',
-        Math.atan2(targetY - y, targetX - x), this.scarMaterial);
-      this.scarMaterial = this.scar.material;
-      this.impactX = targetX;
-      this.impactY = targetY;
+    if (!pin) {
+      if (mark.lane === 0) {
+        this.removeScars();
+        this.impactX = targetX;
+        this.impactY = targetY;
+        this.shaftReach = 0;
+      }
+      this.shaftReach = Math.max(this.shaftReach, mark.source.distanceTo(mark.target));
+      // 即使兩道槍影落在同一點，地痕仍沿各自的穿出方向分岔。
+      const heading = Math.atan2(targetY - y, targetX - x) + mark.lane * 0.27;
+      const advance = mark.lane ? 38 : 58;
+      const scar = impactGroundMark(this.group, this.ground, targetX + Math.cos(heading) * advance,
+        targetY + Math.sin(heading) * advance, mark.lane ? 68 : 90, 'steel', heading, this.scarMaterial, 19);
+      this.scarMaterial = scar.material;
+      this.scars.push(scar);
     }
     this.contact = now;
     return true;
@@ -101,14 +110,14 @@ export class TridentPierceVisuals {
   draw(now: number, height: number, opacity: number, quality: BattleDisplaySettings['fxQuality'], reduced: boolean,
     project: (world: Vector3, result: Vector3) => void, paint: TridentPainter): void {
     const sinceContact = now - this.contact;
-    if (sinceContact >= SCAR_LIFE) this.removeScar();
+    if (sinceContact >= SCAR_LIFE) this.removeScars();
     const minimal = reduced || quality === 'low';
-    if (this.scar) {
-      this.scar.visible = opacity > 0 && sinceContact < SCAR_LIFE;
-      this.scar.material.uniforms['time']!.value = sinceContact / 1000;
-      this.scar.material.uniforms['alpha']!.value = opacity * (minimal ? 0.38 : 0.72) * Math.max(0, 1 - sinceContact / SCAR_LIFE);
+    if (this.scarMaterial) {
+      this.scarMaterial.uniforms['time']!.value = sinceContact / 1000;
+      this.scarMaterial.uniforms['alpha']!.value = opacity * (minimal ? 0.46 : 0.89) * Math.max(0, 1 - sinceContact / SCAR_LIFE);
     }
-    if (this.scar?.visible && !minimal) {
+    for (const scar of this.scars) scar.visible = opacity > 0;
+    if (this.scars.length && opacity > 0 && !minimal) {
       this.particles ??= new ImpactParticles(this.group, 'steel', this.camera);
       this.particles.update(this.impactX, this.impactY, this.ground, 60, sinceContact / 270, sinceContact / 355, opacity * 0.75, false);
     } else if (this.particles) {
@@ -121,14 +130,14 @@ export class TridentPierceVisuals {
       project(this.readyTarget, this.target);
       this.shaft.copy(this.start).lerp(this.target, 0.24);
       this.end.copy(this.start).lerp(this.target, 0.51);
-      paint(this.shaft, this.end, height * 0.047, LIGHT, opacity * 0.70, 0.68);
+      paint(this.shaft, this.end, height * 0.095, LIGHT, opacity * 0.87, 0.68);
     }
     for (const mark of this.marks) {
       const age = now - mark.time;
       const duration = mark.pin ? mark.radius : LIFE;
       if (age >= duration) continue;
       project(mark.target, this.target);
-      const alpha = opacity * Math.min(1, (duration - age) / (mark.pin ? 105 : LIFE));
+      const alpha = opacity * Math.min(1, (duration - age) / (mark.pin ? 105 : 190));
       if (mark.pin) {
         this.drawPin(height, alpha, paint);
         continue;
@@ -140,66 +149,72 @@ export class TridentPierceVisuals {
       const distance = Math.hypot(dx, dy);
       const ux = distance > 1e-5 ? dx / distance : 0;
       const uy = distance > 1e-5 ? dy / distance : -1;
-      const through = height * (reduced ? 0.22 : 0.24 + 0.35 * Math.min(1, age / 82));
+      const middle = mark.lane === 0;
+      const extra = middle ? Math.min(height * 1.05, height * Math.max(0, this.shaftReach - mark.source.distanceTo(mark.target)) / 105) : 0;
+      const through = height * (middle ? 0.92 : 0.60) + extra + (reduced ? 0 : height * 0.22 * Math.min(1, age / 95));
       const clearance = Math.min(distance * 0.33, height * 0.23);
-      const spread = mark.lane * height * 0.18;
+      const spread = mark.lane * height * 0.24;
       const { z } = this.target;
       this.tail.set(this.start.x + ux * clearance - uy * spread, this.start.y + uy * clearance + ux * spread, z);
-      const fork = mark.lane * through * 0.5;
+      const fork = mark.lane * through * 0.62;
       this.end.set(this.target.x + ux * through - uy * fork, this.target.y + uy * through + ux * fork, z);
       this.shaft.copy(this.target).lerp(this.tail, 0.20);
-      const width = height * (mark.lane ? 0.089 : 0.113);
-      const edge = mark.lane ? EDGE : STEEL;
-      const core = mark.lane ? GOLD : BLUE;
-      paint(this.tail, this.target, width * 0.78, edge, alpha, 0.70);
-      paint(this.tail, this.target, width * 0.53, core, alpha, 0.62);
-      paint(this.shaft, this.end, width * 1.12, edge, alpha, 0.41);
-      paint(this.shaft, this.end, width * 0.87, core, alpha, 0.41);
-      paint(this.shaft, this.end, width * 0.30, LIGHT, alpha, 0.45);
+      const width = height * (middle ? 0.252 : 0.181);
+      paint(this.tail, this.target, width * 0.89, EDGE, alpha * 0.85, 0.70);
+      paint(this.tail, this.target, width * 0.62, GOLD, alpha, 0.62);
+      paint(this.shaft, this.end, width * 1.18, GOLD, alpha, 0.43);
+      paint(this.shaft, this.end, width * 0.80, HOT_EDGE, alpha, 0.44);
+      paint(this.shaft, this.end, width * 0.45, LIGHT, alpha, 0.51);
     }
     // 閃光在槍刃之後寫入同一批次，避免邊刃覆蓋接觸點。
     for (const mark of this.marks) {
       const age = now - mark.time;
-      if (mark.pin || age >= 125) continue;
+      if (mark.pin || age >= FLASH_LIFE) continue;
       project(mark.source, this.start);
       project(mark.target, this.target);
       const dx = this.target.x - this.start.x;
       const dy = this.target.y - this.start.y;
       const distance = Math.hypot(dx, dy) || 1;
-      this.drawFlash(dx / distance, dy / distance, height, age / 125, opacity, minimal, quality === 'high', paint);
+      this.drawFlash(dx / distance, dy / distance, height, age / FLASH_LIFE, opacity,
+        mark.lane === 0, minimal, quality === 'high', paint);
     }
   }
 
-  /** 以兩道不等長的星芒標出接觸點。碎火只留在撞擊前段。 */
+  /** 交叉白熱尖光從命中點向外伸展，避開浮字中間的密集區域。 */
   private drawFlash(ux: number, uy: number, height: number, life: number, opacity: number,
-    minimal: boolean, full: boolean, paint: TridentPainter): void {
+    middle: boolean, minimal: boolean, full: boolean, paint: TridentPainter): void {
     const { x, y, z } = this.target;
-    const alpha = opacity * (1 - life);
-    const size = height * (0.40 + (minimal ? 0 : life * 0.16));
-    this.flashFrom.set(x - uy * size, y + ux * size, z);
-    this.flashTo.set(x + uy * size * 0.74, y - ux * size * 0.74, z);
-    paint(this.flashFrom, this.flashTo, size * 0.16, GOLD, alpha, 0.55);
-    paint(this.flashFrom, this.flashTo, size * 0.065, LIGHT, alpha, 0.55);
-    if (minimal) return;
-    const sparks = full ? SPARKS.length : 2;
+    const alpha = opacity * (1 - life ** 1.65);
+    const size = height * (middle ? 1.26 : 0.86) * (minimal ? 0.86 : 1);
+    const side = ux >= 0 ? 1 : -1;
+    this.flashFrom.set(x - side * size * 0.49, y - size * 0.54, z);
+    this.flashTo.set(x + side * size * 0.41, y + size * 1.05, z);
+    paint(this.flashFrom, this.flashTo, size * 0.20, GOLD, alpha, 0.37);
+    paint(this.flashFrom, this.flashTo, size * 0.085, LIGHT, alpha, 0.37);
+    this.flashFrom.set(x - size * 0.75, y + size * 0.21, z);
+    this.flashTo.set(x + size * 0.89, y - size * 0.22, z);
+    paint(this.flashFrom, this.flashTo, size * 0.13, GOLD, alpha, 0.46);
+    paint(this.flashFrom, this.flashTo, size * 0.054, LIGHT, alpha, 0.46);
+    const sparks = minimal ? 2 : full ? SPARKS.length : 4;
     for (let i = 0; i < sparks; i++) {
       const a = SPARKS[i]!;
       const dx = ux * Math.cos(a) - uy * Math.sin(a);
       const dy = uy * Math.cos(a) + ux * Math.sin(a);
-      const distance = size * (0.16 + life * (0.79 + i * 0.17));
-      const length = size * (0.23 + (i % 3) * 0.09);
-      this.flashFrom.set(x + dx * distance, y + dy * distance, z);
+      const travel = size * (0.17 + (minimal ? 0 : life * (0.59 + i * 0.13)));
+      const length = size * (0.18 + (i % 3) * 0.09);
+      this.flashFrom.set(x + dx * travel, y + dy * travel, z);
       this.flashTo.set(this.flashFrom.x + dx * length, this.flashFrom.y + dy * length, z);
-      paint(this.flashFrom, this.flashTo, height * (0.014 + i % 3 * 0.005), i % 2 ? GOLD : LIGHT, alpha, 0.35);
+      paint(this.flashFrom, this.flashTo, height * (0.021 + i % 3 * 0.012), i % 2 ? GOLD : LIGHT, alpha, 0.35);
     }
   }
 
-  /** 清除地痕並釋放取樣過坡面的獨立網格。 */
-  private removeScar(): void {
-    if (!this.scar) return;
-    this.scar.removeFromParent();
-    this.scar.geometry.dispose();
-    this.scar = undefined;
+  /** 移除地痕的坡面網格，保留已預熱的共用材質。 */
+  private removeScars(): void {
+    for (const scar of this.scars) {
+      scar.removeFromParent();
+      scar.geometry.dispose();
+    }
+    this.scars.length = 0;
   }
 
   /** 用四個叉腳從地面夾住定身點。腳尖避開受擊數字。 */
@@ -219,7 +234,7 @@ export class TridentPierceVisuals {
   clear(): void {
     this.contact = -Infinity;
     this.readyUntil = -Infinity;
-    this.removeScar();
+    this.removeScars();
     if (this.particles) this.particles.debris.visible = this.particles.mist.visible = false;
     for (const mark of this.marks) mark.time = -Infinity;
   }

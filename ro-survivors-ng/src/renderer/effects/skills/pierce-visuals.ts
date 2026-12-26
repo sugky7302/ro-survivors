@@ -31,7 +31,7 @@ const STROKES = [
 ] as const;
 const SPARK_ANGLES = [-1.12, -0.74, -0.37, 0.24, 0.53, 0.91, 2.68];
 const MAX_IMPACTS = 16;
-const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (6 + SPARK_ANGLES.length * 2) + 18 * 18) * 6;
+const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (6 + SPARK_ANGLES.length * 2) + 18 * 16 + 1) * 6;
 const DARK_BLUE = new THREE.Color(0x153d85);
 const ICE_BLUE = new THREE.Color(0x219cff);
 const WAKE_BLUE = new THREE.Color(0x59ceff);
@@ -252,7 +252,7 @@ export class PierceVisuals {
         : Math.max(0, 0.46 + 0.54 * (1 - Math.min(1, age / (53 * tempo))) - afterContact * 0.68));
       const residual = !main && now >= contact;
       const width = this.height * stroke.width * 0.5 * (residual ? 0.66 : 1) *
-        (reduced ? 1 : 1 - afterContact * (main ? 0.55 : 0.4)) * (followThrough ? 1.26 : 1);
+        (reduced ? 1 : 1 - afterContact * (main ? 0.55 : 0.4)) * (trident ? (followThrough ? 1.62 : 1.36) : 1);
       if (!reduced) {
         // 前兩道殘影朝各自外側展開，避免第三刺接觸時在手機上疊成一條。
         const side = index === 1 ? -1 : 1;
