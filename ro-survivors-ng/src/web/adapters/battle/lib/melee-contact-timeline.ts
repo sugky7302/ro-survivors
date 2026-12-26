@@ -22,6 +22,7 @@ interface PendingContact {
 interface ScheduledContactAudio {
   readonly events: readonly BattleEvent[];
   readonly audibleAtMs: number;
+  readonly impactAtMs: number;
   readonly maxDurationMs?: number;
   readonly signal: AbortSignal;
 }
@@ -70,6 +71,11 @@ export class MeleeContactTimeline {
         candidate.skillId === event.skillId && candidate.amount > 0) : undefined;
       visible.push({ ...event, contactDelayMs: duration * CONTACT_RATIO * speed,
         ...(hit?.type === 'damage' && { contactPoint: { x: hit.x, y: hit.y } }) });
+      const powder = contact.events.find(candidate => candidate.type === 'fx' && candidate.fx === 'fx_gunpowder_bash');
+      if (powder?.type === 'fx') visible.push({
+        type: 'fx', fx: 'fx_gunpowder_bash_ready', x: event.x, y: event.y, radius: powder.radius,
+        targetX: powder.x, targetY: powder.y, durationMs: duration * CONTACT_RATIO * speed,
+      });
       const pending: PendingContact = {
         cast: event, contact, startMs: now, contactMs: now + duration * CONTACT_RATIO, endMs: now + duration,
         defeated: this.lastMonsters.filter(monster => contact.contacts.get(monster.id)?.defeated),
@@ -83,7 +89,7 @@ export class MeleeContactTimeline {
       }
       if (contact.events.length) {
         audio.push({ events: contact.events.filter(event => !meleeDeathSounds.has(event)),
-          audibleAtMs: pending.contactMs + AUDIO_FRAME_OFFSET_MS, signal: this.lifetime.signal,
+          audibleAtMs: pending.contactMs + AUDIO_FRAME_OFFSET_MS, impactAtMs: pending.contactMs, signal: this.lifetime.signal,
           ...(duration < 240 && { maxDurationMs: duration * 0.7 }) });
       }
     }

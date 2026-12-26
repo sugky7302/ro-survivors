@@ -11,6 +11,12 @@ import { resolveManifestSoundUrl, type AssetManifest } from '../../assets';
 
 export { GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, ZENY_PICKUP_SFX } from '@game';
 
+// 各樣板以一個獨立聲部播放撞擊與尾段，避免和原招或怪物傷害共用播放上限。
+export const TALENT_IMPACT_SFX = {
+  talentIcePrisonImpact: 'battle/talent-ice-prison-impact.wav',
+  talentGunpowderImpact: 'battle/talent-gunpowder-impact.wav',
+} as const satisfies Readonly<Record<string, string>>;
+
 /** 兩個變體共用三個聲部，並限制暴擊群聚時的起音頻率。 */
 export const CRITICAL_HIT_SFX = {
   sounds: ['ef_hit2', 'ef_hit4'],

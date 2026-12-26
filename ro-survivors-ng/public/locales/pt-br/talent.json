@@ -1,4 +1,21 @@
 {
+  "wizardTrial": {
+    "hint": "O combate é automático. Ao subir de nível, abra as melhorias acumuladas para escolher uma carta.",
+    "name": "Teste de talentos de bruxo",
+    "choose": "Escolha um talento para testar"
+  },
+  "icePrison": {
+    "name": "Prisão de cristal",
+    "description": "A Lança de Gelo ergue quatro pilares que ferem e prendem os inimigos próximos."
+  },
+  "thunderIceNeedle": {
+    "name": "Agulha do trovão",
+    "description": "A Lança de Gelo finca uma agulha que conduz um raio por uma fileira de inimigos."
+  },
+  "doublePageChant": {
+    "name": "Conjuração de duas páginas",
+    "description": "Ao concluir Raio de Fogo, dois grimórios disparam contra o alvo original e a ameaça mais próxima."
+  },
   "gunpowderBash": {
     "name": "Golpe de Pólvora",
     "description": "Quando Golpe acerta, uma onda de Impacto Explosivo irrompe sob o alvo."

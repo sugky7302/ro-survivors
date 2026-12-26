@@ -152,6 +152,8 @@ export type CombatEvent =
       readonly durationMs?: number;
       readonly targetX?: number;
       readonly targetY?: number;
+      /** 依實際攻擊順序排列的世界落點。只供多點特效重建路徑。 */
+      readonly points?: readonly { readonly x: number; readonly y: number }[];
     }
   | CombatSoundFeedback
   | {

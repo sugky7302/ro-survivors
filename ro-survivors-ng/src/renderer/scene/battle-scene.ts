@@ -556,6 +556,11 @@ export function bindBattleScene(services: BattleRenderServices,
       this.viewport.dispose(options);
     }
 
+    /** 為冰牢試玩預先準備地形上的共享模型，不延後開戰。 */
+    preloadIcePrison(): void {
+      this.mageVisuals.preloadIcePrison();
+    }
+
     /** 預載戰場現有及登記的怪物素材。 */
     prepareMonsters(state: BattleState): Promise<void> {
       return this.monsterVisuals.prepareMonsters(state);

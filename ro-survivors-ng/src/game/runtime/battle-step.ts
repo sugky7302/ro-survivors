@@ -1,4 +1,5 @@
 import { demonstrateKnightTalent } from './battle-knight-trial';
+import { advanceWizardTalent } from './battle-wizard-talents';
 import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
 import { activeMirror, hitMirror } from '../skills/mirror-image';
 import { ActionEvent } from '@engine';
@@ -28,6 +29,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStep = Pick<BattleSimulationContext,
+  | 'findEnemiesInRadius' | 'findSkillEnemyById' | 'dealSkillDamage'
   | 'training' | 'monstersById' | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
   | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'canCollectMeat' | 'castAnimMs' | 'castElement'
@@ -116,6 +118,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   tickCombo(this.combo, clampedDtMs);
   const firstNewProjectileId = this.nextEntityId;
   this.flushScheduledActions(clampedDtMs);
+  if (this.config.wizardTalentsTrial) advanceWizardTalent(this);
   this.updateVending();
 
   // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）

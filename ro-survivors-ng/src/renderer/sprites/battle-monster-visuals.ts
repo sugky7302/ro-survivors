@@ -357,12 +357,13 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
         const { billboard, flash, material } = view;
         const impact = this.dependencies.hitFeedback.pose(monster.id, timestamp, reducedMotion);
         if (!impact?.stopped || !view.frame) this.updateMonsterBillboard(view, monster, state, now, impact);
-        flash.value = impact?.flash ? 1 : 0;
+        const frosted = this.dependencies.hitFeedback.hasIceFrost(monster.id, timestamp);
+        flash.value = impact?.flash ? 1 : frosted ? -1 : 0;
         const scale = monsterScale(monster);
         view.scale = scale;
         this.placeMonsterBillboard(view, facing, heightScale);
         const statusVisual = monsterStatusVisual(monster.statuses);
-        const tint = monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value > 0);
+        const tint = monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value !== 0);
         const opacity = monster.bossOpacity ?? 1;
         material.color.setHex(compositeMonsterTint(tint), THREE.LinearSRGBColorSpace);
         material.opacity = opacity;

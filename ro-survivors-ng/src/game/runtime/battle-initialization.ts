@@ -35,6 +35,7 @@ import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { createGearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
 import { createWaveSpawnerState, resolveStageScript } from '../spawning/wave-spawner';
+import { wizardTrialStartingSkills } from '../talents/wizard-trial-id';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
@@ -289,7 +290,8 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const unlocks = normalizeTalentPool(expeditionTalents(hero, hero.expedition?.talentLoadout), hero.promotion ?? hero.job, hero.jobLevel, hero.spec, hero);
   const knightTrial = config.knightTalentTrial;
   const initialSkills = config.testInitialSkills ?? (config.gunpowderBashTrial ? ['bash', 'magnum']
-    : knightTrial ? [KNIGHT_TRIALS[knightTrial].skill] : []);
+    : knightTrial ? [KNIGHT_TRIALS[knightTrial].skill]
+      : config.wizardTalentsTrial ? wizardTrialStartingSkills(config.wizardTalentsTrial) : []);
   const talentPool = config.gunpowderBashTrial ? { ...unlocks, [GUNPOWDER_BASH.id]: talentCost(GUNPOWDER_BASH) }
     : knightTrial ? { ...unlocks, ...knightTrialPool(knightTrial, hero.stats.vit, initialSkills) } : unlocks;
   this.config = { ...this.config, character: { ...this.config.character, talents: { ...config.testInitialTalentEffects } } };

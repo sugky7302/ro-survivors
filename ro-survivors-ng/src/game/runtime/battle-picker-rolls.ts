@@ -15,6 +15,7 @@ import {
 import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses } from '../characters/stats/passive-upgrade';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
 import { commonTalents, gunpowderBashCard, talentCards } from '../progression/talent-cards';
+import { isWizardTrialTalent, wizardTrialCard } from '../talents/wizard-trial';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
 import { refreshGunpowderBashCooldown } from './battle-gunpowder-bash';
 import { applySkillUpgrade, createRuntimeSkillSlot, isPassiveSkill } from '../skills/skill-executor';
@@ -55,8 +56,11 @@ export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: (
     focusedIds: this.focusedIds,
     rng: rngOverride ?? this.rng,
   });
+  const wizardTrial = this.config.wizardTalentsTrial;
   const trialCard = this.config.gunpowderBashTrial && firstLevel
-    ? gunpowderBashCard(this.config.expeditionPlan, this.skills) : undefined;
+    ? gunpowderBashCard(this.config.expeditionPlan, this.skills)
+    : wizardTrial && firstLevel && !this.config.expeditionPlan?.wizardTrial
+      ? wizardTrialCard(wizardTrial, this.skills, this.config.character.stats) : undefined;
   const forcedCard = trialCard ?? (firstLevel ? knightTrialCard(this) : undefined);
   return forcedCard ? [forcedCard, ...choices.slice(0, 2)] : choices;
 }
@@ -211,6 +215,12 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
     case BattlePickerChoiceKind.Talent: {
       const plan = this.config.expeditionPlan;
       const id = choice.targetId;
+      if (isWizardTrialTalent(id)) {
+        if (id !== this.config.wizardTalentsTrial || !plan || plan.wizardTrial ||
+            wizardTrialCard(id, this.skills, this.config.character.stats)?.id !== choice.id) return;
+        this.config = { ...this.config, expeditionPlan: { ...plan, wizardTrial: { talent: id, demo: true, readyAtMs: 0 } } };
+        break;
+      }
       if (id === GUNPOWDER_BASH.id) {
         if (!this.config.gunpowderBashTrial || !plan || gunpowderBashCard(plan, this.skills)?.id !== choice.id) return;
         const pickedTalents = { ...plan.pickedTalents, [id]: 1 };

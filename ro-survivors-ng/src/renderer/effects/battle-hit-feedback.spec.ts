@@ -45,6 +45,30 @@ describe('戰鬥打擊回饋的時間與觸發條件', () => {
     expect(feedback.pose(1, 270, false)).toBeUndefined();
   });
 
+  it('天賦打擊保留較深的畫面後仰，普通命中不覆蓋且不移動模擬目標', () => {
+    const feedback = new BattleHitFeedback();
+    const target = Object.freeze({ ...TARGET });
+    const state = { monsters: [target], player: PLAYER };
+    feedback.consume(state, [{ ...HIT, part: 'icePrison' }], 100, false);
+    expect(feedback.pose(1, 111, false)).toMatchObject({ stopped: true, flash: true });
+    feedback.consume(state, [HIT], 133, false);
+    expect(feedback.pose(1, 152, false)?.recoilPixels).toBeCloseTo(11.1);
+    expect(feedback.pose(1, 152, true)?.recoilPixels).toBe(0);
+    expect(target).toEqual(TARGET);
+  });
+
+  it('冰霜覆色只保留在冰牢命中的目標，到期即移除', () => {
+    const feedback = new BattleHitFeedback();
+    const state = { monsters: [TARGET, { ...TARGET, id: 2, x: 160 }], player: PLAYER };
+    feedback.consume(state, [
+      { type: 'fx', fx: 'fx_trial_ice_prison_enemy', x: 100, y: 200, radius: 10, durationMs: 400 },
+    ], 100, true);
+    expect(feedback.hasIceFrost(1, 499)).toBe(true);
+    expect(feedback.hasIceFrost(2, 499)).toBe(false);
+    feedback.consume(state, [], 500, true);
+    expect(feedback.hasIceFrost(1, 500)).toBe(false);
+  });
+
   it('頭目擊殺保留原影格 80 毫秒，普通怪物的重擊擊殺保留 50 毫秒', () => {
     const feedback = new BattleHitFeedback();
     const state = { monsters: [TARGET, { ...TARGET, id: 2, x: 150 }], player: PLAYER };

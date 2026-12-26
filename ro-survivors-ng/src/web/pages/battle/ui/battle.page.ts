@@ -1,3 +1,4 @@
+import { isWizardTrialTalent } from '@game/skills';
 import { DOCUMENT, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
 import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
@@ -304,9 +305,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const trial = query.get('trial');
     const knightTalentTrial = this.route.snapshot.data['knightTalentTrial'] === true &&
       (trial === 'trident' || trial === 'ironwall') ? trial : undefined;
-    const config: typeof baseConfig = this.route.snapshot.data['gunpowderBashTrial'] === true
-      ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 }
-      : knightTalentTrial ? { ...baseConfig, knightTalentTrial, seed: 4373 } : baseConfig;
+    const wizardTalent = this.route.snapshot.data['wizardTalentsTrial'] === true ? query.get('talent') : null;
+    const config: typeof baseConfig = isWizardTrialTalent(wizardTalent)
+      ? { ...baseConfig, wizardTalentsTrial: wizardTalent, seed: 4373 }
+      : this.route.snapshot.data['gunpowderBashTrial'] === true
+        ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 }
+        : knightTalentTrial ? { ...baseConfig, knightTalentTrial, seed: 4373 } : baseConfig;
 
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;

@@ -154,6 +154,10 @@ export interface SkillExecutionHost {
   readonly ironwallBash?: true;
   /** 局內已選連動且雙技能可用時，依火圈涵蓋數選取狂擊目標。 */
   readonly gunpowderBashTargets?: SkillExecutionHost['findNearestEnemies'];
+  /** 需要辨別自然冰箭的命中批次時才開啟。 */
+  readonly trackWizardColdBolt?: true;
+  /** 自然火箭完成詠唱時通知第二頁。不接收回音與追加施放。 */
+  onWizardFireBoltCast?(target: SkillTargetRef, castIndex: number): void;
   readonly rng: () => number;
   /** 登記自然普攻，並在匠擊就緒時回傳本擊的半徑倍率。 */
   registerArtisanAttack?(): number | undefined;
@@ -296,4 +300,10 @@ export interface ExpeditionClock {
   actionMs: number;
   cooldownMs: number;
   retryMs?: number;
+}
+
+/** 只有玩家自然詠唱可以驅動巫師天賦。 */
+export function isNaturalWizardCast(context: SkillHitContext | undefined): boolean {
+  return !context?.copy && !context?.extraEcho && !context?.triggerOrigin && !context?.convertedBolt &&
+    !context?.suppressEquipmentProcs;
 }

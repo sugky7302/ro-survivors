@@ -1,4 +1,5 @@
 import type { BattleDisplaySettings, BattleRenderServices } from './battle-render-services';
+import { WizardTalentVisuals } from '../effects/skills/wizard-talent-visuals';
 import { GunpowderBashVisuals } from '../effects/skills/gunpowder-bash-visuals';
 import { bindStagePresentation } from '../stages/registry';
 import { bindBattleDamageNumbers } from '../damage-numbers/battle-damage-numbers';
@@ -33,35 +34,52 @@ export function bindBattleRenderer(
   const MageVisuals = mageSkillVisuals.MageSkillVisuals;
   /** 在共用的技能呈現入口接收武器接觸後交付的火圈。 */
   class BattleSkillVisuals extends MageVisuals {
+    private readonly wizardTalents: WizardTalentVisuals;
     private readonly gunpowderBash: GunpowderBashVisuals;
+    private gunpowderOrigin = { x: 0, y: 0 };
 
     /** 與現有技能特效共用圖層及可見戰鬥時鐘。 */
     constructor(...args: ConstructorParameters<typeof MageVisuals>) {
       super(...args);
-      const [group, manifest, ground, camera] = args;
-      this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, {
-        heat: services.resolveManifestFxTextureUrl(manifest, 'tex_bigbang'),
-        flame: services.resolveManifestFxTextureUrl(manifest, 'tex_ring_yellow'),
-      });
+      const [group, , ground, camera] = args;
+      this.wizardTalents = new WizardTalentVisuals(group, ground, camera, () => readFxQuality() === 'low');
+      this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, () => this.fileTexture('tex_bigbang'));
+    }
+
+    /** 為冰牢試玩預載共享素材。 */
+    override preloadIcePrison(): void {
+      this.wizardTalents.preloadIcePrison();
+    }
+
+    /** 讀取正式紙娃娃正在使用的位置，讓砸擊尾跡從角色朝實際接觸點展開。 */
+    override updatePlayerPoint(player: Parameters<InstanceType<typeof MageVisuals>['updatePlayerPoint']>[0]): void {
+      this.gunpowderOrigin = player;
+      super.updatePlayerPoint(player);
     }
 
     /** 火藥狂擊的落點在世界座標固定，其他技能交給原有視覺。 */
     override add(...args: Parameters<InstanceType<typeof MageVisuals>['add']>): void {
       const [event] = args;
-      if (event.fx === 'fx_gunpowder_bash') this.gunpowderBash.add(event.x, event.y, event.radius);
+      if (event.fx === 'fx_gunpowder_bash_ready' && event.targetX !== undefined && event.targetY !== undefined) {
+        this.gunpowderBash.ready(event.x, event.y, event.targetX, event.targetY, event.durationMs ?? 0);
+      } else if (event.fx === 'fx_gunpowder_bash') {
+        this.gunpowderBash.add(event.x, event.y, event.radius, this.gunpowderOrigin.x, this.gunpowderOrigin.y);
+      }
       else if (event.fx === 'fx_gunpowder_bash_ignite') this.gunpowderBash.ignite(event.x, event.y, event.radius);
-      else super.add(...args);
+      else if (!this.wizardTalents.add(event, args[1])) super.add(...args);
     }
 
     /** 暫停時沿用技能呈現時鐘，透明度即時套用。 */
     override update(dt: number, opacity: number): void {
       super.update(dt, opacity);
       this.gunpowderBash.update(dt, opacity);
+      this.wizardTalents.update(dt, opacity);
     }
 
     /** 隨場景移除火圈及共用技能特效。 */
     override dispose(): void {
       this.gunpowderBash.dispose();
+      this.wizardTalents.dispose();
       super.dispose();
     }
   }

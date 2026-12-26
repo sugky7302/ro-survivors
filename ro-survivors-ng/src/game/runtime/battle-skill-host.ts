@@ -18,6 +18,7 @@ import { convertedBoltStats } from './battle-stat-projection';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import { hasGunpowderBashSkills } from '../progression/talent-cards';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
+import { activeWizardTalent, onWizardColdBoltHit, onWizardFireBoltCast } from './battle-wizard-talents';
 import { findGunpowderBashTargets } from './battle-gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -95,6 +96,7 @@ export function dealSkillDamage(this: BattleSkillHost, params: Parameters<SkillE
       params.skillId, params.element, undefined, params.part);
     return;
   }
+  const hpBeforeHit = target.hp;
   this.damageMonsterWithPipeline({
     monster: target,
     rawDamage: params.rawDamage,
@@ -111,6 +113,8 @@ export function dealSkillDamage(this: BattleSkillHost, params: Parameters<SkillE
     fromX: params.fromX,
     fromY: params.fromY,
   });
+  const wizardCast = params.hitContext?.wizardColdBoltCast;
+  if (wizardCast !== undefined && hpBeforeHit > target.hp) onWizardColdBoltHit(this, this.toSkillTargetRef(target), wizardCast);
 }
 
 /** 登記投射物與對應的發射回饋。技能原子與舊執行器共用命中流程。 */
@@ -223,6 +227,7 @@ export function skillProjection(host: Pick<BattleSkillHost, 'stats' | 'derived'>
 export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot): SkillExecutionHost {
   const { stats, derived } = skillProjection(this);
   const converted = convertedBoltStats(this.derived);
+  const wizardTalent = this.config.wizardTalentsTrial && activeWizardTalent(this)?.talent;
   return {
     playerX: this.playerX,
     playerY: this.playerY,
@@ -235,6 +240,10 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     ownedSkills: this.skills,
     ...(this.config.knightTalentTrial === 'ironwall' && this.config.expeditionPlan?.pickedTalents?.[IRONWALL_BASH.id] &&
       this.skills.some(slot => !slot.isBasic && slot.id === 'bash') && { ironwallBash: true as const }),
+    ...(wizardTalent === 'icePrison' || wizardTalent === 'thunderIceNeedle' ? { trackWizardColdBolt: true as const } : {}),
+    ...(wizardTalent === 'doublePageChant' && {
+      onWizardFireBoltCast: (target, castIndex) => onWizardFireBoltCast(this, target, castIndex),
+    }),
     ...(this.config.expeditionPlan?.pickedTalents?.[GUNPOWDER_BASH.id] && hasGunpowderBashSkills(this.skills) && {
       gunpowderBashTargets: (count, reach) => findGunpowderBashTargets(this, count, reach),
     }),

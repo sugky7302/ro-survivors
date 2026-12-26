@@ -6,6 +6,7 @@ import { ACCOUNT_STASH_STORAGE_KEY } from '@game/inventory';
 import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY } from '@game/stages';
 import { TranslatePipe } from '@web/adapters/locale';
 import { SETTINGS_KEY } from '@web/adapters/player-settings';
+import { MenuAudio } from '@web/adapters/settings';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
 import { RoButtonDirective } from '@web/ui/controls';
 
@@ -59,9 +60,11 @@ export function resetTrial(storage: StoragePort): void {
 export class GunpowderBashTrialPage {
   private readonly router = inject(Router);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
+  private readonly menuAudio = inject(MenuAudio);
 
   /** 以新角色資料開局。試玩的結算只會留在本次記憶體。 */
   protected start(): void {
+    this.menuAudio.trialBattlePlayer().unlockTrialGesture();
     resetTrial(this.storage);
     void this.router.navigate(['/' + START_PATH, 'battle'], {
       queryParams: { characterId: TRIAL_KNIGHT_ID, stageId: TRIAL_STAGE_ID },

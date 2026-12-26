@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MONSTER_HIT_COLOR } from '../effects/hit-feedback/battle-hit-sparks';
 
 // WebGL 2 至少提供 16 個片段貼圖單位。保留一半給渲染器與其他圖層。
 const TEXTURES_PER_DRAW = 8;
@@ -104,6 +105,8 @@ const FRAGMENT_SHADER = /* glsl */ `
   varying float vTexture;
   varying float vFlash;
 
+  ${MONSTER_HIT_COLOR}
+
   vec4 sampleAtlas() {
     ${SAMPLE_TEXTURE}
     return texture2D(atlases[${TEXTURES_PER_DRAW - 1}], vUv);
@@ -115,9 +118,8 @@ const FRAGMENT_SHADER = /* glsl */ `
       gl_FragColor = color;
       #include <colorspace_fragment>
     #else
+      color.rgb = monsterHitColor(color, vFlash);
       if (color.a < 0.05) discard;
-      // 與原怪物材質相同。圖集直接取 RGB，閃白可以疊加亮度。
-      color.rgb = mix(color.rgb, vec3(1.0), min(1.0, vFlash)) + max(0.0, vFlash - 1.0);
       gl_FragColor = color;
     #endif
   }

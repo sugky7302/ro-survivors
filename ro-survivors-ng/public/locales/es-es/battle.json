@@ -1633,6 +1633,9 @@
     "spectralCross": "Cruz espectral"
   },
   "damagePart": {
+    "icePrison": "Prisión de cristal",
+    "thunderIceNeedle": "Aguja de trueno",
+    "doublePageChant": "Hechizo a dos páginas",
     "gunpowderBash": "Golpe de pólvora",
     "bolt": "Bolt",
     "centinela": "Centinela",

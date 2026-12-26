@@ -1,4 +1,5 @@
 import { raiseIronwall } from './battle-ironwall-bash';
+import { createMulberry32 } from '@engine';
 import { atMeleeContact, legacyMeleeFeedback, meleeDamageTargets, type MeleeContact } from '../events/melee-contact';
 import { activateBossFury, limitBossDamage } from '../bosses/boss-phases';
 import { drainWithHunterFly, orcDamageFactor } from '../cards/regional-effects';
@@ -244,8 +245,10 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     monsterStatuses: monster.statuses,
     consumeFervor: suppressProcs ? undefined : () => this.spendBuff('fervor'),
   });
+  const rollSeed = params.hitContext?.wizardTalentRollSeed;
+  const hitRng = rollSeed === undefined ? this.rng : createMulberry32(rollSeed);
   const statusMods = this.getPlayerStatusModifiers();
-  if (statusMods && statusMods.hitMult < 1 && this.rng() >= statusMods.hitMult) {
+  if (statusMods && statusMods.hitMult < 1 && hitRng() >= statusMods.hitMult) {
     return;
   }
   const endow = this.secondJobSkillRules && params.isBasic && !params.part && !suppressProcs
@@ -309,7 +312,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     monsterStatuses: monster.statuses,
     expandedContent: this.expandedContent,
     expandedCardAttackModifiers: this.loadout.expandedAttackModifiers,
-    rng: this.rng,
+    rng: hitRng,
   });
 
   const { stageId, stageTier } = this.waveState.script;
@@ -464,7 +467,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       derived,
       lowHp,
       monsterIsBoss: monster.tier !== MonsterTier.Normal,
-      rng: this.rng,
+      rng: hitRng,
     });
 
     if (this.expandedContent && !suppressProcs) {
