@@ -4,6 +4,7 @@ import { ASSASSIN_TRIALS, ASSASSIN_TRIAL_CHARACTER_ID, createAssassinTrialProfil
 import { CHARACTER_STORAGE_KEY } from '@game/characters';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@game/inventory';
 import { DIFFICULTY_STORAGE_KEY } from '@game/stages';
+import { BATTLE_SFX } from '@web/adapters/audio';
 import { TranslatePipe } from '@web/adapters/locale';
 import { RunProgress } from '@web/adapters/run-progress';
 import { SETTINGS_KEY } from '@web/adapters/player-settings';
@@ -66,6 +67,7 @@ export class AssassinTalentsTrialPage {
   protected readonly ids = Object.keys(ASSASSIN_TRIALS) as AssassinTrialId[];
   protected readonly selection = signal<AssassinTrialId | null>(null);
   private readonly router = inject(Router);
+  private readonly battleSfx = inject(BATTLE_SFX);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   protected readonly resumable = inject(RunProgress).inspect(ASSASSIN_TRIAL_CHARACTER_ID).state === 'ok';
 
@@ -86,6 +88,7 @@ export class AssassinTalentsTrialPage {
 
   /** 用正式入場路由啟動新局或讀取記憶體中的續玩資料。 */
   private enter(talent: AssassinTrialId, resume: boolean): void {
+    this.battleSfx.unlock();
     void this.router.navigate(['/' + ASSASSIN_TRIAL_PATH, 'battle'], {
       queryParams: { characterId: ASSASSIN_TRIAL_CHARACTER_ID, stageId: 'byalan', talent, ...(resume && { resume: '1' }) },
     });

@@ -132,6 +132,17 @@ export class GameAudio {
     if (this.ctx) void this.loadBuffer(url).catch(() => undefined);
   }
 
+  /** 依輸出緩衝選擇可排程的起音時間，供特效與音效共用。靜音時立即呈現。 */
+  nextImpactAtMs(now: number): number {
+    const ctx = this.ctx;
+    if (this.muted || ctx?.state !== 'running') return now;
+    const stamp = ctx.getOutputTimestamp?.();
+    const queuedMs = stamp?.performanceTime && stamp.contextTime !== undefined
+      ? stamp.performanceTime - now + (ctx.currentTime - stamp.contextTime) * 1000
+      : ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000;
+    return now + Math.max(0, queuedMs) + 12;
+  }
+
   /** 先壓縮密集聲部，再以平滑曲線收斂超峰值訊號。只接在樣板的戰鬥聲道。 */
   private limitTrialSfx(ctx: AudioContext): void {
     const gain = this.gains.get('sfx');
@@ -221,7 +232,7 @@ export class GameAudio {
     // 上限檢查（原作 `const l=this.voices.get(e)??0; if(l>=s) return`）
     if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
 
-    const buffer = await this.loadBuffer(url).catch(() => null);
+    const buffer = this.bufferCache.get(url) ?? await this.loadBuffer(url).catch(() => null);
     if (!buffer || ctx.state !== 'running' || this.muted || signal?.aborted || generation !== this.generation) return;
     if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
     // 資料解碼完成後才檢查起音時間，避免並行載入讓同音效一起開始。

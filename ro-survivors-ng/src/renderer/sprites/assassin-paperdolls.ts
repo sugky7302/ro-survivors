@@ -53,7 +53,7 @@ export class AssassinPaperdolls {
       for (const layer of layers.values()) layer.object3d.visible = false;
       const age = now - born;
       const windup = event.assassinEcho!.windingMs ?? 0;
-      const duration = windup ? windup + 40 : lane === 'red' ? 235 : 145;
+      const duration = windup ? windup + 90 : lane === 'red' ? 235 : 145;
       if (age >= duration) {
         for (const layer of layers.values()) layer.dispose();
         this.poses.delete(lane);

@@ -108,6 +108,7 @@ export function bindBattleSceneTranslator(
 export class BattleArenaSession {
   private readonly events = new SessionEvents();
   private readonly melee = new MeleeContactTimeline();
+  private readonly pendingAssassinContacts: { readonly atMs: number; readonly events: readonly BattleEvent[] }[] = [];
   private pendingIceContact?: { readonly atMs: number; readonly events: readonly BattleEvent[] };
   private readonly driver = new GameSessionDriver();
   private readonly interpolation = new BattleInterpolation();
@@ -195,6 +196,7 @@ export class BattleArenaSession {
     this.events.clear();
     this.melee.clear();
     this.pendingIceContact = undefined;
+    this.pendingAssassinContacts.length = 0;
     this.battleSfx.resetSfx();
     this.input = null;
     this.scene?.dispose(options);
@@ -652,7 +654,15 @@ export class BattleArenaSession {
     for (const contact of frame.audio) {
       playBattleAudio(contact.events, { ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier) });
     }
-    const presented = this.readyIceContact(frame.events, now);
+    const assassinSounds = this.options.config.assassinTrial ? frame.events.filter(event =>
+      event.type === 'sfx' && isAssassinImpactSound(event.sound)) : [];
+    const assassinAt = assassinSounds.length ? this.battleSfx.nextImpactAtMs(performance.now()) : now;
+    if (assassinSounds.length) {
+      playBattleAudio(assassinSounds, { ...sound, playerImpact: false, critical: false,
+        audibleAtMs: assassinAt, impactAtMs: assassinAt, signal: this.driver.signal });
+    }
+    const ice = this.readyIceContact(frame.events, now);
+    const presented = this.readyAssassinContact(ice, now, assassinAt, tick.renderDeltaMs);
     const immediateAudio = frame.events.filter(event => event.type !== 'sfx' ||
       (event.sound !== 'talentIcePrisonImpact' && !isAssassinImpactSound(event.sound)));
     if (frame.events.length) {
@@ -664,8 +674,7 @@ export class BattleArenaSession {
     if (presented.length) this.hooks.onPresentationEvents(state, presented);
     if (this.driver.signal.aborted) return;
     if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose);
-    const contactSounds = presented.filter(event => event.type === 'sfx' &&
-      (event.sound === 'talentIcePrisonImpact' || isAssassinImpactSound(event.sound)));
+    const contactSounds = presented.filter(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
     if (contactSounds.length) {
       // 接觸影格送入畫布後再起音，掉幀時聲音和刀光仍在同一次呈現。
       const contactAt = performance.now();
@@ -673,6 +682,32 @@ export class BattleArenaSession {
         audibleAtMs: contactAt, impactAtMs: contactAt, signal: this.driver.signal });
     }
     this.hooks.onPaint(state);
+  }
+
+  /** 延後接觸回饋以配合輸出緩衝。傷害與擊殺已由本幀的模擬結算。 */
+  private readyAssassinContact(events: readonly BattleEvent[], now: number, atMs: number, frameMs: number): readonly BattleEvent[] {
+    if (!this.options.config.assassinTrial) return events;
+    const pending = this.pendingAssassinContacts;
+    const released: BattleEvent[] = [];
+    // 取最靠近起音的影格。卡頓時預覽最多 16 ms，以免刀光提早過多。
+    const frameEdge = now + Math.min(16, frameMs / 2);
+    while (pending[0] && pending[0].atMs <= frameEdge) released.push(...pending.shift()!.events);
+    if (atMs <= now) return released.length ? [...released, ...events] : events;
+
+    const hits = events.filter((event): event is Extract<BattleEvent, { type: 'damage' }> => event.type === 'damage' &&
+      (event.part === 'crossSonic' || event.part === 'venomFangs' || event.part === 'venomFangsPoison' ||
+        event.part?.startsWith('redShadow.') === true));
+    const impact: BattleEvent[] = [];
+    for (const event of events) {
+      const fx = event.type === 'fx' && (event.fx === 'fx_cross_sonic' || event.fx === 'fx_red_shadow' ||
+        event.fx === 'fx_venom_fangs' || event.fx === 'fx_venom_fangs_burst');
+      const collapse = event.type === 'monster_die' && hits.some(hit => hit.x === event.x && hit.y === event.y);
+      if (fx || collapse || (event.type === 'damage' && hits.includes(event))) impact.push(event);
+      else released.push(event);
+    }
+    // 兩次接觸相距很短時仍按模擬順序顯示，避免音訊時鐘微幅抖動造成倒序。
+    pending.push({ atMs, events: impact });
+    return released;
   }
 
   /** 將已完成的冰牢畫面與配音排進同一個呈現影格。模擬時刻照常推進。 */
