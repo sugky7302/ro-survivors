@@ -1,20 +1,32 @@
-import { BufferGeometry, Float32BufferAttribute, FrontSide, Group, Mesh, ShaderMaterial, type Camera } from 'three';
-import { impactGroundMark, ImpactParticles, IMPACT_GRAIN } from './impact-vfx';
+import { BufferGeometry, Float32BufferAttribute, FrontSide, Group, InstancedMesh, Mesh, Object3D, ShaderMaterial, type Camera } from 'three';
+import { impactGroundMark, ImpactParticles, IMPACT_GRAIN, type ImpactGround } from './impact-vfx';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
 const DIRECTIONS = [0.19, 0.72, 1.23, 1.77].map(fraction => Math.PI * fraction);
 
+// 階梯亮度及菲涅爾稜光改寫自 00GameDevs 的 runtime/icePillar.js。授權見專案 MIT 聲明。
 const ICE_VERTEX = `
   attribute vec3 edge;
   attribute float facet;
   varying vec3 cell;
   varying vec3 boundary;
   varying float light;
+  varying vec3 n;
+  varying vec3 eye;
   void main() {
     cell=position;
     light=facet;
     boundary=edge;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    vec4 point=vec4(position,1.);
+    vec3 face=normal;
+    #ifdef USE_INSTANCING
+      point=instanceMatrix*point;
+      face=mat3(instanceMatrix)*face;
+    #endif
+    vec4 view=modelViewMatrix*point;
+    n=normalize(normalMatrix*face);
+    eye=-view.xyz;
+    gl_Position=projectionMatrix*view;
   }
 `;
 const ICE_FRAGMENT = `
@@ -23,27 +35,36 @@ const ICE_FRAGMENT = `
   varying vec3 cell;
   varying vec3 boundary;
   varying float light;
+  varying vec3 n;
+  varying vec3 eye;
   ${IMPACT_GRAIN}
   void main() {
-    float h=cell.y;
-    vec2 p=vec2(cell.x+cell.z*.71,h)*vec2(5.,4.1);
+    vec3 face=normalize(n);
+    float spec=dot(face,normalize(vec3(-.6,.73,.53)))*.5+.5;
+    float ramp=clamp(spec*.72+light*.28+cell.y*.1,0.,1.);
+    float low=smoothstep(.49,.53,ramp);
+    float high=smoothstep(.78,.82,ramp);
+    vec2 p=vec2(cell.x+cell.z*.71,cell.y)*vec2(4.3,4.75);
     float fog=gritNoise(p*2.6+vec2(cell.z*5.,0.));
-    float speck=gritNoise(p*17.);
-    float shard=fractures(p+vec2(fog,gritNoise(p+11.))*.5);
-    float thread=(1.-smoothstep(.02,.11,shard))*smoothstep(.22,.71,speck+.28*fog);
-    float flake=pow(gritNoise(p*9.+fog),12.)*.9;
-    float edge=1.-smoothstep(.001,.052,min(min(boundary.x,boundary.y),boundary.z));
-    float core=clamp(.90-abs(cell.x-cell.z*.46)*1.22-h*.14,0.,1.)*(.45+fog*.48);
-    float reflected=clamp(light*.69+core*.38+h*.18+thread*.36+flake,0.,1.);
-    vec3 deep=mix(vec3(.048,.19,.37),vec3(.20,.19,.43),fog*.68);
-    vec3 blue=mix(vec3(.14,.66,.86),vec3(.82,.98,1.),core*.55+edge*.34);
-    vec3 lightIce=mix(deep,blue,reflected);
-    lightIce=mix(lightIce,vec3(.89,.99,1.),clamp(edge*.44+thread*.60+shock*.58,0.,.95));
-    gl_FragColor=vec4(lightIce,alpha*(.51+.28*light+.20*edge+.13*fog));
+    float thread=(1.-smoothstep(.025,.12,fractures(p+vec2(fog,gritNoise(p+11.))*.5)));
+    float outline=min(min(boundary.x,boundary.y),boundary.z);
+    float seam=1.-smoothstep(.009,.041,outline);
+    float fresnel=1.-max(dot(face,normalize(eye)),0.);
+    float edge=smoothstep(.62,.74,fresnel);
+    float core=pow(max(0.,1.-abs(p.x-.8)*.43),2.)*smoothstep(.17,.36,cell.y)*(.46+fog*.54);
+    vec3 shadow=vec3(.035,.079,.19)+vec3(.018,.055,.10)*fog;
+    vec3 cobalt=mix(shadow,vec3(.057,.34,.69),low);
+    cobalt=mix(cobalt,vec3(.41,.82,1.),high);
+    cobalt+=vec3(.10,.32,.46)*core*(.24+.66*low);
+    cobalt=mix(cobalt,vec3(.55,.91,1.),thread*(.16+shock*.48));
+    // 暗線保留完整外型，斜面在暗線內側形成白色銳邊。
+    cobalt=mix(cobalt,vec3(.82,.97,1.),clamp(seam*(.39+low*.61)+edge*.59+shock*.44,0.,1.));
+    cobalt=mix(cobalt,vec3(.023,.068,.16),1.-smoothstep(.0,.011,outline));
+    gl_FragColor=vec4(cobalt,alpha);
   }
 `;
 
-/** 建造不等高晶面。邊緣、內部折光、裂紋與顆粒共用同一透明材質。 */
+/** 建造不等高晶面。外殼接近不透明，折光只加在晶面內部。 */
 function glacialSpire(group: Group, width: number, height: number, seed: number, alpha: number): Mesh<BufferGeometry, ShaderMaterial> {
   const vertices: number[] = [];
   const facets: number[] = [];
@@ -75,6 +96,7 @@ function glacialSpire(group: Group, width: number, height: number, seed: number,
   geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
   geometry.setAttribute('edge', new Float32BufferAttribute(edges, 3));
   geometry.setAttribute('facet', new Float32BufferAttribute(facets, 1));
+  geometry.computeVertexNormals();
   const mesh = new Mesh(geometry, new ShaderMaterial({
     vertexShader: ICE_VERTEX, fragmentShader: ICE_FRAGMENT, side: FrontSide,
     transparent: true, depthWrite: false, depthTest: false, forceSinglePass: true,
@@ -82,23 +104,63 @@ function glacialSpire(group: Group, width: number, height: number, seed: number,
   }));
   mesh.scale.set(width, height, width);
   mesh.userData['wizardAlpha'] = alpha;
-  mesh.renderOrder = .48;
+  mesh.renderOrder = .72;
   group.add(mesh);
   return mesh;
 }
 
-/** 四組晶簇依預備事件向內合攏。只有實際接觸事件會亮起裂面與碎冰。 */
+/** 建造一個有體積的碎片批次。所有碎片共用晶面材質和一個繪製呼叫。 */
+function glacialDebris(group: Group): InstancedMesh<BufferGeometry, ShaderMaterial> {
+  const template = glacialSpire(group, 1, 1, 2, .96);
+  template.removeFromParent();
+  const chips = new InstancedMesh(template.geometry, template.material, 15);
+  chips.userData['wizardAlpha'] = .96;
+  chips.name = 'ice-prison-chip';
+  chips.renderOrder = .73;
+  chips.frustumCulled = false;
+  chips.visible = false;
+  group.add(chips);
+  return chips;
+}
+
+/** 碎片先拋起，落到各自的坡面後沿原方向減速滑行。 */
+function scatterGlacialDebris(chips: ReturnType<typeof glacialDebris>, pose: Object3D,
+  ground: ImpactGround, x: number, y: number, radius: number, age: number, reduced: boolean): void {
+  chips.visible = age > 0;
+  if (!chips.visible) return;
+  const t = reduced ? .86 : age;
+  for (let i = 0; i < chips.count; i++) {
+    const angle = i * 2.39996;
+    const seed = ((i * 41 + 23) % 89) / 89;
+    const touchdown = .43 + seed * .17;
+    const slide = Math.max(0, (t - touchdown) / (1 - touchdown));
+    const range = radius * (.12 + t * (.74 + seed * .49) - slide * slide * .11);
+    const px = x + range * Math.cos(angle), py = y + range * Math.sin(angle);
+    const lift = Math.max(0, 521 * (seed * .26 + .74) * t * (touchdown - t));
+    const height = 30 + seed * 37;
+    pose.position.set(px, ground(px, py) + (t < touchdown ? height * .55 : 7) + lift, py);
+    pose.rotation.set(Math.min(t / touchdown, 1) * (Math.PI * .48 + seed * .38), angle + Math.min(t, touchdown) * 6,
+      Math.sin(angle) * Math.min(1, t / touchdown) * 1.16);
+    pose.scale.set(11 + seed * 11, height, 10 + seed * 10);
+    pose.updateMatrix();
+    chips.setMatrixAt(i, pose.matrix);
+  }
+  chips.instanceMatrix.needsUpdate = true;
+}
+
+/** 晶柱在預備後段加速夾合，接觸停住後炸成落地滑行的冰片。 */
 export function addIcePrisonVisual(
   group: Group, ground: WizardGround, x: number, y: number, radius: number, closing: boolean, camera?: Camera,
+  player?: { readonly x: number; readonly y: number },
 ): WizardEffectMotion {
-  const mark = impactGroundMark(group, ground, x, y, radius * 1.06, 'frost');
+  const mark = impactGroundMark(group, ground, x, y, radius * 1.33, 'frost');
   mark.name = 'ice-prison-seal';
   const pillars = DIRECTIONS.map((angle, index) => {
     const pillar = new Group();
-    const height = [146, 130, 113, 163][index]!;
-    const body = glacialSpire(pillar, 37, height, index, .96);
-    const side = glacialSpire(pillar, 24, height * .69, index + 4, .86);
-    side.position.set(Math.cos(angle + .54) * 32, 0, Math.sin(angle + .54) * 32);
+    const height = [196, 186, 178, 213][index]!;
+    const body = glacialSpire(pillar, 51, height, index, 1);
+    const side = glacialSpire(pillar, 29, height * .63, index + 4, 1);
+    side.position.set(Math.cos(angle + .54) * 39, 0, Math.sin(angle + .54) * 39);
     side.rotation.z = Math.cos(angle) * .26;
     body.rotation.y = angle + .49;
     pillar.name = 'ice-prison-pillar';
@@ -106,25 +168,35 @@ export function addIcePrisonVisual(
     return { pillar, angle, body, side };
   });
   const particles = closing ? undefined : new ImpactParticles(group, 'frost', camera);
-  if (particles) particles.debris.name = 'ice-prison-chip';
+  const chips = closing ? undefined : glacialDebris(group);
+  const shardPose = new Object3D();
   return (progress, reduced) => {
-    const rise = reduced ? .82 : Math.min(1, Math.max(0, (progress - .15) * 2.35));
-    const broken = closing || reduced ? 0 : Math.max(0, (progress - .53) / .47);
-    const reach = radius * (closing && !reduced ? .70 + .27 * (1 - progress) ** 2 : .70);
-    const crackFlash = !closing ? Math.max(0, 1 - progress * 13) * (reduced ? .39 : .85) : 0;
-    mark.material.uniforms['time']!.value = closing ? .68 : progress;
-    mark.material.uniforms['alpha']!.value = closing ? .18 + rise * .39 : Math.min(1, (1 - progress) * 3);
+    const rise = reduced ? 1 : Math.min(1, progress * 2.25);
+    // 前段先竄高，剩下約 100 ms 才明顯往內移動；撞擊後保留約 280 ms 完整剪影。
+    const approach = Math.max(0, (progress - .43) / .57) ** 1.42;
+    const broken = closing || reduced ? 0 : Math.max(0, (progress - .38) / .62);
+    const reach = radius * (closing && !reduced ? 1.46 - .63 * approach : .83);
+    const crackFlash = !closing ? Math.max(0, 1 - progress * 15) * (reduced ? .25 : .65) : 0;
+    mark.material.uniforms['time']!.value = closing ? -.1 : progress;
+    mark.material.uniforms['alpha']!.value = closing ? .25 + rise * .29 : Math.min(1, (1 - progress) * 3);
     for (const { pillar, angle, body, side } of pillars) {
-      const px = x + Math.cos(angle) * (reach + 25 * broken);
-      const py = y + Math.sin(angle) * (reach + 25 * broken);
-      pillar.position.set(px, ground(px, py) + 2 - 26 * broken * broken, py);
-      pillar.scale.set(1 - broken * .77, closing ? .11 + rise * .89 : 1 - broken * .93, 1 - broken * .77);
-      pillar.rotation.z = (closing ? Math.cos(angle) * rise * .13 : 0) + .56 * broken * Math.cos(angle);
-      pillar.rotation.x = -(.13 + .52 * broken) * Math.sin(angle);
-      body.material.uniforms['shock']!.value = crackFlash + broken * .33;
+      let px = x + Math.cos(angle) * (reach + 20 * broken);
+      const py = y + Math.sin(angle) * (reach + 20 * broken);
+      if (player && Math.abs(py - player.y) < 102) {
+        const side = Math.sign(px - x);
+        const clearance = 73 * (1 - Math.abs(py - player.y) / 102);
+        if (Math.abs(px - player.x) < clearance) px = player.x + clearance * side;
+      }
+      pillar.position.set(px, ground(px, py) + 2 - 90 * broken * broken, py);
+      pillar.scale.set(1 - broken * .96, closing ? .10 + rise * .90 : 1 - broken * .92, 1 - broken * .96);
+      pillar.rotation.z = (closing ? Math.cos(angle) * approach * .18 : 0) + .90 * broken * Math.cos(angle);
+      pillar.rotation.x = -(.12 + .81 * broken) * Math.sin(angle);
+      pillar.visible = broken < .53;
+      body.material.uniforms['shock']!.value = crackFlash + broken * .30;
       side.material.uniforms['shock']!.value = crackFlash;
     }
-    particles?.update(x, y, ground, radius, (progress - .44) / .56, progress, 1, reduced);
+    particles?.update(x, y, ground, radius, -1, progress, 1, reduced);
+    if (chips) scatterGlacialDebris(chips, shardPose, ground, x, y, radius, (progress - .39) / .61, reduced);
   };
 }
 

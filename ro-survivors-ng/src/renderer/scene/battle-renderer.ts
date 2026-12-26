@@ -61,7 +61,7 @@ export function bindBattleRenderer(
         this.gunpowderBash.add(event.x, event.y, event.radius, this.gunpowderOrigin.x, this.gunpowderOrigin.y);
       }
       else if (event.fx === 'fx_gunpowder_bash_ignite') this.gunpowderBash.ignite(event.x, event.y, event.radius);
-      else if (!this.wizardTalents.add(event)) super.add(...args);
+      else if (!this.wizardTalents.add(event, args[1])) super.add(...args);
     }
 
     /** 暫停時沿用技能呈現時鐘，透明度即時套用。 */

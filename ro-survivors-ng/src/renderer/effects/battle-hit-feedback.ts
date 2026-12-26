@@ -23,6 +23,7 @@ export const MAX_HIT_SPARK_GROUPS_PER_FRAME = 24;
 const TARGET_MATCH_RADIUS = 24;
 const MONSTER_FLASH_MS = 80;
 const MONSTER_RECOIL_MS = 120;
+const TALENT_RECOIL_SCALE = 1.85;
 
 /** 單次命中要發出的火花群組，位置使用世界座標。 */
 export interface HitSpark {
@@ -41,6 +42,7 @@ interface MonsterImpact {
   readonly directionX: number;
   readonly directionY: number;
   readonly defeated: boolean;
+  readonly recoilScale?: number;
 }
 
 /** 精靈當下的受擊姿態，位移只套用於畫面。 */
@@ -217,9 +219,16 @@ export class BattleHitFeedback {
         const dx = hit.x - state.player.x;
         const dy = hit.y - state.player.y;
         const distance = Math.hypot(dx, dy);
-        const currentStop = this.monsters.get(target.id)?.stopUntilMs ?? now;
+        const heavy = hit.part === 'icePrison' || hit.part === 'gunpowderBash';
+        const current = this.monsters.get(target.id);
+        // 一般受擊可延長閃白，但不要在重擊回彈尚未結束時蓋掉姿態。
+        if (!heavy && current?.recoilScale && now < current.recoilAtMs + MONSTER_RECOIL_MS) {
+          this.monsters.set(target.id, { ...current, flashUntilMs: now + MONSTER_FLASH_MS });
+          continue;
+        }
+        const currentStop = current?.stopUntilMs ?? now;
         const stopUntilMs = reducedMotion
-          ? now : Math.max(currentStop, now + monsterHitStopMs(hit.amount, target.maxHp, hit.crit, false));
+          ? now : Math.max(currentStop, now + Math.max(heavy ? 28 : 0, monsterHitStopMs(hit.amount, target.maxHp, hit.crit, false)));
         this.monsters.set(target.id, {
           flashUntilMs: now + MONSTER_FLASH_MS,
           stopUntilMs,
@@ -227,6 +236,7 @@ export class BattleHitFeedback {
           directionX: distance > 0 ? dx / distance : -target.facingX,
           directionY: distance > 0 ? dy / distance : 0,
           defeated: false,
+          ...(heavy && { recoilScale: TALENT_RECOIL_SCALE }),
         });
       }
     }
@@ -240,7 +250,7 @@ export class BattleHitFeedback {
     return {
       flash: now < impact.flashUntilMs,
       stopped: !reducedMotion && now < impact.stopUntilMs,
-      recoilPixels: reducedMotion ? 0 : monsterRecoilPixels(now - impact.recoilAtMs),
+      recoilPixels: reducedMotion ? 0 : monsterRecoilPixels(now - impact.recoilAtMs) * (impact.recoilScale ?? 1),
       directionX: impact.directionX,
       directionY: impact.directionY,
     };

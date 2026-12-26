@@ -4,6 +4,9 @@ import { addIcePrisonEnemyVisual, addIcePrisonVisual } from './ice-prison-visual
 import { addThunderIceNeedleVisual } from './thunder-ice-needle-visuals';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
+/** 冰牢扣血後保留給聲音輸出緩衝的視覺時間。 */
+export const ICE_PRISON_PRESENTATION_MS = 33;
+
 /** 只消化巫師天賦的特效事件。普通箭術仍由原有圖層繪製。 */
 interface WizardVisualEvent {
   readonly fx: string;
@@ -33,7 +36,7 @@ export class WizardTalentVisuals {
   constructor(private readonly parent: Group, private readonly ground: WizardGround, private readonly camera?: Camera) {}
 
   /** 消化一筆辨識到的事件。回傳 false 時由宿主繼續交給原本的技能圖層。 */
-  add(event: WizardVisualEvent): boolean {
+  add(event: WizardVisualEvent, player?: { readonly x: number; readonly y: number }): boolean {
     const { x, y, radius, fx, targetX, targetY, durationMs, points = [] } = event;
     if (!fx.startsWith('fx_trial_')) return false;
     const group = new Group();
@@ -47,7 +50,7 @@ export class WizardTalentVisuals {
             this.release(opening.group);
           }
         }
-        motion = addIcePrisonVisual(group, this.ground, x, y, radius, fx === 'fx_trial_ice_prison_close', this.camera);
+        motion = addIcePrisonVisual(group, this.ground, x, y, radius, fx === 'fx_trial_ice_prison_close', this.camera, player);
         break;
       case 'fx_trial_ice_prison_enemy':
         motion = addIcePrisonEnemyVisual(group, this.ground, x, y, radius);
@@ -67,7 +70,9 @@ export class WizardTalentVisuals {
     motion?.(0, this.reducedMotion?.matches ?? false);
     if (fx.startsWith('fx_trial_ice_prison')) group.userData['iceVfx'] = true;
     this.parent.add(group);
-    this.active.push({ group, durationMs: durationMs ?? 450, motion, elapsedMs: 0 });
+    // 呈現端短暫對齊冰牢接觸聲，預備晶柱也延長同一段視覺時間。
+    const lifespan = (durationMs ?? 450) + (fx === 'fx_trial_ice_prison_close' ? ICE_PRISON_PRESENTATION_MS : 0);
+    this.active.push({ group, durationMs: lifespan, motion, elapsedMs: 0 });
     return true;
   }
 

@@ -34,7 +34,7 @@ it('裂地貼合坡面，反覆施放不保留過期網格及批次', () => {
     const geometry = trace.geometry;
     expect(geometry.attributes['position']!.getY(0)).not.toBe(geometry.attributes['position']!.getY(168));
     const release = vi.spyOn(geometry, 'dispose');
-    visual.update(1000, 1);
+    visual.update(1500, 1);
     visual.update(0, 1);
     expect(release).toHaveBeenCalledOnce();
     expect(layer.children).toHaveLength(0);

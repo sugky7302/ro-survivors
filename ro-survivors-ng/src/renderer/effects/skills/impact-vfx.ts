@@ -60,19 +60,33 @@ const SURFACE_SHADER = `
     float angle=atan(p.y,p.x);
     float mottled=gritNoise(p*15.);
     float scatter=gritNoise(p*44.);
-    float rim=1.-smoothstep(.57,.96,r+.16*mottled+.06*sin(angle*13.));
+    float border=.86+.094*sin(angle*7.+mottled*2.)+.075*scatter;
+    float rim=1.-smoothstep(border-.19,border+.075,r);
     vec2 broken=p*4.7+vec2(gritNoise(p*7.),gritNoise(p*7.+13.))*.52;
     float split=1.-smoothstep(.015,.12,fractures(broken));
-    float branch=1.-smoothstep(.006,.035,abs(sin(angle*7.+r*2.+mottled*.66))*(r+.05));
-    float scar=split*mix(.55,1.,scatter)+branch*.43;
-    float hot=1.-smoothstep(.04,.47,time);
+    float ray=abs(sin(angle*7.+r*1.75+mottled*.58))*(r+.07);
+    float branch=1.-smoothstep(.012,.064,ray);
+    branch*=1.-smoothstep(.67,.97,r+.21*sin(angle*13.));
+    float grit=mottled*.5+scatter*.38;
+    float hot=1.-smoothstep(.04,.59,time);
     float flash=(1.-smoothstep(.0,.11,time))*(1.-smoothstep(.08,.83,r));
-    float layers=(mottled*.45+scatter*.29);
-    vec3 low=frost?vec3(.14,.36,.53):vec3(.18,.084,.055);
-    vec3 high=frost?vec3(.74,.96,1.):vec3(1.,.50,.19);
-    vec3 color=mix(low,high,clamp(scar*(frost?.82:hot*.95)+layers*.45+flash*.75,0.,1.));
-    float opacity=(.32+scar*.43+flash*.32)*rim;
-    gl_FragColor=vec4(color,opacity*alpha);
+    float wave=0.;
+    if(frost) {
+      float front=.19+clamp(time*2.55,0.,.80);
+      float flare=(1.-smoothstep(.018,.14,abs(r-front+.072*mottled+.033*sin(angle*14.))));
+      wave=step(0.,time)*flare*(1.-smoothstep(.33,.58,time));
+      vec3 pale=mix(vec3(.035,.13,.27),vec3(.63,.87,1.),clamp(split*.55+wave*.90+grit*.32,0.,1.));
+      vec3 glacial=mix(pale,vec3(.92,1.,1.),wave*.52);
+      gl_FragColor=vec4(glacial,(rim*(.22+split*.29)+wave*.79)*alpha);
+    } else {
+      float scar=max(split*.59,branch);
+      vec3 low=mix(vec3(.035,.022,.021),vec3(.23,.105,.050),grit);
+      vec3 color=mix(low,vec3(1.,.53,.18),clamp(branch*hot*.91+split*hot*.23+flash*.23,0.,1.));
+      float front=.15+clamp(time*3.6,0.,.90);
+      float cloud=(1.-smoothstep(.01,.14,abs(r-front+.13*mottled)))*(1.-smoothstep(.07,.30,time));
+      color=mix(color,vec3(.71,.49,.31),cloud*.76);
+      gl_FragColor=vec4(color,(rim*(.39+scar*.40)+cloud*.36)*alpha);
+    }
   }
 `;
 

@@ -1,10 +1,11 @@
 import {
-  DoubleSide, Group, Mesh, PlaneGeometry, ShaderMaterial, InstancedMesh, Object3D, type Camera, type BufferGeometry,
+  Color, DodecahedronGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
+  ShaderMaterial, InstancedMesh, Object3D, type Camera, type BufferGeometry,
 } from 'three';
 import type { BattleDisplaySettings } from '../../scene/battle-render-services';
 import { impactCrescent, impactGroundMark, ImpactParticles, IMPACT_GRAIN, type ImpactGround } from './impact-vfx';
 
-const BURST_MS = 860;
+const BURST_MS = 1_440;
 const IGNITION_MS = 350;
 const MAX_BURSTS = 4;
 const MAX_IGNITIONS = 48;
@@ -21,6 +22,7 @@ const VERTEX = `
   }
 `;
 
+// 兩層流動雜訊疊加形變，改寫自 00GameDevs runtime/animeFlame.js 的 shapeAt。授權見專案 MIT 聲明。
 const FLAME = `
   varying vec2 page;
   uniform float age;
@@ -29,23 +31,28 @@ const FLAME = `
   uniform bool pocket;
   ${IMPACT_GRAIN}
   void main() {
-    vec2 p=vec2(page.x*2.-1.,page.y);
-    float a=reduced?0.:age;
-    float cell=gritNoise(vec2(p.y*4.-a*.007,p.x*3.+a*.002));
-    float gust=(sin(p.y*7.+a*.009)+sin(p.y*15.-a*.014))*.105;
-    float root=abs(p.x+gust*p.y);
-    float tongue=(1.-p.y)*(.56+cell*.86)-root;
-    float serrated=gritNoise(vec2(p.x*11.,p.y*13.-a*.013));
-    float edge=smoothstep(-.13,.105,tongue+serrated*.19)*smoothstep(0.,.13,p.y);
-    float voids=smoothstep(.08,.54,cell+serrated*.18);
-    float jet=smoothstep(.07,.60,(tongue+voids*.27)*(1.-p.y*.68));
-    vec3 carbon=vec3(.47,.096,.039);
-    vec3 flame=mix(carbon,vec3(1.,.40,.052),jet);
-    flame=mix(flame,vec3(1.,.91,.53),pow(jet,4.)*.95);
-    flame+=vec3(.19,.08,0.)*(1.-smoothstep(.02,.53,p.y));
-    float entry=smoothstep(10.,pocket?46.:108.,age);
-    float exit=1.-smoothstep(pocket?131.:217.,pocket?350.:560.,age);
-    gl_FragColor=vec4(flame,opacity*edge*entry*exit*voids*(reduced?.58:.92));
+    vec2 p=vec2((page.x*2.-1.)*1.65,page.y);
+    float t=reduced?122.:age;
+    vec2 sampleAt=vec2(p.x*2.35,p.y*4.4-t*.009);
+    float low=gritNoise(sampleAt);
+    float high=gritNoise(sampleAt*2.31+vec2(3.1,-t*.0017));
+    float reed=.66*low+.34*high;
+    float swish=(low-.5)*(.21+p.y*.55)+.11*sin(p.y*9.-t*.011);
+    float width=(.28+.70*pow(max(0.,1.-p.y),.92))*(.62+.59*reed);
+    float taper=1.-smoothstep(.62,1.,p.y);
+    float erosion=smoothstep(pocket?113.:186.,pocket?340.:552.,age);
+    float softness=width*taper-abs(p.x+swish)*(.84+.26*p.y)
+      - erosion * (.20+.68*reed+.14*p.y);
+    float edge=smoothstep(-.09,.12,softness);
+    float ignition=smoothstep(pocket?3.:27.,pocket?66.:115.,age);
+    float foot=smoothstep(.004,.085,page.y);
+    float outer=1.-smoothstep(.74,.96,abs(page.x*2.-1.));
+    float fade=1.-smoothstep(.70,1.,erosion);
+    float core=smoothstep(.14,.60,softness+reed*.074) * (1.-p.y*.50);
+    float plume=clamp(core*.97+(reed-.28)*.47,0.,1.);
+    vec3 color=mix(vec3(.39,.067,.033),vec3(1.,.49,.088),smoothstep(.17,.59,plume));
+    color=mix(color,vec3(1.,.94,.69),smoothstep(.53,.89,plume));
+    gl_FragColor=vec4(color,opacity*edge*outer*foot*ignition*fade*(reduced?.58:.94));
   }
 `;
 
@@ -70,7 +77,8 @@ const SWEEP = `
 interface Burst {
   readonly group: Group;
   readonly mark: ReturnType<typeof impactGroundMark>;
-  readonly flames: InstancedMesh<PlaneGeometry, ShaderMaterial>;
+  readonly flames: readonly InstancedMesh<PlaneGeometry, ShaderMaterial>[];
+  readonly rocks: InstancedMesh<DodecahedronGeometry, MeshBasicMaterial>;
   readonly particles: ImpactParticles;
   readonly sweep: Mesh<BufferGeometry, ShaderMaterial>;
   readonly x: number;
@@ -107,16 +115,20 @@ export class GunpowderBashVisuals {
     if (this.bursts.length === MAX_BURSTS) this.releaseBurst(this.bursts.shift()!);
     const group = new Group();
     group.name = 'gunpowder-bash-v3';
-    const mark = impactGroundMark(group, this.ground, x, y, radius * 1.16, 'ember');
+    const mark = impactGroundMark(group, this.ground, x, y, radius * 1.52, 'ember');
     mark.name = 'gunpowder-bash';
     const particles = new ImpactParticles(group, 'ember', this.camera);
-    const flames = new InstancedMesh(new PlaneGeometry(1, 1), this.material(FLAME), 15);
-    flames.renderOrder = .41;
-    flames.frustumCulled = false;
-    group.add(flames);
+    const flames = [0.34, 0.81].map(order => {
+      const bank = new InstancedMesh(new PlaneGeometry(1, 1), this.material(FLAME), 11);
+      bank.renderOrder = order;
+      bank.frustumCulled = false;
+      group.add(bank);
+      return bank;
+    });
+    const rocks = this.createRocks(group);
     const sweep = this.sweep(group, fromX, fromY, x, y, false);
     this.group.add(group);
-    this.bursts.push({ group, mark, flames, sweep, particles, x, y, radius, direction: Math.atan2(y - fromY, x - fromX), age: 0 });
+    this.bursts.push({ group, mark, flames, rocks, sweep, particles, x, y, radius, direction: Math.atan2(y - fromY, x - fromX), age: 0 });
   }
 
   /** 在每個確實受到火傷的敵人身上短暫顯示一束火舌。 */
@@ -167,35 +179,81 @@ export class GunpowderBashVisuals {
 
   /** 先呈現短白刃與砸裂，再升起火舌，最後讓煙與焦痕留在接觸區。 */
   private animate(burst: Burst, strength: number, reduced: boolean): void {
-    const { age, x, y, radius, direction, mark, sweep, flames, particles } = burst;
-    mark.material.uniforms['time']!.value = age / BURST_MS;
-    mark.material.uniforms['alpha']!.value = strength * Math.min(1, (BURST_MS - age) / 240);
-    sweep.visible = age < 180;
-    sweep.material.uniforms['opacity']!.value = strength * (reduced ? .58 : .97) * Math.max(0, 1 - age / 180);
+    const { age, x, y, radius, direction, mark, sweep, flames, rocks, particles } = burst;
+    mark.material.uniforms['time']!.value = age / 850;
+    mark.material.uniforms['alpha']!.value = strength * Math.min(1, (BURST_MS - age) / 280);
+    sweep.visible = age < 145;
+    sweep.material.uniforms['opacity']!.value = strength * (reduced ? .53 : .98) * Math.max(0, 1 - age / 145);
     const visualTime = reduced ? 164 : age;
-    const wave = Math.min(1, visualTime / 280);
-    flames.visible = age < 557;
-    this.setFlame(flames.material, age, strength, reduced);
+    const wave = Math.min(1, visualTime / 240);
     const quality = this.quality();
-    flames.count = quality === 'low' ? 7 : quality === 'mid' ? 11 : 15;
-    if (flames.visible) {
-      for (let i = 0; i < flames.count; i++) {
-        const seed = ((i * 49 + 7) % 83) / 83;
-        const a = direction + i * 2.39996 + (seed - .5) * .65;
-        const distance = radius * (.12 + seed * .75) * (.46 + wave * .54);
-        const px = x + Math.cos(a) * distance;
-        const py = y + Math.sin(a) * distance;
-        const height = (56 + 107 * seed) * (1 - wave * .35);
+    const rearAngle = this.camera ? Math.atan2(y - this.camera.position.z, x - this.camera.position.x) : direction;
+    for (const [layer, bank] of flames.entries()) {
+      bank.visible = age < 550;
+      this.setFlame(bank.material, age + (layer ? -21 : 0), strength * (layer ? .91 : 1), reduced);
+      bank.count = quality === 'low' ? 5 : quality === 'mid' ? 8 : 11;
+      if (!bank.visible) continue;
+      for (let i = 0; i < bank.count; i++) {
+        const seed = ((i * 49 + 7 + layer * 31) % 83) / 83;
+        const angle = rearAngle + i * 2.39996 + layer * .69;
+        const distance = radius * (.20 + seed * .68) * (.52 + wave * .48);
+        const depth = radius * (layer ? -.37 : .36);
+        const px = x + Math.cos(angle) * distance + Math.cos(rearAngle) * depth;
+        const py = y + Math.sin(angle) * distance + Math.sin(rearAngle) * depth;
+        const height = ((layer ? 43 : 76) + (layer ? 76 : 129) * seed) * (1.09 - wave * .27);
         this.pose.position.set(px, this.ground(px, py) + height * .49, py);
         if (this.camera) this.pose.quaternion.copy(this.camera.quaternion);
-        this.pose.rotateZ((seed - .5) * .43);
-        this.pose.scale.set(height * (.39 + seed * .33), height, 1);
+        this.pose.rotateY(layer ? -.43 : .53);
+        this.pose.rotateZ((seed - .5) * .51);
+        this.pose.scale.set(height * (.83 + seed * .42), height, 1);
         this.pose.updateMatrix();
-        flames.setMatrixAt(i, this.pose.matrix);
+        bank.setMatrixAt(i, this.pose.matrix);
       }
-      flames.instanceMatrix.needsUpdate = true;
+      bank.instanceMatrix.needsUpdate = true;
     }
-    particles.update(x, y, this.ground, radius, age / 576, (age - 60) / 799, strength, reduced, direction);
+    this.animateRocks(rocks, x, y, radius, age, strength, reduced);
+    particles.update(x, y, this.ground, radius, (age - 68) / 582, age / 819, strength, reduced, direction);
+  }
+
+  /** 翻起的地磚用單一批次。各個石面保留燒痕和受光的碎緣。 */
+  private createRocks(group: Group): Burst['rocks'] {
+    const geometry = new DodecahedronGeometry(1);
+    const colors: number[] = [];
+    const palette = [0x32271f, 0x4b3b28, 0x806348, 0x61442c, 0xba9471];
+    for (let i = 0; i < geometry.attributes['position']!.count; i++) {
+      const color = new Color(palette[Math.floor(i / 3) % palette.length]!);
+      colors.push(color.r, color.g, color.b);
+    }
+    geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+    const rocks = new InstancedMesh(geometry, new MeshBasicMaterial({
+      vertexColors: true, transparent: true, depthTest: false, depthWrite: false,
+    }), 12);
+    rocks.renderOrder = .55;
+    rocks.frustumCulled = false;
+    group.add(rocks);
+    return rocks;
+  }
+
+  /** 石塊先隨裂縫翻起，落地後短暫留在地面並淡出。 */
+  private animateRocks(rocks: Burst['rocks'], x: number, y: number, radius: number, age: number,
+    strength: number, reduced: boolean): void {
+    rocks.visible = age < 620;
+    if (!rocks.visible) return;
+    const t = reduced ? .71 : Math.min(1, age / 530);
+    rocks.material.opacity = strength * (reduced ? .58 : .98) * Math.min(1, (618 - age) / 210);
+    for (let i = 0; i < rocks.count; i++) {
+      const seed = ((i * 43 + 13) % 79) / 79;
+      const angle = i * 2.39996 + .18;
+      const range = radius * (.18 + seed * .34 + (1 - (1 - t) ** 2) * .69);
+      const px = x + range * Math.cos(angle), py = y + range * Math.sin(angle);
+      const lift = Math.max(0, (344 + seed * 135) * t * (.68 - t));
+      this.pose.position.set(px, this.ground(px, py) + lift + 4 + seed * 11, py);
+      this.pose.rotation.set(angle + t * (2 + seed * 4), t * 3.1, angle);
+      this.pose.scale.set(7 + seed * 13, 3 + seed * 10, 4 + seed * 12);
+      this.pose.updateMatrix();
+      rocks.setMatrixAt(i, this.pose.matrix);
+    }
+    rocks.instanceMatrix.needsUpdate = true;
   }
 
   /** 建造含厚內緣的短弧。弧的基準為實際出手方向，與接觸點相交。 */
@@ -247,8 +305,14 @@ export class GunpowderBashVisuals {
     burst.particles.dispose();
     this.releaseMesh(burst.mark);
     this.releaseMesh(burst.sweep);
-    this.releaseMesh(burst.flames);
-    burst.flames.dispose();
+    for (const bank of burst.flames) {
+      this.releaseMesh(bank);
+      bank.dispose();
+    }
+    burst.rocks.removeFromParent();
+    burst.rocks.geometry.dispose();
+    burst.rocks.material.dispose();
+    burst.rocks.dispose();
   }
 
   /** 場景退役時取消預兆並釋放所有尚未結束的資源。 */
