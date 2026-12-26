@@ -65,7 +65,11 @@ export class MeleeContactTimeline {
       }
       const duration = Math.min(MAX_ACTION_MS, intervalMs) / speed;
       // Renderer 使用可見戰鬥時間。公開預備長度，不改動原始事件或重播資料。
-      visible.push({ ...event, contactDelayMs: duration * CONTACT_RATIO * speed });
+      const hit = event.skillId === 'pierce' ? contact.events.find(candidate =>
+        candidate.type === 'damage' && !candidate.isPlayerTarget && !candidate.status &&
+        candidate.skillId === event.skillId && candidate.amount > 0) : undefined;
+      visible.push({ ...event, contactDelayMs: duration * CONTACT_RATIO * speed,
+        ...(hit?.type === 'damage' && { contactPoint: { x: hit.x, y: hit.y } }) });
       const pending: PendingContact = {
         cast: event, contact, startMs: now, contactMs: now + duration * CONTACT_RATIO, endMs: now + duration,
         defeated: this.lastMonsters.filter(monster => contact.contacts.get(monster.id)?.defeated),

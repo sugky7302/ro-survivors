@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   newRunSettleId, towerContinueQueryParams, towerHudScoreText, towerSettleShowsScore,
 } from './tower-display.rules';
@@ -23,10 +23,15 @@ describe('tower-display 樓層模式顯示條件', () => {
   });
 
 describe('newRunSettleId（每局唯一結算 ID）', () => {
-  it('每次產生不同 ID', () => {
-    const a = newRunSettleId();
-    const b = newRunSettleId();
-    expect(a).toBeTruthy();
-    expect(a).not.toBe(b);
+  it('缺少 randomUUID 時仍為每局產生不同的 UUID v4', () => {
+    vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
+    try {
+      const first = newRunSettleId();
+      const second = newRunSettleId();
+      expect(first).toMatch(/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/);
+      expect(second).not.toBe(first);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
