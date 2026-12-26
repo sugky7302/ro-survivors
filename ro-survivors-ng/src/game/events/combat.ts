@@ -150,6 +150,16 @@ export type CombatEvent =
       readonly durationMs?: number;
       readonly targetX?: number;
       readonly targetY?: number;
+      /** 刺客分身的落腳點、來源與攻擊朝向。畫面只使用模擬器已選定的目標。 */
+      readonly assassinEcho?: {
+        readonly lane: 'left' | 'right' | 'red';
+        readonly x: number;
+        readonly y: number;
+        readonly fromX: number;
+        readonly fromY: number;
+        readonly windingMs?: number;
+        readonly finale?: true;
+      };
     }
   | CombatSoundFeedback
   | {

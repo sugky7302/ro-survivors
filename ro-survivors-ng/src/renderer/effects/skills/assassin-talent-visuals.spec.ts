@@ -13,23 +13,42 @@ describe('刺客接觸特效', () => {
     ]);
     const mesh = layer.children[0]!.children[0]! as Mesh;
     const dispose = vi.spyOn(mesh.geometry, 'dispose');
-    view.update(330, 0.8);
+    view.update(60, 0.8);
+    expect(layer.children.map(root => root.visible)).toEqual([true, true, true, false, false]);
+    view.update(270, 0.8);
     expect(layer.children).toHaveLength(5);
     view.update(191, 0.8);
     expect(layer.children).toHaveLength(0);
     expect(dispose).toHaveBeenCalledOnce();
   });
 
-  it('八方音速的最後接觸交叉於同一落點，紅影出現在命中反方向', () => {
+  it('八方音速末刀交叉於同一落點。紅影沿本體至背側產生軌跡', () => {
     const layer = new Group();
     const view = new AssassinTalentVisuals(layer, () => 0);
-    view.add({ type: 'fx', fx: 'fx_cross_sonic', x: 10, y: 20, angle: 0, radius: 58, targetX: 10, targetY: 20 });
-    expect(layer.children.map(root => root.position.toArray())).toEqual([[10, 10, 20], [10, 10, 20]]);
-    view.add({ type: 'fx', fx: 'fx_red_shadow', x: 100, y: 20, angle: Math.PI, radius: 76 });
-    expect(layer.children[2]?.position.x).toBeGreaterThan(100);
-    expect(layer.children[3]?.position.x).toBe(100);
+    view.add({ type: 'fx', fx: 'fx_cross_sonic', x: 10, y: 20, angle: 0, radius: 96,
+      assassinEcho: { lane: 'right', x: 10, y: 92, fromX: 0, fromY: 0, finale: true } });
+    expect(layer.children.map(root => root.position.toArray())).toEqual([[10, 19, 20], [10, 19, 20]]);
+    expect(view.add({ type: 'fx', fx: 'fx_red_shadow_dash', x: 100, y: 20, angle: Math.PI, radius: 108,
+      assassinEcho: { lane: 'red', x: 190, y: 20, fromX: 10, fromY: 20, windingMs: 185 } })).toBe(true);
+    expect(layer.children[2]?.position.x).toBe(100);
     expect(view.add({ type: 'fx', fx: 'fx_bash', x: 0, y: 0, radius: 50 })).toBe(false);
     view.dispose();
     expect(layer.children).toHaveLength(0);
+  });
+
+  it('減少動態時，第一幀顯示整排毒牙且不拔起', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    try {
+      const layer = new Group();
+      const view = new AssassinTalentVisuals(layer, () => 0);
+      view.add({ type: 'fx', fx: 'fx_venom_fangs', x: 0, y: 0, angle: 0, radius: 205 });
+      view.update(10, 1);
+      expect(layer.children.every(root => root.visible && root.position.y === 2)).toBe(true);
+      view.update(500, 1);
+      expect(layer.children.every(root => root.visible && root.position.y === 2)).toBe(true);
+      view.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

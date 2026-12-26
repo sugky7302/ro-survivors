@@ -1,3 +1,4 @@
+export { ASSASSIN_TRIAL_CHARACTER_ID, createAssassinTrialProfile } from './talents/assassin-trial-profile';
 export { ASSASSIN_TRIALS, isAssassinTrialId, type AssassinTrialId } from './talents';
 export { towerFloorCardSeed } from './modes/endless-tower/tower-seed';
 export * from './items/item-identifiers';

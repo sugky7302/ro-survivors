@@ -1,14 +1,16 @@
 import { type Camera, Group, Mesh, MeshBasicMaterial, ShapeGeometry, Vector3 } from 'three';
-import type { AssassinFx, AssassinFxPiece } from './assassin-fx-art';
+import type { AssassinFx, AssassinFxPiece, AssassinStampMotion } from './assassin-fx-art';
 import { drawCrossSonic } from './cross-sonic-visuals';
-import { drawRedShadow } from './red-shadow-visuals';
-import { drawVenomFangs } from './venom-fangs-visuals';
+import { drawRedShadow, drawRedShadowDash } from './red-shadow-visuals';
+import { drawVenomFangs, drawVenomBurst } from './venom-fangs-visuals';
 
 /** 單個特效的模型與生命週期。移除場景時須一併釋放材質及幾何。 */
 interface ActiveAssassinFx {
   readonly root: Group;
   readonly layers: readonly { mesh: Mesh<ShapeGeometry, MeshBasicMaterial>; opacity: number }[];
   readonly duration: number;
+  readonly motion: AssassinStampMotion;
+  readonly groundY: number;
   age: number;
 }
 
@@ -29,6 +31,8 @@ export class AssassinTalentVisuals {
     switch (event.fx) {
       case 'fx_cross_sonic': drawCrossSonic(this, event); return true;
       case 'fx_venom_fangs': drawVenomFangs(this, event); return true;
+      case 'fx_venom_fangs_burst': drawVenomBurst(this, event); return true;
+      case 'fx_red_shadow_dash': drawRedShadowDash(this, event); return true;
       case 'fx_red_shadow': drawRedShadow(this, event); return true;
       default: return false;
     }
@@ -36,8 +40,13 @@ export class AssassinTalentVisuals {
 
   /** 依攻擊方向將平面剪影旋轉至相機平面，並從實際落點取地面高度。 */
   stamp(
-    x: number, y: number, lift: number, duration: number, parts: readonly AssassinFxPiece[], angle?: number,
+    x: number, y: number, lift: number, duration: number, parts: readonly AssassinFxPiece[], angle?: number, motion: AssassinStampMotion = {},
   ): void {
+    const previous = motion.channel && this.active.findIndex(effect => effect.motion.channel === motion.channel);
+    if (typeof previous === 'number' && previous >= 0) {
+      this.release(this.active[previous]!);
+      this.active.splice(previous, 1);
+    }
     const root = new Group();
     const anchor = new Vector3(x, this.ground(x, y) + lift, y);
     root.position.copy(anchor);
@@ -61,7 +70,7 @@ export class AssassinTalentVisuals {
       return { mesh, opacity };
     });
     this.group.add(root);
-    this.active.push({ root, layers, duration, age: 0 });
+    this.active.push({ root, layers, duration, motion, groundY: anchor.y, age: 0 });
   }
 
   /** 使用場景的呈現時鐘淡出，並直接釋放到期效果。 */
@@ -69,15 +78,22 @@ export class AssassinTalentVisuals {
     for (let index = this.active.length - 1; index >= 0; index--) {
       const effect = this.active[index]!;
       effect.age += dt;
-      const fraction = effect.age / effect.duration;
-      if (fraction >= 1) {
+      const { motion, duration, root, groundY } = effect;
+      const reduced = this.reduced?.matches === true;
+      const age = effect.age - (reduced ? 0 : motion.delayMs ?? 0);
+      if (effect.age >= duration) {
         this.release(effect);
         this.active.splice(index, 1);
         continue;
       }
-      effect.root.scale.setScalar(this.reduced?.matches ? 1 : 0.9 + 0.1 * Math.min(1, fraction * 7));
-      const fade = 1 - Math.max(0, (fraction - 0.32) / 0.68);
-      for (const layer of effect.layers) layer.mesh.material.opacity = opacity * layer.opacity * fade;
+      root.visible = age >= 0;
+      const hold = motion.holdMs ?? 390;
+      const fade = 1 - Math.min(1, Math.max(0, (effect.age - hold) / Math.max(1, duration - hold)));
+      const rise = reduced ? 1 : 1 - (1 - Math.max(0, Math.min(1, age / 115))) ** 2;
+      const lift = reduced || !motion.liftAtMs ? 0 : Math.min(1, Math.max(0, (effect.age - motion.liftAtMs) / 125));
+      root.position.y = groundY - (motion.rise ?? 0) * (1 - rise) + 38 * lift;
+      root.scale.setScalar(motion.rise ? 0.9 + 0.1 * rise : 1);
+      for (const layer of effect.layers) layer.mesh.material.opacity = opacity * layer.opacity * fade * (motion.rise ? rise : 1);
     }
   }
 

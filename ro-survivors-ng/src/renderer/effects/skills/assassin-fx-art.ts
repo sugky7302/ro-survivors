@@ -22,7 +22,16 @@ export function polygon(points: readonly (readonly [number, number])[]): Shape {
   return shape;
 }
 
+/** 控制接觸圖形的持續時間、地底出入與可覆蓋的同側筆畫。 */
+export interface AssassinStampMotion {
+  readonly channel?: string;
+  readonly delayMs?: number;
+  readonly rise?: number;
+  readonly liftAtMs?: number;
+  readonly holdMs?: number;
+}
+
 /** 依世界落點與方向擺放剪影，由技能圖層管理其生命週期。 */
 export interface AssassinFxCanvas {
-  stamp(x: number, y: number, lift: number, duration: number, parts: readonly AssassinFxPiece[], angle?: number): void;
+  stamp(x: number, y: number, lift: number, duration: number, parts: readonly AssassinFxPiece[], angle?: number, motion?: AssassinStampMotion): void;
 }

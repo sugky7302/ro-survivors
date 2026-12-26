@@ -9,8 +9,8 @@ import type { AssassinBattleHost } from './assassin-battle-host';
 
 const VENOM = 'venom_knife';
 const GRIMTOOTH = 'grimtooth';
-const COLLISION_REACH = 140;
-const MAX_TARGETS = 3;
+const COLLISION_REACH = 205;
+const MAX_TARGETS = 9;
 const MAX_PHYSICAL_DAMAGE = 18_000;
 
 /** 使用正式中毒免疫表辨認毒牙試玩的目標。牙陣本體仍能命中。 */
@@ -44,7 +44,10 @@ function advanceVenom(host: AssassinBattleHost, monster: RuntimeMonster): void {
   const before = monster.hp;
   host.applyRawDamageToMonster(monster, damage, false, VENOM, undefined, 'poison', 'venomFangsPoison',
     undefined, undefined, true);
-  if (monster.hp < before) layer.prepaidTick = true;
+  if (monster.hp < before) {
+    layer.prepaidTick = true;
+    host.events.push({ type: 'fx', fx: 'fx_venom_fangs_burst', x: monster.x, y: monster.y, radius: 98, durationMs: 665 });
+  }
 }
 
 /** 從第一個撞擊點向前排出毒牙。以同一條線決定特效與物理命中。 */
@@ -69,19 +72,24 @@ export function strikeVenomFangs(
     const nx = enemy.x - impacted.x;
     const ny = enemy.y - impacted.y;
     const ahead = nx * ux + ny * uy;
-    return ahead >= -16 - enemy.radius && ahead <= COLLISION_REACH + enemy.radius &&
-      Math.abs(nx * uy - ny * ux) <= 24 + enemy.radius;
-  }).slice(0, MAX_TARGETS);
+    return ahead >= -50 - enemy.radius && ahead <= COLLISION_REACH + enemy.radius &&
+      Math.abs(nx * uy - ny * ux) <= 58 + enemy.radius;
+  }).sort((a, b) => a.hp - b.hp).slice(0, MAX_TARGETS);
   const center = row.length ? impacted : candidates[0] ?? impacted;
   if (!row.length && candidates[0]) row.push(candidates[0]);
   host.events.push(
-    { type: 'fx', fx: 'fx_venom_fangs', x: center.x, y: center.y, radius: COLLISION_REACH, angle, durationMs: 520 },
+    { type: 'fx', fx: 'fx_venom_fangs', x: center.x, y: center.y, radius: COLLISION_REACH, angle, durationMs: 740 },
     { type: 'sfx', sound: 'attack_dagger', volume: skillHitVolume('attack_dagger') * 0.73, limit: 1 },
   );
-  const damage = Math.min(MAX_PHYSICAL_DAMAGE, Math.max(row.length, Math.round(amount * (cast === undefined ? 1.35 : 3.55))));
+  const damage = Math.min(MAX_PHYSICAL_DAMAGE, Math.max(row.length, Math.round(amount * (cast === undefined ? 4.75 : 5.74))));
+  // 牙陣至少碰到每個目標一次。先補足可擊殺者，剩餘的傷害留給隊列後方。
+  const minimum = Math.max(1, Math.floor(damage / Math.max(7, row.length)));
+  let remaining = damage;
   for (const [index, enemy] of row.entries()) {
     const target = host.monstersById.get(enemy.id)!;
-    const share = Math.floor(damage * (index + 1) / row.length) - Math.floor(damage * index / row.length);
+    const reserved = minimum * (row.length - index - 1);
+    const share = Math.max(1, Math.min(remaining - reserved, Math.ceil(target.hp)));
+    remaining -= share;
     host.applyRawDamageToMonster(target, share, false, GRIMTOOTH, 'neutral', undefined, 'venomFangs',
       undefined, undefined, true);
   }

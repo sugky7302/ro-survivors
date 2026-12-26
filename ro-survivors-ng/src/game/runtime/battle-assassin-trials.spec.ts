@@ -1,12 +1,13 @@
 import type { BattleEvent } from '../events/battle-event';
 import { describe, expect, it } from 'vitest';
 import { createCharacter, DEFAULT_CHARACTER_LOOK } from '../characters/character.rules';
-import { initialStats } from '../characters/character-growth.rules';
+import { initialStats, remainingStatPoints } from '../characters/character-growth.rules';
 import { DEFAULT_DIFFICULTY } from '../difficulty/difficulty.catalog';
 import { createStarterGear } from '../equipment/loadouts/job-equipment';
 import { normalizeAccountStash } from '../inventory/account-stash';
 import { decodeRunSnapshot, encodeRunSnapshot } from '../saves/run-session/snapshot-codec';
 import { applySkillUpgrade } from '../skills/skill-executor';
+import { createAssassinTrialProfile } from '../talents/assassin-trial-profile';
 import type { AssassinTrialId } from '../talents/assassin-trials';
 import { registerRedShadowHit, tickRedShadow } from './battle-red-shadow';
 import { strikeVenomFangs } from './battle-venom-fangs';
@@ -74,6 +75,15 @@ function resume(simulator: DefaultBattleSimulator, config: BattleInitConfig) {
 }
 
 describe('刺客試玩天賦', () => {
+  it('共用試玩角色與關卡採合法配點、強化裝備和高壓設定', () => {
+    const { character, stash, difficulty } = createAssassinTrialProfile();
+    expect(character.level).toBe(90);
+    expect(character.stats.luk).toBeGreaterThan(30);
+    expect(remainingStatPoints(character.level, character.stats)).toBeGreaterThanOrEqual(0);
+    expect(normalizeAccountStash(stash).inventory.map(gear => gear.refine)).toEqual([10, 10, 10, 10]);
+    expect(difficulty).toMatchObject({ count: 2.6, damage: 1.2, hp: 2.5, speed: 1.25, events: 1.4 });
+  });
+
   it('只出現指定卡。缺少搭檔、未持拳刃或配點不足時不入池', () => {
     for (const id of ['cross_sonic', 'venom_fangs', 'red_shadow'] as const) {
       const { simulator } = setup(id);
@@ -108,7 +118,7 @@ describe('刺客試玩天賦', () => {
     expect(restored.assassinTrial?.sonic?.step).toBeGreaterThan(0);
     expect(restored.assassinTrial?.sonic?.step).toBeLessThan(8);
     const resumed = resume(restored, config);
-    const events = [...initial, ...advance(resumed, 28)];
+    const events = [...initial, ...advance(resumed, 32)];
     const hits = events.filter(isCrossSonicHit);
     expect(hits).toHaveLength(8);
     expect(new Set(hits.map(event => event.x)).size).toBeGreaterThan(1);
@@ -124,12 +134,14 @@ describe('刺客試玩天賦', () => {
     simulator.choosePickerOption(0);
     const a = target(simulator, 53, 0, 1);
     const b = target(simulator, 64, 20);
-    const events = advance(simulator, 28);
+    const events = advance(simulator, 38);
     expect(a.dead).toBe(true);
     const hits = events.filter(isCrossSonicHit);
     expect(hits).toHaveLength(8);
     expect(hits.filter(event => event.x === a.x && event.y === a.y)).toHaveLength(1);
     expect(b.hp).toBeLessThan(b.maxHp);
+    expect(new Set(hits.map(hit => hit.numberSeries)).size).toBe(1);
+    expect(hits.every(hit => hit.sumHits)).toBe(true);
     expect(events.filter(event => event.type === 'fx' && event.fx === 'fx_cross_sonic')).toHaveLength(8);
   });
 
@@ -149,6 +161,7 @@ describe('刺客試玩天賦', () => {
     expect(first.statuses.poisonLayers[0]?.prepaidTick).toBe(true);
     const after = simulator.drainEvents();
     expect(after.filter(event => event.type === 'damage' && event.part === 'venomFangsPoison')).toHaveLength(1);
+    expect(after).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'fx_venom_fangs_burst', x: first.x, y: first.y }));
     expect(after.filter(event => event.type === 'damage' && event.part === 'venomFangs')).toHaveLength(2);
     const loaded = resume(simulator, config);
     expect(loaded.monstersById.get(first.id)?.statuses.poisonLayers?.[0]?.prepaidTick).toBe(true);
@@ -207,7 +220,7 @@ describe('刺客試玩天賦', () => {
     expect(simulator.assassinTrial?.red?.reason).toBe('fallback');
     simulator.elapsedMs = 11200;
     tickRedShadow(simulator);
-    expect(weak.hp).toBe(2882);
+    expect(weak.hp).toBe(2715);
     expect(stronger.hp).toBe(4000);
     registerRedShadowHit(simulator, source, 100, true);
     expect(simulator.assassinTrial?.red).toBeUndefined();

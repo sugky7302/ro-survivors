@@ -1,23 +1,29 @@
 import { Shape } from 'three';
 import { polygon, type AssassinFx, type AssassinFxCanvas } from './assassin-fx-art';
 
-/** 畫出有深色外輪廓的銀紫斬弧。最後一刀補上已到場分身的交叉刃。 */
+/** 兩側以不同刀光區分。末刀讓兩道弧線交會於同一個受傷點。 */
 export function drawCrossSonic(view: AssassinFxCanvas, event: AssassinFx): void {
   const angle = event.angle ?? 0;
-  const arc = (scale: number): Shape => {
+  const side = event.assassinEcho?.lane === 'right' ? 'right' : 'left';
+  /** 帶尖端和寬刃腹的封閉弧線，沿刀光朝向放在落點。 */
+  function arc(scale: number): Shape {
     const shape = new Shape();
-    shape.moveTo(-63 * scale, -14 * scale);
-    shape.quadraticCurveTo(-12 * scale, 48 * scale, 64 * scale, 4 * scale);
-    shape.quadraticCurveTo(13 * scale, 13 * scale, -63 * scale, -14 * scale);
+    shape.moveTo(-92 * scale, -18 * scale);
+    shape.quadraticCurveTo(-18 * scale, 82 * scale, 96 * scale, 5 * scale);
+    shape.quadraticCurveTo(15 * scale, 31 * scale, -92 * scale, -18 * scale);
     return shape;
-  };
-  const stamp = (turn: number, duration: number) => view.stamp(event.x, event.y, 10, duration, [
-    { shape: arc(1.11), color: 0x31154d, opacity: 0.94 },
-    { shape: arc(1), color: 0xc9a5ff, opacity: 0.96 },
-    { shape: polygon([[-45, -9], [-1, 20], [53, 5], [5, 11]]), color: 0xfff2cf, opacity: 0.96 },
-    { shape: polygon([[-50, -15], [-66, 0], [-57, 14], [-47, 10], [-45, 1], [-32, -8]]),
-      color: 0x8660cc, opacity: 0.85 },
-  ], turn);
-  stamp(angle, event.durationMs ?? 240);
-  if (event.targetX !== undefined) stamp(angle + Math.PI * 0.62, 205);
+  }
+  /** 同側的下一刀更新刀光，維持整組連斬的清楚輪廓。 */
+  function stamp(turn: number, lane: 'left' | 'right'): void {
+    const violet = lane === 'right';
+    view.stamp(event.x, event.y, 19, event.durationMs ?? 550, [
+      { shape: arc(1.09), color: violet ? 0x29134f : 0x592c13, opacity: 0.95 },
+      { shape: arc(1), color: violet ? 0xb888ff : 0xffc16a, opacity: 0.93 },
+      { shape: polygon([[-65, -10], [-9, 37], [78, 6], [3, 26]]), color: 0xfffde3, opacity: 0.98 },
+      { shape: polygon([[-64, -25], [-105, -3], [-80, 9], [-24, 26], [-38, 1]]),
+        color: violet ? 0x9d60ef : 0xde842c, opacity: 0.62 },
+    ], turn, { channel: 'sonic:' + lane, holdMs: 410 });
+  }
+  stamp(angle, side);
+  if (event.assassinEcho?.finale) stamp(angle + Math.PI * 0.66, side === 'left' ? 'right' : 'left');
 }

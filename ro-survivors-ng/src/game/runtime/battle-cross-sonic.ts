@@ -1,3 +1,5 @@
+import type { DamageNumberSeries } from '../events/combat';
+import type { AssassinTrialState } from './assassin-trial-state';
 import { sharedSkillUpgrades } from '../skills/skill-modifiers';
 import { executeActiveSkill } from '../skills/active-skill-casts';
 import type { RuntimeSkillSlot, SkillExecutionHost } from '../skills/skill-execution-host';
@@ -6,14 +8,16 @@ import type { AssassinBattleHost } from './assassin-battle-host';
 
 const SONIC = 'sonic_blow';
 export const CROSS_SONIC_PART = 'crossSonic';
-const GAP_MS = 55;
+const GAP_MS = 82;
+const FLANK_DISTANCE = 100;
 const MAX_DAMAGE = 24_000;
+const hitNumbers = new WeakMap<NonNullable<AssassinTrialState['sonic']>, DamageNumberSeries>();
 
 /** 縮短變招的獨立冷卻。其餘技能與固定動作時間沿用原規則。 */
 export function crossSonicUpgrades(slot: RuntimeSkillSlot, sim: AssassinBattleHost) {
   const shared = sharedSkillUpgrades(slot, sim.skills, sim.derived);
   return slot.id === SONIC && !slot.isBasic && sim.assassinTrial && sim.config.assassinTrial === 'cross_sonic'
-    ? { ...shared, up: { ...shared.up, cd: shared.up.cd + 0.24 } }
+    ? { ...shared, up: { ...shared.up, cd: shared.up.cd + 0.30 } }
     : shared;
 }
 
@@ -48,7 +52,7 @@ export function beginCrossSonic(host: AssassinBattleHost, target: number, amount
   const second = host.findNearestEnemies(2, reach).find(enemy => enemy.id !== target);
   state.sonic = {
     primary: target, secondary: second?.id ?? target, step: 0, nextMs: host.elapsedMs,
-    reach, damage: Math.min(MAX_DAMAGE, Math.max(8, Math.round(amount * (crit ? 1.30 : 1.58)))), crit,
+    reach, damage: Math.min(MAX_DAMAGE, Math.max(8, Math.round(amount * (crit ? 2.50 : 2.66)))), crit,
   };
   state.demo = false;
 }
@@ -72,16 +76,25 @@ export function tickCrossSonic(host: AssassinBattleHost): void {
   else combo.primary = target.id;
   const unit = host.monstersById.get(target.id)!;
   const angle = Math.atan2(unit.y - host.playerY, unit.x - host.playerX);
+  const flank = side ? -FLANK_DISTANCE : FLANK_DISTANCE;
   const strikeAngle = angle + (side ? -1 : 1) * Math.PI / 3;
   const damage = Math.floor(combo.damage * (combo.step + 1) / 8) - Math.floor(combo.damage * combo.step / 8);
   host.events.push(
-    { type: 'fx', fx: 'fx_cross_sonic', x: unit.x, y: unit.y, radius: 58, angle: strikeAngle, durationMs: 240,
-      ...(combo.step === 7 && { targetX: unit.x, targetY: unit.y }) },
+    { type: 'fx', fx: 'fx_cross_sonic', x: unit.x, y: unit.y, radius: 96, angle: strikeAngle, durationMs: 550,
+      assassinEcho: { lane: side ? 'right' : 'left',
+        x: unit.x - Math.sin(angle) * flank, y: unit.y + Math.cos(angle) * flank,
+        fromX: host.playerX, fromY: host.playerY, ...(combo.step === 7 && { finale: true as const }) } },
     { type: 'sfx', sound: 'attack_dagger', volume: skillHitVolume('attack_dagger') * 0.46, limit: 2 },
   );
+  // 同一敵人累計八刀的浮字。續玩時只為剩下未呈現的段數建立一組新浮字。
+  let series = hitNumbers.get(combo);
+  if (!series) {
+    series = { endsAtMs: combo.nextMs + (7 - combo.step) * GAP_MS };
+    hitNumbers.set(combo, series);
+  }
   // 整組共用一次暴擊判定。只在末刀標示暴擊，避免八組大字擋住接觸點。
   host.applyRawDamageToMonster(unit, damage, combo.crit && combo.step === 7, SONIC, 'neutral', undefined, CROSS_SONIC_PART,
-    undefined, undefined, true);
+    undefined, undefined, true, series);
   combo.nextMs += GAP_MS;
   combo.step++;
   if (combo.step === 8) delete state.sonic;

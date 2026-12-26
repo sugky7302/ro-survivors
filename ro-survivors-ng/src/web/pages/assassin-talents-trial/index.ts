@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ASSASSIN_TRIALS, isAssassinTrialId, type AssassinTrialId } from '@game';
-import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@game/characters';
-import { createStarterGear } from '@game/equipment';
+import { ASSASSIN_TRIALS, ASSASSIN_TRIAL_CHARACTER_ID, createAssassinTrialProfile, isAssassinTrialId, type AssassinTrialId } from '@game';
+import { CHARACTER_STORAGE_KEY } from '@game/characters';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@game/inventory';
-import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY } from '@game/stages';
+import { DIFFICULTY_STORAGE_KEY } from '@game/stages';
 import { TranslatePipe } from '@web/adapters/locale';
 import { RunProgress } from '@web/adapters/run-progress';
 import { SETTINGS_KEY } from '@web/adapters/player-settings';
@@ -12,29 +11,16 @@ import { LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
 import { RoButtonDirective } from '@web/ui/controls';
 
 export const ASSASSIN_TRIAL_PATH = 'dev/assassin-talents';
-const CHARACTER_ID = 'assassin-talents-trial';
 const LAST_TRIAL = 'ro-survivors.assassin-trial.v1';
 
 /** 使用試玩應用的記憶體儲存建立新角色。呼叫者須提供此試玩應用的隔離儲存。 */
 export function resetAssassinTrial(storage: StoragePort): void {
   for (const key of storage.keys()) storage.remove(key);
-  const stats = { str: 8, agi: 6, vit: 38, int: 1, dex: 12, luk: 30 };
-  const thief = createCharacter({ job: 'thief', name: '試玩刺客', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats() },
-    { id: CHARACTER_ID, createdAt: 0, characters: [] });
-  const weapon = { ...createStarterGear('trial-katar', 1252, thief.id), refine: 5 };
-  const armor = { ...createStarterGear('trial-plate', 2357, thief.id), refine: 8 };
-  const garment = { ...createStarterGear('trial-mantle', 2504, thief.id), refine: 7 };
-  const shoes = { ...createStarterGear('trial-boots', 2406, thief.id), refine: 7 };
-  const character = {
-    ...thief, stats, promotion: 'assassin', level: 90, jobLevel: 30, starterGiven: true,
-    equipped: { weapon: weapon.uid, armor: armor.uid, garment: garment.uid, shoes: shoes.uid },
-  };
+  const { character, stash, difficulty } = createAssassinTrialProfile();
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([character]));
-  storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ inventory: [weapon, armor, garment, shoes] }));
-  storage.write(DIFFICULTY_STORAGE_KEY, JSON.stringify({
-    ...DEFAULT_DIFFICULTY, count: 2.6, damage: 0.7, hp: 1.3, speed: 1.1, events: 1.4,
-  }));
-  storage.write(SETTINGS_KEY, JSON.stringify({ music: 0, ambient: 0, sfx: 0.42 }));
+  storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify(stash));
+  storage.write(DIFFICULTY_STORAGE_KEY, JSON.stringify(difficulty));
+  storage.write(SETTINGS_KEY, JSON.stringify({ music: 0, ambient: 0, sfx: 0.42, autoOpenChests: true, compactDrops: true, comboSummaryOnly: true }));
 }
 
 /** 選定個別天賦後進入正式戰鬥及首級三選一。 */
@@ -81,7 +67,7 @@ export class AssassinTalentsTrialPage {
   protected readonly selection = signal<AssassinTrialId | null>(null);
   private readonly router = inject(Router);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
-  protected readonly resumable = inject(RunProgress).inspect(CHARACTER_ID).state === 'ok';
+  protected readonly resumable = inject(RunProgress).inspect(ASSASSIN_TRIAL_CHARACTER_ID).state === 'ok';
 
   /** 清除前一場試玩後，以所選的天賦啟動新局。 */
   protected start(): void {
@@ -101,7 +87,7 @@ export class AssassinTalentsTrialPage {
   /** 用正式入場路由啟動新局或讀取記憶體中的續玩資料。 */
   private enter(talent: AssassinTrialId, resume: boolean): void {
     void this.router.navigate(['/' + ASSASSIN_TRIAL_PATH, 'battle'], {
-      queryParams: { characterId: CHARACTER_ID, stageId: 'byalan', talent, ...(resume && { resume: '1' }) },
+      queryParams: { characterId: ASSASSIN_TRIAL_CHARACTER_ID, stageId: 'byalan', talent, ...(resume && { resume: '1' }) },
     });
   }
 }

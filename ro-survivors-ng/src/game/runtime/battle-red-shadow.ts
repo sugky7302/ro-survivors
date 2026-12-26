@@ -4,9 +4,11 @@ import type { AssassinTrialState } from './assassin-trial-state';
 import type { AssassinBattleHost } from './assassin-battle-host';
 
 const REACH = 176;
-const INTERVAL_MS = 4900;
+const INTERVAL_MS = 4375;
 const FALLBACK_MS = 6000;
 const MAX_GAP_MS = 2450;
+const DASH_MS = 185;
+const BACK_DISTANCE = 102;
 
 /** 每次有效拳刃普攻記錄一次。空窗中斷保底累計，暴擊即使在限頻內也會重計。 */
 export function registerRedShadowHit(host: AssassinBattleHost, monster: RuntimeMonster, amount: number, crit: boolean): void {
@@ -29,10 +31,13 @@ export function queueRedShadow(
   host: AssassinBattleHost, monster: RuntimeMonster, amount: number,
   reason: NonNullable<AssassinTrialState['red']>['reason'],
 ): void {
-  host.assassinTrial!.red = {
-    source: monster.id, x: monster.x, y: monster.y, nextMs: host.elapsedMs + 135,
-    damage: Math.max(1, Math.min(18_000, Math.round(amount * 1.18))), reason,
+  const strike = {
+    source: monster.id, x: monster.x, y: monster.y, nextMs: host.elapsedMs + DASH_MS,
+    damage: Math.max(1, Math.min(18_000, Math.round(amount * 2.85))), reason,
   };
+  host.assassinTrial!.red = strike;
+  const target = chooseShadowTarget(host, strike);
+  if (target) showRedShadow(host, target, DASH_MS);
 }
 
 /** 實際追擊使用最少剩餘生命的附近敵人。僅剩原敵時由背後接觸。 */
@@ -41,19 +46,35 @@ export function tickRedShadow(host: AssassinBattleHost): void {
   const strike = state?.red;
   if (!state || !strike || host.elapsedMs < strike.nextMs) return;
   delete state.red;
-  const targets = host.findEnemiesInRadius(strike.x, strike.y, REACH);
-  const others = targets.filter(enemy => enemy.id !== strike.source);
-  const target = (others.length ? others : targets).reduce<typeof targets[number] | undefined>((weakest, enemy) =>
-    !weakest || enemy.hp < weakest.hp ? enemy : weakest, undefined);
+  const target = chooseShadowTarget(host, strike);
   if (!target) return;
   if (strike.reason === 'demo') state.demo = false;
-  const angle = target.id === strike.source
-    ? Math.atan2(target.y - host.playerY, target.x - host.playerX) + Math.PI
-    : Math.atan2(target.y - strike.y, target.x - strike.x);
-  host.events.push(
-    { type: 'fx', fx: 'fx_red_shadow', x: target.x, y: target.y, radius: 76, angle, durationMs: 460 },
-    { type: 'sfx', sound: 'attack_dagger', volume: skillHitVolume('attack_dagger') * 0.78, limit: 1 },
-  );
-  host.applyRawDamageToMonster(host.monstersById.get(target.id)!, strike.damage, strike.reason === 'crit',
+  showRedShadow(host, target, 0);
+  host.events.push({ type: 'sfx', sound: 'attack_dagger', volume: skillHitVolume('attack_dagger') * 0.86, limit: 1 });
+  // 暴擊是紅影的觸發條件。追擊使用自己的刀光，保留直接命中的浮字與閃白。
+  host.applyRawDamageToMonster(host.monstersById.get(target.id)!, strike.damage, false,
     'atk_katar', 'neutral', undefined, 'redShadow.' + strike.reason, undefined, undefined, true);
+}
+
+/** 保持先追附近弱敵的規則，並在實際斬擊時重新排除死亡目標。 */
+function chooseShadowTarget(host: AssassinBattleHost, strike: { readonly x: number; readonly y: number; readonly source: number }) {
+  const targets = host.findEnemiesInRadius(strike.x, strike.y, REACH);
+  const others = targets.filter(enemy => enemy.id !== strike.source);
+  const weakest = (others.length ? others : targets).reduce<typeof targets[number] | undefined>((best, enemy) =>
+    !best || enemy.hp < best.hp ? enemy : best, undefined);
+  return weakest ? host.monstersById.get(weakest.id) : undefined;
+}
+
+/** 依受擊者朝向取得背側。極近距離時使用受擊者原朝向，避免分身壓在角色身上。 */
+function showRedShadow(host: AssassinBattleHost, target: RuntimeMonster, windup: number): void {
+  const dx = target.x - host.playerX;
+  const dy = target.y - host.playerY;
+  const angle = Math.hypot(dx, dy) > 24 ? Math.atan2(dy, dx) + Math.PI :
+    Math.atan2(target.facingY ?? 1, target.facingX);
+  host.events.push({
+    type: 'fx', fx: windup ? 'fx_red_shadow_dash' : 'fx_red_shadow',
+    x: target.x, y: target.y, radius: 108, angle, durationMs: windup || 630,
+    assassinEcho: { lane: 'red', x: target.x - Math.cos(angle) * BACK_DISTANCE, y: target.y - Math.sin(angle) * BACK_DISTANCE,
+      fromX: host.playerX, fromY: host.playerY, ...(windup > 0 && { windingMs: windup }) },
+  });
 }

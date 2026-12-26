@@ -793,6 +793,7 @@ export function bindBattleScene(services: BattleRenderServices,
             this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
           }
           this.mageVisuals.add(event, state.player, this.playerVisuals.cart);
+          if (event.assassinEcho) this.playerVisuals.addAssassinEcho(event, this.visualTimeMs ?? timestamp);
           if (event.sprite) {
             void this.spawnRangedSprite(event.sprite, event.x, event.y, event.spriteOptions).catch(() => undefined);
           } else if (event.strKey) {
