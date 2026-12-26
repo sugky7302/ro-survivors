@@ -26,7 +26,10 @@ export class BattleSessionHost implements OnDestroy {
     elements: BattleArenaCanvasElements, options: BattleArenaMountOptions, hooks: BattleArenaHooks,
   ): BattleArenaSession {
     this.unmount();
-    const run = new BattleArenaSession(elements, options, hooks, this.zone, this.battleSfx, this.audio,
+    const { config } = options;
+    const sample = config.gunpowderBashTrial || config.wizardTalentsTrial === 'icePrison';
+    const player = sample ? this.audio.trialBattlePlayer() : this.battleSfx;
+    const run = new BattleArenaSession(elements, options, hooks, this.zone, player, this.audio,
       () => this.preferences.preferences(), this.translate);
     this.current.set(run);
     return run;

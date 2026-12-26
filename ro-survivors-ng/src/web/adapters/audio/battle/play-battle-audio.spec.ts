@@ -28,3 +28,15 @@ it('靜音時不取暴擊音效亂數、不建立聲部，繼續追蹤連擊身�
   expect(random).not.toHaveBeenCalled();
   expect(playSfx).not.toHaveBeenCalled();
 });
+
+it('樣板打擊音使用專屬音檔與命中時鐘，保留爆燃的尾段', () => {
+  const playSfx = vi.fn(async () => {});
+  const signal = new AbortController().signal;
+  playBattleAudio([{ type: 'sfx', sound: 'talentGunpowderImpact', volume: 0.86, limit: 1 }], {
+    player: { playSfx, muted: false }, pitch: new CumulativeHitPitch(), pitchEnabled: true,
+    playerImpact: false, critical: false, audibleAtMs: 210, impactAtMs: 190, maxDurationMs: 145, signal,
+  });
+  expect(playSfx).toHaveBeenCalledExactlyOnceWith('battle/talent-gunpowder-impact.wav', {
+    volume: 0.86, limit: 1, audibleAtMs: 190, signal,
+  });
+});

@@ -1,5 +1,4 @@
 import { atMeleeContact, type MeleeContact } from '../events/melee-contact';
-import { skillCastVolume } from '../skills/battle-skill-audio';
 import { skillLevelValue } from '../skills/skill-level-curve.rules';
 import { computeEffectiveSkillMod } from '../skills/skill-modifiers';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
@@ -12,7 +11,6 @@ export const GUNPOWDER_BASH_PART = 'gunpowderBash';
 const MAGNUM = ACTIVE_SKILL_SPECS['magnum']!;
 const RADIUS_FACTOR = 0.70;
 const DAMAGE_FACTOR = 0.25;
-const FIRE_DELAY_MS = 65;
 
 /** 範圍與傷害都借用局內怒爆修飾，讓集群選敵與火圈使用同一半徑。 */
 function gunpowderBashPower(host: Pick<BattleSimulationContext, 'derived' | 'difficulty' | 'stats' | 'skills'>) {
@@ -73,8 +71,7 @@ export function burstGunpowderBash(
   const { radius, rawDamage } = power;
   host.events.push(
     atMeleeContact({ type: 'fx', x, y, radius, fx: 'fx_gunpowder_bash', durationMs: 860 }, contact),
-    atMeleeContact({ type: 'sfx', sound: 'ef_magnumbreak', volume: skillCastVolume('ef_magnumbreak', 0.58),
-      limit: 1, afterContactMs: FIRE_DELAY_MS }, contact),
+    atMeleeContact({ type: 'sfx', sound: 'talentGunpowderImpact', volume: 0.86, limit: 1 }, contact),
   );
   // 凍結本次範圍的候選。擊殺引發的生成物不會加入同一火圈。
   const targets = host.findEnemiesInRadius(x, y, radius);

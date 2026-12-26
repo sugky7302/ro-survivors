@@ -76,6 +76,12 @@ export class MenuAudio {
     this.useTrack(null);
   }
 
+  /** 讓特效樣板沿用開始按鈕已解鎖的音訊環境。播放器的生命週期仍由選單管理。 */
+  trialBattlePlayer(): GameAudio {
+    this.audio.useTrialImpactMix();
+    return this.audio;
+  }
+
   /** 依連續點擊間隔限制介面音效。 */
   playUi(): void {
     if (!this.track || !this.unlocked || performance.now() - this.lastUiSound < 70) return;

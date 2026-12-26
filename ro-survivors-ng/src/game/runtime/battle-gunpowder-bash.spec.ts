@@ -89,7 +89,7 @@ describe('火藥狂擊', () => {
     expect(effects).toEqual([expect.objectContaining({ x: defeated.x, y: defeated.y })]);
     expect(result.contact?.events).toContain(effects[0]);
     expect(result.contact?.events).toContainEqual(expect.objectContaining({
-      type: 'sfx', sound: 'ef_magnumbreak', afterContactMs: 65, limit: 1,
+      type: 'sfx', sound: 'talentGunpowderImpact', volume: 0.86, limit: 1,
     }));
     expect(damage).toEqual([
       expect.objectContaining({ x: otherBashTarget.x, y: otherBashTarget.y, element: 'fire' }),

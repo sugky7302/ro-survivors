@@ -244,7 +244,7 @@ export function getState(this: BattleStateView): BattleState {
       mapId: this.waveState.script.mapId,
       stageTier: this.waveState.script.stageTier,
       elapsedMs: Math.round(this.elapsedMs),
-      runLengthMs: this.config.gunpowderBashTrial ? GUNPOWDER_BASH_TRIAL_MS
+      runLengthMs: (this.config.gunpowderBashTrial || this.config.wizardTalentsTrial) ? GUNPOWDER_BASH_TRIAL_MS
         : this.config.assassinTrial ? ASSASSIN_TRIAL_MS : this.waveState.script.runLengthSec * 1000,
       waveIndex: this.endless ? this.endless.spec.floor - 1 : this.waveState.waveIndex,
       hordeActive: this.waveState.hordeRemainingMs > 0,

@@ -23,6 +23,7 @@ export const MAX_HIT_SPARK_GROUPS_PER_FRAME = 24;
 const TARGET_MATCH_RADIUS = 24;
 const MONSTER_FLASH_MS = 80;
 const MONSTER_RECOIL_MS = 120;
+const TALENT_RECOIL_SCALE = 1.85;
 
 /** 單次命中要發出的火花群組，位置使用世界座標。 */
 export interface HitSpark {
@@ -41,6 +42,7 @@ interface MonsterImpact {
   readonly directionX: number;
   readonly directionY: number;
   readonly defeated: boolean;
+  readonly recoilScale?: number;
 }
 
 /** 精靈當下的受擊姿態，位移只套用於畫面。 */
@@ -156,6 +158,7 @@ class ImpactTargets {
 /** 記錄渲染時間。所有輸入狀態與事件均為唯讀。 */
 export class BattleHitFeedback {
   private readonly monsters = new Map<number, MonsterImpact>();
+  private readonly iceFrostUntil = new Map<number, number>();
   private previousMonsters: readonly ImpactTarget[] = [];
 
   /** 依本幀事件更新受擊期限並回傳火花。前一幀的名單須保留到本次呼叫結束。 */
@@ -172,6 +175,9 @@ export class BattleHitFeedback {
       if (now >= Math.max(impact.flashUntilMs, impact.stopUntilMs, impact.recoilAtMs + MONSTER_RECOIL_MS)) {
         this.monsters.delete(id);
       }
+    }
+    for (const [id, until] of this.iceFrostUntil) {
+      if (now >= until) this.iceFrostUntil.delete(id);
     }
     if (events.length === 0) return [];
 
@@ -207,8 +213,13 @@ export class BattleHitFeedback {
       });
     }
 
-    if (hits.length > 0) {
+    if (hits.length > 0 || events.some(event => event.type === 'fx' && event.fx === 'fx_trial_ice_prison_enemy')) {
       const targets = new ImpactTargets(state.monsters);
+      for (const event of events) {
+        if (event.type !== 'fx' || event.fx !== 'fx_trial_ice_prison_enemy') continue;
+        const target = targets.at(event.x, event.y);
+        if (target) this.iceFrostUntil.set(target.id, now + (event.durationMs ?? 640));
+      }
       for (const hit of hits) {
         if (defeatedPositions.has(cellKey(hit.x, hit.y))) continue;
         const meleeTarget = contactTargets?.get(hit);
@@ -217,9 +228,16 @@ export class BattleHitFeedback {
         const dx = hit.x - state.player.x;
         const dy = hit.y - state.player.y;
         const distance = Math.hypot(dx, dy);
-        const currentStop = this.monsters.get(target.id)?.stopUntilMs ?? now;
+        const heavy = hit.part === 'icePrison' || hit.part === 'gunpowderBash';
+        const current = this.monsters.get(target.id);
+        // 一般受擊可延長閃白，但不要在重擊回彈尚未結束時蓋掉姿態。
+        if (!heavy && current?.recoilScale && now < current.recoilAtMs + MONSTER_RECOIL_MS) {
+          this.monsters.set(target.id, { ...current, flashUntilMs: now + MONSTER_FLASH_MS });
+          continue;
+        }
+        const currentStop = current?.stopUntilMs ?? now;
         const stopUntilMs = reducedMotion
-          ? now : Math.max(currentStop, now + monsterHitStopMs(hit.amount, target.maxHp, hit.crit, false));
+          ? now : Math.max(currentStop, now + Math.max(heavy ? 28 : 0, monsterHitStopMs(hit.amount, target.maxHp, hit.crit, false)));
         this.monsters.set(target.id, {
           flashUntilMs: now + MONSTER_FLASH_MS,
           stopUntilMs,
@@ -227,6 +245,7 @@ export class BattleHitFeedback {
           directionX: distance > 0 ? dx / distance : -target.facingX,
           directionY: distance > 0 ? dy / distance : 0,
           defeated: false,
+          ...(heavy && { recoilScale: TALENT_RECOIL_SCALE }),
         });
       }
     }
@@ -240,10 +259,15 @@ export class BattleHitFeedback {
     return {
       flash: now < impact.flashUntilMs,
       stopped: !reducedMotion && now < impact.stopUntilMs,
-      recoilPixels: reducedMotion ? 0 : monsterRecoilPixels(now - impact.recoilAtMs),
+      recoilPixels: reducedMotion ? 0 : monsterRecoilPixels(now - impact.recoilAtMs) * (impact.recoilScale ?? 1),
       directionX: impact.directionX,
       directionY: impact.directionY,
     };
+  }
+
+  /** 只讓收到冰牢定身呈現事件的敵人染霜，與一般冰凍的規則分開。 */
+  hasIceFrost(id: number, now: number): boolean {
+    return (this.iceFrostUntil.get(id) ?? 0) > now;
   }
 
   /** 判斷是否仍須繪製停幀中的死亡精靈。 */
@@ -255,6 +279,7 @@ export class BattleHitFeedback {
   /** 結束一局時清除受擊期限並歸還前一幀的名單。 */
   clear(): void {
     this.monsters.clear();
+    this.iceFrostUntil.clear();
     this.previousMonsters = [];
   }
 }

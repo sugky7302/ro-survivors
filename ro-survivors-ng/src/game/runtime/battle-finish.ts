@@ -24,7 +24,7 @@ type BattleFinish = Pick<BattleSimulationContext,
 
 /** 依戰況推進勝利等待與結算狀態。 */
 export function checkVictoryCondition(this: BattleFinish, dtMs: number): void {
-  const trialLength = this.config.gunpowderBashTrial ? GUNPOWDER_BASH_TRIAL_MS
+  const trialLength = (this.config.gunpowderBashTrial || this.config.wizardTalentsTrial) ? GUNPOWDER_BASH_TRIAL_MS
     : this.config.assassinTrial ? ASSASSIN_TRIAL_MS : undefined;
   if (trialLength !== undefined && this.elapsedMs >= trialLength) {
     this.finishBattle(true, false);

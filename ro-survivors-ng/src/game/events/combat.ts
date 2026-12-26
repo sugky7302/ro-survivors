@@ -160,6 +160,8 @@ export type CombatEvent =
         readonly windingMs?: number;
         readonly finale?: true;
       };
+      /** 依實際攻擊順序排列的世界落點。只供多點特效重建路徑。 */
+      readonly points?: readonly { readonly x: number; readonly y: number }[];
     }
   | CombatSoundFeedback
   | {

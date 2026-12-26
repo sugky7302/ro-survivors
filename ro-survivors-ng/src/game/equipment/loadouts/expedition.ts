@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { wizardTrialStateSchema } from '../../talents/wizard-trial-state';
 
 export const expeditionId = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:-]*$/);
 
@@ -37,6 +38,7 @@ export const expeditionPlanSchema = z.object({
   mastery: z.int().nonnegative().optional(),
   talentDraws: z.int().min(0).max(2).optional(),
   talentPool: z.record(expeditionId, z.int().positive()).optional(),
+  wizardTrial: wizardTrialStateSchema.optional(),
   pickedTalents: z.record(expeditionId, z.int().positive()).optional(),
   limit: z.int().nonnegative(),
   core: expeditionId.nullable(),

@@ -8,7 +8,7 @@ import type { SkillHitGroup } from './skill-host-values';
 import { spawnSkillOrbits, strikeTargets, type DirectStrikePlan, type SkillOrbitPlan } from './skill-strike-atoms';
 import { emitProjectileVolley, type ProjectileVolleyCast } from './skill-projectile-atom';
 import { elementBoltTargetDelay, findBoltFallback, findNearestBoltReplacement } from './skill-bolt-targets';
-import { createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
+import { isNaturalWizardCast, createDamageNumberSeries, type RuntimeSkillSlot, type SkillExecutionHost, type SkillTargetRef } from './skill-execution-host';
 
 import { HIT_AREA_MS, SCATTER_AREA_FX, SCATTER_AREA_TAIL_MS, hitAreaPulse, hitConeVolley, scheduleAreaPulses, scheduleConeVolleys, type SkillAreaPlan } from './skill-area-atoms';
 
@@ -67,6 +67,9 @@ function emitStrikes(atom: BoltAtom, cast: SkillAtomCast): boolean {
   const dy = first.y - host.playerY;
   const length = Math.hypot(dx, dy) || 1;
   host.emitSkillCast(slot.id, dx / length, dy / length, true);
+  if (spec.id === 'firebolt' && host.onWizardFireBoltCast && isNaturalWizardCast(host.skillHitContext)) {
+    host.onWizardFireBoltCast(first, slot.casts);
+  }
   if (!atom.launchSounds && spec.sound) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.45));
   for (let index = 0; index < targets.length; index++) {
     const target = targets[index]!;
