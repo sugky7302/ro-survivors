@@ -45,7 +45,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
     'bash', 'arrow_shower', 'holy_smite', 'napalm', 'holy_light', 'atk_bow', 'double_strafe', 'arrow_repel', 'throw_stone', 'shuriken', 'kunai', 'huuma',
     'atk_shuriken', 'spear_boomerang', 'beast_strafing', 'phantasmic_arrow', 'arrow_vulcan', 'finger_offensive', 'axe_boomerang',
     'atk_sword', 'atk_twohand', 'atk_axe', 'atk_axe2', 'atk_spear', 'atk_lance', 'atk_dagger', 'atk_blunt',
-    'atk_katar', 'atk_book', 'atk_whip', 'sword_dance', 'arcane_shot', 'pierce', 'auto_counter', 'holy_cross',
+    'atk_katar', 'atk_book', 'atk_whip', 'sword_dance', 'arcane_shot', 'auto_counter', 'holy_cross',
     'grand_cross', 'earth_spike', 'heavens_drive', 'magnus_exorcismus', 'brandish_spear', 'combo_finish',
     'asura_strike', 'sonic_blow', 'grimtooth', 'raid', 'intimidate', 'axe_tornado', 'rush_quake',
     'ore_discovery', 'falling_star', 'esma', 'estun', 'tornado_kick', 'heel_drop', 'roundhouse',
@@ -1223,8 +1223,17 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       }
     }
 
+    /** 基礎圖層沒有冰牢素材。天賦圖層可覆寫預載。 */
+    preloadIcePrison(): void {}
+
+    /** 子類別可先載入雙頁詠唱使用的魔法書。 */
+    preloadDoublePage(_ceiling: import('./double-page-chant-visuals').WizardCeiling): void {}
+
+    /** 子類別可在當格補充試玩專屬出手與接觸音效。 */
+    drainWizardCues(): readonly import('./wizard-talent-visuals').WizardCue[] { return []; }
+
     /** 依素材網址共用場景貼圖。索引缺少指定素材時回傳空值。 */
-    private fileTexture(id: string): THREE.Texture | null {
+    protected fileTexture(id: string): THREE.Texture | null {
       const url = resolveManifestFxTextureUrl(this.manifest, id);
       if (!url) return null;
       let texture = this.textures.get(url);
@@ -1281,6 +1290,13 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
         }, () => this.str.delete(id));
       }
       return pending;
+    }
+
+    /** 借用已預載的原作雷系素材。未就緒時由天賦在下一格重試。 */
+    protected needleStrSources(): readonly [StrAnimationAsset, StrAnimationAsset] | undefined {
+      const lightning = this.readyStr.get('str_lightning'), storm = this.readyStr.get('str_thunderstorm');
+      if (lightning && storm) return [lightning, storm];
+      return undefined;
     }
 
     /** 將特效放在世界座標，並支援從指定時間開始播放。 */

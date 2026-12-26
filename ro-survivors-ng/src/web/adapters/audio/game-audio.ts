@@ -11,11 +11,10 @@ export class GameAudio {
   private hidden = false;
   private disposed = false;
   private ctx: AudioContext | null = null;
-  private resumePending: Promise<void> | null = null;
   private readonly browserEvents = new AbortController();
   private readonly gains = new Map<'music' | 'sfx' | 'ambient' | 'ui', GainNode>();
   private generation = 0;
-  private readonly sources = new Set<AudioBufferSourceNode>();
+  private readonly sources = new Map<AudioBufferSourceNode, () => void>();
   private readonly activeVoices = new Map<string, number>();
   private readonly nextSfxAt = new Map<string, number>();
   private bgm: HTMLAudioElement | null = null;
@@ -23,6 +22,7 @@ export class GameAudio {
   private readonly preloadedSfx = new Map<string, Promise<ArrayBuffer | null>>();
   private readonly bufferCache = new Map<string, AudioBuffer>();
   private readonly sfxOnsets = new WeakMap<AudioBuffer, number>();
+  private trialImpactMix = false;
 
   /** 監聽視窗焦點及解鎖手勢。擁有者離場時須呼叫 dispose。 */
   constructor(config: AudioConfig = DEFAULT_AUDIO_CONFIG) {
@@ -41,14 +41,16 @@ export class GameAudio {
     view.addEventListener('focus', visibility, options);
     /** 只在瀏覽器尚未允許播放時再次利用使用者手勢解鎖。 */
     const unlock = () => {
+      if (view.document.hidden || view.navigator.userActivation?.isActive === false) return;
       if (!this.ctx || this.isStalled() || this.bgm?.paused) this.unlock();
     };
-    view.addEventListener('pointerdown', unlock, options);
-    view.addEventListener('keydown', unlock, options);
-    // Safari 被來電或其他 App 打斷後，需要新的手勢才能恢復。
-    // 用捕獲階段，避免被按鈕的事件攔截而收不到。
+    const capture = { ...options, capture: true, passive: true };
+    view.document.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') unlock();
+    }, capture);
+    // 觸控放開時才有使用者啟用。先於場景切換或吞掉事件的操作元件處理。
     for (const type of ['touchend', 'click', 'keydown']) {
-      view.document.addEventListener(type, () => this.resumeEffects(), { ...options, capture: true, passive: true });
+      view.document.addEventListener(type, unlock, capture);
     }
   }
 
@@ -61,11 +63,10 @@ export class GameAudio {
   /** 回到前景或收到新手勢時，嘗試恢復被暫停或中斷的音效環境。失敗時等下一次手勢。 */
   private resumeEffects(): void {
     const ctx = this.ctx;
-    if (!ctx || this.disposed || this.resumePending || !this.isStalled()) return;
+    if (!ctx || this.disposed || !this.isStalled()) return;
     if (globalThis.document?.hidden) return;
-    this.resumePending = ctx.resume().catch(() => undefined).finally(() => {
-      this.resumePending = null;
-    });
+    // WebKit 可讓前一次要求一直等待。新的手勢仍須在當下呼叫 resume。
+    void ctx.resume().catch(() => undefined);
   }
 
   /** 合併手動靜音與背景靜音的即時狀態。 */
@@ -95,15 +96,60 @@ export class GameAudio {
         this.applyVolumes();
         return;
       }
-      this.ctx = new Ctor();
+      const ctx = new Ctor();
+      this.ctx = ctx;
+      ctx.onstatechange = () => {
+        // 停掉已排程的聲部，避免音訊時鐘恢復時補播中斷前的音效。
+        if (this.isStalled()) this.resetSfx();
+      };
       for (const group of ['music', 'sfx', 'ambient', 'ui'] as const) {
-        const gain = this.ctx.createGain();
-        gain.connect(this.ctx.destination);
+        const gain = ctx.createGain();
+        gain.connect(ctx.destination);
         this.gains.set(group, gain);
       }
+      if (this.trialImpactMix) this.limitTrialSfx(this.ctx);
     }
     this.resumeEffects();
     this.applyVolumes();
+  }
+
+  /** 切換戰鬥聲道的試玩峰值保護。換局前只需指定下一局的設定。 */
+  setTrialImpactMix(enabled: boolean): void {
+    if (this.disposed || this.trialImpactMix === enabled) return;
+    this.trialImpactMix = enabled;
+    if (!this.ctx) return;
+    if (enabled) this.limitTrialSfx(this.ctx);
+    else {
+      const gain = this.gains.get('sfx');
+      gain?.disconnect();
+      gain?.connect(this.ctx.destination);
+    }
+  }
+
+  /** 在第一個接觸前將短打擊音解碼，以免首擊停在取樣解碼。 */
+  prepareTrialImpact(url: string): void {
+    this.preloadSfx(url);
+    if (this.ctx) void this.loadBuffer(url).catch(() => undefined);
+  }
+
+  /** 先壓縮密集聲部，再以平滑曲線收斂超峰值訊號。只接在樣板的戰鬥聲道。 */
+  private limitTrialSfx(ctx: AudioContext): void {
+    const gain = this.gains.get('sfx');
+    if (!gain) return;
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -12;
+    compressor.knee.value = 10;
+    compressor.ratio.value = 16;
+    compressor.attack.value = 0.001;
+    compressor.release.value = 0.09;
+    const ceiling = ctx.createWaveShaper();
+    ceiling.curve = Float32Array.from({ length: 2_049 }, (_, index) => {
+      const x = index / 1_024 - 1;
+      const over = Math.max(0, Math.abs(x) - 0.65);
+      return Math.sign(x) * (Math.min(Math.abs(x), 0.65) + 0.24 * Math.tanh(over / 0.24));
+    });
+    gain.disconnect();
+    gain.connect(compressor).connect(ceiling).connect(ctx.destination);
   }
 
   /** 重用單一循環播放器，同一首曲目保留播放位置。 */
@@ -167,16 +213,16 @@ export class GameAudio {
     if (this.disposed || this.muted || signal?.aborted) return;
     // 瀏覽器尚未收到手勢時略過這次音效。之後由正常手勢解鎖。
     if (globalThis.navigator?.userActivation?.hasBeenActive === false) return;
-    this.unlock();
-    if (this.resumePending) await this.resumePending;
+    if (!this.ctx) this.unlock();
+    // 當下無法播放的音效直接略過，以免恢復後播出一串過期的打擊聲。
     const ctx = this.ctx;
-    if (ctx?.state !== 'running' || this.muted || generation !== this.generation) return;
+    if (ctx?.state !== 'running') return;
 
     // 上限檢查（原作 `const l=this.voices.get(e)??0; if(l>=s) return`）
     if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
 
     const buffer = await this.loadBuffer(url).catch(() => null);
-    if (!buffer || this.disposed || this.muted || signal?.aborted || generation !== this.generation) return;
+    if (!buffer || ctx.state !== 'running' || this.muted || signal?.aborted || generation !== this.generation) return;
     if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
     // 資料解碼完成後才檢查起音時間，避免並行載入讓同音效一起開始。
     const scheduled = audibleAtMs === undefined ? undefined : this.contactAudioTime(ctx, buffer, audibleAtMs, playbackRate ?? 1);
@@ -212,10 +258,13 @@ export class GameAudio {
       node = panner;
     }
     source.connect(node);
+    /** 場次取消時停止聲部。 */
     const cancel = () => source.stop();
+    /** 聲部退場時解除場次的取消監聽。 */
+    const release = () => signal?.removeEventListener('abort', cancel);
     signal?.addEventListener('abort', cancel, { once: true });
     source.onended = () => {
-      signal?.removeEventListener('abort', cancel);
+      release();
       // 換局後延遲抵達的 ended 不可扣除新局聲部。
       if (!this.sources.delete(source)) return;
       const count = this.activeVoices.get(voiceKey) ?? 0;
@@ -225,7 +274,7 @@ export class GameAudio {
     if (scheduled) source.start(scheduled.start, scheduled.offset);
     else source.start();
     if (stopAt !== undefined) source.stop(stopAt);
-    this.sources.add(source);
+    this.sources.set(source, release);
     this.activeVoices.set(voiceKey, (this.activeVoices.get(voiceKey) ?? 0) + 1);
   }
 
@@ -265,35 +314,30 @@ export class GameAudio {
   tick(): void {
     if (this.disposed || this.muted || groupVolume(this.config, 'ui') <= 0) return;
     if (globalThis.navigator?.userActivation?.hasBeenActive === false) return;
-    this.unlock();
+    if (!this.ctx) this.unlock();
     const ctx = this.ctx;
     const output = this.gains.get('ui');
-    if (!ctx || !output) return;
-    /** 環境恢復後重新檢查靜音狀態，避免離場後發聲。 */
-    const play = () => {
-      if (this.disposed || this.muted || ctx.state !== 'running') return;
-      const t = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(820, t);
-      osc.frequency.exponentialRampToValueAtTime(520, t + 0.04);
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(1e-4, t);
-      gain.gain.exponentialRampToValueAtTime(0.12, t + 0.002);
-      gain.gain.exponentialRampToValueAtTime(1e-4, t + 0.045);
-      osc.connect(gain);
-      gain.connect(output);
-      osc.start(t);
-      osc.stop(t + 0.06);
-    };
-    if (this.resumePending) void this.resumePending.then(play);
-    else play();
+    if (ctx?.state !== 'running' || !output) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(820, t);
+    osc.frequency.exponentialRampToValueAtTime(520, t + 0.04);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(1e-4, t);
+    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.002);
+    gain.gain.exponentialRampToValueAtTime(1e-4, t + 0.045);
+    osc.connect(gain);
+    gain.connect(output);
+    osc.start(t);
+    osc.stop(t + 0.06);
   }
 
   /** 換局時停止目前聲部並使待解碼的播放要求失效，保留可跨局重用的音檔快取。 */
   resetSfx(): void {
     this.generation++;
-    for (const source of this.sources) {
+    for (const [source, release] of this.sources) {
+      release();
       source.onended = null;
       source.stop?.();
     }
@@ -310,7 +354,10 @@ export class GameAudio {
     this.resetSfx();
     this.stopBgm();
     this.bgm = null;
-    void this.ctx?.close().catch(() => undefined);
+    if (this.ctx) {
+      this.ctx.onstatechange = null;
+      void this.ctx.close().catch(() => undefined);
+    }
     this.ctx = null;
     this.gains.clear();
     this.bufferCache.clear();

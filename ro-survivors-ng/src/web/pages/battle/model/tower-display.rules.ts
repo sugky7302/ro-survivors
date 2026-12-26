@@ -1,5 +1,7 @@
 /** 無盡之塔樓層模式的顯示條件（原作 Xz render 與 dW）。 */
 
+import { createUuidV4 } from '@web/shared/uuid';
+
 /** 原作 HUD 計分板：`this.preset ? d("Por pisos") : this.score.toLocaleString()`。 */
 export function towerHudScoreText(floorsNext: number | null | undefined, score: number): string {
   return floorsNext !== null && floorsNext !== undefined ? 'Por pisos' : String(score);
@@ -20,5 +22,5 @@ export function towerContinueQueryParams(
 
 /** 每局新的結算 ID（原作 settleId 唯一，避免第二層被當成重複結算）。 */
 export function newRunSettleId(): string {
-  return globalThis.crypto?.randomUUID?.() ?? `run_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  return createUuidV4();
 }

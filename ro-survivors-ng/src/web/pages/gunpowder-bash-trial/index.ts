@@ -45,15 +45,22 @@ export function resetTrial(storage: StoragePort): void {
   imports: [RoButtonDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main>
-      <h1>{{ 'talent.gunpowderBash.name' | translate }}</h1>
-      <button roButton type="button" (click)="start()">{{ 'title.play' | translate }}</button>
+    <main class="ro-window">
+      <h1 class="ro-title">{{ 'talent.gunpowderBash.name' | translate }}</h1>
+      <div class="trial-body">
+        <button roButton variant="primary" type="button" (click)="start()">{{ 'title.play' | translate }}</button>
+      </div>
     </main>
   `,
   styles: `
-    :host { display: grid; min-height: 100dvh; place-items: center; }
-    main { display: grid; justify-items: center; gap: 1.25rem; text-align: center; padding: 1rem; }
-    h1 { margin: 0; }
+    :host {
+      display: flex; flex-direction: column; height: 100dvh; overflow: auto;
+      padding: 1rem; color-scheme: light; color: var(--ro-text); background: var(--ro-menu-backdrop);
+    }
+    main { flex: none; width: min(100%, 24rem); max-width: none; margin: auto; }
+    h1 { font-size: var(--fs-xl); }
+    .trial-body { padding: 1.25rem; font-size: var(--fs-lg); }
+    button { width: 100%; min-height: 44px; margin: 0; }
   `,
 })
 export class GunpowderBashTrialPage {

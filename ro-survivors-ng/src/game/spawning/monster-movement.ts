@@ -173,7 +173,8 @@ export function updateMonstersMovementAndAttacks(
     let dirY = blinded ? Math.sin(m.statuses.blindAngle) : dy / dist;
 
     // 計算有效移速（受緩速、中毒緩速、復仇加速與難度移速影響）
-    let speed = stopped
+    const icePrison = (m.statuses.icePrisonUntilMs ?? 0) > (host.nowMs ?? 0);
+    let speed = stopped || icePrison
       ? 0
       : m.def.speed *
         m.speedMult *

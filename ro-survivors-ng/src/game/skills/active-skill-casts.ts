@@ -31,6 +31,7 @@ import { findClusterSpot, type ClusterSpot } from '../combat/cluster-targeting';
 import { executeSecondJobSkill } from './second-job-casts';
 import {
   createDamageNumberSeries,
+  isNaturalWizardCast,
   type RuntimeSkillSlot,
   type SkillExecutionHost,
   type SkillGroundCast,
@@ -724,6 +725,8 @@ function castMulti({
   const coldBolt = spec.id === 'coldbolt';
   const lightningBolt = spec.id === 'lightning';
   const castIndex = slot.casts;
+  const natural = isNaturalWizardCast(host.skillHitContext);
+  const wizardColdBolt = coldBolt && host.trackWizardColdBolt && natural;
   // 流星先覆蓋所有已選目標，再按原順序追擊。其他飛行技能維持每個目標各自發射。
   const followUp = host.starSkillRules && spec.id === 'falling_star' && pool.length < totalTargets;
   const eachSelectedTarget = !followUp && (groupedFlight || targetOverride || multiTargetBonus !== 0);
@@ -737,6 +740,7 @@ function castMulti({
     : undefined;
 
   host.emitSkillCast(spec.id, dx / len, dy / len, true);
+  if (fireBolt && natural) host.onWizardFireBoltCast?.(first, castIndex);
   // 原作雷擊聲在落地播放。新版把它當作出手聲，命中仍播放撞擊變體。
   if (spec.sound && !fireBolt && !coldBolt) {
     if (lightningBolt) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4), 3);
@@ -796,6 +800,7 @@ function castMulti({
           targetId: hit.id,
           rawDamage: rawDamage * 0.5 ** repeat,
           ...(numberSeries && { numberSeries }),
+          ...(wizardColdBolt && { hitContext: { wizardColdBoltCast: castIndex } }),
           skillId: spec.id,
           isBasic: false,
           element: spec.element,

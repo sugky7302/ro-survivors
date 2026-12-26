@@ -101,6 +101,17 @@ describe('C2 技能升級實戰', () => {
     expect(upgraded[0]?.amount).toBeGreaterThan(base[0]!.amount);
   });
 
+  it('連刺每次出手只對有效目標結算一次傷害與命中聲', () => {
+    const near = [monster('poring', 122, 100_000)];
+    const events = advance(skillFight('pierce', near), 560);
+    expect(events.filter(event => event.type === 'skill_cast' && event.skillId === 'pierce')).toHaveLength(1);
+    expect(damage(events, 'pierce')).toHaveLength(1);
+    expect(events.filter(event => event.type === 'sfx' && event.sound === 'ef_hit2')).toHaveLength(1);
+    const noTargets = advance(skillFight('pierce', []), 560);
+    expect(noTargets.some(event => event.type === 'skill_cast' && event.skillId === 'pierce')).toBe(false);
+    expect(damage(noTargets, 'pierce')).toHaveLength(0);
+  });
+
   it('C2 選擇 +area 後，Magnum Break 命中原範圍以外的敵人', () => {
     const baseSim = skillFight('magnum', []);
     const upgradedSim = skillFight('magnum', [], { aspect: 'area', roll: 0.4, rarity: 2 });
@@ -216,7 +227,7 @@ describe('E7 波次與戰局期限', () => {
     const runDeadline = restore(config({ rng: () => 0 }), { ...fight, time: 899.95 });
     const deadlineEvents = advance(runDeadline, 3500);
     expect(deadlineEvents).toEqual(expect.arrayContaining([
-      { type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' },
+      { type: 'announce', key: 'battle.ui.meteorShowerStarted' },
       expect.objectContaining({ type: 'fx', fx: 'tex_magic_target' }),
       expect.objectContaining({ type: 'fx', fx: 'str_meteor' }),
       expect.objectContaining({ type: 'damage', isPlayerTarget: true, skillId: 'hazard' }),
@@ -226,7 +237,7 @@ describe('E7 波次與戰局期限', () => {
 
     const mvpDeadline = restore(config({ rng: () => 0 }), { ...fight, time: 839.95, mvpUntil: 840 });
     expect(advance(mvpDeadline, 3500)).toEqual(expect.arrayContaining([
-      { type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' },
+      { type: 'announce', key: 'battle.ui.meteorShowerStarted' },
       expect.objectContaining({ type: 'fx', fx: 'str_meteor' }),
       expect.objectContaining({ type: 'damage', isPlayerTarget: true, skillId: 'hazard' }),
       { type: 'battle_end', victory: false },
@@ -294,7 +305,7 @@ describe('E8 頭目通告、生命與限時擊殺', () => {
     });
     expect(sim.step(50, idle).wave.mvpEnraged).toBe(false);
     const onDeadline = advance(sim, 50);
-    expect(onDeadline).toContainEqual({ type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' });
+    expect(onDeadline).toContainEqual({ type: 'announce', key: 'battle.ui.meteorShowerStarted' });
     expect(onDeadline.filter((event) => event.type === 'boss_enrage')).toHaveLength(0);
     expect(sim.getState().monsters[0]?.enraged).toBe(false);
     expect(advance(sim, 500).filter((event) => event.type === 'announce')).toHaveLength(0);

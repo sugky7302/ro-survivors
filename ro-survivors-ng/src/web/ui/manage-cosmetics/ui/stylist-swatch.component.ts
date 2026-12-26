@@ -7,7 +7,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { AssetManifestService, getSpriteFrameEntry, loadSpriteAsset, type PalettePartRef } from '@web/adapters/assets';
+import { AssetManifestService, drawPlayerPaletteSwatch, loadSpriteAsset, type PalettePartRef } from '@web/adapters/assets';
 
 /**
  * 造型師髮色／服裝色縮圖色票（來源：main-B5fPZH1M.js 的 `Nf()`）。
@@ -17,7 +17,7 @@ import { AssetManifestService, getSpriteFrameEntry, loadSpriteAsset, type Palett
   selector: 'ro-stylist-swatch',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<canvas #canvas width="30" height="30" aria-hidden="true"></canvas>',
-  styles: ':host, canvas { display: block; width: 30px; height: 30px; image-rendering: pixelated; }',
+  styles: ':host, canvas { display: block; width: 30px; height: 30px; }',
 })
 export class StylistSwatchComponent {
   readonly part = input<PalettePartRef | undefined>();
@@ -25,6 +25,7 @@ export class StylistSwatchComponent {
   private readonly assets = inject(AssetManifestService);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
+  /** 素材切換後取消上一個色票請求。 */
   constructor() {
     effect((cleanup) => {
       const canvas = this.canvas()?.nativeElement;
@@ -38,26 +39,7 @@ export class StylistSwatchComponent {
       void loadSpriteAsset(part.json, row, this.assets.base())
         .then((sprite) => {
           if (cancelled) return;
-          const context = canvas.getContext('2d');
-          if (!context) return;
-          const entry = getSpriteFrameEntry(sprite.data, 'idle', 0, 0);
-          if (!entry) return;
-          const [sx, sy, width, height] = sprite.data.frames[entry[0]];
-          if (width <= 0 || height <= 0) return;
-          const scale = Math.min(28 / width, 28 / height, 1.5);
-          context.clearRect(0, 0, 30, 30);
-          context.imageSmoothingEnabled = false;
-          context.drawImage(
-            sprite.image,
-            sx,
-            sy,
-            width,
-            height,
-            15 - (width * scale) / 2,
-            15 - (height * scale) / 2,
-            width * scale,
-            height * scale,
-          );
+          drawPlayerPaletteSwatch(canvas, sprite);
         })
         .catch(() => undefined);
     });

@@ -1,7 +1,8 @@
 import type * as THREE from 'three';
 import type { BattlePlayerState } from '@game/presentation';
 import type { PaperdollLayer } from '../resources/paperdoll.types';
-import { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
+import type { SpriteAsset } from '../resources/sprite.types';
+import { enhancedPaperdollFrame, paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
 import { SpriteBillboard } from './sprite-billboard';
 
 const SAMPLE_MS = 100;
@@ -61,8 +62,10 @@ export class PsiMantleTrail {
             );
           };
         }
-        ghost.setTexture(asset.image, map);
-        ghost.setFrame(paperdollFrameRect(frame, dx, dy));
+        const image = map.image as SpriteAsset['image'];
+        const rect = paperdollFrameRect(frame, dx, dy);
+        ghost.setTexture(image, map);
+        ghost.setFrame(image === asset.image ? rect : enhancedPaperdollFrame(rect));
         ghost.object3d.visible = true;
       }
       for (let i = count; i < sample.layers.length; i++) sample.layers[i]!.object3d.visible = false;

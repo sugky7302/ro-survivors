@@ -1,0 +1,258 @@
+<div
+  #toolsRoot
+  class="entry-tools"
+  [class.compact]="compact() && !mobile()"
+  [class.menu-open]="menuOpen()"
+  (keydown.escape)="closeMenuFromKeyboard($event)"
+>
+  @if (mobile()) {
+    <div class="mobile-tools">
+      <button
+        #menuButton
+        class="entry-menu mobile-trigger"
+        type="button"
+        aria-controls="entry-mobile-panel"
+        [attr.aria-label]="'global.entryMenu.title' | translate"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-describedby]="news()?.unread() ? 'entry-menu-unread' : null"
+        (click)="toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        @if (news()?.unread()) {
+          <span class="entry-unread" aria-hidden="true"></span>
+          <span id="entry-menu-unread" class="menu-visually-hidden">{{
+            'title.news.unread' | translate
+          }}</span>
+        }
+      </button>
+
+      <nav
+        id="entry-mobile-panel"
+        class="mobile-panel"
+        aria-labelledby="entry-mobile-heading"
+        [inert]="!menuOpen()"
+      >
+        <header class="mobile-heading" [class.with-back]="languagesOpen()">
+          @if (languagesOpen()) {
+            <button class="mobile-back" type="button" (click)="showActions()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+              <span>{{ 'global.entryMenu.back' | translate }}</span>
+            </button>
+          }
+          <h2 id="entry-mobile-heading">
+            @if (languagesOpen()) {
+              {{ 'global.language' | translate }}
+            } @else {
+              {{ 'global.entryMenu.title' | translate }}
+            }
+          </h2>
+        </header>
+
+        <div class="mobile-body">
+          @if (languagesOpen()) {
+            <ul #languageRows class="mobile-list">
+              @for (option of locales; track option.id) {
+                <li>
+                  <button
+                    class="mobile-row locale-row"
+                    type="button"
+                    [attr.lang]="option.id"
+                    [attr.aria-pressed]="option.id === locale()"
+                    (click)="applyLocale(option.id)"
+                  >
+                    <span>{{ option.name }}</span>
+                    @if (option.id === locale()) {
+                      <svg class="mobile-check" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m5 12 4 4L19 6" />
+                      </svg>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <ul class="mobile-list">
+              <li>
+                <button
+                  #wikiButton
+                  class="mobile-row"
+                  type="button"
+                  id="wiki-btn"
+                  (click)="closeMobileMenu(); wiki.emit()"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M12 6v14M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2Z"
+                    />
+                  </svg>
+                  <span>{{ 'global.wiki' | translate }}</span>
+                </button>
+              </li>
+              <li>
+                <a
+                  class="mobile-row"
+                  id="talents-btn"
+                  routerLink="/talents"
+                  (click)="closeMobileMenu()"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2v5m0 10v5M2 12h5m10 0h5m-10-5 5 5-5 5-5-5z" />
+                  </svg>
+                  <span>{{ 'global.talentCalculator' | translate }}</span>
+                </a>
+              </li>
+              <li>
+                <button class="mobile-row" type="button" id="news-btn" (click)="openMobileNews()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4" />
+                  </svg>
+                  <span>{{ 'title.news.title' | translate }}</span>
+                  @if (news()?.unread()) {
+                    <span class="mobile-dot" aria-hidden="true"></span>
+                    <span class="menu-visually-hidden">{{ 'title.news.unread' | translate }}</span>
+                  }
+                </button>
+              </li>
+              <li>
+                <button #languageButton class="mobile-row" type="button" (click)="showLanguages()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z" />
+                  </svg>
+                  <span>
+                    {{ 'global.language' | translate }}
+                    @if (currentLocale(); as current) {
+                      <small [attr.lang]="current.id">{{ current.name }}</small>
+                    }
+                  </span>
+                  <svg class="mobile-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                </button>
+              </li>
+              @if (compact()) {
+                <li class="mobile-divider">
+                  <button
+                    class="mobile-row"
+                    type="button"
+                    data-entry-options
+                    (click)="closeMobileMenu(); options.emit()"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h4m4 0h8M4 12h8m4 0h4M4 17h4m4 0h8" />
+                      <circle cx="10" cy="7" r="2" />
+                      <circle cx="14" cy="12" r="2" />
+                      <circle cx="10" cy="17" r="2" />
+                    </svg>
+                    <span>{{ 'global.options' | translate }}</span>
+                  </button>
+                </li>
+                <li>
+                  <a class="mobile-row" id="pb-exit" routerLink="/" (click)="closeMobileMenu()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M10 4H4v16h6m4-8H8m9-4 4 4-4 4m4-4H10" />
+                    </svg>
+                    <span>{{ 'global.backToTitle' | translate }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+          @if (error()) {
+            <p class="mobile-error" role="status">{{ 'title.languageChangeFailed' | translate }}</p>
+          }
+        </div>
+      </nav>
+    </div>
+  } @else if (compact()) {
+    <button
+      #menuButton
+      class="sp-news-btn entry-menu"
+      type="button"
+      aria-controls="entry-aux"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      {{ 'character.select.menu' | translate }}
+    </button>
+  }
+
+  <nav
+    class="sp-top"
+    [class.changelog-only]="mobile()"
+    [attr.id]="mobile() ? null : 'sp-top'"
+    [attr.role]="mobile() ? 'presentation' : null"
+    [attr.aria-label]="mobile() ? null : ('global.options' | translate)"
+  >
+    @if (!mobile()) {
+      <button type="button" class="sp-news-btn" id="wiki-btn" (click)="wiki.emit()">
+        {{ 'global.wiki' | translate }}
+      </button>
+      <a class="sp-news-btn sp-dl-btn" id="talents-btn" routerLink="/talents">
+        {{ 'global.talentCalculator' | translate }}
+      </a>
+    }
+    <app-changelog [showTrigger]="!mobile()" />
+    @if (!mobile()) {
+      <div class="sp-lang" id="sp-lang" #langRoot>
+        <button
+          #langBtn
+          type="button"
+          class="sp-lang-btn"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="langOpen()"
+          [attr.aria-label]="'global.language' | translate"
+          (click)="toggleLang($event)"
+          (keydown)="onLangBtnKeydown($event)"
+        >
+          <b>{{ locale().toUpperCase() }}</b>
+          <i class="sp-caret" aria-hidden="true"></i>
+        </button>
+        @if (langOpen()) {
+          <ul
+            #langList
+            class="sp-lang-list"
+            role="listbox"
+            [attr.aria-label]="'global.language' | translate"
+            (keydown)="onLangListKeydown($event)"
+          >
+            @for (option of locales; track option.id) {
+              <li
+                role="option"
+                tabindex="-1"
+                [attr.data-lang]="option.id"
+                [attr.aria-selected]="option.id === locale()"
+                (click)="selectLocale(option.id)"
+              >
+                <span>{{ option.name }}</span>
+                <small>{{ option.id.toUpperCase() }}</small>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      @if (error()) {
+        <small class="sp-lang-err" role="status">{{
+          'title.languageChangeFailed' | translate
+        }}</small>
+      }
+      @if (compact()) {
+        <div class="entry-aux" id="entry-aux">
+          <button type="button" class="sp-news-btn" data-entry-options (click)="options.emit()">
+            {{ 'global.options' | translate }}
+          </button>
+          <a
+            class="sp-news-btn"
+            id="pb-exit"
+            routerLink="/"
+            [attr.title]="'character.profile.titlePage' | translate"
+          >
+            {{ 'character.profile.exit' | translate }}
+          </a>
+        </div>
+      }
+    }
+  </nav>
+</div>

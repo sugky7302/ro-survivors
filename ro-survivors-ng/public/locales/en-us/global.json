@@ -22,6 +22,10 @@
   "options": "Options",
   "auto": "Auto",
   "language": "Language",
+  "entryMenu": {
+    "title": "Menu",
+    "back": "Back"
+  },
   "move": "Move",
   "accept": "Accept",
   "saveChangesFailed": "Couldn't save the changes.",

@@ -15,6 +15,8 @@ import type { StagePresentation as StageModule, StageView } from '../stages/stag
 import { deepTideAreaVisuals } from '../stages/deep_tide_rift/deep-tide-attacks';
 import { createRodProjectileTexture } from '../effects/skills/rod-projectile';
 import type { EffectMesh, bindBattleBossVisuals } from '../effects/encounters/battle-boss-visuals';
+import { PierceVisuals } from '../effects/skills/pierce-visuals';
+import { paperdollDirection } from '../sprites/paperdoll-animation';
 import { BattleCastBars } from '../effects/skills/battle-cast-bars';
 import type { BattleSpriteBatches } from '../sprites/battle-sprite-batches';
 import { BattleHitSparks } from '../effects/hit-feedback/battle-hit-sparks';
@@ -139,7 +141,10 @@ export function bindBattleScene(services: BattleRenderServices,
     private readonly castBars: BattleCastBars;
     private readonly castVisuals: InstanceType<typeof BattleCastVisuals>;
     private rodTexture?: THREE.DataTexture;
+    private readonly pierceVisuals: PierceVisuals;
+    private pierceTimeMs = 0;
     private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
+    private fxQuality = DEFAULT_PREFERENCES.fxQuality;
     private readonly bossFlights = new Map<EffectMesh, { event: BossFlightEvent; ageMs: number }>();
     private readonly rangedSprites = new Map<SpriteBillboard, { asset: SpriteAsset; ageMs: number; playbackRate: number }>();
     private readonly vendingViews = new Map<number, {
@@ -208,6 +213,7 @@ export function bindBattleScene(services: BattleRenderServices,
         this.world.sceneRef, this.fxLayer, this.groundHeightAt, (key) => this.translator(key),
       );
       this.hitSparks = new BattleHitSparks(this.world.sceneRef);
+      this.pierceVisuals = new PierceVisuals(this.fxLayer, this.world.cameraRef, this.groundHeightAt);
       this.damageNumbers = damageNumberOptions.create(
         this.world.sceneRef, manifest, (x, y) => this.terrain.heightAt(x, y),
         this.monsterHpOverlay?.available, this.spriteBatches,
@@ -224,6 +230,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.playerVisuals = new BattlePlayerVisuals(
         this.world.sceneRef, this.world.cameraRef, manifest, (x, y) => this.terrain.heightAt(x, y),
         () => this.camera.yaw, () => this.reducedMotion?.matches ?? false,
+        this.world.rendererRef,
       );
       this.pickups = new BattlePickupVisuals(
         this.world.sceneRef, this.world.cameraRef, manifest, (x, y) => this.terrain.heightAt(x, y),
@@ -238,6 +245,7 @@ export function bindBattleScene(services: BattleRenderServices,
     ): void {
       this.damageNumbers.applySettings(preferences);
       this.camera.applyShakeSettings(preferences);
+      this.fxQuality = preferences.fxQuality ?? this.fxQuality;
       if (this.fxOpacity === preferences.fxOpacity) return;
       this.fxOpacity = preferences.fxOpacity;
       this.effectLayer.setOpacity(this.fxOpacity);
@@ -250,12 +258,13 @@ export function bindBattleScene(services: BattleRenderServices,
       const lens = this.mageVisuals.prepareHitLens();
       const sparks = this.hitSparks.shaderSource;
       try {
-        const sources = lens ? [sparks, lens] : [sparks];
+        const pierce = this.pierceVisuals.shaderSource;
+        const sources = lens ? [sparks, pierce, lens] : [sparks, pierce];
         await Promise.all(sources.map(source =>
           renderer.compileAsync(source, this.world.cameraRef, this.world.sceneRef)));
         // 沒有地形的場次可能不等 ready 便開始，不能再借用正在播放的材質。
         if (!this.disposed && lens && this.lastTime === null) {
-          warmHitDraw(renderer, this.world.sceneRef, sparks, lens);
+          warmHitDraw(renderer, this.world.sceneRef, sparks, lens, pierce);
         }
       } catch {
         // 預編譯只是暖機，失敗時仍交給正式渲染處理。
@@ -395,6 +404,18 @@ export function bindBattleScene(services: BattleRenderServices,
         this.playerVisuals.recordCloak(events, elapsedMs, rewound);
         if (rewound) this.damageNumbers.clearNumbers();
         this.playerVisuals.render(visibleState, ground, now, events, Boolean(cinematicPlayer), cinematicPlayer ? undefined : timing?.melee);
+        if (rewound || cinematicPlayer || player.dead) {
+          this.pierceVisuals.clear();
+        } else if (physicsPaused) {
+          this.pierceVisuals.pause(events);
+        } else {
+          this.pierceTimeMs += deltaMs;
+          const moving = player.moving && (player.vx !== 0 || player.vy !== 0);
+          const direction = paperdollDirection(moving ? player.vx : player.facingX, moving ? player.vy : player.facingY);
+          const warningActive = visibleState.monsters.some(monster => monster.bossTelegraphs?.length);
+          this.pierceVisuals.render(events, this.pierceTimeMs, direction, this.playerVisuals,
+            this.fxOpacity * (warningActive ? 0.62 : 1), this.fxQuality, reducedMotion);
+        }
         this.castBars.render(cinematicPlayer || player.dead ? [] : (player.skills ?? []),
           this.world.cameraRef, player.x, ground, player.y, deltaMs,
           cinematicPlayer || player.dead ? undefined : storyFrame?.mechanism?.progress);
@@ -501,6 +522,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.disposed = true;
       this.stageView?.dispose();
       this.mageVisuals.dispose();
+      this.pierceVisuals.dispose();
       this.mapTorches?.dispose();
       this.castBars.dispose();
       this.castVisuals.dispose();
@@ -526,6 +548,21 @@ export function bindBattleScene(services: BattleRenderServices,
       this.rangedSprites.clear();
       for (const id of this.vendingViews.keys()) this.removeVending(id);
       this.viewport.dispose(options);
+    }
+
+    /** 為冰牢試玩預先準備地形上的共享模型，不延後開戰。 */
+    preloadIcePrison(): void {
+      this.mageVisuals.preloadIcePrison();
+    }
+
+    /** 讓魔法書用實際渲染地表而非碰撞高度，背景下載不阻塞進場。 */
+    preloadDoublePage(): void {
+      this.mageVisuals.preloadDoublePage((...bounds) => this.terrain.surfaceCeiling(...bounds));
+    }
+
+    /** 在完成本格繪製後取出共用音效播放器要播放的試玩音效。 */
+    drainWizardCues(): ReturnType<InstanceType<typeof MageSkillVisuals>['drainWizardCues']> {
+      return this.mageVisuals.drainWizardCues();
     }
 
     /** 預載戰場現有及登記的怪物素材。 */

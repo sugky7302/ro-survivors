@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { hasPlayerImpact, playerImpactPose } from '../effects/hit-feedback/player-hit-feedback';
 import type { BattleEvent, BattlePlayerState, BattleState, CharacterLook } from '@game/presentation';
 import { SpriteBillboard, placeUprightBillboard } from './sprite-billboard';
-import { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
+import { PaperdollWeaponTip } from './paperdoll-weapon-tip';
+import { paperdollFrameRect, placePaperdollBillboard, PlayerPaperdollTextures } from './paperdoll-billboard';
 import type { AssetManifest } from '../resources/manifest.types';
 import type { PaperdollEquipmentAssets, PaperdollEquipmentLook } from '../resources/paperdoll.types';
 import type { SpriteAsset } from '../resources/sprite.types';
@@ -96,6 +97,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
 
   /** 管理玩家、寵物與獵鷹的場景呈現和最新外觀載入。 */
   class BattlePlayerVisuals {
+    private readonly weaponTip = new PaperdollWeaponTip();
     private readonly playerAnimation = new PaperdollAnimationClock();
     private falconFlights?: InstanceType<typeof BattleFalconFlights>;
     private playerPose?: { action: string; until: number };
@@ -104,6 +106,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     // 遮擋順序會隨方向改變。以部位保存貼圖，避免轉向時兩個圖層互相重傳圖集。
     private readonly mirrorLayers = new Map<string, SpriteBillboard>();
     private readonly playerLayers = new Map<string, SpriteBillboard>();
+    private readonly playerTextures: PlayerPaperdollTextures;
     private readonly petBillboard = new SpriteBillboard(document.createElement('canvas'));
     private appearance: BattlePlayerAppearance | null = null;
     private lookKey = '';
@@ -114,6 +117,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     private playerCloakUntilMs = 0;
     private playerImpactAtMs = Number.NEGATIVE_INFINITY;
     private disposed = false;
+    private readonly pierceHeightSample = new THREE.Vector3();
     private readonly mantleLight = { value: 0 };
     private readonly mantleTrail = new PsiMantleTrail();
     private shieldRing?: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
@@ -127,13 +131,41 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       private readonly groundHeight: (x: number, y: number) => number | undefined,
       private readonly cameraYaw: () => number,
       private readonly reducedMotion: () => boolean,
+      renderer?: THREE.WebGLRenderer,
     ) {
+      this.playerTextures = new PlayerPaperdollTextures(renderer);
       this.petBillboard.object3d.visible = false;
       this.scene.add(this.petBillboard.object3d);
     }
 
     /** 提供技能特效需要的目前手推車素材。 */
     get cart(): SpriteAsset | undefined { return this.appearance?.equipment?.cart; }
+
+    /** 讀取外觀載入版本。換武器或坐騎時，舊槍線須立即結束。 */
+    get pierceWeaponRevision(): number { return this.lookRevision; }
+
+    /** 從已擺位的武器精靈取得本幀槍線起點。 */
+    readPierceWeaponTip(dx: number, dz: number, output: THREE.Vector3): boolean {
+      return this.weaponTip.read(this.camera, dx, dz, this.groundHeight, output);
+    }
+
+    /** 量測身體和頭部在畫面中的高度，讓騎乘、步行及不同畫布比例使用同一尺標。 */
+    readPierceHeight(): number {
+      let top = -Infinity;
+      let bottom = Infinity;
+      for (const role of ['body', 'head']) {
+        const mesh = this.playerLayers.get(role)?.object3d;
+        if (!mesh?.visible) continue;
+        const vertices = mesh.geometry.getAttribute('position');
+        for (let index = 0; index < vertices.count; index++) {
+          this.pierceHeightSample.fromBufferAttribute(vertices, index);
+          const { y } = mesh.localToWorld(this.pierceHeightSample).project(this.camera);
+          top = Math.max(top, y);
+          bottom = Math.min(bottom, y);
+        }
+      }
+      return Math.max(0, top - bottom);
+    }
 
     /** 記錄本幀玩家受擊與劇情受擊，供角色動作使用。 */
     recordHitFeedback(events: readonly BattleEvent[], now: number): void {
@@ -172,9 +204,14 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       try {
         const loaded = await loadBattlePaperdollAppearance(this.manifest, look, parts, petId, undefined, falcon);
         if (!this.disposed && revision === this.lookRevision && loaded) {
-          this.mantleTrail.dispose();
+          this.releasePlayerLayers();
           this.appearance = loaded;
           this.bodyKey = parts.bodyKey;
+          // 殘影借用舊貼圖。切換前須卸下殘影，讓本體在同一幀釋放原貼圖。
+          this.playerTextures.setAppearance(loaded, () => {
+            this.mantleTrail.dispose();
+            this.releaseMirrorLayers();
+          });
         }
       } catch {
         if (revision === this.lookRevision) this.lookKey = '';
@@ -187,6 +224,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       melee?: MeleeContactPose,
     ): void {
       const appearance = this.appearance;
+      this.weaponTip.setFrame();
       if (!appearance) return;
       const player = state.player;
       const { body, head, equipment, pet, falcon } = appearance;
@@ -225,7 +263,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       if (perched && !reducedMotion) {
         this.falconFlights ??= new BattleFalconFlights(this.scene, (x, y) => this.groundHeight(x, y) ?? 0);
         const shoulder = layers.find((layer) => layer.role === 'falcon');
-        if (this.falconFlights.render(state, perched, events, shoulder, this.camera, this.cameraYaw())) {
+        if (this.falconFlights.render(state, perched, events, shoulder, this.camera, this.cameraYaw(), this.playerTextures)) {
           layers = layers.filter((layer) => layer.role !== 'falcon');
         }
       } else {
@@ -263,13 +301,13 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
         }
         billboard.object3d.renderOrder = 3 + i;
         billboard.object3d.name = role;
-        billboard.setTexture(asset.image);
-        billboard.setFrame(paperdollFrameRect(frameData, dx, dy));
+        this.playerTextures.draw(billboard, asset, paperdollFrameRect(frameData, dx, dy));
         placePaperdollBillboard(billboard.object3d, this.camera, player.x, ground, player.y, i);
         billboard.object3d.scale.x *= pose.scaleX;
         billboard.object3d.scale.y *= pose.scaleY;
         billboard.object3d.rotateZ(pose.roll);
         billboard.object3d.visible = true;
+        if (role === 'weapon') this.weaponTip.setFrame(asset, frameData, billboard.object3d);
         const material = billboard.object3d.material as THREE.MeshBasicMaterial;
         const coated = mantle && role !== 'falcon' && role !== 'cart';
         material.color.setHex(coated && pose.tint === 0xffffff ? 0xa9bcff : pose.tint);
@@ -378,8 +416,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
           this.scene.add(layer.object3d);
           this.mirrorLayers.set(role, layer);
         }
-        layer.setTexture(asset.image);
-        layer.setFrame(paperdollFrameRect(frame, dx, dy));
+        this.playerTextures.draw(layer, asset, paperdollFrameRect(frame, dx, dy));
         const mesh = layer.object3d;
         placePaperdollBillboard(mesh, this.camera, x, ground, y, i);
         mesh.visible = true;
@@ -390,17 +427,29 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       }
     }
 
+    /** 先清除貼圖借用者，再釋放目前外觀的 GPU 貼圖和本機圖集。 */
+    private releasePlayerLayers(): void {
+      this.mantleTrail.dispose();
+      for (const billboard of this.playerLayers.values()) billboard.dispose();
+      this.playerLayers.clear();
+      this.releaseMirrorLayers();
+      this.falconFlights?.clear();
+      this.playerTextures.release();
+    }
+
+    /** 釋放分身持有的舊版貼圖，下一幀會用目前外觀重建。 */
+    private releaseMirrorLayers(): void {
+      for (const layer of this.mirrorLayers.values()) layer.dispose();
+      this.mirrorLayers.clear();
+    }
+
     /** 釋放角色圖層。離場後完成的外觀載入會略過更新。 */
     dispose(): void {
       if (this.disposed) return;
       this.disposed = true;
-      this.mantleTrail.dispose();
-      for (const billboard of this.playerLayers.values()) billboard.dispose();
-      this.playerLayers.clear();
-      for (const layer of this.mirrorLayers.values()) layer.dispose();
-      this.mirrorLayers.clear();
+      this.releasePlayerLayers();
+      this.appearance = null;
       this.petBillboard.dispose();
-      this.falconFlights?.clear();
       for (const mesh of [this.shieldRing, this.shieldDome]) {
         if (!mesh) continue;
         mesh.removeFromParent();

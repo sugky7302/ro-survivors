@@ -2,9 +2,10 @@ import { SaveHistory } from '@web/adapters/save-transfer';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { CharacterRepository } from '@web/adapters/character';
+import { readAccountStash } from '@web/adapters/account-stash';
 import { CHARACTER_STORAGE_KEY } from '@game/characters';
 import { MenuAudio } from '@web/adapters/settings';
 import { SaveTransferComponent } from '@web/ui/save-transfer';
@@ -12,11 +13,13 @@ import {
   AssetManifestService, sharedSpriteLoader, type SpriteAsset, type AssetManifest, measurePaperdollBounds,
 } from '@web/adapters/assets';
 import { TranslateService } from '@web/adapters/locale';
-import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
+import { createBrowserStorage, LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import { CharactersComponent } from './characters.page';
 import { useLocaleFixtures } from '@web/adapters/locale/testing';
 
 useLocaleFixtures();
+
+const uuidV4 = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
 
 const manifest: AssetManifest = {
   sprites: {},
@@ -175,6 +178,7 @@ describe('本機角色選擇頁', () => {
       },
     });
     try {
+      vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
       await TestBed.configureTestingModule({
         imports: [CharactersComponent],
         providers: [
@@ -210,7 +214,12 @@ describe('本機角色選擇頁', () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       fixture.detectChanges();
       expect(characters.read()).toHaveLength(1);
-      expect(characters.read()[0]).toMatchObject({ name: '諾亞', slot: 0 });
+      const [created] = characters.read();
+      expect(created).toMatchObject({ id: expect.stringMatching(uuidV4), name: '諾亞', slot: 0, starterGiven: true });
+      const { inventory } = readAccountStash(port);
+      expect(inventory.length).toBeGreaterThan(0);
+      expect(inventory.every(({ owner, uid }) => owner === created.id && uuidV4.test(uid))).toBe(true);
+      expect(new Set([created.id, ...inventory.map(({ uid }) => uid)]).size).toBe(inventory.length + 1);
 
       chooseRoleAction(fixture, 'move');
       expect(host.querySelectorAll('#slots [data-slot]')).toHaveLength(15);
@@ -242,6 +251,7 @@ describe('本機角色選擇頁', () => {
       expect(unreadableHost.querySelector('#open-save-manager')).not.toBeNull();
       unreadable.destroy();
     } finally {
+      vi.unstubAllGlobals();
       context.mockRestore();
       for (const [key, previous] of [
         ['showModal', originalShow],
@@ -250,6 +260,48 @@ describe('本機角色選擇頁', () => {
         if (previous) Object.defineProperty(proto, key, previous);
         else Reflect.deleteProperty(proto, key);
       }
+    }
+  });
+
+  it('缺少 randomUUID 時為舊角色補發新手裝備並進入城鎮', async () => {
+    const storage = createBrowserStorage(() => sessionStorage);
+    const hero = {
+      id: 'legacy-hero', name: '諾亞', slot: 0, job: 'swordsman',
+      look: { gender: 'm', hair: 1, hairColor: 0, cloth: 0 }, record: {},
+    };
+    storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    try {
+      vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
+      await TestBed.configureTestingModule({
+        imports: [CharactersComponent],
+        providers: [
+          provideRouter([]),
+          { provide: LOCAL_STORAGE_PORT, useValue: storage },
+          { provide: MenuAudio, useValue: { stop: vi.fn() } },
+          {
+            provide: AssetManifestService,
+            useValue: { manifest: signal(manifest), load: async () => manifest, base: () => 'assets/' },
+          },
+        ],
+      }).compileComponents();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const fixture = TestBed.createComponent(CharactersComponent);
+      const host = fixture.nativeElement as HTMLElement;
+      fixture.detectChanges();
+      await fixture.whenStable();
+      host.querySelector<HTMLButtonElement>('#btn-play')!.click();
+      await fixture.whenStable();
+
+      expect(navigate).toHaveBeenCalledWith(['/town'], { queryParams: { characterId: hero.id } });
+      expect(TestBed.inject(CharacterRepository).read()[0]).toMatchObject({ id: hero.id, starterGiven: true });
+      expect(readAccountStash(storage).inventory).toContainEqual(expect.objectContaining({
+        owner: hero.id, uid: expect.stringMatching(uuidV4),
+      }));
+    } finally {
+      vi.unstubAllGlobals();
+      context.mockRestore();
+      sessionStorage.clear();
     }
   });
 
@@ -333,6 +385,7 @@ describe('本機角色選擇頁', () => {
     const contextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
       drawImage: drawImageSpy,
       clearRect: vi.fn(),
+      setTransform: vi.fn(),
       imageSmoothingEnabled: true,
     } as unknown as CanvasRenderingContext2D);
     const richManifest: AssetManifest = {
@@ -411,7 +464,7 @@ describe('本機角色選擇頁', () => {
       await vi.waitFor(() => expect(drawImageSpy.mock.calls.length).toBeGreaterThanOrEqual(4));
       expect(loadedUrls.some((url) => url.includes('headgear_2220_f.json'))).toBe(true);
       expect(loadedUrls.some((url) => url.includes('headgear_2211_f.json'))).toBe(false);
-      const drawnYs = drawImageSpy.mock.calls.map((call) => Number(call[6]));
+      const drawnYs = drawImageSpy.mock.calls.filter(call => call.length === 9).map((call) => Number(call[6]));
       expect(drawnYs.every((dy) => dy >= 4)).toBe(true);
 
       // 切換已用格位時，已選角色面板隨之更新。

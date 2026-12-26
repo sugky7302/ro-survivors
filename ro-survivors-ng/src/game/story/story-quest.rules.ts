@@ -7,7 +7,7 @@ export interface StoryObjectiveText {
   readonly charge: number;
 }
 
-/** 產生任務框文字與參數（原作 StoryController.objective）。 */
+/** 產生任務框的語系鍵與插值參數。畫面須先翻譯首領名稱再代入。 */
 export function buildStoryObjective(
   key: string,
   activatedCount: number,
@@ -18,7 +18,7 @@ export function buildStoryObjective(
   return {
     key,
     n: activatedCount,
-    mvp: 'High Orc',
+    mvp: 'monster.highOrc.name',
     time: `${Math.ceil(remainingMs / 1000)}s`,
     charge: chargeTotalMs > 0 ? chargeMs / chargeTotalMs : 0,
   };

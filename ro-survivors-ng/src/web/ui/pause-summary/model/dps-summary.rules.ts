@@ -1,3 +1,5 @@
+import { translateDamagePart as translateSummaryDpsPart } from '@web/adapters/locale';
+
 /**
  * 結算畫面 DPS 傷害條樣式與名稱字尾格式化純規則。
  * 來源對齊：
@@ -62,48 +64,7 @@ export function normalizeSummaryDpsPart(part: string | undefined, isBasic = fals
   return part;
 }
 
-// 傷害類型的存檔識別碼與顯示 key。名稱查找不會改動傷害分組。
-const DAMAGE_PART_KEYS: Readonly<Record<string, string>> = {
-  "Bolt": "battle.damagePart.bolt",
-  "Centinela": "battle.damagePart.centinela",
-  "Combustión": "battle.damagePart.combustion",
-  "Cono": "battle.damagePart.cono",
-  "Contraataque": "battle.damagePart.contraataque",
-  "Cápsula": "battle.damagePart.capsula",
-  "Disparo de gracia": "battle.damagePart.disparoDeGracia",
-  "Emboscada": "battle.damagePart.emboscada",
-  "Espinas": "battle.damagePart.espinas",
-  "Esquirlas": "battle.damagePart.esquirlas",
-  "Estallido helado": "battle.damagePart.estallidoHelado",
-  "Estela fantasma": "battle.damagePart.estelaFantasma",
-  "Golpe": "battle.damagePart.golpe",
-  "gunpowderBash": "battle.damagePart.gunpowderBash",
-  "Halcón libre": "battle.damagePart.halconLibre",
-  "Luz del escudo": "battle.damagePart.luzDelEscudo",
-  "Onda sagrada": "battle.damagePart.ondaSagrada",
-  "Oratio": "battle.damagePart.oratio",
-  "Pisotón": "battle.damagePart.pisoton",
-  "Quemadura": "battle.damagePart.quemadura",
-  "Rayo": "battle.damagePart.rayo",
-  "Rebote": "battle.damagePart.rebote",
-  "Reflect Shield": "battle.damagePart.reflectShield",
-  "Remate": "battle.damagePart.remate",
-  "Retreat": "battle.damagePart.retreat",
-  "Sangrado": "battle.damagePart.sangrado",
-  "talento": "battle.damagePart.talento",
-  "Vórtice": "battle.damagePart.vortex",
-  "Aplastamiento": "battle.damagePart.crush",
-};
-
-/**
- * 依原作 `Eb(a)` 規則翻譯命中類型：先直查完整鍵；若無翻譯且呈 `A (B)` 形式，分別翻譯 `A` 與 `B`。
- */
-export function translateSummaryDpsPart(part: string, translate: (key: string) => string): string {
-  const direct = Object.hasOwn(DAMAGE_PART_KEYS, part) ? translate(DAMAGE_PART_KEYS[part]) : part;
-  if (direct !== part) return direct;
-  const match = /^(.+) \((.+)\)$/.exec(part);
-  return match ? `${translateSummaryDpsPart(match[1], translate)} (${translateSummaryDpsPart(match[2], translate)})` : direct;
-}
+export { translateSummaryDpsPart };
 
 /**
  * 依原作 `wg(a)` 規則組裝 DPS 列名稱（必要時附上 ` · <翻譯後命中類型>` 字尾）。

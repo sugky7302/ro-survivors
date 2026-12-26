@@ -13,7 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import type { CharacterLook } from '@game/characters';
-import { AssetManifestService, drawCreationPreview, loadSpriteAsset, type SpriteAsset } from '@web/adapters/assets';
+import { AssetManifestService, drawCreationPreview, loadSpriteAsset,
+  PaperdollPreviewSurface, type SpriteAsset } from '@web/adapters/assets';
 
 export const PreviewAction = {
   Idle: 'idle',
@@ -32,9 +33,9 @@ export type PreviewAction = (typeof PreviewAction)[keyof typeof PreviewAction];
   selector: 'app-character-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template:
-    '<canvas #canvas [attr.width]="width()" [attr.height]="height()" aria-hidden="true"></canvas>',
+    '<canvas #canvas [style.width.px]="width()" [style.height.px]="height()" aria-hidden="true"></canvas>',
   styles:
-    ':host,canvas { display:block; max-inline-size:100%; max-block-size:100%; } canvas { image-rendering:pixelated; object-fit:contain; }',
+    ':host,canvas { display:block; max-inline-size:100%; max-block-size:100%; } canvas { object-fit:contain; }',
 })
 export class CharacterPreviewComponent {
   readonly look = input.required<CharacterLook>();
@@ -51,6 +52,8 @@ export class CharacterPreviewComponent {
   private readonly destroy = inject(DestroyRef);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly sprite = signal<{ body: SpriteAsset; head?: SpriteAsset } | null>(null);
+  private preview?: PaperdollPreviewSurface;
+  private timeMs = 0;
 
   /** 取消過期載入，並在畫布就緒後依設定啟動預覽。 */
   constructor() {
@@ -81,28 +84,38 @@ export class CharacterPreviewComponent {
         });
     });
 
-    effect(() => {
-      const sprite = this.sprite();
-      const canvas = this.canvas()?.nativeElement;
-      const action = this.action();
-      const direction = this.direction();
-      if (canvas) drawCreationPreview(canvas, sprite, action, direction, 0);
-    });
+    effect(() => this.draw(0));
 
     afterNextRender(() => {
+      const canvas = this.canvas()?.nativeElement;
+      if (canvas) {
+        const preview = new PaperdollPreviewSurface(canvas, () => this.draw(this.timeMs));
+        this.preview = preview;
+        this.draw(0);
+        this.destroy.onDestroy(() => preview.dispose());
+      }
       if (!this.animate()) return;
       const view = this.document.defaultView;
       if (!view) return;
       this.zone.runOutsideAngular(() => {
         let frame = 0;
         const animate = (now: number) => {
-          const canvas = this.canvas()?.nativeElement;
-          if (canvas) drawCreationPreview(canvas, this.sprite(), this.action(), this.direction(), now);
+          this.draw(now);
           frame = view.requestAnimationFrame(animate);
         };
         frame = view.requestAnimationFrame(animate);
         this.destroy.onDestroy(() => view.cancelAnimationFrame(frame));
       });
     });
+  }
+
+  /** 維持同一動畫時間，讓改變尺寸與畫質時保留目前姿勢。 */
+  private draw(timeMs: number): void {
+    const canvas = this.canvas()?.nativeElement;
+    if (!canvas) return;
+    this.timeMs = timeMs;
+    const sprite = this.sprite();
+    this.preview?.setAppearance(sprite);
+    drawCreationPreview(canvas, sprite, this.action(), this.direction(), timeMs, this.preview, this.width(), this.height());
   }
 }

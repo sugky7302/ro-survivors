@@ -32,6 +32,8 @@ export type NumberKind = (typeof NumberKind)[keyof typeof NumberKind];
 const CRITICAL_ARC = { rise: 140, fall: 290 } as const;
 const CRITICAL_MOTION = { life: 1500, fade: 0, vx: 120, vy: 0, gravity: 0 } as const;
 
+export const HIT_SCALE = 1.25;
+
 export const NUMBER_MOTION = {
   normal:   { life: 750,  fade: 0.60, layer: 1, vx: 40, vy: 180, gravity: 550 },
   hit:      { life: 650,  fade: 0.55, layer: 2, vx: 15, vy: 120, gravity: 450 },
@@ -73,10 +75,12 @@ export function damageNumberPose(
     out.scale = reducedMotion ? CRITICAL_STYLE.scale : popScale(ms / 120, 0.4, 1.75, CRITICAL_STYLE.scale, 2.2) - shrink;
   } else {
     const hit = kind === NumberKind.Hit;
-    const peak = hit ? 0.95 : 1.05;
+    const peak = hit ? 0.95 * HIT_SCALE : 1.05 * 1.15;
+    const start = 0.6 * HIT_SCALE;
+    const end = 0.5 * HIT_SCALE;
     const rise = hit ? 60 : 80;
-    out.scale = reducedMotion ? 1 : ms < rise ? peak - (peak - 0.6) * (1 - ms / rise) ** 2
-      : peak - (peak - 0.5) * (ms - rise) / (life - rise);
+    out.scale = reducedMotion ? HIT_SCALE : ms < rise ? peak - (peak - start) * (1 - ms / rise) ** 2
+      : peak - (peak - end) * (ms - rise) / (life - rise);
   }
   return out;
 }
