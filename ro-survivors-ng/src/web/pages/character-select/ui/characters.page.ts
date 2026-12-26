@@ -28,6 +28,7 @@ import { injectLegacyZenyNotice, SaveTransferComponent } from '@web/ui/save-tran
 import { InstallPrompt } from '@web/adapters/settings';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
+import { createUuidV4 } from '@web/shared/uuid';
 import { RoBrandComponent, RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
 import { EntryBackdropComponent } from '@web/ui/entry-backdrop';
 import { EntryToolbarComponent } from '@web/ui/entry-toolbar';
@@ -257,13 +258,12 @@ export class CharactersComponent {
     try {
       const stored = this.repository.read();
       const stash = readStash(this.storage, stored);
-      const nextId = () => globalThis.crypto.randomUUID();
       const created = createCharacter(draft, {
         characters: stored,
-        id: nextId(),
+        id: createUuidV4(),
         createdAt: Date.now(),
       });
-      const assigned = assignStarterGear(created, stash, nextId);
+      const assigned = assignStarterGear(created, stash, createUuidV4);
       saveRosterWithStash(this.storage, [...stored, assigned.character], assigned.stash);
       this.creating.set(null);
       this.refresh(created.id);
@@ -384,7 +384,6 @@ export class CharactersComponent {
     }
   }
 
-  /** 準備選定角色並進入廣場。 */
   /** 進入城鎮前檢查所選角色的初始裝備，並防止重複啟動。 */
   protected async play(): Promise<void> {
     const selected = this.selected();
@@ -397,7 +396,7 @@ export class CharactersComponent {
         if (!current) return;
         const hero = normalizeCharacter(current);
         const stash = readStash(this.storage, stored);
-        const assigned = assignStarterGear(hero, stash, () => crypto.randomUUID());
+        const assigned = assignStarterGear(hero, stash, createUuidV4);
         if (assigned.character !== hero || assigned.stash !== stash) {
           saveRosterWithStash(
             this.storage,
