@@ -231,7 +231,9 @@ export class PierceVisuals {
       const limit = MAX_THRUST_ANGLE - Math.abs(spreadAngle);
       const angle = THREE.MathUtils.clamp(drift, -limit, limit) + spreadAngle;
       this.axis.copy(this.castAxis).rotateAround(ZERO, angle);
-      const through = this.height * (main ? 0.22 : 0.03);
+      // 變招的第二道前刺比第一道更厚、穿得更遠。第三刺仍由接觸事件畫出。
+      const followThrough = trident && index === 1;
+      const through = this.height * (main ? 0.22 : followThrough ? 0.15 : 0.03);
       const length = Math.max(distance + through, stroke.length * this.height);
       const retreat = Math.min(this.height * 0.34, Math.max(0, length - distance - through));
       const nx = -this.axis.y;
@@ -250,7 +252,7 @@ export class PierceVisuals {
         : Math.max(0, 0.46 + 0.54 * (1 - Math.min(1, age / (53 * tempo))) - afterContact * 0.68));
       const residual = !main && now >= contact;
       const width = this.height * stroke.width * 0.5 * (residual ? 0.66 : 1) *
-        (reduced ? 1 : 1 - afterContact * (main ? 0.55 : 0.4));
+        (reduced ? 1 : 1 - afterContact * (main ? 0.55 : 0.4)) * (followThrough ? 1.26 : 1);
       if (!reduced) {
         // 前兩道殘影朝各自外側展開，避免第三刺接觸時在手機上疊成一條。
         const side = index === 1 ? -1 : 1;
