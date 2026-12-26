@@ -84,7 +84,8 @@ function applyFrostCoffinBurst(
 
 /** 處理擊殺獎勵與掉落。轉換冰箭保留裝備的擊殺效果，跳過擊殺天賦。 */
 export function killMonster(
-  this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false, convertedBolt = false, melee?: MeleeContact,
+  this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false, convertedBolt = false,
+  melee?: MeleeContact, preventAdditionalCasts = false,
 ): void {
   if (monster.dead) return;
   monster.dead = true;
@@ -103,7 +104,7 @@ export function killMonster(
   if (this.config.training) return;
 
   if (handleTideDeath(monster, this.monsters, this.events, (pillar) => this.killMonster(pillar, true), () => {
-    if (this.gearEffectRules === 2 && monster.statuses.freezeMs > 0) {
+    if (!preventAdditionalCasts && this.gearEffectRules === 2 && monster.statuses.freezeMs > 0) {
       triggerFrostCoffin.call(this, monster, 2);
     }
   })) {
@@ -140,7 +141,7 @@ export function killMonster(
 
   // 裝備效果：獵人的直覺（菁英擊殺）與霜棺（冰凍目標死亡爆裂）。
   applyHunterInstinct(this.gearEffectState, this.gearEffectIds, monster.elite === true);
-  if (monster.statuses.freezeMs > 0 && (this.gearEffectRules === 2 || !suppressProcs)) {
+  if (!preventAdditionalCasts && monster.statuses.freezeMs > 0 && (this.gearEffectRules === 2 || !suppressProcs)) {
     triggerFrostCoffin.call(this, monster, this.gearEffectRules || 1);
   }
 

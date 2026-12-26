@@ -10,6 +10,7 @@ import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
 import { VICTORY_LOOT_GRACE_SEC } from '../combat/battle-constants';
 import { BattlePickupKind } from '../events/loot';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import { ASSASSIN_TRIAL_MS } from '../talents/assassin-trials';
 import { GUNPOWDER_BASH_TRIAL_MS } from '../talents/gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -23,7 +24,9 @@ type BattleFinish = Pick<BattleSimulationContext,
 
 /** 依戰況推進勝利等待與結算狀態。 */
 export function checkVictoryCondition(this: BattleFinish, dtMs: number): void {
-  if ((this.config.gunpowderBashTrial || this.config.wizardTalentsTrial) && this.elapsedMs >= GUNPOWDER_BASH_TRIAL_MS) {
+  const trialLength = (this.config.gunpowderBashTrial || this.config.wizardTalentsTrial) ? GUNPOWDER_BASH_TRIAL_MS
+    : this.config.assassinTrial ? ASSASSIN_TRIAL_MS : undefined;
+  if (trialLength !== undefined && this.elapsedMs >= trialLength) {
     this.finishBattle(true, false);
     return;
   }

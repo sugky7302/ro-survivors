@@ -8,6 +8,8 @@ declare const ngDevMode: boolean | undefined;
 const isDevelopment = typeof ngDevMode === 'undefined' || ngDevMode;
 const startup = isDevelopment && /^\/dev\/gunpowder-bash(?:\/|$)/.test(location.pathname)
   ? import('./app/gunpowder-bash-trial').then(module => module.launchGunpowderBashTrial())
+  : isDevelopment && /^\/dev\/assassin-talents(?:\/|$)/.test(location.pathname)
+    ? import('./app/assassin-talents-trial').then(module => module.launchAssassinTalentsTrial())
   : isDevelopment && /^\/dev\/wizard-talents(?:\/|$)/.test(location.pathname)
     ? import('./app/wizard-talents-trial').then(module => module.launchWizardTalentsTrial())
     : bootstrapApplication(App, appConfig);

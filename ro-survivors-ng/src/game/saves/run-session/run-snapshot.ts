@@ -72,6 +72,9 @@ export interface RunSnapshotV1 {
   readonly fieldRoute?: import('../../stages/first-expedition').FieldRoute;
   /** 只有啟用裝備尋寶的遠征與狩獵保存這個版本。 */
   readonly fieldDiscoveryRules?: 1;
+  /** 只有刺客試玩會保存分身、保底計時與投射物批次。 */
+  readonly assassinTrial?: { readonly id: import('../../talents/assassin-trials').AssassinTrialId;
+    readonly state: import('../../runtime/assassin-trial-state').AssassinTrialState };
   readonly expeditionPlan?: import('../../equipment/loadouts/expedition').ExpeditionPlan;
   /** 本局使用調降後的前期經驗曲線。缺少欄位時使用原作曲線。 */
   readonly earlyExpRules?: 1;

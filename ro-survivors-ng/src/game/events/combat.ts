@@ -150,6 +150,18 @@ export type CombatEvent =
       readonly durationMs?: number;
       readonly targetX?: number;
       readonly targetY?: number;
+      /** 刺客分身的落腳點、來源與攻擊朝向。畫面只使用模擬器已選定的目標。 */
+      readonly assassinEcho?: {
+        readonly lane: 'left' | 'right' | 'red';
+        readonly x: number;
+        readonly y: number;
+        readonly fromX: number;
+        readonly fromY: number;
+        readonly windingMs?: number;
+        /** 八方音速用零起算的連斬順序安排刀光與打擊層次。 */
+        readonly strikeIndex?: number;
+        readonly finale?: true;
+      };
       /** 依實際攻擊順序排列的世界落點。只供多點特效重建路徑。 */
       readonly points?: readonly { readonly x: number; readonly y: number }[];
     }

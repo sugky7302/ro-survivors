@@ -54,6 +54,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
     z: number;
     vx: number;
     offset: number;
+    clearance: number;
     stackHeight: number;
     width: number;
     height: number;
@@ -240,6 +241,8 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
       }
       this.serial++;
       const item: Floating = {
+        // 八方音速的長刃會越過一般浮字高度。避讓距離不隨字體設定放大。
+        clearance: event.type === 'damage' && event.part === 'crossSonic' ? 128 : 0,
         sprite, key: entry.key, kind, at, x: event.x, y: this.heightAt(event.x, event.y), z: event.y,
         vx: velocity ?? direction * motion.vx * (1 + Math.random()), offset, stackHeight,
         width: width * burstScale, height: height * burstScale,
@@ -305,7 +308,7 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         const depth = (m[12] - x) * m[8] + (m[13] - y) * m[9] + (m[14] - z) * m[10];
         const unit = focalLengthPx && depth > 0 ? depth / focalLengthPx : 1;
         const lift = START_LIFT * liftScale;
-        const rise = (item.offset * this.preferences.damageNumberScale + pose.lift) * unit;
+        const rise = (item.clearance + item.offset * this.preferences.damageNumberScale + pose.lift) * unit;
         const drift = pose.drift * unit;
         sprite.position.set(x + drift * m[0] + rise * m[4], y + lift + drift * m[1] + rise * m[5],
           z + drift * m[2] + rise * m[6]);
@@ -375,7 +378,8 @@ export function bindBattleDamageNumbers(services: BattleRenderServices) {
         const size = this.preferences.damageNumberScale;
         const stack = item.stackHeight ? Math.min(size, Math.max(0, anchor.y - 60 * size) / item.stackHeight) : size;
         const x = anchor.x + pose.drift;
-        const y = anchor.y - pose.lift - item.offset * stack;
+        const normalY = anchor.y - pose.lift - item.offset * stack;
+        const y = normalY - Math.min(item.clearance, Math.max(0, normalY - 128 - h / 2));
         if (x + w / 2 < 0 || x - w / 2 > width || y + h / 2 < 0 || y - h / 2 > height) continue;
         item.screenX = x;
         item.screenY = y;

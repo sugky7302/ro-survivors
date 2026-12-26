@@ -24,10 +24,12 @@ import { tickWaveSpawner, updateMonstersMovementAndAttacks } from '../spawning/w
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
 import { advanceResolve, silentWatchShield, tickGearEffectState } from '../equipment/gear-effects/gear-effect-runtime';
+import { tickAssassinTrial } from './battle-assassin-trials';
+import type { AssassinBattleHost } from './assassin-battle-host';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
-type BattleStep = Pick<BattleSimulationContext,
+type BattleStep = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'findEnemiesInRadius' | 'findSkillEnemyById' | 'dealSkillDamage'
   | 'training' | 'monstersById' | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
   | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
@@ -159,6 +161,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
   if (!playerStatusMods?.incapacitated) {
     const skillHost = this.buildSkillHost(buffSnap);
+    if (this.assassinTrial) tickAssassinTrial(this, skillHost, !!playerStatusMods?.cannotCastSkills);
     for (const slot of this.skills) {
       tickSkillSlot(slot, clampedDtMs, skillHost, playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal');
     }

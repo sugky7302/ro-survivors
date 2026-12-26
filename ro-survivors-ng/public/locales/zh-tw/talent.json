@@ -1,4 +1,17 @@
 {
+  "crossSonic": {
+    "name": "八方音速",
+    "description": "音速投擲叫出兩個分身，交叉斬敵八次。"
+  },
+  "venomFangs": {
+    "name": "毒牙拔刃",
+    "description": "毒刃首擊刺出一排毒牙，提前結算一次毒傷。"
+  },
+  "redShadow": {
+    "name": "紅影索命",
+    "description": "拳刃暴擊叫出紅影追砍弱敵，連砍六秒未暴擊也會觸發。"
+  },
+  "assassinTrial": "刺客天賦試玩",
   "wizardTrial": {
     "hint": "戰鬥會自動進行。升級後，點「升級」打開三選一。",
     "name": "巫師天賦試玩",

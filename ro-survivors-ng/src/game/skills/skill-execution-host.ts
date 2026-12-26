@@ -157,6 +157,8 @@ export interface SkillExecutionHost {
   /** 自然火箭完成詠唱時通知第二頁。不接收回音與追加施放。 */
   onWizardFireBoltCast?(target: SkillTargetRef, castIndex: number): void;
   readonly rng: () => number;
+  /** 開發試玩的自然施放替換。回傳未定義時照常施放。 */
+  castTrialSkill?(slot: RuntimeSkillSlot, host: SkillExecutionHost): boolean | undefined;
   /** 登記自然普攻，並在匠擊就緒時回傳本擊的半徑倍率。 */
   registerArtisanAttack?(): number | undefined;
 

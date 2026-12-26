@@ -1,3 +1,5 @@
+import { AssassinPaperdolls } from './assassin-paperdolls';
+import type { AssassinFx } from '../effects/skills/assassin-fx-art';
 import { hasPsiMantle, PsiMantleTrail } from './psi-mantle-trail';
 import { spriteFrame } from './sprite-frame';
 import { composePaperdollLayers } from './paperdoll-layers';
@@ -103,6 +105,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     private playerPose?: { action: string; until: number };
     private previousAttackMs = 0;
     private previousCastMs = 0;
+    private readonly assassinPaperdolls: AssassinPaperdolls;
     // 遮擋順序會隨方向改變。以部位保存貼圖，避免轉向時兩個圖層互相重傳圖集。
     private readonly mirrorLayers = new Map<string, SpriteBillboard>();
     private readonly playerLayers = new Map<string, SpriteBillboard>();
@@ -132,10 +135,17 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       private readonly cameraYaw: () => number,
       private readonly reducedMotion: () => boolean,
       renderer?: THREE.WebGLRenderer,
+      private readonly lowFxQuality = () => false,
     ) {
       this.playerTextures = new PlayerPaperdollTextures(renderer);
+      this.assassinPaperdolls = new AssassinPaperdolls(scene, camera, groundHeight, cameraYaw, this.playerTextures);
       this.petBillboard.object3d.visible = false;
       this.scene.add(this.petBillboard.object3d);
+    }
+
+    /** 接收刺客分身的呈現事件，與玩家動畫使用同一時鐘。 */
+    addAssassinEcho(event: AssassinFx, now: number): void {
+      this.assassinPaperdolls.add(event, now);
     }
 
     /** 提供技能特效需要的目前手推車素材。 */
@@ -204,6 +214,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       try {
         const loaded = await loadBattlePaperdollAppearance(this.manifest, look, parts, petId, undefined, falcon);
         if (!this.disposed && revision === this.lookRevision && loaded) {
+          this.assassinPaperdolls.dispose();
           this.releasePlayerLayers();
           this.appearance = loaded;
           this.bodyKey = parts.bodyKey;
@@ -322,6 +333,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
       }
       this.renderShield(player, ground, mantle);
       this.renderMirror(state, now, cinematic);
+      this.assassinPaperdolls.update(this.appearance, now, this.reducedMotion(), cinematic || player.dead, this.lowFxQuality());
       this.petBillboard.object3d.visible = false;
       const petPose = state.pet;
       if (pet && petPose && !player.dead) {
@@ -447,6 +459,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
     dispose(): void {
       if (this.disposed) return;
       this.disposed = true;
+      this.assassinPaperdolls.dispose();
       this.releasePlayerLayers();
       this.appearance = null;
       this.petBillboard.dispose();

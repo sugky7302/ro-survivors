@@ -1,4 +1,6 @@
+import type { Scene, WebGLRenderer } from 'three';
 import type { BattleDisplaySettings, BattleRenderServices } from './battle-render-services';
+import { AssassinTalentVisuals } from '../effects/skills/assassin-talent-visuals';
 import { WizardTalentVisuals } from '../effects/skills/wizard-talent-visuals';
 import { GunpowderBashVisuals } from '../effects/skills/gunpowder-bash-visuals';
 import { bindStagePresentation } from '../stages/registry';
@@ -34,6 +36,7 @@ export function bindBattleRenderer(
   const MageVisuals = mageSkillVisuals.MageSkillVisuals;
   /** 在共用的技能呈現入口接收武器接觸後交付的火圈。 */
   class BattleSkillVisuals extends MageVisuals {
+    private readonly assassinTalents: AssassinTalentVisuals;
     private readonly wizardTalents: WizardTalentVisuals;
     private readonly gunpowderBash: GunpowderBashVisuals;
     private gunpowderOrigin = { x: 0, y: 0 };
@@ -42,9 +45,16 @@ export function bindBattleRenderer(
     constructor(...args: ConstructorParameters<typeof MageVisuals>) {
       super(...args);
       const [group, , ground, camera] = args;
+      this.assassinTalents = new AssassinTalentVisuals(group, ground, camera,
+        () => readFxQuality() === 'low', () => this.fileTexture('tex_lens1'));
       this.wizardTalents = new WizardTalentVisuals(group, ground, camera, () => readFxQuality() === 'low',
         () => this.needleStrSources());
       this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, () => this.fileTexture('tex_bigbang'));
+    }
+
+    /** 在試玩開戰前編譯刺客刀光及貼地痕跡的材質。 */
+    override preloadAssassinTalents(renderer: WebGLRenderer, scene: Scene): Promise<void> {
+      return this.assassinTalents.preload(renderer, scene);
     }
 
     /** 為冰牢試玩預載共享素材。 */
@@ -77,18 +87,20 @@ export function bindBattleRenderer(
         this.gunpowderBash.add(event.x, event.y, event.radius, this.gunpowderOrigin.x, this.gunpowderOrigin.y);
       }
       else if (event.fx === 'fx_gunpowder_bash_ignite') this.gunpowderBash.ignite(event.x, event.y, event.radius);
-      else if (!this.wizardTalents.add(event, args[1])) super.add(...args);
+      else if (!this.wizardTalents.add(event, args[1]) && !this.assassinTalents.add(event)) super.add(...args);
     }
 
     /** 暫停時沿用技能呈現時鐘，透明度即時套用。 */
     override update(dt: number, opacity: number): void {
       super.update(dt, opacity);
+      this.assassinTalents.update(dt, opacity);
       this.gunpowderBash.update(dt, opacity);
       this.wizardTalents.update(dt, opacity);
     }
 
     /** 隨場景移除火圈及共用技能特效。 */
     override dispose(): void {
+      this.assassinTalents.dispose();
       this.gunpowderBash.dispose();
       this.wizardTalents.dispose();
       super.dispose();

@@ -16,6 +16,7 @@ import { TALENT_CATALOG } from '../talents/talents.catalog';
 import { commonTalents, gunpowderBashCard, talentCards } from '../progression/talent-cards';
 import { isWizardTrialTalent, wizardTrialCard } from '../talents/wizard-trial';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
+import { currentAssassinCard } from './battle-assassin-trials';
 import { refreshGunpowderBashCooldown } from './battle-gunpowder-bash';
 import { applySkillUpgrade, createRuntimeSkillSlot, isPassiveSkill } from '../skills/skill-executor';
 import { EVOLVE_EFFECT } from '../skills/mechanic-cards.catalog';
@@ -23,7 +24,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickerRolls = Pick<BattleSimulationContext,
-  | 'events' | 'bankedLevels' | 'banishedIds' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'expandedContent'
+  | 'assassinTrial' | 'events' | 'bankedLevels' | 'banishedIds' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'expandedContent'
   | 'focusedIds' | 'healPlayer' | 'level' | 'pendingLevelUps' | 'loadout' | 'nextPassiveBonuses' | 'passiveRanks'
   | 'passives' | 'pendingChestBoost' | 'pendingPicker' | 'perksLeft' | 'phase' | 'recomputeStats' | 'resolveRunItemSlot'
   | 'rng' | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots'
@@ -56,10 +57,10 @@ export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: (
     rng: rngOverride ?? this.rng,
   });
   const wizardTrial = this.config.wizardTalentsTrial;
-  const trialCard = this.config.gunpowderBashTrial && firstLevel
+  const trialCard = (firstLevel ? currentAssassinCard(this) : undefined) ?? (this.config.gunpowderBashTrial && firstLevel
     ? gunpowderBashCard(this.config.expeditionPlan, this.skills)
     : wizardTrial && firstLevel && !this.config.expeditionPlan?.wizardTrial
-      ? wizardTrialCard(wizardTrial, this.skills, this.config.character.stats) : undefined;
+      ? wizardTrialCard(wizardTrial, this.skills, this.config.character.stats) : undefined);
   return trialCard ? [trialCard, ...choices.slice(0, 2)] : choices;
 }
 
@@ -213,6 +214,10 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
     case BattlePickerChoiceKind.Talent: {
       const plan = this.config.expeditionPlan;
       const id = choice.targetId;
+      if (id === this.config.assassinTrial && currentAssassinCard(this)?.id === choice.id) {
+        this.assassinTrial = { demo: true, venomSpent: [] };
+        break;
+      }
       if (isWizardTrialTalent(id)) {
         if (id !== this.config.wizardTalentsTrial || !plan || plan.wizardTrial ||
             wizardTrialCard(id, this.skills, this.config.character.stats)?.id !== choice.id) return;

@@ -230,7 +230,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.playerVisuals = new BattlePlayerVisuals(
         this.world.sceneRef, this.world.cameraRef, manifest, (x, y) => this.terrain.heightAt(x, y),
         () => this.camera.yaw, () => this.reducedMotion?.matches ?? false,
-        this.world.rendererRef,
+        this.world.rendererRef, () => this.fxQuality === 'low',
       );
       this.pickups = new BattlePickupVisuals(
         this.world.sceneRef, this.world.cameraRef, manifest, (x, y) => this.terrain.heightAt(x, y),
@@ -550,6 +550,11 @@ export function bindBattleScene(services: BattleRenderServices,
       this.viewport.dispose(options);
     }
 
+    /** 在場景可互動前準備刺客天賦的命中材質。 */
+    preloadAssassinTalents(): Promise<void> {
+      return this.mageVisuals.preloadAssassinTalents(this.world.rendererRef, this.world.sceneRef);
+    }
+
     /** 為冰牢試玩預先準備地形上的共享模型，不延後開戰。 */
     preloadIcePrison(): void {
       this.mageVisuals.preloadIcePrison();
@@ -809,6 +814,7 @@ export function bindBattleScene(services: BattleRenderServices,
             this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
           }
           this.mageVisuals.add(event, state.player, this.playerVisuals.cart);
+          if (event.assassinEcho) this.playerVisuals.addAssassinEcho(event, this.visualTimeMs ?? timestamp);
           if (event.sprite) {
             void this.spawnRangedSprite(event.sprite, event.x, event.y, event.spriteOptions).catch(() => undefined);
           } else if (event.strKey) {

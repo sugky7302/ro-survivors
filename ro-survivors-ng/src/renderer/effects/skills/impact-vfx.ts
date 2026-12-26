@@ -54,6 +54,7 @@ const SURFACE_SHADER = `
   uniform float alpha;
   uniform bool frost;
   uniform float iceDetail;
+  uniform vec3 contactTint;
   ${IMPACT_GRAIN}
   void main() {
     vec2 p=page*2.-1.;
@@ -90,6 +91,7 @@ const SURFACE_SHADER = `
       float front=.15+clamp(time*3.6,0.,.90);
       float cloud=(1.-smoothstep(.01,.14,abs(r-front+.13*mottled)))*(1.-smoothstep(.07,.30,time));
       color=mix(color,vec3(.71,.49,.31),cloud*.76);
+      color=mix(color,contactTint*(.44+hot*.36+grit*.4),step(.01,length(contactTint)));
       gl_FragColor=vec4(color,(rim*(.39+scar*.40)+cloud*.36)*alpha);
     }
   }
@@ -97,12 +99,13 @@ const SURFACE_SHADER = `
 
 /** 建立遮罩貼合地形的裂痕與局部染色。呼叫端負責釋放此網格。 */
 export function impactGroundMark(group: Group, ground: ImpactGround, x: number, y: number,
-  radius: number, surface: ImpactSurface): Mesh<BufferGeometry, ShaderMaterial> {
+  radius: number, surface: ImpactSurface, tint = 0): Mesh<BufferGeometry, ShaderMaterial> {
   const mesh = new Mesh<BufferGeometry, ShaderMaterial>(
     new PlaneGeometry(radius * 2, radius * 2, 12, 12).rotateX(-Math.PI / 2),
     new ShaderMaterial({ vertexShader: UV_VERTEX, fragmentShader: SURFACE_SHADER,
       transparent: true, depthWrite: false, depthTest: false, side: DoubleSide, forceSinglePass: true,
-      uniforms: { frost: { value: surface === 'frost' }, alpha: { value: 1 }, time: { value: 0 }, iceDetail: { value: 0 } },
+      uniforms: { frost: { value: surface === 'frost' }, alpha: { value: 1 }, time: { value: 0 }, iceDetail: { value: 0 },
+        contactTint: { value: new Color(tint).convertLinearToSRGB() } },
     }),
   );
   const positions = mesh.geometry.attributes['position']!;
@@ -141,10 +144,11 @@ export class ImpactParticles {
   private readonly pose = new Object3D();
 
   /** 粒子各自使用固定分布，相同落點重播可用相同輪廓。 */
-  constructor(parent: Group, private readonly kind: ImpactSurface, private readonly camera?: Camera) {
+  constructor(parent: Group, private readonly kind: ImpactSurface, private readonly camera?: Camera,
+    accents?: { readonly debris: number; readonly mist: number }) {
     const ice = kind === 'frost';
-    this.debris = this.createBatch(parent, ice ? 22 : 31, ice ? 0x8ae8ff : 0xff8b24, false);
-    this.mist = this.createBatch(parent, ice ? 9 : 13, ice ? 0xbbecff : 0xb28a78, true);
+    this.debris = this.createBatch(parent, accents ? 12 : ice ? 22 : 31, accents?.debris ?? (ice ? 0x8ae8ff : 0xff8b24), false);
+    this.mist = this.createBatch(parent, accents ? 5 : ice ? 9 : 13, accents?.mist ?? (ice ? 0xbbecff : 0xb28a78), true);
   }
 
   /** 更新重力、尺寸和透明度。減少動態時直接停在展開姿勢。 */
