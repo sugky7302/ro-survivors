@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { CHARACTER_STORAGE_KEY, createCharacter, DEFAULT_CHARACTER_LOOK } from '@game/characters';
-import { createStarterGear } from '@game/equipment';
+import { CHARACTER_STORAGE_KEY } from '@game/characters';
+import { buildWizardTrialProfile, WIZARD_TRIAL_CHARACTER_ID } from '@game/skills';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@game/inventory';
-import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY } from '@game/stages';
+import { DIFFICULTY_STORAGE_KEY } from '@game/stages';
 import { TranslatePipe } from '@web/adapters/locale';
 import { RunProgress } from '@web/adapters/run-progress';
 import { SETTINGS_KEY } from '@web/adapters/player-settings';
@@ -11,7 +11,6 @@ import { LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
 import { RoButtonDirective } from '@web/ui/controls';
 
 export const WIZARD_TRIAL_PATH = 'dev/wizard-talents';
-const TRIAL_CHARACTER = 'wizard-talents-trial';
 const TRIAL_STAGE = 'byalan';
 const TRIAL_TALENT_KEY = 'wizard-talents-trial.selected';
 
@@ -24,24 +23,10 @@ const CARDS = [
 /** 以固定的合成角色測三張天賦。資料由試玩專用的記憶體儲存提供。 */
 function resetWizardTrial(storage: StoragePort): void {
   for (const key of storage.keys()) storage.remove(key);
-  const novice = createCharacter({
-    job: 'mage', name: '試玩巫師', slot: 0, look: DEFAULT_CHARACTER_LOOK,
-    stats: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 },
-  }, { id: TRIAL_CHARACTER, createdAt: 0, characters: [] });
-  const staff = { ...createStarterGear('trial-staff', 1604, novice.id), refine: 5 };
-  const armor = { ...createStarterGear('trial-coat', 2308, novice.id), refine: 7 };
-  const garment = { ...createStarterGear('trial-mantle', 2504, novice.id), refine: 7 };
-  const shoes = { ...createStarterGear('trial-boots', 2406, novice.id), refine: 7 };
-  const character = {
-    ...novice, promotion: 'wizard', level: 90, jobLevel: 30, starterGiven: true,
-    stats: { str: 1, agi: 1, vit: 38, int: 24, dex: 39, luk: 1 },
-    equipped: { weapon: staff.uid, armor: armor.uid, garment: garment.uid, shoes: shoes.uid },
-  };
+  const { character, inventory, difficulty } = buildWizardTrialProfile();
   storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([character]));
-  storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ inventory: [staff, armor, garment, shoes] }));
-  storage.write(DIFFICULTY_STORAGE_KEY, JSON.stringify({
-    ...DEFAULT_DIFFICULTY, count: 2.6, damage: 1.2, hp: 2.5, speed: 1.25, events: 1.4, bank: 1,
-  }));
+  storage.write(ACCOUNT_STASH_STORAGE_KEY, JSON.stringify({ inventory }));
+  storage.write(DIFFICULTY_STORAGE_KEY, JSON.stringify(difficulty));
   storage.write(SETTINGS_KEY, JSON.stringify({ music: 0, ambient: 0, sfx: 0.42 }));
 }
 
@@ -95,7 +80,7 @@ export class WizardTalentsTrialPage {
   protected readonly selected = signal<(typeof CARDS)[number]['id']>('icePrison');
   private readonly router = inject(Router);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
-  protected readonly resumeTalent = inject(RunProgress).read(TRIAL_CHARACTER)
+  protected readonly resumeTalent = inject(RunProgress).read(WIZARD_TRIAL_CHARACTER_ID)
     ? CARDS.find(card => card.id === this.storage.read(TRIAL_TALENT_KEY))?.id : undefined;
 
   /** 以新的合成角色開始所選試玩。重新開始會清空之前的局內存檔。 */
@@ -114,7 +99,7 @@ export class WizardTalentsTrialPage {
   /** 試玩用網址保留相同的候選卡，續玩時由正式戰鬥讀取對應的記憶體快照。 */
   private openBattle(talent: (typeof CARDS)[number]['id'], resume: boolean): void {
     void this.router.navigate(['/' + WIZARD_TRIAL_PATH, 'battle'], {
-      queryParams: { characterId: TRIAL_CHARACTER, stageId: TRIAL_STAGE, talent, ...(resume && { resume: '1' }) },
+      queryParams: { characterId: WIZARD_TRIAL_CHARACTER_ID, stageId: TRIAL_STAGE, talent, ...(resume && { resume: '1' }) },
     });
   }
 }

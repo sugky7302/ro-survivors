@@ -14,7 +14,7 @@
   },
   "doublePageChant": {
     "name": "Hechizo a dos páginas",
-    "description": "Al lanzar Flecha de fuego, la segunda página dispara al enemigo más cercano."
+    "description": "Al terminar de lanzar Descarga de Fuego, dos grimorios disparan al objetivo inicial y a la amenaza más cercana."
   },
   "gunpowderBash": {
     "name": "Golpe de pólvora",

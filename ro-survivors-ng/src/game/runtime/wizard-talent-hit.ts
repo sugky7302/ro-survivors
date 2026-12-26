@@ -24,6 +24,9 @@ export function dealWizardTalentHit(
   host.dealSkillDamage({
     targetId: target.id, skillId, part, element, rawDamage, fromX: origin.x, fromY: origin.y,
     isBasic: false, hitFlags: { knock: 0 },
-    hitContext: { triggerOrigin: 'talent', suppressEquipmentProcs: true },
+    hitContext: {
+      triggerOrigin: 'talent', suppressEquipmentProcs: true,
+      wizardTalentRollSeed: (host.config.seed ?? 0) ^ Math.imul(target.id, 0x6d2b79f5) ^ Math.round(host.elapsedMs * 60),
+    },
   });
 }

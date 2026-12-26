@@ -12,3 +12,11 @@ export type WizardTrialTalent = keyof typeof WIZARD_TRIAL_TALENTS;
 export function isWizardTrialTalent(value: unknown): value is WizardTrialTalent {
   return typeof value === 'string' && Object.hasOwn(WIZARD_TRIAL_TALENTS, value);
 }
+
+/** 試玩保留天賦的必要箭術，並用地震術讓三個配置都有基本的清群手段。 */
+export function wizardTrialStartingSkills(talent: WizardTrialTalent) {
+  return [
+    ...WIZARD_TRIAL_TALENTS[talent].skills.map(id => ({ id, level: 3 })),
+    { id: 'heavens_drive', level: 6 },
+  ];
+}

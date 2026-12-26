@@ -14,7 +14,7 @@
   },
   "doublePageChant": {
     "name": "Double-Page Casting",
-    "description": "Finishing a Fire Bolt cast opens a second page that fires at the nearest threat."
+    "description": "When Fire Bolt finishes casting, two grimoires fire at the original target and the nearest threat."
   },
   "gunpowderBash": {
     "name": "Gunpowder Bash",

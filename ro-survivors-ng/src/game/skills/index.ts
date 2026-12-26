@@ -38,3 +38,4 @@ export type { SkillCast, SkillDef, SkillEffect } from './skills.schema';
 export * from '../talents';
 
 export { isWizardTrialTalent } from '../talents/wizard-trial-id';
+export { buildWizardTrialProfile, WIZARD_TRIAL_CHARACTER_ID } from '../talents/wizard-trial-profile';

@@ -14,7 +14,7 @@
   },
   "doublePageChant": {
     "name": "雙頁詠唱",
-    "description": "火箭詠唱完成時，第二頁會對最近的威脅補上一發火箭。"
+    "description": "火箭詠唱完成時，兩本魔法書分別向原目標和最近的威脅發射火箭。"
   },
   "gunpowderBash": {
     "name": "火藥狂擊",

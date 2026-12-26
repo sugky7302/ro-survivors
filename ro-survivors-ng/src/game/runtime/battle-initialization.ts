@@ -33,7 +33,7 @@ import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { createGearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
 import { createWaveSpawnerState, resolveStageScript } from '../spawning/wave-spawner';
-import { WIZARD_TRIAL_TALENTS } from '../talents/wizard-trial';
+import { wizardTrialStartingSkills } from '../talents/wizard-trial-id';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
@@ -320,7 +320,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
 
   // 6. 試玩及整合測試可直接以指定主動技能開局。
   const initialSkills = config.testInitialSkills ?? (config.gunpowderBashTrial ? ['bash', 'magnum']
-    : config.wizardTalentsTrial ? WIZARD_TRIAL_TALENTS[config.wizardTalentsTrial].skills : []);
+    : config.wizardTalentsTrial ? wizardTrialStartingSkills(config.wizardTalentsTrial) : []);
   if (initialSkills.length) {
     for (const entry of initialSkills) {
       const id = typeof entry === 'string' ? entry : entry.id;

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleEvent } from '../events/battle-event';
+import { remainingStatPoints } from '../characters/character-growth.rules';
+import { buildWizardTrialProfile } from '../talents/wizard-trial-profile';
 import { MonsterTier } from '../monsters/monster.constants';
 import { decodeRunSnapshot, encodeRunSnapshot } from '../saves/run-session/snapshot-codec';
 import { applySkillUpgrade, executeActiveSkill } from '../skills/skill-executor';
@@ -8,6 +10,7 @@ import { legacyExpedition } from '../testing/legacy-expedition';
 import { type BattleInitConfig } from './battle-init';
 import { DefaultBattleSimulator } from './battle-simulator';
 import { onWizardColdBoltHit } from './battle-wizard-talents';
+import { dealWizardTalentHit } from './wizard-talent-hit';
 
 /** 建立只用固定敵人測試的巫師試玩局。 */
 function wizardRun(talent: WizardTrialTalent | undefined, options?: Partial<BattleInitConfig>) {
@@ -64,6 +67,25 @@ function talentDamage(events: readonly BattleEvent[], part: WizardTrialTalent) {
 }
 
 describe('巫師試玩天賦', () => {
+  it('試玩使用預算內的高魔攻配裝，三張卡都備有範圍技能', () => {
+    const profile = buildWizardTrialProfile();
+    expect(remainingStatPoints(profile.character.level, profile.character.stats)).toBeGreaterThanOrEqual(0);
+    const { sim } = wizardRun('icePrison', {
+      character: profile.character, stash: { ...legacyExpedition().setup.stash, inventory: profile.inventory },
+    });
+    expect(sim.stats.matk).toBeGreaterThan(200);
+    expect(sim.skills).toContainEqual(expect.objectContaining({ id: 'heavens_drive', level: 6 }));
+  });
+
+  it('試玩追加傷害不消耗下一個原招和波次要用的亂數', () => {
+    const { sim } = wizardRun('thunderIceNeedle');
+    const target = enemy(sim, 130, 0);
+    const state = sim.rng.capture?.();
+    dealWizardTalentHit(sim, sim.toSkillTargetRef(target), 'lightning', 'thunderIceNeedle', 'wind', 10, target);
+    expect(talentDamage(sim.drainEvents(), 'thunderIceNeedle')).toHaveLength(1);
+    expect(sim.rng.capture?.()).toEqual(state);
+  });
+
   it('正式局沒有卡，連動需要雙技能，流派依角色配點檢查等號邊界', () => {
     const { sim: formal } = wizardRun(undefined, { testInitialSkills: ['firebolt', 'coldbolt', 'lightning'] });
     const { sim: learnedOne } = wizardRun('thunderIceNeedle', { testInitialSkills: ['coldbolt'] });
@@ -113,7 +135,7 @@ describe('巫師試玩天賦', () => {
     const anchor = enemy(sim, 110, 0);
     const next = enemy(sim, 174, 18);
     const last = enemy(sim, 220, -16);
-    const offLine = enemy(sim, 230, 98);
+    const offLine = enemy(sim, 230, 150);
     select(sim);
     const lightning = sim.skills.find(skill => skill.id === 'lightning')!;
     lightning.phases = { id: lightning.id, cooldownMs: 10_000, castMs: 0, actionMs: 0 };
@@ -152,25 +174,30 @@ describe('巫師試玩天賦', () => {
     expect(events.filter(event => event.type === 'damage' && event.skillId === 'coldbolt').length).toBeGreaterThan(1);
   });
 
-  it('雙頁完成詠唱後追打第二敵。目標死亡時備援，回音不觸發第二頁', () => {
+  it('雙書各有真正落點，失去次目標時合擊。回音不會再翻書', () => {
     const { sim } = wizardRun('doublePageChant');
     const primary = enemy(sim, 100, 0);
-    const secondary = enemy(sim, 139, 0);
+    const secondary = enemy(sim, -170, 0);
     select(sim);
-    advance(sim, 32);
+    const launch = advance(sim, 32).find(event => event.type === 'fx' && event.fx === 'fx_trial_double_page_chant');
+    expect(launch).toMatchObject({ points: [{ x: primary.x, y: primary.y }, { x: secondary.x, y: secondary.y }] });
     expect(sim.config.expeditionPlan?.wizardTrial?.pending?.targetId).toBe(secondary.id);
     sim.killMonster(secondary);
     const demonstration = talentDamage(advance(sim, 330), 'doublePageChant');
     expect(demonstration).toEqual([expect.objectContaining({ x: primary.x })]);
+    const intercept = enemy(sim, 178, 44);
     sim.elapsedMs += 5000;
-    const slot = sim.skills.find(slot => slot.id === 'firebolt')!;
+    const slot = sim.skills.find(skill => skill.id === 'firebolt')!;
     slot.casts = 12;
     const host = sim.buildSkillHost(sim.getBuffSnapshot());
     executeActiveSkill(slot, { ...host, skillHitContext: { extraEcho: true } });
     expect(sim.config.expeditionPlan?.wizardTrial?.pending).toBeUndefined();
     executeActiveSkill(slot, host);
-    expect(sim.config.expeditionPlan?.wizardTrial?.pending?.targetId).toBe(primary.id);
-    expect(talentDamage(advance(sim, 400), 'doublePageChant')).toHaveLength(1);
+    const damage = talentDamage(advance(sim, 400), 'doublePageChant');
+    expect(damage).toHaveLength(2);
+    expect(damage).toEqual(expect.arrayContaining([
+      expect.objectContaining({ x: primary.x }), expect.objectContaining({ x: intercept.x }),
+    ]));
   });
 
   it('續玩保留候選卡與待落地的示範。已完成的示範只套用一次', () => {

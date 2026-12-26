@@ -4,13 +4,13 @@ import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { canUseWizardTalent, WIZARD_TRIAL_TALENTS } from '../talents/wizard-trial';
 import type { WizardTrialState } from '../talents/wizard-trial-state';
 import { impactDoublePageChant, planDoublePageChant } from './double-page-chant';
-import { ICE_PRISON_RADIUS, ICE_PRISON_WINDUP_MS, impactIcePrison } from './ice-prison';
+import { aimIcePrison, ICE_PRISON_RADIUS, ICE_PRISON_WINDUP_MS, impactIcePrison } from './ice-prison';
 import { impactThunderIceNeedle } from './thunder-ice-needle';
 import { nearestWizardTarget, type WizardTalentHost } from './wizard-talent-hit';
 
 const RETRY_RADIUS = 132;
 const MIN_TRIGGER_GAP_MS = 3900;
-const DAMAGE_FACTORS = { icePrison: 0.64, thunderIceNeedle: 0.65, doublePageChant: 0.52 } as const;
+const DAMAGE_FACTORS = { icePrison: 2.03, thunderIceNeedle: 1.65, doublePageChant: 1.9 } as const;
 
 /** 設定需和續玩資料選中同一張天賦。正式局與失去必要技能的局不會執行試玩效果。 */
 export function activeWizardTalent(host: Pick<WizardTalentHost, 'config' | 'skills'>): WizardTrialState | undefined {
@@ -44,7 +44,10 @@ export function advanceWizardTalent(host: WizardTalentHost): void {
     const strike = state.pending;
     if (strike.dueMs > host.elapsedMs) return;
     delete state.pending;
-    const target = host.findSkillEnemyById(strike.targetId) ?? nearestWizardTarget(host, strike, RETRY_RADIUS);
+    const radius = state.talent === 'icePrison' ? ICE_PRISON_RADIUS : RETRY_RADIUS;
+    const primary = strike.primary;
+    const target = host.findSkillEnemyById(strike.targetId) ?? nearestWizardTarget(host, strike, radius) ??
+      (primary ? host.findSkillEnemyById(primary.id) ?? nearestWizardTarget(host, primary, RETRY_RADIUS) : undefined);
     if (!target) return;
     state.demo = false;
     switch (state.talent) {
@@ -77,8 +80,9 @@ function prepareStrike(host: WizardTalentHost, state: WizardTrialState, target: 
     return;
   }
   const icePrison = state.talent === 'icePrison';
-  if (icePrison) host.events.push({ type: 'fx', x: target.x, y: target.y, radius: ICE_PRISON_RADIUS,
+  const anchor = icePrison ? aimIcePrison(host, target) : target;
+  if (icePrison) host.events.push({ type: 'fx', x: anchor.x, y: anchor.y, radius: ICE_PRISON_RADIUS,
     durationMs: ICE_PRISON_WINDUP_MS, fx: 'fx_trial_ice_prison_close' });
   state.pending = { dueMs: host.elapsedMs + (icePrison ? ICE_PRISON_WINDUP_MS : 0), rawDamage,
-    targetId: target.id, x: target.x, y: target.y, fromX: host.playerX, fromY: host.playerY };
+    targetId: anchor.id, x: anchor.x, y: anchor.y, fromX: host.playerX, fromY: host.playerY };
 }

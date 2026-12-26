@@ -1,6 +1,6 @@
 import { type Camera, Group, Mesh } from 'three';
 import { addDoublePageChantVisual, addDoublePageContactVisual } from './double-page-chant-visuals';
-import { addIcePrisonVisual } from './ice-prison-visuals';
+import { addIcePrisonEnemyVisual, addIcePrisonVisual } from './ice-prison-visuals';
 import { addThunderIceNeedleVisual } from './thunder-ice-needle-visuals';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
@@ -11,6 +11,7 @@ interface WizardVisualEvent {
   readonly y: number;
   readonly radius: number;
   readonly durationMs?: number;
+  readonly points?: readonly { readonly x: number; readonly y: number }[];
   readonly targetX?: number;
   readonly targetY?: number;
 }
@@ -33,7 +34,7 @@ export class WizardTalentVisuals {
 
   /** 消化一筆辨識到的事件。回傳 false 時由宿主繼續交給原本的技能圖層。 */
   add(event: WizardVisualEvent): boolean {
-    const { x, y, radius, fx, targetX, targetY, durationMs } = event;
+    const { x, y, radius, fx, targetX, targetY, durationMs, points = [] } = event;
     if (!fx.startsWith('fx_trial_')) return false;
     const group = new Group();
     group.name = fx;
@@ -48,15 +49,18 @@ export class WizardTalentVisuals {
         }
         motion = addIcePrisonVisual(group, this.ground, x, y, radius, fx === 'fx_trial_ice_prison_close');
         break;
+      case 'fx_trial_ice_prison_enemy':
+        motion = addIcePrisonEnemyVisual(group, this.ground, x, y, radius);
+        break;
       case 'fx_trial_thunder_ice_needle':
-      case 'fx_trial_needle_contact':
-        addThunderIceNeedleVisual(group, this.ground, x, y, targetX, targetY, fx === 'fx_trial_needle_contact');
+        motion = addThunderIceNeedleVisual(group, this.ground, x, y,
+          points.length > 0 ? points : targetX === undefined || targetY === undefined ? [{ x, y }] : [{ x, y }, { x: targetX, y: targetY }]);
         break;
       case 'fx_trial_double_page_chant':
-        motion = addDoublePageChantVisual(group, this.ground, x, y, this.camera);
+        motion = addDoublePageChantVisual(group, this.ground, x, y, points, this.camera);
         break;
       case 'fx_trial_page_contact':
-        addDoublePageContactVisual(group, this.ground, x, y, targetX ?? x, targetY ?? y, radius > 30, this.camera);
+        motion = addDoublePageContactVisual(group, this.ground, points.length > 0 ? points : [{ x, y }]);
         break;
       default: return false;
     }

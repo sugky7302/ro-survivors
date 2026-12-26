@@ -15,7 +15,7 @@ export const wizardTrialStateSchema = z.object({
     fromX: z.number(),
     fromY: z.number(),
     rawDamage: z.number().nonnegative(),
-    combined: z.literal(true).optional(),
+    primary: z.object({ id: z.number().int().positive(), x: z.number(), y: z.number() }).optional(),
   }).optional(),
 });
 
