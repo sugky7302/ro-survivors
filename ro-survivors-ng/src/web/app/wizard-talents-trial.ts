@@ -32,7 +32,7 @@ export function launchWizardTalentsTrial() {
       provideAppInitializer(async () => {
         const translate = inject(TranslateService);
         await translate.initialize();
-        await translate.preloadDomains(['talent', 'title']);
+        await translate.preloadDomains(['talent', 'title', 'battle']);
       }),
     ],
   });

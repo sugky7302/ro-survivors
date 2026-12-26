@@ -5,6 +5,7 @@ import { createStarterGear } from '@game/equipment';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@game/inventory';
 import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY } from '@game/stages';
 import { TranslatePipe } from '@web/adapters/locale';
+import { RunProgress } from '@web/adapters/run-progress';
 import { SETTINGS_KEY } from '@web/adapters/player-settings';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
 import { RoButtonDirective } from '@web/ui/controls';
@@ -12,6 +13,7 @@ import { RoButtonDirective } from '@web/ui/controls';
 export const WIZARD_TRIAL_PATH = 'dev/wizard-talents';
 const TRIAL_CHARACTER = 'wizard-talents-trial';
 const TRIAL_STAGE = 'byalan';
+const TRIAL_TALENT_KEY = 'wizard-talents-trial.selected';
 
 const CARDS = [
   { id: 'icePrison', icon: 'talent-icons/ice-prison.png' },
@@ -67,6 +69,9 @@ function resetWizardTrial(storage: StoragePort): void {
       </fieldset>
       <p>{{ 'talent.wizardTrial.hint' | translate }}</p>
       <button roButton type="button" (click)="start()">{{ 'title.play' | translate }}</button>
+      @if (resumeTalent) {
+        <button roButton type="button" (click)="resume()">{{ 'battle.pause.resume' | translate }}</button>
+      }
     </main>
   `,
   styles: `
@@ -82,6 +87,7 @@ function resetWizardTrial(storage: StoragePort): void {
     small { display: block; margin-top: .2rem; }
     p { margin: 0 0 1rem; }
     button { width: 100%; }
+    button + button { margin-top: .5rem; }
   `,
 })
 export class WizardTalentsTrialPage {
@@ -89,12 +95,26 @@ export class WizardTalentsTrialPage {
   protected readonly selected = signal<(typeof CARDS)[number]['id']>('icePrison');
   private readonly router = inject(Router);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
+  protected readonly resumeTalent = inject(RunProgress).read(TRIAL_CHARACTER)
+    ? CARDS.find(card => card.id === this.storage.read(TRIAL_TALENT_KEY))?.id : undefined;
 
   /** 以新的合成角色開始所選試玩。重新開始會清空之前的局內存檔。 */
   protected start(): void {
     resetWizardTrial(this.storage);
+    const talent = this.selected();
+    this.storage.write(TRIAL_TALENT_KEY, talent);
+    this.openBattle(talent, false);
+  }
+
+  /** 由正式續玩流程還原先前的試玩，包含已選卡與待命中的天賦。 */
+  protected resume(): void {
+    if (this.resumeTalent) this.openBattle(this.resumeTalent, true);
+  }
+
+  /** 試玩用網址保留相同的候選卡，續玩時由正式戰鬥讀取對應的記憶體快照。 */
+  private openBattle(talent: (typeof CARDS)[number]['id'], resume: boolean): void {
     void this.router.navigate(['/' + WIZARD_TRIAL_PATH, 'battle'], {
-      queryParams: { characterId: TRIAL_CHARACTER, stageId: TRIAL_STAGE, talent: this.selected() },
+      queryParams: { characterId: TRIAL_CHARACTER, stageId: TRIAL_STAGE, talent, ...(resume && { resume: '1' }) },
     });
   }
 }
