@@ -4,5 +4,5 @@ import { HD_EQUIPMENT_IDS } from './hd-equipment.generated';
 export function resolveHdItemIcon(original: string): string | null {
   const match = /^assets\/items\/([1-9]\d*)\.png$/.exec(original);
   if (!match || !HD_EQUIPMENT_IDS.has(Number(match[1]))) return null;
-  return 'hd/items/v1/' + match[1] + '.webp';
+  return 'hd/items/v2/' + match[1] + '.webp';
 }

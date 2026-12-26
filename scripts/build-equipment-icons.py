@@ -8,7 +8,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOp
 ROOT = Path(__file__).resolve().parents[1]
 NG = ROOT / "ro-survivors-ng"
 ASSETS = ROOT / "ro-survivors-frontend-2026-12-02/assets"
-OUTPUT = NG / "public/hd/items/v1"
+OUTPUT = NG / "public/hd/items/v2"
 INDEX = NG / "src/web/adapters/assets/hd-equipment.generated.ts"
 SIZE = 192
 
@@ -30,6 +30,7 @@ FALLBACK = {
 
 # 使用原插畫座標，沿本體與相連投影的分界線移除下方區域。
 BASELINES = {
+    1557: [(0, 69), (25, 98), (72, 67), (75, 53)],
     1413: [(0, 70), (60, 91), (75, 99)],
     1909: [(0, 69), (29, 79), (39, 73), (75, 70)],
     2333: [(0, 81), (32, 77), (38, 92), (49, 79), (75, 84)],
@@ -108,12 +109,12 @@ BASELINES = {
     2287: [(0, 66), (33, 70), (75, 52)],
     2289: [(0, 56), (32, 68), (47, 66), (54, 52), (53, 33), (75, 35)],
     2292: [(0, 51), (30, 64), (42, 64), (75, 32)],
-    2296: [(0, 62), (26, 61), (47, 69), (56, 51), (75, 50)],
+    2296: [(0, 49), (20, 60), (31, 59), (47, 68), (50, 64), (51, 50), (75, 50)],
     2298: [(0, 58), (41, 52), (49, 64), (75, 65)],
-    2299: [(0, 57), (21, 69), (40, 75), (59, 70), (75, 58)],
+    2299: [(0, 52), (20, 70), (35, 75), (56, 69), (75, 49)],
     2303: [(0, 88), (75, 93)],
     2307: [(0, 83), (21, 90), (31, 72), (37, 77), (36, 94), (75, 62)],
-    2314: [(0, 88), (75, 88)], 2316: [(0, 78), (35, 83), (75, 78)],
+    2314: [(0, 86), (75, 86)], 2316: [(0, 78), (35, 83), (75, 78)],
     2320: [(0, 73), (31, 88), (46, 87), (75, 77)],
     2329: [(0, 93), (21, 92), (24, 62), (47, 64), (51, 94), (75, 90)],
     2337: [(0, 81), (32, 93), (75, 87)],
@@ -200,10 +201,24 @@ def cutout(image, item_id):
         1202: [(51, 59), (75, 36), (75, 70), (54, 70)],
         1138: [(0, 32), (28, 60), (19, 61), (38, 65), (18, 78), (0, 80)],
         2205: [(56, 62), (75, 45), (75, 100), (60, 100), (59, 78), (47, 75)],
+        1701: [(0, 0), (48, 0), (15, 36), (5, 73), (0, 73)],
+        1702: [(0, 0), (48, 0), (15, 36), (5, 73), (0, 73)],
+        1557: [(54, 40), (63, 39), (65, 49)],
+        2296: [(9, 55), (15, 55), (23, 62), (9, 62)],
         2316: [(14, 77), (28, 77), (33, 83), (39, 77), (72, 77), (72, 96), (14, 96)],
         2418: [(0, 73), (10, 71), (10, 90), (0, 90)],
         2505: [(74, 49), (41, 97), (75, 97)],
     }
+    if item_id == 2299:
+        ImageDraw.Draw(mask).polygon([(46, 24), (56, 34), (61, 40), (60, 48), (55, 53)], fill=255)
+    if item_id == 2620:
+        # 指環下半部的白金反光與白底同色。沿兩條戒圍之間補回本體。
+        ImageDraw.Draw(mask).polygon([(21, 71), (37, 67), (51, 57), (59, 44),
+                                     (61, 33), (59, 51), (52, 61), (39, 70), (26, 74)], fill=255)
+        mask = mask.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+    if item_id == 2617:
+        # 紫色投影穿過指縫，用色差分開投影與棕色手套。
+        mask = ImageChops.multiply(mask, ImageChops.subtract(b, r).point(lambda v: 0 if v > 5 else 255))
     if item_id in erase:
         ImageDraw.Draw(mask).polygon(erase[item_id], fill=0)
     if item_id in (1101, 1104, 1105, 1124, 1189, 1222, 1262, 2274, 2297, 2314, 2316):
@@ -250,32 +265,109 @@ def scale2x(image):
     return result
 
 
+def smooth_colors(image, radius):
+    """以預乘透明度混色，避免透明區的底色滲入材質。"""
+    return image.convert("RGBa").filter(ImageFilter.GaussianBlur(radius)).convert("RGBA")
+
+
+def restore_palette(image):
+    """用鄰近材質色補回小圖的黑線，避免原有黑框與新輪廓疊加。"""
+    rgb = image.convert("RGB")
+    darkest = ImageChops.lighter(ImageChops.lighter(rgb.getchannel("R"), rgb.getchannel("G")),
+                                rgb.getchannel("B"))
+    ink = darkest.point(lambda v: 255 if v <= 26 else 0)
+    colors = image.copy()
+    colors.putalpha(ImageChops.subtract(image.getchannel("A"), ink))
+    fill = smooth_colors(colors, 1.1)
+    # 細長武器的末端可能只有墨線，沒有可延伸的材質色。
+    neutral = Image.new("RGB", image.size, OUTLINE)
+    fill = Image.composite(fill.convert("RGB"), neutral,
+                           fill.getchannel("A").point(lambda a: min(255, a * 8)))
+    result = Image.composite(fill, rgb, ink)
+    result.putalpha(image.getchannel("A"))
+    return result
+
+
+OUTLINE = (46, 42, 62)
+SCALE = 4
+
+
+def soft_mask(mask, radius, level):
+    """在四倍畫布上平滑遮罩等高線，保留次像素透明度。"""
+    return mask.filter(ImageFilter.GaussianBlur(radius)).point(
+        lambda a: max(0, min(255, 128 + (a - level) * 9))
+    )
+
+
+def smooth_tones(image, radius):
+    """分別平滑各亮度分界，避免整張模糊後失去小面積五官和金屬亮點。"""
+    channels = []
+    for channel in image.convert("RGB").split():
+        result = Image.new("L", image.size)
+        for level in range(8, 256, 16):
+            region = channel.point(lambda value: 255 if value >= level else 0)
+            blurred = region.filter(ImageFilter.GaussianBlur(radius))
+            band = blurred.point(lambda a: max(0, min(16, round((a - 87) / 5))))
+            result = ImageChops.add(result, band)
+        channels.append(result)
+    return Image.merge("RGBA", (*channels, image.getchannel("A")))
+
+
 def render(path, item_id):
-    """以手繪插畫或三次 Scale2x 的小圖產生置中的透明圖示。"""
+    """在四倍畫布重建單一外框，再以 Lanczos 縮回正式大小。"""
     with Image.open(path) as source:
-        if path.stem.endswith("_art"):
-            body = cutout(source, item_id)
-        else:
-            body = source.convert("RGBA")
-            body.paste((0, 0, 0, 0), mask=body.getchannel("A").point(lambda a: 255 if not a else 0))
-            for _ in range(3):
-                body = scale2x(body)
+        art = path.stem.endswith("_art")
+        body = cutout(source, item_id) if art else restore_palette(source.convert("RGBA"))
     bounds = body.getbbox()
     if bounds is None:
         raise ValueError(f"裝備 {item_id} 去背後沒有可見像素。")
     body = body.crop(bounds)
-    body = ImageOps.contain(body, (162, 162), Image.Resampling.LANCZOS)
-    layer = Image.new("RGBA", (SIZE, SIZE))
-    layer.paste(body, ((SIZE - body.width) // 2, (SIZE - body.height) // 2))
-    # 壓低白底抗鋸齒留下的亮邊。只處理內側一個取樣帶，避免淺色金屬失去高光。
-    alpha = layer.getchannel("A")
-    if path.stem.endswith("_art"):
-        edge = ImageChops.subtract(alpha, alpha.filter(ImageFilter.MinFilter(5)))
-        layer = Image.composite(ImageEnhance.Brightness(layer).enhance(0.65), layer, edge)
-    outline = Image.new("RGBA", layer.size, (36, 33, 52))
-    outline.putalpha(layer.getchannel("A").filter(ImageFilter.MaxFilter(7))
-                     .filter(ImageFilter.GaussianBlur(0.8)).point(lambda x: round(x * 0.92)))
-    return Image.alpha_composite(outline, layer)
+    span = max(body.size)
+    # 細弦的遮罩會向外擴張，預留兩像素讓描邊仍在格內。
+    limit = (162 if item_id in (1734, 1954, 1958, 1964, 28560) else 164) * SCALE
+    size = (SIZE * SCALE,) * 2
+    expanded = ImageOps.contain(body, (limit, limit), Image.Resampling.BICUBIC)
+    if not art:
+        clean = body.copy()
+        clean.paste((0, 0, 0, 0), mask=clean.getchannel("A").point(lambda a: 255 if not a else 0))
+        for _ in range(3):
+            clean = scale2x(clean)
+        refined = clean.resize(expanded.size, Image.Resampling.BICUBIC)
+        tones = smooth_tones(refined, limit / span * 0.32)
+        # 用雙三次取樣補足色階之間的漸層，避免直接混合透明像素的背景色。
+        expanded = Image.blend(tones.convert("RGBa"), expanded.convert("RGBa"), 0.3).convert("RGBA")
+    layer = Image.new("RGBA", size)
+    layer.paste(expanded, ((size[0] - expanded.width) // 2, (size[1] - expanded.height) // 2))
+    step = limit / span
+    thin = item_id in (1701, 1702, 1704, 1711, 1734, 1954, 1958, 1964, 2603, 28560)
+    radius = step * (0.48 if art else 0.32)
+    mask = soft_mask(layer.getchannel("A"), radius * 0.7 if thin else radius, 96 if thin else 125)
+    outer = soft_mask(mask, 2.7 * SCALE, 55)
+    if art:
+        # 以輪廓內部的顏色取代白底混色，避免平滑後內緣殘留亮線。
+        interior = soft_mask(mask, step * 0.85, 190)
+        sample = layer.copy()
+        sample.putalpha(ImageChops.multiply(interior, layer.getchannel("A")))
+        nearby = smooth_colors(sample, step * 0.92)
+        rim = ImageChops.subtract(mask, interior)
+        weight = ImageChops.multiply(rim, nearby.getchannel("A").point(lambda a: min(225, a * 5)))
+        layer = Image.composite(nearby.convert("RGB"), layer.convert("RGB"), weight)
+    # 高光留在本體內側，外沿的半透明白色由同一條深灰紫輪廓取代。
+    core = soft_mask(mask, 1.4 * SCALE, 159)
+    paint = Image.composite(layer.convert("RGB"), Image.new("RGB", size, OUTLINE), core)
+    paint.putalpha(outer)
+    icon = paint.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+    # 平滑會縮短尖端，用最後的可見輪廓修正超過一個半像素的偏移。
+    visible = icon.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()
+    if not visible:
+        raise ValueError(f"裝備 {item_id} 平滑後沒有可見像素。")
+    left, top, right, bottom = visible
+    dx, dy = SIZE - left - right, SIZE - top - bottom
+    if max(abs(dx), abs(dy)) > 3:
+        centered = Image.new("RGBA", icon.size)
+        centered.paste(icon, (round(dx / 2), round(dy / 2)))
+        return centered
+    return icon
 
 
 def main():

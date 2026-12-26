@@ -18,10 +18,12 @@
 :host([data-size='large']) { --gear-icon-default-size: 58px; }
 
 img {
-  inline-size: 80%;
-  block-size: 80%;
-  min-inline-size: 0;
-  min-block-size: 0;
+  /* 圖片不參與格線尺寸計算。補回外框占用的空間，讓各尺寸的圖示約占外格 84%。 */
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: calc(84% + 1.5px);
+  block-size: calc(84% + 1.5px);
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -32,6 +34,8 @@ img {
   padding-inline: 2px;
   border-radius: 3px;
   background: #151b25e8;
+  box-shadow: 0 0 0 1px #ffffffa6;
+  white-space: nowrap;
   color: #fff;
   font-size: 10px;
   font-weight: 800;

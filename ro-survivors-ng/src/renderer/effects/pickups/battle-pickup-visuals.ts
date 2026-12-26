@@ -265,6 +265,8 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
       const icon = hdIcon ?? await loadImage(url);
       if (this.disposed || this.pickupViews.get(pickup.id)?.billboard !== billboard) return;
       // 原圖為 24 像素。高清貼圖沿用原本的世界尺寸和中心點。
+      // 品質光柱使用加色混合且排序為 3。讓裝備最後繪製，避免光柱蓋住圖案。
+      if (pickup.kind === BattlePickupKind.Gear) billboard.object3d.renderOrder = 4;
       if (hdIcon) billboard.setSmoothIcon(hdIcon, 24);
       else {
         billboard.setTexture(icon);

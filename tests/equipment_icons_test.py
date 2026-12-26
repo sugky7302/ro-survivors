@@ -30,6 +30,8 @@ class EquipmentIconTest(unittest.TestCase):
                     self.assertEqual(image.format, "WEBP")
                     self.assertEqual(image.size, (192, 192))
                     alpha = image.getchannel("A")
+                    # 硬遮罩也能通過縮圖比對，另檢查原尺寸的半透明邊緣。
+                    self.assertGreater(sum(alpha.histogram()[16:240]), 100)
                     bounds = alpha.point(lambda value: 255 if value >= 128 else 0).getbbox()
                     self.assertIsNotNone(bounds)
                     left, top, right, bottom = bounds

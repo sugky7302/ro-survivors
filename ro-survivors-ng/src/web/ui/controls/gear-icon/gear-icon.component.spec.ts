@@ -33,7 +33,7 @@ describe('共用裝備圖示', () => {
     fixture.detectChanges();
     const icon: HTMLElement = fixture.nativeElement;
     const image = icon.querySelector('img')!;
-    expect(image.getAttribute('src')).toBe('hd/items/v1/1104.webp');
+    expect(image.getAttribute('src')).toBe('hd/items/v2/1104.webp');
     expect(image.style.imageRendering).toBe('auto');
     image.dispatchEvent(new Event('error'));
     fixture.detectChanges();
@@ -44,7 +44,7 @@ describe('共用裝備圖示', () => {
     expect(icon.textContent).toContain('#1104');
     fixture.componentRef.setInput('itemId', 1105);
     fixture.detectChanges();
-    expect(icon.querySelector('img')?.getAttribute('src')).toBe('hd/items/v1/1105.webp');
+    expect(icon.querySelector('img')?.getAttribute('src')).toBe('hd/items/v2/1105.webp');
   });
 
   it('重用圖片元素時，前一件裝備的載入失敗不影響下一件裝備', () => {
@@ -59,7 +59,7 @@ describe('共用裝備圖示', () => {
     fixture.componentRef.setInput('itemId', 1105);
     fixture.detectChanges();
     expect(icon.querySelector('img')).toBe(image);
-    expect(image.getAttribute('src')).toBe('hd/items/v1/1105.webp');
+    expect(image.getAttribute('src')).toBe('hd/items/v2/1105.webp');
     expect(image.style.imageRendering).toBe('auto');
   });
 
