@@ -99,14 +99,17 @@ it('冰針與主幹在扣血事件的同一繪製影格出現，兩個聲部只�
   const visual = new WizardTalentVisuals(layer, () => 0);
   visual.add({ fx: 'fx_trial_thunder_ice_needle', x: 10, y: 20, radius: 56, durationMs: 710,
     points: [{ x: 10, y: 20 }, { x: 120, y: 70 }, { x: 180, y: 84 }] });
-  expect(layer.children[0]!.children.filter(child => child.name === 'thunder-needle-hit')).toHaveLength(3);
+  const flash = layer.getObjectByName('thunder-needle-hit') as Mesh;
+  expect(flash.geometry.getAttribute('position').count).toBe(169 + 2 * 81);
   expect(layer.getObjectByName('thunder-bridge-needle')).toBeDefined();
   const bolt = layer.getObjectByName('thunder-needle-trunk')!;
   expect(bolt.visible).toBe(true);
+  expect(flash.visible).toBe(true);
   visual.update(70, 1);
   expect(visual.drainCues()).toEqual(['battle/talent-needle-ice.wav', 'battle/talent-needle-thunder.wav']);
-  visual.update(420, 1);
+  visual.update(421, 1);
   expect(bolt.visible).toBe(true);
+  expect(flash.visible).toBe(false);
   expect(visual.drainCues()).toEqual([]);
   visual.update(150, 1);
   expect(bolt.visible).toBe(false);

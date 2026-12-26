@@ -1,9 +1,10 @@
 import {
-  BufferGeometry, type Camera, DoubleSide, Float32BufferAttribute, type Group, Mesh, Object3D, ShaderMaterial, Vector3,
+  BufferGeometry, type Camera, DoubleSide, Float32BufferAttribute, type Group, Mesh, Object3D, PlaneGeometry,
+  ShaderMaterial, Vector3,
 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { animateIceShards, columnMatrix, iceBatch, planIceShards } from './ice-prison-visuals';
 import type { IcePrisonModel } from './ice-prison-model';
-import { impactGroundMark } from './impact-vfx';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
 export const NEEDLE_BOLT_MS = 0;
@@ -53,6 +54,7 @@ const GROUND_FLASH = `
   uniform float alpha;
   void main() {
     vec2 at=(page-.5)*2.;
+    if(dot(at,at)>=1.) discard;
     float r=length(at), angle=atan(at.y,at.x);
     float fall=1.-smoothstep(.02,.96,r);
     float split=pow(abs(sin(angle*5.+r*3.+.4*sin(angle*13.))),12.);
@@ -62,6 +64,36 @@ const GROUND_FLASH = `
     gl_FragColor=vec4(light,alpha*min(.94,shine*.91+corona*.56));
   }
 `;
+
+/** 所有貼地落雷光斑使用同一個材質與繪製批次。每塊網格在建立時貼合地形。 */
+function groundFlash(group: Group, hits: readonly Vector3[], ground: WizardGround): Mesh<BufferGeometry, ShaderMaterial> {
+  const patches = hits.map((point, index) => {
+    const radius = index === 0 ? 132 : 56;
+    const segments = index === 0 ? 12 : 8;
+    const patch = new PlaneGeometry(radius * 2, radius * 2, segments, segments).rotateX(-Math.PI / 2);
+    const vertices = patch.getAttribute('position');
+    for (let i = 0; i < vertices.count; i++) {
+      const x = point.x + vertices.getX(i), z = point.z + vertices.getZ(i);
+      vertices.setXYZ(i, x, ground(x, z) + 4, z);
+    }
+    return patch;
+  });
+  const geometry = mergeGeometries(patches)!;
+  for (const patch of patches) patch.dispose();
+  const flash = new Mesh(geometry, new ShaderMaterial({
+    vertexShader: `
+      varying vec2 page;
+      void main() { page=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }
+    `,
+    fragmentShader: GROUND_FLASH,
+    side: DoubleSide, forceSinglePass: true, transparent: true, depthTest: false, depthWrite: false,
+    uniforms: { time: { value: 0 }, alpha: { value: 1 } },
+  }));
+  flash.name = 'thunder-needle-hit';
+  flash.renderOrder = .04;
+  group.add(flash);
+  return flash;
+}
 
 /** 沿折線建立帶連續接縫的雷光帶。斜向相機可讀，同一批次合併主幹與支線。 */
 function arcMesh(group: Group, strokes: readonly ArcStroke[], camera?: Camera): Mesh<BufferGeometry, ShaderMaterial> {
@@ -142,12 +174,7 @@ export function addThunderIceNeedleVisual(
   const needles = [...hits, ...bridge];
   const pins = iceBatch(group, needles.length, bridge.length ? 'thunder-bridge-needle' : 'thunder-ice-needle',
     model?.pillar, model?.atlas);
-  const marks = hits.map((point, index) => {
-    const mesh = impactGroundMark(group, ground, point.x, point.z, index === 0 ? 132 : 56, 'frost');
-    mesh.material.fragmentShader = GROUND_FLASH;
-    mesh.name = 'thunder-needle-hit';
-    return mesh;
-  });
+  const mark = groundFlash(group, hits, ground);
   const shards = iceBatch(group, low ? 8 : 24, 'ice-prison-chip');
   const scatter = planIceShards(shards.count, .64, 72);
   const pose = new Object3D();
@@ -160,16 +187,16 @@ export function addThunderIceNeedleVisual(
   return (progress, reduced) => {
     const elapsed = progress * NEEDLE_MS;
     const strike = elapsed - NEEDLE_BOLT_MS;
+    pins.visible = strike < 405;
     pins.material.uniforms['flash']!.value = Math.max(0, 1 - strike / 134) * (reduced ? .35 : .82);
     pins.userData['wizardAlpha'] = Math.max(0, Math.min(1, (405 - strike) / 215));
     bolt.visible = strike < 550;
     bolt.material.uniforms['alpha']!.value = reduced ? .65 : 1.13;
     bolt.material.uniforms['age']!.value = strike / 1000;
     bolt.material.uniforms['reduced']!.value = reduced;
-    for (const mark of marks) {
-      mark.material.uniforms['time']!.value = strike / 1000;
-      mark.material.uniforms['alpha']!.value = reduced ? .6 : 1;
-    }
+    mark.visible = strike < 420;
+    mark.material.uniforms['time']!.value = strike / 1000;
+    mark.material.uniforms['alpha']!.value = reduced ? .6 : 1;
     animateIceShards(shards, pose, ground, x, y, scatter, strike - 46, reduced);
   };
 }
