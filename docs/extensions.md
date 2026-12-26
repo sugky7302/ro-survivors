@@ -55,7 +55,7 @@ const mods = [p2p, fullarea, costumes, guide, pkArena, fieldStudy];
 | 掛鉤 | 可讀資料與時機 |
 | --- | --- |
 | `ready` | 首頁就緒後收到 `language`，頁面結束時清理。 |
-| `town` | 地圖就緒後收到 `map`、`language`、`say(es, en, zh, pt, ja)`、`addNpc(npc)` 與 `openStylist(opener, title)`。噴泉廣場為 `prontera_plaza`，南門為 `prt_fild08`。一般角色在噴泉廣場另有選用的 `usePlaza`。 |
+| `town` | 地圖就緒後收到 `map`、`language`、`say(es, en, zh, pt, ja)`、`addNpc(npc)`、`openStylist(opener, title)` 與 `announce(title, detail)`。`announce` 在南門顯示公告條並寫入自己的聊天列，其他玩家看不到，在噴泉廣場沒有作用。噴泉廣場為 `prontera_plaza`，南門為 `prt_fild08`。一般角色在噴泉廣場另有選用的 `usePlaza`。 |
 | `battle` | 戰鬥建立後收到 `stage`、`job`、`party`、`resumed`、`language` 與 `stats()`。一般戰鬥讀檔與無盡之塔續玩都會將 `resumed` 設為真。呼叫 `stats()` 取得當下的 `time`、`kills`、`level` 快照。 |
 | `stylist` | 開啟造型師視窗時收到 `opener`（造型師本人為 `stylist`，其他為 `openStylist` 傳入的代號）、`panel`（視窗元素）、`draft`（尚未套用的外觀，可以修改）、`say(es, en, zh, pt, ja)`、`changed()` 與 `useTab(tab)`。修改 `draft` 後呼叫 `changed()`。`tab` 提供 `refresh()`、`note()` 與 `showsCustomLook()`。目前存檔只保留 `costume` 與 `costumeFx` 兩個擴充欄位。關閉視窗時清理。 |
 | `wiki` | 開啟 Wiki 時收到 `language`、`addPage(page)`、`character()` 與 `account()`。關閉 Wiki 時清理。 |
@@ -92,7 +92,7 @@ const mods = [p2p, fullarea, costumes, guide, pkArena, fieldStudy];
 | `update(dt)` | 每張畫面一次，`dt` 為秒。選卡片時也會執行。 |
 | `follow(enemy, dt, ms)` | 每次模擬更新時，對每個敵人執行一次。回傳真值代表位置由場景決定，略過怪物行動。 |
 | `pick(clientX, clientY)` | 滑鼠點擊或輕觸。回傳真值時，這次點擊不會讓角色走路。 |
-| `drawMinimap(context, project, scale)` | 繪製小地圖標記。`project(x, y)` 將地圖座標換成畫布座標。 |
+| `drawMinimap(context, project, scale)` | 在地圖的小地圖圖片上繪製標記。圖片不適合這一區時，也可以先畫出地形再畫標記。`project(x, y)` 將地圖座標換成畫布座標。 |
 | `quit()`、`quitLabel` | 暫停選單的離開按鈕。 |
 | `destroy()` | 離開戰鬥時。移除自己的 DOM、監聽器與連線。 |
 

@@ -10,6 +10,16 @@ export const pkArena = {
     summary: ({ code }) => `${code ? `房號 ${code}，不分戰力` : "公開場，依隊伍最高戰力分級"} · 整隊進同一場，自動成為隊友 · 裝備、卡片、天賦和寵物照常生效`,
     enter: async context => (await import("./panel.js")).enterWithParty(context),
   }],
+  hooks: {
+    town({ map, announce }) {
+      if (map !== "prt_fild08" || !announce) return;
+      let stop, left = false;
+      Promise.all([import("./news.js"), import("./service.js")]).then(([{ mountNews }, { arenaServer, arenaStatus }]) => {
+        if (!left) stop = mountNews({ announce, load: async () => arenaStatus(await arenaServer()) });
+      }).catch(error => console.warn("[pk-arena]", error));
+      return () => { left = true; stop?.(); };
+    },
+  },
   townNpcs: [{
     id: "pk-arena", sheet: "npc_royalguard", name: "PK 場管理員", action: "與 PK 場管理員交談",
     southGate: { x: -10, y: 1.5, dir: 5 },
