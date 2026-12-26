@@ -3,22 +3,21 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-/** 冰牢各簇與碎片共用的幾何和原作風格烘焙色。所有權屬於該場戰鬥。 */
+/** 冰牢各柱共用的冰簇幾何與烘焙貼圖。所有權屬於該場戰鬥。 */
 export interface IcePrisonModel {
   readonly pillar: BufferGeometry;
-  readonly shard: BufferGeometry;
   readonly atlas: Texture;
 }
 
 const MODEL = 'battle/ice-prison.glb';
 
-/** 為冰牆將足跡縮到單位半徑，並把根部置於 y=0。碎片則以質心翻滾。 */
-function normalize(geometry: BufferGeometry, grounded: boolean): BufferGeometry {
+/** 為冰牆將足跡縮到單位半徑，並把根部置於 y=0。 */
+function normalize(geometry: BufferGeometry): BufferGeometry {
   geometry.computeBoundingBox();
   const bounds = geometry.boundingBox!;
   const center = bounds.getCenter(new Vector3());
   const span = bounds.getSize(new Vector3());
-  geometry.translate(-center.x, grounded ? -bounds.min.y : -center.y, -center.z);
+  geometry.translate(-center.x, -bounds.min.y, -center.z);
   const position = geometry.getAttribute('position');
   let radius = 0;
   for (let i = 0; i < position.count; i++) radius = Math.max(radius, Math.hypot(position.getX(i), position.getZ(i)));
@@ -61,17 +60,15 @@ export class IcePrisonModelCache {
     });
     const pillar = mergeGeometries(parts);
     for (const part of parts) part.dispose();
-    const shard = source.geometry.clone();
     this.releaseSources(meshes, atlas);
     if (!pillar) {
       this.releaseAtlas(atlas);
-      shard.dispose();
       return;
     }
     // 核准的預覽與戰鬥輸出同為線性色彩，直接使用烘焙值可保留原本的亮度。
     atlas.colorSpace = NoColorSpace;
     atlas.needsUpdate = true;
-    this.current = { pillar: normalize(pillar, true), shard: normalize(shard, false), atlas };
+    this.current = { pillar: normalize(pillar), atlas };
   }
 
   /** 釋放下載結果中的原始網格和材質。共用貼圖在場景結束時回收。 */
@@ -96,7 +93,6 @@ export class IcePrisonModelCache {
   dispose(): void {
     this.disposed = true;
     this.current?.pillar.dispose();
-    this.current?.shard.dispose();
     if (this.current) this.releaseAtlas(this.current.atlas);
     this.current = undefined;
   }

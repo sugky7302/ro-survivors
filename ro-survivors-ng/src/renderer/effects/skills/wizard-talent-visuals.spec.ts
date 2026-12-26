@@ -1,4 +1,4 @@
-import { Group, InstancedMesh, Matrix4, Mesh, type MeshBasicMaterial } from 'three';
+import { Group, InstancedMesh, Matrix4, Mesh, type MeshBasicMaterial, type ShaderMaterial } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { iceRootSupport } from './ice-prison-visuals';
 import { WizardTalentVisuals } from './wizard-talent-visuals';
@@ -20,7 +20,7 @@ it('六根冰柱各自取樣坡面，合攏後停頓，再由碎冰接續', () =
   visual.add({ fx: 'fx_trial_ice_prison', x: 34, y: 30, radius: 148, durationMs: 770 });
   expect(scene.children).toHaveLength(1);
   const impact = scene.children[0]!;
-  const pillars = impact.getObjectByName('ice-prison-pillar') as InstancedMesh;
+  const pillars = impact.getObjectByName('ice-prison-pillar') as InstancedMesh<never, ShaderMaterial>;
   expect(pillars.count).toBe(6);
   const roots = Array.from({ length: pillars.count }, (_, index) => {
     pillars.getMatrixAt(index, matrix);
@@ -30,8 +30,21 @@ it('六根冰柱各自取樣坡面，合攏後停頓，再由碎冰接續', () =
   const shards = impact.getObjectByName('ice-prison-chip') as InstancedMesh;
   visual.update(290, 1);
   expect(shards.visible).toBe(false);
-  visual.update(170, 1);
+  visual.update(32, 1);
   expect(shards.visible).toBe(true);
+  expect(pillars.material.uniforms['crack']!.value).toBeGreaterThan(0.7);
+  expect(pillars.material.uniforms['flash']!.value).toBeGreaterThan(0.7);
+  expect(shards.count).toBe(32);
+  expect(shards.geometry.getAttribute('normal').count).toBe(24);
+  shards.getMatrixAt(0, matrix);
+  const firstWidth = Math.hypot(...matrix.elements.slice(0, 3));
+  shards.getMatrixAt(23, matrix);
+  expect(Math.hypot(...matrix.elements.slice(0, 3))).toBeLessThan(firstWidth / 3);
+  visual.update(242, 1);
+  expect(pillars.visible).toBe(false);
+  expect(shards.visible).toBe(true);
+  shards.getMatrixAt(23, matrix);
+  expect(matrix.elements[7]).toBe(0);
   expect(pillars.material).toMatchObject({ depthTest: true, depthWrite: false });
   expect(pillars.renderOrder).toBeLessThan(1);
   const disposeGeometry = vi.spyOn(pillars.geometry, 'dispose');
