@@ -32,6 +32,8 @@ it('減少動態保留書頁和火箭。過期與卸載釋放網格幾何與材�
   const visual = new WizardTalentVisuals(layer, () => 0);
   visual.add({ fx: 'fx_trial_double_page_chant', x: 0, y: 0, targetX: 130, targetY: 80,
     radius: 25, durationMs: 490 });
+  const book = layer.getObjectByName('wizard-double-page-book')!;
+  expect(book.position.toArray()).toEqual([56, 59, 0]);
   const arrow = layer.getObjectByName('wizard-page-arrow') as Mesh<never, MeshBasicMaterial>;
   const start = arrow.position.clone();
   const material = vi.spyOn(arrow.material, 'dispose');

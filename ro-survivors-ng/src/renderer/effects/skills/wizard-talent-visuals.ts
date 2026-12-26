@@ -1,4 +1,4 @@
-import { Group, Mesh } from 'three';
+import { type Camera, Group, Mesh } from 'three';
 import { addDoublePageChantVisual, addDoublePageContactVisual } from './double-page-chant-visuals';
 import { addIcePrisonVisual } from './ice-prison-visuals';
 import { addThunderIceNeedleVisual } from './thunder-ice-needle-visuals';
@@ -29,7 +29,7 @@ export class WizardTalentVisuals {
   private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   /** 借用地形取樣。每個效果自行管理網格資源。 */
-  constructor(private readonly parent: Group, private readonly ground: WizardGround) {}
+  constructor(private readonly parent: Group, private readonly ground: WizardGround, private readonly camera?: Camera) {}
 
   /** 消化一筆辨識到的事件。回傳 false 時由宿主繼續交給原本的技能圖層。 */
   add(event: WizardVisualEvent): boolean {
@@ -53,7 +53,7 @@ export class WizardTalentVisuals {
         addThunderIceNeedleVisual(group, this.ground, x, y, targetX, targetY, fx === 'fx_trial_needle_contact');
         break;
       case 'fx_trial_double_page_chant':
-        motion = addDoublePageChantVisual(group, this.ground, x, y, targetX ?? x, targetY ?? y, radius > 30);
+        motion = addDoublePageChantVisual(group, this.ground, x, y, targetX ?? x, targetY ?? y, radius > 30, this.camera);
         break;
       case 'fx_trial_page_contact':
         addDoublePageContactVisual(group, this.ground, x, y, targetX ?? x, targetY ?? y);

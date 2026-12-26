@@ -41,7 +41,7 @@ export function bindBattleRenderer(
     constructor(...args: ConstructorParameters<typeof MageVisuals>) {
       super(...args);
       const [group, manifest, ground, camera] = args;
-      this.wizardTalents = new WizardTalentVisuals(group, ground);
+      this.wizardTalents = new WizardTalentVisuals(group, ground, camera);
       this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, {
         heat: services.resolveManifestFxTextureUrl(manifest, 'tex_bigbang'),
         flame: services.resolveManifestFxTextureUrl(manifest, 'tex_ring_yellow'),
