@@ -6,7 +6,7 @@
   },
   "icePrison": {
     "name": "Prisão de cristal",
-    "description": "A Lança de Gelo ergue quatro pilares que ferem e prendem os inimigos próximos."
+    "description": "A Lança de Gelo ergue seis grupos de pilares de gelo que ferem e prendem os inimigos próximos."
   },
   "thunderIceNeedle": {
     "name": "Agulha do trovão",
@@ -14,7 +14,7 @@
   },
   "doublePageChant": {
     "name": "Conjuração de duas páginas",
-    "description": "Ao concluir Raio de Fogo, dois grimórios disparam contra o alvo original e a ameaça mais próxima."
+    "description": "Ao concluir Raio de Fogo, as duas páginas de um grimório disparam contra o alvo original e a ameaça mais próxima."
   },
   "gunpowderBash": {
     "name": "Golpe de Pólvora",

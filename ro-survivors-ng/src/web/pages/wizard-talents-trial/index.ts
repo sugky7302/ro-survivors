@@ -36,42 +36,55 @@ function resetWizardTrial(storage: StoragePort): void {
   imports: [RoButtonDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main>
-      <h1>{{ 'talent.wizardTrial.name' | translate }}</h1>
-      <fieldset>
-        <legend>{{ 'talent.wizardTrial.choose' | translate }}</legend>
-        @for (card of cards; track card.id) {
-          <label>
-            <input type="radio" name="talent" [value]="card.id" [checked]="selected() === card.id"
-              (change)="selected.set(card.id)">
-            <img [src]="card.icon" alt="" width="36" height="36">
-            <span>
-              <strong>{{ 'talent.' + card.id + '.name' | translate }}</strong>
-              <small>{{ 'talent.' + card.id + '.description' | translate }}</small>
-            </span>
-          </label>
+    <main class="ro-window">
+      <h1 class="ro-title">{{ 'talent.wizardTrial.name' | translate }}</h1>
+      <div class="trial-body">
+        <fieldset>
+          <legend>{{ 'talent.wizardTrial.choose' | translate }}</legend>
+          @for (card of cards; track card.id) {
+            <label>
+              <input type="radio" name="talent" [value]="card.id" [checked]="selected() === card.id"
+                (change)="selected.set(card.id)">
+              <img [src]="card.icon" alt="" width="36" height="36">
+              <span>
+                <strong>{{ 'talent.' + card.id + '.name' | translate }}</strong>
+                <small>{{ 'talent.' + card.id + '.description' | translate }}</small>
+              </span>
+            </label>
+          }
+        </fieldset>
+        <p>{{ 'talent.wizardTrial.hint' | translate }}</p>
+        <button roButton variant="primary" type="button" (click)="start()">{{ 'title.play' | translate }}</button>
+        @if (resumeTalent) {
+          <button roButton type="button" (click)="resume()">{{ 'battle.pause.resume' | translate }}</button>
         }
-      </fieldset>
-      <p>{{ 'talent.wizardTrial.hint' | translate }}</p>
-      <button roButton type="button" (click)="start()">{{ 'title.play' | translate }}</button>
-      @if (resumeTalent) {
-        <button roButton type="button" (click)="resume()">{{ 'battle.pause.resume' | translate }}</button>
-      }
+      </div>
     </main>
   `,
   styles: `
-    :host { display: grid; min-height: 100dvh; place-items: center; }
-    main { width: min(100%, 32rem); padding: 1.25rem; }
-    h1 { margin: 0 0 1.25rem; }
-    fieldset { display: grid; gap: .5rem; border: 0; padding: 0; margin: 0 0 1.25rem; min-inline-size: 0; }
-    legend { padding: 0 0 .5rem; }
-    label { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: .65rem;
-      border: 1px solid #4b5867; border-radius: .5rem; padding: .75rem; cursor: pointer; }
-    label:has(input:checked) { border-color: #83d9f7; background: #143044; }
-    label:focus-within { outline: 2px solid #83d9f7; outline-offset: 2px; }
-    small { display: block; margin-top: .2rem; }
+    :host {
+      display: flex; flex-direction: column; height: 100dvh; overflow: auto;
+      padding: 1rem; color-scheme: light; color: var(--ro-text); background: var(--ro-menu-backdrop);
+    }
+    main { flex: none; width: min(100%, 32rem); max-width: none; margin: auto; }
+    h1 { font-size: var(--fs-xl); }
+    .trial-body { padding: 1.25rem; font-size: var(--fs-lg); line-height: 1.5; }
+    fieldset { display: grid; gap: .5rem; border: 0; padding: 0; margin: 0 0 1rem; min-inline-size: 0; }
+    legend { padding: 0 0 .5rem; font-weight: 800; }
+    label {
+      display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: .65rem;
+      min-height: 44px; padding: .75rem; border: 1px solid var(--ro-border);
+      border-radius: var(--radius-btn); background: var(--ro-surface); cursor: pointer;
+    }
+    label:has(input:checked) {
+      border-color: var(--ro-blue-2); background: var(--ro-selected);
+      box-shadow: inset 3px 0 var(--ro-blue-2);
+    }
+    label:has(input:focus-visible) { outline: 2px solid var(--ro-blue-3); outline-offset: 2px; }
+    input { margin: 0; accent-color: var(--ro-blue-2); }
+    small { display: block; margin-top: .15rem; font-size: var(--fs-md); }
     p { margin: 0 0 1rem; }
-    button { width: 100%; }
+    button { width: 100%; min-height: 44px; margin: 0; }
     button + button { margin-top: .5rem; }
   `,
 })

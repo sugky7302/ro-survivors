@@ -6,7 +6,7 @@
   },
   "icePrison": {
     "name": "Crystal Prison",
-    "description": "Cold Bolt raises four ice pillars that crush and root nearby enemies."
+    "description": "Cold Bolt raises six clusters of ice pillars that crush and root nearby enemies."
   },
   "thunderIceNeedle": {
     "name": "Thunder Needle",
@@ -14,7 +14,7 @@
   },
   "doublePageChant": {
     "name": "Double-Page Casting",
-    "description": "When Fire Bolt finishes casting, two grimoires fire at the original target and the nearest threat."
+    "description": "When Fire Bolt finishes casting, the two pages of a grimoire fire at the original target and the nearest threat."
   },
   "gunpowderBash": {
     "name": "Gunpowder Bash",
