@@ -1,6 +1,6 @@
 import {
   Color, DodecahedronGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
-  ShaderMaterial, InstancedMesh, Object3D, type Camera, type BufferGeometry,
+  ShaderMaterial, InstancedMesh, Object3D, type Camera, type BufferGeometry, type Texture,
 } from 'three';
 import type { BattleDisplaySettings } from '../../scene/battle-render-services';
 import { impactCrescent, impactGroundMark, ImpactParticles, IMPACT_GRAIN, type ImpactGround } from './impact-vfx';
@@ -29,6 +29,8 @@ const FLAME = `
   uniform float opacity;
   uniform bool reduced;
   uniform bool pocket;
+  uniform bool hasFireArt;
+  uniform sampler2D fireArt;
   ${IMPACT_GRAIN}
   void main() {
     vec2 p=vec2((page.x*2.-1.)*1.65,page.y);
@@ -36,7 +38,10 @@ const FLAME = `
     vec2 sampleAt=vec2(p.x*2.35,p.y*4.4-t*.009);
     float low=gritNoise(sampleAt);
     float high=gritNoise(sampleAt*2.31+vec2(3.1,-t*.0017));
-    float reed=.66*low+.34*high;
+    vec2 brush=vec2(.5+p.x*.24+low*.07,.10+p.y*.78-high*.07);
+    vec3 painted=hasFireArt?texture2D(fireArt,clamp(brush,.035,.965)).rgb:vec3(.68,.49,.28);
+    float pigment=dot(painted,vec3(.40,.47,.13));
+    float reed=.52*low+.29*high+.19*pigment;
     float swish=(low-.5)*(.21+p.y*.55)+.11*sin(p.y*9.-t*.011);
     float width=(.28+.70*pow(max(0.,1.-p.y),.92))*(.62+.59*reed);
     float taper=1.-smoothstep(.62,1.,p.y);
@@ -50,8 +55,11 @@ const FLAME = `
     float fade=1.-smoothstep(.70,1.,erosion);
     float core=smoothstep(.14,.60,softness+reed*.074) * (1.-p.y*.50);
     float plume=clamp(core*.97+(reed-.28)*.47,0.,1.);
-    vec3 color=mix(vec3(.39,.067,.033),vec3(1.,.49,.088),smoothstep(.17,.59,plume));
-    color=mix(color,vec3(1.,.94,.69),smoothstep(.53,.89,plume));
+    // 怒爆 tex_bigbang 的濃淡只染在火舌內；火舌外緣仍由連續侵蝕決定。
+    vec3 soot=mix(vec3(.25,.12,.085),vec3(.49,.19,.086),pigment);
+    vec3 amber=mix(vec3(.75,.34,.11),vec3(.97,.65,.26),pigment);
+    vec3 color=mix(soot,amber,smoothstep(.15,.63,plume));
+    color=mix(color,vec3(.98,.89,.64),smoothstep(.52,.91,plume));
     gl_FragColor=vec4(color,opacity*edge*outer*foot*ignition*fade*(reduced?.58:.94));
   }
 `;
@@ -100,6 +108,7 @@ export class GunpowderBashVisuals {
   constructor(
     private readonly group: Group, private readonly ground: ImpactGround,
     private readonly quality: () => BattleDisplaySettings['fxQuality'], private readonly camera?: Camera,
+    private readonly fireArt?: () => Texture | null,
   ) {}
 
   /** 只在已排入近戰接觸行程時顯示抬手的熾熱邊緣。接觸前會自然失效。 */
@@ -271,11 +280,12 @@ export class GunpowderBashVisuals {
 
   /** 同一套深度與排序保留角色以及頭目警示的優先權。 */
   private material(fragmentShader: string, pocket = false, ready = false): ShaderMaterial {
+    const art = fragmentShader === FLAME ? this.fireArt?.() : null;
     return new ShaderMaterial({
       vertexShader: VERTEX, fragmentShader, side: DoubleSide, transparent: true, depthTest: false,
       depthWrite: false, forceSinglePass: true,
       uniforms: { opacity: { value: 0 }, age: { value: 0 }, reduced: { value: false },
-        pocket: { value: pocket }, ready: { value: ready } },
+        pocket: { value: pocket }, ready: { value: ready }, fireArt: { value: art ?? null }, hasFireArt: { value: Boolean(art) } },
     });
   }
 

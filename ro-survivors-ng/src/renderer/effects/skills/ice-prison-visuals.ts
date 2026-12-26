@@ -1,4 +1,4 @@
-import { BufferGeometry, Float32BufferAttribute, FrontSide, Group, InstancedMesh, Mesh, Object3D, ShaderMaterial, type Camera } from 'three';
+import { BufferGeometry, Float32BufferAttribute, FrontSide, Group, InstancedMesh, Mesh, Object3D, ShaderMaterial, type Camera, type Texture } from 'three';
 import { impactGroundMark, ImpactParticles, IMPACT_GRAIN, type ImpactGround } from './impact-vfx';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
@@ -32,6 +32,8 @@ const ICE_VERTEX = `
 const ICE_FRAGMENT = `
   uniform float alpha;
   uniform float shock;
+  uniform bool hasIceArt;
+  uniform sampler2D iceArt;
   varying vec3 cell;
   varying vec3 boundary;
   varying float light;
@@ -42,40 +44,47 @@ const ICE_FRAGMENT = `
     vec3 face=normalize(n);
     float spec=dot(face,normalize(vec3(-.6,.73,.53)))*.5+.5;
     float ramp=clamp(spec*.72+light*.28+cell.y*.1,0.,1.);
-    float low=smoothstep(.49,.53,ramp);
-    float high=smoothstep(.78,.82,ramp);
+    float low=smoothstep(.35,.68,ramp);
+    float high=smoothstep(.66,.93,ramp);
     vec2 p=vec2(cell.x+cell.z*.71,cell.y)*vec2(4.3,4.75);
-    float fog=gritNoise(p*2.6+vec2(cell.z*5.,0.));
+    float cloud=gritNoise(p*2.6+vec2(cell.z*5.,0.));
+    vec2 brush=vec2(.52+(cell.x+cell.z*.64)*.22, .096+cell.y*.79) + vec2(cloud-.5)*.09;
+    // 原作 tex_ice 的雲紋連續穿過晶面，保留天然混濁斑帶。
+    vec3 paper=hasIceArt?texture2D(iceArt,clamp(brush,.03,.97)).rgb:vec3(.48+cloud*.40);
+    float grain=dot(paper,vec3(.32,.53,.15));
+    float fog=mix(cloud, grain, .67);
     float thread=(1.-smoothstep(.025,.12,fractures(p+vec2(fog,gritNoise(p+11.))*.5)));
     float outline=min(min(boundary.x,boundary.y),boundary.z);
     float seam=1.-smoothstep(.009,.041,outline);
     float fresnel=1.-max(dot(face,normalize(eye)),0.);
     float edge=smoothstep(.62,.74,fresnel);
     float core=pow(max(0.,1.-abs(p.x-.8)*.43),2.)*smoothstep(.17,.36,cell.y)*(.46+fog*.54);
-    vec3 shadow=vec3(.035,.079,.19)+vec3(.018,.055,.10)*fog;
-    vec3 cobalt=mix(shadow,vec3(.057,.34,.69),low);
-    cobalt=mix(cobalt,vec3(.41,.82,1.),high);
-    cobalt+=vec3(.10,.32,.46)*core*(.24+.66*low);
-    cobalt=mix(cobalt,vec3(.55,.91,1.),thread*(.16+shock*.48));
-    // 暗線保留完整外型，斜面在暗線內側形成白色銳邊。
-    cobalt=mix(cobalt,vec3(.82,.97,1.),clamp(seam*(.39+low*.61)+edge*.59+shock*.44,0.,1.));
-    cobalt=mix(cobalt,vec3(.023,.068,.16),1.-smoothstep(.0,.011,outline));
-    gl_FragColor=vec4(cobalt,alpha);
+    vec3 shadow=vec3(.075,.102,.153)+vec3(.12,.13,.15)*fog;
+    vec3 ice=mix(shadow,vec3(.28,.39,.47),low);
+    ice=mix(ice,vec3(.65,.75,.79),high*.91);
+    ice+=vec3(.17,.23,.24)*core*(.25+.75*low);
+    ice=mix(ice,vec3(.64,.78,.85),thread*(.25+shock*.42));
+    // 銳邊只保留在迎光與最外緣。較暗的裂紋接續不同晶面。
+    ice+=vec3(.13,.17,.20)*(grain-.52);
+    float hairline=seam * smoothstep(.59,.91,ramp)*grain*.33;
+    ice=mix(ice,vec3(.88,.96,.97),clamp(hairline+edge*.48+shock*.42,0.,1.));
+    ice=mix(ice,vec3(.088,.12,.18),smoothstep(.93,1.,fresnel)*.57);
+    gl_FragColor=vec4(ice,alpha);
   }
 `;
 
 /** 建造不等高晶面。外殼接近不透明，折光只加在晶面內部。 */
-function glacialSpire(group: Group, width: number, height: number, seed: number, alpha: number): Mesh<BufferGeometry, ShaderMaterial> {
+function glacialSpire(group: Group, width: number, height: number, seed: number, alpha: number, art?: Texture | null): Mesh<BufferGeometry, ShaderMaterial> {
   const vertices: number[] = [];
   const facets: number[] = [];
   const edges: number[] = [];
   const shape = [1, .68, .95, .79, 1.03, .74];
   const base = shape.map((width, i) => {
-    const a = i * Math.PI / 3;
+    const a = (i + ((seed * 3 + i * 11) % 7 - 3) * .062) * Math.PI / 3;
     return [Math.cos(a) * width * .48, 0, Math.sin(a) * width * .54];
   });
   const shoulder = shape.map((width, i) => {
-    const a = (i + .11) * Math.PI / 3;
+    const a = (i + ((seed * 5 + i * 7) % 8 - 2) * .055) * Math.PI / 3;
     return [Math.cos(a) * width + .18, .39 + ((i * 3 + seed) % 7) * .057, Math.sin(a) * width - .11];
   });
   const apex = [.38 - seed % 3 * .14, 1, -.21 + seed % 5 * .087];
@@ -100,7 +109,7 @@ function glacialSpire(group: Group, width: number, height: number, seed: number,
   const mesh = new Mesh(geometry, new ShaderMaterial({
     vertexShader: ICE_VERTEX, fragmentShader: ICE_FRAGMENT, side: FrontSide,
     transparent: true, depthWrite: false, depthTest: false, forceSinglePass: true,
-    uniforms: { alpha: { value: alpha }, shock: { value: 0 } },
+    uniforms: { alpha: { value: alpha }, shock: { value: 0 }, iceArt: { value: art ?? null }, hasIceArt: { value: Boolean(art) } },
   }));
   mesh.scale.set(width, height, width);
   mesh.userData['wizardAlpha'] = alpha;
@@ -110,8 +119,8 @@ function glacialSpire(group: Group, width: number, height: number, seed: number,
 }
 
 /** 建造一個有體積的碎片批次。所有碎片共用晶面材質和一個繪製呼叫。 */
-function glacialDebris(group: Group): InstancedMesh<BufferGeometry, ShaderMaterial> {
-  const template = glacialSpire(group, 1, 1, 2, .96);
+function glacialDebris(group: Group, art?: Texture | null): InstancedMesh<BufferGeometry, ShaderMaterial> {
+  const template = glacialSpire(group, 1, 1, 2, .96, art);
   template.removeFromParent();
   const chips = new InstancedMesh(template.geometry, template.material, 15);
   chips.userData['wizardAlpha'] = .96;
@@ -151,15 +160,15 @@ function scatterGlacialDebris(chips: ReturnType<typeof glacialDebris>, pose: Obj
 /** 晶柱在預備後段加速夾合，接觸停住後炸成落地滑行的冰片。 */
 export function addIcePrisonVisual(
   group: Group, ground: WizardGround, x: number, y: number, radius: number, closing: boolean, camera?: Camera,
-  player?: { readonly x: number; readonly y: number },
+  player?: { readonly x: number; readonly y: number }, iceArt?: Texture | null,
 ): WizardEffectMotion {
   const mark = impactGroundMark(group, ground, x, y, radius * 1.33, 'frost');
   mark.name = 'ice-prison-seal';
   const pillars = DIRECTIONS.map((angle, index) => {
     const pillar = new Group();
     const height = [196, 186, 178, 213][index]!;
-    const body = glacialSpire(pillar, 51, height, index, 1);
-    const side = glacialSpire(pillar, 29, height * .63, index + 4, 1);
+    const body = glacialSpire(pillar, 51, height, index, 1, iceArt);
+    const side = glacialSpire(pillar, 29, height * .63, index + 4, 1, iceArt);
     side.position.set(Math.cos(angle + .54) * 39, 0, Math.sin(angle + .54) * 39);
     side.rotation.z = Math.cos(angle) * .26;
     body.rotation.y = angle + .49;
@@ -168,7 +177,7 @@ export function addIcePrisonVisual(
     return { pillar, angle, body, side };
   });
   const particles = closing ? undefined : new ImpactParticles(group, 'frost', camera);
-  const chips = closing ? undefined : glacialDebris(group);
+  const chips = closing ? undefined : glacialDebris(group, iceArt);
   const shardPose = new Object3D();
   return (progress, reduced) => {
     const rise = reduced ? 1 : Math.min(1, progress * 2.25);
@@ -202,10 +211,10 @@ export function addIcePrisonVisual(
 
 /** 以低透明晶面包覆確實定身的敵人。角色與傷害數字仍畫在這層之前。 */
 export function addIcePrisonEnemyVisual(
-  group: Group, ground: WizardGround, x: number, y: number, radius: number,
+  group: Group, ground: WizardGround, x: number, y: number, radius: number, iceArt?: Texture | null,
 ): WizardEffectMotion {
   const width = Math.min(43, Math.max(radius + 8, 25));
-  const shell = glacialSpire(group, width, 101, 2, .52);
+  const shell = glacialSpire(group, width, 101, 2, .52, iceArt);
   shell.name = 'ice-prison-enemy-shell';
   shell.position.set(x, ground(x, y), y);
   return (progress, reduced) => {

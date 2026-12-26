@@ -1224,7 +1224,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
     }
 
     /** 依素材網址共用場景貼圖。索引缺少指定素材時回傳空值。 */
-    private fileTexture(id: string): THREE.Texture | null {
+    protected fileTexture(id: string): THREE.Texture | null {
       const url = resolveManifestFxTextureUrl(this.manifest, id);
       if (!url) return null;
       let texture = this.textures.get(url);

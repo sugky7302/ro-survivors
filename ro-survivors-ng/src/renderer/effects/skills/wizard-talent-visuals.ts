@@ -1,4 +1,4 @@
-import { type Camera, Group, InstancedMesh, Mesh, ShaderMaterial } from 'three';
+import { type Camera, Group, InstancedMesh, Mesh, ShaderMaterial, type Texture } from 'three';
 import { addDoublePageChantVisual, addDoublePageContactVisual } from './double-page-chant-visuals';
 import { addIcePrisonEnemyVisual, addIcePrisonVisual } from './ice-prison-visuals';
 import { addThunderIceNeedleVisual } from './thunder-ice-needle-visuals';
@@ -33,7 +33,8 @@ export class WizardTalentVisuals {
   private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   /** 借用地形取樣。每個效果自行管理網格資源。 */
-  constructor(private readonly parent: Group, private readonly ground: WizardGround, private readonly camera?: Camera) {}
+  constructor(private readonly parent: Group, private readonly ground: WizardGround, private readonly camera?: Camera,
+    private readonly iceArt?: () => Texture | null) {}
 
   /** 消化一筆辨識到的事件。回傳 false 時由宿主繼續交給原本的技能圖層。 */
   add(event: WizardVisualEvent, player?: { readonly x: number; readonly y: number }): boolean {
@@ -50,10 +51,10 @@ export class WizardTalentVisuals {
             this.release(opening.group);
           }
         }
-        motion = addIcePrisonVisual(group, this.ground, x, y, radius, fx === 'fx_trial_ice_prison_close', this.camera, player);
+        motion = addIcePrisonVisual(group, this.ground, x, y, radius, fx === 'fx_trial_ice_prison_close', this.camera, player, this.iceArt?.());
         break;
       case 'fx_trial_ice_prison_enemy':
-        motion = addIcePrisonEnemyVisual(group, this.ground, x, y, radius);
+        motion = addIcePrisonEnemyVisual(group, this.ground, x, y, radius, this.iceArt?.());
         break;
       case 'fx_trial_thunder_ice_needle':
         motion = addThunderIceNeedleVisual(group, this.ground, x, y,

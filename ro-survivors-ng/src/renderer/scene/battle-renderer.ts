@@ -42,8 +42,8 @@ export function bindBattleRenderer(
     constructor(...args: ConstructorParameters<typeof MageVisuals>) {
       super(...args);
       const [group, , ground, camera] = args;
-      this.wizardTalents = new WizardTalentVisuals(group, ground, camera);
-      this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera);
+      this.wizardTalents = new WizardTalentVisuals(group, ground, camera, () => this.fileTexture('tex_ice'));
+      this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, () => this.fileTexture('tex_bigbang'));
     }
 
     /** 讀取正式紙娃娃正在使用的位置，讓砸擊尾跡從角色朝實際接觸點展開。 */
