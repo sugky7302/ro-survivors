@@ -18,7 +18,7 @@ import type { CharacterV1 } from '@game/characters';
 import { buildPaperdollLook } from '@web/adapters/manage-cosmetics';
 import {
   AssetManifestService, drawSlotPreview, loadPaperdollEquipment, loadPaperdollBodyAndHead,
-  loadSpriteAsset, measurePreview, type MeasuredPreview,
+  loadSpriteAsset, measurePreview, PaperdollPreviewSurface, type MeasuredPreview,
 } from '@web/adapters/assets';
 
 /** 角色選擇欄位預覽：照原作 jA() 面向正面（方向 0），含裝備與外觀圖層，選取時播放待機戰鬥／行走動作。 */
@@ -37,7 +37,6 @@ import {
     }
     canvas {
       display: block;
-      image-rendering: pixelated;
       max-width: var(--slot-preview-max-width, 100%);
       max-height: 100%;
       width: auto;
@@ -57,6 +56,8 @@ export class SlotCharacterPreviewComponent {
   private readonly zone = inject(NgZone);
   private readonly destroy = inject(DestroyRef);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
+  private preview?: PaperdollPreviewSurface;
+  private frameIndex = 0;
   private readonly loaded = signal<MeasuredPreview | null>(null);
   private readonly deps = computed(() => ({
     character: this.character(),
@@ -97,6 +98,14 @@ export class SlotCharacterPreviewComponent {
 
     afterNextRender(() => {
       const view = this.document.defaultView;
+      const canvas = this.canvas()?.nativeElement;
+      if (canvas) {
+        const preview = new PaperdollPreviewSurface(canvas,
+          () => this.draw(this.loaded(), this.selected(), this.frameIndex));
+        this.preview = preview;
+        this.draw(this.loaded(), this.selected(), this.frameIndex);
+        this.destroy.onDestroy(() => preview.dispose());
+      }
       if (!view || view.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       this.zone.runOutsideAngular(() => {
         const start = performance.now();
@@ -116,6 +125,8 @@ export class SlotCharacterPreviewComponent {
   /** 將目前欄位的選取狀態交給預覽繪製器。 */
   private draw(sprite: MeasuredPreview | null, selected: boolean, frameIndex: number): void {
     const canvas = this.canvas()?.nativeElement;
-    if (canvas) drawSlotPreview(canvas, sprite, selected, frameIndex);
+    this.frameIndex = frameIndex;
+    this.preview?.setAppearance(sprite);
+    if (canvas) drawSlotPreview(canvas, sprite, selected, frameIndex, this.preview);
   }
 }

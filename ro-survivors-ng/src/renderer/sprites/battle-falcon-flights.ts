@@ -1,7 +1,7 @@
 import { getSpriteFrameEntry } from './paperdoll-layers';
 import { paperdollDirection } from './paperdoll-animation';
 import type { BattleEvent, BattleState, FalconFlightEvent } from '@game/presentation';
-import { paperdollFrameRect, placePaperdollBillboard } from './paperdoll-billboard';
+import { paperdollFrameRect, placePaperdollBillboard, type PlayerPaperdollTextures } from './paperdoll-billboard';
 import { SpriteBillboard } from './sprite-billboard';
 import type { PaperdollLayer } from '../resources/paperdoll.types';
 import type { SpriteAsset } from '../resources/sprite.types';
@@ -82,12 +82,11 @@ export function bindBattleFalconFlights(services: BattleRenderServices) {
     /** 套用當幀飛行事件，回傳是否必須暫時省略肩上圖層。 */
     render(
       state: BattleState, asset: SpriteAsset, events: readonly BattleEvent[], shoulder: PaperdollLayer | undefined,
-      camera: Camera, cameraYaw: number,
+      camera: Camera, cameraYaw: number, textures: PlayerPaperdollTextures,
     ): boolean {
       for (const event of events) {
         if (event.type !== 'falcon_flight') continue;
         const billboard = new SpriteBillboard(asset.image, 1);
-        billboard.setTexture(asset.image);
         billboard.object3d.name = 'falcon-flight';
         billboard.object3d.renderOrder = 15;
         this.scene.add(billboard.object3d);
@@ -114,7 +113,7 @@ export function bindBattleFalconFlights(services: BattleRenderServices) {
         const blend = pose.phase === 'back' && shoulder ? pose.progress : 0;
         const dx = (shoulder?.dx ?? 0) * blend;
         const dy = -pose.lift * (1 - blend) + (shoulder?.dy ?? 0) * blend;
-        billboard.setFrame(paperdollFrameRect(frame, dx, dy));
+        textures.draw(billboard, asset, paperdollFrameRect(frame, dx, dy));
         placePaperdollBillboard(billboard.object3d, camera, pose.x, this.groundAt(pose.x, pose.y), pose.y, 10);
       }
       return this.flying.size > 0;

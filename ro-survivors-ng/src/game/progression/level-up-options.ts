@@ -4,7 +4,7 @@ import {
 } from '../characters/stats/passive-upgrade';
 import { RARITY_UPGRADE_MULTS } from '../combat/battle-constants';
 import { RUN_LEVEL_CARD_CHOICES } from '../combat/combat.constants';
-import { RARITIES } from '../items';
+import { RARITIES, RarityIndex } from '../items';
 import type { WeaponType } from '../items/item-identifiers';
 import type { JobId } from '../jobs/job.constants';
 import { getStartSkill } from '../jobs/jobs.rules';
@@ -220,7 +220,7 @@ function upgradeChoice(slot: RuntimeSkillSlot, upgrade: SkillUpgradeEntry, ctx: 
       effect: upgrade.effect,
       effectArgs: upgrade.effectArgs,
       focused: ctx.focusedIds.has(slot.id),
-      badgeKey: RARITIES[upgrade.rarity]?.name ?? 'Común',
+      badgeKey: RARITIES[upgrade.rarity]?.name ?? RARITIES[RarityIndex.Common].name,
       subKey: 'skill.picker.level',
       lines: [{ part: { aspect: upgrade.aspect, amount: upgrade.amount, text: upgrade.effect, textArgs: upgrade.effectArgs }, current: (slot.mods as unknown as Record<string, number>)[upgrade.aspect] ?? 0, base: 0 },
         ...(upgrade.extraTargets ? [{ part: { aspect: 'count', amount: upgrade.extraTargets }, current: slot.mods.count, base: 0 }] : []),
@@ -285,7 +285,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       icon: spec.icon,
       passiveBonuses: bonuses,
       focused: ctx.focusedIds.has(passiveId),
-      badgeKey: RARITIES[rarity]?.name ?? 'Común',
+      badgeKey: RARITIES[rarity]?.name ?? RARITIES[RarityIndex.Common].name,
       subKey: 'skill.picker.level',
       lines,
     });
@@ -329,7 +329,7 @@ export function buildThresholdChoice(ctx: LevelPickerRollContext): BattlePickerC
       amount: 0,
       effect: card.effect,
       focused: ctx.focusedIds.has(slot.id),
-      badgeKey: RARITIES[card.rarity]?.name ?? 'Común',
+      badgeKey: RARITIES[card.rarity]?.name ?? RARITIES[RarityIndex.Common].name,
       subKey: 'skill.picker.level',
       lines: [{ part: { aspect: 'effect', amount: 0, text: card.effect }, current: 0, base: 0 }],
     };
@@ -359,7 +359,7 @@ export function buildEvolutionChoice(ctx: LevelPickerRollContext): BattlePickerC
     effect: EVOLVE_EFFECT,
     effectArgs: { partner: second.id },
     focused: ctx.focusedIds.has(first.id),
-    badgeKey: RARITIES[EVOLVE_RARITY]?.name ?? 'Común',
+    badgeKey: RARITIES[EVOLVE_RARITY]?.name ?? RARITIES[RarityIndex.Common].name,
     subKey: 'skill.picker.level',
     lines: [{ part: { aspect: 'effect', amount: 0, text: EVOLVE_EFFECT, textArgs: { partner: second.id } }, current: 0, base: 0 }],
   };

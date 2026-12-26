@@ -126,7 +126,7 @@ it.each([
   expect(overtime.monsters.find((m) => m.defId === boss)?.enraged).toBe(false);
   expect(overtime.summary).toBeNull();
   expect(events.filter((event) => event.type === 'announce')).toEqual([
-    { type: 'announce', key: '¡Se acabó el tiempo! Lluvia de meteoritos' },
+    { type: 'announce', key: 'battle.ui.meteorShowerStarted' },
   ]);
 });
 

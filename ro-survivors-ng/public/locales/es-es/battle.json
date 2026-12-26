@@ -150,6 +150,10 @@
     "cuadroDeDano": "Cuadro de daño",
     "rankN": "Rango {n}",
     "freeChest": "¡Cofre gratis!",
+    "chestBanked": "Cofre guardado en Subidas",
+    "freeChestBanked": "¡Cofre gratis! Guardado en Subidas",
+    "monsterAppeared": "¡{name} ha aparecido!",
+    "meteorShowerStarted": "¡Se acabó el tiempo! Lluvia de meteoritos",
     "nameLine": "{name}: «{line}»",
     "fury": "¡Furia!",
     "nameIsEnraged": "¡{name} se enfurece!",
@@ -330,6 +334,14 @@
     "youReSoGoodAtThis": "¡Qué bien se te da esto!"
   },
   "story": {
+    "castleElite": {
+      "nadia": "Nadia",
+      "nadiaLine": "Seis orcos y uno grande. Me quedo con los de la izquierda.",
+      "matthias": "Padre Matthias",
+      "matthiasLine": "Aguanta. Odín todavía no ha terminado contigo.",
+      "aldric": "Sir Aldric",
+      "aldricLine": "¡Ahora, todos a la vez!"
+    },
     "awakeningCall": "Antes de ir a Geffen, deja que despierte el poder que llevas dentro.",
     "awakeningGift": "Has despertado. Puedes aprender una habilidad más y alcanzar el nivel de oficio 100.",
     "selene": "Selene",
@@ -1411,6 +1423,9 @@
     "charge": "Carga del tritón"
   },
   "bossAttack": {
+    "krakenTentacles": "¡Tentáculos del Kraken!",
+    "sprout": "¡Brotad!",
+    "callGuards": "¡Guardias!",
     "lordStrike": "Golpe del señor",
     "darkMeteors": "Meteoros oscuros",
     "darkWave": "Ola de oscuridad",

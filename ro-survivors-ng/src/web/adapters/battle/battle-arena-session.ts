@@ -169,10 +169,9 @@ export class BattleArenaSession {
     return this.options.config.stageId;
   }
 
-  /** 把當前顯示與音效偏好交給已建立的資源。 */
+  /** 把當前畫面設定交給已建立的場景及排程器。 */
   applyPreferences(): void {
     const prefs = this.preferences();
-    this.battleSfx.setConfig(prefs);
     this.driver.setFpsLimit(resolveFpsLimit(prefs));
     this.scene?.applyDisplaySettings(prefs);
   }
@@ -217,12 +216,7 @@ export class BattleArenaSession {
     this.manifest = manifest;
     const talentImpact = config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
       config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact : undefined;
-    if (talentImpact) {
-      this.battleSfx.prepareTrialImpact(talentImpact);
-      // WebKit 的觸控點擊允許重新解鎖中斷的音訊環境。只替兩個試玩樣板補解鎖。
-      document.addEventListener('click', () => this.battleSfx.unlockTrialGesture(),
-        { capture: true, passive: true, signal: this.driver.signal });
-    }
+    if (talentImpact) this.battleSfx.prepareTrialImpact(talentImpact);
     for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
     const battleSounds = new Set([
       'hit_sword', 'ef_hit2', 'attack_dagger',

@@ -150,6 +150,10 @@
     "cuadroDeDano": "ダメージ内訳",
     "rankN": "ランク{n}",
     "freeChest": "宝箱が無料!",
+    "chestBanked": "宝箱を「レベルアップ」に保留しました",
+    "freeChestBanked": "宝箱が無料！「レベルアップ」に保留しました",
+    "monsterAppeared": "{name}が出現！",
+    "meteorShowerStarted": "時間切れ！隕石が降ってくる！",
     "nameLine": "{name}: «{line}»",
     "fury": "怒り！",
     "nameIsEnraged": "{name}が激怒した!",
@@ -330,6 +334,14 @@
     "youReSoGoodAtThis": "ほんとに上手だね！"
   },
   "story": {
+    "castleElite": {
+      "nadia": "ナディア",
+      "nadiaLine": "オークが6体と、でかいのが1体。左の連中は私が引き受ける。",
+      "matthias": "マティアス神父",
+      "matthiasLine": "持ちこたえろ。オーディンはまだお前を必要としている。",
+      "aldric": "アルドリック卿",
+      "aldricLine": "今だ、全員でかかれ！"
+    },
     "awakeningCall": "ゲフェンへ向かう前に、あなたの内に眠る力を呼び覚ましましょう。",
     "awakeningGift": "覚醒しました。スキルをもう一つ習得でき、Job Lv 100 まで成長できます。",
     "selene": "セレーネ",
@@ -1411,6 +1423,9 @@
     "charge": "魚人の突進"
   },
   "bossAttack": {
+    "krakenTentacles": "クラーケンの触手！",
+    "sprout": "芽吹け！",
+    "callGuards": "衛兵！",
     "lordStrike": "魔王の一撃",
     "darkMeteors": "闇の隕石",
     "darkWave": "闇の波動",
