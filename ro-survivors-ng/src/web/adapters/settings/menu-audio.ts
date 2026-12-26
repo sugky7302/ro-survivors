@@ -1,6 +1,6 @@
 import { DestroyRef, DOCUMENT, effect, inject, Injectable } from '@angular/core';
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
-import { GameAudio, type BgmId } from '@web/adapters/audio';
+import { BATTLE_SFX, GameAudio, type BgmId } from '@web/adapters/audio';
 import { shouldPlayClickTick } from './click-tick-rules';
 
 const UI_SOUND = 'assets/sounds/ef_coin.wav';
@@ -13,14 +13,20 @@ export class MenuAudio {
   private unlocked = false;
   private lastUiSound = 0;
 
-  /** 在點擊傳入元件前判斷音效，並隨應用程式銷毀解除監聽。 */
+  /** 應用程式啟動時初始化各聲道，並在點擊傳入元件前判斷介面音效。 */
   constructor() {
     const document = inject(DOCUMENT);
     const repository = inject(PlayerPreferencesRepository);
     const view = document.defaultView;
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    effect(() => this.audio.setConfig(repository.preferences()));
+    // 戰鬥頁是延遲載入的。讓戰鬥聲道在出發前就能接到使用者手勢。
+    const battleSfx = inject(BATTLE_SFX);
+    effect(() => {
+      const preferences = repository.preferences();
+      this.audio.setConfig(preferences);
+      battleSfx.setConfig(preferences);
+    });
 
     const visibility = () => this.audio.setHidden(document.hidden || !document.hasFocus());
     document.addEventListener('visibilitychange', visibility, options);
@@ -74,12 +80,6 @@ export class MenuAudio {
   /** 停止目前選單音樂以便換場。 */
   stop(): void {
     this.useTrack(null);
-  }
-
-  /** 讓特效樣板沿用開始按鈕已解鎖的音訊環境。播放器的生命週期仍由選單管理。 */
-  trialBattlePlayer(): GameAudio {
-    this.audio.useTrialImpactMix();
-    return this.audio;
   }
 
   /** 依連續點擊間隔限制介面音效。 */

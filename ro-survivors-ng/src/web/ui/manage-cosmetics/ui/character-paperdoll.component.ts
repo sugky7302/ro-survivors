@@ -17,7 +17,7 @@ import type { GearInstance, WornCosmetics } from '@game/inventory';
 import type { CharacterV1 } from '@game/characters';
 import {
   AssetManifestService, drawEquipmentPreview, loadPaperdollEquipment, loadPaperdollBodyAndHead,
-  loadSpriteAsset, measurePreview, type PreviewSprite,
+  loadSpriteAsset, measurePreview, PaperdollPreviewSurface, type PreviewSprite,
 } from '@web/adapters/assets';
 import { TranslatePipe } from '@web/adapters/locale';
 import { buildPaperdollLook } from '@web/adapters/manage-cosmetics';
@@ -30,8 +30,8 @@ import { buildPaperdollLook } from '@web/adapters/manage-cosmetics';
   template: `
     <canvas
       #canvas
-      [width]="width()"
-      [height]="height()"
+      [style.width.px]="width()"
+      [style.height.px]="height()"
       role="img"
       [attr.aria-label]="'global.character' | translate"
     ></canvas>
@@ -47,8 +47,7 @@ import { buildPaperdollLook } from '@web/adapters/manage-cosmetics';
     canvas {
       display: block;
       max-width: 100%;
-      height: auto;
-      image-rendering: pixelated;
+      object-fit: contain;
     }
     small {
       color: var(--ro-muted);
@@ -69,6 +68,8 @@ export class CharacterPaperdollComponent {
   private readonly zone = inject(NgZone);
   private readonly destroy = inject(DestroyRef);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
+  private preview?: PaperdollPreviewSurface;
+  private frameIndex = 0;
   private readonly sprite = signal<PreviewSprite | null>(null);
   private readonly frame = computed(() => {
     const sprite = this.sprite();
@@ -110,13 +111,17 @@ export class CharacterPaperdollComponent {
     });
 
     effect(() => {
-      // 畫布尺寸屬性變動時瀏覽器會清除畫面，靜態預覽也須重畫。
-      this.width();
-      this.height();
       this.draw(0);
     });
     afterNextRender(() => {
       const view = this.document.defaultView;
+      const canvas = this.canvas()?.nativeElement;
+      if (canvas) {
+        const preview = new PaperdollPreviewSurface(canvas, () => this.draw(this.frameIndex));
+        this.preview = preview;
+        this.draw(this.frameIndex);
+        this.destroy.onDestroy(() => preview.dispose());
+      }
       if (!view || view.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       let frameIndex = 0;
       const timer = this.zone.runOutsideAngular(() =>
@@ -129,6 +134,10 @@ export class CharacterPaperdollComponent {
   /** 畫布可用時套用目前方向和陰影設定。 */
   private draw(frameIndex: number): void {
     const canvas = this.canvas()?.nativeElement;
-    if (canvas) drawEquipmentPreview(canvas, this.frame(), this.direction(), frameIndex, this.showShadow());
+    if (!canvas) return;
+    this.frameIndex = frameIndex;
+    const sprite = this.frame();
+    this.preview?.setAppearance(sprite);
+    drawEquipmentPreview(canvas, sprite, this.direction(), frameIndex, this.showShadow(), this.preview, this.width(), this.height());
   }
 }

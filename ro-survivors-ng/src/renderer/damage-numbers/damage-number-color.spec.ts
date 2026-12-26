@@ -24,10 +24,10 @@ it.each(Object.values(NumberKind))('%s 維持全不透明至指定時點，並�
 
 it('普攻、連擊、星芒和總傷使用獨立曲線，速度以畫面像素每秒取樣', () => {
   const sample = (kind: NumberKind, ms: number) => damageNumberPose(kind, ms, 40, false, false);
-  expect(sample(NumberKind.Normal, 80).scale).toBeCloseTo(1.05);
+  expect(sample(NumberKind.Normal, 80).scale).toBeCloseTo(1.2075);
   expect(sample(NumberKind.Normal, 500)).toMatchObject({ drift: 20, lift: 21.25 });
-  expect(sample(NumberKind.Hit, 60).scale).toBeCloseTo(0.95);
-  expect(sample(NumberKind.Hit, 650).scale).toBeCloseTo(0.5);
+  expect(sample(NumberKind.Hit, 60).scale).toBeCloseTo(1.1875);
+  expect(sample(NumberKind.Hit, 650).scale).toBeCloseTo(0.625);
   for (const ms of [0, 65, 120, 300, 700, 1499, 1500]) {
     expect(sample(NumberKind.Burst, ms)).toEqual(sample(NumberKind.Critical, ms));
   }
@@ -44,4 +44,9 @@ it('普攻、連擊、星芒和總傷使用獨立曲線，速度以畫面像素�
   expect(sample(NumberKind.Total, 70).scale).toBeCloseTo(1.5);
   expect(sample(NumberKind.Total, 600).scale).toBeCloseTo(1.25);
   expect(sample(NumberKind.Total, 1100).lift).toBeCloseTo(42.1667);
+});
+
+it.each([NumberKind.Normal, NumberKind.Hit])('%s 尾段與減少動態模式均放大四分之一', kind => {
+  expect(damageNumberPose(kind, NUMBER_MOTION[kind].life, 0, false, false).scale).toBeCloseTo(0.625);
+  expect(damageNumberPose(kind, 0, 0, false, true).scale).toBeCloseTo(1.25);
 });

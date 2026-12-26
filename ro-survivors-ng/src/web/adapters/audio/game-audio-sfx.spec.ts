@@ -34,6 +34,7 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
   const fetchAudio = vi.fn(() => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) }));
 
   const fakeCtx = {
+    onstatechange: null,
     /** 依測試情境模擬暫停或可播放的環境。 */
     get state() { return contextState; },
     /** 由測試指定起音時間，避免依賴實際時鐘。 */
@@ -178,8 +179,8 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     expect(volGain).toBeDefined();
   });
 
-  it('手勢前不建立音訊 context，手勢後解鎖並播出後續音效', async () => {
-    const activation = { hasBeenActive: false };
+  it('第一下觸控在要求戰鬥音效前解鎖音訊環境', async () => {
+    const activation = { hasBeenActive: false, isActive: false };
     vi.stubGlobal('navigator', { userActivation: activation });
     contextState = 'suspended';
     audio = new GameAudio();
@@ -190,11 +191,90 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     expect(started).toBe(0);
 
     activation.hasBeenActive = true;
-    window.dispatchEvent(new Event('pointerdown'));
-    await audio.playSfx(url);
+    activation.isActive = true;
+    document.dispatchEvent(new Event('touchend'));
     expect(createContext).toHaveBeenCalledTimes(1);
     expect(fakeCtx.resume).toHaveBeenCalledTimes(1);
+    activation.isActive = false;
+    await audio.playSfx(url);
     expect(started).toBe(1);
+  });
+
+  it('前景恢復仍在等待時，點擊重試解鎖並略過中斷期間累積的音效', async () => {
+    const activation = { hasBeenActive: true, isActive: false };
+    vi.stubGlobal('navigator', { userActivation: activation });
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    audio = new GameAudio();
+    const url = 'assets/sounds/poring_die.wav';
+    await audio.playSfx(url);
+
+    let finishResume!: () => void;
+    const blocked = new Promise<void>(resolve => { finishResume = resolve; });
+    vi.mocked(fakeCtx.resume).mockReturnValueOnce(blocked);
+    contextState = 'interrupted' as AudioContextState;
+    window.dispatchEvent(new Event('pageshow'));
+    const missed = [audio.playSfx(url), audio.playSfx(url)];
+
+    activation.isActive = true;
+    document.dispatchEvent(new Event('click'));
+    activation.isActive = false;
+    finishResume();
+    await Promise.all(missed);
+    expect(fakeCtx.resume).toHaveBeenCalledTimes(2);
+    expect(createContext).toHaveBeenCalledTimes(1);
+    expect(started).toBe(1);
+
+    await audio.playSfx(url);
+    expect(started).toBe(2);
+  });
+
+  it('解碼時遇到暫停即略過該音效，恢復後只播放新音效', async () => {
+    audio = new GameAudio();
+    let finishDecode!: (buffer: AudioBuffer) => void;
+    const decoded = new Promise<AudioBuffer>(resolve => { finishDecode = resolve; });
+    let startDecode!: () => void;
+    const decoding = new Promise<void>(resolve => { startDecode = resolve; });
+    vi.mocked(fakeCtx.decodeAudioData).mockImplementationOnce(() => {
+      startDecode();
+      return decoded;
+    });
+    const missed = audio.playSfx('late.wav');
+    await decoding;
+    contextState = 'suspended';
+    finishDecode({} as AudioBuffer);
+    await missed;
+    expect(started).toBe(0);
+
+    document.dispatchEvent(new Event('click'));
+    await audio.playSfx('late.wav');
+    expect(started).toBe(1);
+  });
+
+  it('中斷時取消已排程的聲部並丟棄跨越中斷的解碼結果', async () => {
+    audio = new GameAudio();
+    await audio.playSfx('playing.wav');
+    let finishDecode!: (buffer: AudioBuffer) => void;
+    const decoded = new Promise<AudioBuffer>(resolve => { finishDecode = resolve; });
+    let startDecode!: () => void;
+    const decoding = new Promise<void>(resolve => { startDecode = resolve; });
+    vi.mocked(fakeCtx.decodeAudioData).mockImplementationOnce(() => {
+      startDecode();
+      return decoded;
+    });
+    const missed = audio.playSfx('late.wav');
+    await decoding;
+
+    contextState = 'interrupted' as AudioContextState;
+    fakeCtx.onstatechange?.(new Event('statechange'));
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    document.dispatchEvent(new Event('click'));
+    finishDecode({} as AudioBuffer);
+    await missed;
+    expect(started).toBe(1);
+
+    await audio.playSfx('late.wav');
+    expect(started).toBe(2);
   });
 
   it('音效、環境與介面依各自群組播放，變更音量時即時套用至既有節點', async () => {

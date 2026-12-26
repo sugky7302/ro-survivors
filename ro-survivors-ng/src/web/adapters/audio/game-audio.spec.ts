@@ -107,7 +107,7 @@ describe('GameAudio 失焦靜音', () => {
     audio.playBgm('boss');
     await Promise.resolve();
     expect(el.paused).toBe(true);
-    window.dispatchEvent(new Event('pointerdown'));
+    document.dispatchEvent(new Event('click'));
     expect(el.src).toBe('assets/bgm/boss.mp3');
     expect(el.play).toHaveBeenCalledTimes(3);
     expect(el.paused).toBe(false);
@@ -121,6 +121,7 @@ describe('GameAudio 失焦靜音', () => {
       resume = vi.fn(() => { this.state = 'running'; return Promise.resolve(); });
       close = vi.fn(() => Promise.resolve());
       createGain = () => ({ gain: { value: 1 }, connect: vi.fn() });
+      /** 保留建立的環境，供測試模擬中斷及下一次手勢。 */
       constructor() { contexts.push(this); }
     }
     vi.stubGlobal('AudioContext', FakeContext);

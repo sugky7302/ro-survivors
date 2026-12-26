@@ -110,13 +110,85 @@ describe('暴擊浮字', () => {
     expect(labels().slice(0, count).reduce((sum, v) => sum + Number(v), 0)).toBe(101);
     expect(labels().at(-1)).toBe('101');
     const top = visible()[count - 1]!.position.y;
-    expect(top).toBeCloseTo(60 + (count - 1) * (count > 6 ? 18 : 24) * 1.2);
-    expect(visible().at(-1)!.position.y).toBeCloseTo(top + 36 * 1.2);
+    expect(top).toBeCloseTo(60 + (count - 1) * (count > 6 ? 22.5 : 30) * 1.2);
+    expect(visible().at(-1)!.position.y).toBeCloseTo(top + 40 * 1.2);
     update(650);
     expect(labels()).toEqual(['101']);
     expect(visible()[0]!.position.x).toBe(HIT.x);
     update(450);
     expect(labels()).toEqual([]);
+    numbers.dispose();
+  });
+
+  it('治療、玩家受擊與一般傷害同步套用目前比例，零傷害不顯示', () => {
+    const { numbers, update, visible } = setup();
+    numbers.add({ type: 'heal', x: 0, y: 0, amount: 10 }, '#0f0', 0);
+    numbers.add({ ...HIT, isPlayerTarget: true }, '#f00', 0);
+    numbers.add(HIT, '#fff', 0);
+    numbers.add({ ...HIT, amount: 0 }, '#fff', 0);
+    update(80);
+    expect(visible()).toHaveLength(3);
+    for (const sprite of visible()) expect(sprite.scale.y).toBeCloseTo(40 * 1.2 * 1.2075);
+    numbers.applySettings({ damageNumberScale: 1.8 });
+    update(0);
+    for (const sprite of visible()) expect(sprite.scale.y).toBeCloseTo(40 * 1.8 * 1.2075);
+    numbers.dispose();
+  });
+
+  it('相鄰目標按字形大小避讓，保留各段與總傷且不超出畫面', () => {
+    const { numbers } = setup(true);
+    numbers.add({ ...HIT, amount: 1, numberTargetId: 1 }, '#fff', 0);
+    numbers.add({ ...HIT, x: 120, amount: 4, hitCount: 2, numberTargetId: 2 }, '#fff', 0);
+    numbers.beginFrame(70);
+    numbers.update(true, new Matrix4());
+    const centers: number[] = [];
+    const ctx = { save: vi.fn(), restore: vi.fn(),
+      drawImage: (_image: HTMLCanvasElement, x: number, _y: number, w: number) => centers.push(x + w / 2),
+    } as unknown as CanvasRenderingContext2D;
+    numbers.draw(ctx, 800, 600, x => ({ x, y: 400, scale: 1 }));
+    expect(centers).toHaveLength(4);
+    expect(Math.abs(centers[1]! - centers[0]!)).toBeGreaterThanOrEqual(31.5);
+    for (const center of centers) expect(Math.abs(center - 120)).toBeLessThanOrEqual(39);
+    numbers.dispose();
+  });
+
+  it('手機最大倍率下，邊緣一般字留在畫面內，重疊時垂直避開暴擊字', () => {
+    const { numbers } = setup(true);
+    numbers.applySettings({ damageNumberScale: 1.8 });
+    numbers.add({ ...HIT, amount: 123, x: 5 }, '#fff', 0);
+    numbers.add({ ...HIT, amount: 123, x: 65, crit: true }, '#fff', 0);
+    numbers.update(true, new Matrix4());
+    const centers: number[][] = [];
+    const ctx = { save: vi.fn(), restore: vi.fn(),
+      drawImage: (_image: HTMLCanvasElement, x: number, y: number, w: number, h: number) =>
+        centers.push([x + w / 2, y + h / 2]),
+    } as unknown as CanvasRenderingContext2D;
+    numbers.draw(ctx, 360, 640, x => ({ x, y: 300, scale: 1 }));
+    expect(centers[0]![0]).toBeGreaterThanOrEqual(55 * 1.8 * 1.25 / 2 + 2);
+    expect(Math.abs(centers[0]![1]! - 300)).toBeGreaterThan(72);
+    expect(centers[1]).toEqual(centers[2]);
+    expect(centers[2]).toEqual([65, 300]);
+    numbers.dispose();
+  });
+
+  it.each([320, 640])('畫面高 %i 時，連擊與總傷為戰況列留白，單段字保留原位', height => {
+    const { numbers } = setup(true);
+    numbers.applySettings({ damageNumberScale: 1.8 });
+    numbers.add({ ...HIT, x: 80 }, '#fff', 0);
+    numbers.add({ ...HIT, x: 300, hitCount: 2 }, '#fff', 0);
+    numbers.beginFrame(70);
+    numbers.update(true, new Matrix4());
+    const tops: number[] = [];
+    const ctx = { save: vi.fn(), restore: vi.fn(),
+      drawImage: (_image: HTMLCanvasElement, _x: number, y: number, _w: number, h: number) =>
+        tops.push(y + (h - 32 * 1.8 * 1.25) / 2),
+    } as unknown as CanvasRenderingContext2D;
+    numbers.draw(ctx, 400, height, x => ({ x, y: x === 80 ? 60 : 190, scale: 1 }));
+    expect(tops).toHaveLength(4);
+    expect(tops[0]).toBeCloseTo(60 - 32 * 1.8 * 1.25 / 2);
+    for (const top of tops.slice(1)) expect(top).toBeGreaterThanOrEqual(Math.min(128, height / 4));
+    // 兩段白字與總傷在同一條窄欄內。總傷保留頂端，白字須讓出至少一個字高。
+    for (const top of tops.slice(1, 3)) expect(top - tops[3]!).toBeGreaterThanOrEqual(32 * 1.8 * 1.25);
     numbers.dispose();
   });
 

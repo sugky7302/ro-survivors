@@ -171,7 +171,7 @@ export function tryOpenChest(this: BattlePickupCollection, chest?: RuntimePickup
     this.bankedChestCosts.push(paid);
     this.events.push(
       { type: 'sfx', sound: 'ef_coin', volume: 0.5 },
-      { type: 'loot_message', key: free ? '¡Cofre gratis! Guardado en Subidas' : 'Cofre guardado en Subidas' },
+      { type: 'loot_message', key: free ? 'battle.ui.freeChestBanked' : 'battle.ui.chestBanked' },
     );
   } else {
     if (free) this.events.push({ type: 'loot_message', key: 'battle.ui.freeChest' });
