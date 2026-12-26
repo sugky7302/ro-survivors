@@ -1,9 +1,13 @@
-import { Group, InstancedMesh, Matrix4, Mesh, type MeshBasicMaterial, type ShaderMaterial } from 'three';
+import { CanvasTexture, Group, InstancedMesh, Matrix4, Mesh, type MeshBasicMaterial, type ShaderMaterial } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { iceRootSupport } from './ice-prison-visuals';
+import { NeedleStrAtlas } from './thunder-needle-str';
 import { WizardTalentVisuals } from './wizard-talent-visuals';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 it('六根冰柱各自取樣坡面，合攏後停頓，再由碎冰接續', () => {
   const scene = new Group();
@@ -93,28 +97,40 @@ it('雙頁書採用完整的地表高度，翻頁與火箭分開送出音效', (
   visual.dispose();
 });
 
-it('冰針與主幹在扣血事件的同一繪製影格出現，兩個聲部只交付一次', () => {
-  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+it('原作電光與冰針同格亮起，沿線切換貼圖，兩個聲部只交付一次', () => {
+  const motion = { matches: false };
+  vi.stubGlobal('matchMedia', () => motion);
+  const frames = Array.from({ length: 4 }, (_, i) => ({
+    u: i / 4, v: 0, du: .25, dv: 1, width: 95, height: 256,
+  }));
+  const texture = new CanvasTexture(document.createElement('canvas'));
+  vi.spyOn(NeedleStrAtlas.prototype, 'prepare').mockReturnValue({
+    texture, trunk: frames, field: frames, links: frames, bursts: frames,
+  });
   const layer = new Group();
   const visual = new WizardTalentVisuals(layer, () => 0);
   visual.add({ fx: 'fx_trial_thunder_ice_needle', x: 10, y: 20, radius: 56, durationMs: 710,
     points: [{ x: 10, y: 20 }, { x: 120, y: 70 }, { x: 180, y: 84 }] });
-  const flash = layer.getObjectByName('thunder-needle-hit') as Mesh;
-  expect(flash.geometry.getAttribute('position').count).toBe(169 + 2 * 81);
+  const bolt = layer.getObjectByName('thunder-needle-trunk') as Mesh;
+  const uv = bolt.geometry.getAttribute('uv');
   expect(layer.getObjectByName('thunder-bridge-needle')).toBeDefined();
-  const bolt = layer.getObjectByName('thunder-needle-trunk')!;
   expect(bolt.visible).toBe(true);
-  expect(flash.visible).toBe(true);
-  visual.update(70, 1);
+  expect(uv.getX(0)).toBe(0);
+  visual.update(17, 1);
   expect(visual.drainCues()).toEqual(['battle/talent-needle-ice.wav', 'battle/talent-needle-thunder.wav']);
-  visual.update(421, 1);
-  expect(bolt.visible).toBe(true);
-  expect(flash.visible).toBe(false);
-  expect(visual.drainCues()).toEqual([]);
-  visual.update(150, 1);
+  visual.update(105, 1);
+  expect(uv.getX(0)).toBe(.5);
+  motion.matches = true;
+  visual.update(60, 1);
+  expect(uv.getX(0)).toBe(.25);
+  visual.update(100, 1);
+  expect(uv.getX(0)).toBe(.25);
+  visual.update(153, 1);
   expect(bolt.visible).toBe(false);
+  expect(visual.drainCues()).toEqual([]);
   expect(visual.add({ fx: 'fx_coldbolt', x: 10, y: 20, radius: 40 })).toBe(false);
   visual.dispose();
+  texture.dispose();
   expect(layer.children).toHaveLength(0);
 });
 

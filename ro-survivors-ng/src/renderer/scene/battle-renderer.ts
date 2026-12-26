@@ -42,7 +42,8 @@ export function bindBattleRenderer(
     constructor(...args: ConstructorParameters<typeof MageVisuals>) {
       super(...args);
       const [group, , ground, camera] = args;
-      this.wizardTalents = new WizardTalentVisuals(group, ground, camera, () => readFxQuality() === 'low');
+      this.wizardTalents = new WizardTalentVisuals(group, ground, camera, () => readFxQuality() === 'low',
+        () => this.needleStrSources());
       this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, () => this.fileTexture('tex_bigbang'));
     }
 

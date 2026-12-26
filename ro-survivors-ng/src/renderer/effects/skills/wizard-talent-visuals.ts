@@ -4,6 +4,8 @@ import { DoublePageModelCache } from './double-page-book-model';
 import { addIcePrisonVisual, ICE_PRISON_DISPLAY_MS } from './ice-prison-visuals';
 import { IcePrisonModelCache } from './ice-prison-model';
 import { addThunderIceNeedleVisual, NEEDLE_BOLT_MS } from './thunder-ice-needle-visuals';
+import { NeedleStrAtlas } from './thunder-needle-str';
+import type { StrAnimationAsset } from '../../resources/str.types';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
 /** 冰牢扣血後留給冰柱完成圍合的呈現時間。 */
@@ -51,6 +53,7 @@ interface WizardVisual {
 /** 使用戰場的技能圖層接收天賦事件，離場或效果結束就釋放網格。 */
 export class WizardTalentVisuals {
   private readonly active: WizardVisual[] = [];
+  private readonly needleAtlas = new NeedleStrAtlas();
   private readonly iceModels = new IcePrisonModelCache();
   private readonly bookModels = new DoublePageModelCache();
   private bookTerrain?: WizardCeiling;
@@ -60,7 +63,8 @@ export class WizardTalentVisuals {
 
   /** 借用地形取樣。每個效果自行管理網格資源。 */
   constructor(private readonly parent: Group, private readonly ground: WizardGround, private readonly camera?: Camera,
-    private readonly lowIceQuality: () => boolean = () => false) {}
+    private readonly lowIceQuality: () => boolean = () => false,
+    private readonly needleSources?: () => readonly [StrAnimationAsset, StrAnimationAsset] | undefined) {}
 
   /** 預先載入場景共用的冰柱，不等待下載完成。 */
   preloadIcePrison(): void {
@@ -103,7 +107,8 @@ export class WizardTalentVisuals {
       case 'fx_trial_thunder_ice_needle':
         motion = addThunderIceNeedleVisual(group, this.ground, x, y,
           points.length > 0 ? points : targetX === undefined || targetY === undefined ? [{ x, y }] : [{ x, y }, { x: targetX, y: targetY }],
-          this.iceModels.current, this.camera, this.lowIceQuality());
+          this.iceModels.current, this.camera, this.lowIceQuality(),
+          () => this.needleAtlas.prepare(this.needleSources?.()));
         break;
       case 'fx_trial_double_page_chant': {
         const cast = addDoublePageChantVisual(group, this.ground, x, y, points, this.camera,
@@ -172,6 +177,7 @@ export class WizardTalentVisuals {
     for (const { group } of this.active) if (group.parent) this.release(group);
     this.active.length = 0;
     this.iceModels.dispose();
+    this.needleAtlas.dispose();
     this.bookModels.dispose();
     this.cues.length = 0;
     this.iceCastModel = undefined;
