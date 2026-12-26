@@ -55,9 +55,11 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
     if (coin) coins++;
     const voiceKey = gem ? 'gem-pickup' : coin ? 'zeny-pickup' : event.voiceKey;
     const playbackRate = hitRates?.get(event);
-    // 合成樣本已依畫面安排撞擊與火焰尾段，沿用取消訊號並保留完整音長。
+    // 騎士沿用近戰預留影格，提早送交音訊裝置補償緩衝。其他樣板沿用各自的落點。
+    const knight = event.sound === 'talentTridentImpact' || event.sound === 'talentIronwallImpact';
     const impactTiming = impact && frame.impactAtMs !== undefined
-      ? { audibleAtMs: frame.impactAtMs, signal: frame.signal } : undefined;
+      ? { audibleAtMs: knight ? frame.audibleAtMs : frame.impactAtMs, signal: frame.signal,
+          ...(knight && { allowLateStart: true }) } : undefined;
     void player.playSfx(url, {
       volume: event.volume ?? 1,
       ...(frame.signal && { signal: frame.signal }),

@@ -93,8 +93,7 @@ export class MeleeContactTimeline {
         }
       }
       if (contact.events.length) {
-        audio.push({ events: contact.events.filter(event => !meleeDeathSounds.has(event) &&
-          (event.type !== 'sfx' || (event.sound !== 'talentTridentImpact' && event.sound !== 'talentIronwallImpact'))),
+        audio.push({ events: contact.events.filter(event => !meleeDeathSounds.has(event)),
           audibleAtMs: pending.contactMs + AUDIO_FRAME_OFFSET_MS, impactAtMs: pending.contactMs, signal: this.lifetime.signal,
           ...(duration < 240 && { maxDurationMs: duration * 0.7 }) });
       }
@@ -108,8 +107,7 @@ export class MeleeContactTimeline {
       for (const id of pending.contact.contacts.keys()) this.flashes.set(id, now + FLASH_MS);
       for (const event of pending.contact.events) {
         if (event.type === 'fx' && event.beforeMeleeContact) continue;
-        if (event.type !== 'sfx' || meleeDeathSounds.has(event) ||
-            event.sound === 'talentTridentImpact' || event.sound === 'talentIronwallImpact') visible.push(event);
+        if (event.type !== 'sfx' || meleeDeathSounds.has(event)) visible.push(event);
       }
     }
     this.pending = this.pending.filter(pending => !pending.played || now < pending.endMs);

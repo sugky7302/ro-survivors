@@ -326,6 +326,7 @@ export class BattleArenaSession {
       theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
     ]);
     if (this.driver.signal.aborted || this.scene !== scene) return;
+    if (config.knightTalentTrial === 'ironwall') scene.preloadIronwall(state);
     scene.render(state, [], this.story?.frame, { deltaMs: 0, speed: 1 });
     this.visible.set(true);
     this.hooks.onAppearance(manifest, config.character, parts);
@@ -684,7 +685,7 @@ export class BattleArenaSession {
     for (const impact of presented) {
       if (impact.type !== 'sfx' || !isPaintedTalentSound(impact)) continue;
       const contactAt = performance.now();
-      // 騎士音效在接觸影格提交後立即起音。未來時點的排程會丟棄已過期的播放。
+      // 受擊反打沒有預備時間，在盾破的影格立即起音。冰牢沿用原有的接觸排程。
       const iceTiming = impact.sound === 'talentIcePrisonImpact'
         ? { audibleAtMs: contactAt, impactAtMs: contactAt } : undefined;
       playBattleAudio([impact], { ...sound, ...iceTiming, playerImpact: false, critical: false,

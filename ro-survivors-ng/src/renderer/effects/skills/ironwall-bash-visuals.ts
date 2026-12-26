@@ -1,6 +1,6 @@
 import {
   BoxGeometry, Color, DoubleSide, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Object3D,
-  type Camera, type Texture, ExtrudeGeometry, Group, MathUtils, Mesh, MeshBasicMaterial, Shape, Vector3, type BufferGeometry,
+  type Camera, type ShaderMaterial, type Texture, ExtrudeGeometry, Group, MathUtils, Mesh, MeshBasicMaterial, Shape, Vector3, type BufferGeometry,
 } from 'three';
 import type { BattleEvent, BattlePlayerState } from '@game/presentation';
 import type { BattleDisplaySettings } from '../../scene/battle-render-services';
@@ -81,6 +81,7 @@ export class IronwallBashVisuals {
   }), 15);
   private readonly pose = new Object3D();
   private mark?: ReturnType<typeof impactGroundMark>;
+  private strikeMaterial?: ShaderMaterial;
   private strikeAge = INACTIVE;
   private strikeRadius = 0;
   private readonly held: Group;
@@ -254,6 +255,7 @@ export class IronwallBashVisuals {
   /** 釋放共用幾何及材質，並從場景移除各個實例。 */
   dispose(): void {
     this.clear();
+    this.strikeMaterial?.dispose();
     this.dust.dispose();
     this.rocks.dispose();
     for (const mesh of [this.rocks, this.trail]) {
@@ -273,9 +275,12 @@ export class IronwallBashVisuals {
     this.releaseMark();
     this.strikeAge = 0;
     this.strikeRadius = radius * 2.16;
-    this.mark = impactGroundMark(this.group, this.ground, x, y, this.strikeRadius, 'ember');
+    this.mark = impactGroundMark(this.group, this.ground, x, y, this.strikeRadius, 'ember', 0, this.strikeMaterial);
     this.mark.name = 'ironwall-impact';
-    this.mark.material.fragmentShader = GROUND_STRIKE;
+    if (!this.strikeMaterial) {
+      this.strikeMaterial = this.mark.material;
+      this.strikeMaterial.fragmentShader = GROUND_STRIKE;
+    }
   }
 
   /** 用落點時間驅動閃光、震波及塵土。減少動態時只留下靜態裂紋。 */
@@ -329,7 +334,6 @@ export class IronwallBashVisuals {
     if (!this.mark) return;
     this.mark.removeFromParent();
     this.mark.geometry.dispose();
-    this.mark.material.dispose();
     this.mark = undefined;
   }
 

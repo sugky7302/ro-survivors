@@ -102,12 +102,12 @@ const SURFACE_SHADER = `
   }
 `;
 
-/** 建立遮罩貼合地形的裂痕與局部染色。呼叫端負責釋放此網格。 */
+/** 建立遮罩貼合地形的裂痕與局部染色。呼叫端釋放此網格，也可提供保留至場次結束的材質。 */
 export function impactGroundMark(group: Group, ground: ImpactGround, x: number, y: number,
-  radius: number, surface: ImpactSurface, heading = 0): Mesh<BufferGeometry, ShaderMaterial> {
+  radius: number, surface: ImpactSurface, heading = 0, material?: ShaderMaterial): Mesh<BufferGeometry, ShaderMaterial> {
   const mesh = new Mesh<BufferGeometry, ShaderMaterial>(
     new PlaneGeometry(radius * 2, radius * 2, 12, 12).rotateX(-Math.PI / 2).rotateY(-heading),
-    new ShaderMaterial({ vertexShader: UV_VERTEX, fragmentShader: SURFACE_SHADER,
+    material ?? new ShaderMaterial({ vertexShader: UV_VERTEX, fragmentShader: SURFACE_SHADER,
       transparent: true, depthWrite: false, depthTest: false, side: DoubleSide, forceSinglePass: true,
       uniforms: { frost: { value: surface === 'frost' }, steel: { value: surface === 'steel' }, alpha: { value: 1 }, time: { value: 0 }, iceDetail: { value: 0 } },
     }),

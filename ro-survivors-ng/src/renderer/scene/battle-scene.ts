@@ -273,6 +273,15 @@ export function bindBattleScene(services: BattleRenderServices,
       }
     }
 
+    /** 在試玩畫布顯示前提交一次重槌材質，避免首次接觸等待 GPU 編譯。 */
+    preloadIronwall(state: BattleState): void {
+      const { x, y, facingX, facingY } = state.player;
+      const landing = { x: x + facingX * 65, y: y + facingY * 65 };
+      this.render(state, [{ type: 'fx', fx: 'fx_ironwall_land', ...landing, radius: 55 }],
+        undefined, { deltaMs: 16, speed: 1 });
+      this.ironwallVisuals?.clear();
+    }
+
     /** 等待地圖、掉落物、命中材質及浮字素材就緒。 */
     get ready(): Promise<void> {
       return Promise.all([this.viewport.ready, this.pickups.ready, this.damageNumbers.ready, this.hitPrograms]).then(() => undefined);
