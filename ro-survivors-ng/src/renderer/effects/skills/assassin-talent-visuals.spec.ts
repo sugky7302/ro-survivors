@@ -1,4 +1,4 @@
-import { Group, Mesh, PerspectiveCamera } from 'three';
+import { Group, Mesh, type MeshBasicMaterial, PerspectiveCamera } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { AssassinTalentVisuals } from './assassin-talent-visuals';
 
@@ -32,7 +32,7 @@ describe('刺客接觸特效', () => {
     view.add({ type: 'fx', fx: 'fx_cross_sonic', x: 10, y: 20, angle: 0, radius: 96,
       assassinEcho: { lane: 'right', x: 10, y: 92, fromX: 0, fromY: 0, finale: true } });
     expect(layer.children.slice(0, 5).map(root => root.position.toArray())).toEqual([
-      [10, 22, 20], [10, 22, 20], [10, 25, 20], [10, 21, 20], [10, 13, 20],
+      [10, 22, 20], [10, 22, 20], [10, 25, 20], [10, 22, 20], [10, 22, 20],
     ]);
     const start = layer.children.length;
     expect(view.add({ type: 'fx', fx: 'fx_red_shadow_dash', x: 100, y: 20, angle: Math.PI, radius: 108,
@@ -40,6 +40,35 @@ describe('刺客接觸特效', () => {
     expect(layer.children.slice(start).map(root => Math.round(root.position.x))).toEqual([10, 50, 96, 149]);
     expect(view.add({ type: 'fx', fx: 'fx_bash', x: 0, y: 0, radius: 50 })).toBe(false);
     view.dispose();
+    expect(layer.children).toHaveLength(0);
+  });
+
+  it('八方音速保留已命中的刀光，末刀收勢後才顯示交叉刃和衝擊環', () => {
+    const layer = new Group();
+    const view = new AssassinTalentVisuals(layer, () => 0);
+    const event = { type: 'fx', fx: 'fx_cross_sonic', x: 10, y: 20, radius: 96 } as const;
+    view.add(event);
+    const first = layer.children[0]!;
+    const blade = first.children[0]! as Mesh;
+    blade.geometry.computeBoundingBox();
+    expect(blade.geometry.boundingBox!.max.x).toBeGreaterThan(150);
+    view.update(270, 1);
+    expect((blade.material as MeshBasicMaterial).opacity).toBeCloseTo(0.94);
+    view.update(304, 1);
+    expect(first.parent).toBe(layer);
+    view.add({ ...event, assassinEcho: {
+      lane: 'right', strikeIndex: 7, x: 10, y: 92, fromX: 0, fromY: 0, finale: true,
+    } });
+    const [a, b, ring] = layer.children.slice(-3);
+    view.update(20, 1);
+    expect([a!.visible, b!.visible, ring!.visible]).toEqual([false, false, false]);
+    view.update(100, 1);
+    expect([a!.visible, b!.visible, ring!.visible]).toEqual([true, true, false]);
+    view.update(20, 1);
+    expect(ring!.visible).toBe(true);
+    view.update(330, 1);
+    expect(a!.parent).toBe(layer);
+    view.update(350, 1);
     expect(layer.children).toHaveLength(0);
   });
 

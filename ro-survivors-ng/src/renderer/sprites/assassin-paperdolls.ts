@@ -22,7 +22,7 @@ interface EchoPose {
   readonly layers: Map<string, SpriteBillboard>;
 }
 
-/** 用正式角色圖集繪製刺客分身。每場保留左右分身、一道紅影及最多三道紅影殘像。 */
+/** 用正式角色圖集繪製刺客分身。每場保留八方分身、一道紅影及最多三道紅影殘像。 */
 export class AssassinPaperdolls {
   private readonly poses = new Map<string, EchoPose>();
 
@@ -35,30 +35,18 @@ export class AssassinPaperdolls {
     private readonly textures: PlayerPaperdollTextures,
   ) {}
 
-  /** 接收模擬器的落點。八方音速末刀同時更新兩側分身。 */
+  /** 接收模擬器的落點。八方音速各刀獨立淡出，避免同側新刀提前清除前一刀。 */
   add(event: AssassinFx, now: number): void {
     const echo = event.assassinEcho;
     if (!echo) return;
-    const previous = this.poses.get(echo.lane);
-    this.poses.set(echo.lane, { event, born: now, layers: previous?.layers ?? new Map() });
+    const key = event.fx === 'fx_cross_sonic' ? 'sonic:' + (echo.strikeIndex ?? 0) : echo.lane;
+    const previous = this.poses.get(key);
+    this.poses.set(key, { event, born: now, layers: previous?.layers ?? new Map() });
     if (echo.lane === 'red' && echo.windingMs) {
       for (const delay of [32, 65, 98]) {
         const key = 'red:' + delay;
         this.poses.set(key, { event, born: now, trailDelayMs: delay, layers: this.poses.get(key)?.layers ?? new Map() });
       }
-    }
-    if (echo.finale) {
-      const opposite = echo.lane === 'right' ? 'left' : 'right';
-      const turn = Math.PI * 0.55;
-      const c = Math.cos(turn);
-      const s = Math.sin(turn);
-      const dx = echo.x - event.x;
-      const dy = echo.y - event.y;
-      const sx = echo.fromX - event.x;
-      const sy = echo.fromY - event.y;
-      this.add({ ...event, assassinEcho: { ...echo, lane: opposite, finale: undefined,
-        x: event.x + dx * c - dy * s, y: event.y + dx * s + dy * c,
-        fromX: event.x + sx * c - sy * s, fromY: event.y + sx * s + sy * c } }, now);
     }
   }
 
@@ -72,7 +60,7 @@ export class AssassinPaperdolls {
       const sonic = event.fx === 'fx_cross_sonic';
       const step = echo.strikeIndex ?? 0;
       const windup = echo.windingMs ?? 0;
-      const duration = sonic ? (step === 7 ? 220 : 161) : windup ? windup + (trailDelayMs ? 105 : 90) : 285;
+      const duration = sonic ? (step === 7 ? 260 : 224) : windup ? windup + (trailDelayMs ? 105 : 90) : 285;
       if (age >= duration) {
         for (const layer of layers.values()) layer.dispose();
         this.poses.delete(lane);
@@ -81,8 +69,8 @@ export class AssassinPaperdolls {
       if (!appearance || hidden || (trailDelayMs && (reduced || lowQuality || age < trailDelayMs + 18))) continue;
       const poseAge = Math.max(0, age - trailDelayMs);
       const dashMs = Math.max(22, 57 - step * 5);
-      const progress = reduced ? 1 : sonic ? 0.42 + 0.58 * Math.min(poseAge / dashMs, 1)
-        : !windup ? 1 : Math.min(poseAge / windup, 1);
+      const progress = sonic ? 0.32 * (reduced ? 1 : Math.min(poseAge / dashMs, 1))
+        : reduced || !windup ? 1 : Math.min(poseAge / windup, 1);
       const x = echo.fromX + (echo.x - echo.fromX) * progress;
       const y = echo.fromY + (echo.y - echo.fromY) * progress;
       const { body, head, equipment } = appearance;
@@ -92,11 +80,11 @@ export class AssassinPaperdolls {
       const frame = paperdollAnimationFrame(body.data, action, direction,
         windup ? poseAge : 87 + (reduced || frozen ? 0 : age * 0.72), 190, Boolean(windup));
       const parts = composePaperdollLayers(body, head, equipment, action, direction, frame);
-      const hold = step === 7 ? 66 : 35;
-      const opacity = sonic ? 0.9 * (1 - Math.max(0, age - hold) / (duration - hold))
+      const hold = step === 7 ? 158 : 150;
+      const opacity = sonic ? 0.96 * (1 - Math.max(0, age - hold) / (duration - hold))
         : trailDelayMs ? (0.62 - trailDelayMs / 275) * Math.min(1, (duration - age) / 100)
         : (lane === 'red' ? 0.83 : 0.66) * (windup ? 0.9 : 1 - age / duration);
-      const color = sonic ? lane === 'right' ? 0xe9dfff : 0xffebd1 : trailDelayMs ? 0xe34767 : 0xff1645;
+      const color = sonic ? 0xffffff : trailDelayMs ? 0xe34767 : 0xff1645;
       for (const [i, { role, asset, entry, dx, dy }] of parts.entries()) {
         // 殘像只取頭身兩層。追影最前方的裝備仍由完整紙娃娃繪製。
         if (trailDelayMs && role !== 'body' && role !== 'head') continue;
@@ -108,8 +96,20 @@ export class AssassinPaperdolls {
           this.scene.add(layer.object3d);
           layers.set(role, layer);
           const material = layer.object3d.material as MeshBasicMaterial;
-          // 提亮暗色裝備，讓左右分身在滿場怪物和石地上仍保有角色輪廓。
-          if (!sonic) material.onBeforeCompile = shader => {
+          // 在不透明像素內側描邊，避免把圖集相鄰影格的顏色帶進透明區。
+          if (sonic) material.onBeforeCompile = shader => {
+            shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+              #include <map_fragment>
+              vec2 dx = dFdx(vMapUv) * 1.5;
+              vec2 dy = dFdy(vMapUv) * 1.5;
+              float edge = 1.0 - min(
+                min(texture2D(map, vMapUv + dx).a, texture2D(map, vMapUv - dx).a),
+                min(texture2D(map, vMapUv + dy).a, texture2D(map, vMapUv - dy).a)
+              );
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.24, 1.0), edge * 0.88);
+            `);
+          };
+          else material.onBeforeCompile = shader => {
             shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
               '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, diffuse, 0.42);');
           };

@@ -68,6 +68,8 @@ export function assassinPieceGeometry(shape: Shape, feather?: number): ShapeGeom
 export interface AssassinStampMotion {
   readonly channel?: string;
   readonly delayMs?: number;
+  /** 從中心向外擴張的終點倍率。減少動態時停用。 */
+  readonly expand?: number;
   readonly rise?: number;
   readonly liftAtMs?: number;
   readonly holdMs?: number;

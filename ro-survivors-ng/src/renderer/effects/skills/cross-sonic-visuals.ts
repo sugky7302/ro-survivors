@@ -2,22 +2,22 @@ import { BufferGeometry, Color, Float32BufferAttribute, Path, PlaneGeometry, Sha
 import { polygon, type AssassinFx, type AssassinFxCanvas, type AssassinFxPiece } from './assassin-fx-art';
 
 /** 建立穿過命中點的弧形薄帶。沿刃長與刃寬淡出，讓連斬交疊時仍能辨識白色刃心。 */
-function blade(length: number, width: number, tint: number, offset = 0): BufferGeometry {
+function blade(length: number, width: number, tint: number, bend = 22): BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
   const edge = new Color(tint);
   const segments = 24;
-  const bands = [-1, -0.36, -0.14, 0.14, 0.36, 1];
+  const bands = [-1, -0.58, -0.26, -0.08, 0.08, 0.26, 0.58, 1];
   for (let i = 0; i <= segments; i++) {
     const t = i * 2 / segments - 1;
     const fade = 1 - t * t;
-    const center = offset - 15 * t * t + 5 * t;
+    const center = -bend * t * t + 6 * t;
     for (const [j, band] of bands.entries()) {
       const distance = Math.abs(band);
-      positions.push(length * t, center + width * band * (0.22 + 0.78 * fade), 0);
-      if (distance < 0.2) colors.push(1, 1, 1, Math.min(1, fade * 1.65));
-      else colors.push(edge.r, edge.g, edge.b, distance === 1 ? 0 : fade * 0.77);
+      positions.push(length * t, center + width * band * Math.sqrt(fade), 0);
+      if (distance < 0.1) colors.push(1, 1, 1, Math.min(1, fade * 3.6));
+      else colors.push(edge.r, edge.g, edge.b, distance === 1 ? 0 : Math.min(1, fade * 2) * (distance < 0.3 ? 0.92 : 0.38));
       if (i === 0 || j === 0) continue;
       const p = i * bands.length + j;
       const q = p - bands.length;
@@ -56,28 +56,54 @@ function shockEdge(radius: number, inner: number): Shape {
   return shape;
 }
 
-/** 在每次實際命中時顯示短刀光。末刀保留交叉刃光約 58 毫秒，不暫停戰鬥時鐘。 */
+/** 將同一波碎光合成單一網格。一般刀沿切線噴射，末刀衝擊向四面散開。 */
+function fragments(radial: boolean): BufferGeometry {
+  const points: number[] = [];
+  const colors: number[] = [];
+  const count = radial ? 36 : 13;
+  for (let i = 0; i < count; i++) {
+    const a = radial ? i * 2.4 : Math.sin(i * 7.13) * 0.53;
+    const r = 46 + (i * 41) % (radial ? 149 : 108);
+    const length = 8 + (i * 17) % 30;
+    const width = 1.2 + i % 3;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    for (const [x, y, alpha] of [[r, -width, 0.9], [r + length, 0, 0], [r, width, 0.9]] as const) {
+      points.push(c * x - s * y, s * x + c * y, 0);
+      colors.push(1, 0.92, 0.75, alpha);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 4));
+  return geometry;
+}
+
+/** 以實際命中點疊加八向弧光。末刀只延後交叉刃與衝擊環，命中閃光仍與扣血同步。 */
 export function drawCrossSonic(view: AssassinFxCanvas, event: AssassinFx, lens?: Texture): void {
   const { x, y, angle = 0 } = event;
   const step = event.assassinEcho?.strikeIndex ?? 0;
   const finale = event.assassinEcho?.finale === true;
   const violet = event.assassinEcho?.lane === 'right';
-  const tint = violet ? 0xd5baff : 0xffdf98;
-  const length = Math.min(event.radius, 80 + step * 2.5);
-  const holdMs = finale ? 58 : 23 - step * 2;
-  view.stamp(x, y, 22, finale ? 165 : 126 - step * 7, [
-    { geometry: blade(length * 0.92, 3.5, tint, -7), color: tint, opacity: 0.52 },
-    { geometry: blade(length * 0.69, 2, tint, -12), color: tint, opacity: 0.32 },
-  ], angle, { holdMs: 10, driftX: 24 + step * 2, driftY: 3, detail: true, order: 0.68 });
-  view.stamp(x, y, 22, finale ? 184 : 111 - step * 5, [
-    { geometry: blade(length, finale ? 12 : 8.5, tint), color: 0xffffff, opacity: 1 },
-  ], angle, { holdMs });
-  view.stamp(x, y, 25, finale ? 128 : 68, contact(lens, finale), angle, { holdMs, order: 0.8 });
+  const tint = violet ? 0xbc96ff : 0xffcf72;
+  const length = 172 + step * 3;
+  const order = 0.64 + step * 0.012;
+  // 留下逐漸變淡的刃線，讓首刀在第八刀到達時仍可辨識。
+  view.stamp(x, y, 22, 810, [
+    { geometry: blade(length, 30, tint), color: 0xffffff, opacity: 0.94 },
+  ], angle, { holdMs: 270, order });
+  view.stamp(x, y, 22, 205, [
+    { geometry: fragments(false), color: 0xfff3cf, opacity: 1, additive: true },
+  ], angle, { expand: 1.35, holdMs: 64, detail: true, order: 0.79 });
+  view.stamp(x, y, 25, 105, contact(lens, finale), angle, { holdMs: 35, order: 0.8 });
   if (!finale) return;
-  view.stamp(x, y, 21, 172, [
-    { geometry: blade(length * 0.91, 9, violet ? 0xffdf98 : 0xd5baff), color: 0xffffff, opacity: 0.95 },
-  ], angle + Math.PI * 0.55, { holdMs, order: 0.78 });
-  view.stamp(x, y, 13, 182, [
-    { shape: shockEdge(76, 74.5), color: 0xfff1cf, opacity: 0.46 },
-  ], undefined, { holdMs: 28, detail: true, order: 0.7 });
+  for (const direction of [-1, 1]) {
+    view.stamp(x, y, 22, 480, [
+      { geometry: blade(241, 43, direction === 1 ? 0xffdc86 : 0xc6a4ff, 10), color: 0xffffff, opacity: 1 },
+    ], angle + direction * Math.PI / 4, { delayMs: 30, holdMs: 130, order: 0.76 });
+  }
+  view.stamp(x, y, 22, 430, [
+    { shape: shockEdge(142, 139), feather: 6, color: 0xffe3ad, opacity: 0.8 },
+    { geometry: fragments(true), color: 0xffffff, opacity: 1, additive: true },
+  ], undefined, { delayMs: 130, holdMs: 175, expand: 1.55, detail: true, order: 0.77 });
 }

@@ -13,13 +13,11 @@ interface AssassinImpact {
   readonly y: number;
   readonly radius: number;
   readonly angle: number;
-  readonly strength: number;
   readonly mark: ReturnType<typeof impactGroundMark>;
   readonly particles?: ImpactParticles;
   age: number;
 }
 
-const CROSS = { ground: 0x646e95, debris: 0xd0d6ff, mist: 0x8593c4 };
 const VENOM = { ground: 0x645283, debris: 0xc3ed67, mist: 0x8159ab };
 const SHADOW = { ground: 0x591b2c, debris: 0xe85b6e, mist: 0x78405b };
 
@@ -74,7 +72,7 @@ export class AssassinTalentVisuals {
   /** 顯示已成交的接觸。非刺客事件交回既有技能圖層。 */
   add(event: AssassinFx): boolean {
     switch (event.fx) {
-      case 'fx_cross_sonic': drawCrossSonic(this, event, this.crossLens() ?? undefined); this.impact(event, CROSS, 46 + (event.assassinEcho?.strikeIndex ?? 0) * 3); return true;
+      case 'fx_cross_sonic': drawCrossSonic(this, event, this.crossLens() ?? undefined); return true;
       case 'fx_venom_fangs':
         drawVenomFangs(this, event);
         this.venom.add(event);
@@ -172,7 +170,9 @@ export class AssassinTalentVisuals {
       root.position.copy(anchor);
       if (!reduced) root.position.addScaledVector(drift, Math.max(0, age) / duration);
       root.position.y += -(motion.rise ?? 0) * (1 - rise) + 38 * lift;
-      root.scale.setScalar(motion.rise ? 0.9 + 0.1 * rise : 1);
+      const progress = Math.max(0, age) / (duration - (motion.delayMs ?? 0));
+      const expansion = motion.expand && !reduced ? 0.2 + (motion.expand - 0.2) * (1 - (1 - progress) ** 2) : 1;
+      root.scale.setScalar(motion.rise ? 0.9 + 0.1 * rise : expansion);
       for (const layer of effect.layers) layer.mesh.material.opacity = opacity * layer.opacity * fade * (motion.rise ? rise : 1);
     }
   }
@@ -189,14 +189,13 @@ export class AssassinTalentVisuals {
   }
 
   /** 在接觸點留下短痕。限制粒子批次數，避免連斬與多目標累積。 */
-  private impact(event: AssassinFx, tint: typeof CROSS, radius: number): void {
+  private impact(event: AssassinFx, tint: typeof VENOM, radius: number): void {
     if (this.impacts.length === 4) this.releaseImpact(this.impacts.shift()!);
     const { x, y } = event;
     const mark = impactGroundMark(this.group, this.ground, x, y, radius, 'ember', tint.ground);
     const particles = !this.lowQuality() && !this.reduced?.matches
       ? new ImpactParticles(this.group, 'ember', this.camera, tint) : undefined;
-    const strength = event.fx === 'fx_cross_sonic' ? 0.65 + (event.assassinEcho?.strikeIndex ?? 0) * 0.05 : 1;
-    this.impacts.push({ x, y, radius, angle: event.angle ?? 0, strength, mark, particles, age: 0 });
+    this.impacts.push({ x, y, radius, angle: event.angle ?? 0, mark, particles, age: 0 });
   }
 
   /** 碎片及地面痕跡淡出時與刀光使用相同的暫停規則。 */
@@ -213,7 +212,7 @@ export class AssassinTalentVisuals {
       impact.mark.material.uniforms['time']!.value = t;
       impact.mark.material.uniforms['alpha']!.value = opacity * (1 - t) * 0.52;
       impact.particles?.update(impact.x, impact.y, this.ground, impact.radius, t * 1.7, (t - 0.12) * 1.1,
-        this.lowQuality() ? 0 : opacity * impact.strength * 0.87, this.reduced?.matches === true, impact.angle);
+        this.lowQuality() ? 0 : opacity * 0.87, this.reduced?.matches === true, impact.angle);
     }
   }
 
