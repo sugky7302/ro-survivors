@@ -7,7 +7,6 @@ import { DIFFICULTY_STORAGE_KEY } from '@game/stages';
 import { TranslatePipe } from '@web/adapters/locale';
 import { RunProgress } from '@web/adapters/run-progress';
 import { SETTINGS_KEY } from '@web/adapters/player-settings';
-import { MenuAudio } from '@web/adapters/settings';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
 import { RoButtonDirective } from '@web/ui/controls';
 
@@ -81,7 +80,6 @@ export class WizardTalentsTrialPage {
   protected readonly selected = signal<(typeof CARDS)[number]['id']>('icePrison');
   private readonly router = inject(Router);
   private readonly storage = inject(LOCAL_STORAGE_PORT);
-  private readonly menuAudio = inject(MenuAudio);
   protected readonly resumeTalent = inject(RunProgress).read(WIZARD_TRIAL_CHARACTER_ID)
     ? CARDS.find(card => card.id === this.storage.read(TRIAL_TALENT_KEY))?.id : undefined;
 
@@ -100,7 +98,6 @@ export class WizardTalentsTrialPage {
 
   /** 試玩用網址保留相同的候選卡，續玩時由正式戰鬥讀取對應的記憶體快照。 */
   private openBattle(talent: (typeof CARDS)[number]['id'], resume: boolean): void {
-    if (talent === 'icePrison') this.menuAudio.trialBattlePlayer().unlockTrialGesture();
     void this.router.navigate(['/' + WIZARD_TRIAL_PATH, 'battle'], {
       queryParams: { characterId: WIZARD_TRIAL_CHARACTER_ID, stageId: TRIAL_STAGE, talent, ...(resume && { resume: '1' }) },
     });

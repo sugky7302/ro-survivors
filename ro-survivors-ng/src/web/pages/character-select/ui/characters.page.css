@@ -29,6 +29,9 @@ app-entry-backdrop {
   min-height: 76px;
   margin-block: 20px 24px;
 }
+.character-header:has(app-entry-toolbar.mobile-menu-open) {
+  z-index: 3;
+}
 .brand {
   flex: none;
   --ro-brand-compact-ro-size: 36px;
@@ -415,11 +418,11 @@ dialog [roWindowFooter] button { min-height: 44px; }
     grid-template-columns: 1fr auto;
     gap: 6px 8px;
     min-height: 0;
-    margin-block: 6px 10px;
+    margin-block: 10px 10px;
   }
   .brand { justify-self: start; --ro-brand-compact-ro-size: 30px; --ro-brand-compact-name-size: 11px; }
   app-profile-bar { grid-column: 1 / -1; grid-row: 2; }
-  app-entry-toolbar { grid-column: 2; grid-row: 1; }
+  app-entry-toolbar { grid-column: 2; grid-row: 1; align-self: start; }
   .roster-layout { display: flex; flex-direction: column; padding: 9px; gap: 10px; }
   .selected-panel { order: -1; width: 100%; }
   .hero { min-height: 167px; padding: 8px 7px 8px 10px; grid-template-columns: minmax(0, 1fr) minmax(94px, 29%); }
@@ -510,6 +513,7 @@ dialog [roWindowFooter] button { min-height: 44px; }
   }
   #charselect { padding-bottom: calc(14 * var(--t) + env(safe-area-inset-bottom)); }
   .character-header { margin-block: calc(1.9 * var(--t)) calc(1.55 * var(--t)); gap: calc(1.5 * var(--t)); }
+  app-entry-toolbar { align-self: flex-start; }
   .brand { --ro-brand-compact-ro-size: calc(4.5 * var(--t)); --ro-brand-compact-name-size: calc(1.55 * var(--t)); }
   app-profile-bar { --profile-font: calc(3.1 * var(--t)); --profile-gap: calc(.8 * var(--t)); --profile-portrait: calc(7.8 * var(--t)); }
   .select-window ::ng-deep .ro-title { min-height: calc(9.5 * var(--t)); padding-inline: calc(1.3 * var(--t)); }

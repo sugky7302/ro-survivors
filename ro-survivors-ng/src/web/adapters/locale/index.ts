@@ -1,4 +1,5 @@
 export * from './catalog';
+export { translateDamagePart } from './damage-part';
 export * from './key-catalog';
 export * from './locale';
 export * from './locale-catalog-loader';

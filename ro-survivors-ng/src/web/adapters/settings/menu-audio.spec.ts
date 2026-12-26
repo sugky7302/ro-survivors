@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DEFAULT_PREFERENCES, PlayerPreferencesRepository } from '@web/adapters/player-settings';
-import { GameAudio } from '@web/adapters/audio';
+import { BATTLE_SFX, GameAudio } from '@web/adapters/audio';
 import { MenuAudio } from './menu-audio';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,21 @@ describe('MenuAudio 的按鈕音效', () => {
   afterEach(() => {
     panel?.remove();
     vi.restoreAllMocks();
+  });
+
+  it('啟動時讓戰鬥播放器收到出發前的第一下觸控，並與選單同步音量', () => {
+    const preferences = signal(DEFAULT_PREFERENCES);
+    TestBed.configureTestingModule({ providers: [{
+      provide: PlayerPreferencesRepository, useValue: { preferences },
+    }] });
+    const unlock = vi.spyOn(GameAudio.prototype, 'unlock').mockImplementation(() => undefined);
+    TestBed.inject(MenuAudio);
+    document.dispatchEvent(new Event('touchend'));
+    const battleSfx = TestBed.inject(BATTLE_SFX);
+    expect(unlock.mock.contexts).toContain(battleSfx);
+    preferences.set({ ...DEFAULT_PREFERENCES, muted: true });
+    TestBed.tick();
+    expect(battleSfx.muted).toBe(true);
   });
 
   it('在事件被視窗攔截前，為每種可操作控制項播放一次 tick', () => {
