@@ -1,4 +1,5 @@
 import type { BattleDisplaySettings, BattleRenderServices } from './battle-render-services';
+import { IronwallBashVisuals } from '../effects/skills/ironwall-bash-visuals';
 import { GunpowderBashVisuals } from '../effects/skills/gunpowder-bash-visuals';
 import { bindStagePresentation } from '../stages/registry';
 import { bindBattleDamageNumbers } from '../damage-numbers/battle-damage-numbers';
@@ -33,12 +34,14 @@ export function bindBattleRenderer(
   const MageVisuals = mageSkillVisuals.MageSkillVisuals;
   /** 在共用的技能呈現入口接收武器接觸後交付的火圈。 */
   class BattleSkillVisuals extends MageVisuals {
+    private readonly ironwallBash: IronwallBashVisuals;
     private readonly gunpowderBash: GunpowderBashVisuals;
 
     /** 與現有技能特效共用圖層及可見戰鬥時鐘。 */
     constructor(...args: ConstructorParameters<typeof MageVisuals>) {
       super(...args);
       const [group, manifest, ground, camera] = args;
+      this.ironwallBash = new IronwallBashVisuals(group, ground, camera);
       this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, {
         heat: services.resolveManifestFxTextureUrl(manifest, 'tex_bigbang'),
         flame: services.resolveManifestFxTextureUrl(manifest, 'tex_ring_yellow'),
@@ -50,18 +53,20 @@ export function bindBattleRenderer(
       const [event] = args;
       if (event.fx === 'fx_gunpowder_bash') this.gunpowderBash.add(event.x, event.y, event.radius);
       else if (event.fx === 'fx_gunpowder_bash_ignite') this.gunpowderBash.ignite(event.x, event.y, event.radius);
-      else super.add(...args);
+      else if (!this.ironwallBash.add(event)) super.add(...args);
     }
 
     /** 暫停時沿用技能呈現時鐘，透明度即時套用。 */
     override update(dt: number, opacity: number): void {
       super.update(dt, opacity);
       this.gunpowderBash.update(dt, opacity);
+      this.ironwallBash.update(dt, opacity);
     }
 
     /** 隨場景移除火圈及共用技能特效。 */
     override dispose(): void {
       this.gunpowderBash.dispose();
+      this.ironwallBash.dispose();
       super.dispose();
     }
   }

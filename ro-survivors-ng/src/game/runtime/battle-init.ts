@@ -1,3 +1,4 @@
+import type { KnightTrial } from '../talents/knight-trial';
 import type { PerkId } from '../achievements/achievement-catalog.schema';
 import type { AchievementProgress } from '../achievements/achievement.types';
 import type { CardStatusInflictModifier } from '../cards/card-modifiers.rules';
@@ -78,6 +79,8 @@ export interface BattleInitConfig {
   readonly expeditionPlan?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
   /** 開發試玩使用首級限定卡與四分鐘結算，波次仍由正式關卡供應。 */
   readonly gunpowderBashTrial?: true;
+  /** 只由騎士試玩入口指定局內試玩卡。 */
+  readonly knightTalentTrial?: KnightTrial;
   /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */
   readonly training?: true;
   /** 舊重播和舊快照直接指定 false。 */

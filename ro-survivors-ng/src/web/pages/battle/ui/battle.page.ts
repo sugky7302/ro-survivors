@@ -301,8 +301,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.backToTownWithResumeFailure(wantsResume ? 'blocked' : null);
       return;
     }
-    const config = this.route.snapshot.data['gunpowderBashTrial'] === true
-      ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 } : baseConfig;
+    const trial = query.get('trial');
+    const knightTalentTrial = this.route.snapshot.data['knightTalentTrial'] === true &&
+      (trial === 'trident' || trial === 'ironwall') ? trial : undefined;
+    const config: typeof baseConfig = this.route.snapshot.data['gunpowderBashTrial'] === true
+      ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 }
+      : knightTalentTrial ? { ...baseConfig, knightTalentTrial, seed: 4373 } : baseConfig;
 
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;

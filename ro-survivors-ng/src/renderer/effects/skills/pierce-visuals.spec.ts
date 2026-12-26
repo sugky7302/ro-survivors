@@ -150,6 +150,23 @@ describe('連刺呈現', () => {
     expect(mesh.visible).toBe(false);
   });
 
+  it.each([false, true])('兩道槍影在主刺接觸時才出現，分別通過實際落點。減少動態為 %s', reduced => {
+    const { visuals, mesh, pose, point, target } = fixture();
+    visuals.render([cast(110, hit)], 0, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(reduced ? 0 : 24);
+    const shadows = [-45, 45].map(y => ({ ...hit, part: 'tridentPierce', y }));
+    visuals.render([hit, ...shadows], 110, 6, pose, 1, 'high', reduced);
+    const main = reduced ? 18 : 72;
+    const impact = reduced ? 36 : 120;
+    expect(mesh.geometry.drawRange.count).toBe(main + impact * 3 + 48);
+    shadows.forEach((shadow, index) => {
+      const offset = main + impact + index * (impact + 24);
+      expect(aimAngle(point(offset), point(offset + 5), target(shadow.x, shadow.y))).toBeCloseTo(0, 4);
+    });
+    visuals.render([], 300, 6, pose, 1, 'high', reduced);
+    expect(mesh.visible).toBe(false);
+  });
+
   it('暫停保留影格，恢復時只補實際接觸，離場釋放幾何及材質', () => {
     const { visuals, mesh, pose, parent, buffer } = fixture();
     const geometry = vi.spyOn(mesh.geometry, 'dispose');

@@ -1,3 +1,4 @@
+import { knightTrialCard } from './battle-knight-trial';
 import { elixirBonus } from '../run-items/expedition-items';
 import { maxSkillSlotsForRank } from '../combat/battle-constants';
 import { BattlePickerChoiceKind, type BattlePickerChoice } from '../progression/picker-state';
@@ -56,7 +57,8 @@ export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: (
   });
   const trialCard = this.config.gunpowderBashTrial && firstLevel
     ? gunpowderBashCard(this.config.expeditionPlan, this.skills) : undefined;
-  return trialCard ? [trialCard, ...choices.slice(0, 2)] : choices;
+  const forcedCard = trialCard ?? (firstLevel ? knightTrialCard(this) : undefined);
+  return forcedCard ? [forcedCard, ...choices.slice(0, 2)] : choices;
 }
 
 /** 整手重抽寶箱：最多重骰 {@link CHEST_REROLL_ATTEMPTS} 次，取與目前組合重疊最低的一手。 */
@@ -217,6 +219,14 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
         this.recomputeStats(false);
         const bash = this.skills.find(slot => !slot.isBasic && slot.id === 'bash');
         if (bash) refreshGunpowderBashCooldown(bash);
+        break;
+      }
+      const knightCard = knightTrialCard(this);
+      if (plan && knightCard?.targetId === id && knightCard.id === choice.id) {
+        const pickedTalents = { ...plan.pickedTalents, [id]: 1 };
+        this.config = { ...this.config, expeditionPlan: { ...plan, pickedTalents, knightDemoPending: true },
+          character: { ...this.config.character, talents: pickedTalents } };
+        this.recomputeStats(false);
         break;
       }
       const common = commonTalents.find(key => key === id);

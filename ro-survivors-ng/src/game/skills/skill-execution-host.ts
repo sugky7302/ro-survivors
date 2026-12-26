@@ -150,6 +150,8 @@ export interface SkillExecutionHost {
   readonly skillHitContext?: SkillHitContext;
   /** 單次直接近戰施放的呈現資料，僅由共用接觸入口提供。 */
   readonly meleeContact?: MeleeContact;
+  /** 啟用狂擊武器接觸資料，讓盾在落槌時立起。 */
+  readonly ironwallBash?: true;
   /** 局內已選連動且雙技能可用時，依火圈涵蓋數選取狂擊目標。 */
   readonly gunpowderBashTargets?: SkillExecutionHost['findNearestEnemies'];
   readonly rng: () => number;

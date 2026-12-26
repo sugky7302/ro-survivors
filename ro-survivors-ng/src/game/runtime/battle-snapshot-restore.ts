@@ -1,3 +1,5 @@
+import { knightTrialCard } from './battle-knight-trial';
+import { KNIGHT_TRIALS } from '../talents/knight-trial';
 import {
   connectedWalkablePoints,
   createLcg as createBattleReplayRng, createMulberry32,
@@ -65,7 +67,8 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
 
 /** 還原已通過版本檢查的場次。裝備及技能沿用此局儲存的規則。 */
 export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
-  if (!snapshotSkillsValid(snapshot, config.character, config.testInitialSkills)) throw new Error('續玩技能清單與職階或槽位不符。');
+  const trialSkills = config.knightTalentTrial ? [KNIGHT_TRIALS[config.knightTalentTrial].skill] : undefined;
+  if (!snapshotSkillsValid(snapshot, config.character, config.testInitialSkills ?? trialSkills)) throw new Error('續玩技能清單與職階或槽位不符。');
   const restored = restoreRunSnapshot(snapshot);
   const snap = restored.snapshot;
   const route = snap.fieldRoute && fieldRouteSchema.parse(snap.fieldRoute);
@@ -384,7 +387,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   const choices = hand?.choices.filter(choice => (choice.kind as string) !== 'deity'
     && (hand.source === 'chest' ? choice.kind === 'run_item' : choice.kind !== 'run_item')
     && (choice.kind !== BattlePickerChoiceKind.Talent || isPoolTalent(getTalentById(choice.targetId)) ||
-      (this.config.gunpowderBashTrial && gunpowderBashCard(plan, this.skills)?.id === choice.id))
+      (this.config.gunpowderBashTrial && gunpowderBashCard(plan, this.skills)?.id === choice.id) ||
+      knightTrialCard(this)?.id === choice.id)
     && this.isRunSkillAllowed(choice.targetId)
     && (choice.kind !== 'run_item' || this.resolveRunItemSlot(choice.descriptionKey, choice.targetId)));
   if (hand && choices?.length) {

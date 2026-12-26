@@ -1,3 +1,5 @@
+import { knightTrialPool } from './battle-knight-trial';
+import { KNIGHT_TRIALS } from '../talents/knight-trial';
 import { collectGearTriggers } from '../equipment/gear-effects/gear-triggers';
 import { PracticeTargets } from '../modes/training/practice-targets';
 import { cloneRunData } from '../saves/clone-run-data';
@@ -285,7 +287,11 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   // 固定本局資格。已選效果由局內複本持有，不能改寫城鎮角色。
   const hero = this.config.character;
   const unlocks = normalizeTalentPool(expeditionTalents(hero, hero.expedition?.talentLoadout), hero.promotion ?? hero.job, hero.jobLevel, hero.spec, hero);
-  const talentPool = config.gunpowderBashTrial ? { ...unlocks, [GUNPOWDER_BASH.id]: talentCost(GUNPOWDER_BASH) } : unlocks;
+  const knightTrial = config.knightTalentTrial;
+  const initialSkills = config.testInitialSkills ?? (config.gunpowderBashTrial ? ['bash', 'magnum']
+    : knightTrial ? [KNIGHT_TRIALS[knightTrial].skill] : []);
+  const talentPool = config.gunpowderBashTrial ? { ...unlocks, [GUNPOWDER_BASH.id]: talentCost(GUNPOWDER_BASH) }
+    : knightTrial ? { ...unlocks, ...knightTrialPool(knightTrial, hero.stats.vit, initialSkills) } : unlocks;
   this.config = { ...this.config, character: { ...this.config.character, talents: { ...config.testInitialTalentEffects } } };
   // 1. 計算開場屬性
   this.recomputeStats(true);
@@ -318,7 +324,6 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   }
 
   // 6. 試玩及整合測試可直接以指定主動技能開局。
-  const initialSkills = config.testInitialSkills ?? (config.gunpowderBashTrial ? ['bash', 'magnum'] : []);
   if (initialSkills.length) {
     for (const entry of initialSkills) {
       const id = typeof entry === 'string' ? entry : entry.id;

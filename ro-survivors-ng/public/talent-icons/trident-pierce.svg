@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="sky" cx=".35" cy=".7" r=".8">
+      <stop stop-color="#2786ca"/><stop offset="1" stop-color="#091833"/>
+    </radialGradient>
+    <path id="spear" d="M-3 20 -2 -9 -6 -7 0 -25 6 -7 2 -9 3 20Z"/>
+    <g id="gold" stroke-linejoin="round">
+      <use href="#spear" fill="#ffbf37" stroke="#702b10" stroke-width="2"/>
+      <path d="M0 -23 0 15 -1 -11 -4 -10Z" fill="#fffbd1"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="11" fill="url(#sky)" stroke="#62cffd" stroke-width="2"/>
+  <g transform="translate(32 33) rotate(42)">
+    <use href="#gold" transform="rotate(-35 0 22) translate(0 5)"/>
+    <use href="#gold" transform="rotate(35 0 22) translate(0 5)"/>
+    <use href="#spear" fill="#5cddff" stroke="#0d386b" stroke-width="2" transform="scale(1.25 1.24)"/>
+    <path d="M0 -29 0 22 -2 -14 -5 -12Z" fill="white"/>
+    <path d="M-8 14H8L5 18H-5Z" fill="#fff6b2" stroke="#dd7d14"/>
+  </g>
+</svg>

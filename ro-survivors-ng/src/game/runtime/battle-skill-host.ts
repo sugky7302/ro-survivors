@@ -1,3 +1,4 @@
+import { IRONWALL_BASH } from '../talents/ironwall-bash';
 import { legacyMeleeFeedback, meleeContacts, type MeleeContact } from '../events/melee-contact';
 import { activeMirror, createMirrorImage } from '../skills/mirror-image';
 import { inSkillCone } from '../skills/skill-cone-targets';
@@ -232,6 +233,8 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     aimX: this.aimX,
     aimY: this.aimY,
     ownedSkills: this.skills,
+    ...(this.config.knightTalentTrial === 'ironwall' && this.config.expeditionPlan?.pickedTalents?.[IRONWALL_BASH.id] &&
+      this.skills.some(slot => !slot.isBasic && slot.id === 'bash') && { ironwallBash: true as const }),
     ...(this.config.expeditionPlan?.pickedTalents?.[GUNPOWDER_BASH.id] && hasGunpowderBashSkills(this.skills) && {
       gunpowderBashTargets: (count, reach) => findGunpowderBashTargets(this, count, reach),
     }),

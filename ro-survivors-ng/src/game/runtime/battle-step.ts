@@ -1,3 +1,4 @@
+import { demonstrateKnightTalent } from './battle-knight-trial';
 import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
 import { activeMirror, hitMirror } from '../skills/mirror-image';
 import { ActionEvent } from '@engine';
@@ -156,6 +157,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
   if (!playerStatusMods?.incapacitated) {
     const skillHost = this.buildSkillHost(buffSnap);
+    if (!playerStatusMods?.cannotCastSkills) demonstrateKnightTalent(this, skillHost);
     for (const slot of this.skills) {
       tickSkillSlot(slot, clampedDtMs, skillHost, playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal');
     }

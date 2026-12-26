@@ -69,7 +69,8 @@ export function getState(this: BattleStateView): BattleState {
     radius: PLAYER_COLLISION_RADIUS,
     hp: Math.max(0, Math.round(this.hp)),
     maxHp: this.stats.maxHp,
-    shield: Math.max(0, Math.round(this.shield)),
+    shield: Math.max(0, Math.round(this.shield + (this.config.knightTalentTrial === 'ironwall'
+      ? this.config.expeditionPlan?.ironwall?.capacity ?? 0 : 0))),
     level: this.level,
     exp: Math.floor(this.exp),
     expNext: this.expNext,
