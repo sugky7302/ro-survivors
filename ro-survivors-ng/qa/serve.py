@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RO Survivors QA 靜態伺服器（僅綁定 127.0.0.1，無外部套件相依）。"""
+"""RO Survivors QA 靜態伺服器（預設綁定 127.0.0.1，無外部套件相依）。"""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ EXTRA_MIME_TYPES = {
 
 
 class QaHttpServer(ThreadingHTTPServer):
-    """僅監聽 127.0.0.1 的多執行緒靜態伺服器。"""
+    """預設監聽 127.0.0.1 的多執行緒靜態伺服器。"""
 
     allow_reuse_address = True
     daemon_threads = True
@@ -129,6 +129,9 @@ class QaRequestHandler(SimpleHTTPRequestHandler):
             return candidate
 
         first_segment = rel.split("/", 1)[0]
+        # 開發建置使用未加雜湊的入口。正式建置不提供這個試玩網址。
+        if rel.rstrip("/") in {"dev/assassin-talents", "dev/assassin-talents/battle"} and (self.build_dir / "main.js").is_file():
+            return self.build_dir / "index.html"
         if first_segment in SPA_ROUTES:
             return self.build_dir / "index.html"
 
@@ -191,6 +194,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=f"監聽埠號，0 表示自動分配（預設：{DEFAULT_PORT}）",
     )
     parser.add_argument(
+        "--host",
+        choices=(HOST, "0.0.0.0"),
+        default=HOST,
+        help="監聽位址。使用 0.0.0.0 時允許區域網路裝置連線。",
+    )
+    parser.add_argument(
         "--assets-dir",
         type=Path,
         help="指定素材目錄。release 預設只使用隨網站附帶的素材。",
@@ -246,16 +255,16 @@ def main(argv: list[str] | None = None) -> int:
     handler = partial(QaRequestHandler, build_dir=build_dir, assets_dir=assets_dir,
                       personal_dir=personal_dir)
     try:
-        server = QaHttpServer((HOST, args.port), handler)
+        server = QaHttpServer((args.host, args.port), handler)
     except OSError as error:
         if error.errno == errno.EADDRINUSE:
-            print(f"錯誤：127.0.0.1:{args.port} 已被占用，請更換埠號。", file=sys.stderr)
+            print(f"錯誤：{args.host}:{args.port} 已被占用，請更換埠號。", file=sys.stderr)
         else:
             print(f"錯誤：無法啟動伺服器（{error}）。", file=sys.stderr)
         return 1
 
     actual_port = server.server_port
-    print(f"READY http://{HOST}:{actual_port}/", flush=True)
+    print(f"READY http://{args.host}:{actual_port}/", flush=True)
     print(f"建置目錄：{build_dir}", flush=True)
     print(f"素材目錄：{assets_dir}", flush=True)
 

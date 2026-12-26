@@ -1,0 +1,17 @@
+/** 試玩局的最長時間。場景與波次維持正式關卡。 */
+export const ASSASSIN_TRIAL_MS = 240_000;
+
+/** 刺客試玩的卡片識別碼，與局內快照共用。 */
+export type AssassinTrialId = keyof typeof ASSASSIN_TRIALS;
+
+/** 試玩局以指定招式開場，升級後仍使用正式技能池。 */
+export const ASSASSIN_TRIALS = {
+  cross_sonic: { key: 'crossSonic', starting: ['sonic_blow'], skills: ['sonic_blow'], labels: ['sonicBlow'] },
+  venom_fangs: { key: 'venomFangs', starting: ['venom_knife', 'grimtooth'], skills: ['venom_knife', 'grimtooth'], labels: ['venomKnife', 'grimtooth'] },
+  red_shadow: { key: 'redShadow', starting: [], skills: ['atk_katar'], labels: ['atkKatar'] },
+} as const;
+
+/** 驗證路由提供的試玩識別碼。 */
+export function isAssassinTrialId(value: unknown): value is AssassinTrialId {
+  return typeof value === 'string' && Object.hasOwn(ASSASSIN_TRIALS, value);
+}

@@ -124,7 +124,7 @@ interface BattleSimulationOperations extends BattleSimulator {
   recordSkillDamage(skillId: string, part: string, effectiveDamage: number, hitAmount: number, killed: boolean): void;
   emitPetSpeech(speech: PetSpeechEvent): void;
   /** 發放獎勵並處理擊殺效果。轉換冰箭仍可觸發裝備。 */
-  killMonster(monster: RuntimeMonster, suppressProcs?: boolean, convertedBolt?: boolean, melee?: MeleeContact): void;
+  killMonster(monster: RuntimeMonster, suppressProcs?: boolean, convertedBolt?: boolean, melee?: MeleeContact, preventAdditionalCasts?: boolean): void;
   advanceCharacterJob(gain: number): void;
   updateProjectiles(dtSec: number, dtMs: number, firstNewProjectileId: number): void;
   emitShieldEnd(projectile: RuntimeProjectile): void;

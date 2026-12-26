@@ -199,7 +199,7 @@ export function restorePyramidMonster(monster: RuntimeMonster, raw: unknown): vo
         const tickMs = nonNegativeNumber(layer?.['tickMs']);
         const dps = nonNegativeNumber(layer?.['dps']);
         return typeof source === 'string' && remainingMs > 0 && dps > 0 && tickMs < 500
-          ? [{ source, remainingMs, tickMs, dps }] : [];
+          ? [{ source, remainingMs, tickMs, dps, ...(key === 'poisonLayers' && layer?.['prepaidTick'] === true && { prepaidTick: true as const }) }] : [];
       });
     }
     const sources = snapshotRecord(saved['poisonBySource']);

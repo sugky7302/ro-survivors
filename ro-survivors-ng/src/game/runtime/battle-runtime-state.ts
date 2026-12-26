@@ -270,6 +270,7 @@ export class BattleRuntimeState {
   /** 目前開啟的寶箱的品質加成（詛咒寶箱為 1）。重抽沿用，續玩後歸零。 */
   pendingChestBoost = 0;
   // 實體清單與遞增 ID
+  assassinTrial?: import('./assassin-trial-state').AssassinTrialState;
   nextEntityId = 1;
   readonly monsters: RuntimeMonster[] = [];
   readonly monstersById = new Map<number, RuntimeMonster>();

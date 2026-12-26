@@ -38,6 +38,7 @@ export function resolvePickerCardIcon(
   manifest: AssetManifest | null,
   player?: Pick<BattlePlayerState, 'jobId' | 'weaponItemId'>,
 ): string {
+  if (choice.icon.startsWith('talent-icons/')) return choice.icon;
   if (choice.icon === 'gunpowder_bash') return 'talent-icons/gunpowder-bash.png';
   const isSkill = choice.kind === BattlePickerChoiceKind.NewSkill ||
     choice.kind === BattlePickerChoiceKind.UpgradeSkill || choice.kind === BattlePickerChoiceKind.Passive;

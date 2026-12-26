@@ -15,6 +15,7 @@ import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses } from '../char
 import { TALENT_CATALOG } from '../talents/talents.catalog';
 import { commonTalents, gunpowderBashCard, talentCards } from '../progression/talent-cards';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
+import { currentAssassinCard } from './battle-assassin-trials';
 import { refreshGunpowderBashCooldown } from './battle-gunpowder-bash';
 import { applySkillUpgrade, createRuntimeSkillSlot, isPassiveSkill } from '../skills/skill-executor';
 import { EVOLVE_EFFECT } from '../skills/mechanic-cards.catalog';
@@ -22,7 +23,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickerRolls = Pick<BattleSimulationContext,
-  | 'events' | 'bankedLevels' | 'banishedIds' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'expandedContent'
+  | 'assassinTrial' | 'events' | 'bankedLevels' | 'banishedIds' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'expandedContent'
   | 'focusedIds' | 'healPlayer' | 'level' | 'pendingLevelUps' | 'loadout' | 'nextPassiveBonuses' | 'passiveRanks'
   | 'passives' | 'pendingChestBoost' | 'pendingPicker' | 'perksLeft' | 'phase' | 'recomputeStats' | 'resolveRunItemSlot'
   | 'rng' | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots'
@@ -54,8 +55,8 @@ export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: (
     focusedIds: this.focusedIds,
     rng: rngOverride ?? this.rng,
   });
-  const trialCard = this.config.gunpowderBashTrial && firstLevel
-    ? gunpowderBashCard(this.config.expeditionPlan, this.skills) : undefined;
+  const trialCard = firstLevel ? currentAssassinCard(this) ??
+    (this.config.gunpowderBashTrial ? gunpowderBashCard(this.config.expeditionPlan, this.skills) : undefined) : undefined;
   return trialCard ? [trialCard, ...choices.slice(0, 2)] : choices;
 }
 
@@ -209,6 +210,10 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
     case BattlePickerChoiceKind.Talent: {
       const plan = this.config.expeditionPlan;
       const id = choice.targetId;
+      if (id === this.config.assassinTrial && currentAssassinCard(this)?.id === choice.id) {
+        this.assassinTrial = { demo: true, venomSpent: [] };
+        break;
+      }
       if (id === GUNPOWDER_BASH.id) {
         if (!this.config.gunpowderBashTrial || !plan || gunpowderBashCard(plan, this.skills)?.id !== choice.id) return;
         const pickedTalents = { ...plan.pickedTalents, [id]: 1 };

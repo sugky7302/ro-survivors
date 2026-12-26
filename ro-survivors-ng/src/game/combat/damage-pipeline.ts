@@ -225,6 +225,8 @@ export interface DotLayer {
   readonly dps: number;
   remainingMs: number;
   tickMs: number;
+  /** 已由毒牙提前結算的下一個完整週期。 */
+  prepaidTick?: true;
 }
 
 /** 只在增減層數時刷新畫面摘要。中毒與流血的傷害歸屬仍從各層讀取。 */
@@ -820,6 +822,10 @@ function tickLayers(
     layer.remainingMs -= dt;
     while (layer.tickMs >= interval) {
       layer.tickMs -= interval;
+      if (layer.prepaidTick) {
+        delete layer.prepaidTick;
+        continue;
+      }
       const amount = Math.max(1, Math.round(layer.dps * DOT_TICK_INTERVAL_SEC * multiplier));
       ticks.push({ status: kind, skillId: layer.source, amount, crit: false, bleedHeal: amount * steal });
     }

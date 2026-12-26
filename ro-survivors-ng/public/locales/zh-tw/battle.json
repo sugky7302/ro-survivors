@@ -1634,6 +1634,12 @@
   },
   "damagePart": {
     "gunpowderBash": "火藥狂擊",
+    "crossSonic": "八方音速",
+    "venomFangs": "毒牙拔刃",
+    "venomFangsPoison": "毒牙拔刃提前毒傷",
+    "redShadowCrit": "紅影暴擊追擊",
+    "redShadowFallback": "紅影保底追擊",
+    "redShadowDemo": "紅影示範追擊",
     "bolt": "Bolt",
     "centinela": "哨兵",
     "combustion": "燃燒",

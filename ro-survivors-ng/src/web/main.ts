@@ -8,5 +8,7 @@ declare const ngDevMode: boolean | undefined;
 const startup = (typeof ngDevMode === 'undefined' || ngDevMode) &&
   /^\/dev\/gunpowder-bash(?:\/|$)/.test(location.pathname)
   ? import('./app/gunpowder-bash-trial').then(module => module.launchGunpowderBashTrial())
-  : bootstrapApplication(App, appConfig);
+  : (typeof ngDevMode === 'undefined' || ngDevMode) && /^\/dev\/assassin-talents(?:\/|$)/.test(location.pathname)
+    ? import('./app/assassin-talents-trial').then(module => module.launchAssassinTalentsTrial())
+    : bootstrapApplication(App, appConfig);
 startup.catch((err) => console.error(err));

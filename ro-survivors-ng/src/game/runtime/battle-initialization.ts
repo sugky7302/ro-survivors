@@ -34,11 +34,12 @@ import { createGearEffectState } from '../equipment/gear-effects/gear-effect-sta
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
 import { createWaveSpawnerState, resolveStageScript } from '../spawning/wave-spawner';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
+import { ASSASSIN_TRIALS } from '../talents/assassin-trials';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
-  | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
+  | 'assassinTrial' | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
   | 'charJobDecay' | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'curseDifficultyCache' | 'cheat' | 'chestsOpened' | 'combo'
@@ -318,7 +319,9 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   }
 
   // 6. 試玩及整合測試可直接以指定主動技能開局。
-  const initialSkills = config.testInitialSkills ?? (config.gunpowderBashTrial ? ['bash', 'magnum'] : []);
+  this.assassinTrial = undefined;
+  const initialSkills = config.testInitialSkills ?? (config.assassinTrial ? ASSASSIN_TRIALS[config.assassinTrial].starting
+    : config.gunpowderBashTrial ? ['bash', 'magnum'] : []);
   if (initialSkills.length) {
     for (const entry of initialSkills) {
       const id = typeof entry === 'string' ? entry : entry.id;

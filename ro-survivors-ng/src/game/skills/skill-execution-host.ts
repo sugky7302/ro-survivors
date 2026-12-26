@@ -153,6 +153,8 @@ export interface SkillExecutionHost {
   /** 局內已選連動且雙技能可用時，依火圈涵蓋數選取狂擊目標。 */
   readonly gunpowderBashTargets?: SkillExecutionHost['findNearestEnemies'];
   readonly rng: () => number;
+  /** 開發試玩的自然施放替換。回傳未定義時照常施放。 */
+  castTrialSkill?(slot: RuntimeSkillSlot, host: SkillExecutionHost): boolean | undefined;
   /** 登記自然普攻，並在匠擊就緒時回傳本擊的半徑倍率。 */
   registerArtisanAttack?(): number | undefined;
 

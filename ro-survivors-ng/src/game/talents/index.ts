@@ -1,3 +1,4 @@
+export { ASSASSIN_TRIALS, isAssassinTrialId, type AssassinTrialId } from './assassin-trials';
 export type { TalentBranchDefinition, TalentJobMeta } from './talent-branches.schema';
 export type { TalentAllocationMap } from './talent.types';
 export type { TalentNodeDefinition, TalentSkillMod, TalentStartSkill } from './talents.schema';

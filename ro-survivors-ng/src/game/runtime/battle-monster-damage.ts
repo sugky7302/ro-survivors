@@ -34,10 +34,14 @@ import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
 import { triggerAt } from './battle-gear-triggers';
 import { convertedBoltStats } from './battle-stat-projection';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import type { AssassinBattleHost } from './assassin-battle-host';
+import { beginCrossSonic, CROSS_SONIC_PART } from './battle-cross-sonic';
+import { registerRedShadowHit } from './battle-red-shadow';
+import { strikeVenomFangs, venomFangsPoisonImmune } from './battle-venom-fangs';
 import { burstGunpowderBash, GUNPOWDER_BASH_PART } from './battle-gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
-type BattleMonsterDamage = Pick<BattleSimulationContext,
+type BattleMonsterDamage = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'applyHitStatus' | 'applyEndowSplash' | 'applyMonsterBurn' | 'applyMonsterSignum' | 'applyRawDamageToMonster'
   | 'applyZeroDamageHit' | 'atomHost' | 'bossAttacks' | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost'
   | 'canTargetMonster' | 'coldBoltIceHitEmitted' | 'combo' | 'config' | 'damageLogMap'
@@ -313,6 +317,16 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const amount = this.config.bossPhaseRules
     ? limitBossDamage(monster, rolled.amount, this.elapsedMs, stageId, stageTier) : rolled.amount;
   if (amount <= 0) return;
+  const naturalTrialHit = this.assassinTrial && !params.autoCast && !params.part && !params.hitContext?.copy &&
+    !params.hitContext?.doubleAttack && !params.hitContext?.extraEcho && !params.hitContext?.triggerOrigin;
+  const sonicReach = params.hitFlags?.['crossSonicReach'];
+  if (naturalTrialHit && this.config.assassinTrial === 'cross_sonic' && params.skillId === 'sonic_blow' &&
+      typeof sonicReach === 'number') {
+    beginCrossSonic(this, monster.id, amount, rolled.crit, sonicReach);
+    return;
+  }
+  const venomCast = naturalTrialHit && this.config.assassinTrial === 'venom_fangs' && params.skillId === 'venom_knife'
+    ? params.hitFlags?.['venomFangsCast'] : undefined;
   if (this.config.training && rolled.factors) {
     const auto = params.autoCast || params.hitContext?.suppressEquipmentProcs;
     const echo = params.hitContext?.copy || extraEcho || params.hitContext?.doubleAttack;
@@ -456,7 +470,8 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       hitDamage: baseDamage,
       crit: result.crit,
       skillId: params.skillId,
-      hitFlags: params.hitFlags,
+      hitFlags: typeof venomCast === 'number' && venomFangsPoisonImmune(monster)
+        ? { ...params.hitFlags, poison: 0, poisonDps: 0 } : params.hitFlags,
       stats,
       derived,
       lowHp,
@@ -482,6 +497,15 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }
 
   if (endow) this.applyEndowSplash(monster, params.rawDamage);
+  if (hpBeforeHit > monster.hp && typeof venomCast === 'number') {
+    const angle = params.hitFlags?.['venomFangsAngle'];
+    strikeVenomFangs(this, monster, baseDamage, params.fromX, params.fromY, venomCast,
+      typeof angle === 'number' ? angle : undefined);
+  }
+  if (hpBeforeHit > monster.hp && naturalTrialHit && !suppressProcs && this.config.assassinTrial === 'red_shadow' &&
+      params.isBasic && params.skillId === 'atk_katar') {
+    registerRedShadowHit(this, monster, baseDamage, result.crit);
+  }
   if (triggersGunpowder && contact && hpBeforeHit > monster.hp) {
     burstGunpowderBash(this, contact, hitX, hitY);
   }
@@ -590,7 +614,7 @@ export function applyRawDamageToMonster(
   const display = skillSpec?.damageNumbers;
   // 「連發」標籤的技能有施放群組時，同一目標的多段傷害累計成一個總數。已指定拆段者不受影響。
   const sumHits = !!numberSeries && (display ? 'sumHits' in display : !!skillSpec?.tags.includes('burst'));
-  const hitCount = display && 'hitCount' in display && !numberSeries ? display.hitCount : undefined;
+  const hitCount = display && 'hitCount' in display && !numberSeries && part !== CROSS_SONIC_PART ? display.hitCount : undefined;
   const event: BattleEvent = {
     type: 'damage',
     ...(hitCount && { hitCount }),
@@ -636,7 +660,9 @@ export function applyRawDamageToMonster(
   }
 
   if (killed) {
-    this.killMonster(monster, suppressProcs, convertedBolt, meleeContact);
+    const trialFollowup = !!this.assassinTrial && (part === CROSS_SONIC_PART || part === 'venomFangs' ||
+      part === 'venomFangsPoison' || part?.startsWith('redShadow.'));
+    this.killMonster(monster, suppressProcs, convertedBolt, meleeContact, trialFollowup);
   } else if (this.config.bossPhaseRules && activateBossFury(monster, this.waveState.script.stageTier, this.elapsedMs)) {
     this.bossAttacks.cancel(monster);
   } else {

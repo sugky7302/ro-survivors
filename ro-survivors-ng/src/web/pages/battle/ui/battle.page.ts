@@ -29,6 +29,7 @@ import {
 } from '@game/inventory';
 import { getRarityByIndex } from '@web/shared/rarity';
 import { getMonster } from '@game/monsters';
+import { isAssassinTrialId } from '@game';
 import {
   findLocalTowerReplay, removeOutdatedTowerReplays, readTowerSpeed, saveLocalTowerReplay, writeTowerSpeed,
 } from '@web/adapters/storage/tower';
@@ -301,8 +302,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.backToTownWithResumeFailure(wantsResume ? 'blocked' : null);
       return;
     }
+    const trialTalent = query.get('talent');
     const config = this.route.snapshot.data['gunpowderBashTrial'] === true
-      ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 } : baseConfig;
+      ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 }
+      : this.route.snapshot.data['assassinTrial'] === true && isAssassinTrialId(trialTalent)
+        ? { ...baseConfig, assassinTrial: trialTalent, seed: 4373 } : baseConfig;
 
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;

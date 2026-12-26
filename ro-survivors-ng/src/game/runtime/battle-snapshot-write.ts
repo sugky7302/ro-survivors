@@ -21,7 +21,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotWrite = Pick<BattleSimulationContext,
-  | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'derived' | 'aimX' | 'aimY' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bossAttacks' | 'bossKills'
+  | 'assassinTrial' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'derived' | 'aimX' | 'aimY' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'capturePyramidCombat'
   | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
   | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
@@ -111,6 +111,9 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
         secondJobSkillRules: 1 as const,
         endowQuake: this.buffs.find(({ id }) => id === SECOND_JOB_SKILLS.endowQuake.skill.id),
       }),
+      ...(this.config.assassinTrial && this.assassinTrial && {
+        assassinTrial: { id: this.config.assassinTrial, state: cloneRunData(this.assassinTrial) },
+      }),
       ...(this.config.expeditionPlan && { expeditionPlan: cloneRunData(this.config.expeditionPlan) }),
       ...(this.config.phasedSkills && { phasedSkills: 1 as const }),
       ...(this.monsterScalingRules && this.config.monsterDefenseRules !== false && { monsterDefenseRules: 1 as const }),
@@ -128,7 +131,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.multiTargetRules && { multiTargetRules: 1 as const }),
       ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
       ...((this.skillAtomsRules || hasActiveTree) && {
-        skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree || !!this.waveState.fieldRoute),
+        skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree || !!this.waveState.fieldRoute || !!this.assassinTrial),
       }),
       bossTreeRules: BOSS_TREE_RULES, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs),
       ...(this.stageRampRules && { stageRampRules: 1 as const }),

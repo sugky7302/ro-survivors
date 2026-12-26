@@ -12,6 +12,8 @@ import { ALTAR_SPAWN_SEC, sanitizeCurses } from '../altar/altar';
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import { createGearEffectState, restoreGearEffectState } from '../equipment/gear-effects/gear-effect-state';
+import { assassinTrialStateSchema } from './assassin-trial-state';
+import { currentAssassinCard } from './battle-assassin-trials';
 import { expeditionPlanSchema } from '../equipment/loadouts/expedition';
 import { isGearInstance } from '../inventory/account-stash';
 import { type RuntimePickup, isGemIcon } from '../loot/loot-system';
@@ -50,7 +52,7 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
   | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState'
   | 'bossAttacks' | 'bossKills' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
-  | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap'
+  | 'assassinTrial' | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap'
   | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent' | 'findBossMinion'
   | 'focusedIds' | 'getState' | 'hp' | 'incomingDamage' | 'init' | 'invulnMs' | 'isBankMode'
   | 'isRunSkillAllowed' | 'kills' | 'killsByMonster' | 'level' | 'loadout' | 'lootBalls' | 'lootCards'
@@ -379,11 +381,15 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
 
   restorePlayerStatuses(this, snap);
 
+  if (config.assassinTrial && snap.assassinTrial?.id === config.assassinTrial) {
+    this.assassinTrial = assassinTrialStateSchema.safeParse(snap.assassinTrial.state).data;
+  }
   const hand = loadPickerHand(snap.hand);
   // 已選天賦沿用快照。尚未選取的下架卡不能再生效，整手失效時由下方流程重抽。
   const choices = hand?.choices.filter(choice => (choice.kind as string) !== 'deity'
     && (hand.source === 'chest' ? choice.kind === 'run_item' : choice.kind !== 'run_item')
     && (choice.kind !== BattlePickerChoiceKind.Talent || isPoolTalent(getTalentById(choice.targetId)) ||
+      currentAssassinCard(this)?.id === choice.id ||
       (this.config.gunpowderBashTrial && gunpowderBashCard(plan, this.skills)?.id === choice.id))
     && this.isRunSkillAllowed(choice.targetId)
     && (choice.kind !== 'run_item' || this.resolveRunItemSlot(choice.descriptionKey, choice.targetId)));
