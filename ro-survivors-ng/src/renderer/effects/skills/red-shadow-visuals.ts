@@ -37,19 +37,19 @@ export function drawRedShadow(view: AssassinFxCanvas, event: AssassinFx): void {
   const { x, y, angle } = event;
   const length = Math.min(event.radius, 108);
   view.stamp(x, y, 24, 590, [
-    { shape: executionArc(length, 59), color: 0x590823, opacity: 0.94 },
-    { shape: executionArc(length * 0.99, 46, -3), color: 0xe22f51, opacity: 0.98 },
-    { shape: executionArc(length * 0.96, 32, -12), color: 0x981136, opacity: 0.96 },
-    { shape: executionArc(length * 0.92, 20, -21), color: 0xff6082, opacity: 0.92 },
+    { shape: executionArc(length, 72), color: 0x590823, opacity: 0.94 },
+    { shape: executionArc(length * 0.99, 58, -3), color: 0xe22f51, opacity: 0.98 },
+    { shape: executionArc(length * 0.96, 42, -12), color: 0x981136, opacity: 0.96 },
+    { shape: executionArc(length * 0.92, 28, -22), color: 0xff6082, opacity: 0.92 },
   ], angle, { holdMs: 163 });
   view.stamp(x, y, 24, 226, [
-    { shape: executionArc(length * 0.95, 13, -24), color: 0xffc5cb, opacity: 0.96 },
-    { shape: executionArc(length * 0.87, 7, -25), color: 0xfffff0, opacity: 1 },
+    { shape: executionArc(length * 0.95, 21, -27), color: 0xffc5cb, opacity: 0.96 },
+    { shape: executionArc(length * 0.87, 14, -29), color: 0xfffff0, opacity: 1 },
     { shape: polygon([[-42, -20], [-14, -9], [-6, -29], [4, -8], [41, 3], [8, 5],
       [20, 37], [-3, 16], [-25, 21], [-14, 5]]), color: 0xff5674, opacity: 0.9 },
     { shape: polygon([[-26, -14], [-7, -5], [0, -19], [5, -4], [25, 4], [2, 4],
       [10, 22], [-5, 10], [-14, 15], [-9, 4]]), color: 0xffe0d8, opacity: 1 },
-  ], angle, { holdMs: 64, order: 0.79 });
+  ], angle, { holdMs: 82, order: 0.79 });
   for (const sign of [-1, 1]) {
     view.stamp(x, y, 22, 550, [
       { shape: polygon([[-76, -13], [-27, -29 + sign * 8], [-2, -11], [29, -3],
