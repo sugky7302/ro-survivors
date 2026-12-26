@@ -1223,6 +1223,9 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       }
     }
 
+    /** 基礎圖層沒有冰牢素材。天賦圖層可覆寫預載。 */
+    preloadIcePrison(): void {}
+
     /** 依素材網址共用場景貼圖。索引缺少指定素材時回傳空值。 */
     protected fileTexture(id: string): THREE.Texture | null {
       const url = resolveManifestFxTextureUrl(this.manifest, id);

@@ -53,6 +53,7 @@ const SURFACE_SHADER = `
   uniform float time;
   uniform float alpha;
   uniform bool frost;
+  uniform float iceDetail;
   ${IMPACT_GRAIN}
   void main() {
     vec2 p=page*2.-1.;
@@ -72,12 +73,16 @@ const SURFACE_SHADER = `
     float flash=(1.-smoothstep(.0,.11,time))*(1.-smoothstep(.08,.83,r));
     float wave=0.;
     if(frost) {
-      float front=.19+clamp(time*2.55,0.,.80);
-      float flare=(1.-smoothstep(.018,.14,abs(r-front+.072*mottled+.033*sin(angle*14.))));
-      wave=step(0.,time)*flare*(1.-smoothstep(.33,.58,time));
-      vec3 pale=mix(vec3(.035,.13,.27),vec3(.63,.87,1.),clamp(split*.55+wave*.90+grit*.32,0.,1.));
-      vec3 glacial=mix(pale,vec3(.92,1.,1.),wave*.52);
-      gl_FragColor=vec4(glacial,(rim*(.22+split*.29)+wave*.79)*alpha);
+      float front=.24+clamp(time*2.12,0.,.70);
+      float flare=1.-smoothstep(.025,.168,abs(r-front+.067*mottled+.024*sin(angle*14.)));
+      float wave=step(0.,time)*flare*(1.-smoothstep(.39,.75,time));
+      float cloud=gritNoise(p*9.+vec2(time*.78,-time*.39));
+      float fog=rim*iceDetail*smoothstep(.25,.44,time)*(1.-smoothstep(.84,1.21,time))
+        *smoothstep(.31,.75,cloud)*.54;
+      float strike=step(0.,time)*flash*.76;
+      vec3 pale=mix(vec3(.28,.39,.56),vec3(.77,.89,.99),clamp(split*.46+wave*.62+grit*.31,0.,1.));
+      vec3 glacial=mix(pale,vec3(.91,.98,1.),clamp(wave*.47+strike+fog,0.,1.));
+      gl_FragColor=vec4(glacial,min(.91,rim*(.21+split*.34+strike)+wave*.66+fog)*alpha);
     } else {
       float scar=max(split*.59,branch);
       vec3 low=mix(vec3(.035,.022,.021),vec3(.23,.105,.050),grit);
@@ -97,7 +102,7 @@ export function impactGroundMark(group: Group, ground: ImpactGround, x: number, 
     new PlaneGeometry(radius * 2, radius * 2, 12, 12).rotateX(-Math.PI / 2),
     new ShaderMaterial({ vertexShader: UV_VERTEX, fragmentShader: SURFACE_SHADER,
       transparent: true, depthWrite: false, depthTest: false, side: DoubleSide, forceSinglePass: true,
-      uniforms: { frost: { value: surface === 'frost' }, alpha: { value: 1 }, time: { value: 0 } },
+      uniforms: { frost: { value: surface === 'frost' }, alpha: { value: 1 }, time: { value: 0 }, iceDetail: { value: 0 } },
     }),
   );
   const positions = mesh.geometry.attributes['position']!;

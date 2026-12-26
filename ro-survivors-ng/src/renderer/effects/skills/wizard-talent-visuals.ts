@@ -1,6 +1,7 @@
-import { type Camera, Group, InstancedMesh, Mesh, ShaderMaterial, type Texture } from 'three';
+import { type Camera, Group, InstancedMesh, Mesh, ShaderMaterial } from 'three';
 import { addDoublePageChantVisual, addDoublePageContactVisual } from './double-page-chant-visuals';
-import { addIcePrisonEnemyVisual, addIcePrisonVisual } from './ice-prison-visuals';
+import { addIcePrisonVisual, ICE_PRISON_DISPLAY_MS } from './ice-prison-visuals';
+import { IcePrisonModelCache } from './ice-prison-model';
 import { addThunderIceNeedleVisual } from './thunder-ice-needle-visuals';
 import type { WizardEffectMotion, WizardGround } from './wizard-talent-geometry';
 
@@ -30,31 +31,39 @@ interface WizardVisual {
 /** 使用戰場的技能圖層接收天賦事件，離場或效果結束就釋放網格。 */
 export class WizardTalentVisuals {
   private readonly active: WizardVisual[] = [];
+  private readonly iceModels = new IcePrisonModelCache();
+  private iceCastModel?: IcePrisonModelCache['current'];
   private readonly reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   /** 借用地形取樣。每個效果自行管理網格資源。 */
   constructor(private readonly parent: Group, private readonly ground: WizardGround, private readonly camera?: Camera,
-    private readonly iceArt?: () => Texture | null) {}
+    private readonly lowIceQuality: () => boolean = () => false) {}
+
+  /** 預先載入場景共用的冰柱，不等待下載完成。 */
+  preloadIcePrison(): void {
+    this.iceModels.preload();
+  }
 
   /** 消化一筆辨識到的事件。回傳 false 時由宿主繼續交給原本的技能圖層。 */
   add(event: WizardVisualEvent, player?: { readonly x: number; readonly y: number }): boolean {
     const { x, y, radius, fx, targetX, targetY, durationMs, points = [] } = event;
     if (!fx.startsWith('fx_trial_')) return false;
+    // 這一筆只由怪物精靈讀取，不為每隻怪物另外分配一份晶柱。
+    if (fx === 'fx_trial_ice_prison_enemy') return true;
     const group = new Group();
     group.name = fx;
     let motion: WizardEffectMotion | undefined;
     switch (fx) {
       case 'fx_trial_ice_prison_close':
       case 'fx_trial_ice_prison':
-        if (fx === 'fx_trial_ice_prison') {
+        if (fx === 'fx_trial_ice_prison_close') this.iceCastModel = this.iceModels.current;
+        else {
           for (const opening of this.active.filter(effect => effect.group.name === 'fx_trial_ice_prison_close')) {
             this.release(opening.group);
           }
         }
-        motion = addIcePrisonVisual(group, this.ground, x, y, radius, fx === 'fx_trial_ice_prison_close', this.camera, player, this.iceArt?.());
-        break;
-      case 'fx_trial_ice_prison_enemy':
-        motion = addIcePrisonEnemyVisual(group, this.ground, x, y, radius, this.iceArt?.());
+        motion = addIcePrisonVisual(group, this.ground, x, y, radius, fx === 'fx_trial_ice_prison_close',
+          player, this.iceCastModel, this.lowIceQuality());
         break;
       case 'fx_trial_thunder_ice_needle':
         motion = addThunderIceNeedleVisual(group, this.ground, x, y,
@@ -72,7 +81,8 @@ export class WizardTalentVisuals {
     if (fx.startsWith('fx_trial_ice_prison')) group.userData['iceVfx'] = true;
     this.parent.add(group);
     // 呈現端短暫對齊冰牢接觸聲，預備晶柱也延長同一段視覺時間。
-    const lifespan = (durationMs ?? 450) + (fx === 'fx_trial_ice_prison_close' ? ICE_PRISON_PRESENTATION_MS : 0);
+    const lifespan = fx === 'fx_trial_ice_prison' ? ICE_PRISON_DISPLAY_MS :
+      (durationMs ?? 450) + (fx === 'fx_trial_ice_prison_close' ? ICE_PRISON_PRESENTATION_MS : 0);
     this.active.push({ group, durationMs: lifespan, motion, elapsedMs: 0 });
     return true;
   }
@@ -108,6 +118,8 @@ export class WizardTalentVisuals {
   dispose(): void {
     for (const { group } of this.active) if (group.parent) this.release(group);
     this.active.length = 0;
+    this.iceModels.dispose();
+    this.iceCastModel = undefined;
   }
 
   /** 此圖層持有個別網格的材質與幾何，可在離場或到期時一起回收。 */
@@ -115,7 +127,7 @@ export class WizardTalentVisuals {
     group.removeFromParent();
     group.traverse(object => {
       if (object instanceof Mesh) {
-        object.geometry.dispose();
+        if (!object.userData['borrowedGeometry']) object.geometry.dispose();
         (object.material as import('three').Material).dispose();
         if (object instanceof InstancedMesh) object.dispose();
       }

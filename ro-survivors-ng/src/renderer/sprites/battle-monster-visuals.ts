@@ -362,7 +362,9 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
         view.scale = scale;
         this.placeMonsterBillboard(view, facing, heightScale);
         const statusVisual = monsterStatusVisual(monster.statuses);
-        const tint = monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value > 0);
+        const frosted = this.dependencies.hitFeedback.hasIceFrost(monster.id, timestamp);
+        const tint = frosted && flash.value === 0 ? 0xa7c4f7 :
+          monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value > 0);
         const opacity = monster.bossOpacity ?? 1;
         material.color.setHex(compositeMonsterTint(tint), THREE.LinearSRGBColorSpace);
         material.opacity = opacity;

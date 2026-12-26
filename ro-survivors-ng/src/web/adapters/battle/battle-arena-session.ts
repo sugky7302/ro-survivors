@@ -266,6 +266,7 @@ export class BattleArenaSession {
       canvas, manifest, mapId, this.options.damageNumbers, size, undefined,
       this.elements.monsterHpCanvas, this.elements.multiCastNotice,
     );
+    if (config.wizardTalentsTrial === 'icePrison') scene.preloadIcePrison();
     scene.playNativeMonsterSound = (sound) => {
       if (this.driver.signal.aborted || this.battleSfx.muted) return;
       const url = resolveManifestSoundUrl(manifest, sound);

@@ -158,6 +158,7 @@ class ImpactTargets {
 /** 記錄渲染時間。所有輸入狀態與事件均為唯讀。 */
 export class BattleHitFeedback {
   private readonly monsters = new Map<number, MonsterImpact>();
+  private readonly iceFrostUntil = new Map<number, number>();
   private previousMonsters: readonly ImpactTarget[] = [];
 
   /** 依本幀事件更新受擊期限並回傳火花。前一幀的名單須保留到本次呼叫結束。 */
@@ -174,6 +175,9 @@ export class BattleHitFeedback {
       if (now >= Math.max(impact.flashUntilMs, impact.stopUntilMs, impact.recoilAtMs + MONSTER_RECOIL_MS)) {
         this.monsters.delete(id);
       }
+    }
+    for (const [id, until] of this.iceFrostUntil) {
+      if (now >= until) this.iceFrostUntil.delete(id);
     }
     if (events.length === 0) return [];
 
@@ -209,8 +213,13 @@ export class BattleHitFeedback {
       });
     }
 
-    if (hits.length > 0) {
+    if (hits.length > 0 || events.some(event => event.type === 'fx' && event.fx === 'fx_trial_ice_prison_enemy')) {
       const targets = new ImpactTargets(state.monsters);
+      for (const event of events) {
+        if (event.type !== 'fx' || event.fx !== 'fx_trial_ice_prison_enemy') continue;
+        const target = targets.at(event.x, event.y);
+        if (target) this.iceFrostUntil.set(target.id, now + (event.durationMs ?? 640));
+      }
       for (const hit of hits) {
         if (defeatedPositions.has(cellKey(hit.x, hit.y))) continue;
         const meleeTarget = contactTargets?.get(hit);
@@ -256,6 +265,11 @@ export class BattleHitFeedback {
     };
   }
 
+  /** 只讓收到冰牢定身呈現事件的敵人染霜，與一般冰凍的規則分開。 */
+  hasIceFrost(id: number, now: number): boolean {
+    return (this.iceFrostUntil.get(id) ?? 0) > now;
+  }
+
   /** 判斷是否仍須繪製停幀中的死亡精靈。 */
   retainsDefeated(id: number, now: number, reducedMotion: boolean): boolean {
     const impact = this.monsters.get(id);
@@ -265,6 +279,7 @@ export class BattleHitFeedback {
   /** 結束一局時清除受擊期限並歸還前一幀的名單。 */
   clear(): void {
     this.monsters.clear();
+    this.iceFrostUntil.clear();
     this.previousMonsters = [];
   }
 }

@@ -1,32 +1,51 @@
-import { Group, Mesh, type MeshBasicMaterial } from 'three';
+import { Group, InstancedMesh, Matrix4, Mesh, type MeshBasicMaterial } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
+import { iceRootSupport } from './ice-prison-visuals';
 import { WizardTalentVisuals } from './wizard-talent-visuals';
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('四座柱子各自取樣坡面，接觸後保留完整輪廓與前景排序', () => {
+it('六根冰柱各自取樣坡面，合攏後停頓，再由碎冰接續', () => {
   const scene = new Group();
   const visual = new WizardTalentVisuals(scene, (x, y) => x / 3 - y / 4);
   visual.add({ fx: 'fx_trial_ice_prison_close', x: 30, y: 30, radius: 90, durationMs: 140 });
   const closing = scene.children[0]!;
-  const spire = closing.getObjectByName('ice-prison-pillar')!;
-  const openingX = spire.position.x;
-  visual.update(100, 0.8);
-  expect(spire.position.x).toBeLessThan(openingX);
+  const spire = closing.getObjectByName('ice-prison-pillar') as InstancedMesh;
+  const matrix = new Matrix4();
+  spire.getMatrixAt(0, matrix);
+  const openingX = matrix.elements[12]!;
+  visual.update(150, 0.8);
+  spire.getMatrixAt(0, matrix);
+  expect(matrix.elements[12]).toBeLessThan(openingX);
   visual.add({ fx: 'fx_trial_ice_prison', x: 34, y: 30, radius: 148, durationMs: 770 });
   expect(scene.children).toHaveLength(1);
   const impact = scene.children[0]!;
-  const pillars = impact.children.filter(child => child.name === 'ice-prison-pillar');
-  expect(pillars).toHaveLength(4);
-  expect(new Set(pillars.map(pillar => pillar.position.y)).size).toBe(4);
-  visual.update(510, 1);
-  expect(impact.children.some(child => child.name === 'ice-prison-chip' && child.visible)).toBe(true);
-  impact.traverse(object => {
-    if (object instanceof Mesh) {
-      expect(object.material).toMatchObject({ depthTest: false, depthWrite: false });
-      expect(object.renderOrder).toBeLessThan(1);
-    }
+  const pillars = impact.getObjectByName('ice-prison-pillar') as InstancedMesh;
+  expect(pillars.count).toBe(6);
+  const roots = Array.from({ length: pillars.count }, (_, index) => {
+    pillars.getMatrixAt(index, matrix);
+    return matrix.elements[13];
   });
+  expect(new Set(roots).size).toBe(6);
+  const shards = impact.getObjectByName('ice-prison-chip') as InstancedMesh;
+  visual.update(290, 1);
+  expect(shards.visible).toBe(false);
+  visual.update(170, 1);
+  expect(shards.visible).toBe(true);
+  expect(pillars.material).toMatchObject({ depthTest: true, depthWrite: false });
+  expect(pillars.renderOrder).toBeLessThan(1);
+  const disposeGeometry = vi.spyOn(pillars.geometry, 'dispose');
+  visual.update(750, 1);
+  expect(scene.children).toHaveLength(0);
+  expect(disposeGeometry).toHaveBeenCalledOnce();
+});
+
+it('冰柱根部順著坡面，遇到階差時冰腳延伸至低側', () => {
+  expect(iceRootSupport((x, y) => x / 2 - y / 4, 10, 4, 20))
+    .toEqual({ y: 6, slopeX: .5, slopeY: -.25, skirt: 9 });
+  const ledge = iceRootSupport(x => x < 0 ? -28 : 0, 0, 0, 20);
+  expect(ledge.y).toBe(2);
+  expect(ledge.skirt).toBe(23);
 });
 
 it('減少動態保留書頁和火箭。過期與卸載釋放網格幾何與材質', () => {
