@@ -150,28 +150,35 @@ describe('連刺呈現', () => {
     expect(mesh.visible).toBe(false);
   });
 
-  it.each([false, true])('三叉同時朝左、左下與右下刺出，近目標的槍尾仍在角色前方。減少動態為 %s', reduced => {
-    const { visuals, mesh, pose, point, target } = fixture();
-    visuals.render([cast(110, { x: -15, y: 0 })], 0, 6, pose, 1, 'high', reduced);
-    const paths = [{ x: -15, y: 0 }, { x: -34, y: 22 }, { x: 20, y: 34 }];
+  it.each([false, true])('三道槍線在同一槍口相隔 35 毫秒啟動，接觸先交付火花。減少動態為 %s', reduced => {
+    const { visuals, mesh, pose, point, camera } = fixture();
+    const paths = [{ x: 88, y: 0 }, { x: 89, y: -38 }, { x: 101, y: 44 }];
     const effects = paths.map((end, index) => ({
-      type: 'fx', fx: 'fx_trident_lance', x: 0, y: 0, targetX: end.x, targetY: end.y, radius: 14, angle: index === 0 ? 0 : index === 1 ? -1 : 1,
+      type: 'fx', fx: 'fx_trident_lance', x: 0, y: 0, targetX: end.x, targetY: end.y, radius: 14,
+      angle: index === 0 ? 0 : index === 1 ? -1 : 1,
     } as const));
-    const pin = { type: 'fx', fx: 'fx_trident_pin', x: -34, y: 22, radius: 14, durationMs: 250 } as const;
-    visuals.render([{ ...hit, ...paths[0] }, ...effects, pin], 110, 6, pose, 1, 'high', reduced);
-    expect(mesh.geometry.drawRange.count).toBeGreaterThan(126);
-    const center = target(0, 0);
-    paths.forEach((end, index) => {
-      const offset = index * 30;
-      const goal = target(end.x, end.y);
-      const wanted = goal.clone().sub(center).normalize();
-      const start = point(offset);
-      expect(start.clone().sub(center).dot(wanted)).toBeGreaterThan(0);
-      expect(point(offset + 5).sub(start).dot(wanted)).toBeGreaterThan(0);
-      expect(point(offset + 5).distanceTo(goal)).toBeLessThan(0.035);
+    visuals.render([cast(110, paths[0])], 0, 6, pose, 1, 'high', reduced);
+    pose.readPierceWeaponTip.mockClear();
+    const sparkVertices = reduced ? 36 : 90;
+    visuals.render([{ ...hit, ...paths[0] }, ...effects], 110, 6, pose, 1, 'high', reduced);
+    expect(pose.readPierceWeaponTip).toHaveBeenCalledOnce();
+    expect(mesh.geometry.drawRange.count).toBe(24 + sparkVertices);
+    visuals.render([], 144, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(24 + sparkVertices);
+    visuals.render([], 145, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(48 + sparkVertices);
+    visuals.render([], 180, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(72 + sparkVertices);
+    visuals.render([], 330, 6, pose, 1, 'high', reduced);
+    expect(mesh.geometry.drawRange.count).toBe(72);
+    const projectedTip = new THREE.Vector3(55, 40, 0).project(camera);
+    const origin = new THREE.Vector2(projectedTip.x * camera.aspect, projectedTip.y);
+    const [middle, left, right] = [0, 24, 48].map(index => {
+      expect(point(index).distanceTo(origin)).toBeLessThan(0.00001);
+      return point(index + 5).sub(origin);
     });
-    visuals.render([], 375, 6, pose, 1, 'high', reduced);
-    expect(mesh.geometry.drawRange.count).toBe(90);
+    expect(left!.cross(middle!) * right!.cross(middle!)).toBeLessThan(0);
+    expect(middle!.length()).toBeGreaterThan(Math.max(left!.length(), right!.length()));
     visuals.render([], 545, 6, pose, 1, 'high', reduced);
     expect(mesh.visible).toBe(true);
     visuals.render([], 560, 6, pose, 1, 'high', reduced);

@@ -1,4 +1,4 @@
-import { Color, Vector3, type Camera, type Group, type ShaderMaterial } from 'three';
+import { Color, MathUtils, Vector3, type Camera, type Group, type ShaderMaterial } from 'three';
 import { impactGroundMark, ImpactParticles, type ImpactGround } from './impact-vfx';
 import type { BattleDisplaySettings } from '../../scene/battle-render-services';
 import type { BattleEvent } from '@game/presentation';
@@ -9,6 +9,9 @@ type TridentPainter = (from: Vector3, to: Vector3, width: number, color: Color, 
 /** 每條槍線及定身標記都以命中事件的世界座標為基準。 */
 interface TridentMark {
   readonly source: Vector3;
+  readonly muzzle: Vector3;
+  readonly primary: Vector3;
+  reach: number;
   readonly target: Vector3;
   time: number;
   lane: number;
@@ -17,9 +20,10 @@ interface TridentMark {
 }
 
 const LIFE = 450;
-const FLASH_LIFE = 190;
+const FLASH_LIFE = 125;
+const LANCE_INTERVAL = 35;
 const SCAR_LIFE = 620;
-const SPARKS = [-1.42, -0.65, -0.18, 0.31, 0.97, 1.78, 2.65] as const;
+const SPARKS = [-1.11, 0.92, -0.45, 0.34, 0.06] as const;
 const EDGE = new Color(0x502a16);
 const GOLD = new Color(0xffb333);
 const HOT_EDGE = new Color(0xffdd78);
@@ -28,15 +32,20 @@ const LIGHT = new Color(0xffffe6);
 /** 蓄積同一接觸批次的三條槍線與定身標記，依可見戰鬥時間淡出。 */
 export class TridentPierceVisuals {
   private readonly marks: TridentMark[] = Array.from({ length: 18 }, () => ({
-    source: new Vector3(), target: new Vector3(), time: -Infinity, lane: 0, pin: false, radius: 0,
+    source: new Vector3(), muzzle: new Vector3(), primary: new Vector3(), target: new Vector3(),
+    time: -Infinity, lane: 0, pin: false, radius: 0, reach: 0,
   }));
   private readonly start = new Vector3();
+  private readonly castPoint = new Vector3();
+  private readonly mainTarget = new Vector3();
+  private readonly primary = new Vector3();
   private readonly target = new Vector3();
   private readonly tail = new Vector3();
   private readonly shaft = new Vector3();
   private readonly end = new Vector3();
   private cursor = 0;
   private contact = -Infinity;
+  private anchoredContact = -Infinity;
   private readyUntil = -Infinity;
   private readonly readySource = new Vector3();
   private readonly readyTarget = new Vector3();
@@ -73,6 +82,7 @@ export class TridentPierceVisuals {
     mark.source.set(x, this.ground(x, y) + 22, y);
     mark.target.set(targetX, this.ground(targetX, targetY) + (pin ? 5 : 22), targetY);
     mark.time = now;
+    mark.muzzle.copy(mark.source);
     mark.lane = event.angle ?? 0;
     mark.pin = pin;
     mark.radius = event.durationMs ?? 250;
@@ -82,6 +92,7 @@ export class TridentPierceVisuals {
         this.impactX = targetX;
         this.impactY = targetY;
         this.shaftReach = 0;
+        this.primary.copy(mark.target);
       }
       this.shaftReach = Math.max(this.shaftReach, mark.source.distanceTo(mark.target));
       // 即使兩道槍影落在同一點，地痕仍沿各自的穿出方向分岔。
@@ -99,6 +110,19 @@ export class TridentPierceVisuals {
   /** 判斷這一幀是否應繪製三叉接觸，讓同一命中省略普通連刺的第三刺。 */
   isContact(now: number): boolean {
     return this.contact === now;
+  }
+
+  /** 在接觸格鎖定紙娃娃的槍口，三道槍線共用此點直到消退。 */
+  anchorMuzzle(now: number, muzzle?: Vector3): void {
+    if (this.anchoredContact === now) return;
+    this.anchoredContact = now;
+    for (const mark of this.marks) {
+      if (mark.pin || mark.time !== now) continue;
+      mark.primary.copy(this.primary);
+      mark.reach = this.shaftReach;
+      if (muzzle) mark.muzzle.copy(muzzle);
+      else mark.muzzle.copy(mark.source).lerp(mark.primary, 0.26);
+    }
   }
 
   /** 保留低動態下的完整形狀。 */
@@ -142,31 +166,11 @@ export class TridentPierceVisuals {
         this.drawPin(height, alpha, paint);
         continue;
       }
-      project(mark.source, this.start);
-      // 槍影落在同一隻怪物時，延長端仍沿各自方向穿出。傷害落點沿用實際目標。
-      const dx = this.target.x - this.start.x;
-      const dy = this.target.y - this.start.y;
-      const distance = Math.hypot(dx, dy);
-      const ux = distance > 1e-5 ? dx / distance : 0;
-      const uy = distance > 1e-5 ? dy / distance : -1;
-      const middle = mark.lane === 0;
-      const extra = middle ? Math.min(height * 1.05, height * Math.max(0, this.shaftReach - mark.source.distanceTo(mark.target)) / 105) : 0;
-      const through = height * (middle ? 0.92 : 0.60) + extra + (reduced ? 0 : height * 0.22 * Math.min(1, age / 95));
-      const clearance = Math.min(distance * 0.33, height * 0.23);
-      const spread = mark.lane * height * 0.24;
-      const { z } = this.target;
-      this.tail.set(this.start.x + ux * clearance - uy * spread, this.start.y + uy * clearance + ux * spread, z);
-      const fork = mark.lane * through * 0.62;
-      this.end.set(this.target.x + ux * through - uy * fork, this.target.y + uy * through + ux * fork, z);
-      this.shaft.copy(this.target).lerp(this.tail, 0.20);
-      const width = height * (middle ? 0.252 : 0.181);
-      paint(this.tail, this.target, width * 0.89, EDGE, alpha * 0.85, 0.70);
-      paint(this.tail, this.target, width * 0.62, GOLD, alpha, 0.62);
-      paint(this.shaft, this.end, width * 1.18, GOLD, alpha, 0.43);
-      paint(this.shaft, this.end, width * 0.80, HOT_EDGE, alpha, 0.44);
-      paint(this.shaft, this.end, width * 0.45, LIGHT, alpha, 0.51);
+      const launchAge = age - (mark.lane + 1) * LANCE_INTERVAL;
+      if (launchAge < 0) continue;
+      this.drawLance(mark, launchAge, height, alpha, reduced, project, paint);
     }
-    // 閃光在槍刃之後寫入同一批次，避免邊刃覆蓋接觸點。
+    // 火花跟著傷害結算的接觸格同時出現，與三道槍線的播放間隔無關。
     for (const mark of this.marks) {
       const age = now - mark.time;
       if (mark.pin || age >= FLASH_LIFE) continue;
@@ -175,38 +179,56 @@ export class TridentPierceVisuals {
       const dx = this.target.x - this.start.x;
       const dy = this.target.y - this.start.y;
       const distance = Math.hypot(dx, dy) || 1;
-      this.drawFlash(dx / distance, dy / distance, height, age / FLASH_LIFE, opacity,
-        mark.lane === 0, minimal, quality === 'high', paint);
+      this.drawFlash(dx / distance, dy / distance, height, age / FLASH_LIFE, opacity, minimal, quality === 'high', paint);
     }
   }
 
-  /** 交叉白熱尖光從命中點向外伸展，避開浮字中間的密集區域。 */
+  /** 槍線從同一槍口延伸。短距離共點時仍保留左右夾角。 */
+  private drawLance(mark: TridentMark, age: number, height: number, opacity: number, reduced: boolean,
+    project: (world: Vector3, result: Vector3) => void, paint: TridentPainter): void {
+    project(mark.muzzle, this.start);
+    project(mark.source, this.castPoint);
+    project(mark.primary, this.mainTarget);
+    const axisX = this.mainTarget.x - this.castPoint.x;
+    const axisY = this.mainTarget.y - this.castPoint.y;
+    const heading = Math.atan2(axisY, axisX);
+    const aimX = this.target.x - this.start.x;
+    const aimY = this.target.y - this.start.y;
+    const turn = Math.atan2(axisX * aimY - axisY * aimX, axisX * aimX + axisY * aimY);
+    // 世界地面的 Z 軸朝畫面下方，左右符號要反轉。
+    const side = -mark.lane;
+    const angle = heading + side * MathUtils.clamp(side * turn, 0.41, 0.90);
+    const middle = mark.lane === 0;
+    const nominalReach = height * MathUtils.clamp(mark.reach / 62 + 0.68, 2.52, 3.32);
+    const aspect = this.camera.projectionMatrix.elements[5]! / this.camera.projectionMatrix.elements[0]!;
+    const forwardX = Math.cos(heading);
+    const edgeRoom = (aspect * 0.95 - this.start.x * Math.sign(forwardX)) / Math.max(0.01, Math.abs(forwardX));
+    const reach = MathUtils.clamp(edgeRoom, Math.min(height, nominalReach), nominalReach);
+    const length = reach * (middle ? 1 : 0.78) * (reduced ? 1 : 0.48 + 0.52 * Math.min(1, age / 49));
+    this.end.set(this.start.x + Math.cos(angle) * length, this.start.y + Math.sin(angle) * length, this.start.z);
+    this.shaft.copy(this.start).lerp(this.end, 0.37);
+    const width = height * (middle ? 0.142 : 0.102);
+    paint(this.start, this.end, width * 1.27, EDGE, opacity * 0.84, 0.34);
+    paint(this.start, this.end, width, GOLD, opacity, 0.34);
+    paint(this.start, this.end, width * 0.56, HOT_EDGE, opacity, 0.37);
+    paint(this.shaft, this.end, width * 0.34, LIGHT, opacity, 0.48);
+  }
+
+  /** 短火花留在命中點附近，只沿槍尖方向散開。 */
   private drawFlash(ux: number, uy: number, height: number, life: number, opacity: number,
-    middle: boolean, minimal: boolean, full: boolean, paint: TridentPainter): void {
+    minimal: boolean, full: boolean, paint: TridentPainter): void {
     const { x, y, z } = this.target;
-    const alpha = opacity * (1 - life ** 1.65);
-    const size = height * (middle ? 1.26 : 0.86) * (minimal ? 0.86 : 1);
-    const side = ux >= 0 ? 1 : -1;
-    const across = middle ? 1.83 : 0.89;
-    const rise = middle ? 1.78 : 1.05;
-    this.flashFrom.set(x - side * size * 0.77, y - size * (middle ? 1.37 : 0.54), z);
-    this.flashTo.set(x + side * size * 0.65, y + size * rise, z);
-    paint(this.flashFrom, this.flashTo, size * 0.20, GOLD, alpha, middle ? 0.43 : 0.37);
-    paint(this.flashFrom, this.flashTo, size * 0.085, LIGHT, alpha, middle ? 0.43 : 0.37);
-    this.flashFrom.set(x - size * across * 0.97, y + size * (middle ? 0.59 : 0.21), z);
-    this.flashTo.set(x + size * across, y - size * (middle ? 0.62 : 0.22), z);
-    paint(this.flashFrom, this.flashTo, size * 0.13, GOLD, alpha, 0.46);
-    paint(this.flashFrom, this.flashTo, size * 0.054, LIGHT, alpha, 0.46);
-    const sparks = minimal ? 2 : full ? SPARKS.length : 4;
+    const alpha = opacity * (1 - life ** 1.3);
+    const sparks = minimal ? 2 : full ? SPARKS.length : 3;
     for (let i = 0; i < sparks; i++) {
-      const a = SPARKS[i]!;
-      const dx = ux * Math.cos(a) - uy * Math.sin(a);
-      const dy = uy * Math.cos(a) + ux * Math.sin(a);
-      const travel = size * (0.17 + (minimal ? 0 : life * (0.59 + i * 0.13)));
-      const length = size * (0.18 + (i % 3) * 0.09);
-      this.flashFrom.set(x + dx * travel, y + dy * travel, z);
+      const angle = SPARKS[i]!;
+      const dx = ux * Math.cos(angle) - uy * Math.sin(angle);
+      const dy = uy * Math.cos(angle) + ux * Math.sin(angle);
+      const travel = height * (minimal ? 0.05 : life * (0.20 + i * 0.042));
+      const length = height * (0.24 + (i % 3) * 0.045);
+      this.flashFrom.set(x + ux * height * 0.035 + dx * travel, y + uy * height * 0.035 + dy * travel, z);
       this.flashTo.set(this.flashFrom.x + dx * length, this.flashFrom.y + dy * length, z);
-      paint(this.flashFrom, this.flashTo, height * (0.021 + i % 3 * 0.012), i % 2 ? GOLD : LIGHT, alpha, 0.35);
+      paint(this.flashFrom, this.flashTo, height * (0.025 + i % 3 * 0.008), i % 2 ? GOLD : LIGHT, alpha, 0.37);
     }
   }
 
@@ -235,6 +257,7 @@ export class TridentPierceVisuals {
   /** 跳轉或換場時清除短暫事件。 */
   clear(): void {
     this.contact = -Infinity;
+    this.anchoredContact = -Infinity;
     this.readyUntil = -Infinity;
     this.removeScars();
     if (this.particles) this.particles.debris.visible = this.particles.mist.visible = false;

@@ -9,7 +9,9 @@ import { IMPACT_GRAIN, impactCrescent, impactGroundMark, ImpactParticles } from 
 const SCAR_MS = 880;
 const GOLD = new Color(0xffedaa);
 const FLASH_MS = 340;
+// 遊戲以 240 搜尋反擊目標。落槌事件的 radius 只描述接觸點，不能代替作用半徑。
 const IMPACT_LIMIT = 240;
+const WAVE_MS = 350;
 const FLASH = `
   varying vec2 page;
   uniform float alpha;
@@ -32,6 +34,8 @@ const FLASH = `
 const GROUND_STRIKE = `
   varying vec2 page;
   uniform float time;
+  uniform float waveRadius;
+  uniform float waveAlpha;
   uniform float alpha;
   ${IMPACT_GRAIN}
   void main() {
@@ -43,17 +47,20 @@ const GROUND_STRIKE = `
     float fault = abs(sin(angle * 5. + grit * .65 + r * 2.)) * r;
     float split = (1. - smoothstep(.009, .054, fault)) *
       (1. - smoothstep(.35, .82, r + .13 * sin(angle * 13.)));
-    float front = r - (.28 + .55 * min(1., time / 250.)) + .055 * (grit - .5);
-    float energy = 1. - smoothstep(210., 415., time);
-    float wave = (1. - smoothstep(.026, .123, abs(front))) * energy;
-    float raisedDust = (1. - smoothstep(.048, .172, abs(front + .039))) * energy;
+    // 外緣停在作用範圍內。波峰後方留一圈暗土，讓亮環在淺色石地仍有輪廓。
+    float behind = waveRadius - r;
+    float border = smoothstep(.0, .022, behind);
+    float crest = behind + (grit - .5) * .022;
+    float wave = border * (1. - smoothstep(.069, .139, crest)) * waveAlpha;
+    float raisedDust = border * (1. - smoothstep(.145, .245, crest)) * waveAlpha;
     float spark = (1. - smoothstep(52., 189., time)) *
       (1. - smoothstep(.06, .52 + .21 * pow(abs(cos(angle * 4.)), 8.), r));
     vec3 stone = mix(vec3(.38, .29, .21), vec3(.065, .045, .032), split);
     stone = mix(stone, vec3(.23, .14, .07), raisedDust * .69);
     vec3 color = mix(stone, vec3(1., .81, .43), max(wave, spark));
     color = mix(color, vec3(1., .99, .88), max(spark, wave * .67));
-    gl_FragColor = vec4(color, edge * alpha * min(.96, .10 + split * .77 + wave * .95 + raisedDust * .41 + spark));
+    float coverage = edge * (.10 + split * .77 + spark) + wave * .95 + raisedDust * .65;
+    gl_FragColor = vec4(color, alpha * min(.96, coverage));
   }
 `;
 
@@ -119,12 +126,11 @@ export class IronwallBashVisuals {
   private readonly dust: ImpactParticles;
   private readonly rocks = new InstancedMesh(new IcosahedronGeometry(1), new MeshBasicMaterial({
     vertexColors: true, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
-  }), 15);
+  }), 21);
   private readonly pose = new Object3D();
   private mark?: ReturnType<typeof impactGroundMark>;
   private strikeMaterial?: ShaderMaterial;
   private strikeAge = INACTIVE;
-  private strikeRadius = 0;
   private readonly held: Group;
   private readonly hurled: Group;
   private readonly landed: Group;
@@ -217,7 +223,7 @@ export class IronwallBashVisuals {
         if (fx === 'fx_ironwall_land') {
           this.rupture.set(x, this.ground(x, y) + 8, y);
           this.throwAge = INACTIVE;
-          this.strike(x, y, event.radius);
+          this.strike(x, y);
         } else if (this.held.visible) {
           this.rupture.copy(this.held.position);
         } else {
@@ -325,18 +331,19 @@ export class IronwallBashVisuals {
   }
 
   /** 只在舊盾落地時取樣坡面。新落點覆蓋前次尚未消退的裂痕。 */
-  private strike(x: number, y: number, radius: number): void {
+  private strike(x: number, y: number): void {
     this.releaseMark();
     this.strikeAge = 0;
-    this.strikeRadius = Math.min(IMPACT_LIMIT, radius * 4.35);
     this.landed.position.set(x, this.ground(x, y) + 2, y);
     this.landed.scale.setScalar(1.5);
     this.flash.position.copy(this.landed.position);
-    this.mark = impactGroundMark(this.group, this.ground, x, y, this.strikeRadius, 'ember', 0, this.strikeMaterial);
+    this.mark = impactGroundMark(this.group, this.ground, x, y, IMPACT_LIMIT, 'ember', 0, this.strikeMaterial);
     this.mark.name = 'ironwall-impact';
     if (!this.strikeMaterial) {
       this.strikeMaterial = this.mark.material;
       this.strikeMaterial.fragmentShader = GROUND_STRIKE;
+      this.strikeMaterial.uniforms['waveRadius'] = { value: 0 };
+      this.strikeMaterial.uniforms['waveAlpha'] = { value: 1 };
     }
   }
 
@@ -363,29 +370,46 @@ export class IronwallBashVisuals {
       const scale = span > 0 ? Math.min(span * .36, Math.max(255, span * .296)) : 255;
       this.flash.scale.set(scale, scale * .94, 1);
     }
-    material.uniforms['time']!.value = reduced ? 350 : age;
+    const wave = reduced ? 1 : Math.min(1, age / WAVE_MS);
+    material.uniforms['time']!.value = reduced ? WAVE_MS : age;
+    material.uniforms['waveRadius']!.value = wave;
+    material.uniforms['waveAlpha']!.value = 1 - MathUtils.smoothstep(age, WAVE_MS, 515);
     material.uniforms['alpha']!.value = strength * Math.min(1, (SCAR_MS - age) / 320);
     const quality = this.quality();
-    this.dust.mist.count = quality === 'low' ? 3 : quality === 'mid' ? 6 : 9;
-    this.dust.update(x, z, this.ground, this.strikeRadius, 1, reduced ? 1 : age / 720, strength * 1.62, reduced);
-    if (this.dust.mist.visible) {
-      const mist = this.dust.mist;
-      for (let i = 0; i < mist.count; i++) {
-        mist.getMatrixAt(i, this.pose.matrix);
-        // 沿世界高度拉長共用煙團，保留每團原有的鏡頭朝向與水平散布。
-        const m = this.pose.matrix.elements;
-        m[1] *= 3.15;
-        m[5] *= 3.15;
-        m[13] += (195 + i % 3 * 65) * Math.min(1, age / 245);
-        mist.setMatrixAt(i, this.pose.matrix);
-      }
-    }
+    this.dust.mist.count = quality === 'low' ? 3 : quality === 'mid' ? 9 : 13;
+    this.dust.mist.visible = !reduced && age < 720;
+    if (this.dust.mist.visible) this.rollDust(x, z, wave, age, strength);
     this.rocks.visible = !reduced && age < 630;
     if (this.rocks.visible) {
-      this.rocks.count = quality === 'low' ? 5 : quality === 'mid' ? 9 : 15;
+      this.rocks.count = quality === 'low' ? 5 : quality === 'mid' ? 13 : 21;
       this.scatterRocks(x, z, age / 630, strength);
     }
     this.strikeAge += dt;
+  }
+
+  /** 波峰捲起低矮塵浪，後方保留較高的塵柱。兩種輪廓共用同一批次。 */
+  private rollDust(x: number, y: number, wave: number, age: number, strength: number): void {
+    const mist = this.dust.mist;
+    const t = age / 720;
+    mist.material.uniforms['alpha']!.value = strength * 1.33 * Math.sin(Math.PI * t);
+    for (let i = 0; i < mist.count; i++) {
+      const plume = i % 2 === 1;
+      const seed = ((i * 61 + 23) % 127) / 127;
+      const angle = i * 2.4;
+      const reach = IMPACT_LIMIT * wave * (plume ? .46 + seed * .27 : .86 + seed * .08);
+      const px = x + Math.sin(angle) * reach, py = y + Math.cos(angle) * reach;
+      const lift = plume ? (195 + i % 3 * 65) * Math.min(1, age / 245) + t * 90 :
+        14 + Math.sin(Math.PI * t) * (23 + 31 * seed);
+      this.pose.position.set(px, this.ground(px, py) + lift, py);
+      if (this.camera) this.pose.quaternion.copy(this.camera.quaternion);
+      else this.pose.quaternion.identity();
+      this.pose.rotateZ(plume ? (seed - .5) * .49 : Math.sin(i + wave * Math.PI) * .48);
+      const size = 51 + 39 * seed + 63 * t;
+      this.pose.scale.set(size * (plume ? 1.15 : 1.55), size * (plume ? 2.9 : .94), 1);
+      this.pose.updateMatrix();
+      mist.setMatrixAt(i, this.pose.matrix);
+    }
+    mist.instanceMatrix.needsUpdate = true;
   }
 
   /** 同批稜角碎石沿不同拋物線翻滾。借用的投石貼圖由素材庫釋放。 */
@@ -399,7 +423,7 @@ export class IronwallBashVisuals {
     for (let i = 0; i < this.rocks.count; i++) {
       const seed = (i * 7 + 4) % 17 / 17;
       const angle = i * 2.4;
-      const reach = this.strikeRadius * (.08 + (.48 + seed * .49) * t);
+      const reach = IMPACT_LIMIT * (.08 + (.48 + seed * .49) * t);
       const px = x + Math.sin(angle) * reach, py = y + Math.cos(angle) * reach;
       const size = 5 + 13 * seed ** 2;
       this.pose.position.set(px, this.ground(px, py) + size + (450 + seed * 730) * t * (1 - t), py);
@@ -431,6 +455,7 @@ export class IronwallBashVisuals {
     const wall = new Group();
     wall.name = name;
     wall.visible = false;
+    // 騎士紙娃娃從第 3 層開始繪製。整面盾含徽記保持在其下，淡出前也不遮住角色。
     const rim = new Group();
     const shell = new Mesh(this.plates[0]!, [bank[2]!, bank[1]!]);
     shell.renderOrder = 1;

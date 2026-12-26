@@ -31,7 +31,7 @@ const STROKES = [
 ] as const;
 const SPARK_ANGLES = [-1.12, -0.74, -0.37, 0.24, 0.53, 0.91, 2.68];
 const MAX_IMPACTS = 16;
-const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (6 + SPARK_ANGLES.length * 2) + 18 * 16 + 1) * 6;
+const MAX_VERTICES = (STROKES.length * 4 + MAX_IMPACTS * (6 + SPARK_ANGLES.length * 2) + 18 * 9 + 1) * 6;
 const DARK_BLUE = new THREE.Color(0x153d85);
 const ICE_BLUE = new THREE.Color(0x219cff);
 const WAKE_BLUE = new THREE.Color(0x59ceff);
@@ -116,12 +116,18 @@ export class PierceVisuals {
     if (this.cast && (this.direction !== direction || this.weaponRevision !== weapon.pierceWeaponRevision)) {
       this.thrustActive = false;
     }
+    if (this.trident.isContact(now)) {
+      const foundTip = weapon.readPierceWeaponTip(this.aimX, this.aimZ, this.tip);
+      this.trident.anchorMuzzle(now, foundTip ? this.tip : undefined);
+    }
     this.vertices = 0;
     if (opacity > 0 && (this.thrustActive || this.impacts.some(hit => now - hit.start < 176) || this.trident.active(now))) {
       this.camera.updateMatrixWorld();
       this.aspect = this.camera.projectionMatrix.elements[5]! / this.camera.projectionMatrix.elements[0]!;
       this.height = weapon.readPierceHeight() || this.height;
-      if (!Number.isFinite(this.contactAt) || !this.trident.isContact(this.contactAt)) this.drawThrusts(now, weapon, opacity, quality, reduced);
+      if (!this.trident.isReady(now) && (!Number.isFinite(this.contactAt) || !this.trident.isContact(this.contactAt))) {
+        this.drawThrusts(now, weapon, opacity, quality, reduced);
+      }
       this.drawImpacts(now, opacity, quality, reduced);
     }
     this.trident.draw(now, this.height, opacity, quality, reduced, this.projectTrident, this.paintTrident);

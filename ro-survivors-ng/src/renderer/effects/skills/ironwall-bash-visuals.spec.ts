@@ -1,4 +1,4 @@
-import { Group, InstancedMesh, Mesh, MeshBasicMaterial, PerspectiveCamera, ShaderMaterial, Texture } from 'three';
+import { Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, ShaderMaterial, Texture } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { IronwallBashVisuals } from './ironwall-bash-visuals';
 
@@ -138,5 +138,46 @@ describe('鐵壁重槌呈現', () => {
     expect(held.visible && mark.visible).toBe(true);
     effect.dispose();
     expect(group.children).toHaveLength(0);
+  });
+
+  it('衝擊環在 350 毫秒抵達半徑 240 後原地淡出，塵浪跟著波峰，碎石上升後回落', () => {
+    const group = new Group();
+    const effect = new IronwallBashVisuals(group, () => 0);
+    effect.add({ ...raise, fx: 'fx_ironwall_land', radius: 55 });
+    effect.update(hero, 175, 1, false);
+    const mark = group.getObjectByName('ironwall-impact') as Mesh;
+    const dust = group.getObjectByName('ironwall-dust') as InstancedMesh;
+    const rocks = group.getObjectByName('ironwall-rocks') as InstancedMesh;
+    const uniforms = (mark.material as ShaderMaterial).uniforms;
+    const matrix = new Matrix4();
+    mark.geometry.computeBoundingBox();
+    expect(mark.geometry.boundingBox!.max.x).toBe(240);
+    expect(uniforms['waveRadius']!.value).toBe(0);
+    expect(rocks.count).toBe(21);
+    group.getObjectByName('ironwall-landed')!.traverse(part => {
+      if (part instanceof Mesh) expect(part.renderOrder).toBeLessThan(3);
+    });
+    effect.update(hero, 175, 1, false);
+    expect(uniforms['waveRadius']!.value).toBe(.5);
+    dust.getMatrixAt(0, matrix);
+    const halfReach = matrix.elements[14];
+    expect(halfReach).toBeGreaterThan(100);
+    effect.update(hero, 100, 1, false);
+    expect(uniforms['waveRadius']!.value).toBe(1);
+    expect(uniforms['waveAlpha']!.value).toBe(1);
+    dust.getMatrixAt(0, matrix);
+    expect(matrix.elements[14]).toBeCloseTo(2 * halfReach);
+    rocks.getMatrixAt(0, matrix);
+    const peak = matrix.elements[13];
+    expect(peak).toBeGreaterThan(140);
+    effect.update(hero, 80, 1, false);
+    expect(uniforms['waveRadius']!.value).toBe(1);
+    expect(uniforms['waveAlpha']!.value).toBeLessThan(1);
+    rocks.getMatrixAt(0, matrix);
+    expect(matrix.elements[13]).toBeLessThan(peak);
+    effect.update(hero, 16, 1, false);
+    expect(uniforms['waveAlpha']!.value).toBe(0);
+    expect(mark.visible).toBe(true);
+    effect.dispose();
   });
 });
