@@ -64,35 +64,47 @@ it('冰柱根部順著坡面，遇到階差時冰腳延伸至低側', () => {
   expect(ledge.skirt).toBe(23);
 });
 
-it('減少動態保留書頁和火箭。過期與卸載釋放網格幾何與材質', () => {
+it('雙頁書採用完整的地表高度，翻頁與火箭分開送出音效', () => {
+  const layer = new Group();
+  const visual = new WizardTalentVisuals(layer, () => 0);
+  const ceiling = vi.fn((left: number, _top: number, right: number) => right > left ? 96 : 0);
+  visual.preloadDoublePage(ceiling);
+  visual.add({ fx: 'fx_trial_double_page_chant', x: 0, y: 0, points: [{ x: 130, y: 80 }, { x: 42, y: 110 }],
+    radius: 25, durationMs: 730 });
+  const book = layer.getObjectByName('wizard-double-page-book')!;
+  expect(book.position.x).toBe(118);
+  expect(book.position.y).toBeGreaterThan(96);
+  expect(ceiling.mock.calls[0]![2] - ceiling.mock.calls[0]![0]).toBeGreaterThan(140);
+  const arrow = layer.getObjectByName('wizard-page-arrow') as Mesh<never, MeshBasicMaterial>;
+  visual.update(40, 1);
+  expect(visual.drainCues()).toEqual(['battle/talent-page-flip.wav']);
+  expect(arrow.visible).toBe(false);
+  visual.update(110, 1);
+  expect(visual.drainCues()).toEqual(['battle/talent-page-cast.wav']);
+  expect(arrow.visible).toBe(true);
+  const material = vi.spyOn(arrow.material, 'dispose');
+  visual.update(730, 1);
+  expect(layer.children).toHaveLength(0);
+  expect(material).toHaveBeenCalledOnce();
+  expect(visual.drainCues()).toHaveLength(0);
+  visual.dispose();
+});
+
+it('冰針先插入並預警。落雷首格才點亮主幹並交付雷聲', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   const layer = new Group();
   const visual = new WizardTalentVisuals(layer, () => 0);
-  visual.add({ fx: 'fx_trial_double_page_chant', x: 0, y: 0, points: [{ x: 130, y: 80 }, { x: 42, y: 110 }],
-    radius: 25, durationMs: 730 });
-  const books: Group[] = [];
-  layer.traverse(object => {
-    if (object instanceof Group && object.name === 'wizard-double-page-book') books.push(object);
-  });
-  expect(books.map(book => book.position.x)).toEqual([-101, 101]);
-  visual.add({ fx: 'fx_trial_page_contact', x: 130, y: 80, points: [{ x: 130, y: 80 }, { x: 42, y: 110 }],
-    radius: 25, durationMs: 540 });
-  const arrow = layer.getObjectByName('wizard-page-arrow') as Mesh<never, MeshBasicMaterial>;
-  const start = arrow.position.clone();
-  const material = vi.spyOn(arrow.material, 'dispose');
-  const geometry = vi.spyOn(arrow.geometry, 'dispose');
-  visual.update(100, 0.5);
-  expect(arrow.position.toArray()).toEqual(start.toArray());
-  expect(arrow.material.opacity).toBeCloseTo(0.5);
-  visual.update(700, 1);
-  expect(layer.children).toHaveLength(0);
-  expect(material).toHaveBeenCalledOnce();
-  expect(geometry).toHaveBeenCalledOnce();
-
   visual.add({ fx: 'fx_trial_thunder_ice_needle', x: 10, y: 20, radius: 56,
     points: [{ x: 10, y: 20 }, { x: 120, y: 70 }, { x: 180, y: 84 }] });
   expect(layer.children[0]!.children.filter(child => child.name === 'thunder-needle-hit')).toHaveLength(3);
   expect(layer.getObjectByName('thunder-bridge-needle')).toBeDefined();
+  const bolt = layer.getObjectByName('thunder-needle-trunk')!;
+  expect(bolt.visible).toBe(false);
+  visual.update(70, 1);
+  expect(visual.drainCues()).toEqual(['battle/talent-needle-ice.wav']);
+  visual.update(175, 1);
+  expect(bolt.visible).toBe(true);
+  expect(visual.drainCues()).toEqual(['battle/talent-needle-thunder.wav']);
   expect(visual.add({ fx: 'fx_coldbolt', x: 10, y: 20, radius: 40 })).toBe(false);
   visual.dispose();
   expect(layer.children).toHaveLength(0);

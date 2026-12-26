@@ -1226,6 +1226,12 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
     /** 基礎圖層沒有冰牢素材。天賦圖層可覆寫預載。 */
     preloadIcePrison(): void {}
 
+    /** 子類別可先載入雙頁詠唱使用的魔法書。 */
+    preloadDoublePage(_ceiling: import('./double-page-chant-visuals').WizardCeiling): void {}
+
+    /** 子類別可在當格補充試玩專屬出手與接觸音效。 */
+    drainWizardCues(): readonly import('./wizard-talent-visuals').WizardCue[] { return []; }
+
     /** 依素材網址共用場景貼圖。索引缺少指定素材時回傳空值。 */
     protected fileTexture(id: string): THREE.Texture | null {
       const url = resolveManifestFxTextureUrl(this.manifest, id);
