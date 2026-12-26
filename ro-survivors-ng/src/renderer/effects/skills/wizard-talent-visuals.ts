@@ -26,6 +26,7 @@ interface WizardVisual {
   readonly durationMs: number;
   readonly motion?: WizardEffectMotion;
   elapsedMs: number;
+  startsAtPaint?: boolean;
 }
 
 /** 使用戰場的技能圖層接收天賦事件，離場或效果結束就釋放網格。 */
@@ -83,7 +84,7 @@ export class WizardTalentVisuals {
     // 預備晶柱保留到同一個聲畫接觸事件抵達。
     const lifespan = fx === 'fx_trial_ice_prison' ? ICE_PRISON_DISPLAY_MS :
       (durationMs ?? 450) + (fx === 'fx_trial_ice_prison_close' ? ICE_PRISON_PRESENTATION_MS : 0);
-    this.active.push({ group, durationMs: lifespan, motion, elapsedMs: 0 });
+    this.active.push({ group, durationMs: lifespan, motion, elapsedMs: 0, startsAtPaint: fx === 'fx_trial_ice_prison' });
     return true;
   }
 
@@ -92,7 +93,9 @@ export class WizardTalentVisuals {
     const reduced = this.reducedMotion?.matches ?? false;
     for (let i = this.active.length - 1; i >= 0; i--) {
       const effect = this.active[i]!;
-      effect.elapsedMs += dtMs;
+      // 接觸當格才送出冰牢音效。前一格的耗時不該提前消耗碎裂前的停頓。
+      if (effect.startsAtPaint) effect.startsAtPaint = false;
+      else effect.elapsedMs += dtMs;
       if (!effect.group.parent || effect.elapsedMs >= effect.durationMs) {
         if (effect.group.parent) this.release(effect.group);
         this.active.splice(i, 1);

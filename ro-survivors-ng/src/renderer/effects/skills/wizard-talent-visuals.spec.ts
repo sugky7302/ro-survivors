@@ -28,6 +28,9 @@ it('六根冰柱各自取樣坡面，合攏後停頓，再由碎冰接續', () =
   });
   expect(new Set(roots).size).toBe(6);
   const shards = impact.getObjectByName('ice-prison-chip') as InstancedMesh;
+  visual.update(140, 1);
+  expect(pillars.material.uniforms['flash']!.value).toBeCloseTo(.68);
+  expect(shards.visible).toBe(false);
   visual.update(290, 1);
   expect(shards.visible).toBe(false);
   visual.update(32, 1);
