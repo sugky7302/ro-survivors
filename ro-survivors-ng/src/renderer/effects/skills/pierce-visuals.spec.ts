@@ -159,7 +159,7 @@ describe('連刺呈現', () => {
     } as const));
     const pin = { type: 'fx', fx: 'fx_trident_pin', x: -34, y: 22, radius: 14, durationMs: 250 } as const;
     visuals.render([{ ...hit, ...paths[0] }, ...effects, pin], 110, 6, pose, 1, 'high', reduced);
-    expect(mesh.geometry.drawRange.count).toBe(126);
+    expect(mesh.geometry.drawRange.count).toBe(reduced ? 162 : 252);
     const center = target(0, 0);
     paths.forEach((end, index) => {
       const offset = index * 30;

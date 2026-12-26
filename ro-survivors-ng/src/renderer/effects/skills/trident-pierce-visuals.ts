@@ -20,7 +20,7 @@ const LIFE = 285;
 const SCAR_LIFE = 540;
 const SPARKS = [-1.16, -0.47, 0.25, 0.92, 2.63] as const;
 const EDGE = new Color(0x502a16);
-const GOLD = new Color(0xffb024);
+const GOLD = new Color(0xd29d4e);
 const STEEL = new Color(0x253e85);
 const BLUE = new Color(0x92d9ff);
 const LIGHT = new Color(0xfff2c0);
@@ -153,7 +153,17 @@ export class TridentPierceVisuals {
       paint(this.shaft, this.end, width * 1.12, edge, alpha, 0.41);
       paint(this.shaft, this.end, width * 0.87, core, alpha, 0.41);
       paint(this.shaft, this.end, width * 0.30, LIGHT, alpha, 0.45);
-      if (age < 125) this.drawFlash(ux, uy, height, age / 125, alpha, minimal, quality === 'high', paint);
+    }
+    // 閃光在槍刃之後寫入同一批次，避免邊刃覆蓋接觸點。
+    for (const mark of this.marks) {
+      const age = now - mark.time;
+      if (mark.pin || age >= 125) continue;
+      project(mark.source, this.start);
+      project(mark.target, this.target);
+      const dx = this.target.x - this.start.x;
+      const dy = this.target.y - this.start.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      this.drawFlash(dx / distance, dy / distance, height, age / 125, opacity, minimal, quality === 'high', paint);
     }
   }
 
