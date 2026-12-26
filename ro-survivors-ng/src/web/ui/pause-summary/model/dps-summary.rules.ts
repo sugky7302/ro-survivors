@@ -77,6 +77,7 @@ const DAMAGE_PART_KEYS: Readonly<Record<string, string>> = {
   "Estallido helado": "battle.damagePart.estallidoHelado",
   "Estela fantasma": "battle.damagePart.estelaFantasma",
   "Golpe": "battle.damagePart.golpe",
+  "gunpowderBash": "battle.damagePart.gunpowderBash",
   "Halcón libre": "battle.damagePart.halconLibre",
   "Luz del escudo": "battle.damagePart.luzDelEscudo",
   "Onda sagrada": "battle.damagePart.ondaSagrada",

@@ -23,6 +23,7 @@ import { PET_CATALOG } from '../pets/pet.rules';
 import { type BattlePickerChoice, BattlePickerChoiceKind } from '../progression/picker-state';
 import { createPickerState, passiveUpgradeLines } from '../progression/picker-system';
 import { loadPickerHand, migrateUpgradeEntry, readPerkCount } from '../progression/run-picker-snapshot';
+import { gunpowderBashCard } from '../progression/talent-cards';
 import { nonNegativeNumber, restoreOverflowWeapon, restorePyramidPlayer, snapshotRecord } from '../saves/run-session/pyramid-snapshot';
 import type { RunSnapshotV1 } from '../saves/run-session/run-snapshot';
 import { restoreRunSnapshot } from '../saves/run-session/snapshot-codec';
@@ -382,7 +383,8 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   // 已選天賦沿用快照。尚未選取的下架卡不能再生效，整手失效時由下方流程重抽。
   const choices = hand?.choices.filter(choice => (choice.kind as string) !== 'deity'
     && (hand.source === 'chest' ? choice.kind === 'run_item' : choice.kind !== 'run_item')
-    && (choice.kind !== BattlePickerChoiceKind.Talent || isPoolTalent(getTalentById(choice.targetId)))
+    && (choice.kind !== BattlePickerChoiceKind.Talent || isPoolTalent(getTalentById(choice.targetId)) ||
+      (this.config.gunpowderBashTrial && gunpowderBashCard(plan, this.skills)?.id === choice.id))
     && this.isRunSkillAllowed(choice.targetId)
     && (choice.kind !== 'run_item' || this.resolveRunItemSlot(choice.descriptionKey, choice.targetId)));
   if (hand && choices?.length) {

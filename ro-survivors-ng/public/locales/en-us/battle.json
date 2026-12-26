@@ -1633,6 +1633,7 @@
     "spectralCross": "Spectral Cross"
   },
   "damagePart": {
+    "gunpowderBash": "Gunpowder Bash",
     "bolt": "Bolt",
     "centinela": "Sentinel",
     "combustion": "Combustion",

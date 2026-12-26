@@ -27,12 +27,13 @@ import type { BattleInitConfig } from './battle-init';
 import type { BattleState } from './battle-state';
 import { createComboState } from '../combat/combo-system';
 import { expeditionTalents } from '../characters/talent-loadouts';
-import { normalizeTalentPool } from '../talents/talent.rules';
+import { normalizeTalentPool, talentCost } from '../talents/talent.rules';
 import { runStartHooks } from '../talents/talent-hooks';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { createGearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
 import { createWaveSpawnerState, resolveStageScript } from '../spawning/wave-spawner';
+import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -284,6 +285,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   // 固定本局資格。已選效果由局內複本持有，不能改寫城鎮角色。
   const hero = this.config.character;
   const unlocks = normalizeTalentPool(expeditionTalents(hero, hero.expedition?.talentLoadout), hero.promotion ?? hero.job, hero.jobLevel, hero.spec, hero);
+  const talentPool = config.gunpowderBashTrial ? { ...unlocks, [GUNPOWDER_BASH.id]: talentCost(GUNPOWDER_BASH) } : unlocks;
   this.config = { ...this.config, character: { ...this.config.character, talents: { ...config.testInitialTalentEffects } } };
   // 1. 計算開場屬性
   this.recomputeStats(true);
@@ -304,7 +306,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.config = { ...this.config, expeditionPlan: {
     ...resolveExpedition(pool, unlocked, config.character.expedition),
     ...(this.config.talentGrowthRules && { talentDraws: 0 }),
-    ...(Object.keys(unlocks).length && { talentPool: { ...unlocks }, pickedTalents: {} }),
+    ...(Object.keys(talentPool).length && { talentPool: { ...talentPool }, pickedTalents: {} }),
   } };
 
   if (this.endless) {
@@ -315,9 +317,10 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     });
   }
 
-  // 6. 僅供整合測試指定角色初始主動技能（未設定時不影響正式遊戲流程）
-  if (config.testInitialSkills?.length) {
-    for (const entry of config.testInitialSkills) {
+  // 6. 試玩及整合測試可直接以指定主動技能開局。
+  const initialSkills = config.testInitialSkills ?? (config.gunpowderBashTrial ? ['bash', 'magnum'] : []);
+  if (initialSkills.length) {
+    for (const entry of initialSkills) {
       const id = typeof entry === 'string' ? entry : entry.id;
       const level = typeof entry === 'string' ? 1 : Math.max(1, entry.level ?? 1);
       if (this.isRunSkillAllowed(id) && ACTIVE_SKILL_SPECS[id] && !this.skills.some((s) => s.id === id)) {

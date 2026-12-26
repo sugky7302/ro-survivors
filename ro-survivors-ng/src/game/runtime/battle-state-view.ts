@@ -14,6 +14,7 @@ import { battlePetView } from '../pets/battle-pet';
 import { sharedSkillUpgrades, toPublicSkillSlot } from '../skills/skill-executor';
 import type { BattleSkillDamageEntry } from '../skills/skill-state';
 import { toPublicMonsterState } from '../spawning/wave-spawner';
+import { GUNPOWDER_BASH_TRIAL_MS } from '../talents/gunpowder-bash';
 import { VENDING_LANDING_MS } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import type { BattleState } from './battle-state';
@@ -242,7 +243,7 @@ export function getState(this: BattleStateView): BattleState {
       mapId: this.waveState.script.mapId,
       stageTier: this.waveState.script.stageTier,
       elapsedMs: Math.round(this.elapsedMs),
-      runLengthMs: this.waveState.script.runLengthSec * 1000,
+      runLengthMs: this.config.gunpowderBashTrial ? GUNPOWDER_BASH_TRIAL_MS : this.waveState.script.runLengthSec * 1000,
       waveIndex: this.endless ? this.endless.spec.floor - 1 : this.waveState.waveIndex,
       hordeActive: this.waveState.hordeRemainingMs > 0,
       hordeRemainingMs: Math.round(this.waveState.hordeRemainingMs),

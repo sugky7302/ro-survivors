@@ -1,4 +1,8 @@
 {
+  "gunpowderBash": {
+    "name": "Gunpowder Bash",
+    "description": "When Bash hits, a wave of Magnum Break erupts beneath the target."
+  },
   "echo": {
     "name": "Echo Resonance",
     "description": {

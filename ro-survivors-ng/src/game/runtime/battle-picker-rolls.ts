@@ -13,7 +13,9 @@ import {
 } from '../progression/picker-system';
 import { passiveBonuses, rollPassiveBonuses, type PassiveBonuses } from '../characters/stats/passive-upgrade';
 import { TALENT_CATALOG } from '../talents/talents.catalog';
-import { commonTalents, talentCards } from '../progression/talent-cards';
+import { commonTalents, gunpowderBashCard, talentCards } from '../progression/talent-cards';
+import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
+import { refreshGunpowderBashCooldown } from './battle-gunpowder-bash';
 import { applySkillUpgrade, createRuntimeSkillSlot, isPassiveSkill } from '../skills/skill-executor';
 import { EVOLVE_EFFECT } from '../skills/mechanic-cards.catalog';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -29,10 +31,11 @@ type BattlePickerRolls = Pick<BattleSimulationContext,
 
 /** 用本局上鎖的技能池規則抽卡。塔樓可提供獨立的固定 RNG。 */
 export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: () => number): BattlePickerChoice[] {
-  return rollLevelUpChoices({
+  // 一次拾取可能連升多級。待選數包含當前手牌，重抽不會消耗待選數。
+  const firstLevel = this.level - Math.max(1, this.pendingLevelUps) === 1;
+  const choices = rollLevelUpChoices({
     expedition: this.config.expeditionPlan,
-    // 一次拾取可能連升多級。待選數包含當前手牌，重抽不會消耗待選數。
-    firstLevel: this.level - Math.max(1, this.pendingLevelUps) === 1,
+    firstLevel,
     jobId: this.config.character.job,
     promotionId: this.config.character.promotion,
     skillPoolRules: this.config.skillPoolRules,
@@ -51,6 +54,9 @@ export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: (
     focusedIds: this.focusedIds,
     rng: rngOverride ?? this.rng,
   });
+  const trialCard = this.config.gunpowderBashTrial && firstLevel
+    ? gunpowderBashCard(this.config.expeditionPlan, this.skills) : undefined;
+  return trialCard ? [trialCard, ...choices.slice(0, 2)] : choices;
 }
 
 /** 整手重抽寶箱：最多重骰 {@link CHEST_REROLL_ATTEMPTS} 次，取與目前組合重疊最低的一手。 */
@@ -203,6 +209,16 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
     case BattlePickerChoiceKind.Talent: {
       const plan = this.config.expeditionPlan;
       const id = choice.targetId;
+      if (id === GUNPOWDER_BASH.id) {
+        if (!this.config.gunpowderBashTrial || !plan || gunpowderBashCard(plan, this.skills)?.id !== choice.id) return;
+        const pickedTalents = { ...plan.pickedTalents, [id]: 1 };
+        this.config = { ...this.config, expeditionPlan: { ...plan, pickedTalents },
+          character: { ...this.config.character, talents: pickedTalents } };
+        this.recomputeStats(false);
+        const bash = this.skills.find(slot => !slot.isBasic && slot.id === 'bash');
+        if (bash) refreshGunpowderBashCooldown(bash);
+        break;
+      }
       const common = commonTalents.find(key => key === id);
       if (plan?.talentDraws !== undefined && common && choice.id === 'talent:' + common) {
         this.config = { ...this.config, expeditionPlan: { ...plan, [common]: (plan[common] ?? 0) + 1 } };

@@ -293,14 +293,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (snapshot) this.returnHub = resolveRunReturnHub(stageId, snapshot.returnHub);
     this.towerFloorMode = stageId === 'endless' && requestedFloor !== undefined && requestedFloor > 1;
     this.towerSaveUsedFlag = stageId === 'endless' && resume;
-    const config = battleConfig(
+    const baseConfig = battleConfig(
       this.storage, roster, character, stageId,
       this.difficulty.load(true), query.get('incense') === '1', resume, requestedFloor, replay ? RunMode.Replay : RunMode.Expedition,
     );
-    if (!config) {
+    if (!baseConfig) {
       this.backToTownWithResumeFailure(wantsResume ? 'blocked' : null);
       return;
     }
+    const config = this.route.snapshot.data['gunpowderBashTrial'] === true
+      ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 } : baseConfig;
 
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;
