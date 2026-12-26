@@ -92,7 +92,8 @@ export async function battlePortraitUrl(...args: Parameters<typeof loadBattlePap
     const appearance = await loadBattlePaperdollAppearance(...args);
     if (!appearance) return '';
     const canvas = document.createElement('canvas');
-    return drawBattlePortrait(canvas, appearance) ? canvas.toDataURL() : '';
+    const density = window.devicePixelRatio > 1 ? 2 : 1;
+    return drawBattlePortrait(canvas, appearance, true, density) ? canvas.toDataURL() : '';
   } catch {
     return '';
   }

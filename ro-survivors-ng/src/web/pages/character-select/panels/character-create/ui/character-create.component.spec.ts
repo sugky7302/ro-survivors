@@ -64,6 +64,7 @@ beforeEach(() => {
   contextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     drawImage: drawImageSpy,
     clearRect: vi.fn(),
+    setTransform: vi.fn(),
     imageSmoothingEnabled: true,
   } as unknown as CanvasRenderingContext2D);
   originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
@@ -134,6 +135,7 @@ it('B3 建立角色的預覽可繪製八方向與六種動作，取消不建立�
   vi.spyOn(previewCanvas, 'getContext').mockReturnValue({
     drawImage: previewDrawImage,
     clearRect: vi.fn(),
+    setTransform: vi.fn(),
     imageSmoothingEnabled: true,
   } as unknown as CanvasRenderingContext2D);
   const [left, pose, right] = root.querySelectorAll<HTMLButtonElement>('.preview-col button');
