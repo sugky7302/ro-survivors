@@ -124,7 +124,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   pickerWarmupDone = false;
   protected readonly summary = signal<PauseSummaryView | null>(null);
   private readonly reveals = new DropRevealQueue();
-  protected readonly dropRevealView = this.reveals.view;
+  protected readonly dropRevealView = computed(() => this.reveals.visible(!!this.picker()));
   private static readonly INITIAL_PHASE: BattlePhase = 'running';
   protected readonly phase = signal<BattlePhase>(BattlePage.INITIAL_PHASE);
   /** 以暫停時的戰利品帳本顯示本局已取得的道具。 */

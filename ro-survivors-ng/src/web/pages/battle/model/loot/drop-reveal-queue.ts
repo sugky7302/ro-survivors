@@ -6,6 +6,11 @@ export class DropRevealQueue {
   private readonly state = signal<DropRevealView>({});
   readonly view = this.state.asReadonly();
 
+  /** 選卡優先。隱藏展示時保留佇列，避免遮住選項或在背景自動確認。 */
+  visible(picking: boolean): DropRevealView {
+    return picking ? {} : this.state();
+  }
+
   /** 尚有展示時需延後結算。 */
   active(): boolean {
     return (this.state().queue?.length ?? 0) > 0;
