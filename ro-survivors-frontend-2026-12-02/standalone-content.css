@@ -423,6 +423,11 @@ html:not(.phone-ui) #minimap .ro-title {
   html:not(.phone-ui) #hud #timer-box { top: calc(var(--col-t) + var(--mm-height) + 5px); }
 }
 
+/* Wrap the four quality buttons together below the hint on narrow screens. */
+@media (max-width: 480px) {
+  #opt-body .opt-row:has([data-level="fxQuality"]) > span:first-child { flex-basis: 100%; }
+}
+
 /* A narrow tool strip beside the minimap, using the native HUD chrome. */
 #battle-controls {
   --battle-target: 36px;
