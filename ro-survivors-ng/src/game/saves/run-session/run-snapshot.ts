@@ -75,6 +75,8 @@ export interface RunSnapshotV1 {
   /** 只有刺客試玩會保存分身、保底計時與投射物批次。 */
   readonly assassinTrial?: { readonly id: import('../../talents/assassin-trials').AssassinTrialId;
     readonly state: import('../../runtime/assassin-trial-state').AssassinTrialState };
+  /** 保存正式局已啟用的刺客連斬、保底計時與投射物批次。 */
+  readonly assassinTalents?: import('../../runtime/assassin-trial-state').AssassinTrialState;
   readonly expeditionPlan?: import('../../equipment/loadouts/expedition').ExpeditionPlan;
   /** 本局使用調降後的前期經驗曲線。缺少欄位時使用原作曲線。 */
   readonly earlyExpRules?: 1;

@@ -1648,6 +1648,15 @@
     "spectralCross": "死霊十字斬"
   },
   "damagePart": {
+    "tridentPierce": "三叉連刺",
+    "ironwallBash": "鉄壁の重槌",
+    "crossSonic": "八方ソニック",
+    "venomFangs": "毒牙抜刃",
+    "redShadow": "紅影の追撃",
+    "venomFangsPoison": "毒牙抜刃",
+    "redShadowCrit": "紅影の追撃",
+    "redShadowFallback": "紅影の追撃",
+    "redShadowDemo": "紅影の追撃",
     "icePrison": "氷晶の牢",
     "thunderIceNeedle": "雷を呼ぶ氷針",
     "doublePageChant": "見開き詠唱",

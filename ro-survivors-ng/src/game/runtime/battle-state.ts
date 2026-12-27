@@ -47,6 +47,8 @@ export interface BattleState extends SceneFrame {
   readonly starSkillRules?: 1;
   /** 依快照或重播版本決定天賦分組與技能成長規則。 */
   readonly talentGrowthRules?: 1;
+  /** 重播依錄製時的職業卡池規則抽牌。 */
+  readonly officialTalents?: 1;
   /** 目前場次啟用技能原子程式。 */
   readonly skillAtomsRules?: 1 | 2 | 3 | 4;
   /** 啟用逐關爬升、原作取整及最終 MVP 登場規則。 */

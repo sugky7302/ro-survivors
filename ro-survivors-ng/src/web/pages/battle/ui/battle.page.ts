@@ -313,7 +313,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       ? { ...baseConfig, wizardTalentsTrial: wizardTalent, seed: 4373 }
       : this.route.snapshot.data['gunpowderBashTrial'] === true
         ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 }
-        : knightTalentTrial ? { ...baseConfig, knightTalentTrial, seed: 4373 } : baseConfig;
+        : knightTalentTrial ? { ...baseConfig, knightTalentTrial, seed: 4373 }
+          : { ...baseConfig, ...(!baseConfig.isStory && !baseConfig.training && { officialTalents: true as const }) };
 
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;

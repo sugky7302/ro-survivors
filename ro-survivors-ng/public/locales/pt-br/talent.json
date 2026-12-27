@@ -1,4 +1,24 @@
 {
+  "redShadow": {
+    "name": "Sombra vermelha",
+    "description": "Críticos de ataques básicos com katar invocam uma sombra vermelha que golpeia um inimigo enfraquecido. Também ativa após seis segundos de ataques sem críticos."
+  },
+  "venomFangs": {
+    "name": "Presas venenosas",
+    "description": "O primeiro acerto da Faca Envenenada ergue uma fileira de presas e antecipa um pulso de dano de veneno. Requer Tocaia."
+  },
+  "crossSonic": {
+    "name": "Sônico cruzado",
+    "description": "Lâminas Destruidoras invoca duas duplicatas que aplicam oito cortes cruzados."
+  },
+  "ironwallBash": {
+    "name": "Golpe da muralha de ferro",
+    "description": "Golpe Fulminante ergue um escudo que revida com estilhaços ao ser atingido. Se continuar intacto, ele se quebra no próximo Golpe Fulminante."
+  },
+  "tridentPierce": {
+    "name": "Estocada tridente",
+    "description": "O terceiro golpe de Perfurar cria duas lanças sombrias que causam dano e imobilizam brevemente os inimigos aos lados. Sem alvos laterais, atingem o inimigo principal."
+  },
   "wizardTrial": {
     "hint": "O combate é automático. Ao subir de nível, abra as melhorias acumuladas para escolher uma carta.",
     "name": "Teste de talentos de bruxo",

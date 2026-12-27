@@ -1,4 +1,24 @@
 {
+  "redShadow": {
+    "name": "Red Shadow",
+    "description": "Katar basic attack critical hits summon a red shadow to slash a weakened enemy. It also triggers after six seconds of attacks without a critical hit."
+  },
+  "venomFangs": {
+    "name": "Venom Fangs",
+    "description": "Venom Knife’s first hit drives a line of fangs and triggers one early poison tick. Requires Grimtooth."
+  },
+  "crossSonic": {
+    "name": "Cross Sonic",
+    "description": "Sonic Blow summons two doubles that cross-slash enemies eight times."
+  },
+  "ironwallBash": {
+    "name": "Ironwall Bash",
+    "description": "Bash raises a shield. The shield bursts into shards when struck, or on the next Bash if still intact."
+  },
+  "tridentPierce": {
+    "name": "Trident Pierce",
+    "description": "Pierce’s third thrust sends two spear shadows to damage and briefly root nearby enemies. A shadow without a target strikes the main enemy."
+  },
   "wizardTrial": {
     "hint": "Combat runs automatically. After leveling up, open the banked upgrades to choose a card.",
     "name": "Wizard Talent Trial",

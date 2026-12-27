@@ -1,3 +1,6 @@
+import { hasOfficialTalent } from '../progression/official-talent-cards';
+import { IRONWALL_BASH } from '../talents/ironwall-bash';
+import { hasAssassinTalent } from './battle-assassin-trials';
 import { raiseIronwall } from './battle-ironwall-bash';
 import { createMulberry32 } from '@engine';
 import { atMeleeContact, legacyMeleeFeedback, meleeDamageTargets, type MeleeContact } from '../events/melee-contact';
@@ -326,12 +329,12 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const naturalTrialHit = this.assassinTrial && !params.autoCast && !params.part && !params.hitContext?.copy &&
     !params.hitContext?.doubleAttack && !params.hitContext?.extraEcho && !params.hitContext?.triggerOrigin;
   const sonicReach = params.hitFlags?.['crossSonicReach'];
-  if (naturalTrialHit && this.config.assassinTrial === 'cross_sonic' && params.skillId === 'sonic_blow' &&
+  if (naturalTrialHit && hasAssassinTalent(this, 'cross_sonic') && params.skillId === 'sonic_blow' &&
       typeof sonicReach === 'number') {
     beginCrossSonic(this, monster.id, amount, rolled.crit, sonicReach);
     return;
   }
-  const venomCast = naturalTrialHit && this.config.assassinTrial === 'venom_fangs' && params.skillId === 'venom_knife'
+  const venomCast = naturalTrialHit && hasAssassinTalent(this, 'venom_fangs') && params.skillId === 'venom_knife'
     ? params.hitFlags?.['venomFangsCast'] : undefined;
   if (this.config.training && rolled.factors) {
     const auto = params.autoCast || params.hitContext?.suppressEquipmentProcs;
@@ -503,11 +506,11 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }
 
   if (endow) this.applyEndowSplash(monster, params.rawDamage);
-  if (this.config.knightTalentTrial === 'ironwall' && params.skillId === 'bash' && contact && !params.part &&
+  if ((this.config.knightTalentTrial === 'ironwall' || hasOfficialTalent(this.config.expeditionPlan, IRONWALL_BASH.id)) && params.skillId === 'bash' && contact && !params.part &&
       !params.autoCast && !params.hitContext?.triggerOrigin && hpBeforeHit > monster.hp) {
     raiseIronwall(this, contact, monster, hitX, hitY, baseDamage);
   }
-  if (this.config.knightTalentTrial === 'trident' && params.skillId === 'pierce' && !params.part &&
+  if ((this.config.knightTalentTrial === 'trident' || hasOfficialTalent(this.config.expeditionPlan, TRIDENT_PIERCE.id)) && params.skillId === 'pierce' && !params.part &&
       contact && !contact.tridentPierceSpent && hpBeforeHit > monster.hp &&
       !params.autoCast && !params.hitContext?.copy && !params.hitContext?.extraEcho && !params.hitContext?.triggerOrigin &&
       this.config.expeditionPlan?.pickedTalents?.[TRIDENT_PIERCE.id]) {
@@ -518,7 +521,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     strikeVenomFangs(this, monster, baseDamage, params.fromX, params.fromY, venomCast,
       typeof angle === 'number' ? angle : undefined);
   }
-  if (hpBeforeHit > monster.hp && naturalTrialHit && !suppressProcs && this.config.assassinTrial === 'red_shadow' &&
+  if (hpBeforeHit > monster.hp && naturalTrialHit && !suppressProcs && hasAssassinTalent(this, 'red_shadow') &&
       params.isBasic && params.skillId === 'atk_katar') {
     registerRedShadowHit(this, monster, baseDamage, result.crit);
   }

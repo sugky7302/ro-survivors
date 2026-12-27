@@ -222,6 +222,15 @@ export class BattleArenaSession {
     const manifest = await fetchAssetManifest();
     if (this.driver.signal.aborted) return;
     this.manifest = manifest;
+    const job = config.character.promotion ?? config.character.job;
+    const officialWizard = config.officialTalents && job === 'wizard';
+    const officialImpacts = config.officialTalents && (job === 'assassin' ? [
+      TALENT_IMPACT_SFX.talentCrossSonicImpact, TALENT_IMPACT_SFX.talentCrossSonicFinale,
+      TALENT_IMPACT_SFX.talentVenomFangsImpact, TALENT_IMPACT_SFX.talentRedShadowImpact,
+    ] : job === 'knight' ? [TALENT_IMPACT_SFX.talentGunpowderImpact,
+      TALENT_IMPACT_SFX.talentTridentImpact, TALENT_IMPACT_SFX.talentIronwallImpact]
+      : officialWizard ? [TALENT_IMPACT_SFX.talentIcePrisonImpact, ...Object.values(WIZARD_VISUAL_SOUNDS)] : []);
+    if (officialImpacts) for (const url of officialImpacts) this.battleSfx.prepareTrialImpact(url);
     const talentImpact = config.assassinTrial ? TALENT_IMPACT_SFX[ASSASSIN_IMPACT_SFX[config.assassinTrial]] :
       config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
       config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact :
@@ -276,8 +285,8 @@ export class BattleArenaSession {
       canvas, manifest, mapId, this.options.damageNumbers, size, undefined,
       this.elements.monsterHpCanvas, this.elements.multiCastNotice,
     );
-    if (config.wizardTalentsTrial === 'icePrison' || config.wizardTalentsTrial === 'thunderIceNeedle') scene.preloadIcePrison();
-    if (config.wizardTalentsTrial === 'doublePageChant') scene.preloadDoublePage();
+    if (officialWizard || config.wizardTalentsTrial === 'icePrison' || config.wizardTalentsTrial === 'thunderIceNeedle') scene.preloadIcePrison();
+    if (officialWizard || config.wizardTalentsTrial === 'doublePageChant') scene.preloadDoublePage();
     scene.playNativeMonsterSound = (sound) => {
       if (this.driver.signal.aborted || this.battleSfx.muted) return;
       const url = resolveManifestSoundUrl(manifest, sound);
@@ -326,13 +335,13 @@ export class BattleArenaSession {
     await Promise.all([
       scene.setPlayerLook(config.character.look, parts, pet, hasHunterFalcon(config.character)),
       scene.prepareMonsters(state),
-      config.assassinTrial ? scene.preloadAssassinTalents() : undefined,
+      config.assassinTrial || config.officialTalents && job === 'assassin' ? scene.preloadAssassinTalents() : undefined,
       this.hooks.prepareTranslations(),
       theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
     ]);
     if (this.driver.signal.aborted || this.scene !== scene) return;
-    if (config.knightTalentTrial === 'ironwall') scene.preloadIronwall(state);
-    if (config.knightTalentTrial === 'trident') scene.preloadTrident(state);
+    if (config.knightTalentTrial === 'ironwall' || config.officialTalents && job === 'knight') scene.preloadIronwall(state);
+    if (config.knightTalentTrial === 'trident' || config.officialTalents && job === 'knight') scene.preloadTrident(state);
     scene.render(state, [], this.story?.frame, { deltaMs: 0, speed: 1 });
     this.visible.set(true);
     this.hooks.onAppearance(manifest, config.character, parts);
@@ -671,8 +680,8 @@ export class BattleArenaSession {
     for (const contact of frame.audio) {
       playBattleAudio(contact.events, { ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier) });
     }
-    const assassinSounds = this.options.config.assassinTrial ? frame.events.filter(event =>
-      event.type === 'sfx' && isAssassinImpactSound(event.sound)) : [];
+    const assassinSounds = frame.events.filter(event =>
+      event.type === 'sfx' && isAssassinImpactSound(event.sound));
     const assassinAt = assassinSounds.length ? this.battleSfx.nextImpactAtMs(performance.now()) : now;
     if (assassinSounds.length) {
       playBattleAudio(assassinSounds, { ...sound, playerImpact: false, critical: false,
@@ -694,7 +703,7 @@ export class BattleArenaSession {
     if (this.driver.signal.aborted) return;
     if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose);
     const wizardTrial = this.options.config.wizardTalentsTrial;
-    if (scene && (wizardTrial === 'thunderIceNeedle' || wizardTrial === 'doublePageChant')) {
+    if (scene && (this.options.config.officialTalents || wizardTrial === 'thunderIceNeedle' || wizardTrial === 'doublePageChant')) {
       for (const cue of scene.drainWizardCues()) {
         void this.battleSfx.playSfx(cue, {
           audibleAtMs: performance.now(), signal: this.driver.signal, limit: 1, volume: .84,
@@ -715,7 +724,7 @@ export class BattleArenaSession {
 
   /** 延後接觸回饋以配合輸出緩衝。傷害與擊殺已由本幀的模擬結算。 */
   private readyAssassinContact(events: readonly BattleEvent[], now: number, atMs: number, frameMs: number): readonly BattleEvent[] {
-    if (!this.options.config.assassinTrial) return events;
+    if (!this.options.config.assassinTrial && !this.options.config.officialTalents) return events;
     const pending = this.pendingAssassinContacts;
     const released: BattleEvent[] = [];
     // 取最靠近起音的影格。卡頓時預覽最多 16 ms，以免刀光提早過多。
@@ -741,7 +750,7 @@ export class BattleArenaSession {
 
   /** 將已完成的冰牢畫面與配音排進同一個呈現影格。模擬時刻照常推進。 */
   private readyIceContact(events: readonly BattleEvent[], now: number): readonly BattleEvent[] {
-    if (this.options.config.wizardTalentsTrial !== 'icePrison') return events;
+    if (this.options.config.wizardTalentsTrial !== 'icePrison' && !this.options.config.officialTalents) return events;
     const ready = this.pendingIceContact;
     const due = ready !== undefined && ready.atMs <= now;
     if (due) this.pendingIceContact = undefined;

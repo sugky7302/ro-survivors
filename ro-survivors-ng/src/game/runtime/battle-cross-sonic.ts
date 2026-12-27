@@ -16,7 +16,7 @@ const hitNumbers = new WeakMap<NonNullable<AssassinTrialState['sonic']>, DamageN
 /** 縮短變招的獨立冷卻。其餘技能與固定動作時間沿用原規則。 */
 export function crossSonicUpgrades(slot: RuntimeSkillSlot, sim: AssassinBattleHost) {
   const shared = sharedSkillUpgrades(slot, sim.skills, sim.derived);
-  return slot.id === SONIC && !slot.isBasic && sim.assassinTrial && sim.config.assassinTrial === 'cross_sonic'
+  return slot.id === SONIC && !slot.isBasic && (sim.config.assassinTrial === 'cross_sonic' || sim.config.expeditionPlan?.pickedTalents?.['cross_sonic'])
     ? { ...shared, up: { ...shared.up, cd: shared.up.cd + 0.30 } }
     : shared;
 }

@@ -114,6 +114,9 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.config.assassinTrial && this.assassinTrial && {
         assassinTrial: { id: this.config.assassinTrial, state: cloneRunData(this.assassinTrial) },
       }),
+      ...(this.config.expeditionPlan?.officialTalents && this.assassinTrial && {
+        assassinTalents: cloneRunData(this.assassinTrial),
+      }),
       ...(this.config.expeditionPlan && { expeditionPlan: cloneRunData(this.config.expeditionPlan) }),
       ...(this.config.phasedSkills && { phasedSkills: 1 as const }),
       ...(this.monsterScalingRules && this.config.monsterDefenseRules !== false && { monsterDefenseRules: 1 as const }),
@@ -131,7 +134,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.multiTargetRules && { multiTargetRules: 1 as const }),
       ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
       ...((this.skillAtomsRules || hasActiveTree) && {
-        skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree || !!this.waveState.fieldRoute || !!this.assassinTrial || !!this.config.wizardTalentsTrial),
+        skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree || !!this.waveState.fieldRoute || !!this.assassinTrial || !!this.config.wizardTalentsTrial || !!this.config.expeditionPlan?.wizardTalents),
       }),
       bossTreeRules: BOSS_TREE_RULES, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs),
       ...(this.stageRampRules && { stageRampRules: 1 as const }),

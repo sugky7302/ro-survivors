@@ -79,6 +79,8 @@ export interface BattleInitConfig {
   readonly expeditionPlan?: import('../equipment/loadouts/expedition-pool').ExpeditionPlan;
   /** 開發試玩使用首級限定卡與四分鐘結算，波次仍由正式關卡供應。 */
   readonly gunpowderBashTrial?: true;
+  /** 正式狩獵入口提供職業限定的局內天賦。 */
+  readonly officialTalents?: true;
   /** 只由騎士試玩入口指定局內試玩卡。 */
   readonly knightTalentTrial?: KnightTrial;
   /** 指定開發模式可抽取的一張刺客卡。 */

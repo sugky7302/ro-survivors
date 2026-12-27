@@ -1,3 +1,5 @@
+import { hasOfficialTalent } from '../progression/official-talent-cards';
+import { IRONWALL_BASH } from '../talents/ironwall-bash';
 import { absorbIronwall } from './battle-ironwall-bash';
 import { MAX_DAMAGE_REDUCTION } from '../combat/formulas';
 import { activeMirror, createMirrorImage } from '../skills/mirror-image';
@@ -204,7 +206,7 @@ export function hurtPlayer(
 
   // 裝備效果：守夜與決意的減傷入口。
   const mitigated = mitigateIncomingDamage(this.gearEffectState, this.gearEffectIds, hpDamage, rules);
-  const ironwallAbsorbed = this.config.knightTalentTrial === 'ironwall'
+  const ironwallAbsorbed = (this.config.knightTalentTrial === 'ironwall' || hasOfficialTalent(this.config.expeditionPlan, IRONWALL_BASH.id))
     ? absorbIronwall(this, mitigated.damage, attacker) : 0;
   hpDamage = mitigated.damage - ironwallAbsorbed;
   const lostHp = Math.min(this.hp, hpDamage);

@@ -1,3 +1,5 @@
+import { hasOfficialTalent } from '../progression/official-talent-cards';
+import { IRONWALL_BASH } from '../talents/ironwall-bash';
 import type { BattleBuffState, BattlePlayerState, BattlePlayerStatusState } from '../characters/player-state';
 import type { BattleProjectileState, BattleZoneState } from '../combat/area-state';
 import { PLAYER_COLLISION_RADIUS } from '../combat/battle-constants';
@@ -49,7 +51,7 @@ export function getState(this: BattleStateView): BattleState {
   const festival = viewFestivalRare(this.waveState.festivalRare, this.elapsedMs, this.waveState.script.stageId);
   const nextBoss = this.config.training ? undefined : this.waveState.script.bosses[this.waveState.nextBossIndex] ?? festival?.nextBoss;
 
-  const ironwallShield = this.config.knightTalentTrial === 'ironwall'
+  const ironwallShield = (this.config.knightTalentTrial === 'ironwall' || hasOfficialTalent(this.config.expeditionPlan, IRONWALL_BASH.id))
     ? this.config.expeditionPlan?.ironwall?.capacity : undefined;
   const player: BattlePlayerState = {
     characterId: this.config.character.id,
@@ -168,6 +170,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.config.kaahiPostHitHealRules && { kaahiPostHitHealRules: 1 as const }),
     ...(this.config.dodgeCounterRules && { dodgeCounterRules: 1 as const }),
     ...(this.config.starSkillRules && { starSkillRules: 1 as const }),
+    ...(this.config.expeditionPlan?.officialTalents && { officialTalents: 1 as const }),
     ...(this.config.talentGrowthRules && { talentGrowthRules: 1 as const }),
     ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
     ...(this.stageRampRules && { stageRampRules: true as const }),

@@ -187,6 +187,7 @@ export function parseLocalTowerReplays(raw: string | null): readonly LocalTowerR
         ...(item['kaahiPostHitHealRules'] === 1 && { kaahiPostHitHealRules: 1 as const }),
         ...(item['dodgeCounterRules'] === 1 && { dodgeCounterRules: 1 as const }),
         ...(item['starSkillRules'] === 1 && { starSkillRules: 1 as const }),
+        ...(item['officialTalents'] === 1 && { officialTalents: 1 as const }),
         ...(item['talentGrowthRules'] === 1 && { talentGrowthRules: 1 as const }),
         ...(item['skillAtomsRules'] === 1 || item['skillAtomsRules'] === 2 ||
             item['skillAtomsRules'] === 3 || item['skillAtomsRules'] === 4

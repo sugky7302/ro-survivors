@@ -1,3 +1,4 @@
+import { officialTalentPool } from '../progression/official-talent-cards';
 import { knightTrialPool } from './battle-knight-trial';
 import { KNIGHT_TRIALS } from '../talents/knight-trial';
 import { collectGearTriggers } from '../equipment/gear-effects/gear-triggers';
@@ -294,8 +295,10 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     : config.gunpowderBashTrial ? ['bash', 'magnum']
     : knightTrial ? [KNIGHT_TRIALS[knightTrial].skill]
       : config.wizardTalentsTrial ? wizardTrialStartingSkills(config.wizardTalentsTrial) : []);
+  const officialPool = config.officialTalents ? officialTalentPool(hero.promotion ?? hero.job, hero.stats) : {};
+  const hasOfficial = Object.keys(officialPool).length > 0;
   const talentPool = config.gunpowderBashTrial ? { ...unlocks, [GUNPOWDER_BASH.id]: talentCost(GUNPOWDER_BASH) }
-    : knightTrial ? { ...unlocks, ...knightTrialPool(knightTrial, hero.stats.vit, initialSkills) } : unlocks;
+    : knightTrial ? { ...unlocks, ...knightTrialPool(knightTrial, hero.stats.vit, initialSkills) } : { ...unlocks, ...officialPool };
   this.config = { ...this.config, character: { ...this.config.character, talents: { ...config.testInitialTalentEffects } } };
   // 1. 計算開場屬性
   this.recomputeStats(true);
@@ -316,6 +319,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.config = { ...this.config, expeditionPlan: {
     ...resolveExpedition(pool, unlocked, config.character.expedition),
     ...(this.config.talentGrowthRules && { talentDraws: 0 }),
+    ...(hasOfficial && { officialTalents: true as const }),
     ...(Object.keys(talentPool).length && { talentPool: { ...talentPool }, pickedTalents: {} }),
   } };
 

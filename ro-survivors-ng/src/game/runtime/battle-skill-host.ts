@@ -1,3 +1,5 @@
+import { hasOfficialTalent } from '../progression/official-talent-cards';
+import { hasAssassinTalent } from './battle-assassin-trials';
 import { IRONWALL_BASH } from '../talents/ironwall-bash';
 import { legacyMeleeFeedback, meleeContacts, type MeleeContact } from '../events/melee-contact';
 import { activeMirror, createMirrorImage } from '../skills/mirror-image';
@@ -230,7 +232,8 @@ export function skillProjection(host: Pick<BattleSkillHost, 'stats' | 'derived'>
 export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot): SkillExecutionHost {
   const { stats, derived } = skillProjection(this);
   const converted = convertedBoltStats(this.derived);
-  const wizardTalent = this.config.wizardTalentsTrial && activeWizardTalent(this)?.talent;
+  const iceTalent = activeWizardTalent(this, 'icePrison') || activeWizardTalent(this, 'thunderIceNeedle');
+  const fireTalent = activeWizardTalent(this, 'doublePageChant');
   return {
     playerX: this.playerX,
     playerY: this.playerY,
@@ -241,11 +244,11 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     aimX: this.aimX,
     aimY: this.aimY,
     ownedSkills: this.skills,
-    ...(this.config.knightTalentTrial === 'ironwall' && this.config.expeditionPlan?.pickedTalents?.[IRONWALL_BASH.id] &&
+    ...((this.config.knightTalentTrial === 'ironwall' || hasOfficialTalent(this.config.expeditionPlan, IRONWALL_BASH.id)) && this.config.expeditionPlan?.pickedTalents?.[IRONWALL_BASH.id] &&
       this.skills.some(slot => !slot.isBasic && slot.id === 'bash') && { ironwallBash: true as const }),
     ...(this.assassinTrial && { castTrialSkill: (slot, host) => castAssassinTrial(this, slot, host) }),
-    ...(wizardTalent === 'icePrison' || wizardTalent === 'thunderIceNeedle' ? { trackWizardColdBolt: true as const } : {}),
-    ...(wizardTalent === 'doublePageChant' && {
+    ...(iceTalent ? { trackWizardColdBolt: true as const } : {}),
+    ...(fireTalent && {
       onWizardFireBoltCast: (target, castIndex) => onWizardFireBoltCast(this, target, castIndex),
     }),
     ...(this.config.expeditionPlan?.pickedTalents?.[GUNPOWDER_BASH.id] && hasGunpowderBashSkills(this.skills) && {
@@ -272,7 +275,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
       registerArtisanAttack: () => artisanStrike(this.gearEffectState, this.gearEffectIds, 2)?.radiusFactor,
     }),
     secondJobSkillRules: this.secondJobSkillRules,
-    sharedSkillUpgrades: (slot) => this.assassinTrial && this.config.assassinTrial === 'cross_sonic'
+    sharedSkillUpgrades: (slot) => hasAssassinTalent(this, 'cross_sonic')
       ? crossSonicUpgrades(slot, this) : sharedSkillUpgrades(slot, this.skills, this.derived),
     applyHitStatus: (targetId, skillId, flags, x, y) => this.applyHitStatus(targetId, skillId, flags, x, y),
     startSkillDash: (effect) => {

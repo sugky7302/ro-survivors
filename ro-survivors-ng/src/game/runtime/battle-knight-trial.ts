@@ -5,6 +5,8 @@ import { KNIGHT_TRIALS, type KnightTrial } from '../talents/knight-trial';
 import { talentCost, talentRarity } from '../talents/talent.rules';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
+const KNIGHT_DEMOS = Object.values(KNIGHT_TRIALS);
+
 /** 試玩選卡與示範只讀取本局設定和已學技能。 */
 type TrialHost = Pick<BattleSimulationContext, 'config' | 'skills'>;
 
@@ -35,9 +37,12 @@ export function knightTrialPool(
 /** 對可攻擊目標送出一次示範。只讀正式技能升級，使用獨立冷卻與施放管線。 */
 export function demonstrateKnightTalent(host: TrialHost, skillHost: SkillExecutionHost): void {
   const plan = host.config.expeditionPlan;
+  if (!plan) return;
   const trial = host.config.knightTalentTrial;
-  if (!trial || !plan?.knightDemoPending) return;
-  const { skill, node } = KNIGHT_TRIALS[trial];
+  const entry = trial && plan.knightDemoPending ? KNIGHT_TRIALS[trial]
+    : KNIGHT_DEMOS.find(item => plan.talentDemos?.includes(item.node.id));
+  if (!entry) return;
+  const { skill, node } = entry;
   const slot = host.skills.find(entry => !entry.isBasic && entry.id === skill);
   if (!slot || !plan.pickedTalents?.[node.id]) return;
   const demoSlot: RuntimeSkillSlot = { ...slot };
@@ -48,6 +53,6 @@ export function demonstrateKnightTalent(host: TrialHost, skillHost: SkillExecuti
     }),
   });
   if (fired && host.config.expeditionPlan) {
-    host.config = { ...host.config, expeditionPlan: { ...host.config.expeditionPlan, knightDemoPending: undefined } };
+    host.config = { ...host.config, expeditionPlan: { ...host.config.expeditionPlan, knightDemoPending: undefined, talentDemos: plan.talentDemos?.filter(id => id !== node.id) } };
   }
 }

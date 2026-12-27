@@ -1,3 +1,4 @@
+import { officialTalentCard } from '../progression/official-talent-cards';
 import { knightTrialCard } from './battle-knight-trial';
 import { KNIGHT_TRIALS } from '../talents/knight-trial';
 import {
@@ -385,6 +386,10 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
 
   restorePlayerStatuses(this, snap);
 
+  if (plan?.officialTalents && config.officialTalents && (plan.pickedTalents?.['cross_sonic'] || plan.pickedTalents?.['venom_fangs'] ||
+      plan.pickedTalents?.['red_shadow'])) {
+    this.assassinTrial = assassinTrialStateSchema.safeParse(snap.assassinTalents).data ?? { demo: false, venomSpent: [] };
+  }
   if (config.assassinTrial && snap.assassinTrial?.id === config.assassinTrial) {
     this.assassinTrial = assassinTrialStateSchema.safeParse(snap.assassinTrial.state).data;
   }
@@ -395,7 +400,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
   // 已選天賦沿用快照。尚未選取的下架卡不能再生效，整手失效時由下方流程重抽。
   const choices = hand?.choices.filter(choice => (choice.kind as string) !== 'deity'
     && (hand.source === 'chest' ? choice.kind === 'run_item' : choice.kind !== 'run_item')
-    && (choice.kind !== BattlePickerChoiceKind.Talent || isPoolTalent(getTalentById(choice.targetId)) || currentAssassinCard(this)?.id === choice.id || trialCard?.id === choice.id ||
+    && (choice.kind !== BattlePickerChoiceKind.Talent || isPoolTalent(getTalentById(choice.targetId)) || (plan && officialTalentCard(plan, choice.targetId, this.skills)?.id === choice.id) || currentAssassinCard(this)?.id === choice.id || trialCard?.id === choice.id ||
       (this.config.gunpowderBashTrial && gunpowderBashCard(plan, this.skills)?.id === choice.id) ||
       knightTrialCard(this)?.id === choice.id)
     && this.isRunSkillAllowed(choice.targetId)

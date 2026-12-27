@@ -1,45 +1,58 @@
 import type { SkillTargetRef } from '../skills/skill-execution-host';
 import { computeEffectiveSkillMod } from '../skills/skill-modifiers';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
-import { canUseWizardTalent, WIZARD_TRIAL_TALENTS } from '../talents/wizard-trial';
+import { canUseWizardTalent, type WizardTrialTalent, WIZARD_TRIAL_TALENTS } from '../talents/wizard-trial';
 import type { WizardTrialState } from '../talents/wizard-trial-state';
 import { impactDoublePageChant, planDoublePageChant } from './double-page-chant';
 import { aimIcePrison, ICE_PRISON_RADIUS, ICE_PRISON_WINDUP_MS, impactIcePrison } from './ice-prison';
 import { impactThunderIceNeedle } from './thunder-ice-needle';
 import { nearestWizardTarget, type WizardTalentHost } from './wizard-talent-hit';
 
+const ICE_TALENTS = ['icePrison', 'thunderIceNeedle'] as const;
+const WIZARD_TALENTS = [...ICE_TALENTS, 'doublePageChant'] as const;
+
 const RETRY_RADIUS = 132;
 const MIN_TRIGGER_GAP_MS = 3900;
 const DAMAGE_FACTORS = { icePrison: 2.14, thunderIceNeedle: 1.65, doublePageChant: 1.9 } as const;
 
-/** 設定需和續玩資料選中同一張天賦。正式局與失去必要技能的局不會執行試玩效果。 */
-export function activeWizardTalent(host: Pick<WizardTalentHost, 'config' | 'skills'>): WizardTrialState | undefined {
-  const state = host.config.expeditionPlan?.wizardTrial;
-  if (state && state.talent === host.config.wizardTalentsTrial &&
+/** 取得對應局內卡的獨立計時。讀取舊試玩存檔時仍核對試玩設定。 */
+export function activeWizardTalent(host: Pick<WizardTalentHost, 'config' | 'skills'>, id: WizardTrialTalent): WizardTrialState | undefined {
+  const plan = host.config.expeditionPlan;
+  const state = host.config.wizardTalentsTrial === id ? plan?.wizardTrial
+    : plan?.officialTalents && plan.pickedTalents?.[id] ? plan.wizardTalents?.[id] : undefined;
+  if (state && state.talent === id &&
     canUseWizardTalent(state.talent, host.skills, host.config.character.stats)) return state;
   return undefined;
 }
 
 /** 只有命中造成傷害才占用本次冰箭的天賦機會。以首個可用落點為中心。 */
 export function onWizardColdBoltHit(host: WizardTalentHost, hit: SkillTargetRef, castIndex: number): void {
-  const state = activeWizardTalent(host);
-  if (!state || state.talent === 'doublePageChant' || !canTrigger(host, state, castIndex)) return;
-  const target = host.findSkillEnemyById(hit.id) ?? nearestWizardTarget(host, hit, RETRY_RADIUS);
-  if (target) prepareStrike(host, state, target, castIndex);
+  for (const id of ICE_TALENTS) {
+    const state = activeWizardTalent(host, id);
+    if (!state || !canTrigger(host, state, castIndex)) continue;
+    const target = host.findSkillEnemyById(hit.id) ?? nearestWizardTarget(host, hit, RETRY_RADIUS);
+    if (target) prepareStrike(host, state, target, castIndex);
+  }
 }
 
 /** 自然火箭完成詠唱時可以啟動第二頁，回音與自動副本在呼叫方排除。 */
 export function onWizardFireBoltCast(host: WizardTalentHost, target: SkillTargetRef, castIndex: number): void {
-  const state = activeWizardTalent(host);
-  if (state?.talent === 'doublePageChant' && canTrigger(host, state, castIndex)) {
+  const state = activeWizardTalent(host, 'doublePageChant');
+  if (state && canTrigger(host, state, castIndex)) {
     prepareStrike(host, state, target, castIndex);
   }
 }
 
 /** 失去敵人時保留示範的使用權。常規施放仍在下一次自然詠唱觸發。 */
 export function advanceWizardTalent(host: WizardTalentHost): void {
-  const state = activeWizardTalent(host);
-  if (!state) return;
+  for (const id of WIZARD_TALENTS) {
+    const state = activeWizardTalent(host, id);
+    if (state) advanceWizardStrike(host, state);
+  }
+}
+
+/** 結算已排程的落點。每張卡各自扣除示範與冷卻。 */
+function advanceWizardStrike(host: WizardTalentHost, state: WizardTrialState): void {
   if (state.pending) {
     const strike = state.pending;
     if (strike.dueMs > host.elapsedMs) return;

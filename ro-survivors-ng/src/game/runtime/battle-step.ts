@@ -120,7 +120,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   tickCombo(this.combo, clampedDtMs);
   const firstNewProjectileId = this.nextEntityId;
   this.flushScheduledActions(clampedDtMs);
-  if (this.config.wizardTalentsTrial) advanceWizardTalent(this);
+  if (this.config.wizardTalentsTrial || this.config.expeditionPlan?.wizardTalents) advanceWizardTalent(this);
   this.updateVending();
 
   // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）

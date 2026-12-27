@@ -1,4 +1,24 @@
 {
+  "redShadow": {
+    "name": "Sombra roja",
+    "description": "Los críticos del ataque básico con katar invocan una sombra roja que persigue a un enemigo debilitado. También se activa tras seis segundos de ataques sin críticos."
+  },
+  "venomFangs": {
+    "name": "Colmillos venenosos",
+    "description": "El primer impacto de Cuchillo venenoso levanta una hilera de colmillos y adelanta un pulso de veneno. Requiere Diente sombrío."
+  },
+  "crossSonic": {
+    "name": "Sónico cruzado",
+    "description": "Golpe sónico invoca dos dobles que ejecutan ocho cortes cruzados."
+  },
+  "ironwallBash": {
+    "name": "Golpe de muro férreo",
+    "description": "Golpe fuerte alza un escudo que contraataca con fragmentos al recibir un golpe. Si sigue intacto, se rompe con el siguiente Golpe fuerte."
+  },
+  "tridentPierce": {
+    "name": "Estocada tridente",
+    "description": "El tercer golpe de Perforar crea dos lanzas de sombra que dañan e inmovilizan brevemente a los enemigos de los lados. Si no encuentran a nadie, golpean al objetivo principal."
+  },
   "wizardTrial": {
     "hint": "El combate es automático. Al subir de nivel, abre las mejoras acumuladas para elegir una carta.",
     "name": "Prueba de talentos de mago",

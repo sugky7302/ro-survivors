@@ -1,3 +1,5 @@
+import { officialTalentCard, officialTalentTrigger } from '../progression/official-talent-cards';
+import { isAssassinTrialId } from '../talents/assassin-trials';
 import { knightTrialCard } from './battle-knight-trial';
 import { elixirBonus } from '../run-items/expedition-items';
 import { maxSkillSlotsForRank } from '../combat/battle-constants';
@@ -216,6 +218,24 @@ export function applyPickerChoice(this: BattlePickerRolls, choice: BattlePickerC
     case BattlePickerChoiceKind.Talent: {
       const plan = this.config.expeditionPlan;
       const id = choice.targetId;
+      if (plan && officialTalentCard(plan, id, this.skills)?.id === choice.id) {
+        const pickedTalents = { ...plan.pickedTalents, [id]: 1 };
+        const wizard = isWizardTrialTalent(id);
+        this.config = { ...this.config, character: { ...this.config.character, talents: pickedTalents },
+          expeditionPlan: { ...plan, pickedTalents,
+            ...(wizard ? { wizardTalents: { ...plan.wizardTalents, [id]: { talent: id, demo: true, readyAtMs: 0 } } }
+              : id !== GUNPOWDER_BASH.id ? { talentDemos: [...(plan.talentDemos ?? []), id] } : {}),
+          } };
+        if (isAssassinTrialId(id)) this.assassinTrial ??= { demo: false, venomSpent: [] };
+        const owner = this.skills.find(slot => slot.id === choice.effectArgs?.['skill'] && slot.id === officialTalentTrigger(id));
+        if (owner) applySkillUpgrade(owner, { rarity: 0, aspect: 'dmg', amount: 0 });
+        if (id === GUNPOWDER_BASH.id) {
+          const bash = this.skills.find(slot => !slot.isBasic && slot.id === 'bash');
+          if (bash) refreshGunpowderBashCooldown(bash);
+        }
+        this.recomputeStats(false);
+        break;
+      }
       if (id === this.config.assassinTrial && currentAssassinCard(this)?.id === choice.id) {
         this.assassinTrial = { demo: true, venomSpent: [] };
         break;
