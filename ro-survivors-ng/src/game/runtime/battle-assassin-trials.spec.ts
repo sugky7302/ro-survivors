@@ -220,7 +220,7 @@ describe('刺客試玩天賦', () => {
     expect(simulator.assassinTrial?.red?.reason).toBe('fallback');
     simulator.elapsedMs = 11200;
     tickRedShadow(simulator);
-    expect(weak.hp).toBe(2715);
+    expect(weak.hp).toBe(2600);
     expect(stronger.hp).toBe(4000);
     registerRedShadowHit(simulator, source, 100, true);
     expect(simulator.assassinTrial?.red).toBeUndefined();

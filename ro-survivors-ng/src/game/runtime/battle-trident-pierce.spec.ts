@@ -47,7 +47,7 @@ describe('三叉連刺', () => {
     expect(right.statuses.stunMs).toBe(250);
     for (const hit of hits.slice(1)) {
       expect(hit.part).toBe(TRIDENT_PIERCE_PART);
-      expect(hit.amount).toBe(Math.floor(hits[0]!.amount / 4));
+      expect(hit.amount).toBe(Math.floor(hits[0]!.amount * 0.64));
     }
   });
 

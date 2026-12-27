@@ -32,7 +32,7 @@ export function queueRedShadow(
 ): void {
   const strike = {
     source: monster.id, x: monster.x, y: monster.y, nextMs: host.elapsedMs + DASH_MS,
-    damage: Math.max(1, Math.min(18_000, Math.round(amount * 2.85))), reason,
+    damage: Math.max(1, Math.min(18_000, Math.round(amount * 4.0))), reason,
   };
   host.assassinTrial!.red = strike;
   const target = chooseShadowTarget(host, strike);

@@ -13,7 +13,7 @@ const WIZARD_TALENTS = [...ICE_TALENTS, 'doublePageChant'] as const;
 
 const RETRY_RADIUS = 132;
 const MIN_TRIGGER_GAP_MS = 3900;
-const DAMAGE_FACTORS = { icePrison: 2.14, thunderIceNeedle: 1.65, doublePageChant: 1.9 } as const;
+const DAMAGE_FACTORS = { icePrison: 4.3, thunderIceNeedle: 2.5, doublePageChant: 3.8 } as const;
 
 /** 取得對應局內卡的獨立計時。讀取舊試玩存檔時仍核對試玩設定。 */
 export function activeWizardTalent(host: Pick<WizardTalentHost, 'config' | 'skills'>, id: WizardTrialTalent): WizardTrialState | undefined {

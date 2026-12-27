@@ -88,7 +88,7 @@ export function strikeVenomFangs(
     { type: 'fx', fx: 'fx_venom_fangs', x: center.x, y: center.y, radius: COLLISION_REACH, angle, durationMs: 740 },
     { type: 'sfx', sound: 'talentVenomFangsImpact', volume: 0.77, limit: 1 },
   );
-  const damage = Math.min(MAX_PHYSICAL_DAMAGE, Math.max(row.length, Math.round(amount * (cast === undefined ? 4.75 : 5.74))));
+  const damage = Math.min(MAX_PHYSICAL_DAMAGE, Math.max(row.length, Math.round(amount * (cast === undefined ? 5.70 : 6.89))));
   // 牙陣至少碰到每個目標一次。先補足可擊殺者，剩餘的傷害留給隊列後方。
   const minimum = Math.max(1, Math.floor(damage / Math.max(7, row.length)));
   let remaining = damage;

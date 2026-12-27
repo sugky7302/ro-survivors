@@ -10,7 +10,7 @@ export const GUNPOWDER_BASH_PART = 'gunpowderBash';
 
 const MAGNUM = ACTIVE_SKILL_SPECS['magnum']!;
 const RADIUS_FACTOR = 0.70;
-const DAMAGE_FACTOR = 0.25;
+const DAMAGE_FACTOR = 0.17;
 
 /** 範圍與傷害都借用局內怒爆修飾，讓集群選敵與火圈使用同一半徑。 */
 function gunpowderBashPower(host: Pick<BattleSimulationContext, 'derived' | 'difficulty' | 'stats' | 'skills'>) {
