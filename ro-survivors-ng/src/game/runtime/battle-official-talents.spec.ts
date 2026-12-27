@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decodeRunSnapshot, encodeRunSnapshot } from '../saves/run-session/snapshot-codec';
+import { normalizeAccountStash } from '../inventory/account-stash';
+
 import { createAssassinTrialProfile } from '../talents/assassin-trial-profile';
 import { buildWizardTrialProfile } from '../talents/wizard-trial-profile';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
@@ -17,7 +19,7 @@ function setup(job: 'wizard' | 'assassin', officialTalents?: true) {
   const profile = job === 'wizard' ? buildWizardTrialProfile() : createAssassinTrialProfile();
   const config: BattleInitConfig = {
     character: profile.character,
-    stash: 'inventory' in profile ? { inventory: profile.inventory } : profile.stash,
+    stash: normalizeAccountStash('inventory' in profile ? { inventory: profile.inventory } : profile.stash),
     difficulty: profile.difficulty, stageId: 'byalan', seed: 4373,
     skillPoolRules: true, talentGrowthRules: true, phasedSkills: true,
     skillAtomsRules: 4, deadTargetMultiHitRules: true, officialTalents,
