@@ -1,4 +1,11 @@
 {
+  "officialTrial": {
+    "title": "Expedition Talent Trial",
+    "all": "All three talents",
+    "allHint": "The first two are active. Choose the third on the battle upgrade screen.",
+    "switch": "Change talent",
+    "error": "The trial could not start. Choose again."
+  },
   "redShadow": {
     "name": "Red Shadow",
     "description": "Katar basic attack critical hits summon a red shadow to slash a weakened enemy. It also triggers after six seconds of attacks without a critical hit."

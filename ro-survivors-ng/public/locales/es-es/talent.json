@@ -1,4 +1,11 @@
 {
+  "officialTrial": {
+    "title": "Prueba de talentos de expedición",
+    "all": "Los tres talentos",
+    "allHint": "Los dos primeros ya están activos. Elige el tercero en la pantalla de mejora del combate.",
+    "switch": "Cambiar talento",
+    "error": "No se ha podido iniciar la prueba. Vuelve a elegir."
+  },
   "redShadow": {
     "name": "Sombra roja",
     "description": "Los críticos del ataque básico con katar invocan una sombra roja que persigue a un enemigo debilitado. También se activa tras seis segundos de ataques sin críticos."

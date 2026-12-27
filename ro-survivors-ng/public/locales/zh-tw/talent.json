@@ -1,4 +1,11 @@
 {
+  "officialTrial": {
+    "title": "正式天賦試玩",
+    "all": "三招全開",
+    "allHint": "已先取得前兩招。進入戰鬥後，在三選一選第三招。",
+    "switch": "換招重來",
+    "error": "試玩無法開始，請重新選擇。"
+  },
   "knightTrial": {
     "title": "騎士天賦試玩",
     "start": "開始遊戲"

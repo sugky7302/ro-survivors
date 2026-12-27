@@ -51,6 +51,8 @@ export interface BattleArenaMountOptions {
   readonly replay?: LocalTowerReplay;
   readonly debugEvents: boolean;
   readonly damageNumbers: BattleSceneDamageNumberOptions;
+  /** 只供隔離開發路由在續玩後、準備畫面前配置場景。 */
+  readonly prepareTrialBattle?: (simulator: BattleSimulator, isWalkable: (x: number, y: number) => boolean) => void;
 }
 
 /** 頁面提供視窗狀態，並處理每一步和影格的外部副作用。 */
@@ -322,7 +324,9 @@ export class BattleArenaSession {
     }, snapshot);
     this.baseInitConfig = base;
     this.simulator = simulator;
-    this.state = initialState;
+    const prepareTrialBattle = this.options.prepareTrialBattle;
+    prepareTrialBattle?.(simulator, (x, y) => scene.isWalkable(x, y));
+    this.state = prepareTrialBattle ? simulator.getState() : initialState;
     if (replay) this.playback = new TowerPlayback(replay, simulator, base, initialState);
     this.lastCheckpoint = this.state.wave.elapsedMs;
     if (story) this.events.captureStoryStep(simulator, story);

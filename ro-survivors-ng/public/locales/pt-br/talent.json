@@ -1,4 +1,11 @@
 {
+  "officialTrial": {
+    "title": "Teste de talentos de expedição",
+    "all": "Três talentos habilitados",
+    "allHint": "Os dois primeiros já estão ativos. Escolha o terceiro na tela de melhoria da batalha.",
+    "switch": "Trocar talento",
+    "error": "Não foi possível iniciar o teste. Escolha novamente."
+  },
   "redShadow": {
     "name": "Sombra vermelha",
     "description": "Críticos de ataques básicos com katar invocam uma sombra vermelha que golpeia um inimigo enfraquecido. Também ativa após seis segundos de ataques sem críticos."
