@@ -458,6 +458,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 路由在同一頁換局時，先移除前一局的輸入、畫面與待處理通知。 */
   private async reloadBattle(): Promise<void> {
+    this.checkpoint();
     this.teardownBattle();
     await this.startBattle();
   }
@@ -621,7 +622,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private syncState(immediate = false, painted = false): void {
     const state = this.state;
     if (!state) return;
-    const readyToPresent = (painted || immediate) && !this.arena()?.hasPendingLootPresentation;
+    const readyToPresent = (painted || immediate) && !this.arena()?.hasPendingLootPresentation && !this.hasActiveDropReveal();
     if (readyToPresent || (!state.pendingPicker && !state.summary)) {
       this.phase.set(state.phase);
       this.picker.set(this.activeReplay() ? null : state.pendingPicker);
@@ -632,7 +633,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (immediate || tower?.floor !== previous?.floor || tower?.announcementKey !== previous?.announcementKey) {
       this.endlessView.set(tower ?? null);
     }
-    if (state.summary && !this.settlementAttempted && !this.activeReplay() && !this.hasActiveDropReveal()) {
+    if (state.summary && !this.settlementAttempted && !this.activeReplay()) {
       this.settlementAttempted = true;
       this.commitResults(readyToPresent);
     } else if (immediate) {
@@ -717,6 +718,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 每次發佈 HUD 時以同一個戰鬥狀態更新 DPS。事件可立即發佈。 */
   private throttleHud(state: BattleState, immediate = false): void {
+    state = this.arena()?.lootHudState(state) ?? state;
     const sample = this.panelClock.sample(state, immediate, this.statsOpen(), this.dpsVisible(), this.dpsView().elapsedSec);
     if (!sample) return;
     this.refreshStory();
@@ -795,7 +797,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const url = await battlePortraitUrl(manifest, look, parts);
     if (this.destroyed || arena !== this.arena() || !url) return;
     this.portraitUrl = url;
-    if (this.state) this.hudView.set(this.buildHudView(this.state));
+    const state = this.state;
+    if (state) this.hudView.set(this.buildHudView(arena?.lootHudState(state) ?? state));
   }
 
   protected readonly statsOpen = signal(false);

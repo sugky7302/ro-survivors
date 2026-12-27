@@ -121,6 +121,9 @@ export class BattleArenaSession {
 
   /** 若拾取結果仍在呈現，選卡與結算先保留戰鬥畫面。 */
   get hasPendingLootPresentation(): boolean { return this.loot.hasPendingReward; }
+
+  /** 讀取已完成吸取的 HUD 資料，供暫停等即時更新使用。 */
+  lootHudState(state: BattleState): BattleState { return this.loot.hudState(state); }
   private readonly pendingAssassinContacts: { readonly atMs: number; readonly events: readonly BattleEvent[] }[] = [];
   private readonly pendingIceContacts: { readonly atMs: number; readonly events: readonly BattleEvent[] }[] = [];
   private readonly driver = new GameSessionDriver();
@@ -208,6 +211,7 @@ export class BattleArenaSession {
     this.driver.dispose();
     this.events.clear();
     this.melee.clear();
+    this.loot.clear();
     this.pendingIceContacts.length = 0;
     this.pendingAssassinContacts.length = 0;
     this.battleSfx.resetSfx();
@@ -707,7 +711,7 @@ export class BattleArenaSession {
     const ice = this.readyIceContact(frame.events, now);
     const assassin = this.readyAssassinContact(ice, now, assassinAt, tick.renderDeltaMs);
     const contact = this.loot.readyFatalContacts(assassin, now, speed);
-    const loot = this.loot.frame(state, contact, rewards.dependencies, tick.renderDeltaMs);
+    const loot = this.loot.frame(state, contact, rewards.dependencies, tick.renderDeltaMs, !!scene);
     const presented = loot.released.length ? [...contact, ...loot.released] : contact;
     if (!this.activeReplay()) {
       let chatEvents = rewards.immediate;
@@ -839,6 +843,7 @@ export class BattleArenaSession {
       deltaMs: visualDelta, speed, visibleFrameMs: tick.renderDeltaMs, alpha: this.renderAlpha,
       ...(loot.landed.size && { lootOrigins: loot.landed }),
       ...(this.loot.hasPendingReward && { presentingLoot: true }),
+      ...(this.loot.hasPendingDeathPose && { onDeathPoses: isDrawn => this.loot.confirmDeathPoses(isDrawn) }),
       ...(melee && { melee, contactTargets: meleeDamageTargets }),
     });
   }

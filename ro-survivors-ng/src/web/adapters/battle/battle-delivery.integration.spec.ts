@@ -22,7 +22,7 @@ const tick: TickState = {
 };
 
 /** 固定角色、種子與操作。場景和喇叭只記錄收到的事件，保留正式場次的插值和交付順序。 */
-function mount(replay?: LocalTowerReplay) {
+function mount(replay?: LocalTowerReplay, portraitDrawn: (id: number) => boolean = () => true) {
   const config = {
     character, stash: normalizeAccountStash(), difficulty: DEFAULT_DIFFICULTY,
     stageId: replay ? 'endless' : 'prontera', testInitialSkills: ['firebolt'],
@@ -30,7 +30,10 @@ function mount(replay?: LocalTowerReplay) {
   const { simulator, state, base } = startExpedition(config, {
     seed: 43, replay, debugEvents: false, walkGrid: null, isWalkable: () => true,
   });
-  const scene = { render: vi.fn() };
+  const scene = { render: vi.fn((_state: BattleState, _events: readonly BattleEvent[], _story?: unknown,
+    timing?: { onDeathPoses?: (read: (id: number) => boolean) => void }) => {
+    timing?.onDeathPoses?.(portraitDrawn);
+  }) };
   const driver = new AbortController();
   const hooks = {
     onPresentationEvents: vi.fn(), onBattleEvents: vi.fn(), onState: vi.fn(), onPaint: vi.fn(),
@@ -44,6 +47,7 @@ function mount(replay?: LocalTowerReplay) {
     render(tick: TickState): void;
     /** 移動重播位置以驗證沿途事件不重播。 */
     seekReplay(target: number): void;
+    replaySpeed: { set(value: 1 | 2): void };
     state: BattleState;
     scene: typeof scene | null;
   }, {
@@ -140,6 +144,34 @@ it('同一固定步的中毒多殺各自顯示死亡，下一幀一起呈現兩�
   throw Error('兩隻中毒怪物未死亡。');
 });
 
+it('同時死亡的怪物依各自已畫出的死亡姿勢釋出結晶', () => {
+  const ready = new Set<number>();
+  const { simulator, session, scene } = mount(undefined, id => ready.has(id));
+  const { x, y } = session.state.player;
+  const ids = ['fabre', 'lunatic'].map((defId, index) =>
+    simulator.spawnTestMonster({ defId, x: x + 400, y: y + index * 40, hp: 1,
+      statuses: { poisonMs: 3000, poisonDps: 60, stunMs: 3000 } })!);
+  /** 觀察最後畫格已出現的結晶數量。 */
+  const gemCount = () => (scene.render.mock.calls.at(-1)![0] as BattleState).pickups.filter(({ kind }) => kind === 'gem').length;
+  for (let i = 0; i < 90 && session.state.pickups.length < 2; i++) {
+    session.advanceFixedStep();
+    session.render(tick);
+  }
+  expect(session.state.pickups).toHaveLength(2);
+  for (let frame = 0; frame < 6; frame++) session.render(tick);
+  expect(gemCount()).toBe(0);
+  ready.add(ids[1]!);
+  session.render(tick);
+  expect(gemCount()).toBe(0);
+  session.render(tick);
+  expect(gemCount()).toBe(1);
+  ready.add(ids[0]!);
+  session.render(tick);
+  expect(gemCount()).toBe(1);
+  session.render(tick);
+  expect(gemCount()).toBe(2);
+});
+
 it('舊版 30 Hz 重播每兩步更新一次，跳轉不補播歷史事件也不發送正式通知', () => {
   const { session, scene, hooks, battleSfx } = mount({
     id: 'demo', characterId: character.id, characterName: character.name, job: character.job,
@@ -164,6 +196,11 @@ it('舊版 30 Hz 重播每兩步更新一次，跳轉不補播歷史事件也不
   expect(battleSfx.resetSfx).toHaveBeenCalledTimes(2);
   expect(hooks.onBattleEvents).not.toHaveBeenCalled();
   expect(session.replayTick()).toBe(0);
+  session.replaySpeed.set(2);
+  session.advanceFixedStep();
+  session.render(tick);
+  expect(session.replayTick()).toBe(1);
+  expect(hooks.onBattleEvents).not.toHaveBeenCalled();
 });
 
 it('三倍速只產生兩次完整畫面，與逐步投影的事件、插值、快照及結算一致', () => {

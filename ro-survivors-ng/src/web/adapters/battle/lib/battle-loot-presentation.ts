@@ -12,6 +12,7 @@ interface PresentedDrop {
   readonly death: Extract<BattleEvent, { type: 'monster_die' }>;
   readonly events: BattleEvent[];
   deathFrame?: number;
+  poseDrawn?: boolean;
   appearedAt?: number;
   absorbedAt?: number;
   collected?: boolean;
@@ -42,6 +43,42 @@ export class BattleLootPresentation {
   /** 已有待顯示的取得回饋時，先讓場景完成吸取再開啟選卡或結算。 */
   get hasPendingReward(): boolean {
     return this.pendingRewards.length > 0;
+  }
+
+  /** 只在有怪物掉落等待死亡姿勢時向渲染器查詢。 */
+  get hasPendingDeathPose(): boolean {
+    for (const drop of this.pending.values()) {
+      if (drop.deathFrame !== undefined && !drop.poseDrawn) return true;
+    }
+    return false;
+  }
+
+  /** 以剛畫好的姿勢解鎖下一幀的掉落。一次查詢可處理同一擊殺的全部掉落。 */
+  confirmDeathPoses(isDrawn: (monsterId: number) => boolean): void {
+    const drawn = new Map<number, boolean>();
+    for (const drop of this.pending.values()) {
+      if (drop.deathFrame === undefined || drop.poseDrawn) continue;
+      const id = drop.death.monsterId;
+      const ready = drawn.get(id) ?? isDrawn(id);
+      drawn.set(id, ready);
+      drop.poseDrawn = ready;
+    }
+  }
+
+  /** 暫停和設定等即時更新同樣使用已完成吸取的獎勵資料。 */
+  hudState(state: BattleState): BattleState {
+    const view = this.rewardView;
+    if (!view) return state;
+    const { player, loot } = state;
+    if (view.player.exp === player.exp && view.player.expNext === player.expNext &&
+        view.player.level === player.level && view.player.bankedLevels === player.bankedLevels &&
+        view.player.bankedChests === player.bankedChests && view.loot.zeny === loot.zeny &&
+        view.loot.chestsOpened === loot.chestsOpened) return state;
+    return {
+      ...state,
+      player: { ...player, ...view.player },
+      loot: { ...loot, ...view.loot },
+    };
   }
 
   /** 全畫面掉落通知照常暫停戰鬥，直到取得畫面可以接手。 */
@@ -144,6 +181,7 @@ export class BattleLootPresentation {
   /** 每個可見畫面只推進一次。丟幀或切回分頁時仍留時間看見落地與吸取。 */
   frame(
     state: BattleState, events: readonly BattleEvent[], dependencies: readonly PresentedDrop[], dtMs: number,
+    waitForPose = false,
   ): {
     pickups: BattleState['pickups'];
     landed: ReadonlyMap<number, PresentedDrop['death']>;
@@ -172,7 +210,7 @@ export class BattleLootPresentation {
         this.pending.delete(id);
         continue;
       }
-      if (drop.deathFrame === undefined || drop.deathFrame === frame) continue;
+      if (drop.deathFrame === undefined || drop.deathFrame === frame || waitForPose && !drop.poseDrawn) continue;
 
       if (drop.appearedAt === undefined) {
         drop.appearedAt = this.clock;
@@ -218,12 +256,6 @@ export class BattleLootPresentation {
     } else {
       this.rewardView = reward;
     }
-    const view = this.rewardView ?? reward;
-    const hud = view === reward ? state : {
-      ...state,
-      player: { ...state.player, ...view.player },
-      loot: { ...state.loot, ...view.loot },
-    };
-    return { pickups: live ? [...live.values()] : state.pickups, landed, released, hud };
+    return { pickups: live ? [...live.values()] : state.pickups, landed, released, hud: this.hudState(state) };
   }
 }

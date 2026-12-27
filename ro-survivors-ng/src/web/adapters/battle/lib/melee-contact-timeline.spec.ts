@@ -65,6 +65,8 @@ describe('近戰接觸時間軸', () => {
     expect(windup.pickups).toHaveLength(0);
     for (let step = 1; step <= 10; step++) {
       current = sim.step(1000 / 60, { moveX: 0, moveY: 0 });
+      // 略過某一格繪製時，暫停等即時 HUD 更新仍使用前一格的獎勵。
+      expect(loot.hudState(current).player.exp).toBe(0);
       const frame = paint(1000 + step * 1000 / 60, sim.drainEvents());
       expect(frame.pickups).toHaveLength(0);
       expect(frame.hud.player.exp).toBe(0);
