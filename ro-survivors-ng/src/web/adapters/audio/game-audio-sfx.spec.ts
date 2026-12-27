@@ -45,6 +45,7 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     }),
     close: vi.fn(() => Promise.resolve()),
     destination: {},
+    getOutputTimestamp: vi.fn((): AudioTimestamp => ({})),
     createGain: vi.fn(() => {
       const g = new FakeGainNode();
       gains.push(g);
@@ -69,6 +70,7 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     createContext.mockClear();
     fetchAudio.mockClear();
     vi.mocked(fakeCtx.resume).mockClear();
+    vi.mocked(fakeCtx.getOutputTimestamp).mockReset().mockReturnValue({});
     vi.stubGlobal('fetch', fetchAudio);
     vi.stubGlobal('AudioContext', class {
       /** 回傳測試持有的音訊環境，供核對建立與清理次數。 */
@@ -80,6 +82,17 @@ describe('GameAudio.playSfx 音量／上限／平移（原作 playAt）', () => 
     audio?.dispose();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it('以輸出時鐘預留接觸時間，靜音時不延後刀光', () => {
+    audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muted: false });
+    expect(audio.nextImpactAtMs(1000)).toBe(1000);
+    audio.unlock();
+    audioTime = 0.8;
+    vi.mocked(fakeCtx.getOutputTimestamp).mockReturnValue({ contextTime: 0.73, performanceTime: 990 });
+    expect(audio.nextImpactAtMs(1000)).toBeCloseTo(1072);
+    audio.setConfig({ ...DEFAULT_AUDIO_CONFIG, muted: true });
+    expect(audio.nextImpactAtMs(1000)).toBe(1000);
   });
 
   it('海葵攻擊預載不播放，起音重用預載資料並套用原作音量', async () => {

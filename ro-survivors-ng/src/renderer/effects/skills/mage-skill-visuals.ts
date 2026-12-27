@@ -1223,6 +1223,9 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       }
     }
 
+    /** 基礎技能圖層沒有刺客專屬管線。 */
+    async preloadAssassinTalents(_renderer: THREE.WebGLRenderer, _scene: THREE.Scene): Promise<void> {}
+
     /** 基礎圖層沒有冰牢素材。天賦圖層可覆寫預載。 */
     preloadIcePrison(): void {}
 

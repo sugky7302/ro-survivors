@@ -180,7 +180,8 @@ function releaseSkill(
   // 氣球只在可增加目標的攻擊實際出手後消耗，失去目標時保留層數。
   const charged = (spec.type === SkillType.Single || spec.aspects.includes('targets')) &&
     (host.readBuff?.('targets') ?? 0) > 0;
-  const fired = executeActiveSkill(slot, castHost, undefined, undefined, groundCast);
+  const fired = castHost.castTrialSkill?.(slot, castHost) ??
+    executeActiveSkill(slot, castHost, undefined, undefined, groundCast);
   if (!fired) {
     // 遠征技能讀條結束就一定進冷卻，即使此刻已沒有目標；普攻與舊規則仍重試出手。
     if (host.expeditionAgi !== undefined && !slot.isBasic) {

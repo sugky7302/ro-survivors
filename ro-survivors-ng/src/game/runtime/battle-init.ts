@@ -81,6 +81,8 @@ export interface BattleInitConfig {
   readonly gunpowderBashTrial?: true;
   /** 只由騎士試玩入口指定局內試玩卡。 */
   readonly knightTalentTrial?: KnightTrial;
+  /** 指定開發模式可抽取的一張刺客卡。 */
+  readonly assassinTrial?: import('../talents/assassin-trials').AssassinTrialId;
   /** 試玩只抽出開場指定的一張巫師天賦。 */
   readonly wizardTalentsTrial?: import('../talents/wizard-trial').WizardTrialTalent;
   /** 僅用於訓練複本。固定目標取代波次，停用擊殺結算與通關。 */

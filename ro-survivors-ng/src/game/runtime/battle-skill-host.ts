@@ -15,6 +15,9 @@ import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { type ProjectileCarry, type RuntimeProjectile, SKILL_EFFECT_SHAKES } from './battle-runtime-state';
 import { artisanStrike } from '../equipment/gear-effects/gear-effect-runtime';
 import { convertedBoltStats } from './battle-stat-projection';
+import { crossSonicUpgrades } from './battle-cross-sonic';
+import { castAssassinTrial } from './battle-assassin-trials';
+import type { AssassinBattleHost } from './assassin-battle-host';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import { hasGunpowderBashSkills } from '../progression/talent-cards';
 import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
@@ -22,7 +25,7 @@ import { activeWizardTalent, onWizardColdBoltHit, onWizardFireBoltCast } from '.
 import { findGunpowderBashTargets } from './battle-gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
-type BattleSkillHost = Pick<BattleSimulationContext,
+type BattleSkillHost = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'config' | 'addOrRefreshBuff' | 'aimX' | 'aimY' | 'applyHitStatus' | 'applyMonsterMark' | 'applyMonsterSignum'
   | 'applyMonsterVendMark' | 'applyRawDamageToMonster' | 'arcanePull' | 'atomAreaDepth' | 'atomAreaTargets'
   | 'atomHost' | 'attackAnimMs' | 'buffs' | 'buildTalentHookHost' | 'canTargetMonster'
@@ -240,6 +243,7 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     ownedSkills: this.skills,
     ...(this.config.knightTalentTrial === 'ironwall' && this.config.expeditionPlan?.pickedTalents?.[IRONWALL_BASH.id] &&
       this.skills.some(slot => !slot.isBasic && slot.id === 'bash') && { ironwallBash: true as const }),
+    ...(this.assassinTrial && { castTrialSkill: (slot, host) => castAssassinTrial(this, slot, host) }),
     ...(wizardTalent === 'icePrison' || wizardTalent === 'thunderIceNeedle' ? { trackWizardColdBolt: true as const } : {}),
     ...(wizardTalent === 'doublePageChant' && {
       onWizardFireBoltCast: (target, castIndex) => onWizardFireBoltCast(this, target, castIndex),
@@ -268,7 +272,8 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
       registerArtisanAttack: () => artisanStrike(this.gearEffectState, this.gearEffectIds, 2)?.radiusFactor,
     }),
     secondJobSkillRules: this.secondJobSkillRules,
-    sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
+    sharedSkillUpgrades: (slot) => this.assassinTrial && this.config.assassinTrial === 'cross_sonic'
+      ? crossSonicUpgrades(slot, this) : sharedSkillUpgrades(slot, this.skills, this.derived),
     applyHitStatus: (targetId, skillId, flags, x, y) => this.applyHitStatus(targetId, skillId, flags, x, y),
     startSkillDash: (effect) => {
       if (this.skillDash) return false;
