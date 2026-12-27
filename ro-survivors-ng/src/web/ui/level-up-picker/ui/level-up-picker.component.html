@@ -104,7 +104,8 @@
                 <span class="pk-ribbon"><span>{{ fresh | translate }}</span></span>
               }
               @if (card.icon) {
-                <span class="pk-art"><img [roItemIcon]="iconUrl(card.icon)" alt="" /></span>
+                <span class="pk-art"><img [roItemIcon]="iconUrl(card.icon)"
+                  [roTalentId]="card.id.startsWith('talent:') ? card.id.slice(7) : undefined" alt="" /></span>
               }
               <span class="pk-copy">
                 <span class="pk-title-band">

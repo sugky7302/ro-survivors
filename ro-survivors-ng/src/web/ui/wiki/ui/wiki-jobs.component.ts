@@ -8,7 +8,7 @@ import { getStageById } from '@game/stages';
 import { AssetManifestService, resolveAssetUrl, resolveManifestIconUrl } from '@web/adapters/assets';
 import { localeKeySegment, TranslatePipe } from '@web/adapters/locale';
 import { QUALITY_ORDER } from '@web/shared/quality-colors';
-import { RoButtonDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 import { listTalentAtlas, type WikiJobKey } from '../model/wiki-atlas';
 import type { WikiSectionId } from '../model/wiki.catalog';
 import { WikiSkillsComponent } from './wiki-skills.component';
@@ -39,7 +39,7 @@ function jobCard(job: JobDef, gender: 'm' | 'f' = 'm') {
 @Component({
   selector: 'ro-wiki-jobs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, TranslatePipe, RoButtonDirective, WikiSkillsComponent],
+  imports: [NgTemplateOutlet, TranslatePipe, RoButtonDirective, RoItemIconDirective, WikiSkillsComponent],
   templateUrl: './wiki-jobs.component.html',
   styleUrl: './wiki-jobs.component.css',
 })

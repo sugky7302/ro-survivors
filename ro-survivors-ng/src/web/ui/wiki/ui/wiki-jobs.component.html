@@ -25,7 +25,7 @@
 </div>
 <section class="wk-job-summary">
   @if (selected.icon) {
-    <img class="wk-job-icon" [src]="asset('icons/' + selected.icon + '.png')" alt="" width="44" height="44" />
+    <img class="wk-job-icon" [roItemIcon]="asset('icons/' + selected.icon + '.png')" alt="" width="44" height="44" />
   }
   <h2 tabindex="-1" [attr.data-wiki-job-heading]="selected.key" [attr.data-wiki-entry]="selected.key">
     {{ selected.name | translate }}
@@ -103,7 +103,7 @@
 
 <ng-template #talentCard let-talent>
   <article data-talent tabindex="-1" class="wk-job-talent" [attr.data-wiki-entry]="talent.id">
-    @if (talentIcon(talent.icon); as icon) { <img [src]="icon" alt="" width="24" height="24" /> }
+    @if (talentIcon(talent.icon); as icon) { <img [roItemIcon]="icon" [roTalentId]="talent.id" alt="" width="24" height="24" /> }
     <b>{{ talent.nameKey | translate }}</b>
     <span class="wk-talent-cost">
       <small>{{ ('talent.pool.filter.' + tiers[talent.rarity]) | translate }}</small>

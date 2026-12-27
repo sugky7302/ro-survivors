@@ -135,7 +135,7 @@
                           [attr.aria-label]="fixed ? (skillName(skill.id) | translate) + ' · ' + ('tower.keeper.fromATalent' | translate)
                             : ('tower.keeper.removeSkill' | translate: { skill: (skillName(skill.id) | translate) })"
                           (click)="toggleSkill(skill.id)">
-                          <img [src]="iconUrl(skill.icon)" alt="" />
+                          <img [roItemIcon]="iconUrl(skill.icon)" alt="" />
                           {{ skillName(skill.id) | translate }}
                           <span aria-hidden="true">{{ fixed ? '🔒' : '×' }}</span>
                         </button>
@@ -156,7 +156,7 @@
                         [disabled]="fixed || (!selected && slotCount() >= skillLimit())"
                         [attr.aria-pressed]="selected" [attr.data-skill]="skill.id" [roSkillTooltip]="skill.id"
                         (click)="toggleSkill(skill.id)">
-                        <img [src]="iconUrl(skill.icon)" alt="" />
+                        <img [roItemIcon]="iconUrl(skill.icon)" alt="" />
                         <span><b>{{ skillName(skill.id) | translate }}</b><small>{{ (fixed ? 'tower.keeper.fromATalent' : selected ? 'tower.keeper.selected' : 'tower.keeper.availableSkill') | translate }}</small></span>
                         @if (selected) { <span aria-hidden="true">{{ fixed ? '🔒' : '✓' }}</span> }
                       </button>

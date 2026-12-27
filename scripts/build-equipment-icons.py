@@ -12,6 +12,19 @@ OUTPUT = NG / "public/hd/items/v2"
 INDEX = NG / "src/web/adapters/assets/hd-equipment.generated.ts"
 SIZE = 192
 
+# 這批裝備只保存交付用的 WebP，沒有可重建的原作插畫。
+REDRAWN = {
+    1118, 1152, 1158, 1166, 1209, 1213, 1218, 1221, 1277, 1309,
+    1352, 1355, 1405, 1407, 1409, 1416, 1452, 1460, 1461, 1479,
+    1506, 1508, 1518, 1612, 1663, 1707, 1708, 1710, 1724, 1734,
+    1801, 1812, 1901, 1913, 1954, 1958, 1964, 2104, 2108, 2227,
+    2244, 2245, 2253, 2263, 2265, 2275, 2276, 2291, 2322, 2323,
+    2328, 2359, 2399, 2402, 2403, 2502, 2506, 2526, 2527, 2553,
+    2604, 2609, 2623, 2625, 2626, 2666, 2700, 2708, 2715, 2986,
+    5010, 5087, 5088, 5089, 5090, 5113, 5167, 13006, 13030, 13152,
+    13420, 13435, 18677, 18713, 18725, 18753, 18893, 20813, 22847, 28560,
+}
+
 # 插畫與裝備外形不符，或縮到背包尺寸後會遺失主要特徵。
 FALLBACK = {
     1801: "爪尖與投影重疊，縮小後出現多餘尖刺",
@@ -371,11 +384,16 @@ def render(path, item_id):
 
 
 def main():
-    """重建所有 WebP 與同版查找清單，不改寫物品資料。"""
+    """保留手繪檔案，重建裝備插畫與同版查找清單，不改寫物品資料。"""
     catalog = equipment()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for key, item in catalog.items():
         path = source_for(int(key), item)
+        # 舊版的修邊小圖已由手繪圖替代。重建時不可覆蓋或悄悄回退到舊版。
+        if int(key) in REDRAWN:
+            if not (OUTPUT / f"{key}.webp").is_file():
+                raise FileNotFoundError(f"缺少手繪裝備圖示 {key}")
+            continue
         render(path, int(key)).save(OUTPUT / f"{key}.webp", quality=95, method=4)
     ids = list(catalog)
     lines = ["  " + ", ".join(ids[i:i+12]) + "," for i in range(0, len(ids), 12)]

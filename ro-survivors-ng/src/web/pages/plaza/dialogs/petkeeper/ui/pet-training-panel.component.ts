@@ -7,7 +7,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { formatLocale, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { petkeeperNameKey } from '../model/petkeeper-name-key';
-import { RoButtonDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 
 /** 寵物技能的三個介面分類。 */
 const CATEGORIES = ['gather', 'preference', 'signature'] as const;
@@ -47,7 +47,7 @@ interface PetTrainingHint {
 
 @Component({
   selector: 'ro-pet-training-panel',
-  imports: [TranslatePipe, RoButtonDirective],
+  imports: [TranslatePipe, RoButtonDirective, RoItemIconDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pet-training-panel.component.html',
   styleUrl: './pet-training-panel.component.css',

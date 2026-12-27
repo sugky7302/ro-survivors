@@ -46,7 +46,7 @@
                 @if (iconUrl(start.icon); as url) {
                   <img
                     class="tree-icon"
-                    [src]="url"
+                    [roItemIcon]="url"
                     [alt]="skillName(start)"
                     tabindex="0" [roSkillTooltip]="start.id"
                   />
@@ -61,7 +61,7 @@
                     @if (iconUrl(skill.icon); as url) {
                       <img
                         class="tree-icon"
-                        [src]="url"
+                        [roItemIcon]="url"
                         [alt]="skillName(skill)"
                         tabindex="0" [roSkillTooltip]="skill.id"
                       />
@@ -129,7 +129,7 @@
                   (click)="chooseJob(entry.id)"
                 >
                   @if (jobIconUrl(entry.id); as url) {
-                    <img [src]="url" alt="" />
+                    <img [roItemIcon]="url" alt="" />
                   }
                   <span>{{ label(entry.id) }}</span>
                 </button>
