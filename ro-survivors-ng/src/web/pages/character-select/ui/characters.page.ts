@@ -1,3 +1,4 @@
+import { firstRunTrial } from '@web/adapters/storage';
 import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import {
   afterNextRender,
@@ -265,6 +266,7 @@ export class CharactersComponent {
       });
       const assigned = assignStarterGear(created, stash, createUuidV4);
       saveRosterWithStash(this.storage, [...stored, assigned.character], assigned.stash);
+      if (firstRunTrial && !stored.length && !firstRunTrial.started) firstRunTrial.characterId = created.id;
       this.creating.set(null);
       this.refresh(created.id);
       this.focusCurrent();

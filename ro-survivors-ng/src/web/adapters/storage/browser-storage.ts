@@ -1,3 +1,4 @@
+import { createTrialStorage, firstRunTrial } from './first-run-trial';
 import { InjectionToken } from '@angular/core';
 
 import type { StoragePort } from './storage-port';
@@ -32,7 +33,7 @@ export function createBrowserStorage(
   };
 }
 
-export const browserStorage = createBrowserStorage();
+export const browserStorage = firstRunTrial ? createTrialStorage() : createBrowserStorage();
 
 export const LOCAL_STORAGE_PORT = new InjectionToken<StoragePort>('本機儲存介面', {
   providedIn: 'root',

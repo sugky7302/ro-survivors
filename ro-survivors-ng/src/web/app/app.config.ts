@@ -1,3 +1,4 @@
+import { firstRunTrial } from '@web/adapters/storage';
 import {
   ApplicationConfig,
   inject,
@@ -33,6 +34,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(TranslateService).initialize()),
     // 原作沒有的新功能：要求永久儲存（不清除 localStorage）並啟動自動備份排程。
     provideAppInitializer(() => {
+      if (firstRunTrial) return;
       // inject() 必須在同步的注入內容中取得（await 之後就沒有注入內容了）。
       const backup = inject(AutoBackupService);
       void requestPersistentStorage().then(() => backup.start());

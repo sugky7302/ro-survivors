@@ -139,6 +139,13 @@ export class BattleArenaSession {
   private currentBgm: BgmId | null = null;
   private playback?: TowerPlayback;
   private readonly recorder?: TowerRecorder;
+  private signatureQueued = false;
+
+  /** 只將按鍵交給下一個模擬步驟，避免同一幀的追趕步驟重複施放。 */
+  requestSignature(): void {
+    this.signatureQueued = true;
+  }
+
   private readonly recordSeed: number;
   private previousBattleState?: BattleState;
   private previousStoryFrame?: StoryFrame;
@@ -157,7 +164,8 @@ export class BattleArenaSession {
     private readonly translate: Pick<TranslateService, 'translate'>,
   ) {
     this.activeReplay.set(options.replay ?? null);
-    this.recordSeed = options.replay?.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+    this.recordSeed = options.replay?.seed ?? (options.config.firstRunManual !== undefined
+      ? 101 : ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0));
     if (!options.replay && options.config.stageId === 'endless') {
       this.recorder = new TowerRecorder(this.recordSeed, Date.now(), SIMULATION_HZ);
     }
@@ -439,10 +447,12 @@ export class BattleArenaSession {
       // 塔的重播存檔只記方向輸入，點地路徑上限交由一般地圖使用。
       const waypoint = this.stageId !== 'endless' && this.walkGrid && resolved.clickPath?.[0];
       const battleInput: BattleInput = {
+        ...(this.signatureQueued && { signature: true }),
         moveX: resolved.moveX,
         moveY: resolved.moveY,
         ...(waypoint && { waypointDistance: Math.hypot(waypoint.x - position.x, waypoint.y - position.y) }),
       };
+      this.signatureQueued = false;
       this.recorder?.move(battleInput.moveX, battleInput.moveY);
       // 留下最後兩步供畫面插值。劇情可能在任一步開啟對話，沿用完整投影。
       if (!this.story && remaining >= 2 && simulator.stepIntermediate) {

@@ -1,3 +1,4 @@
+import { firstRunTrial } from '@web/adapters/storage';
 import { DOCUMENT, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
 import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
@@ -126,6 +127,49 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly reveals = new DropRevealQueue();
   protected readonly dropRevealView = computed(() => this.reveals.visible(!!this.picker()));
   private static readonly INITIAL_PHASE: BattlePhase = 'running';
+  protected readonly guide = signal<BattleState['firstRun']>(undefined);
+  protected readonly guideMessage = signal('');
+  protected readonly signatureName = signal('');
+  protected readonly landing = signal<{ x: number; y: number; radius: number; jump: number } | null>(null);
+  protected readonly hitEdge = signal(false);
+  protected readonly running = BattlePhase.Running;
+  private hitAt = -1;
+  private gemAt = -1;
+
+  /** 僅在戰鬥中接收集滿的招式，視窗關閉後不補按。 */
+  protected fireSignature(): void {
+    const run = this.guide();
+    if (run?.manual && run.charge >= run.capacity && this.phase() === BattlePhase.Running &&
+        !this.picker() && !this.hasActiveDropReveal() && !this.showOptions()) this.arena()?.requestSignature();
+  }
+
+  /** 用戰鬥時鐘同步提示與落點，暫停和選卡不消耗反應時間。 */
+  private updateGuide(state: BattleState): void {
+    const run = state.firstRun;
+    this.guide.set(run);
+    if (!run) return;
+    const now = state.wave.elapsedMs;
+    const name = battleChatSkill(this.translate, run.core);
+    this.signatureName.set(name);
+    if (this.gemAt < 0 && run.gems) this.gemAt = now;
+    if (this.hitAt < 0 && state.damageLog.some(d => d.skillId === run.core && d.totalDamage > 0)) this.hitAt = now;
+    const point = run.landing;
+    const foot = point && this.scene?.projectPlayerFeet(point.x, point.y);
+    this.landing.set(point && foot ? {
+      x: foot.x, y: foot.y, radius: point.radius * foot.scale,
+      jump: 110 * Math.sin(Math.PI * (point.at - now) / 1600),
+    } : null);
+    const feedback = run.feedback && run.feedback.until > now ? run.feedback : null;
+    this.hitEdge.set(feedback?.key === 'hit');
+    const key = point ? 'jump' : feedback?.key ??
+      (this.hitAt >= 0 && now - this.hitAt < 1900 ? 'learn' :
+        this.gemAt >= 0 && now - this.gemAt < 1350 ? 'firstGem' :
+        this.gemAt < 0 && now < 8500 ? 'gems' :
+        run.manual && !run.casts && run.charge === run.capacity ? 'ready' :
+        run.manual && this.gemAt >= 0 && now - this.gemAt < 4500 ? 'gather' : '');
+    this.guideMessage.set(key ? this.label('global.trial.' + key, { name, n: feedback?.value ?? 0 }) : '');
+  }
+
   protected readonly phase = signal<BattlePhase>(BattlePage.INITIAL_PHASE);
   /** 以暫停時的戰利品帳本顯示本局已取得的道具。 */
   protected readonly pausedLoot = computed(() => {
@@ -302,11 +346,19 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       return;
     }
 
+    const trial = firstRunTrial;
+    const guided = trial && !trial.started && trial.characterId === character.id && trial.core &&
+      !resume && !replay && stageId === 'prontera' && !config.isStory && !config.training &&
+      !character.record.runs && !config.achievementProgress?.runs;
+    if (guided) trial.started = true;
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;
     if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
     const arena = this.host.createSession(this.canvasHost.elements(), {
-      config,
+      config: guided ? {
+        ...config, firstRunManual: trial.manual(),
+        character: { ...config.character, expedition: { core: trial.core, banished: [] } },
+      } : config,
       ...(resume && snapshot && { snapshot }),
       ...(replay && { replay }),
       debugEvents: this.debugEvents,
@@ -434,7 +486,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (target?.tagName === 'INPUT' || target?.closest('[data-chat-panel]') || event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (this.showOptions() || this.dialogue() || this.reward() || this.hasActiveDropReveal()) return;
     const key = event.key.toLowerCase();
-    if (key === 'enter' && !target?.closest('button, a, [role="tab"]') && this.sceneVisible()
+    if (key === 'f' && this.guide()?.manual) {
+      event.preventDefault();
+      this.fireSignature();
+    } else if (key === 'enter' && !target?.closest('button, a, [role="tab"]') && this.sceneVisible()
       && !this.activeReplay() && this.state?.phase === BattlePhase.Running && !this.statsOpen() && !this.picker()) {
       event.preventDefault();
       if (this.compactHud() && this.activeDrawer() !== 'chat') {
@@ -575,6 +630,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private syncState(immediate = false): void {
     const state = this.state;
     if (!state) return;
+    if (state.firstRun || this.guide()) this.updateGuide(state);
     this.phase.set(state.phase);
     this.picker.set(this.activeReplay() ? null : state.pendingPicker);
     // 樓層公告與換層立即顯示，倒數和分數跟隨 HUD 的更新間隔。
@@ -913,8 +969,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 確認結算已保存才返回出發據點。 */
   protected confirmSummary(): void {
-    if (this.settled) this.backToTown();
-    else if (this.commitResults()) this.backToTown();
+    if (!this.settled && !this.commitResults()) return;
+    if (this.guide() && this.characterId) firstRunTrial?.rewardFor.set(this.characterId);
+    this.backToTown();
   }
 
   /** 結算畫面按鈕使用的首領名稱。沒有快照時為 null。 */

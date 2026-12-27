@@ -1,3 +1,4 @@
+import type { FirstRun } from './first-run-state';
 import type { MirrorImage } from '../skills/mirror-image';
 import type { PracticeTargets } from '../modes/training/practice-targets';
 import { createGearEffectState, type GearEffectState } from '../equipment/gear-effects/gear-effect-state';
@@ -169,6 +170,7 @@ export type RuntimeRunItemSlots = Map<BattleRunItemSlotId, RuntimeRunItemSlot>;
 
 /** 單局模擬的可變狀態，由模擬器持有並在初始化時重設。 */
 export class BattleRuntimeState {
+  firstRun?: FirstRun;
   config!: BattleInitConfig;
   training?: PracticeTargets;
   rng: BattleRandom = createMulberry32(0);

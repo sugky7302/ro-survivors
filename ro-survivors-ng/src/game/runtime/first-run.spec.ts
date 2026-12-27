@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { characterJob } from '../characters/character.rules';
+import type { Character } from '../characters/character.types';
+import { getEquipmentById } from '../equipment/equipment.rules';
+import { createStarterGear } from '../equipment/loadouts/job-equipment';
+import { legacyExpedition } from '../testing/legacy-expedition';
+import { DefaultBattleSimulator } from './battle-simulator';
+import { stepJump } from './first-run';
+
+/** 用職業的真正起始裝備開局，防止角色選擇畫面提供被武器條件排除的技能。 */
+function field(job: Character['job'], core: string, manual = true) {
+  const { setup, first } = legacyExpedition();
+  const gear = (characterJob(job)?.starterItemIds ?? []).map(id => createStarterGear(String(id), id, first.id));
+  const equipped = Object.fromEntries(gear.map(g => [getEquipmentById(g.itemId)!.slot, g.uid]));
+  const config = {
+    ...setup, seed: 101, stageId: 'prontera', firstExpedition: true, firstRunManual: manual,
+    stash: { ...setup.stash, inventory: gear }, character: { ...first, job, equipped, expedition: { core, banished: [] } },
+  };
+  const sim = new DefaultBattleSimulator();
+  sim.init(config);
+  return { sim, config };
+}
+
+describe('新手首場', () => {
+  for (const [job, ...cores] of [
+    ['swordsman', 'bash', 'sword_dance'], ['mage', 'firebolt', 'lightning'],
+    ['thief', 'envenom', 'throw_stone'], ['archer', 'double_strafe', 'arrow_shower'],
+    ['acolyte', 'holy_light', 'holy_smite'], ['merchant', 'mammonite', 'cart_revolution'],
+    ['ninja', 'shuriken', 'flaming_petals'], ['taekwon', 'tornado_kick', 'heel_drop'],
+    ['gunslinger', 'triple_action', 'rapid_shower'],
+  ] as const) {
+    for (const core of cores) it(job + ' 首抽包含 ' + core, () => {
+      const { sim } = field(job, core);
+      expect(sim.firstRun?.core).toBe(core);
+      sim.gainRunExp(sim.expNext);
+      expect(sim.getState().pendingPicker?.choices.map(choice => choice.targetId)).toContain(core);
+    });
+  }
+
+  it('無試玩參數、既有角色及其他地圖不改變行為', () => {
+    const { sim, config } = field('mage', 'firebolt');
+    const { firstRunManual: _, ...normal } = config;
+    for (const other of [normal, { ...config, stageId: 'pyramid' }, {
+      ...config, character: { ...config.character, record: { ...config.character.record, runs: 1 } },
+    }]) expect(sim.init(other).firstRun).toBeUndefined();
+  });
+
+  it('跳躍落點固定。離圈無傷，留在圈內約扣百分之五，低血量不致死', () => {
+    for (const mode of ['escape', 'stay', 'weak']) {
+      const { sim } = field('mage', 'firebolt', false);
+      const run = sim.firstRun!;
+      sim.elapsedMs = 30000;
+      if (mode === 'weak') sim.hp = 1;
+      const before = sim.hp;
+      stepJump(sim, run);
+      expect(run.landing?.at).toBe(31600);
+      if (mode === 'escape') sim.playerX += 100;
+      sim.elapsedMs = 31600;
+      stepJump(sim, run);
+      expect(before - sim.hp).toBe(mode === 'stay' ? Math.round(sim.stats.maxHp * 0.05) : 0);
+      expect(run.feedback?.key).toBe(mode === 'escape' ? 'evaded' : mode === 'stay' ? 'hit' : 'guarded');
+    }
+  });
+
+  it('同種子首抽與首次傷害相同，只有開啟手動的版本可消耗集氣', () => {
+    const results = [true, false].map(manual => {
+      const { sim } = field('mage', 'firebolt', manual);
+      let picked = 0;
+      let hit = 0;
+      for (let frame = 0; frame < 1800; frame++) {
+        const picker = sim.getState().pendingPicker;
+        if (picker) {
+          picked ||= frame;
+          sim.choosePickerOption(Math.max(0, picker.choices.findIndex(c => c.targetId === 'firebolt')));
+        }
+        const state = sim.step(1000 / 60, { moveX: 0, moveY: 0, signature: !!hit });
+        if (state.damageLog.some(d => d.skillId === 'firebolt')) hit ||= frame;
+        if (sim.firstRun?.casts) break;
+      }
+      expect(picked).toBeGreaterThan(0);
+      expect(hit).toBeGreaterThanOrEqual(picked);
+      expect(hit - picked).toBeLessThan(180);
+      expect(sim.firstRun?.casts).toBe(manual ? 1 : 0);
+      return [picked, hit];
+    });
+    expect(results[0]).toEqual(results[1]);
+  });
+});

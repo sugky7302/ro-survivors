@@ -1,3 +1,4 @@
+import { firstRunTrial } from '@web/adapters/storage';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@web/adapters/locale';
@@ -13,5 +14,6 @@ import { RoButtonDirective, RoWindowComponent, OverlayHostComponent } from '@web
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
+  protected readonly trial = firstRunTrial;
   protected readonly pwa = inject(PwaChannel);
 }

@@ -27,3 +27,9 @@
   font-size: 0.875rem;
   pointer-events: none;
 }
+
+.trial-reset {
+  position: fixed; right: 0; top: 37%; z-index: 900; padding: 8px 5px;
+  border: 1px solid #7da9cb; border-radius: 7px 0 0 7px; background: #f1f9ff;
+  color: #28547a; font: bold 12px/1.2 sans-serif; text-decoration: none; writing-mode: vertical-rl;
+}

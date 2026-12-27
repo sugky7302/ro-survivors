@@ -13,6 +13,7 @@ export type BattlePhase = (typeof BattlePhase)[keyof typeof BattlePhase];
 
 /** 單步更新輸入（由鍵盤／搖桿／觸控轉換，數值範圍 [-1, 1]）。 */
 export interface BattleInput {
+  readonly signature?: boolean;
   readonly moveX: number;
   readonly moveY: number;
   /** 點擊移動在此步內可前進的最遠距離。 */

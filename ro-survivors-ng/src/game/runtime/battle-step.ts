@@ -23,10 +23,12 @@ import { tickWaveSpawner, updateMonstersMovementAndAttacks } from '../spawning/w
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
 import { advanceResolve, silentWatchShield, tickGearEffectState } from '../equipment/gear-effects/gear-effect-runtime';
+import { castFirstRun, stepJump } from './first-run';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStep = Pick<BattleSimulationContext,
+  | 'firstRun' | 'hp'
   | 'training' | 'monstersById' | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
   | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'canCollectMeat' | 'castAnimMs' | 'castElement'
@@ -147,6 +149,8 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   // 4. 玩家移動與邊界／可行走夾限
   this.updatePlayerMovement(clampedDtSec, input, buffSnap, playerStatusMods);
 
+  if (this.firstRun) stepJump(this, this.firstRun);
+
   // 5. 再生（持續再生、靜止／移動再生、每 5 秒 regen5）
   this.updatePlayerRegen(clampedDtSec, buffSnap, playerStatusMods);
 
@@ -156,6 +160,9 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
   if (!playerStatusMods?.incapacitated) {
     const skillHost = this.buildSkillHost(buffSnap);
+    if (this.firstRun && !playerStatusMods?.cannotCastSkills) {
+      castFirstRun(this, this.firstRun, skillHost, input.signature === true);
+    }
     for (const slot of this.skills) {
       tickSkillSlot(slot, clampedDtMs, skillHost, playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal');
     }
@@ -431,6 +438,15 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   // 13. 推進拾取物吸附與收集（若開啟寶箱選單會切換 phase 至 picker）
   if (!this.dead) {
     const chestCost = this.getChestCost();
+    // 只拉近前三顆經驗結晶。裝備與寶箱仍需自行靠近。
+    if (this.firstRun && this.firstRun.gems < 3) {
+      let left = 3 - this.firstRun.gems;
+      for (const pickup of this.pickups) {
+        if (pickup.kind !== 'gem' || pickup.dead) continue;
+        pickup.magnetizing = true;
+        if (--left === 0) break;
+      }
+    }
     updatePickups(this.pickups, {
       dtSec: clampedDtSec,
       playerX: this.playerX,

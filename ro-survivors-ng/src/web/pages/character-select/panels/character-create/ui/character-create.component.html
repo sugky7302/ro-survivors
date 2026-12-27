@@ -36,6 +36,17 @@
           </div>
           @if (selectedJob(); as currentJob) {
             <div id="cc-jobinfo" class="info-panel">
+              @if (trial && !characters().length) {
+                <b>{{ 'global.trial.choose' | translate }}</b>
+                @for (skill of plays(); track skill.id; let i = $index) {
+                  <button class="trial-play" type="button" [attr.aria-pressed]="playIndex() === i" (click)="playIndex.set(i)">
+                    @if (iconUrl(skill.icon); as url) { <img [src]="url" alt="" width="24" height="24" /> }
+                    <span><b>{{ skillName(skill) }}</b><br />{{ ('global.trial.' + segment(skill.id)) | translate }}</span>
+                  </button>
+                }
+                <label><input type="checkbox" [checked]="trial.manual()" (change)="trial.manual.set(!trial.manual())" />
+                  {{ 'global.trial.manual' | translate }}</label>
+              } @else {
               <b>{{ label(currentJob.id) }}</b> — {{ jobTitle(currentJob.id) }}<br />
               HP <b>{{ currentJob.hp }}</b> · {{ 'character.create.speed' | translate }}
               <b>{{ currentJob.speed }}</b> · {{ 'character.create.armor' | translate }}
@@ -68,6 +79,7 @@
                     }
                   }
                 </div>
+              }
               }
             </div>
           }

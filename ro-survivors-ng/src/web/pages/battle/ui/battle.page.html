@@ -3,6 +3,28 @@
   @if (!sceneVisible() && !error()) {
     <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
   }
+  @if (guide(); as run) {
+    @if (phase() === running && sceneVisible() && !hasActiveDropReveal()) {
+      <div class="first-field" [class.hurt]="hitEdge()">
+        @if (landing(); as spot) {
+          <div class="jump-ring" [style.left.px]="spot.x" [style.top.px]="spot.y"
+            [style.width.px]="spot.radius * 2" [style.height.px]="spot.radius * 1.45"></div>
+          <div class="jump-poring" [style.left.px]="spot.x" [style.top.px]="spot.y - spot.jump"
+            [style.background-image]="'url(assets/sprites/poring.png)'"></div>
+        }
+        @if (guideMessage()) {
+          <div class="field-tip" role="status" [class.danger]="!!landing() || hitEdge()">{{ guideMessage() }}</div>
+        }
+        @if (run.manual) {
+          <button class="signature" type="button" [attr.aria-label]="signatureName()" aria-keyshortcuts="F"
+            [disabled]="run.charge < run.capacity" (click)="fireSignature()" (pointerdown)="$event.stopPropagation()">
+            <b>{{ signatureName() }}</b>
+            <span>{{ run.charge < run.capacity ? run.charge + '/' + run.capacity : ('global.trial.tap' | translate) }}<kbd> F</kbd></span>
+          </button>
+        }
+      </div>
+    }
+  }
   <battle-hud #hud class="battle-hud" [class.compact]="compactHud()" [class.dps-open]="dpsVisible()" [view]="hudView()" [damageTotals]="activeDrawer() === 'damage' ? dpsView() : undefined"
     [layout]="hudLayout()" [drawer]="activeDrawer()" [replay]="!!activeReplay()"
     (bank)="pressBank()" (toggleDps)="toggleDps()" (toggleStats)="toggleStatsWindow()"
@@ -165,7 +187,7 @@
     [view]="dropRevealView()"
     (dismissed)="onDropRevealDismissed($event)"
   />
-  <pause-summary
+  <pause-summary [firstRun]="!!guide()"
     [class.tall-layout]="hudLayout() === 'tall'"
     [phase]="phase()"
     [summary]="summary()"

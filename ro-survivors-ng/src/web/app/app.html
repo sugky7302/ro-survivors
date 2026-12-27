@@ -15,3 +15,7 @@
     </div>
   </ro-window>
 }
+
+@if (trial) {
+  <a class="trial-reset" [href]="trial.manual() ? '/?trial=on' : '/?trial=off'">{{ 'global.trial.restart' | translate }}</a>
+}

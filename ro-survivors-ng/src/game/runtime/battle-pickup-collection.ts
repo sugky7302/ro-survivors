@@ -21,6 +21,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickupCollection = Pick<BattleSimulationContext,
+  | 'firstRun'
   | 'addMonster' | 'difficulty' | 'getSpawnDifficulty' | 'monsters' | 'pendingChestBoost' | 'addOrRefreshBuff' | 'affixPoolRules' | 'affixTierRules' | 'applyMonsterSlow' | 'banishedIds'
   | 'bankedChestCosts' | 'bankedLevels' | 'buildSkillHost' | 'canCollectMeat' | 'chestsOpened'
   | 'config' | 'dead' | 'elapsedMs' | 'events' | 'exp' | 'expNext' | 'focusedIds' | 'gainRunExp'
@@ -252,6 +253,10 @@ export function collectPickup(this: BattlePickupCollection, p: RuntimePickup, si
 
   switch (p.kind) {
     case BattlePickupKind.Gem: {
+      if (this.firstRun) {
+        this.firstRun.gems++;
+        if (this.firstRun.manual) this.firstRun.charge = Math.min(this.firstRun.capacity, this.firstRun.charge + 1);
+      }
       // 先套用本局的囤積倍率，再交由結晶經驗流程結算。
       const gemMult = hoardGemMultiplier(this.gearEffectState, this.gearEffectIds, this.gearEffectRules || 1);
       this.gainRunExp(p.value * gemMult);

@@ -1,3 +1,4 @@
+import type { FirstRun } from './first-run-state';
 import type { BattlePlayerState } from '../characters/player-state';
 import type { BattleProjectileState, BattleZoneState } from '../combat/area-state';
 import type { BattleComboState } from '../combat/combo-state';
@@ -17,6 +18,7 @@ import type { BattleSummary } from './battle-summary';
 
 /** 提供渲染、操作與結算所需的當前戰況唯讀狀態。 */
 export interface BattleState extends SceneFrame {
+  readonly firstRun?: Readonly<FirstRun>;
   readonly cheat?: RunCheatState;
   /** 新開局啟用。舊快照和舊重播省略。 */
   readonly overflowRules?: true;

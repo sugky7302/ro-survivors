@@ -33,10 +33,12 @@ import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { createGearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
 import { createWaveSpawnerState, resolveStageScript } from '../spawning/wave-spawner';
+import { newFirstRun } from './first-run';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
+  | 'firstRun'
   | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
@@ -307,6 +309,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     ...(Object.keys(unlocks).length && { talentPool: { ...unlocks }, pickedTalents: {} }),
   } };
 
+  this.firstRun = newFirstRun(this.config);
   if (this.endless) {
     this.events.push({
       type: 'tower_theme',
