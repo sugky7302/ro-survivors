@@ -205,7 +205,10 @@ export class BattleLootPresentation {
     const { zeny, chestsOpened } = state.loot;
     const reward = { player: { exp, expNext, level, bankedLevels, bankedChests }, loot: { zeny, chestsOpened }, dependsOn: dependencies };
     if (dependencies.length || this.pendingRewards.length) {
-      this.pendingRewards.push(reward);
+      const last = this.pendingRewards.at(-1);
+      // 暫停時仍會更新畫面，同一等待區間只保留最新的一般 HUD 樣本。
+      if (dependencies.length || !last || last.dependsOn.length) this.pendingRewards.push(reward);
+      else this.pendingRewards[this.pendingRewards.length - 1] = reward;
       let ready = 0;
       while (this.pendingRewards[ready]?.dependsOn.every(drop => drop.done)) ready++;
       if (ready) {

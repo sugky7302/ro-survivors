@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { meleeContacts, type BattleEvent } from '@game';
+import { BattlePhase, meleeContacts, type BattleEvent } from '@game';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@game/characters';
 import { normalizeAccountStash } from '@game/inventory';
 import { createBattleSimulator, DEFAULT_DIFFICULTY } from '@game/stages';
@@ -76,6 +76,14 @@ describe('近戰接觸時間軸', () => {
     expect(contact.events.map(event => event.type)).toContain('damage');
     expect(contact.pickups).toHaveLength(0);
     expect(contact.hud.player.exp).toBe(0);
+    const running = current;
+    current = { ...current, phase: BattlePhase.Paused };
+    for (let frame = 0; frame < 20; frame++) {
+      const paused = paint(1175, []);
+      expect(paused.hud.player.exp).toBe(0);
+      expect(paused.released).toHaveLength(0);
+    }
+    current = running;
     const picked = [];
     const displayed = [];
     for (let frame = 1; frame <= 20; frame++) {
