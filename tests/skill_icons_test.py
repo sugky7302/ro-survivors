@@ -72,7 +72,8 @@ class SkillIconsTest(unittest.TestCase):
         self.assertTrue(set(aliases.values()) <= targets)
         self.assertEqual(len({(v["job"], aliases.get(k, k)) for k, v in nodes.items()}), len(nodes))
         official = (ASSETS / "hd-item-icon.ts").read_text(encoding="utf-8")
-        extra = set(re.findall(r"\['[^']+\.(?:png|svg)', '([^']+)'\]", official))
+        files = re.findall(r"\['[^']+', '([^']+\.(?:png|svg))'\]", official)
+        extra = {Path(file).stem.replace("-", "_") for file in files}
         self.assertEqual(len(extra), 9)
         self.assert_files("talents", targets | extra)
 
