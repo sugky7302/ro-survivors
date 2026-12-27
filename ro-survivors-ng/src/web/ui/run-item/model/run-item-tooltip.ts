@@ -17,6 +17,7 @@ interface RunItemTooltipInput {
   readonly slot: RunItemTooltipSlot;
   readonly title: string;
   readonly icon?: string;
+  readonly runItemId?: string;
   readonly quality: number;
   readonly lines: readonly string[];
   readonly effectRows?: readonly StatDeltaRow[];
@@ -45,6 +46,7 @@ export function runItemTooltip(item: RunItemTooltipInput, t: Translator): Qualit
     quality: item.quality,
     body: {
       icon: item.icon,
+      runItemId: item.runItemId,
       subtitle: t('hud.runTooltip.categoryForRun', { category }),
       ...(item.slot === RunItemTooltipSlot.Skill ? { maxViewportWidth: 360 } : {}),
       lines: item.lines,

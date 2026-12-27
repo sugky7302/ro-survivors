@@ -452,3 +452,28 @@ describe('結算結果分類', () => {
     expect(button?.textContent?.trim()).toBe('練習首領（巴風特）');
   });
 });
+
+it('暫停和結算分開列出持有的料理，高清圖載入失敗才改用舊圖', async () => {
+  TestBed.resetTestingModule();
+  await TestBed.configureTestingModule({ imports: [PauseSummaryComponent] }).compileComponents();
+  await TestBed.inject(TranslateService).preloadDomains(['battle', 'hud', 'skill', 'equipment']);
+  const fixture = TestBed.createComponent(PauseSummaryComponent);
+  fixture.componentRef.setInput('phase', 'paused');
+  fixture.detectChanges();
+  const root = fixture.nativeElement as HTMLElement;
+  expect(root.querySelector('.run-bag')).toBeNull();
+  const icon = 'assets/items/12204.png';
+  const item = { id: 'battle.dataLabel.intDishX7ed08e60', itemId: 'd_int', icon, level: 0 };
+  fixture.componentRef.setInput('runItems', [item]);
+  fixture.detectChanges();
+  const image = root.querySelector<HTMLImageElement>('.run-bag img')!;
+  expect(image.getAttribute('src')).toBe('hd/runitems/v1/d_int.webp');
+  image.dispatchEvent(new Event('error'));
+  fixture.detectChanges();
+  expect(image.getAttribute('src')).toBe(icon);
+  fixture.componentRef.setInput('phase', 'victory');
+  fixture.componentRef.setInput('summary', summary());
+  fixture.componentRef.setInput('runItems', [{ ...item, itemId: 'd_dragon_stew' }]);
+  fixture.detectChanges();
+  expect(root.querySelector('.run-bag img')?.getAttribute('src')).toBe('hd/runitems/v1/d_dragon_stew.webp');
+});

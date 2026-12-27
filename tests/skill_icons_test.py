@@ -36,6 +36,16 @@ class SkillIconsTest(unittest.TestCase):
                 self.assertGreaterEqual(min(left, top, 192 - right, 192 - bottom), 2)
                 self.assertGreaterEqual(max(right - left, bottom - top), 130)
 
+    def test_run_items(self):
+        """局內物品依 ID 各自提供透明插畫，涵蓋舊局及擴充道具。"""
+        items = data("chest-items")["items"] + data("expanded-run-items")["catalog"]["EXPANDED_RUN_ITEM_LIST"]
+        names = {item["id"] for item in items}
+        names.update("elixir_" + key for key in ("luck", "greed", "exalted", "exploration"))
+        self.assertEqual(len(names), 47)
+        self.assert_files("runitems", names)
+        files = (HD / "runitems/v1").glob("*.webp")
+        self.assertEqual(len({path.read_bytes() for path in files}), len(names))
+
     def test_skills(self):
         """每個技能的原始圖示都能命中共用高清查找清單。"""
         records = data("skills")["skills"] + data("advanced-skills")["skills"]

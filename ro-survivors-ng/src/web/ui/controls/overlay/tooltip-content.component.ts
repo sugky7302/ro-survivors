@@ -19,7 +19,7 @@ import type { QualityTooltipContent } from './overlay.types';
       <div class="tooltip-heading" [class.detail]="tip.body">
         @if (gearItemId != null) {
           <ro-gear-icon [itemId]="gearItemId" [quality]="tip.quality" size="small" />
-        } @else if (tip.body?.icon; as icon) { <img [roItemIcon]="icon" alt="" [class.quality-icon]="tip.quality != null" [attr.data-quality]="tip.quality" /> }
+        } @else if (tip.body?.icon; as icon) { <img [roItemIcon]="icon" [roRunItemId]="tip.body?.runItemId" alt="" [class.quality-icon]="tip.quality != null" [attr.data-quality]="tip.quality" /> }
         <div [class.gear-heading]="gearScore">
           <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}@if (tip.body?.quantity != null) {<span class="tooltip-qty">×{{ tip.body?.quantity }}</span>}</div>
           @if (gearScore) { <span class="detail-badge">{{ gearScore }}</span> }

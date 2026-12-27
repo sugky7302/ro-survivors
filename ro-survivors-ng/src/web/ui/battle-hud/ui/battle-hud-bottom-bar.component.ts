@@ -62,7 +62,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
               <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons.items" /></svg>
               {{ 'hud.drawer.items' | translate }} <b>{{ itemCount().used }}/{{ itemCount().max }}</b>
               @for (slot of visibleRunItemSlots(); track slot.slot) {
-                @if (slot.state === 'filled' && slot.icon) { <img [roItemIcon]="slot.icon" alt="" /> }
+                @if (slot.state === 'filled' && slot.icon) { <img [roItemIcon]="slot.icon" [roRunItemId]="slot.itemId" alt="" /> }
               }
             </button>
           }
@@ -114,7 +114,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
                 <div class="run-slot" [class]="slot.qualityCls" [attr.data-item]="slot.slot"
                   [attr.data-slot]="slot.slot" [attr.aria-label]="label" tabindex="0"
                   [roQualityTooltip]="slot.tooltip ?? { title: label, quality: slot.quality ?? 0 }">
-                  @if (slot.tooltip?.body?.icon || slot.icon; as icon) { <img [roItemIcon]="icon" alt="" /> }
+                  @if (slot.tooltip?.body?.icon || slot.icon; as icon) { <img [roItemIcon]="icon" [roRunItemId]="slot.itemId" alt="" /> }
                   <span class="lvl">+{{ slot.level }}</span>
                 </div>
               }
@@ -139,7 +139,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
         @for (item of runItems()!; track item.id) {
           <div class="run-slot" [attr.data-item]="item.id" tabindex="0"
             [attr.aria-label]="item.id | translate" [roQualityTooltip]="item.tooltip ?? { title: item.id | translate }">
-            <img [roItemIcon]="item.icon" alt="" />
+            <img [roItemIcon]="item.icon" [roRunItemId]="item.itemId" alt="" />
             @if (item.level > 0) {
               <span class="lvl">+{{ item.level }}</span>
             }

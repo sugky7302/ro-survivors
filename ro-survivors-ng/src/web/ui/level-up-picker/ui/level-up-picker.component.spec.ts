@@ -486,7 +486,7 @@ describe('LevelUpPickerComponent', () => {
     fixture.componentRef.setInput('picker', { ...view, chestSlots: { capacity: 4, entries } });
     fixture.detectChanges();
     expect(textOf('#lu-sockets > span')).toBe('道具 1/4');
-    expect(row.querySelector('.run-slot img')?.getAttribute('src')).toBe('assets/runitems/p_dmg.png');
+    expect(row.querySelector('.run-slot img')?.getAttribute('src')).toBe('hd/runitems/v1/p_dmg.webp');
     expect(textOf('.run-refine')).toBe('+0');
     expect(textOf('.pk-slot:first-child .pk-name')).toBe('傷害藥水 +1');
     expect(textOf('.pk-slot:first-child .delta-label')).toBe('傷害');
@@ -513,7 +513,7 @@ describe('LevelUpPickerComponent', () => {
     expect(cards.map((card) => card.querySelector('.pk-badge')?.textContent)).toEqual(['普通', '史詩', '普通']);
     expect(cards.map((card) => card.querySelector('.pk-sub')?.textContent)).toEqual(['藥水', '祝福', '料理']);
     expect(cards.map((card) => card.querySelector('.pk-art img')?.getAttribute('src')))
-      .toEqual(['assets/runitems/p_dmg.png', 'assets/runitems/b_reach.png', 'assets/items/12207.png']);
+      .toEqual(['hd/runitems/v1/p_dmg.webp', 'hd/runitems/v1/b_reach.webp', 'hd/runitems/v1/d_vit.webp']);
     expect(textOf('.pk-name')).toBe('傷害藥水');
     expect(cards.map((card) => card.querySelector('.delta-label')?.textContent)).toEqual(['傷害', '近戰攻擊範圍', 'VIT']);
     expect(cards.map((card) => card.querySelector('.delta-amount')?.textContent)).toEqual(['+18%', '+18%', '+1']);
