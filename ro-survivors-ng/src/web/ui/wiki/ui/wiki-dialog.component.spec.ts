@@ -250,7 +250,7 @@ it('繁中百科移除神祇入口並保留道具效果', async () => {
   const drops = [...wiki.page.querySelectorAll('.wk-slot-box .wk-item small')];
   expect(drops).toHaveLength(28);
   expect(drops.map((node) => node.textContent).join(' ')).not.toMatch(fragments);
-  const damagePotion = wiki.page.querySelector('img[src$="/runitems/p_dmg.png"]')?.closest('.wk-item');
+  const damagePotion = wiki.page.querySelector('img[src$="/runitems/v1/p_dmg.webp"]')?.closest('.wk-item');
   expect(damagePotion?.querySelector('small')?.textContent).toContain('+10% / +15% / +20% / +25% / +35% ∣ +40%');
 });
 

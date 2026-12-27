@@ -113,6 +113,7 @@ export function buildRunItemHudView(
         slot: itemSpec?.slot ?? 'dish',
         title: t('hud.runTooltip.itemTitle', { name: t(nameKey), level }),
         icon: chestItemIcon(entry.item, icon),
+        runItemId: entry.item,
         quality: rarity.index,
         lines: copy?.lines ?? [],
         effectRows: copy?.effectRows,
@@ -146,6 +147,7 @@ export function buildRunItemHudView(
   const filled = slots.filter((s) => s.state === RunItemSlotState.Filled);
   const runItems: RunItemHudView[] = filled.map((s) => ({
     id: s.nameKey,
+    itemId: s.itemId,
     icon: s.icon,
     level: s.level,
     ...(s.tooltip ? { tooltip: s.tooltip } : {}),

@@ -70,6 +70,8 @@ export interface TooltipDetails {
   /** 持有或堆疊數量，顯示在名稱後面（×N）。 */
   readonly quantity?: number;
   readonly icon?: string;
+  /** 提示圖與道具欄使用同一個局內道具 ID。 */
+  readonly runItemId?: string;
   /** 裝備圖示由共用元件依編號和品質呈現。 */
   readonly gearItemId?: number;
   /** 限制提示在可視視窗中的寬度，單位為已套用介面縮放的 CSS 像素。 */

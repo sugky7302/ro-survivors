@@ -1,3 +1,4 @@
+import { chestItemsByGroup, ELIXIR_DESCRIPTIONS, EXPANDED_RUN_ITEM_LIST } from '@game/items';
 import { expect, it } from 'vitest';
 import { officialTalentIconSource, resolveHdItemIcon } from './hd-item-icon';
 
@@ -46,10 +47,26 @@ it('保留非標準資源與不存在的正式天賦原圖', () => {
   expect(resolveHdItemIcon('talent-icons/other/ice-prison.png')).toBeNull();
 });
 
-it('使用空手普攻、武器普攻與回血卡的高清圖，保留局內道具原圖', () => {
+it('使用空手普攻、武器普攻與回血卡的高清圖，以及專屬局內道具圖', () => {
   expect(resolveHdItemIcon('assets/icons/mo_ironhand.png')).toBe('hd/skills/v1/mo_ironhand.webp');
   expect(resolveHdItemIcon('assets/items/1101.png')).toBe('hd/items/v2/1101.webp');
   expect(resolveHdItemIcon('assets/items/1601.png')).toBe('hd/items/v2/1601.webp');
   expect(resolveHdItemIcon('assets/icons/meat.png')).toBe('hd/skills/v1/meat.webp');
-  expect(resolveHdItemIcon('assets/runitems/p_regen.png')).toBeNull();
+  expect(resolveHdItemIcon('assets/runitems/p_regen.png')).toBe('hd/runitems/v1/p_regen.webp');
+});
+
+it('依局內道具的目錄 ID 選圖，即使是共用同一張原圖的料理也能區分', () => {
+  const items = [
+    ...(['potion', 'elixir', 'blessing', 'dish'] as const).flatMap(slot => chestItemsByGroup(slot)),
+    ...ELIXIR_DESCRIPTIONS, ...EXPANDED_RUN_ITEM_LIST,
+  ];
+  expect(items).toHaveLength(47);
+  for (const item of items) {
+    const source = 'assets/items/' + item.icon + '.png';
+    expect(resolveHdItemIcon(source, undefined, item.id)).toBe('hd/runitems/v1/' + item.id + '.webp');
+  }
+  expect(resolveHdItemIcon('assets/items/12204.png')).toBeNull();
+  expect(resolveHdItemIcon('assets/items/12204.png', undefined, '../d_int')).toBeNull();
+  expect(resolveHdItemIcon('/custom/items/12204.png', undefined, 'd_int')).toBeNull();
+  expect(resolveHdItemIcon('assets/runitems/tower_bonus.png')).toBeNull();
 });

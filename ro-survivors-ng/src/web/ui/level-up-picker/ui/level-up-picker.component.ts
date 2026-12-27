@@ -249,6 +249,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       slot: copy.slot,
       title,
       icon: this.iconUrl(icon),
+      runItemId: itemId,
       quality: quality.index,
       lines,
       effectRows,
@@ -256,6 +257,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     }, (key, args) => this.label(key, args)) : null;
     return {
       ...choice,
+      runItemId: itemId,
       icon,
       isNewSkill: false,
       qualityKey: quality.qualityKey,
@@ -306,6 +308,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
 
     return {
       ...choice,
+      runItemId: undefined,
       isNewSkill,
       qualityKey: rarity.qualityKey,
       badgeKey: hideTalentBadge || choice.badgeKey === rarity.name || choice.badgeKey === rarity.qualityKey ? undefined
