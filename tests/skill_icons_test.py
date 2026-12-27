@@ -40,10 +40,23 @@ class SkillIconsTest(unittest.TestCase):
         """每個技能的原始圖示都能命中共用高清查找清單。"""
         records = data("skills")["skills"] + data("advanced-skills")["skills"]
         records.extend(v["skill"] for k, v in data("second-job-skills").items() if not k.startswith("$"))
-        icons = {r["icon"] for r in records}
+        fist = data("skill-specs")["active"]["atk_fist"]["icon"]
+        icons = {r["icon"] for r in records} | {fist, "meat"}
         lookup = (ASSETS / "hd-skills.generated.ts").read_text(encoding="utf-8")
         self.assertCountEqual(re.findall(r"'([a-zA-Z0-9_-]+)'", lookup), icons)
         self.assert_files("skills", icons)
+
+    def test_weapon_attacks(self):
+        """核對所有裝備武器的普攻路徑，避免技能列顯示未被替換的舊圖。"""
+        catalog = data("equipment")["catalog"]["EQUIPMENT_CATALOG"]
+        legacy = NG.parent / "ro-survivors-frontend-2026-12-02/assets"
+        manifest = json.loads((legacy / "manifest.json").read_text(encoding="utf-8"))
+        for key, item in catalog.items():
+            if item["slot"] != "weapon":
+                continue
+            with self.subTest(weapon=key):
+                self.assertEqual(manifest["items"][key]["icon"], f"items/{key}.png")
+                self.assertTrue((HD / "items/v2" / f"{key}.webp").is_file())
 
     def test_talents(self):
         """檢查節點、進階專精、正式天賦、別名及對應的透明圖檔。"""

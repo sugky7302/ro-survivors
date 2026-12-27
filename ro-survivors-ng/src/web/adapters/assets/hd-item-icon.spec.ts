@@ -16,7 +16,8 @@ it('同一個舊圖依顯示情境分開解析技能、天賦與共通卡', () =
   expect(resolveHdItemIcon(original)).toBe('hd/skills/v1/mg_firebolt.webp');
   expect(resolveHdItemIcon(original, 'mage.0.firebolt_dmg')).toBe('hd/talents/v1/mage.0.firebolt_dmg.webp');
   expect(resolveHdItemIcon(original, 'advanced_spiral.mastery')).toBe('hd/talents/v1/advanced_spiral.mastery.webp');
-  expect(resolveHdItemIcon(original, 'mage.0.inner_heat')).toBe('hd/talents/v1/swordsman.0.tempered.webp');
+  expect(resolveHdItemIcon(original, 'mage.0.inner_heat')).toBe('hd/talents/v1/mage.0.inner_heat.webp');
+  expect(resolveHdItemIcon(original, 'wizard.2.p5')).toBe('hd/talents/v1/mage.2.lord_of_storms.webp');
   expect(resolveHdItemIcon(original, 'common')).toBeNull();
   expect(resolveHdItemIcon(original, '../other')).toBeNull();
   expect(resolveHdItemIcon('assets/icons/unknown.png')).toBeNull();
@@ -34,4 +35,12 @@ it('保留非標準資源與不存在的正式天賦原圖', () => {
   expect(resolveHdItemIcon('assets/icons/../sm_bash.png')).toBeNull();
   expect(resolveHdItemIcon('assets/icons/sm_bash.png?test=1')).toBeNull();
   expect(resolveHdItemIcon('talent-icons/other/ice-prison.png')).toBeNull();
+});
+
+it('使用空手普攻、武器普攻與回血卡的高清圖，保留局內道具原圖', () => {
+  expect(resolveHdItemIcon('assets/icons/mo_ironhand.png')).toBe('hd/skills/v1/mo_ironhand.webp');
+  expect(resolveHdItemIcon('assets/items/1101.png')).toBe('hd/items/v2/1101.webp');
+  expect(resolveHdItemIcon('assets/items/1601.png')).toBe('hd/items/v2/1601.webp');
+  expect(resolveHdItemIcon('assets/icons/meat.png')).toBe('hd/skills/v1/meat.webp');
+  expect(resolveHdItemIcon('assets/runitems/p_regen.png')).toBeNull();
 });

@@ -1,5 +1,6 @@
 // 依技能目錄的原圖名稱去重產生。
 export const HD_SKILL_ICONS: ReadonlySet<string> = new Set([
+  'mo_ironhand', 'meat',
   'ac_arcaneshot', 'ac_arrowrain', 'ac_chargearrow', 'ac_concentration', 'ac_double',
   'ac_firearrow', 'ac_makingarrow', 'ac_owl', 'ac_retreat', 'ac_shower',
   'ac_vulture', 'al_angelus', 'al_blessing', 'al_crucis', 'al_decagi',
