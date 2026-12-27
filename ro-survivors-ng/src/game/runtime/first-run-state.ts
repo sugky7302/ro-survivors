@@ -8,6 +8,17 @@ export interface FirstRun {
   casts: number;
   introduced: boolean;
   jumps: number;
+  waves: number;
+  contactAt?: number;
+  nextWave?: number;
+  /** 首波剛入鏡時留給玩家看見敵群的時間，兩版同樣延後核心的自動施放。 */
+  openingUntil?: number;
+  bossId?: number;
+  bossDown?: boolean;
+  bossJump?: number;
+  prize?: number;
+  burst?: { x: number; y: number; at: number; hits: number; kills: number };
+
   landing?: { x: number; y: number; at: number; radius: number };
   feedback?: { key: string; until: number; value: number };
 }

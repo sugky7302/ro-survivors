@@ -86,3 +86,49 @@ describe('新手首場', () => {
     expect(results[0]).toEqual(results[1]);
   });
 });
+
+it('有無招牌共用五波波利，手動技可整群清除且不多發寶石與經驗', () => {
+  for (const manual of [true, false]) {
+    const { sim } = field('mage', 'firebolt', manual);
+    const run = sim.firstRun!;
+    run.gems = 3;
+    const input = { moveX: 0, moveY: 0 };
+    for (let i = 0; i < 90; i++) sim.stepIntermediate(1000 / 60, input);
+    const pack = sim.monsters.filter(m => m.firstField === 'pack' && !m.dead);
+    expect(pack.length).toBeGreaterThanOrEqual(8);
+    const before = sim.exp;
+    sim.step(1000 / 60, { ...input, signature: true });
+    expect(run.casts).toBe(Number(manual));
+    expect(run.burst?.kills ?? 0).toBe(manual ? pack.length : 0);
+    expect(sim.exp).toBe(before);
+    expect(sim.pickups).toHaveLength(0);
+    for (let i = 2; i <= 5; i++) {
+      sim.elapsedMs = run.nextWave!;
+      sim.step(1000 / 60, input);
+      expect(run.waves).toBe(i);
+    }
+  }
+});
+
+it('波利大王跳躍有預警，招牌造成可見傷害，死亡只開一次免費寶箱', () => {
+  const { sim } = field('swordsman', 'bash');
+  const run = sim.firstRun!;
+  run.jumps = 2;
+  sim.elapsedMs = 82000;
+  const input = { moveX: 0, moveY: 0 };
+  sim.step(1000 / 60, input);
+  const chief = sim.monstersById.get(run.bossId!)!;
+  expect(chief.firstField).toBe('chief');
+  expect(run.landing?.at).toBeCloseTo(sim.elapsedMs + 1600);
+  run.charge = run.capacity;
+  sim.step(1000 / 60, { ...input, signature: true });
+  expect(chief.hp).toBeLessThanOrEqual(chief.maxHp * 0.7);
+  sim.killMonster(chief);
+  sim.killMonster(chief);
+  expect(sim.pickups.filter(p => p.id === run.prize)).toHaveLength(1);
+  expect(run.landing).toBeUndefined();
+  for (let i = 0; i < 90 && !sim.pendingPicker; i++) sim.stepIntermediate(1000 / 60, input);
+  expect(sim.pendingPicker?.source).toBe('chest');
+  expect(sim.zeny).toBe(0);
+  expect(run.prize).toBeUndefined();
+});

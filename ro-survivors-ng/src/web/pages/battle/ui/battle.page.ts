@@ -128,6 +128,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected readonly dropRevealView = computed(() => this.reveals.visible(!!this.picker()));
   private static readonly INITIAL_PHASE: BattlePhase = 'running';
   protected readonly guide = signal<BattleState['firstRun']>(undefined);
+  protected readonly chiefHp = signal<number | null>(null);
+  protected readonly impact = signal('');
   protected readonly guideMessage = signal('');
   protected readonly signatureName = signal('');
   protected readonly landing = signal<{ x: number; y: number; radius: number; jump: number } | null>(null);
@@ -153,6 +155,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.signatureName.set(name);
     if (this.gemAt < 0 && run.gems) this.gemAt = now;
     if (this.hitAt < 0 && state.damageLog.some(d => d.skillId === run.core && d.totalDamage > 0)) this.hitAt = now;
+    const chief = run.bossId && !run.bossDown ? state.monsters.find(m => m.id === run.bossId) : undefined;
+    this.chiefHp.set(chief ? 100 * chief.hp / chief.maxHp : null);
+    const burst = run.burst;
+    this.impact.set(burst && now - burst.at < 1450 ?
+      this.label(burst.kills ? 'global.trial.sweep' : 'global.trial.strike', { name, n: burst.kills || burst.hits }) : '');
     const point = run.landing;
     const foot = point && this.scene?.projectPlayerFeet(point.x, point.y);
     this.landing.set(point && foot ? {
@@ -161,7 +168,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     } : null);
     const feedback = run.feedback && run.feedback.until > now ? run.feedback : null;
     this.hitEdge.set(feedback?.key === 'hit');
-    const key = point ? 'jump' : feedback?.key ??
+    const key = point ? (chief ? 'chiefJump' : 'jump') : feedback?.key ??
       (this.hitAt >= 0 && now - this.hitAt < 1900 ? 'learn' :
         this.gemAt >= 0 && now - this.gemAt < 1350 ? 'firstGem' :
         this.gemAt < 0 && now < 8500 ? 'gems' :

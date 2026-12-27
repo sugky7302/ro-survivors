@@ -144,6 +144,14 @@ export function tryOpenChest(this: BattlePickupCollection, chest?: RuntimePickup
       return false;
     }
   }
+  if (chest && this.firstRun?.prize === chest.id) {
+    const choices = this.rollCurrentChestChoices();
+    this.firstRun.prize = undefined;
+    this.events.push({ type: 'chest_open' });
+    if (choices.length) this.openChestPicker(choices, 0);
+    else this.gainRunExp(30);
+    return true;
+  }
   const cost = this.getChestCost();
   if (this.zeny < cost) {
     if (this.elapsedMs >= this.nextChestMessageAtMs) {
@@ -255,7 +263,7 @@ export function collectPickup(this: BattlePickupCollection, p: RuntimePickup, si
     case BattlePickupKind.Gem: {
       if (this.firstRun) {
         this.firstRun.gems++;
-        if (this.firstRun.manual) this.firstRun.charge = Math.min(this.firstRun.capacity, this.firstRun.charge + 1);
+        if (this.firstRun.manual) this.firstRun.charge = Math.min(this.firstRun.waves ? this.firstRun.capacity : 2, this.firstRun.charge + 1);
       }
       // 先套用本局的囤積倍率，再交由結晶經驗流程結算。
       const gemMult = hoardGemMultiplier(this.gearEffectState, this.gearEffectIds, this.gearEffectRules || 1);

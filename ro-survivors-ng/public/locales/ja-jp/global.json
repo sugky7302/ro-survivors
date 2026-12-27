@@ -1,5 +1,10 @@
 {
   "trial": {
+    "chief": "ポリン大王",
+    "chiefJump": "ポリン大王！円から出よう",
+    "sweep": "{name}！一度に {n} 体撃破",
+    "strike": "{name}！{n} 体に命中",
+    "prize": "ポリン大王を倒した！宝箱を開けよう",
     "choose": "最初のスキル候補",
     "manual": "手動の必殺技",
     "restart": "やり直す",

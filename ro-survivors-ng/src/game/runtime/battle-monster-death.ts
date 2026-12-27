@@ -31,7 +31,7 @@ type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'altarCurses' | 'advanceCharacterJob' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buildTalentHookHost' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit' | 'charJobProgress'
   | 'charJobDecay' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead'
-  | 'derived' | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
+  | 'firstRun' | 'derived' | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
   | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'buildSkillHost' | 'skillAtomsRules' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
   | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
@@ -188,8 +188,19 @@ export function killMonster(
     this.events.push({ type: 'combo_tier', tier: comboRes.tier, count: comboRes.count });
   }
 
-  if (this.endless) {
-    registerEndlessKill(this.endless, monster.id);
+  // 首場額外波次不擲一般掉落。小頭目的免費寶箱沿用吸附及選卡流程。
+  if (this.firstRun && monster.firstField === 'chief') {
+    this.firstRun.bossDown = true;
+    this.firstRun.landing = undefined;
+    this.firstRun.prize = this.nextEntityId++;
+    this.pickups.push({
+      id: this.firstRun.prize, kind: BattlePickupKind.Chest, x: monster.x, y: monster.y,
+      value: 0, cost: 0, magnetizing: true, vacuum: true, dead: false,
+    });
+    this.firstRun.feedback = { key: 'prize', value: 0, until: this.elapsedMs + 1500 };
+  }
+  if (monster.firstField || this.endless) {
+    if (this.endless) registerEndlessKill(this.endless, monster.id);
     this.events.push(atMeleeContact({
       type: 'monster_die',
       monsterId: monster.id,

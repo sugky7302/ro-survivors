@@ -1,5 +1,10 @@
 {
   "trial": {
+    "chief": "波利大王",
+    "chiefJump": "波利大王！離開紅圈",
+    "sweep": "{name}！一次打倒 {n} 隻",
+    "strike": "{name}！命中 {n} 隻",
+    "prize": "波利大王倒下了！打開寶箱",
     "choose": "第一次升級可選",
     "manual": "手動招牌技能",
     "restart": "重來",

@@ -161,6 +161,118 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       }).catch(() => undefined);
     }
 
+    /** 透過場景的可見時間排程。切換場景會一併清除尚未發出的攻擊。 */
+    private afterImpact(delay: number, play: () => void): void {
+      if (delay === 0) return play();
+      const cue: Visual = {
+        age: 0, duration: Infinity, dispose: () => undefined,
+        frame: age => {
+          if (age < delay) return;
+          cue.duration = 0;
+          play();
+        },
+      };
+      this.effects.push(cue);
+    }
+
+    /** 在雷雲與受擊點之間連接兩層折線，保留原作雷雲及電擊火花。 */
+    private strikeArc(point: Point, index: number): void {
+      const path = new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) =>
+        new THREE.Vector3(point.x + (i ? Math.sin(i * 6.9 + index) * 27 + (i % 2 ? -9 : 8) : 0),
+          this.ground(point.x, point.y) + 10 + 31 * i, point.y)), false, 'centripetal');
+      const beams = [3, 9].map(radius => {
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, 28, radius, 5),
+          new THREE.MeshBasicMaterial({ color: radius === 3 ? 0xf9ffff : 0x4979ff, transparent: true, depthWrite: false }));
+        this.group.add(mesh);
+        return mesh;
+      });
+      this.effects.push({
+        age: 0, duration: 320,
+        frame: (age, opacity) => beams.forEach((beam, i) => {
+          beam.material.opacity = opacity * (i ? 0.48 : 1) * Math.min(1, (320 - age) / 100);
+        }),
+        dispose: () => beams.forEach(beam => {
+          beam.removeFromParent();
+          beam.geometry.dispose();
+          beam.material.dispose();
+        }),
+      });
+    }
+
+    /** 依職業原招拆開出手、彈道與爆點。遠距離時仍在角色附近保留可見的起手。 */
+    private signature(event: VisualEvent, player: Point, cart?: SpriteAsset): void {
+      const skill = event.fx.slice('signature_'.length);
+      if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        this.addLens(event);
+        return;
+      }
+      const scale = Math.min(1, 155 / (Math.hypot(event.x - player.x, event.y - player.y) || 1));
+      const x = player.x + (event.x - player.x) * scale;
+      const y = player.y + (event.y - player.y) * scale;
+      const center = { ...event, x, y };
+      if (skill === 'sword_dance') this.addSwordDance({ ...center, x: player.x, y: player.y, radius: 155, durationMs: 900 });
+      if (skill === 'mammonite') this.addCoinRain({ ...center, radius: 125, durationMs: 900 });
+      if (skill === 'cart_revolution') this.addThrownCart({ ...event, x: player.x, y: player.y, targetX: x, targetY: y, durationMs: 440 }, cart ?? this.defaultCart);
+      const count = skill === 'rapid_shower' || skill === 'arrow_shower' ? 9 :
+        skill === 'double_strafe' || skill === 'firebolt' || skill === 'shuriken' ? 6 : 3;
+      for (let i = 0; i < count; i++) {
+        const point = { ...center, x: x + [0, -64, 64, -30, 30, 0, -75, 75, 0][i]!, y: y + (i % 3 - 1) * 32 };
+        const flight = { ...point, x: player.x, y: player.y, targetX: point.x, targetY: point.y, durationMs: 380 };
+        this.afterImpact(i * (count === 3 ? 138 : 55), () => {
+          switch (skill) {
+            case 'firebolt':
+              this.addBolt(point, FIRE_BOLT_FRAMES, 420, 1.1);
+              this.afterImpact(305, () => this.addFireHit(point, 0.9));
+              break;
+            case 'lightning':
+              this.strikeArc(point, i);
+              this.addStr('str_lightning', point, 0.8, { startMs: LIGHTNING_STR_START_MS });
+              this.addStr('str_windhit1', point, 0.9);
+              break;
+            case 'bash':
+              this.addCombatWave({ ...point, radius: 230 }, player, 0xffb057, 230);
+              this.addStr('str_setsudan', point, 1.25);
+              this.addStr('str_dkhit', point, 1.1);
+              this.addCombatParticles(point, 'tex_alpha_down', 0xffdfac, 15, 450);
+              break;
+            case 'sword_dance': this.addStr('str_setsudan', point, 0.95); break;
+            case 'double_strafe':
+              this.addSkillArrow({ ...flight, fx: i % 2 ? 'fx_double_strafe_left' : 'fx_double_strafe_right' }, 1.55);
+              this.afterImpact(335, () => this.addLens(point));
+              break;
+            case 'arrow_shower':
+              this.addSkillArrow({ ...point, fx: 'fx_arrow_rain', targetX: point.x, targetY: point.y }, 1.45);
+              this.afterImpact(150, () => this.addStr('str_dust', point, 0.45));
+              break;
+            case 'holy_light':
+              this.addCombatColumns(point, [[30, 56, 290, 'tex_ring_white', 0xffeea0]]);
+              this.addStr('str_holyhit', point, 1);
+              break;
+            case 'holy_smite': this.addStr('str_cross', point, 1); this.addShieldHit(point, 95); break;
+            case 'envenom': this.addCombatAtlas('fx_poisonhit', point, 1.8); this.addVenomHit(point); this.addCombatParticles(point, 'tex_pok1', 0xd050ff, 12, 760); break;
+            case 'throw_stone':
+            case 'shuriken':
+              this.addCombatFlight(flight, skill === 'shuriken' ? 'tex_shuriken' : 'tex_stone');
+              this.afterImpact(380, () => this.addStr(skill === 'shuriken' ? 'str_dkb1' : 'str_dust', point, 0.65));
+              break;
+            case 'mammonite': this.addStr('str_maemor', point, 0.95); break;
+            case 'cart_revolution': this.afterImpact(300, () => this.addStr('str_cartrevolution', point, 0.9)); break;
+            case 'tornado_kick':
+              this.addCombatWave({ ...point, radius: 190 }, player, 0xd3f2ff, undefined, 'tex_stormkick');
+              this.addStr('str_windhit2', point, 0.6);
+              break;
+            case 'heel_drop':
+              this.addStr('str_counter', point, 1);
+              this.addStr('str_counter_bottom', point, 1);
+              break;
+            case 'flaming_petals': this.addStr('str_firehit', point, 1.3); this.addCombatParticles(point, 'tex_pok1', 0xff6529, 15, 750); break;
+            case 'triple_action': this.addCombatAtlas('fx_magicbullet', point, 1.9); this.addLens(point); break;
+            case 'rapid_shower': this.addCombatAtlas('fx_rapidshower', point, 1.7); this.addLens(point); break;
+          }
+        });
+      }
+    }
+
     /** 將一次戰鬥事件轉成獨立播放的畫面。 */
     add(event: VisualEvent, player: Point, cart?: SpriteAsset): void {
       this.playerPoint = player;
@@ -172,6 +284,10 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
           if (asset && !this.disposed) this.addGroundImpact(event, asset, options);
         }).catch(() => undefined);
         if (options.str) this.addStr(options.str.id, event, options.str.scale, { monsterGround: true });
+        return;
+      }
+      if (event.fx.startsWith('signature_')) {
+        this.signature(event, player, cart);
         return;
       }
       switch (event.fx) {
@@ -290,7 +406,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
     }
 
     /** 以箭圖集顯示施放方向。箭雨的上升箭與落點箭使用各自的路徑。 */
-    private addSkillArrow(event: VisualEvent): void {
+    private addSkillArrow(event: VisualEvent, size = 0.7): void {
       const asset = this.groundAtlases.get('fx_arrow');
       if (!asset) return;
       const rising = event.fx === 'fx_arrow_rain_circle';
@@ -345,7 +461,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
                 .applyQuaternion(cameraInverse);
               mesh.rotateZ(Math.atan2(viewDirection.y + (fire ? 100 * Math.cos(Math.PI * progress) : 0), viewDirection.x));
             }
-            mesh.scale.setScalar(0.7);
+            mesh.scale.setScalar(size);
             mesh.visible = age >= delay;
             material.opacity = opacity;
           },
@@ -383,6 +499,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
           const arc = event.fx === 'fx_cart_rush_travel' ? 8 : 90;
           mesh.position.set(x, this.ground(x, y) + arc * Math.sin(Math.PI * progress) * (1 - 0.25 * progress), y);
           cart.faceCamera(this.camera);
+          if (event.fx.startsWith('signature_')) mesh.scale.setScalar(1.65);
           mesh.rotateZ(arc / 225 * Math.sin(Math.PI * progress));
           mesh.visible = true;
           material.opacity = opacity;
@@ -586,7 +703,8 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
           const x = THREE.MathUtils.lerp(event.x, targetX, progress);
           const y = THREE.MathUtils.lerp(event.y, targetY, progress);
           this.place(sprite, x, y, 20 + Math.sin(Math.PI * progress) * 90);
-          sprite.scale.set(32, 32, 1);
+          const width = event.fx.startsWith('signature_') ? 59 : 32;
+          sprite.scale.set(width, width, 1);
           sprite.material.rotation = progress * 8;
           sprite.material.opacity = opacity;
           sprite.visible = Boolean(sprite.material.map?.image);

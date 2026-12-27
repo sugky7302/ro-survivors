@@ -1,5 +1,10 @@
 {
   "trial": {
+    "chief": "King Poring",
+    "chiefJump": "King Poring! Leave the ring",
+    "sweep": "{name}! {n} down in one cast",
+    "strike": "{name}! Hit {n}",
+    "prize": "King Poring fell! Open the chest",
     "choose": "First level-up choice",
     "manual": "Manual signature skill",
     "restart": "Reset",

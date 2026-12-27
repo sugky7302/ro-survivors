@@ -6,13 +6,22 @@
   @if (guide(); as run) {
     @if (phase() === running && sceneVisible() && !hasActiveDropReveal()) {
       <div class="first-field" [style.--field-scale]="hudUiScale() ?? 1" [class.hurt]="hitEdge()">
+        @if (chiefHp() !== null) {
+          <div class="field-chief">
+            <b>{{ 'global.trial.chief' | translate }}</b>
+            <div class="chief-track"><div [style.width.%]="chiefHp()"></div></div>
+          </div>
+        }
+        @if (impact()) {
+          <div class="field-impact" role="status">{{ impact() }}</div>
+        }
         @if (landing(); as spot) {
           <div class="jump-ring" [style.left.px]="spot.x" [style.top.px]="spot.y"
             [style.width.px]="spot.radius * 2" [style.height.px]="spot.radius * 1.45"></div>
           <div class="jump-poring" [style.left.px]="spot.x" [style.top.px]="spot.y - spot.jump"
             [style.background-image]="'url(assets/sprites/poring.png)'"></div>
         }
-        @if (guideMessage()) {
+        @if (guideMessage() && (!impact() || landing() || hitEdge() || run.bossDown)) {
           <div class="field-tip" role="status" [class.danger]="!!landing() || hitEdge()">{{ guideMessage() }}</div>
         }
         @if (run.manual) {

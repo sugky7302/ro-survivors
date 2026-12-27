@@ -1,5 +1,10 @@
 {
   "trial": {
+    "chief": "Rei Poring",
+    "chiefJump": "Rei Poring! Saia do círculo",
+    "sweep": "{name}! {n} abatidos de uma vez",
+    "strike": "{name}! Acertou {n}",
+    "prize": "Rei Poring caiu! Abra o baú",
     "choose": "Primeira melhoria",
     "manual": "Habilidade manual",
     "restart": "Reiniciar",
