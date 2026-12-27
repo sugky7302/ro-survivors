@@ -695,14 +695,15 @@
 .hud-managed .hud-dps { inline-size: min(100%, 340px); --dps-list-height: min(25dvh, 240px); }
 
 .hud-compact {
+  color-scheme: light;
   --ui: 1;
   --hud-left: max(12px, env(safe-area-inset-left));
   --hud-right: max(12px, env(safe-area-inset-right));
   --hud-top: max(6px, env(safe-area-inset-top));
-  --dock-size: 46px;
-  --skill-size: 49px;
-  --dock-offset: calc(var(--hud-bottom) + var(--dock-size) + 4px);
-  --drawer-offset: calc(var(--dock-offset) + var(--skill-size) + 5px);
+  --hud-bottom: max(34px, env(safe-area-inset-bottom));
+  --drawer-offset: calc(var(--hud-bottom) + 52px);
+  --hud-heading: linear-gradient(#deefff, #a4c9fa);
+  --hud-ink: #203d72;
 }
 
 .hud-compact .hud-top-layout {
@@ -751,7 +752,7 @@
 .hud-compact .hud-name #kills { margin-inline-start: auto; }
 .hud-compact .hud-name #zeny {
   display: inline-block;
-  color: #fff;
+  color: inherit;
 }
 .hud-compact .hud-name #zeny img {
   display: inline-block;
@@ -822,28 +823,9 @@
 }
 .hud-compact-area:empty { display: none; }
 
-.hud-dock, .hud-drawer { position: absolute; z-index: 5; }
-.hud-dock {
-  inset: auto var(--hud-right) var(--hud-bottom) var(--hud-left);
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 3px;
-}
-.hud-dock button {
-  min-inline-size: 44px;
-  min-block-size: var(--dock-size);
-  margin: 0;
-  padding: 2px;
-  border-radius: 8px;
-  font-size: var(--fs-xs);
-  line-height: 1.06;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  pointer-events: auto;
-}
-
 .hud-drawer {
+  position: absolute;
+  z-index: 5;
   inset: auto var(--hud-right) var(--drawer-offset) var(--hud-left);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -863,8 +845,9 @@
   gap: 7px;
   min-block-size: 44px;
   padding: 0 0 0 12px;
-  color: #fff;
-  text-shadow: var(--outline);
+  background: var(--hud-heading);
+  color: var(--hud-ink);
+  text-shadow: none;
 }
 .hud-drawer > header::before { display: none; }
 .hud-drawer-title {
@@ -887,8 +870,8 @@
   padding: 0;
   border: 0;
   border-radius: 7px;
-  color: #fff;
-  background: color-mix(in srgb, var(--ro-surface) 18%, transparent);
+  color: var(--hud-ink);
+  background: transparent;
   font-size: 18px;
   font-weight: 800;
   line-height: 1;
@@ -913,22 +896,18 @@
 @media (max-width: 760px) and (min-height: 780px) and (orientation: portrait) {
   .hud-compact {
     --hud-top: max(38px, env(safe-area-inset-top));
-    --hud-bottom: max(30px, env(safe-area-inset-bottom));
   }
 }
 .hud-drawer .hud-gear-effects { margin-block-start: 4px; }
 
 .hud-landscape {
-  --rail-width: 64px;
+  --hud-bottom: max(21px, env(safe-area-inset-bottom));
   --landscape-top-width: min(60vw, 490px);
   --landscape-drawer-width: min(34vw, 340px);
-  --landscape-field-width: 100%;
-  --dock-offset: var(--hud-bottom);
-  --drawer-offset: calc(var(--hud-bottom) + var(--skill-size) + 5px);
 }
 .hud-landscape .hud-top-layout {
   box-sizing: border-box;
-  inline-size: calc(100% - var(--rail-width) - 4px);
+  inline-size: 100%;
 }
 .hud-landscape .hud-top-layout::before {
   inline-size: calc(var(--landscape-top-width) - var(--hud-left) - 2px);
@@ -940,41 +919,45 @@
   /* 橫向面板右緣由 --landscape-top-width 決定，保留 44px 點按區與 10px 留白。 */
   --hud-pause-left: calc(var(--landscape-top-width) - var(--hud-left) - 5px - 44px - 10px);
 }
-.hud-landscape:has(.hud-drawer) {
-  --landscape-field-width: calc(100% - var(--landscape-drawer-width) - 5px);
-}
-.hud-landscape .boss-bar {
-  --landscape-boss-width: min(360px, var(--landscape-field-width));
-  inline-size: var(--landscape-boss-width);
-  justify-self: start;
-  margin-inline-start: calc((var(--landscape-field-width) - var(--landscape-boss-width)) / 2);
-}
-.hud-landscape .hud-dock {
-  grid-auto-flow: row;
-  inset: var(--hud-top) var(--hud-right) auto auto;
-  inline-size: var(--rail-width);
-}
+.hud-landscape .boss-bar { inline-size: min(40vw, 340px); justify-self: start; }
 .hud-landscape .hud-drawer {
-  inset-inline: auto calc(var(--hud-right) + var(--rail-width) + 5px);
+  inset-inline: auto var(--hud-right);
   inline-size: var(--landscape-drawer-width);
   max-block-size: min(68dvh, 315px);
 }
 .hud-landscape .damage-drawer { --battle-dps-list-height: 120px; }
-.hud-landscape .hud-drawer .hud-map { inline-size: min(100%, 178px); }
 
-/* 大直向視窗的個別介面共用一個倍率。場景內的血條仍用原有世界座標。 */
+
+/* 大直向限制戰鬥介面的放大倍率，保留頭目列與選單之間的戰場。 */
 .hud-tall {
-  --ui: var(--battle-ui-scale, 1);
-  --hud-bottom: max(2px, env(safe-area-inset-bottom));
-  --dock-size: 44px;
-  --skill-size: 48px;
-  --dock-offset: calc(var(--hud-bottom) + var(--dock-size) + 1px);
-  --drawer-offset: calc(var(--dock-offset) + var(--skill-size) + 1px);
+  --ui: min(2, var(--battle-ui-scale, 1));
+  --hud-bottom: max(22px, env(safe-area-inset-bottom));
 }
 .hud-tall .hud-drawer {
-  max-block-size: max(101px, min(232px, calc(var(--battle-fit-height) / 2 - var(--drawer-offset) - 29px)));
+  max-block-size: max(101px, min(232px, calc(50dvh / var(--ui) - var(--drawer-offset) - 29px)));
 }
 .hud-tall .damage-drawer {
   --battle-dps-head-height: 22px;
   --battle-dps-list-height: clamp(54px, calc(var(--battle-fit-height) / 2 - 176px), 182px);
 }
+
+.hud-compact .hud-name {
+  color: var(--hud-ink);
+  background: var(--hud-heading);
+  font-size: 12px;
+  text-shadow: none;
+}
+
+.hud-compact :is(.hud-compact-area, .hud-exp, #chest-cost, .hud-lv) { font-size: 11px; }
+.hud-compact .hud-lv { color: var(--hud-ink); background: #d8ebff; text-shadow: none; }
+.hud-compact .bar.hp, .hud-compact .hud-exp .bar { background: #edf5ff; border-color: #6c87ae; }
+.hud-compact .desktop-only { display: none; }
+.hud-compact:not(.hud-landscape) .hud-drawer:has(.hud-map) {
+  max-block-size: min(350px, calc(50dvh / var(--ui) - var(--drawer-offset) - 40px));
+}
+
+.hud-compact:not(.hud-landscape) .hud-drawer .hud-map {
+  inline-size: clamp(116px, calc(50dvh / var(--ui) - var(--drawer-offset) - 126px), 254px);
+}
+.hud-landscape .hud-drawer .hud-map { inline-size: min(100%, max(118px, 68dvh - 86px)); }
+.hud-landscape .timer-box { justify-self: start; }

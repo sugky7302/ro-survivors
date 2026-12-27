@@ -76,6 +76,9 @@
       </aside>
     }
   </battle-hud>
+  @if (compactNotice(); as notice) {
+    <div class="compact-notice" [class.landscape]="hudLayout() === 'landscape'" role="status">{{ notice.text }}</div>
+  }
   @if (sceneVisible() && !activeReplay() && !compactHud()) {
     <ro-chat-log class="in-battle" (command)="applyChatCommand($event)"
       (composerFocus)="focusBattleChat()" />

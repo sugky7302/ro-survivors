@@ -20,27 +20,31 @@ const viewports = [
 ];
 const pauseButton = '.tc-pause';
 const pauseMenu = 'pause-summary .pause-btns';
+const menu = '.hud-menu-toggle';
 const items = '[data-battle-panel="items"]';
 const drawer = '#battle-hud-drawer';
 
 /** 在直向手機版驗證抽屜操作、回焦與其他抽屜的標題。 */
 async function verifyDrawers(cdp) {
   for (const close of [
-    () => cdp.click(items),
+    () => cdp.click(menu),
     () => cdp.click('battle-arena-canvas canvas'),
     () => cdp.pressKey('Escape'),
   ]) {
+    await cdp.click(menu);
     await cdp.click(items);
     await cdp.wait(`${drawer}[aria-label="局內道具"] #run-stats-btn`);
     assert.equal(await cdp.visible(`${drawer} > header`), false);
-    assert.equal(await cdp.visible(`${items}[aria-expanded="true"]`), true);
+    assert.equal(await cdp.visible('.hud-menu'), false);
     await cdp.evaluate(() => document.querySelector('#run-stats-btn').focus());
     await close();
     await cdp.wait(drawer, { hidden: true });
-    assert.ok(await cdp.evaluate(selector => document.activeElement.matches(selector), `${items}[aria-expanded="false"]`));
+    assert.ok(await cdp.evaluate(selector => document.activeElement.matches(selector), menu));
+    if (await cdp.visible('.hud-menu')) await cdp.click(menu);
     assert.equal(await cdp.visible(pauseMenu), false);
   }
   for (const panel of ['map', 'damage', 'status', 'quest', 'stats', 'chat']) {
+    if (panel !== 'map') await cdp.click(menu);
     await cdp.click(`[data-battle-panel="${panel}"]`);
     await cdp.wait(`${drawer} .hud-drawer-title`);
     if (panel === 'damage') await cdp.pressKey('Escape');

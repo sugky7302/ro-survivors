@@ -68,7 +68,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(root.querySelector('.hud-name')?.contains(label)).toBe(false);
   });
 
-  it('窄版只掛載開啟的狀態抽屜，關閉後改由底部按鈕重新開啟', async () => {
+  it('窄版只在選單展開時建立詳情按鈕，選擇狀態後收合選單', async () => {
     const fixture = await render({ playerStatuses: [
       { id: 'poison', labelKey: 'hud.status.poison', iconUrl: 'poison.png', isBuff: false },
     ] });
@@ -76,12 +76,41 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('[data-testid="hud-player-statuses"]')).toBeNull();
-    const button = root.querySelector<HTMLButtonElement>('[data-battle-panel="status"]')!;
-    expect(button.getAttribute('aria-pressed')).toBe('false');
+    const toggle = root.querySelector<HTMLButtonElement>('.hud-menu-toggle')!;
+    expect(root.querySelector('.hud-menu, #skillbar')).toBeNull();
+    toggle.click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.hud-menu-grid button')).toHaveLength(6);
+    expect(root.querySelectorAll('#skillbar .skill-slot')).toHaveLength(1);
+    const open = vi.fn();
+    fixture.componentInstance.toggleDrawer.subscribe(open);
+    root.querySelector<HTMLButtonElement>('[data-battle-panel="status"]')!.click();
+    expect(open).toHaveBeenCalledWith('status');
     fixture.componentRef.setInput('drawer', 'status');
     fixture.detectChanges();
-    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('.hud-menu')).toBeNull();
     expect(root.querySelector('[data-testid="hud-player-statuses"]')).toBeTruthy();
+  });
+
+  it('重播隱藏聊天，地圖捷徑可切換抽屜，返回只收起一次選單', async () => {
+    const fixture = await render({});
+    fixture.componentRef.setInput('layout', 'landscape');
+    fixture.componentRef.setInput('replay', true);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const toggle = vi.fn();
+    fixture.componentInstance.toggleDrawer.subscribe(toggle);
+    root.querySelector<HTMLButtonElement>('.hud-quick-map')!.click();
+    expect(toggle).toHaveBeenCalledWith('map');
+    fixture.componentRef.setInput('drawer', 'map');
+    fixture.detectChanges();
+    expect(root.querySelector('.hud-quick-map')?.getAttribute('aria-pressed')).toBe('true');
+    root.querySelector<HTMLButtonElement>('.hud-menu-toggle')!.click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.hud-menu-grid button')).toHaveLength(5);
+    expect(root.querySelector('[data-battle-panel="chat"]')).toBeNull();
+    expect(fixture.componentInstance.closeMenu()).toBe(true);
+    expect(fixture.componentInstance.closeMenu()).toBe(false);
   });
 
   it('窄版將本局傷害總計置於標題列，其他抽屜不顯示傷害總計', async () => {
@@ -192,18 +221,19 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     fixture.componentInstance.toggleDrawer.subscribe(toggle);
     fixture.componentRef.setInput('layout', 'portrait');
     fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.hud-menu-toggle')!.click();
+    fixture.detectChanges();
     const button = root.querySelector<HTMLButtonElement>('[data-battle-panel="items"]')!;
-    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.querySelector('b')!.click();
+    expect(toggle).toHaveBeenCalledWith('items');
     fixture.componentRef.setInput('drawer', 'items');
     fixture.detectChanges();
     const drawer = root.querySelector<HTMLElement>('#battle-hud-drawer')!;
-    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('.hud-menu')).toBeNull();
     expect(drawer.getAttribute('aria-label')).toBe(TestBed.inject(TranslateService).t('hud.drawer.items'));
     expect(drawer.querySelector('header, .ro-window-close')).toBeNull();
     expect(drawer.querySelector('#run-stats-btn')).toBeTruthy();
     drawer.querySelector<HTMLElement>('#runitems')!.click();
-    button.querySelector('b')!.click();
-    expect(toggle).toHaveBeenCalledWith('items');
     expect(close).not.toHaveBeenCalled();
     document.body.click();
     expect(close).toHaveBeenCalledTimes(1);
@@ -233,7 +263,7 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     const items = drawer.querySelector<HTMLElement>('#runitems')!;
     const slot = items.querySelector<HTMLElement>('[data-slot="bag3"]')!;
     const icon = slot.querySelector<HTMLImageElement>('img')!;
-    expect(Number(getComputedStyle(drawer).zoom)).toBeCloseTo(scale);
+    expect(getComputedStyle(drawer).zoom).toMatch(/^(2|min\(2,)/);
     expect(getComputedStyle(items).zoom).toBe('1');
     expect(getComputedStyle(items).gap).toBe('3px');
     expect(getComputedStyle(icon).width).toBe('20px');
