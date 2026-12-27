@@ -14,6 +14,8 @@ const DAMAGE_PART_KEYS: Readonly<Record<string, string>> = {
   "Esquirlas": "battle.damagePart.esquirlas",
   "Estallido helado": "battle.damagePart.estallidoHelado",
   "Estela fantasma": "battle.damagePart.estelaFantasma",
+  "tridentPierce": "battle.damagePart.tridentPierce",
+  "ironwallBash": "battle.damagePart.ironwallBash",
   "icePrison": "battle.damagePart.icePrison",
   "thunderIceNeedle": "battle.damagePart.thunderIceNeedle",
   "doublePageChant": "battle.damagePart.doublePageChant",

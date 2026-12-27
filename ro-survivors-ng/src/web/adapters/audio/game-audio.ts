@@ -189,7 +189,8 @@ export class GameAudio {
 
   /** 播放一個 SFX（依 URL 載入並解碼）。
    * 照原作 `playAt`：`volume` 是增益，`limit` 是同時播放上限，`pan` 是立體聲平移。
-   * `playbackRate` 改變音高及播放速度。指定 `minIntervalMs` 時，從上次實際起音算起。`voiceKey` 可讓共用素材的提示各自限流。 */
+   * `playbackRate` 改變音高及播放速度。指定 `minIntervalMs` 時，從上次實際起音算起。
+   * 指定 `allowLateStart` 時，超過音訊排程視窗會立即從原始起音播放。`voiceKey` 可讓共用素材的提示各自限流。 */
   async playSfx(
     url: string,
     options:
@@ -202,6 +203,7 @@ export class GameAudio {
           readonly pan?: number;
           readonly playbackRate?: number;
           readonly audibleAtMs?: number;
+          readonly allowLateStart?: boolean;
           readonly maxDurationMs?: number;
           readonly signal?: AbortSignal;
           readonly group?: Exclude<AudioGroup, 'master' | 'music'>;
@@ -226,7 +228,7 @@ export class GameAudio {
     if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
     // 資料解碼完成後才檢查起音時間，避免並行載入讓同音效一起開始。
     const scheduled = audibleAtMs === undefined ? undefined : this.contactAudioTime(ctx, buffer, audibleAtMs, playbackRate ?? 1);
-    if (scheduled === null) return;
+    if (scheduled === null && !opts.allowLateStart) return;
     const time = scheduled?.start ?? ctx.currentTime;
     if (time < (this.nextSfxAt.get(voiceKey) ?? 0)) return;
     if (minIntervalMs > 0) this.nextSfxAt.set(voiceKey, time + minIntervalMs / 1000);

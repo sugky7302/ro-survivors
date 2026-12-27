@@ -343,7 +343,7 @@ export function bindBattlePlayerVisuals(services: BattleRenderServices,
 
     /** 只有一般護盾顯示腳環與球罩。 */
     private renderShield(player: BattlePlayerState, ground: number, mantle: boolean): void {
-      const active = !mantle && player.shield > 0 && !player.dead;
+      const active = !mantle && player.shield > (player.ironwallShield ?? 0) && !player.dead;
       if (!active) {
         if (this.shieldRing) this.shieldRing.visible = false;
         if (this.shieldDome) this.shieldDome.visible = false;

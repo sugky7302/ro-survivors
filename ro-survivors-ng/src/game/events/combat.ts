@@ -141,6 +141,8 @@ export type CombatEvent =
       readonly radius: number;
       readonly fx: string;
       readonly strKey?: string;
+      /** 近戰接觸前播放，時長由武器接觸排程決定。 */
+      readonly beforeMeleeContact?: true;
       /** 怪物的落點效果須在地形上方顯示。 */
       readonly terrainOverlay?: true;
       readonly sprite?: string;

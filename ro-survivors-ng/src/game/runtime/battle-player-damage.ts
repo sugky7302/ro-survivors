@@ -1,3 +1,4 @@
+import { absorbIronwall } from './battle-ironwall-bash';
 import { MAX_DAMAGE_REDUCTION } from '../combat/formulas';
 import { activeMirror, createMirrorImage } from '../skills/mirror-image';
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
@@ -35,7 +36,7 @@ type BattlePlayerDamage = Pick<BattleSimulationContext,
   | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
-  | 'mirrorImage' | 'facingX' | 'facingY'
+  | 'mirrorImage' | 'facingX' | 'facingY' | 'monstersById' | 'canTargetMonster' | 'findEnemiesInRadius'
   | 'hp' | 'incomingDamage' | 'invulnMs' | 'loadout' | 'monsters' | 'petRng'
   | 'petSpeech' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerX' | 'playerY' | 'pyramidLootProtected'
   | 'revivesUsed' | 'rng' | 'shield' | 'skills' | 'spendBuff' | 'stats' | 'toHitHookTarget' | 'toSkillTargetRef'
@@ -203,7 +204,9 @@ export function hurtPlayer(
 
   // 裝備效果：守夜與決意的減傷入口。
   const mitigated = mitigateIncomingDamage(this.gearEffectState, this.gearEffectIds, hpDamage, rules);
-  hpDamage = mitigated.damage;
+  const ironwallAbsorbed = this.config.knightTalentTrial === 'ironwall'
+    ? absorbIronwall(this, mitigated.damage, attacker) : 0;
+  hpDamage = mitigated.damage - ironwallAbsorbed;
   const lostHp = Math.min(this.hp, hpDamage);
   const damageSource: IncomingDamageSource = attackerDefId && kind !== 'meteor'
     ? { kind: melee ? 'melee' : kind ?? 'boss', monsterId: attackerDefId, skillKey }
@@ -295,7 +298,7 @@ export function hurtPlayer(
   // 死亡判定與復活（revives 或 Kaizel 增益）
   if (this.hp <= 0) {
     this.handlePlayerDeath(buffs, damageSource, lostHp);
-    return lostHp > 0 || res.shieldAbsorbed > 0;
+    return lostHp > 0 || res.shieldAbsorbed > 0 || ironwallAbsorbed > 0;
   }
 
   if (lostHp > 0 && this.gearTriggers.length) {
@@ -333,7 +336,7 @@ export function hurtPlayer(
     this.tryTriggerYggdrasilBrew();
   }
   if (hurt.kaahiHeal !== undefined) this.healPlayer(hurt.kaahiHeal);
-  return lostHp > 0 || res.shieldAbsorbed > 0;
+  return lostHp > 0 || res.shieldAbsorbed > 0 || ironwallAbsorbed > 0;
 }
 
 /** 處理致死傷害。訓練場自動恢復，不消耗復活次數或救援增益。 */

@@ -89,6 +89,12 @@ export interface BattleArenaHooks {
   prepareTranslations(): Promise<unknown>;
 }
 
+/** 找出隨接觸畫面交付的樣板音效，避免同一事件提早播放。 */
+function isPaintedTalentSound(event: BattleEvent): boolean {
+  return event.type === 'sfx' && (event.sound === 'talentIcePrisonImpact' ||
+    event.sound === 'talentTridentImpact' || event.sound === 'talentIronwallImpact');
+}
+
 /** 宿主所持有的 WebGL 畫布、疊層與提示節點。 */
 export interface BattleArenaCanvasElements {
   readonly canvas: HTMLCanvasElement;
@@ -215,7 +221,9 @@ export class BattleArenaSession {
     if (this.driver.signal.aborted) return;
     this.manifest = manifest;
     const talentImpact = config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
-      config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact : undefined;
+      config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact :
+      config.knightTalentTrial === 'trident' ? TALENT_IMPACT_SFX.talentTridentImpact :
+      config.knightTalentTrial === 'ironwall' ? TALENT_IMPACT_SFX.talentIronwallImpact : undefined;
     if (talentImpact) this.battleSfx.prepareTrialImpact(talentImpact);
     const wizardSounds = config.wizardTalentsTrial === 'thunderIceNeedle'
       ? [WIZARD_VISUAL_SOUNDS.needleIce, WIZARD_VISUAL_SOUNDS.needleThunder]
@@ -318,6 +326,8 @@ export class BattleArenaSession {
       theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
     ]);
     if (this.driver.signal.aborted || this.scene !== scene) return;
+    if (config.knightTalentTrial === 'ironwall') scene.preloadIronwall(state);
+    if (config.knightTalentTrial === 'trident') scene.preloadTrident(state);
     scene.render(state, [], this.story?.frame, { deltaMs: 0, speed: 1 });
     this.visible.set(true);
     this.hooks.onAppearance(manifest, config.character, parts);
@@ -657,10 +667,9 @@ export class BattleArenaSession {
       playBattleAudio(contact.events, { ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier) });
     }
     const presented = this.readyIceContact(frame.events, now);
-    const rawIceSound = frame.events.find(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
     const needle = frame.events.some(event => event.type === 'fx' && event.fx === 'fx_trial_thunder_ice_needle');
     if (frame.events.length) {
-      playBattleAudio(rawIceSound || needle ? frame.events.filter(event => event !== rawIceSound &&
+      playBattleAudio(needle || frame.events.some(isPaintedTalentSound) ? frame.events.filter(event => !isPaintedTalentSound(event) &&
         !(needle && event.type === 'sfx' && event.sound === 'ef_lightbolt' && event.volume === .66)) : frame.events, {
         ...sound, playerImpact,
         critical: frame.events.some(event => !legacyMeleeFeedback.has(event) && criticalMonsterHitTier(event)),
@@ -677,12 +686,14 @@ export class BattleArenaSession {
         }).catch(() => undefined);
       }
     }
-    const iceSound = presented.find(event => event.type === 'sfx' && event.sound === 'talentIcePrisonImpact');
-    if (iceSound) {
-      // 等冰柱真的送進畫布才起音，避免掉幀時聲音先於冰柱合攏。
+    for (const impact of presented) {
+      if (impact.type !== 'sfx' || !isPaintedTalentSound(impact)) continue;
       const contactAt = performance.now();
-      playBattleAudio([iceSound], { ...sound, playerImpact: false, critical: false,
-        audibleAtMs: contactAt, impactAtMs: contactAt, signal: this.driver.signal });
+      // 受擊反打沒有預備時間，在盾破的影格立即起音。冰牢沿用原有的接觸排程。
+      const iceTiming = impact.sound === 'talentIcePrisonImpact'
+        ? { audibleAtMs: contactAt, impactAtMs: contactAt } : undefined;
+      playBattleAudio([impact], { ...sound, ...iceTiming, playerImpact: false, critical: false,
+        signal: this.driver.signal });
     }
     this.hooks.onPaint(state);
   }

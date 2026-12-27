@@ -36,6 +36,8 @@ export const expeditionPlanSchema = z.object({
   precision: z.int().nonnegative().optional(),
   ferocity: z.int().nonnegative().optional(),
   mastery: z.int().nonnegative().optional(),
+  knightDemoPending: z.literal(true).optional(),
+  ironwall: z.object({ capacity: z.int().positive(), power: z.int().positive() }).optional(),
   talentDraws: z.int().min(0).max(2).optional(),
   talentPool: z.record(expeditionId, z.int().positive()).optional(),
   wizardTrial: wizardTrialStateSchema.optional(),

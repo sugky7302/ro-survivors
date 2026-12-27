@@ -1,3 +1,4 @@
+import { raiseIronwall } from './battle-ironwall-bash';
 import { createMulberry32 } from '@engine';
 import { atMeleeContact, legacyMeleeFeedback, meleeDamageTargets, type MeleeContact } from '../events/melee-contact';
 import { activateBossFury, limitBossDamage } from '../bosses/boss-phases';
@@ -35,6 +36,8 @@ import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
 import { triggerAt } from './battle-gear-triggers';
 import { convertedBoltStats } from './battle-stat-projection';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import { TRIDENT_PIERCE } from '../talents/trident-pierce';
+import { strikeTridentPierce, TRIDENT_PIERCE_PART } from './battle-trident-pierce';
 import { burstGunpowderBash, GUNPOWDER_BASH_PART } from './battle-gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -46,10 +49,10 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'emitSkillHitSound' | 'events' | 'expandedContent' | 'findEnemiesInRadius' | 'getBuffSnapshot'
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
   | 'monsterScalingRules' | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng'
-  | 'playerX' | 'playerY' | 'scheduled' | 'secondJobSkillRules'
+  | 'playerX' | 'playerY' | 'facingX' | 'facingY' | 'scheduled' | 'secondJobSkillRules'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'damageMonsterWithPipeline' | 'dealSkillDamage' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
-  | 'zeroDamageSkillRules' | 'waveState'
+  | 'zeroDamageSkillRules' | 'waveState' | 'monstersById'
 >;
 
 /**
@@ -485,6 +488,16 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }
 
   if (endow) this.applyEndowSplash(monster, params.rawDamage);
+  if (this.config.knightTalentTrial === 'ironwall' && params.skillId === 'bash' && contact && !params.part &&
+      !params.autoCast && !params.hitContext?.triggerOrigin && hpBeforeHit > monster.hp) {
+    raiseIronwall(this, contact, monster, hitX, hitY, baseDamage);
+  }
+  if (this.config.knightTalentTrial === 'trident' && params.skillId === 'pierce' && !params.part &&
+      contact && !contact.tridentPierceSpent && hpBeforeHit > monster.hp &&
+      !params.autoCast && !params.hitContext?.copy && !params.hitContext?.extraEcho && !params.hitContext?.triggerOrigin &&
+      this.config.expeditionPlan?.pickedTalents?.[TRIDENT_PIERCE.id]) {
+    strikeTridentPierce(this, contact, monster, Math.min(baseDamage, hpBeforeHit - monster.hp), element);
+  }
   if (triggersGunpowder && contact && hpBeforeHit > monster.hp) {
     burstGunpowderBash(this, contact, hitX, hitY);
   }
@@ -616,11 +629,12 @@ export function applyRawDamageToMonster(
   };
   if (numberSeries && hitSound) cumulativeHitSounds.set(event, hitSound);
   const isGunpowderDamage = skillId === 'magnum' && part === GUNPOWDER_BASH_PART;
-  const hurtSound = !killed && !status && !isGunpowderDamage ? monster.def.hurtSound : undefined;
+  const shadow = skillId === 'pierce' && part === TRIDENT_PIERCE_PART;
+  const hurtSound = !killed && !status && !isGunpowderDamage && !shadow ? monster.def.hurtSound : undefined;
   if (meleeContact) {
     meleeContact.contacts.set(monster.id, { defeated: killed });
     const sound = hitSound ?? meleeContact.fallbackSound;
-    if (sound && !isGunpowderDamage) meleeContact.events.push(sound);
+    if (sound && !isGunpowderDamage && !shadow) meleeContact.events.push(sound);
     if (hurtSound) meleeContact.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
     meleeDamageTargets.set(event, monster.id);
     atMeleeContact(event, meleeContact);
@@ -628,7 +642,7 @@ export function applyRawDamageToMonster(
       meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: monster.radius,
         fx: 'fx_gunpowder_bash_ignite', durationMs: 350 });
     }
-    if (!isGunpowderDamage && !meleeContact.gunpowderBash) {
+    if (!isGunpowderDamage && !shadow && !meleeContact.gunpowderBash) {
       meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 44, fx: `fx_${skillId}`, durationMs: 320 });
     }
   }
