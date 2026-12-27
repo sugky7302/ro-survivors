@@ -111,3 +111,21 @@ test('升級卡的大字及外圈標記階級，內文對底色至少 4.5:1', ()
   }
   assert.match(picker, /\.pk-art\s*\{[^}]*border: 1px solid var\(--quality-accent\);/);
 });
+
+test('戰鬥與寶箱道具等級對各品質的淺色底與深色底均達 4.5:1', () => {
+  const styles = path.join(root, 'src/web/shared/styles');
+  const primitives = readFileSync(path.join(styles, 'ro-primitives.css'), 'utf8');
+  const rules = primitives.match(/\.run-slot :is\(\.lvl, \.run-refine\)\s*\{([^}]+)\}/)?.[1];
+  assert.ok(rules);
+  assert.match(rules, /color: var\(--ro-text\);/);
+  assert.match(rules, /background-color: light-dark\(var\(--quality-bg, var\(--ro-field\)\), var\(--ro-field\)\);/);
+  const palette = readFileSync(path.join(styles, 'quality-colors.css'), 'utf8');
+  const tints = [...palette.matchAll(/--quality-\w+-bg: light-dark\((#[0-9a-f]{6}),/g)];
+  assert.ok(tints.length >= 6);
+  for (const [, tint] of tints) {
+    assert.ok(contrast(token('--ro-text').light, tint) >= 4.5, tint);
+  }
+  for (const mode of ['light', 'dark']) {
+    assert.ok(contrast(token('--ro-text')[mode], token('--ro-field')[mode]) >= 4.5, mode);
+  }
+});
