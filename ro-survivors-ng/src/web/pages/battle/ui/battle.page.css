@@ -20,6 +20,29 @@
     margin: auto 0;
   }
   .battle-hud { position: absolute; inset: 0; color: #fff; pointer-events: none; display: block; }
+  .compact-notice {
+    --notice-safe-bottom: max(34px, env(safe-area-inset-bottom));
+    position: absolute;
+    inset-block-end: calc(var(--notice-safe-bottom) + 54px);
+    inset-inline: 12px;
+    z-index: 54;
+    zoom: min(2, var(--battle-ui-scale, 1));
+    margin-inline: auto;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 24px);
+    padding: 6px 12px;
+    border: 1px solid #85a7d5;
+    border-radius: 12px;
+    background: linear-gradient(#fff, #e3f1ff);
+    box-shadow: 0 2px 8px rgb(23 53 98 / 25%);
+    color: #193c70;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    text-align: center;
+    pointer-events: none;
+  }
+  .compact-notice.landscape { --notice-safe-bottom: max(21px, env(safe-area-inset-bottom)); }
   .battle-announcements {
     position: relative;
     grid-area: alerts;
@@ -186,3 +209,21 @@
   .jump-poring { display: none; }
   .first-field.hurt { box-shadow: none; }
 }
+/* 只在窄版將拖曳交給遊戲搖桿。控制鍵在畫布外獨立接收點按。 */
+.battle-root:has(.battle-hud.compact) battle-arena-canvas { touch-action: none; }
+.battle-hud.compact .tc-pause {
+  background: linear-gradient(#fff, #e2eeff);
+  border-color: #829fda;
+  border-radius: 11px;
+  color: #294c87;
+}
+
+/* 與手機選單共用安全邊距。招牌佔右下預留格，不改動原有列與抽屜。 */
+.first-field.compact .signature {
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(34px, env(safe-area-inset-bottom));
+  transform: none;
+  box-sizing: border-box;
+}
+.first-field.landscape .signature { bottom: max(21px, env(safe-area-inset-bottom)); }
+.battle-root:has(.signature) .compact-notice { max-inline-size: calc(100% - 148px); }
