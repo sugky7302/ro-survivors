@@ -406,3 +406,30 @@
   bottom: var(--hud-bottom);
   max-inline-size: calc(var(--available) - 160px);
 }
+
+/* 頭目戰把道具移至標題旁，避免面板蓋住角色和附近的掉落物。 */
+@media (orientation: portrait) and (max-height: 920px) {
+  :host(.has-boss) .hud-menu { inline-size: min(400px, var(--available)); }
+  :host(.has-boss) .hud-menu-grid {
+    grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+    gap: 3px;
+    padding: 6px;
+  }
+  :host(.has-boss) .hud-menu-grid button {
+    font-size: 12px;
+    min-block-size: 54px;
+    padding: 2px 0;
+  }
+  :host(.has-boss) .hud-menu header { padding-inline-end: 4px; }
+  :host(.has-boss) .hud-menu:has(.hud-items-toggle) header strong { max-inline-size: calc(100% - 195px); }
+  :host(.has-boss) .hud-menu .hud-items-toggle {
+    position: absolute;
+    inset: 0 48px auto auto;
+    margin: 0;
+    inline-size: 132px;
+    background: transparent;
+    border: none;
+    font-size: 13px;
+  }
+  :host(.has-boss) .hud-items-toggle img { display: none; }
+}

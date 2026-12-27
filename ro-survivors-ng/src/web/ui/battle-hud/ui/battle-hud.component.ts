@@ -322,7 +322,7 @@ const MAX_BOSS_ROWS = 6;
         [compact]="compact()"
         [drawer]="drawer()" [replay]="replay()" [menuOpen]="menuOpen()"
         (menuToggle)="toggleMenu()" (panelToggle)="openPanel($event)"
-        [class.compact-bottom]="compact()"
+        [class.compact-bottom]="compact()" [class.has-boss]="bossRows().length > 0"
         [skills]="view().skills"
         [maxSkills]="view().maxSkills ?? 4"
         [runItemSlotViews]="view().runItemSlotViews"

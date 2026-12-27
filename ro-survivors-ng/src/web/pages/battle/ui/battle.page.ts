@@ -166,6 +166,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.pendingNotices.set([]);
       this.hudRef?.closeMenu();
       this.pendingNotices.set([]);
+      this.noticeSnapshot = undefined;
       this.activeDrawer.set(null);
       this.closeStatsWindow();
     }
@@ -701,9 +702,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (sample.dps) this.dpsView.set(sample.dps);
   }
 
-  /** 依正式局的道具格、劇情完成旗標和待選等級產生提示。桌面仍更新基準，避免旋轉後重播。 */
+  /** 依正式局的道具格、劇情完成旗標和待選等級產生提示。切換版型時另建基準。 */
   private updateCompactNotices(view: BattleHudView, state: BattleState): void {
-    if (this.activeReplay()) return;
+    if (!this.compactHud() || this.activeReplay()) return;
     const current = {
       slots: view.runItemSlotViews ?? [],
       levels: state.player.bankMode ? state.player.bankedLevels : 0,
@@ -711,7 +712,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     };
     const previous = this.noticeSnapshot;
     this.noticeSnapshot = current;
-    if (!this.compactHud()) return;
     const changes = compactNoticeChanges(previous, current);
     const messages: CompactNotice[] = [];
     if (changes.quest) messages.push({ text: this.label('chat.system.quest') });
