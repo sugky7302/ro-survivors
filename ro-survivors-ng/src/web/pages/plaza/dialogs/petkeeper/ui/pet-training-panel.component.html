@@ -29,7 +29,7 @@
   <ul class="training-cards">
     @for (card of cards(); track card.title) {
       <li class="training-card">
-        <img [src]="iconUrl(card.icon)" alt="" width="34" height="34" />
+        <img [roItemIcon]="iconUrl(card.icon)" alt="" width="34" height="34" />
         <div class="training-copy">
           <div class="training-title">
             <b>{{ card.title | translate }}</b>

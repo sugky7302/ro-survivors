@@ -32,7 +32,7 @@
       <div class="wk-items">
         @for (item of group.items; track item.id) {
           <div class="wk-item">
-            <img [src]="asset(group.slot === 'dish' || group.slot === 'elixir' ? 'items/' + item.icon + '.png' : 'runitems/' + item.id + '.png')" alt="" width="32" height="32" />
+            <img [roItemIcon]="asset(group.slot === 'dish' || group.slot === 'elixir' ? 'items/' + item.icon + '.png' : 'runitems/' + item.id + '.png')" alt="" width="32" height="32" />
             <div><b>{{ (group.slot === 'elixir' ? item.name : 'wiki.runItem.' + keySegment(item.id)) | translate }}</b><small>{{ formatEffects(item.id, item.effects) }}</small>
               @if (item.id === 'p_reach' || item.id === 'b_reach') { <em class="wk-build">{{ 'wiki.guide.meleeBuildsOnly' | translate }}</em> }
               @if (item.id === 'e_dot') { <em class="wk-build">{{ 'wiki.guide.onlyAfterPoisoningBurningOrBleeding' | translate }}</em> }

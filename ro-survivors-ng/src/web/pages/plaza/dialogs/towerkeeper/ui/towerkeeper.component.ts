@@ -16,7 +16,7 @@ import {
 import { AssetManifestService, resolveAssetUrl, resolveStageBannerUrl } from '@web/adapters/assets';
 import { formatLocale, localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
-import { RoButtonDirective, RoTabsComponent, RoWindowComponent } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective, RoTabsComponent, RoWindowComponent } from '@web/ui/controls';
 
 const TAB_KEYS = {
   tower: 'tower.keeper.floor',
@@ -35,7 +35,7 @@ const UPGRADE_GROUPS = [
 /** 在廣場顯示無盡塔進度並處理入塔與強化操作。 */
 @Component({
   selector: 'towerkeeper',
-  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe, SkillTooltipDirective],
+  imports: [RoWindowComponent, RoTabsComponent, RoButtonDirective, RoItemIconDirective, TranslatePipe, SkillTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './towerkeeper.component.html',
   styleUrl: './towerkeeper.component.css',

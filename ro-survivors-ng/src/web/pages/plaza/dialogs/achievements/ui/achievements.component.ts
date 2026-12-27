@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -31,7 +32,7 @@ import { RoGearIconComponent, RoButtonDirective, RoTabsComponent, RoWindowCompon
 /** 顯示帳號成就、目前進度及獎勵。獎勵圖示依物品種類呈現。 */
 @Component({
   selector: 'ro-achievements',
-  imports: [RoGearIconComponent, RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe],
+  imports: [RoItemIconDirective, RoGearIconComponent, RoWindowComponent, RoTabsComponent, RoButtonDirective, TranslatePipe],
   providers: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './achievements.component.html',

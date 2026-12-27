@@ -26,7 +26,7 @@ import {
   getJobTalents,
 } from '@game/skills';
 import { SkillTooltipDirective, type SkillTooltipData } from '@web/ui/skill';
-import { RoButtonDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 import { TalentTreeBoardComponent } from '@web/ui/talent-tree';
 import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService, localeKeySegment, localeOptions, type Locale } from '@web/adapters/locale';
@@ -46,7 +46,7 @@ interface JobLineVm {
 @Component({
   selector: 'ro-talent-calculator-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TalentTreeBoardComponent, TranslatePipe, SkillTooltipDirective, RoButtonDirective],
+  imports: [RouterLink, TalentTreeBoardComponent, TranslatePipe, SkillTooltipDirective, RoButtonDirective, RoItemIconDirective],
   template: `
     <div class="calc-shell">
       <main class="calc-main">
@@ -172,7 +172,7 @@ interface JobLineVm {
                       [tooltipOpenOnClick]="true"
                     >
                       @if (skillIconUrl(skill); as sIco) {
-                        <img [src]="sIco" alt="" />
+                        <img [roItemIcon]="sIco" alt="" />
                       } @else {
                         <span>{{ (skillNameKey(skill.id) | translate).slice(0, 2) }}</span>
                       }

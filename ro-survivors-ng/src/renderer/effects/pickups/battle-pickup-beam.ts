@@ -58,7 +58,7 @@ export class BattlePickupBeam {
         side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(geometry, material);
-      // 寶箱與其他掉落精靈的 renderOrder 為 2。保留地形的深度遮蔽。
+      // 光柱在一般掉落精靈（2）與裝備圖示（4）之間繪製，保留地形的深度遮蔽。
       mesh.renderOrder = 3;
       this.group.add(mesh);
       return mesh;
