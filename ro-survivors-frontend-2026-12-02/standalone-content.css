@@ -325,6 +325,11 @@ body:has(:is(#shop, #smith, #charpanel):not(.hidden)) .sp-top {
   display: none;
 }
 
+/* Keep the ice arch and the bend in the path visible in the wide banner. */
+#stg-detail .stg-banner:has([data-mvp="ktullanux"]) {
+  background-position: center, center 35%, center;
+}
+
 @media (max-width: 720px), (max-height: 500px) {
   #minimap[data-map="gef_dun01"] .ro-title {
     padding-inline: 3px;

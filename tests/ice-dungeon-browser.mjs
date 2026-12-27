@@ -5,10 +5,10 @@ import { mkdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-// ICE_PREVIEW=1 also rewrites assets/stages/ice_dun03.jpg from the native map.
+// Keep the optional battle preview separate from the illustrated stage banner.
 const root = new URL("../", import.meta.url);
 const output = fileURLToPath(new URL("test-results/ice-dungeon/", root));
-const preview = fileURLToPath(new URL("ro-survivors-frontend-2026-12-02/assets/stages/ice_dun03.jpg", root));
+const preview = output + "map-preview.jpg";
 await mkdir(output, { recursive: true });
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0"], { cwd: fileURLToPath(root) });
 let browser;

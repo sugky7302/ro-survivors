@@ -46,10 +46,10 @@ export const ICE_STAGE = {
 
 // The Biolab weapons that Turtle Island leaves out, with the hats, shoes and armor of the Clock Tower.
 export const ICE_GEAR = {
-  siroma: [{ id: 1612, rate: 25 }, { id: 2260, rate: 15 }],
+  siroma: [{ id: 1805, rate: 25 }, { id: 2260, rate: 15 }],
   cave_snowier: [{ id: 1525, rate: 25 }, { id: 2252, rate: 15 }],
   cave_gazeti: [{ id: 13303, rate: 25 }, { id: 2419, rate: 10 }],
-  sasquatch: [{ id: 1254, rate: 25 }, { id: 2329, rate: 15 }],
+  sasquatch: [{ id: 1254, rate: 25 }, { id: 2324, rate: 15 }],
   cave_titan: [{ id: 1813, rate: 200 }, { id: 13046, rate: 200 }, { id: 2419, rate: 100 }],
   gazeti: [{ id: 1724, rate: 200 }, { id: 13160, rate: 200 }, { id: 2252, rate: 100 }],
   ktullanux: [{ id: 1262, rate: 200 }, { id: 1557, rate: 200 }, { id: 1612, rate: 150 }, { id: 2246, rate: 100 }],
