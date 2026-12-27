@@ -1,12 +1,12 @@
 import { signal } from '@angular/core';
+import { FIRST_RUN_MODE } from '@web/shared/trial';
 import type { StoragePort } from './storage-port';
 
 /** 只在明確指定的試玩網址建立分頁內的帳號，重新進入即丟棄。 */
 function readTrial() {
-  const mode = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('trial');
-  if (mode !== 'on' && mode !== 'off') return null;
+  if (!FIRST_RUN_MODE) return null;
   return {
-    manual: signal(mode === 'on'), core: '', characterId: '', started: false,
+    manual: signal(FIRST_RUN_MODE === 'on'), core: '', characterId: '', started: false,
     rewardFor: signal(''),
   };
 }

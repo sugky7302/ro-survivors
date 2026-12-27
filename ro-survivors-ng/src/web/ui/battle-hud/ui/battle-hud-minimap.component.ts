@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { browserStorage } from '@web/adapters/storage';
+import { FIRST_RUN_MODE } from '@web/shared/trial';
 import { TranslatePipe } from '@web/adapters/locale';
 import type { MinimapView } from '../model/battle-hud.view';
 
@@ -18,7 +18,8 @@ export const MINIMAP_OPEN_KEY = 'ro-survivors:minimap-open';
 
 /** 讀取上次的開關。讀不到或被瀏覽器禁止時預設開啟。 */
 function readOpen(): boolean {
-  try { return browserStorage.read(MINIMAP_OPEN_KEY) !== '0'; } catch { return true; }
+  if (FIRST_RUN_MODE) return true;
+  try { return globalThis.localStorage?.getItem(MINIMAP_OPEN_KEY) !== '0'; } catch { return true; }
 }
 
 /** 原作小地圖縮放表 `hx=[1,2,4]`。 */
@@ -113,7 +114,7 @@ export class BattleHudMinimapComponent {
   protected setOpen(value: boolean): void {
     this.open.set(value);
     this.lastDrawing = undefined;
-    try { browserStorage.write(MINIMAP_OPEN_KEY, value ? '1' : '0'); } catch { /* 無法儲存時只影響本次 */ }
+    try { if (!FIRST_RUN_MODE) globalThis.localStorage?.setItem(MINIMAP_OPEN_KEY, value ? '1' : '0'); } catch { /* 無法儲存時只影響本次 */ }
   }
 
   /** 依小地圖可用的縮放級距移動。 */
