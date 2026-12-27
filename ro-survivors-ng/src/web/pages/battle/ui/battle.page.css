@@ -158,12 +158,13 @@
 .field-tip {
   position: absolute; top: 30%; left: 50%; transform: translateX(-50%); white-space: nowrap;
   background: #eaf7ffed; color: #205380; border: 2px solid #85bce8; border-radius: 16px;
-  font: bold 15px/1.4 sans-serif; padding: 4px 13px; box-shadow: 0 2px 6px #23364d47;
+  font: bold clamp(15px, 15px * var(--field-scale), 26px)/1.4 sans-serif; padding: 4px 13px; box-shadow: 0 2px 6px #23364d47;
 }
 .field-tip.danger { color: #a72314; background: #fff5e9; border-color: #db513b; }
 .signature {
-  position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: calc(132px + env(safe-area-inset-bottom));
-  width: 56px; height: 56px; padding: 0; pointer-events: auto; touch-action: manipulation;
+  position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: calc(132px * var(--field-scale) + env(safe-area-inset-bottom));
+  width: 56px; height: 56px; transform-origin: right bottom; transform: scale(clamp(1, var(--field-scale), 1.5));
+  padding: 0; pointer-events: auto; touch-action: manipulation;
   cursor: pointer; border-radius: 15px; border: 2px solid white; background: linear-gradient(#72b8ee, #458ecb 49%, #eefaff 50%);
   box-shadow: 0 0 0 2px #4688b6, 0 0 12px 6px #ffdf60; color: white; font: bold 12px/23px sans-serif;
 }

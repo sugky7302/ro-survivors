@@ -5,7 +5,7 @@
   }
   @if (guide(); as run) {
     @if (phase() === running && sceneVisible() && !hasActiveDropReveal()) {
-      <div class="first-field" [class.hurt]="hitEdge()">
+      <div class="first-field" [style.--field-scale]="hudUiScale() ?? 1" [class.hurt]="hitEdge()">
         @if (landing(); as spot) {
           <div class="jump-ring" [style.left.px]="spot.x" [style.top.px]="spot.y"
             [style.width.px]="spot.radius * 2" [style.height.px]="spot.radius * 1.45"></div>

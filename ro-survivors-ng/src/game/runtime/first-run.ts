@@ -1,7 +1,6 @@
 import { createRuntimeSkillSlot, executeActiveSkill, type SkillExecutionHost } from '../skills/skill-executor';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import type { BattleInitConfig } from './battle-init';
-
 import type { FirstRun } from './first-run-state';
 
 /** 首場教學不接受訓練、劇情、已玩角色或未通過裝備檢查的核心。 */
@@ -59,6 +58,9 @@ export function castFirstRun(host: Host, run: FirstRun, skills: SkillExecutionHo
   executeActiveSkill(slot, skills, undefined, host.toSkillTargetRef(target));
   if (learned) run.introduced = true;
   if (manual) {
+    // 窄螢幕可能看不見目標，同步在角色腳下播放原有光效和音效。
+    host.events.push({ type: 'fx', x: host.playerX, y: host.playerY, radius: 70, fx: 'fx_blessing', durationMs: 600 });
+    host.events.push({ type: 'sfx', sound: 'ef_blessing', volume: 0.6 });
     run.casts++;
     run.charge = 0;
     run.capacity = 8;
