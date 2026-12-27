@@ -75,6 +75,7 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
     /** 繪製掉落物與品質光柱，並將收回或移除的物件一併釋放。 */
     render(
       pickups: readonly BattlePickupState[], deaths: readonly MonsterDeath[], now: number, reducedMotion: boolean,
+      origins?: ReadonlyMap<number, MonsterDeath>,
     ): void {
       const seen = new Set<number>();
       for (const pickup of pickups) {
@@ -83,7 +84,10 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
         if (!view) {
           view = this.createPickupView(pickup, now);
           this.pickupViews.set(pickup.id, view);
-          const source = pickup.magnetizing || pickup.petCarried ? undefined : nearbyDropSource(pickup, deaths);
+          const source = pickup.magnetizing || pickup.petCarried ? undefined
+            : origins?.get(pickup.id) ?? nearbyDropSource(pickup, deaths);
+          // 掉落在死亡精靈腳下時，讓結晶在同一位置仍可辨識。
+          if (origins?.has(pickup.id) && pickup.kind === BattlePickupKind.Gem) view.billboard.object3d.renderOrder = 4;
           if (source) this.cosmeticPhysics?.bouncePickup(pickup, source);
         }
         const { billboard, shadow, glow } = view;

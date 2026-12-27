@@ -361,7 +361,9 @@ export function bindBattleScene(services: BattleRenderServices,
       events: readonly BattleEvent[],
       storyFrame?: StoryFrame,
       timing?: { readonly deltaMs: number; readonly speed: number; readonly visibleFrameMs?: number; readonly alpha?: number;
-        readonly melee?: MeleeContactPose; readonly contactTargets?: Pick<WeakMap<BattleEvent, number>, 'get'> },
+        readonly melee?: MeleeContactPose; readonly contactTargets?: Pick<WeakMap<BattleEvent, number>, 'get'>;
+        readonly lootOrigins?: ReadonlyMap<number, Extract<BattleEvent, { type: 'monster_die' }>>;
+        readonly presentingLoot?: boolean },
     ): void {
       if (this.disposed) return;
       const timestamp = performance.now();
@@ -375,7 +377,7 @@ export function bindBattleScene(services: BattleRenderServices,
       const pickerEntering = this.pickerOpenedAtMs !== undefined && timestamp - this.pickerOpenedAtMs < PICKER_ENTRY_MS;
       const pickerInterval = pickerEntering && !this.monsterVisuals.hasDeathFades && !this.hitSparks.active
         ? PICKER_ENTRY_RENDER_INTERVAL_MS : PICKER_RENDER_INTERVAL_MS;
-      if (pickerPaused && this.pickerCanSkipNextFrame && events.length === 0
+      if (pickerPaused && !timing?.presentingLoot && !timing?.lootOrigins?.size && this.pickerCanSkipNextFrame && events.length === 0
         && this.pendingVisibleFrameMs < pickerInterval) return;
       // 事件當幀與下一幀都要繪製，讓新開始化光的怪物立即開始淡出。
       this.pickerCanSkipNextFrame = pickerPaused && events.length === 0;
@@ -461,7 +463,7 @@ export function bindBattleScene(services: BattleRenderServices,
         this.mageVisuals.syncSkillZones(visibleState.zones, this.fxOpacity);
         this.renderZones(visibleState);
         this.renderVending(visibleState);
-        this.pickups.render(visibleState.pickups, deaths, now, reducedMotion);
+        this.pickups.render(visibleState.pickups, deaths, now, reducedMotion, timing?.lootOrigins);
         this.bossVisuals.render(visibleState, this.fxOpacity);
         this.damageNumbers.beginFrame(frameMs);
         this.renderEvents(events, visibleState, timestamp);

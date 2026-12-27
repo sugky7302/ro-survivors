@@ -12,6 +12,7 @@ import { BattleInterpolation } from '@renderer';
 import { type BattleEvent, type BattleState } from '@game';
 import { BattleArenaSession } from './battle-arena-session';
 import { MeleeContactTimeline } from './lib/melee-contact-timeline';
+import { BattleLootPresentation } from './lib/battle-loot-presentation';
 
 const character = createCharacter({
   name: 'Trace', job: 'mage', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
@@ -47,6 +48,7 @@ function mount(replay?: LocalTowerReplay) {
     scene: typeof scene | null;
   }, {
     simulator, state, driver, hooks, events: new SessionEvents(), melee: new MeleeContactTimeline(), battleSfx,
+    loot: new BattleLootPresentation(), pendingIceContacts: [], pendingAssassinContacts: [],
     options: { config }, activeReplay: () => replay ?? null,
     playback: replay && new TowerPlayback(replay, simulator, base, state),
     replayPlaying: signal(true), replaySpeed: signal(1), replayTick: signal(0),
@@ -111,6 +113,31 @@ it('靜音或停用繪圖時，事件、亂數游標、快照與結算相同', (
   expect(run(false, false)).toEqual(reference);
   expect(run(true, false)).toEqual(reference);
   expect(run(false, 'toggle')).toEqual(reference);
+});
+
+it('同一固定步的中毒多殺各自顯示死亡，下一幀一起呈現兩顆結晶', () => {
+  const { simulator, session, scene } = mount();
+  const { x, y } = session.state.player;
+  const ids = [
+    simulator.spawnTestMonster({ defId: 'fabre', x: x + 400, y, hp: 1, statuses: { poisonMs: 3000, poisonDps: 60, stunMs: 3000 } }),
+    simulator.spawnTestMonster({ defId: 'lunatic', x: x + 400, y: y + 40, hp: 1, statuses: { poisonMs: 3000, poisonDps: 60, stunMs: 3000 } }),
+  ];
+  for (let frame = 0; frame < 90; frame++) {
+    session.advanceFixedStep();
+    session.render(tick);
+    const [state, events] = scene.render.mock.calls.at(-1)! as [BattleState, BattleEvent[]];
+    const deaths = events.filter(event => event.type === 'monster_die' && ids.includes(event.monsterId));
+    if (!deaths.length) continue;
+    expect(deaths).toHaveLength(2);
+    expect(events.filter(event => event.type === 'damage' && event.status === 'poison')).toHaveLength(2);
+    expect(state.pickups.filter(pickup => pickup.kind === 'gem')).toHaveLength(0);
+    session.render(tick);
+    const [next, repeated] = scene.render.mock.calls.at(-1)! as [BattleState, BattleEvent[]];
+    expect(next.pickups.filter(pickup => pickup.kind === 'gem')).toHaveLength(2);
+    expect(repeated).toHaveLength(0);
+    return;
+  }
+  throw Error('兩隻中毒怪物未死亡。');
 });
 
 it('舊版 30 Hz 重播每兩步更新一次，跳轉不補播歷史事件也不發送正式通知', () => {

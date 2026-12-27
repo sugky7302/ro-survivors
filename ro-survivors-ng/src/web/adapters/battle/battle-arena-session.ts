@@ -40,6 +40,7 @@ import type { StoryFrame } from '@game/presentation';
 import type { StoryController, StoryCommand, StoryMap } from '@game/stages';
 import { stageRegistry } from './stages/registry';
 import { MeleeContactTimeline } from './lib/melee-contact-timeline';
+import { BattleLootPresentation } from './lib/battle-loot-presentation';
 
 const SIMULATION_HZ = 60;
 const STEP_MS = 1000 / SIMULATION_HZ;
@@ -77,8 +78,8 @@ export interface BattleArenaHooks {
   onBattleEvents(events: readonly BattleEvent[]): void;
   /** 交付本影格事件，供頁面顯示公告與戰利品。 */
   onPresentationEvents(state: BattleState, events: readonly BattleEvent[]): void;
-  /** 呈現批次已交付。即使停用繪圖，頁面仍可更新 HUD。 */
-  onPaint(state: BattleState): void;
+  /** 呈現批次已交付。已吸取的獎勵可立即更新 HUD。 */
+  onPaint(state: BattleState, updateRewards?: boolean): void;
   /** 每十秒或頁面暫停時，要求頁面保存有效局。 */
   onCheckpoint(): void;
   /** 首領剛登場時提供練習快照。只有一般遠征會呼叫，每局最多一次。 */
@@ -116,8 +117,12 @@ export function bindBattleSceneTranslator(
 export class BattleArenaSession {
   private readonly events = new SessionEvents();
   private readonly melee = new MeleeContactTimeline();
+  private readonly loot = new BattleLootPresentation();
+
+  /** 若拾取結果仍在呈現，選卡與結算先保留戰鬥畫面。 */
+  get hasPendingLootPresentation(): boolean { return this.loot.hasPendingReward; }
   private readonly pendingAssassinContacts: { readonly atMs: number; readonly events: readonly BattleEvent[] }[] = [];
-  private pendingIceContact?: { readonly atMs: number; readonly events: readonly BattleEvent[] };
+  private readonly pendingIceContacts: { readonly atMs: number; readonly events: readonly BattleEvent[] }[] = [];
   private readonly driver = new GameSessionDriver();
   private readonly interpolation = new BattleInterpolation();
   private readonly cumulativeHitPitch = new CumulativeHitPitch();
@@ -203,7 +208,7 @@ export class BattleArenaSession {
     this.driver.dispose();
     this.events.clear();
     this.melee.clear();
-    this.pendingIceContact = undefined;
+    this.pendingIceContacts.length = 0;
     this.pendingAssassinContacts.length = 0;
     this.battleSfx.resetSfx();
     this.input = null;
@@ -327,6 +332,7 @@ export class BattleArenaSession {
     const prepareTrialBattle = this.options.prepareTrialBattle;
     prepareTrialBattle?.(simulator, (x, y) => scene.isWalkable(x, y));
     this.state = prepareTrialBattle ? simulator.getState() : initialState;
+    this.loot.frame(this.state, [], [], 0);
     if (replay) this.playback = new TowerPlayback(replay, simulator, base, initialState);
     this.lastCheckpoint = this.state.wave.elapsedMs;
     if (story) this.events.captureStoryStep(simulator, story);
@@ -395,6 +401,9 @@ export class BattleArenaSession {
   /** 重播跳轉或場景重建後重置插值。 */
   private resetInterpolation(): void {
     this.melee.clear();
+    this.loot.clear();
+    this.pendingIceContacts.length = 0;
+    this.pendingAssassinContacts.length = 0;
     this.previousBattleState = undefined;
     this.previousStoryFrame = undefined;
     this.renderAlpha = 1;
@@ -422,7 +431,8 @@ export class BattleArenaSession {
     const intent = input.readIntent();
     const regularBattle = this.stageId !== 'endless' && !this.story;
     const fullDropDisplay = regularBattle && !this.hooks.readOverlays().compactDrops;
-    if (this.hooks.readOverlays().reward || this.hooks.readOverlays().dropReveal || (fullDropDisplay && simulator.hasPendingDropReveal())) return;
+    if (this.hooks.readOverlays().reward || this.hooks.readOverlays().dropReveal ||
+        (fullDropDisplay && (simulator.hasPendingDropReveal() || this.loot.hasPendingReveal))) return;
     if (this.story?.dialogue) {
       if (intent.confirm) this.zone.run(() => this.advanceStory());
       return;
@@ -663,20 +673,23 @@ export class BattleArenaSession {
     const story = this.story;
     if (this.playback) this.replayTick.set(this.playback.tick);
     let playerImpact = false;
+    let battleEvents: readonly BattleEvent[] = [];
     const rawEvents = this.events.deliver({
       simulator, story, replay: !!this.activeReplay(),
       debug: this.options.debugEvents ? batch => this.recordExpDebug(batch) : undefined,
-      onBattle: batch => this.hooks.onBattleEvents(batch),
+      onBattle: batch => { battleEvents = batch; },
       onEffects: (_batch, battle) => { playerImpact = !state.player.dead && hasPlayerImpact(battle); },
       onPresentation: () => {},
     });
     if (this.driver.signal.aborted) return;
     const now = performance.now();
+    this.loot.observeDeaths(rawEvents);
+    const rewards = this.loot.deferRewards(rawEvents);
     const speed = this.presentationSpeed(state);
     const attackRate = rawEvents.some(event => meleeContacts.has(event))
       ? simulator.attackSpeedBreakdown()?.attacksPerSecond : undefined;
     const interval = attackRate ? 1000 / attackRate : state.player.skills.find(skill => skill.isBasic)?.maxCooldownMs || 350;
-    const frame = this.melee.frame(rawEvents, now, interval, speed);
+    const frame = this.melee.frame(rewards.immediate, now, interval, speed);
     const sound = {
       player: this.battleSfx, manifest: this.manifest,
       pitch: this.cumulativeHitPitch, pitchEnabled: this.preferences().cumulativeHitPitch,
@@ -692,12 +705,23 @@ export class BattleArenaSession {
         audibleAtMs: assassinAt, impactAtMs: assassinAt, allowLateTalentImpact: this.options.config.officialTalents, signal: this.driver.signal });
     }
     const ice = this.readyIceContact(frame.events, now);
-    const presented = this.readyAssassinContact(ice, now, assassinAt, tick.renderDeltaMs);
+    const assassin = this.readyAssassinContact(ice, now, assassinAt, tick.renderDeltaMs);
+    const contact = this.loot.readyFatalContacts(assassin, now, speed);
+    const loot = this.loot.frame(state, contact, rewards.dependencies, tick.renderDeltaMs);
+    const presented = loot.released.length ? [...contact, ...loot.released] : contact;
+    if (!this.activeReplay()) {
+      let chatEvents = rewards.immediate;
+      if (story) {
+        const immediate = new Set(rewards.immediate);
+        chatEvents = battleEvents.filter(event => immediate.has(event));
+      }
+      this.hooks.onBattleEvents(loot.released.length ? [...chatEvents, ...loot.released] : chatEvents);
+    }
     const needle = frame.events.some(event => event.type === 'fx' && event.fx === 'fx_trial_thunder_ice_needle');
-    const immediateAudio = frame.events.filter(event => event.type !== 'sfx' ||
+    const immediateAudio = [...frame.events, ...loot.released].filter(event => event.type !== 'sfx' ||
       (!isPaintedTalentSound(event) && !isAssassinImpactSound(event.sound) &&
         !(needle && event.sound === 'ef_lightbolt' && event.volume === .66)));
-    if (frame.events.length) {
+    if (immediateAudio.length) {
       playBattleAudio(immediateAudio, {
         ...sound, playerImpact,
         critical: frame.events.some(event => !legacyMeleeFeedback.has(event) && criticalMonsterHitTier(event)),
@@ -705,7 +729,7 @@ export class BattleArenaSession {
     }
     if (presented.length) this.hooks.onPresentationEvents(state, presented);
     if (this.driver.signal.aborted) return;
-    if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose);
+    if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose, loot);
     const wizardTrial = this.options.config.wizardTalentsTrial;
     if (scene && (this.options.config.officialTalents || wizardTrial === 'thunderIceNeedle' || wizardTrial === 'doublePageChant')) {
       for (const cue of scene.drainWizardCues()) {
@@ -724,7 +748,8 @@ export class BattleArenaSession {
         playerImpact: false, critical: false,
         signal: this.driver.signal });
     }
-    this.hooks.onPaint(state);
+    if (loot.released.length) this.hooks.onPaint(loot.hud, true);
+    else this.hooks.onPaint(loot.hud);
   }
 
   /** 延後接觸回饋以配合輸出緩衝。傷害與擊殺已由本幀的模擬結算。 */
@@ -756,14 +781,12 @@ export class BattleArenaSession {
   /** 將已完成的冰牢畫面與配音排進同一個呈現影格。模擬時刻照常推進。 */
   private readyIceContact(events: readonly BattleEvent[], now: number): readonly BattleEvent[] {
     if (this.options.config.wizardTalentsTrial !== 'icePrison' && !this.options.config.officialTalents) return events;
-    const ready = this.pendingIceContact;
-    const due = ready !== undefined && ready.atMs <= now;
-    if (due) this.pendingIceContact = undefined;
+    const pending = this.pendingIceContacts;
+    const released: BattleEvent[] = [];
+    while (pending[0] && pending[0].atMs <= now) released.push(...pending.shift()!.events);
     if (!events.some(event => event.type === 'fx' && event.fx === 'fx_trial_ice_prison')) {
-      return due ? [...ready.events, ...events] : events;
+      return released.length ? [...released, ...events] : events;
     }
-
-    const released = due ? [...ready.events] : [];
     const impacts: BattleEvent[] = [];
     const struck = events.filter((event): event is Extract<BattleEvent, { type: 'damage' }> =>
       event.type === 'damage' && event.part === 'icePrison');
@@ -774,7 +797,7 @@ export class BattleArenaSession {
       if (ice || sound || (event.type === 'damage' && event.part === 'icePrison') || collapse) impacts.push(event);
       else released.push(event);
     }
-    this.pendingIceContact = { atMs: now + ICE_PRISON_PRESENTATION_MS, events: impacts };
+    pending.push({ atMs: now + ICE_PRISON_PRESENTATION_MS, events: impacts });
     return released;
   }
 
@@ -787,7 +810,7 @@ export class BattleArenaSession {
   /** 套用不影響 HUD 或模擬器的近戰畫面，再用同一幀時序繪製場景。 */
   private paintScene(
     scene: BattleScene, state: BattleState, events: readonly BattleEvent[], tick: TickState,
-    now: number, speed: number, melee?: MeleeContactPose,
+    now: number, speed: number, melee: MeleeContactPose | undefined, loot: ReturnType<BattleLootPresentation['frame']>,
   ): void {
     const story = this.story;
     const demo = this.activeReplay();
@@ -803,8 +826,19 @@ export class BattleArenaSession {
     this.presentationPaused = paused;
     const visualState = this.interpolation.sample(this.previousBattleState, state, this.renderAlpha);
     const storyFrame = interpolateStoryFrame(this.previousStoryFrame, story?.frame, this.renderAlpha);
-    scene.render(this.melee.scene(visualState, now), events, storyFrame, {
+    let visibleState = visualState;
+    if (loot.pickups !== state.pickups) {
+      const interpolation = new Map(visualState.pickups.map(pickup => [pickup.id, pickup]));
+      const originals = new Set(state.pickups);
+      const pickups = loot.pickups.map(pickup =>
+        originals.has(pickup) ? interpolation.get(pickup.id) ?? pickup : pickup);
+      visibleState = { ...visualState, pickups };
+    }
+    const meleeState = this.melee.scene(visibleState, now);
+    scene.render(this.loot.scene(meleeState), events, storyFrame, {
       deltaMs: visualDelta, speed, visibleFrameMs: tick.renderDeltaMs, alpha: this.renderAlpha,
+      ...(loot.landed.size && { lootOrigins: loot.landed }),
+      ...(this.loot.hasPendingReward && { presentingLoot: true }),
       ...(melee && { melee, contactTargets: meleeDamageTargets }),
     });
   }
