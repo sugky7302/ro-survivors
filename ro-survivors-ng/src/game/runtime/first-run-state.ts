@@ -11,6 +11,7 @@ export interface FirstRun {
   waves: number;
   contactAt?: number;
   nextWave?: number;
+  disperseAt?: number;
   /** 首波剛入鏡時留給玩家看見敵群的時間，兩版同樣延後核心的自動施放。 */
   openingUntil?: number;
   bossId?: number;

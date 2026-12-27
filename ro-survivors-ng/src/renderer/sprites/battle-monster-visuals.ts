@@ -360,6 +360,14 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
         flash.value = impact?.flash ? 1 : 0;
         const scale = monsterScale(monster);
         view.scale = scale;
+        // 小頭目沿紅圈的預告時間升起，落地座標仍由模擬決定。
+        const landing = state.firstRun?.landing;
+        if (!reducedMotion && landing && state.firstRun?.bossId === monster.id && !impact?.stopped) {
+          const t = Math.max(0, Math.min(1, 1 - (landing.at - state.wave.elapsedMs) / 1600));
+          view.groundAnchor.x += (landing.x - view.groundAnchor.x) * t;
+          view.groundAnchor.z += (landing.y - view.groundAnchor.z) * t;
+          view.groundAnchor.y += Math.sin(t * Math.PI) * 165;
+        }
         this.placeMonsterBillboard(view, facing, heightScale);
         const statusVisual = monsterStatusVisual(monster.statuses);
         const tint = monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value > 0);

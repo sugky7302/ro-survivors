@@ -18,8 +18,10 @@
         @if (landing(); as spot) {
           <div class="jump-ring" [style.left.px]="spot.x" [style.top.px]="spot.y"
             [style.width.px]="spot.radius * 2" [style.height.px]="spot.radius * 1.45"></div>
-          <div class="jump-poring" [style.left.px]="spot.x" [style.top.px]="spot.y - spot.jump"
-            [style.background-image]="'url(assets/sprites/poring.png)'"></div>
+          @if (!run.bossId) {
+            <div class="jump-poring" [style.left.px]="spot.x" [style.top.px]="spot.y - spot.jump"
+              [style.background-image]="'url(assets/sprites/poring.png)'"></div>
+          }
         }
         @if (guideMessage() && (!impact() || landing() || hitEdge() || run.bossDown)) {
           <div class="field-tip" role="status" [class.danger]="!!landing() || hitEdge()">{{ guideMessage() }}</div>

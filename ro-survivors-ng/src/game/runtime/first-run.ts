@@ -56,6 +56,16 @@ function spawnPack(host: Host, run: FirstRun, chief: boolean): void {
 /** 兩組都依實際拾取數啟動波次，無須開啟或使用手動招式。 */
 export function stepFirstField(host: Host, run: FirstRun): void {
   const now = host.elapsedMs;
+  // 只在退場時掃描一次。逃走的加演怪不計擊殺，不與下一波疊加。
+  if (run.disperseAt !== undefined && now >= run.disperseAt) {
+    run.disperseAt = undefined;
+    for (const m of host.monsters) {
+      if (m.firstField !== 'pack' || m.dead) continue;
+      m.dead = true;
+      m.hp = 0;
+      host.events.push({ type: 'fx', fx: 'fx_smoke', x: m.x, y: m.y, radius: 22, durationMs: 350 });
+    }
+  }
   // 等首抽示範的範圍攻擊收尾，讓第一次手動施放有完整的一群目標。
   if (run.gems >= 3 && run.nextWave === undefined) run.nextWave = now + 1400;
   if (now < 115000 && run.waves < 5 && run.gems >= 3 && now >= (run.nextWave ?? 0)) {
@@ -66,6 +76,7 @@ export function stepFirstField(host: Host, run: FirstRun): void {
     }
     run.waves++;
     run.nextWave = now + 22000;
+    run.disperseAt = now + 15500;
   }
   if (!run.bossId && now >= 82000 && now < 110000) spawnPack(host, run, true);
   stepJump(host, run);

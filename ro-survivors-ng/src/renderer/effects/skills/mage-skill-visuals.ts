@@ -199,6 +199,23 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       });
     }
 
+    /** 以短暫的亮軌連接出手與命中，避免煙塵遮住高速箭矢和子彈。 */
+    private shotTrail(from: Point, to: Point, color: number, width: number): void {
+      const path = new THREE.LineCurve3(
+        new THREE.Vector3(from.x, this.ground(from.x, from.y) + 42, from.y),
+        new THREE.Vector3(to.x, this.ground(to.x, to.y) + 22, to.y),
+      );
+      const ray = new THREE.Mesh(new THREE.TubeGeometry(path, 2, width, 5),
+        new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, depthTest: false }));
+      ray.renderOrder = 25;
+      this.group.add(ray);
+      this.effects.push({
+        age: 0, duration: 235,
+        frame: (age, opacity) => { ray.material.opacity = (1 - age / 235) * opacity; },
+        dispose: () => { ray.removeFromParent(); ray.geometry.dispose(); ray.material.dispose(); },
+      });
+    }
+
     /** 依職業原招拆開出手、彈道與爆點。遠距離時仍在角色附近保留可見的起手。 */
     private signature(event: VisualEvent, player: Point, cart?: SpriteAsset): void {
       const skill = event.fx.slice('signature_'.length);
@@ -237,12 +254,13 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
               break;
             case 'sword_dance': this.addStr('str_setsudan', point, 0.95); break;
             case 'double_strafe':
+              this.shotTrail(player, point, 0xc4ffbc, 2.3);
               this.addSkillArrow({ ...flight, fx: i % 2 ? 'fx_double_strafe_left' : 'fx_double_strafe_right' }, 1.55);
               this.afterImpact(335, () => this.addLens(point));
               break;
             case 'arrow_shower':
               this.addSkillArrow({ ...point, fx: 'fx_arrow_rain', targetX: point.x, targetY: point.y }, 1.45);
-              this.afterImpact(150, () => this.addStr('str_dust', point, 0.45));
+              this.afterImpact(300, () => this.addStr('str_dust', point, 0.45));
               break;
             case 'holy_light':
               this.addCombatColumns(point, [[30, 56, 290, 'tex_ring_white', 0xffeea0]]);
@@ -266,8 +284,16 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
               this.addStr('str_counter_bottom', point, 1);
               break;
             case 'flaming_petals': this.addStr('str_firehit', point, 1.3); this.addCombatParticles(point, 'tex_pok1', 0xff6529, 15, 750); break;
-            case 'triple_action': this.addCombatAtlas('fx_magicbullet', point, 1.9); this.addLens(point); break;
-            case 'rapid_shower': this.addCombatAtlas('fx_rapidshower', point, 1.7); this.addLens(point); break;
+            case 'triple_action':
+              this.shotTrail(player, point, 0xffe695, 4);
+              this.addCombatAtlas('fx_magicbullet', point, 1.9);
+              this.addCombatParticles(point, 'tex_pok2', 0xffc84a, 9, 420);
+              break;
+            case 'rapid_shower':
+              this.shotTrail(player, point, 0xff935c, 1.8);
+              this.addCombatAtlas('fx_rapidshower', point, 1.2);
+              this.addLens(point);
+              break;
           }
         });
       }
@@ -420,7 +446,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       const destination = rising ? event : { x: targetX, y: targetY };
       const assetFrame = asset.data.frames[falling ? 0 : rising ? 4 : 2];
       if (!assetFrame) return;
-      const duration = rising ? 230 : falling ? 150 : event.durationMs ?? 180;
+      const duration = rising ? 230 : falling ? (size > 1 ? 310 : 150) : event.durationMs ?? 180;
       const arrowCount = rising ? 5 : 1;
       const fromHeight = falling ? 240 : 38;
       const toHeight = rising ? 440 : bend ? 26 : 14;
