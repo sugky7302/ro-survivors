@@ -5,6 +5,8 @@ export interface MeleeContact {
   readonly contacts: Map<number, MeleeContactTarget>;
   readonly events: BattleEvent[];
   readonly fallbackSound?: Extract<BattleEvent, { type: 'sfx' }>;
+  /** 火藥狂擊使用施放身分防止多目標重複引爆。只有實際扣血才消耗資格。 */
+  gunpowderBash?: 'ready' | 'spent';
 }
 
 /** 已實際扣血的目標，供 Renderer 延後閃白與致死畫面。 */

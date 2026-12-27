@@ -1,4 +1,8 @@
 {
+  "gunpowderBash": {
+    "name": "火藥狂擊",
+    "description": "狂擊砸中敵人時，腳下炸開一圈怒爆火浪。"
+  },
   "echo": {
     "name": "回響共鳴",
     "description": {

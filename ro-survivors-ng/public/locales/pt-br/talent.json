@@ -1,4 +1,8 @@
 {
+  "gunpowderBash": {
+    "name": "Golpe de Pólvora",
+    "description": "Quando Golpe acerta, uma onda de Impacto Explosivo irrompe sob o alvo."
+  },
   "echo": {
     "name": "Ressonância de eco",
     "description": {

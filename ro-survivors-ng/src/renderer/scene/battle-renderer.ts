@@ -1,4 +1,5 @@
-import type { BattleRenderServices } from './battle-render-services';
+import type { BattleDisplaySettings, BattleRenderServices } from './battle-render-services';
+import { GunpowderBashVisuals } from '../effects/skills/gunpowder-bash-visuals';
 import { bindStagePresentation } from '../stages/registry';
 import { bindBattleDamageNumbers } from '../damage-numbers/battle-damage-numbers';
 import { bindBattleFalconFlights } from '../sprites/battle-falcon-flights';
@@ -17,7 +18,10 @@ import { bindBattleSceneEffects } from './battle-scene-effects';
 import { bindBattleScene } from './battle-scene';
 
 /** 將同一組素材查詢與時間參數交給各圖層。建立場景前只組合工廠，不建立 WebGL 資源。 */
-export function bindBattleRenderer(services: BattleRenderServices) {
+export function bindBattleRenderer(
+  services: BattleRenderServices,
+  readFxQuality: () => BattleDisplaySettings['fxQuality'] = () => services.DEFAULT_PREFERENCES.fxQuality,
+) {
   const stages = bindStagePresentation(services);
   const battleDamageNumbers = bindBattleDamageNumbers(services);
   const battleFalconFlights = bindBattleFalconFlights(services);
@@ -26,6 +30,41 @@ export function bindBattleRenderer(services: BattleRenderServices) {
   const festivalVisuals = bindFestivalVisuals(services);
   const battleCastVisuals = bindBattleCastVisuals(services);
   const mageSkillVisuals = bindMageSkillVisuals(services);
+  const MageVisuals = mageSkillVisuals.MageSkillVisuals;
+  /** 在共用的技能呈現入口接收武器接觸後交付的火圈。 */
+  class BattleSkillVisuals extends MageVisuals {
+    private readonly gunpowderBash: GunpowderBashVisuals;
+
+    /** 與現有技能特效共用圖層及可見戰鬥時鐘。 */
+    constructor(...args: ConstructorParameters<typeof MageVisuals>) {
+      super(...args);
+      const [group, manifest, ground, camera] = args;
+      this.gunpowderBash = new GunpowderBashVisuals(group, ground, readFxQuality, camera, {
+        heat: services.resolveManifestFxTextureUrl(manifest, 'tex_bigbang'),
+        flame: services.resolveManifestFxTextureUrl(manifest, 'tex_ring_yellow'),
+      });
+    }
+
+    /** 火藥狂擊的落點在世界座標固定，其他技能交給原有視覺。 */
+    override add(...args: Parameters<InstanceType<typeof MageVisuals>['add']>): void {
+      const [event] = args;
+      if (event.fx === 'fx_gunpowder_bash') this.gunpowderBash.add(event.x, event.y, event.radius);
+      else if (event.fx === 'fx_gunpowder_bash_ignite') this.gunpowderBash.ignite(event.x, event.y, event.radius);
+      else super.add(...args);
+    }
+
+    /** 暫停時沿用技能呈現時鐘，透明度即時套用。 */
+    override update(dt: number, opacity: number): void {
+      super.update(dt, opacity);
+      this.gunpowderBash.update(dt, opacity);
+    }
+
+    /** 隨場景移除火圈及共用技能特效。 */
+    override dispose(): void {
+      this.gunpowderBash.dispose();
+      super.dispose();
+    }
+  }
   const mapTorchVisuals = bindMapTorchVisuals(services);
   const pageDamageNumberOptions = bindPageDamageNumberOptions(battleDamageNumbers);
   const battleMonsterVisuals = bindBattleMonsterVisuals(services, { ...stages, ...monsterGroundAura });
@@ -43,6 +82,7 @@ export function bindBattleRenderer(services: BattleRenderServices) {
     ...battleSceneEffects,
     ...battleCastVisuals,
     ...mageSkillVisuals,
+    MageSkillVisuals: BattleSkillVisuals,
     ...festivalVisuals,
     ...mapTorchVisuals,
   });

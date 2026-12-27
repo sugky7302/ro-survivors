@@ -10,6 +10,7 @@ import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
 import { VICTORY_LOOT_GRACE_SEC } from '../combat/battle-constants';
 import { BattlePickupKind } from '../events/loot';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import { GUNPOWDER_BASH_TRIAL_MS } from '../talents/gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleFinish = Pick<BattleSimulationContext,
@@ -22,6 +23,10 @@ type BattleFinish = Pick<BattleSimulationContext,
 
 /** 依戰況推進勝利等待與結算狀態。 */
 export function checkVictoryCondition(this: BattleFinish, dtMs: number): void {
+  if (this.config.gunpowderBashTrial && this.elapsedMs >= GUNPOWDER_BASH_TRIAL_MS) {
+    this.finishBattle(true, false);
+    return;
+  }
   if (this.config.isStory || this.endless) return;
   const allBossesSpawned = this.waveState.nextBossIndex >= this.waveState.script.bosses.length
     && !isFestivalRarePending(this.waveState.festivalRare);

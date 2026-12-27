@@ -1,4 +1,8 @@
 {
+  "gunpowderBash": {
+    "name": "火薬バッシュ",
+    "description": "バッシュが命中すると、敵の足元からマグナムブレイクの炎が広がる。"
+  },
   "echo": {
     "name": "残響共鳴",
     "description": {

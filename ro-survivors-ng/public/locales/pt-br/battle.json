@@ -1648,6 +1648,7 @@
     "spectralCross": "Cruz Espectral"
   },
   "damagePart": {
+    "gunpowderBash": "Golpe de Pólvora",
     "bolt": "Bolt",
     "centinela": "Sentinela",
     "combustion": "Combustão",

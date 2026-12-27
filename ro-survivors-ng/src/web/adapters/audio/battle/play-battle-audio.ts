@@ -55,6 +55,7 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
     void player.playSfx(url, {
       volume: event.volume ?? 1,
       ...timing,
+      ...(timing && event.afterContactMs !== undefined && { audibleAtMs: timing.audibleAtMs + event.afterContactMs }),
       ...(playbackRate !== undefined ? { playbackRate } : {}),
       ...(voiceKey !== undefined ? { voiceKey } : {}),
       ...(timing ? { limit: Math.min(2, event.limit ?? 2) } : event.limit !== undefined ? { limit: event.limit } : {}),

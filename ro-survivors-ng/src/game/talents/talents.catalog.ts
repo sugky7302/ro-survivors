@@ -1,4 +1,5 @@
 import { ADVANCED_TALENTS } from '../skills/advanced-skills.catalog';
+import { GUNPOWDER_BASH } from './gunpowder-bash';
 import branches from './data/talent-branches.data.json';
 import talents from './data/talents.data.json';
 import secondJobTalents from './data/second-job-talents.data.json';
@@ -23,6 +24,7 @@ for (const node of Object.values(standardNodes)) {
 /** 進階天賦使用各職業原樹右側的空欄，不與既有節點重疊。 */
 export const TALENT_CATALOG = {
   ...standardNodes,
+  [GUNPOWDER_BASH.id]: GUNPOWDER_BASH,
   'mage.2.echo': {
     id: 'mage.2.echo', job: 'mage', branch: 2, row: 0, col: 5, maxRank: 1,
     icon: 'mg_soulstrike', nameKey: 'talent.echo.name', descriptionKeys: ['talent.echo.description.1'],

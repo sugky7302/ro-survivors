@@ -1,4 +1,8 @@
 {
+  "gunpowderBash": {
+    "name": "Golpe de pólvora",
+    "description": "Cuando Golpe alcanza a un enemigo, una ola de Explosión Magnum brota bajo sus pies."
+  },
   "echo": {
     "name": "Resonancia de eco",
     "description": {
