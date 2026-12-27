@@ -20,6 +20,7 @@ import { readProgressValue } from '@web/adapters/save-game';
 import { ChatLog } from '@web/adapters/chat-log';
 import { ChatLogComponent } from '@web/ui/chat-log';
 import { battleChatSkill, recordBattleChat } from '../model/battle-chat-log';
+import { appendCompactNotices, compactNoticeChanges, type CompactNotice, type CompactNoticeSnapshot } from '../model/compact-notices';
 import type { AssetManifest } from '@web/adapters/assets';
 import type { PaperdollEquipmentLook } from '@renderer';
 import { CharacterRepository } from '@web/adapters/character';
@@ -54,7 +55,7 @@ import { dpsMemoryValue, dpsToggleNext, shouldAutoPause } from '../model/battle-
 import { newRunSettleId, towerContinueQueryParams, towerHudScoreText } from '../model/tower-display.rules';
 import {
   afterNextRender, AfterViewInit, ChangeDetectionStrategy, Component, HostListener, Injector, OnDestroy, ViewChild, computed, inject,
-  signal,
+  effect, signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { buildWarmupPickerView, pickerView } from '../model/progression/picker-view';
@@ -162,6 +163,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const next = this.readHudLayout();
     this.viewportWidth.set(this.document.defaultView?.innerWidth ?? 0);
     if ((next === 'desktop') !== (this.hudLayout() === 'desktop')) {
+      this.hudRef?.closeMenu();
+      this.pendingNotices.set([]);
+      this.noticeSnapshot = undefined;
       this.activeDrawer.set(null);
       this.closeStatsWindow();
     }
@@ -176,6 +180,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   protected readonly endlessView = signal<BattleEndlessState | null>(null);
   protected readonly hordeAnnouncement = signal(false);
+  private readonly pendingNotices = signal<readonly CompactNotice[]>([]);
+  protected readonly compactNotice = computed(() => {
+    const first = this.pendingNotices()[0];
+    if (!first || !this.compactHud() || this.activeDrawer() || this.hudRef?.menuVisible()
+      || this.picker() || this.dialogue() || this.phase() === BattlePhase.Paused) return undefined;
+    return first;
+  });
+  private noticeSnapshot?: CompactNoticeSnapshot;
   protected readonly chestCostNotice = signal<{ readonly have: number; readonly cost: number } | null>(null);
   /** 讀取目前塔樓倍速。 */
   protected towerSpeed(): TowerSpeed { return this.arena()?.towerSpeed() ?? 1; }
@@ -239,6 +251,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 讀取初始網址並在查詢條件改變時重建場次。 */
   async ngAfterViewInit(): Promise<void> {
+    // 選單和抽屜會蓋住提示。收起後重新計時，讓玩家能完整讀完同一則訊息。
+    effect(onCleanup => {
+      if (!this.compactNotice()) return;
+      const timer = setTimeout(() => this.pendingNotices.update(queue => queue.slice(1)), 2100);
+      onCleanup(() => clearTimeout(timer));
+    }, { injector: this.injector });
     void this.startBattle();
     this.querySub = this.route.queryParamMap.subscribe((params) => {
       if (!this.loadedOnce) {
@@ -320,6 +338,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         picker: this.picker() !== null,
       }),
       requestPause: () => {
+        if (this.hudRef?.closeMenu()) return;
         if (this.state?.phase !== BattlePhase.Paused && this.activeDrawer()) this.closeDrawer();
         else if (this.state?.phase !== BattlePhase.Paused && this.statsOpen()) this.closeStatsWindow();
         else this.togglePause();
@@ -370,6 +389,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 停止目前戰鬥並清除只屬於這一局的畫面與公告。 */
   private teardownBattle(options?: { readonly releaseContext?: boolean }): void {
+    this.hudRef?.closeMenu();
+    this.noticeSnapshot = undefined;
+    this.pendingNotices.set([]);
     clearTimeout(this.hordeAnnouncementTimer);
     this.hordeAnnouncementTimer = undefined;
     this.hordeAnnouncement.set(false);
@@ -671,10 +693,33 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const sample = this.panelClock.sample(state, immediate, this.statsOpen(), this.dpsVisible(), this.dpsView().elapsedSec);
     if (!sample) return;
     this.refreshStory();
-    this.hudView.set(this.buildHudView(state));
+    const view = this.buildHudView(state);
+    this.updateCompactNotices(view, state);
+    this.hudView.set(view);
     this.endlessView.set(state.endless ?? null);
     if (sample.stats) this.statView.set(this.buildStatView());
     if (sample.dps) this.dpsView.set(sample.dps);
+  }
+
+  /** 依正式局的道具格、劇情完成旗標和待選等級產生提示。切換版型時另建基準。 */
+  private updateCompactNotices(view: BattleHudView, state: BattleState): void {
+    if (!this.compactHud() || this.activeReplay()) return;
+    const current = {
+      slots: view.runItemSlotViews ?? [],
+      levels: state.player.bankMode ? state.player.bankedLevels : 0,
+      finished: this.story?.finished ?? false,
+    };
+    const previous = this.noticeSnapshot;
+    this.noticeSnapshot = current;
+    const changes = compactNoticeChanges(previous, current);
+    const messages: CompactNotice[] = [];
+    if (changes.quest) messages.push({ text: this.label('chat.system.quest') });
+    for (const item of changes.items) {
+      messages.push({ text: this.label('chat.system.itemCount', { item: this.label(item.nameKey), n: 1 }) });
+    }
+    if (changes.levels) messages.push({ text: `${this.label('hud.display.levelUps')} ${changes.levels}`, levelReminder: true });
+    const levelsChanged = previous?.levels !== current.levels;
+    if (messages.length || levelsChanged) this.pendingNotices.update(queue => appendCompactNotices(queue, messages, levelsChanged));
   }
 
   /** 顯示目前金額與開箱價格。再次觸發時沿用同一列並重啟顯示時間。 */
@@ -736,6 +781,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 切換唯一的窄版抽屜。模擬器照常步進。 */
   protected toggleDrawer(panel: BattleHudDrawer): void {
+    this.hudRef?.closeMenu();
     if (this.activeDrawer() === panel) {
       this.closeDrawer();
       return;
@@ -752,7 +798,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const focusInDrawer = this.document.activeElement?.closest('#battle-hud-drawer');
     this.activeDrawer.set(null);
     this.setStatsOpen(false);
-    if (panel === 'items' || focusInDrawer) this.document.querySelector<HTMLElement>(`[data-battle-panel="${panel}"]`)?.focus();
+    if (panel === 'items' || focusInDrawer) {
+      this.document.querySelector<HTMLElement>(panel === 'map' ? '.hud-quick-map' : '.hud-menu-toggle')?.focus();
+    }
   }
 
   /** 開關角色視窗；開啟時才向模擬器讀取最新分項。 */
@@ -839,6 +887,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 切換暫停。進入暫停時先發佈停止步進當下的 HUD 與 DPS。 */
   protected togglePause(): void {
     if (!this.simulator || !this.state || this.story?.dialogue || this.state.summary) return;
+    this.hudRef?.closeMenu();
     const wasPaused = this.state.phase === BattlePhase.Paused;
     this.state = this.simulator.setPaused(!wasPaused);
     if (!wasPaused && this.state.phase === BattlePhase.Paused) {

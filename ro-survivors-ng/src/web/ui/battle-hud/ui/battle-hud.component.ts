@@ -12,7 +12,7 @@ import {
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe } from '@web/adapters/locale';
-import { RoButtonDirective, RoQualityTooltipDirective } from '@web/ui/controls';
+import { RoQualityTooltipDirective } from '@web/ui/controls';
 import type { BattleHudView, PlayerStatusHudView } from '../model/battle-hud.view';
 import type { CooldownSample } from '../model/cooldown-progress';
 import { avatarHpBarTone, hpBarTone, playerBarSegments } from '../model/hp-bar-color';
@@ -31,9 +31,9 @@ const MAX_BOSS_ROWS = 6;
  */
 @Component({
   selector: 'battle-hud',
-  host: { '(document:click)': 'dismissItemsOutside($event)' },
+  host: { '(document:click)': 'dismissOutside($event)' },
   imports: [
-    NgTemplateOutlet, TranslatePipe, RoButtonDirective, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
+    NgTemplateOutlet, TranslatePipe, RoQualityTooltipDirective, BattleHudBottomBarComponent, BattleHudMinimapComponent,
     BattleHudStatsButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -317,23 +317,12 @@ const MAX_BOSS_ROWS = 6;
             </div>
           </aside>
         }
-        <nav class="hud-dock" [attr.aria-label]="'hud.drawer.navigation' | translate">
-          @for (panel of panels; track panel) {
-            @if (panel !== 'chat' || !replay()) {
-              <button roButton type="button" [attr.data-battle-panel]="panel"
-                [attr.aria-pressed]="drawer() === panel" [attr.aria-controls]="drawer() === panel ? 'battle-hud-drawer' : null"
-                [variant]="drawer() === panel ? 'primary' : 'default'" (click)="toggleDrawer.emit(panel)">
-                {{ ('hud.drawer.' + panel) | translate }}
-              </button>
-            }
-          }
-        </nav>
       }
       <battle-hud-bottom-bar
         [compact]="compact()"
-        [itemsOpen]="drawer() === 'items'"
-        (toggleItems)="toggleDrawer.emit('items')"
-        [class.compact-bottom]="compact()"
+        [drawer]="drawer()" [replay]="replay()" [menuOpen]="menuOpen()"
+        (menuToggle)="toggleMenu()" (panelToggle)="openPanel($event)"
+        [class.compact-bottom]="compact()" [class.has-boss]="bossRows().length > 0"
         [skills]="view().skills"
         [maxSkills]="view().maxSkills ?? 4"
         [runItemSlotViews]="view().runItemSlotViews"
@@ -365,16 +354,38 @@ export class BattleHudComponent {
   /** 關閉抽屜並由頁面還原操作焦點。 */
   readonly closeDrawer = output<void>();
 
-  /** 點擊道具抽屜外部時要求關閉，開關本身交由底部按鈕處理。 */
-  protected dismissItemsOutside(event: MouseEvent): void {
-    if (this.drawer() !== 'items') return;
+  /** 點擊戰場時收起選單或道具抽屜，不攔截移動輸入。 */
+  protected dismissOutside(event: MouseEvent): void {
     const target = event.target;
+    if (target instanceof Element && !target.closest('battle-hud-bottom-bar')) this.closeMenu();
+    if (this.drawer() !== 'items') return;
     if (target instanceof Element && !target.closest('#battle-hud-drawer, [data-battle-panel="items"]')) {
       this.closeDrawer.emit();
     }
   }
 
-  protected readonly panels = ['map', 'damage', 'status', 'quest', 'stats', 'chat'] as const;
+  protected readonly menuOpen = signal(false);
+  readonly menuVisible = this.menuOpen.asReadonly();
+
+  /** 切換戰鬥選單。詳情抽屜與選單只能顯示一個。 */
+  protected toggleMenu(): void {
+    if (this.drawer()) this.closeDrawer.emit();
+    this.menuOpen.update(open => !open);
+  }
+
+  /** 先收合選單，再交由戰鬥頁切換指定的抽屜。 */
+  protected openPanel(panel: BattleHudDrawer): void {
+    this.menuOpen.set(false);
+    this.toggleDrawer.emit(panel);
+  }
+
+  /** 收合選單並回報是否已處理返回操作，避免同時暫停戰鬥。 */
+  closeMenu(): boolean {
+    if (!this.menuOpen()) return false;
+    this.menuOpen.set(false);
+    return true;
+  }
+
   protected readonly mapZoom = signal(0);
   protected readonly managed = computed(() => this.layout() !== undefined);
   protected readonly compact = computed(() => this.managed() && this.layout() !== 'desktop');
