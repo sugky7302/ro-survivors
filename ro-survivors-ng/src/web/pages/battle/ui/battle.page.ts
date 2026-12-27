@@ -25,7 +25,7 @@ import type { PaperdollEquipmentLook } from '@renderer';
 import { CharacterRepository } from '@web/adapters/character';
 import { type Character, type CharacterLook, normalizeCharacter } from '@game/characters';
 import {
-  ACHIEVEMENT_STORAGE_KEY, completedAchievements, normalizeAchievements, type AchievementProgress,
+  ACHIEVEMENT_STORAGE_KEY, achievementArgs, completedAchievements, normalizeAchievements, type AchievementProgress,
 } from '@game/inventory';
 import { getRarityByIndex } from '@web/shared/rarity';
 import { getMonster } from '@game/monsters';
@@ -1098,7 +1098,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       if (!summary.cheat) {
         for (const achievement of completedAchievements(savedAchievements())) {
           if (!achievementsBefore.some(row => row.id === achievement.id)) {
-            this.chat.system('chat.system.achievement', { name: this.label(achievement.name) });
+            const args = achievementArgs(achievement, key => this.label(key),
+              id => this.translateMonsterName(getMonster(id)?.name ?? id));
+            this.chat.system('chat.system.achievement', { name: this.label(achievement.name, args) });
           }
         }
         if (this.story?.finished) this.chat.system('chat.system.quest');

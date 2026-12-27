@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import {
   ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_PERKS, ACHIEVEMENT_STORAGE_KEY,
-  cosmeticDefinition, achievementPoints, expeditionBanishAccess, buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement,
+  cosmeticDefinition, achievementArgs, achievementPoints, expeditionBanishAccess, buyAchievementPerk, completedAchievements, markAchievementsSeen, measureAchievement,
   normalizeAchievements, petAchievementInputs, unseenAchievements, type AchievementDefinition,
   type AchievementProgress, type PerkId, parsePetCollection, PET_STORAGE_KEY,
 } from '@game/inventory';
@@ -123,14 +123,7 @@ export class AchievementsComponent {
 
   /** 依目前語系展開成就條件中的怪物名稱與數值。 */
   protected localize(key: string, definition: AchievementDefinition): string {
-    const args: Record<string, string | number> = {};
-    for (const [name, value] of Object.entries(definition.vars)) {
-      if (value === undefined) continue;
-      if (typeof value === 'string') args[name] = this.translate.transform(value);
-      else if (typeof value === 'number') args[name] = value;
-      else if ('monsterId' in value) args[name] = this.monsterName(value.monsterId);
-      else args[name] = value.monsterIds.map((id) => this.monsterName(id)).join(', ');
-    }
+    const args = achievementArgs(definition, key => this.translate.transform(key), id => this.monsterName(id));
     return this.translate.transform(key, args);
   }
 

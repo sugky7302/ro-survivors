@@ -1,5 +1,5 @@
 export {
-  ACHIEVEMENT_CATALOG, achievementPoints, activeAchievementPerks,
+  ACHIEVEMENT_CATALOG, achievementArgs, achievementPoints, activeAchievementPerks,
   buyAchievementPerk, expeditionBanishAccess, completedAchievements, markAchievementsSeen, measureAchievement, normalizeAchievements,
   petAchievementInputs, progressionDyes, settleAchievementRun, unlockAchievementDye, unseenAchievements,
 } from './achievement.rules';
