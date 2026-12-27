@@ -685,7 +685,7 @@ export class BattleArenaSession {
     const assassinAt = assassinSounds.length ? this.battleSfx.nextImpactAtMs(performance.now()) : now;
     if (assassinSounds.length) {
       playBattleAudio(assassinSounds, { ...sound, playerImpact: false, critical: false,
-        audibleAtMs: assassinAt, impactAtMs: assassinAt, signal: this.driver.signal });
+        audibleAtMs: assassinAt, impactAtMs: assassinAt, allowLateTalentImpact: this.options.config.officialTalents, signal: this.driver.signal });
     }
     const ice = this.readyIceContact(frame.events, now);
     const presented = this.readyAssassinContact(ice, now, assassinAt, tick.renderDeltaMs);
@@ -706,7 +706,7 @@ export class BattleArenaSession {
     if (scene && (this.options.config.officialTalents || wizardTrial === 'thunderIceNeedle' || wizardTrial === 'doublePageChant')) {
       for (const cue of scene.drainWizardCues()) {
         void this.battleSfx.playSfx(cue, {
-          audibleAtMs: performance.now(), signal: this.driver.signal, limit: 1, volume: .84,
+          audibleAtMs: performance.now(), allowLateStart: this.options.config.officialTalents, signal: this.driver.signal, limit: 1, volume: .84,
         }).catch(() => undefined);
       }
     }
@@ -716,7 +716,8 @@ export class BattleArenaSession {
       // 受擊反打沒有預備時間，在盾破的影格立即起音。冰牢沿用原有的接觸排程。
       const iceTiming = impact.sound === 'talentIcePrisonImpact'
         ? { audibleAtMs: contactAt, impactAtMs: contactAt } : undefined;
-      playBattleAudio([impact], { ...sound, ...iceTiming, playerImpact: false, critical: false,
+      playBattleAudio([impact], { ...sound, ...iceTiming, allowLateTalentImpact: this.options.config.officialTalents,
+        playerImpact: false, critical: false,
         signal: this.driver.signal });
     }
     this.hooks.onPaint(state);

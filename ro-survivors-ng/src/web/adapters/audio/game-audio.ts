@@ -20,6 +20,7 @@ export class GameAudio {
   private bgm: HTMLAudioElement | null = null;
   private currentBgm: BgmId | null = null;
   private readonly preloadedSfx = new Map<string, Promise<ArrayBuffer | null>>();
+  private readonly earlyImpactSounds = new Set<string>();
   private readonly bufferCache = new Map<string, AudioBuffer>();
   private readonly sfxOnsets = new WeakMap<AudioBuffer, number>();
   private trialImpactMix = false;
@@ -108,6 +109,8 @@ export class GameAudio {
         this.gains.set(group, gain);
       }
       if (this.trialImpactMix) this.limitTrialSfx(this.ctx);
+      for (const url of this.earlyImpactSounds) void this.loadBuffer(url).catch(() => undefined);
+      this.earlyImpactSounds.clear();
     }
     this.resumeEffects();
     this.applyVolumes();
@@ -130,6 +133,7 @@ export class GameAudio {
   prepareTrialImpact(url: string): void {
     this.preloadSfx(url);
     if (this.ctx) void this.loadBuffer(url).catch(() => undefined);
+    else this.earlyImpactSounds.add(url);
   }
 
   /** 依輸出緩衝選擇可排程的起音時間，供特效與音效共用。靜音時立即呈現。 */
@@ -375,6 +379,7 @@ export class GameAudio {
     this.gains.clear();
     this.bufferCache.clear();
     this.preloadedSfx.clear();
+    this.earlyImpactSounds.clear();
   }
 
   /** 依失焦與音量偏好同步 HTML 音樂及 Web Audio 聲道。 */

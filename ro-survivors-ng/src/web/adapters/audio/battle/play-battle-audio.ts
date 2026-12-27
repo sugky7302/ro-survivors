@@ -15,6 +15,7 @@ interface BattleAudioFrame {
   readonly random?: () => number;
   readonly audibleAtMs?: number;
   readonly impactAtMs?: number;
+  readonly allowLateTalentImpact?: boolean;
   readonly maxDurationMs?: number;
   readonly signal?: AbortSignal;
 }
@@ -59,7 +60,7 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
     const knight = event.sound === 'talentTridentImpact' || event.sound === 'talentIronwallImpact';
     const impactTiming = impact && frame.impactAtMs !== undefined
       ? { audibleAtMs: knight ? frame.audibleAtMs : frame.impactAtMs, signal: frame.signal,
-          ...(knight && { allowLateStart: true }) } : undefined;
+          ...((knight || frame.allowLateTalentImpact) && { allowLateStart: true }) } : undefined;
     void player.playSfx(url, {
       volume: event.volume ?? 1,
       ...(frame.signal && { signal: frame.signal }),
