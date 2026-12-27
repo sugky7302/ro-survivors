@@ -142,6 +142,8 @@ export interface MutableMonsterStatuses {
   bleedTickMs: number;
   bleedSrc: string;
   chillMs?: number;
+  /** 冰晶牢限制行走的截止時間，與冰凍分開。 */
+  icePrisonUntilMs?: number;
   slowMs: number;
   slowFactor: number;
   blindMs: number;

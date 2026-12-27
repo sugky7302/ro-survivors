@@ -30,6 +30,10 @@ export interface SkillHitContext {
   readonly suppressEquipmentProcs?: true;
   /** 殘留冰霜轉換的箭只套用局內與裝備效果。 */
   readonly convertedBolt?: true;
+  /** 已選巫師天賦時保存自然冰箭施放序號，供第一枚實際命中辨識。 */
+  readonly wizardColdBoltCast?: number;
+  /** 試玩天賦的獨立傷害取樣種子，不消耗關卡與原招的亂數。 */
+  readonly wizardTalentRollSeed?: number;
   /** 一次自然普攻的首個命中或主投射物可觸發匠擊。 */
   readonly artisanStrikeRadiusFactor?: number;
 }

@@ -61,3 +61,5 @@ export * from './camera/plaza-camera';
 export * from './camera/plaza-labels';
 export { PlazaViewport, type PlazaNpcView, type ProjectedPlazaLabels } from './scene/plaza/plaza-viewport';
 export type { PlazaAppearance, PlazaPlayerPose } from './scene/plaza/plaza-actors';
+
+export { ICE_PRISON_PRESENTATION_MS, WIZARD_VISUAL_SOUNDS } from './effects/skills/wizard-talent-visuals';

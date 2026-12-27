@@ -1,4 +1,21 @@
 {
+  "wizardTrial": {
+    "hint": "El combate es automático. Al subir de nivel, abre las mejoras acumuladas para elegir una carta.",
+    "name": "Prueba de talentos de mago",
+    "choose": "Elige un talento para probar"
+  },
+  "icePrison": {
+    "name": "Prisión de cristal",
+    "description": "La Flecha de hielo levanta seis grupos de pilares de hielo que dañan e inmovilizan a los enemigos cercanos."
+  },
+  "thunderIceNeedle": {
+    "name": "Aguja de trueno",
+    "description": "La Flecha de hielo clava una aguja que conduce un rayo a través de una fila de enemigos."
+  },
+  "doublePageChant": {
+    "name": "Hechizo a dos páginas",
+    "description": "Al terminar de lanzar Descarga de Fuego, las dos páginas de un grimorio disparan al objetivo inicial y a la amenaza más cercana."
+  },
   "gunpowderBash": {
     "name": "Golpe de pólvora",
     "description": "Cuando Golpe alcanza a un enemigo, una ola de Explosión Magnum brota bajo sus pies."

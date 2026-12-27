@@ -1,3 +1,4 @@
+import { isWizardTrialTalent } from '@game/skills';
 import { DOCUMENT, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
 import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
@@ -301,8 +302,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.backToTownWithResumeFailure(wantsResume ? 'blocked' : null);
       return;
     }
-    const config = this.route.snapshot.data['gunpowderBashTrial'] === true
-      ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 } : baseConfig;
+    const wizardTalent = this.route.snapshot.data['wizardTalentsTrial'] === true ? query.get('talent') : null;
+    const config = isWizardTrialTalent(wizardTalent)
+      ? { ...baseConfig, wizardTalentsTrial: wizardTalent, seed: 4373 }
+      : this.route.snapshot.data['gunpowderBashTrial'] === true
+              ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 } : baseConfig;
 
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;

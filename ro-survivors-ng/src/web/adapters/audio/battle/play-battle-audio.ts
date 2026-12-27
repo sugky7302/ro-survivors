@@ -1,7 +1,7 @@
 import { GEM_PICKUP_SFX, ZENY_PICKUP_SFX, type BattleEvent } from '@game';
 import { resolveManifestSoundUrl, type AssetManifest } from '../../assets';
 import type { GameAudio } from '../game-audio';
-import { CRITICAL_HIT_SFX, criticalHitSoundUrls } from './battle-audio';
+import { CRITICAL_HIT_SFX, criticalHitSoundUrls, TALENT_IMPACT_SFX } from './battle-audio';
 import type { CumulativeHitPitch } from './cumulative-hit-pitch';
 
 /** 一次呈現所需的播放能力。輸入事件保留物件身分，供連擊依施放群組配對。 */
@@ -14,6 +14,7 @@ interface BattleAudioFrame {
   readonly critical: boolean;
   readonly random?: () => number;
   readonly audibleAtMs?: number;
+  readonly impactAtMs?: number;
   readonly maxDurationMs?: number;
   readonly signal?: AbortSignal;
 }
@@ -41,20 +42,25 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
   let gems = 0;
   let coins = 0;
   for (const event of events) {
-    if (event.type !== 'sfx' || !manifest) continue;
+    if (event.type !== 'sfx') continue;
     const gem = event.sound === GEM_PICKUP_SFX.sound && event.minIntervalMs === GEM_PICKUP_SFX.minIntervalMs;
     const coin = event.sound === ZENY_PICKUP_SFX.sound && event.minIntervalMs === ZENY_PICKUP_SFX.minIntervalMs;
     if ((gem && gems >= GEM_PICKUP_SFX.limit) || (coin && coins >= ZENY_PICKUP_SFX.limit)) continue;
-    const url = resolveManifestSoundUrl(manifest, event.sound);
+    const impactById: Readonly<Record<string, string | undefined>> = TALENT_IMPACT_SFX;
+    const impact = impactById[event.sound];
+    const url = impact ?? (manifest && resolveManifestSoundUrl(manifest, event.sound));
     if (!url || contactSounds?.has(url)) continue;
     contactSounds?.add(url);
     if (gem) gems++;
     if (coin) coins++;
     const voiceKey = gem ? 'gem-pickup' : coin ? 'zeny-pickup' : event.voiceKey;
     const playbackRate = hitRates?.get(event);
+    // 合成樣本已依畫面安排撞擊與火焰尾段，沿用取消訊號並保留完整音長。
+    const impactTiming = impact && frame.impactAtMs !== undefined
+      ? { audibleAtMs: frame.impactAtMs, signal: frame.signal } : undefined;
     void player.playSfx(url, {
       volume: event.volume ?? 1,
-      ...timing,
+      ...(impactTiming ?? timing),
       ...(timing && event.afterContactMs !== undefined && { audibleAtMs: timing.audibleAtMs + event.afterContactMs }),
       ...(playbackRate !== undefined ? { playbackRate } : {}),
       ...(voiceKey !== undefined ? { voiceKey } : {}),

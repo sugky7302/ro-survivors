@@ -128,7 +128,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.multiTargetRules && { multiTargetRules: 1 as const }),
       ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
       ...((this.skillAtomsRules || hasActiveTree) && {
-        skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree || !!this.waveState.fieldRoute),
+        skillAtomState: this.captureSkillAtoms(activeBosses, activePickups, hasActiveTree || !!this.waveState.fieldRoute || !!this.config.wizardTalentsTrial),
       }),
       bossTreeRules: BOSS_TREE_RULES, bossTreeState: this.bossAttacks.captureTreeDirector(this.elapsedMs),
       ...(this.stageRampRules && { stageRampRules: 1 as const }),
