@@ -6,6 +6,7 @@ const shellName = namespace + '-shell-' + version;
 const assetsName = namespace + '-assets-' + version;
 const shellEntry = new URL('index.html', scope).href;
 const assetRoot = new URL('assets/', scope).href;
+const hdRoot = new URL('hd/', scope).href;
 const splashRoot = new URL('splash/', scope).href;
 const showcaseRoot = new URL('showcase/', scope).href;
 const fontRoot = new URL('fonts/', scope).href;
@@ -267,6 +268,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(caches.open(shellName).then(async (cache) => await cache.match(shellEntry) ?? fetch(request)));
   } else if (worldArt.has(url.href) || /^expansion\/maps\/[a-z0-9_]+\/minimap\.png$/.test(url.pathname.slice(scope.pathname.length))) {
     event.respondWith(cacheFetch(shellName, request));
+  } else if (url.href.startsWith(hdRoot) && url.pathname.endsWith('.webp')) {
+    // 版本包含在圖示路徑中。只快取畫面已要求的圖示，不加入啟動預載。
+    event.respondWith(cacheFetch(assetsName, request));
   } else if (url.href.startsWith(assetRoot)) {
     const index = url.pathname.endsWith('/assets/manifest.json') ||
       url.pathname.endsWith('/assets/personal-cosmetics/catalog.json');

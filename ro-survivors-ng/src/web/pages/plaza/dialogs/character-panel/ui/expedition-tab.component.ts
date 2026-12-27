@@ -6,12 +6,12 @@ import { expeditionTalents, validTalentLoadout, type Character } from '@game/cha
 import { previewExpedition, resolveExpedition, type ExpeditionSelection } from '@game/equipment';
 import type { AccountStash } from '@game/inventory';
 import { TranslatePipe, TranslateService, type TranslationArgs } from '@web/adapters/locale';
-import { RoButtonDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 
 /** 編輯角色的出征草稿。父面板保存跨頁草稿，只有套用會提交。 */
 @Component({
   selector: 'ro-expedition-tab',
-  imports: [TranslatePipe, RoButtonDirective],
+  imports: [TranslatePipe, RoButtonDirective, RoItemIconDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expedition-tab.component.html',
   styleUrl: './expedition-tab.component.css',

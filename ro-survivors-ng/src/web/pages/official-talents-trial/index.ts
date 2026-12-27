@@ -4,9 +4,10 @@ import { encodeRunSnapshot, runSnapshotKey } from '@game';
 import { CHARACTER_STORAGE_KEY } from '@game/characters';
 import { ACCOUNT_STASH_STORAGE_KEY } from '@game/inventory';
 import { DIFFICULTY_STORAGE_KEY } from '@game/stages';
+import { officialTalentIconSource } from '@web/adapters/assets';
 import { TranslatePipe } from '@web/adapters/locale';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
-import { RoButtonDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 import {
   createOfficialTrialScenario, OFFICIAL_TRIAL_JOBS, OFFICIAL_TRIAL_PATH, OFFICIAL_TRIAL_STAGE,
   type OfficialTrialJob,
@@ -21,7 +22,7 @@ const LAST_SELECTION_KEY = 'official-trial.last-selection';
 /** 讓試玩者選擇合成角色與天賦，再走正式的續玩及升級選卡。 */
 @Component({
   selector: 'app-official-talents-trial',
-  imports: [RoButtonDirective, TranslatePipe],
+  imports: [RoButtonDirective, RoItemIconDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="ro-window">
@@ -39,8 +40,9 @@ const LAST_SELECTION_KEY = 'official-trial.last-selection';
         <fieldset>
           <legend>{{ 'talent.wizardTrial.choose' | translate }}</legend>
           @for (card of cards[job()].cards; track card.id) {
-            <label>
+            <label class="talent-option">
               <input name="trial-talent" type="radio" [checked]="selection() === card.id" (change)="selection.set(card.id)">
+              <img [roItemIcon]="talentIcon(card.id)" width="32" height="32" alt="">
               <span>
                 <strong>{{ card.nameKey | translate }}</strong>
                 <small>{{ card.descriptionKey | translate }}</small>
@@ -78,6 +80,7 @@ const LAST_SELECTION_KEY = 'official-trial.last-selection';
       min-height: 44px; padding: .55rem; border: 1px solid var(--ro-border);
       border-radius: var(--radius-btn); background: var(--ro-surface); cursor: pointer;
     }
+    .talent-option { grid-template-columns: auto auto minmax(0, 1fr); }
     label:has(input:checked) {
       border-color: var(--ro-blue-2); background: var(--ro-selected); box-shadow: inset 3px 0 var(--ro-blue-2);
     }
@@ -92,6 +95,7 @@ export class OfficialTalentsTrialPage {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   protected readonly jobs = JOBS;
   protected readonly cards = OFFICIAL_TRIAL_JOBS;
+  protected readonly talentIcon = officialTalentIconSource;
   protected readonly job = signal(JOBS.find(id => id === this.storage.read(LAST_JOB_KEY)) ?? 'knight');
   protected readonly selection = signal(this.storage.read(LAST_SELECTION_KEY) ?? this.cards[this.job()].cards[0].id);
   protected readonly failed = signal(false);

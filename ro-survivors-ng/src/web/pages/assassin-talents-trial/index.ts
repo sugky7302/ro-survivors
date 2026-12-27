@@ -9,7 +9,7 @@ import { TranslatePipe } from '@web/adapters/locale';
 import { RunProgress } from '@web/adapters/run-progress';
 import { SETTINGS_KEY } from '@web/adapters/player-settings';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
-import { RoButtonDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 
 export const ASSASSIN_TRIAL_PATH = 'dev/assassin-talents';
 const LAST_TRIAL = 'ro-survivors.assassin-trial.v1';
@@ -27,7 +27,7 @@ export function resetAssassinTrial(storage: StoragePort): void {
 /** 選定個別天賦後進入正式戰鬥及首級三選一。 */
 @Component({
   selector: 'app-assassin-talents-trial',
-  imports: [RoButtonDirective, TranslatePipe],
+  imports: [RoButtonDirective, RoItemIconDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main>
@@ -35,7 +35,7 @@ export function resetAssassinTrial(storage: StoragePort): void {
       <div role="group" [attr.aria-label]="'talent.assassinTrial' | translate">
         @for (id of ids; track id) {
           <button type="button" class="talent" [attr.aria-pressed]="selection() === id" (click)="selection.set(id)">
-            <img [src]="'talent-icons/' + id + '.png'" width="38" height="38" alt="">
+            <img [roItemIcon]="'talent-icons/' + id + '.png'" width="38" height="38" alt="">
             <span>
               <strong>{{ 'talent.' + talents[id].key + '.name' | translate }}</strong>
               <small>{{ 'talent.' + talents[id].key + '.description' | translate }}</small>

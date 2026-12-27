@@ -15,10 +15,10 @@ import {
   talentRarity,
   type TalentAllocationMap,
 } from '@game/skills';
-import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
+import { AssetManifestService, officialTalentIconSource, resolveManifestIconUrl } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { QUALITY_ORDER, qualityColors } from '@web/shared/quality-colors';
-import { RoButtonDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 
 /** 天賦節點操作模式的可用值。 */
 export const TalentBoardMode = {
@@ -54,7 +54,7 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
 @Component({
   selector: 'ro-talent-tree-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, RoButtonDirective],
+  imports: [TranslatePipe, RoButtonDirective, RoItemIconDirective],
   host: { '[class.character]': 'appearance() === "character"' },
   template: `
     <div #talentIntro class="intro" tabindex="-1">
@@ -101,7 +101,7 @@ function talentTagKeys(node: TalentNodeDefinition): string[] {
           [attr.aria-pressed]="card.active" [disabled]="card.disabled"
           (click)="choose($event, card.id, card.active)" (contextmenu)="refund($event, card.id)">
           <span class="heading">
-            @if (card.icon) { <img [src]="card.icon" alt="" loading="lazy" /> }
+            @if (card.icon) { <img [roItemIcon]="card.icon" [roTalentId]="card.id" alt="" loading="lazy" /> }
             <b>{{ card.name | translate }}</b>
             @if (appearance() === 'character') {
               <span class="status">{{ (card.active ? 'talent.pool.selected' :
@@ -266,7 +266,7 @@ export class TalentTreeBoardComponent {
       const missing = this.hasShield() !== null && ((node.needsShield && !this.hasShield()) ||
         (node.weapons?.length && (!weapon || !node.weapons.includes(weapon))));
       const cost = talentCost(node);
-      return { id: node.id, rarity: talentRarity(node), missing, name: node.nameKey, icon: this.branchIconUrl(node.icon), active, disabled,
+      return { id: node.id, rarity: talentRarity(node), missing, name: node.nameKey, icon: officialTalentIconSource(node.id) ?? this.branchIconUrl(node.icon), active, disabled,
         tags: talentTagKeys(node), cost, shortfall: active ? 0 : Math.max(0, cost - remaining), text: talentCardText(node) };
     });
   });

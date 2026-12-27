@@ -54,7 +54,7 @@
 <ng-template #skillCard let-card>
   <details class="wk-skill" [attr.data-sk]="card.id" [attr.data-wiki-entry]="card.id">
     <summary class="wk-skill-head">
-      <img [src]="iconUrl(card.icon)" alt="" width="24" height="24" />
+      <img [roItemIcon]="iconUrl(card.icon)" alt="" width="24" height="24" />
       <b>{{ card.name | translate }}</b>
       <small class="wk-skill-source">
         {{ ('wiki.flow.' + card.source) | translate }}

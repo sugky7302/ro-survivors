@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '../item-icon.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { AssetManifestService, resolveManifestItemIconUrl } from '@web/adapters/assets';
 
@@ -12,6 +13,7 @@ export type GearIconSize = (typeof GearIconSize)[keyof typeof GearIconSize];
 
 /** 各介面共用的裝備圖示與品質框。可互動的父元素負責提供無障礙名稱。 */
 @Component({
+  imports: [RoItemIconDirective],
   selector: 'ro-gear-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

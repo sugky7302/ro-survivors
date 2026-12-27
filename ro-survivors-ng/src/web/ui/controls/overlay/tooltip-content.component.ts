@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '../item-icon.directive';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RoGearIconComponent } from '../gear-icon/gear-icon.component';
 import { DetailFooterComponent } from '../detail-footer.component';
@@ -7,7 +8,7 @@ import type { QualityTooltipContent } from './overlay.types';
 /** 共用品質提示的標頭、能力、逐孔圖示與裝備分數。呼叫端管理提示的開合和定位。 */
 @Component({
   selector: 'ro-tooltip-content',
-  imports: [DetailFooterComponent, StatDeltaRowsComponent, RoGearIconComponent],
+  imports: [RoItemIconDirective, DetailFooterComponent, StatDeltaRowsComponent, RoGearIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let tip = content();
@@ -18,7 +19,7 @@ import type { QualityTooltipContent } from './overlay.types';
       <div class="tooltip-heading" [class.detail]="tip.body">
         @if (gearItemId != null) {
           <ro-gear-icon [itemId]="gearItemId" [quality]="tip.quality" size="small" />
-        } @else if (tip.body?.icon; as icon) { <img [src]="icon" alt="" [class.quality-icon]="tip.quality != null" [attr.data-quality]="tip.quality" /> }
+        } @else if (tip.body?.icon; as icon) { <img [roItemIcon]="icon" alt="" [class.quality-icon]="tip.quality != null" [attr.data-quality]="tip.quality" /> }
         <div [class.gear-heading]="gearScore">
           <div class="tooltip-title" [class.quality-name]="tip.quality != null" [attr.data-quality]="tip.quality">{{ tip.title }}@if (tip.body?.quantity != null) {<span class="tooltip-qty">×{{ tip.body?.quantity }}</span>}</div>
           @if (gearScore) { <span class="detail-badge">{{ gearScore }}</span> }

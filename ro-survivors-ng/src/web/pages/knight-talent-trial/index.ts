@@ -7,7 +7,7 @@ import { DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY } from '@game/stages';
 import { TranslatePipe } from '@web/adapters/locale';
 import { SETTINGS_KEY } from '@web/adapters/player-settings';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
-import { RoButtonDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 
 export const KNIGHT_TRIAL_PATH = 'dev/knight-talents';
 const characterId = 'knight-talent-trial';
@@ -43,7 +43,7 @@ function prepareTrial(storage: StoragePort, weaponId: number): void {
 /** 選定一張試玩卡後才建立新角色，並交由正式戰鬥頁啟動。 */
 @Component({
   selector: 'app-knight-talent-trial',
-  imports: [RoButtonDirective, TranslatePipe],
+  imports: [RoButtonDirective, RoItemIconDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main>
@@ -51,7 +51,7 @@ function prepareTrial(storage: StoragePort, weaponId: number): void {
       <div class="choices">
         @for (trial of trials; track trial.id) {
           <button roButton type="button" [attr.aria-pressed]="selected() === trial" (click)="selected.set(trial)">
-            <img [src]="'talent-icons/' + trial.icon + '.svg'" width="42" height="42" alt="">
+            <img [roItemIcon]="'talent-icons/' + trial.icon + '.svg'" width="42" height="42" alt="">
             {{ trial.nameKey | translate }}
           </button>
         }

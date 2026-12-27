@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import { FIELD_MINIS, FIELD_MVP_SEC } from '@game/stages';
 import { SpecialRegionComponent } from '../../special-dungeons';
 import { FestivalOfferingsComponent } from '../../festival';
@@ -135,7 +136,7 @@ function stageLoot(entry: WorldEntry, id: string, expandedContent: boolean): rea
 @Component({
   selector: 'ro-stage-select-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SpecialRegionComponent, FestivalOfferingsComponent, HuntSourcesComponent, AdventureGoalComponent, WorldMapComponent, RoGearIconComponent, RoQualityTooltipDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyCardsComponent, DifficultyOptionsComponent, RoTabsComponent, TranslatePipe],
+  imports: [RoItemIconDirective, SpecialRegionComponent, FestivalOfferingsComponent, HuntSourcesComponent, AdventureGoalComponent, WorldMapComponent, RoGearIconComponent, RoQualityTooltipDirective, RoExpeditionWindowComponent, RoSpritePreviewComponent, RoButtonDirective, DifficultyCardsComponent, DifficultyOptionsComponent, RoTabsComponent, TranslatePipe],
   templateUrl: './stage-select-dialog.component.html',
   styleUrl: './stage-select-dialog.component.css',
 })

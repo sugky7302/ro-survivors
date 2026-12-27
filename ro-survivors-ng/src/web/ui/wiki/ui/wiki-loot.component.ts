@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ACHIEVEMENT_PERKS } from '@game/inventory';
 import {
@@ -32,7 +33,7 @@ const ITEM_GROUPS = [
 @Component({
   selector: 'ro-wiki-loot',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [RoItemIconDirective, TranslatePipe],
   templateUrl: './wiki-loot.component.html',
   styleUrl: './wiki-loot.component.css',
 })

@@ -13,7 +13,7 @@ import { DEFAULT_PREFERENCES } from '@web/adapters/player-settings';
 import {
   loadPaperdollBodyAndHead, loadPaperdollEquipment,
   loadSpriteAsset, resolveManifestFxTextureUrl,
-  resolveManifestIconUrl, resolveManifestItemIconUrl, resolveManifestMapUrl, resolveManifestSpritePath,
+  resolveHdItemIcon, resolveManifestIconUrl, resolveManifestItemIconUrl, resolveManifestMapUrl, resolveManifestSpritePath,
   sampleStrAnimation, selectEquipmentAttackAction, sharedStrLoader, strAnimationDuration,
 } from '@web/adapters/assets';
 import { formatTranslation } from '@web/adapters/locale';
@@ -42,6 +42,7 @@ const renderServices = {
   loadPaperdollEquipment,
   loadSpriteAsset,
   resolveManifestFxTextureUrl,
+  resolveHdItemIcon,
   resolveManifestIconUrl,
   resolveManifestItemIconUrl,
   resolveManifestMapUrl,

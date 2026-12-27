@@ -189,11 +189,11 @@ it('單機創角直接開放跆拳、忍者與神槍手', async () => {
   const swordsmanBtn = root.querySelector<HTMLButtonElement>('#cc-jobs button[data-job="swordsman"]')!;
   const taekwonBtn = root.querySelector<HTMLButtonElement>('#cc-jobs button[data-job="taekwon"]')!;
 
-  expect(swordsmanBtn.querySelector('img')?.getAttribute('src')).toBe('assets/icons/sm_bash.png');
+  expect(swordsmanBtn.querySelector('img')?.getAttribute('src')).toBe('hd/skills/v1/sm_bash.webp');
   expect(swordsmanBtn.classList.contains('locked')).toBe(false);
   expect(swordsmanBtn.querySelector('.job-lock')).toBeNull();
 
-  expect(taekwonBtn.querySelector('img')?.getAttribute('src')).toBe('assets/icons/tk_stormkick.png');
+  expect(taekwonBtn.querySelector('img')?.getAttribute('src')).toBe('hd/skills/v1/tk_stormkick.webp');
   for (const job of ['taekwon', 'ninja', 'gunslinger'] as const) {
     const button = root.querySelector<HTMLButtonElement>(`#cc-jobs button[data-job="${job}"]`)!;
     expect(button.getAttribute('aria-disabled')).toBeNull();

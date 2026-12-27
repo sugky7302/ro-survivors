@@ -67,7 +67,7 @@
       <header>
         <div class="card-id">
           <span class="icon-slot">
-            @if (icons()[skill.id]; as icon) { <img [src]="icon" alt="" /> }
+            @if (icons()[skill.id]; as icon) { <img [roItemIcon]="icon" alt="" /> }
           </span>
           <div class="skill-meta">
             <b>{{ skill.name | translate }}</b>

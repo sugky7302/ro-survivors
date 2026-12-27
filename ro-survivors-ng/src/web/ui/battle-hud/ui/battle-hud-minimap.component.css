@@ -128,3 +128,10 @@
   inline-size: 44px;
   block-size: 44px;
 }
+
+.minimap:has(.drawer-zoom) .ro-title {
+  background: var(--hud-heading);
+  color: var(--hud-ink);
+  text-shadow: none;
+}
+.minimap:has(.drawer-zoom) #minimap-coords { color: inherit; }

@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import {
   afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, ElementRef, inject,
   input, signal, viewChild,
@@ -37,7 +38,7 @@ let nextTooltipId = 0;
 /** 暫停與結算共用的戰利品圖示和詳細提示。 */
 @Component({
   selector: 'ro-summary-loot',
-  imports: [RoGearIconComponent, TranslatePipe, RoQualityTooltipDirective, RoTooltipContentComponent],
+  imports: [RoItemIconDirective, RoGearIconComponent, TranslatePipe, RoQualityTooltipDirective, RoTooltipContentComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.data-mode]': 'mode()' },
   template: `
@@ -57,7 +58,7 @@ let nextTooltipId = 0;
                 @if (gearItemId != null) {
                   <ro-gear-icon class="loot-gear-icon" [itemId]="gearItemId" [quality]="item.gearTooltip?.quality" />
                 } @else {
-                  @if (item.icon) { <img [attr.data-quality]="item.quality" [src]="item.icon" alt="" /> }
+                  @if (item.icon) { <img [attr.data-quality]="item.quality" [roItemIcon]="item.icon" alt="" /> }
                 }
               </button>
             }

@@ -8,7 +8,7 @@ import { TranslatePipe } from '@web/adapters/locale';
 import { RunProgress } from '@web/adapters/run-progress';
 import { SETTINGS_KEY } from '@web/adapters/player-settings';
 import { LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
-import { RoButtonDirective } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 
 export const WIZARD_TRIAL_PATH = 'dev/wizard-talents';
 const TRIAL_STAGE = 'byalan';
@@ -33,7 +33,7 @@ function resetWizardTrial(storage: StoragePort): void {
 /** 先指定想試的卡，再由正式戰鬥頁建立關卡及升級手牌。 */
 @Component({
   selector: 'app-wizard-talents-trial',
-  imports: [RoButtonDirective, TranslatePipe],
+  imports: [RoButtonDirective, RoItemIconDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="ro-window">
@@ -45,7 +45,7 @@ function resetWizardTrial(storage: StoragePort): void {
             <label>
               <input type="radio" name="talent" [value]="card.id" [checked]="selected() === card.id"
                 (change)="selected.set(card.id)">
-              <img [src]="card.icon" alt="" width="36" height="36">
+              <img [roItemIcon]="card.icon" alt="" width="36" height="36">
               <span>
                 <strong>{{ 'talent.' + card.id + '.name' | translate }}</strong>
                 <small>{{ 'talent.' + card.id + '.description' | translate }}</small>
