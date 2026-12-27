@@ -115,7 +115,7 @@ test('升級卡的大字及外圈標記階級，內文對底色至少 4.5:1', ()
 test('戰鬥與寶箱道具等級對各品質的淺色底與深色底均達 4.5:1', () => {
   const styles = path.join(root, 'src/web/shared/styles');
   const primitives = readFileSync(path.join(styles, 'ro-primitives.css'), 'utf8');
-  const rules = primitives.match(/\.run-slot :is\(\.lvl, \.run-refine\)\s*\{([^}]+)\}/)?.[1];
+  const rules = primitives.match(/:where\(battle-hud, level-up-picker\) \.run-slot :is\(\.lvl, \.run-refine\)\s*\{([^}]+)\}/)?.[1];
   assert.ok(rules);
   assert.match(rules, /color: var\(--ro-text\);/);
   assert.match(rules, /background-color: light-dark\(var\(--quality-bg, var\(--ro-field\)\), var\(--ro-field\)\);/);
