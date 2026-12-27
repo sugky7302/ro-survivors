@@ -1,4 +1,52 @@
 {
+  "officialTrial": {
+    "title": "Prueba de talentos de expedición",
+    "all": "Los tres talentos",
+    "allHint": "Los dos primeros ya están activos. Elige el tercero en la pantalla de mejora del combate.",
+    "switch": "Cambiar talento",
+    "error": "No se ha podido iniciar la prueba. Vuelve a elegir."
+  },
+  "redShadow": {
+    "name": "Sombra roja",
+    "description": "Los críticos del ataque básico con katar invocan una sombra roja que persigue a un enemigo debilitado. También se activa tras seis segundos de ataques sin críticos."
+  },
+  "venomFangs": {
+    "name": "Colmillos venenosos",
+    "description": "El primer impacto de Cuchillo venenoso levanta una hilera de colmillos y adelanta un pulso de veneno. Requiere Diente sombrío."
+  },
+  "crossSonic": {
+    "name": "Sónico cruzado",
+    "description": "Golpe sónico invoca dos dobles que ejecutan ocho cortes cruzados."
+  },
+  "ironwallBash": {
+    "name": "Golpe de muro férreo",
+    "description": "Golpe fuerte alza un escudo que contraataca con fragmentos al recibir un golpe. Si sigue intacto, se rompe con el siguiente Golpe fuerte."
+  },
+  "tridentPierce": {
+    "name": "Estocada tridente",
+    "description": "El tercer golpe de Perforar crea dos lanzas de sombra que dañan e inmovilizan brevemente a los enemigos de los lados. Si no encuentran a nadie, golpean al objetivo principal."
+  },
+  "wizardTrial": {
+    "hint": "El combate es automático. Al subir de nivel, abre las mejoras acumuladas para elegir una carta.",
+    "name": "Prueba de talentos de mago",
+    "choose": "Elige un talento para probar"
+  },
+  "icePrison": {
+    "name": "Prisión de cristal",
+    "description": "La Flecha de hielo levanta seis grupos de pilares de hielo que dañan e inmovilizan a los enemigos cercanos."
+  },
+  "thunderIceNeedle": {
+    "name": "Aguja de trueno",
+    "description": "La Flecha de hielo clava una aguja que conduce un rayo a través de una fila de enemigos."
+  },
+  "doublePageChant": {
+    "name": "Hechizo a dos páginas",
+    "description": "Al terminar de lanzar Descarga de Fuego, las dos páginas de un grimorio disparan al objetivo inicial y a la amenaza más cercana."
+  },
+  "gunpowderBash": {
+    "name": "Golpe de pólvora",
+    "description": "Cuando Golpe alcanza a un enemigo, una ola de Explosión Magnum brota bajo sus pies."
+  },
   "echo": {
     "name": "Resonancia de eco",
     "description": {

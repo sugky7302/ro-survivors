@@ -2,7 +2,7 @@
 
 import { PASSIVE_SKILL_SPECS } from '@game/skills';
 import { type SkillTooltipData } from '@web/ui/skill';
-import { resolveManifestIconUrl, resolveManifestItemIconUrl, type AssetManifest } from '@web/adapters/assets';
+import { officialTalentIconSource, resolveManifestIconUrl, resolveManifestItemIconUrl, type AssetManifest } from '@web/adapters/assets';
 import { type BattlePickerChoice, BattlePickerChoiceKind, getActiveSkillSpec } from '@game/stages';
 import { type BattlePlayerState } from '@game';
 
@@ -38,6 +38,9 @@ export function resolvePickerCardIcon(
   manifest: AssetManifest | null,
   player?: Pick<BattlePlayerState, 'jobId' | 'weaponItemId'>,
 ): string {
+  const talent = choice.kind === BattlePickerChoiceKind.Talent ? officialTalentIconSource(choice.targetId) : null;
+  if (talent) return talent;
+  if (choice.icon.startsWith('talent-icons/')) return choice.icon;
   const isSkill = choice.kind === BattlePickerChoiceKind.NewSkill ||
     choice.kind === BattlePickerChoiceKind.UpgradeSkill || choice.kind === BattlePickerChoiceKind.Passive;
   const basic = choice.targetId.startsWith('atk_');

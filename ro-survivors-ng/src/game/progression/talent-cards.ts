@@ -7,6 +7,9 @@ import { isPoolTalent, talentCost, talentRarity } from '../talents/talent.rules'
 import type { RuntimeSkillSlot } from '../skills/skill-execution-host';
 import type { WeaponType } from '../items/item-identifiers';
 import type { BattlePickerChoice } from './picker-state';
+import { officialTalentCard, officialTalentTrigger } from './official-talent-cards';
+
+export { gunpowderBashCard, hasGunpowderBashSkills } from './gunpowder-bash-card';
 
 /** 節點的指定技能；通用節點回傳 undefined。 */
 function nodeTarget(node: { mod?: { skill?: string }; learn?: string; start?: { skill?: string } } | undefined): string | undefined {
@@ -18,6 +21,8 @@ function nodeTarget(node: { mod?: { skill?: string }; learn?: string; start?: { 
  * 指定單一技能者比對名稱，`elem:` 比對元素標籤；沒指定者比對節點的 `tags`，沒有標籤則不限技能。
  */
 export function talentBranchFits(talentId: string, skillId: string): boolean {
+  const trigger = officialTalentTrigger(talentId);
+  if (trigger) return trigger === skillId;
   const node = TALENT_CATALOG[talentId];
   if (!node) return false;
   const spec = ACTIVE_SKILL_SPECS[skillId];
@@ -49,6 +54,11 @@ export function talentCards(
   const elements = new Set(eligibleSkills.filter(s => !s.isBasic).map(s => ACTIVE_SKILL_SPECS[s.id]?.element));
   for (const [id, paid] of Object.entries(plan.talentPool)) {
     if (plan.pickedTalents?.[id]) continue;
+    const official = officialTalentCard(plan, id, eligibleSkills);
+    if (official) {
+      cards.push(official);
+      continue;
+    }
     const node = TALENT_CATALOG[id];
     if (!node || !isPoolTalent(node) || talentCost(node) !== paid) continue;
     if (node.needsShield && !shield || node.weapons?.length && (!weapon || !node.weapons.includes(weapon))) continue;

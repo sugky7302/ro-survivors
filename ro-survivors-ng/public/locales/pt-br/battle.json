@@ -1648,6 +1648,18 @@
     "spectralCross": "Cruz Espectral"
   },
   "damagePart": {
+    "tridentPierce": "Estocada tridente",
+    "ironwallBash": "Golpe da muralha de ferro",
+    "crossSonic": "Sônico cruzado",
+    "venomFangs": "Presas venenosas",
+    "venomFangsPoison": "Presas venenosas",
+    "redShadowCrit": "Sombra vermelha",
+    "redShadowFallback": "Sombra vermelha",
+    "redShadowDemo": "Sombra vermelha",
+    "icePrison": "Prisão de cristal",
+    "thunderIceNeedle": "Agulha do trovão",
+    "doublePageChant": "Conjuração de duas páginas",
+    "gunpowderBash": "Golpe de Pólvora",
     "bolt": "Bolt",
     "centinela": "Sentinela",
     "combustion": "Combustão",

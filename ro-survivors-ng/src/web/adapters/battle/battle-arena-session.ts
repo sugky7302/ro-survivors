@@ -17,7 +17,7 @@ import {
   type AssetManifest,
 } from '@web/adapters/assets';
 import {
-  type PaperdollEquipmentLook, CELL_SIZE, criticalMonsterHitTier, hasPlayerImpact, BattleInterpolation,
+  type PaperdollEquipmentLook, CELL_SIZE, ICE_PRISON_PRESENTATION_MS, WIZARD_VISUAL_SOUNDS, criticalMonsterHitTier, hasPlayerImpact, BattleInterpolation,
   interpolateStoryFrame,
 } from '@renderer';
 import type { BgmId, GameAudio } from '@web/adapters/audio';
@@ -27,9 +27,9 @@ import { ORBIT_CAMERA, type Point as Point2 } from '@engine';
 import type { TranslateService, Translator } from '@web/adapters/locale';
 import type { WalkGrid } from '@engine';
 import {
-  CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS, playBattleAudio, resolveBattleBgmTrack,
+  ASSASSIN_IMPACT_SFX, isAssassinImpactSound, CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS, playBattleAudio, resolveBattleBgmTrack, TALENT_IMPACT_SFX,
 } from '@web/adapters/audio/battle';
-import { BattleScene } from './lib/battle-visuals';
+import { createBattleScene, type BattleScene } from './lib/battle-visuals';
 import type { BattleSceneDamageNumberOptions, MeleeContactPose } from '@renderer';
 import {
   canBattleClickMove, computeBattleClickPath, findClickWarp, resolveBattleMoveInput,
@@ -51,6 +51,8 @@ export interface BattleArenaMountOptions {
   readonly replay?: LocalTowerReplay;
   readonly debugEvents: boolean;
   readonly damageNumbers: BattleSceneDamageNumberOptions;
+  /** 只供隔離開發路由在續玩後、準備畫面前配置場景。 */
+  readonly prepareTrialBattle?: (simulator: BattleSimulator, isWalkable: (x: number, y: number) => boolean) => void;
 }
 
 /** 頁面提供視窗狀態，並處理每一步和影格的外部副作用。 */
@@ -89,6 +91,12 @@ export interface BattleArenaHooks {
   prepareTranslations(): Promise<unknown>;
 }
 
+/** 找出隨接觸畫面交付的樣板音效，避免同一事件提早播放。 */
+function isPaintedTalentSound(event: BattleEvent): boolean {
+  return event.type === 'sfx' && (event.sound === 'talentIcePrisonImpact' ||
+    event.sound === 'talentTridentImpact' || event.sound === 'talentIronwallImpact');
+}
+
 /** 宿主所持有的 WebGL 畫布、疊層與提示節點。 */
 export interface BattleArenaCanvasElements {
   readonly canvas: HTMLCanvasElement;
@@ -108,6 +116,8 @@ export function bindBattleSceneTranslator(
 export class BattleArenaSession {
   private readonly events = new SessionEvents();
   private readonly melee = new MeleeContactTimeline();
+  private readonly pendingAssassinContacts: { readonly atMs: number; readonly events: readonly BattleEvent[] }[] = [];
+  private pendingIceContact?: { readonly atMs: number; readonly events: readonly BattleEvent[] };
   private readonly driver = new GameSessionDriver();
   private readonly interpolation = new BattleInterpolation();
   private readonly cumulativeHitPitch = new CumulativeHitPitch();
@@ -157,7 +167,7 @@ export class BattleArenaSession {
     private readonly translate: Pick<TranslateService, 'translate'>,
   ) {
     this.activeReplay.set(options.replay ?? null);
-    this.recordSeed = options.replay?.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+    this.recordSeed = options.replay?.seed ?? options.config.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
     if (!options.replay && options.config.stageId === 'endless') {
       this.recorder = new TowerRecorder(this.recordSeed, Date.now(), SIMULATION_HZ);
     }
@@ -193,6 +203,8 @@ export class BattleArenaSession {
     this.driver.dispose();
     this.events.clear();
     this.melee.clear();
+    this.pendingIceContact = undefined;
+    this.pendingAssassinContacts.length = 0;
     this.battleSfx.resetSfx();
     this.input = null;
     this.scene?.dispose(options);
@@ -212,6 +224,26 @@ export class BattleArenaSession {
     const manifest = await fetchAssetManifest();
     if (this.driver.signal.aborted) return;
     this.manifest = manifest;
+    const job = config.character.promotion ?? config.character.job;
+    const officialWizard = config.officialTalents && job === 'wizard';
+    const officialImpacts = config.officialTalents && (job === 'assassin' ? [
+      TALENT_IMPACT_SFX.talentCrossSonicImpact, TALENT_IMPACT_SFX.talentCrossSonicFinale,
+      TALENT_IMPACT_SFX.talentVenomFangsImpact, TALENT_IMPACT_SFX.talentRedShadowImpact,
+    ] : job === 'knight' ? [TALENT_IMPACT_SFX.talentGunpowderImpact,
+      TALENT_IMPACT_SFX.talentTridentImpact, TALENT_IMPACT_SFX.talentIronwallImpact]
+      : officialWizard ? [TALENT_IMPACT_SFX.talentIcePrisonImpact, ...Object.values(WIZARD_VISUAL_SOUNDS)] : []);
+    if (officialImpacts) for (const url of officialImpacts) this.battleSfx.prepareTrialImpact(url);
+    const talentImpact = config.assassinTrial ? TALENT_IMPACT_SFX[ASSASSIN_IMPACT_SFX[config.assassinTrial]] :
+      config.gunpowderBashTrial ? TALENT_IMPACT_SFX.talentGunpowderImpact :
+      config.wizardTalentsTrial === 'icePrison' ? TALENT_IMPACT_SFX.talentIcePrisonImpact :
+      config.knightTalentTrial === 'trident' ? TALENT_IMPACT_SFX.talentTridentImpact :
+      config.knightTalentTrial === 'ironwall' ? TALENT_IMPACT_SFX.talentIronwallImpact : undefined;
+    if (talentImpact) this.battleSfx.prepareTrialImpact(talentImpact);
+    if (config.assassinTrial === 'cross_sonic') this.battleSfx.prepareTrialImpact(TALENT_IMPACT_SFX.talentCrossSonicFinale);
+    const wizardSounds = config.wizardTalentsTrial === 'thunderIceNeedle'
+      ? [WIZARD_VISUAL_SOUNDS.needleIce, WIZARD_VISUAL_SOUNDS.needleThunder]
+      : config.wizardTalentsTrial === 'doublePageChant' ? [WIZARD_VISUAL_SOUNDS.pageFlip, WIZARD_VISUAL_SOUNDS.pageCast] : [];
+    for (const sound of wizardSounds) this.battleSfx.prepareTrialImpact(sound);
     for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
     const battleSounds = new Set([
       'hit_sword', 'ef_hit2', 'attack_dagger',
@@ -250,10 +282,13 @@ export class BattleArenaSession {
     if (this.driver.signal.aborted) return;
     const canvas = this.elements.canvas;
     const size = map ? { width: map.width * CELL_SIZE, height: map.height * CELL_SIZE } : undefined;
-    const scene = new BattleScene(
+    const scene = createBattleScene(
+      () => this.preferences().fxQuality,
       canvas, manifest, mapId, this.options.damageNumbers, size, undefined,
       this.elements.monsterHpCanvas, this.elements.multiCastNotice,
     );
+    if (officialWizard || config.wizardTalentsTrial === 'icePrison' || config.wizardTalentsTrial === 'thunderIceNeedle') scene.preloadIcePrison();
+    if (officialWizard || config.wizardTalentsTrial === 'doublePageChant') scene.preloadDoublePage();
     scene.playNativeMonsterSound = (sound) => {
       if (this.driver.signal.aborted || this.battleSfx.muted) return;
       const url = resolveManifestSoundUrl(manifest, sound);
@@ -289,7 +324,9 @@ export class BattleArenaSession {
     }, snapshot);
     this.baseInitConfig = base;
     this.simulator = simulator;
-    this.state = initialState;
+    const prepareTrialBattle = this.options.prepareTrialBattle;
+    prepareTrialBattle?.(simulator, (x, y) => scene.isWalkable(x, y));
+    this.state = prepareTrialBattle ? simulator.getState() : initialState;
     if (replay) this.playback = new TowerPlayback(replay, simulator, base, initialState);
     this.lastCheckpoint = this.state.wave.elapsedMs;
     if (story) this.events.captureStoryStep(simulator, story);
@@ -302,10 +339,13 @@ export class BattleArenaSession {
     await Promise.all([
       scene.setPlayerLook(config.character.look, parts, pet, hasHunterFalcon(config.character)),
       scene.prepareMonsters(state),
+      config.assassinTrial || config.officialTalents && job === 'assassin' ? scene.preloadAssassinTalents() : undefined,
       this.hooks.prepareTranslations(),
       theme ? scene.setTerrainTheme(theme).catch(() => undefined) : undefined,
     ]);
     if (this.driver.signal.aborted || this.scene !== scene) return;
+    if (config.knightTalentTrial === 'ironwall' || config.officialTalents && job === 'knight') scene.preloadIronwall(state);
+    if (config.knightTalentTrial === 'trident' || config.officialTalents && job === 'knight') scene.preloadTrident(state);
     scene.render(state, [], this.story?.frame, { deltaMs: 0, speed: 1 });
     this.visible.set(true);
     this.hooks.onAppearance(manifest, config.character, parts);
@@ -644,16 +684,98 @@ export class BattleArenaSession {
     for (const contact of frame.audio) {
       playBattleAudio(contact.events, { ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier) });
     }
+    const assassinSounds = frame.events.filter(event =>
+      event.type === 'sfx' && isAssassinImpactSound(event.sound));
+    const assassinAt = assassinSounds.length ? this.battleSfx.nextImpactAtMs(performance.now()) : now;
+    if (assassinSounds.length) {
+      playBattleAudio(assassinSounds, { ...sound, playerImpact: false, critical: false,
+        audibleAtMs: assassinAt, impactAtMs: assassinAt, allowLateTalentImpact: this.options.config.officialTalents, signal: this.driver.signal });
+    }
+    const ice = this.readyIceContact(frame.events, now);
+    const presented = this.readyAssassinContact(ice, now, assassinAt, tick.renderDeltaMs);
+    const needle = frame.events.some(event => event.type === 'fx' && event.fx === 'fx_trial_thunder_ice_needle');
+    const immediateAudio = frame.events.filter(event => event.type !== 'sfx' ||
+      (!isPaintedTalentSound(event) && !isAssassinImpactSound(event.sound) &&
+        !(needle && event.sound === 'ef_lightbolt' && event.volume === .66)));
     if (frame.events.length) {
-      playBattleAudio(frame.events, {
+      playBattleAudio(immediateAudio, {
         ...sound, playerImpact,
         critical: frame.events.some(event => !legacyMeleeFeedback.has(event) && criticalMonsterHitTier(event)),
       });
-      this.hooks.onPresentationEvents(state, frame.events);
     }
+    if (presented.length) this.hooks.onPresentationEvents(state, presented);
     if (this.driver.signal.aborted) return;
-    if (scene) this.paintScene(scene, state, frame.events, tick, now, speed, frame.pose);
+    if (scene) this.paintScene(scene, state, presented, tick, now, speed, frame.pose);
+    const wizardTrial = this.options.config.wizardTalentsTrial;
+    if (scene && (this.options.config.officialTalents || wizardTrial === 'thunderIceNeedle' || wizardTrial === 'doublePageChant')) {
+      for (const cue of scene.drainWizardCues()) {
+        void this.battleSfx.playSfx(cue, {
+          audibleAtMs: performance.now(), allowLateStart: this.options.config.officialTalents, signal: this.driver.signal, limit: 1, volume: .84,
+        }).catch(() => undefined);
+      }
+    }
+    for (const impact of presented) {
+      if (impact.type !== 'sfx' || !isPaintedTalentSound(impact)) continue;
+      const contactAt = performance.now();
+      // 受擊反打沒有預備時間，在盾破的影格立即起音。冰牢沿用原有的接觸排程。
+      const iceTiming = impact.sound === 'talentIcePrisonImpact'
+        ? { audibleAtMs: contactAt, impactAtMs: contactAt } : undefined;
+      playBattleAudio([impact], { ...sound, ...iceTiming, allowLateTalentImpact: this.options.config.officialTalents,
+        playerImpact: false, critical: false,
+        signal: this.driver.signal });
+    }
     this.hooks.onPaint(state);
+  }
+
+  /** 延後接觸回饋以配合輸出緩衝。傷害與擊殺已由本幀的模擬結算。 */
+  private readyAssassinContact(events: readonly BattleEvent[], now: number, atMs: number, frameMs: number): readonly BattleEvent[] {
+    if (!this.options.config.assassinTrial && !this.options.config.officialTalents) return events;
+    const pending = this.pendingAssassinContacts;
+    const released: BattleEvent[] = [];
+    // 取最靠近起音的影格。卡頓時預覽最多 16 ms，以免刀光提早過多。
+    const frameEdge = now + Math.min(16, frameMs / 2);
+    while (pending[0] && pending[0].atMs <= frameEdge) released.push(...pending.shift()!.events);
+    if (atMs <= now) return released.length ? [...released, ...events] : events;
+
+    const hits = events.filter((event): event is Extract<BattleEvent, { type: 'damage' }> => event.type === 'damage' &&
+      (event.part === 'crossSonic' || event.part === 'venomFangs' || event.part === 'venomFangsPoison' ||
+        event.part?.startsWith('redShadow.') === true));
+    const impact: BattleEvent[] = [];
+    for (const event of events) {
+      const fx = event.type === 'fx' && (event.fx === 'fx_cross_sonic' || event.fx === 'fx_red_shadow' ||
+        event.fx === 'fx_venom_fangs' || event.fx === 'fx_venom_fangs_burst');
+      const collapse = event.type === 'monster_die' && hits.some(hit => hit.x === event.x && hit.y === event.y);
+      if (fx || collapse || (event.type === 'damage' && hits.includes(event))) impact.push(event);
+      else released.push(event);
+    }
+    // 兩次接觸相距很短時仍按模擬順序顯示，避免音訊時鐘微幅抖動造成倒序。
+    pending.push({ atMs, events: impact });
+    return released;
+  }
+
+  /** 將已完成的冰牢畫面與配音排進同一個呈現影格。模擬時刻照常推進。 */
+  private readyIceContact(events: readonly BattleEvent[], now: number): readonly BattleEvent[] {
+    if (this.options.config.wizardTalentsTrial !== 'icePrison' && !this.options.config.officialTalents) return events;
+    const ready = this.pendingIceContact;
+    const due = ready !== undefined && ready.atMs <= now;
+    if (due) this.pendingIceContact = undefined;
+    if (!events.some(event => event.type === 'fx' && event.fx === 'fx_trial_ice_prison')) {
+      return due ? [...ready.events, ...events] : events;
+    }
+
+    const released = due ? [...ready.events] : [];
+    const impacts: BattleEvent[] = [];
+    const struck = events.filter((event): event is Extract<BattleEvent, { type: 'damage' }> =>
+      event.type === 'damage' && event.part === 'icePrison');
+    for (const event of events) {
+      const ice = event.type === 'fx' && (event.fx === 'fx_trial_ice_prison' || event.fx === 'fx_trial_ice_prison_enemy');
+      const sound = event.type === 'sfx' && event.sound === 'talentIcePrisonImpact';
+      const collapse = event.type === 'monster_die' && struck.some(hit => hit.x === event.x && hit.y === event.y);
+      if (ice || sound || (event.type === 'damage' && event.part === 'icePrison') || collapse) impacts.push(event);
+      else released.push(event);
+    }
+    this.pendingIceContact = { atMs: now + ICE_PRISON_PRESENTATION_MS, events: impacts };
+    return released;
   }
 
   /** 讓接觸時間軸與場景沿用相同的重播及戰鬥倍速。 */

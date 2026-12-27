@@ -2,17 +2,24 @@ import { HD_TALENT_ALIASES } from './hd-talent-aliases.generated';
 import { HD_EQUIPMENT_IDS } from './hd-equipment.generated';
 import { HD_SKILL_ICONS } from './hd-skills.generated';
 
-const officialTalents = new Map([
-  ['gunpowder-bash.png', 'gunpowder_bash'],
-  ['trident-pierce.svg', 'trident_pierce'],
-  ['ironwall-bash.svg', 'ironwall_bash'],
-  ['cross_sonic.png', 'cross_sonic'],
-  ['venom_fangs.png', 'venom_fangs'],
-  ['red_shadow.png', 'red_shadow'],
-  ['ice-prison.png', 'ice_prison'],
-  ['thunder-ice-needle.png', 'thunder_ice_needle'],
-  ['double-page-chant.png', 'double_page_chant'],
+const officialTalentIcons = new Map([
+  ['knight.0.gunpowder_bash', 'gunpowder-bash.png'],
+  ['knight.1.trident_pierce', 'trident-pierce.svg'],
+  ['knight.0.ironwall_bash', 'ironwall-bash.svg'],
+  ['cross_sonic', 'cross_sonic.png'],
+  ['venom_fangs', 'venom_fangs.png'],
+  ['red_shadow', 'red_shadow.png'],
+  ['icePrison', 'ice-prison.png'],
+  ['thunderIceNeedle', 'thunder-ice-needle.png'],
+  ['doublePageChant', 'double-page-chant.png'],
 ]);
+const officialTalentFiles = new Set(officialTalentIcons.values());
+
+/** 以正式天賦 ID 取得共用圖源。宿主交給圖示指令載入高清圖，失敗時仍有舊圖。 */
+export function officialTalentIconSource(id: string): string | null {
+  const file = officialTalentIcons.get(id);
+  return file ? 'talent-icons/' + file : null;
+}
 
 /**
  * 從標準小圖路徑取得按需載入的高清圖。自訂路徑與卡片沿用原圖。
@@ -23,8 +30,10 @@ export function resolveHdItemIcon(original: string, talentId?: string): string |
   if (item && HD_EQUIPMENT_IDS.has(Number(item[1]))) return 'hd/items/v2/' + item[1] + '.webp';
 
   if (original.startsWith('talent-icons/')) {
-    const id = officialTalents.get(original.slice('talent-icons/'.length));
-    return id ? 'hd/talents/v1/' + id + '.webp' : null;
+    const file = original.slice('talent-icons/'.length);
+    return officialTalentFiles.has(file)
+      ? 'hd/talents/v1/' + file.replace(/\.(?:png|svg)$/, '').replaceAll('-', '_') + '.webp'
+      : null;
   }
 
   const skill = /^assets\/icons\/([\w-]+)\.png$/.exec(original);

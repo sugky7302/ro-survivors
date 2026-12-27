@@ -31,6 +31,7 @@ import { findClusterSpot, type ClusterSpot } from '../combat/cluster-targeting';
 import { executeSecondJobSkill } from './second-job-casts';
 import {
   createDamageNumberSeries,
+  isNaturalWizardCast,
   type RuntimeSkillSlot,
   type SkillExecutionHost,
   type SkillGroundCast,
@@ -195,7 +196,8 @@ export function executeActiveSkill(
         conePct: reg?.conePct ?? 0,
         splashRadius: (baseValue('splash') ?? reg?.slamRadius ?? spec.splash ?? 0) * host.stats.areaMult * eff.areaFactor,
         splashPct: spec.splashPct ?? 0.6,
-        feedbackDelayMs: !slot.isBasic && spec.tags.includes(SkillTag.Melee) ? MELEE_HIT_FEEDBACK_MS : 0,
+        feedbackDelayMs: !slot.isBasic && spec.tags.includes(SkillTag.Melee) && !host.meleeContact?.gunpowderBash
+          ? MELEE_HIT_FEEDBACK_MS : 0,
       } : undefined,
       orbit: spec.type === SkillType.Orbit ? {
         count: skillPrimaryCount(spec, eff.countBonus),
@@ -354,7 +356,8 @@ function castSingle({
     : baseValue('splash') ?? reg?.slamRadius ?? spec.splash ?? 0;
   const splashRadius = splash * host.stats.areaMult * eff.areaFactor;
   const hitSet = new Set<number>(targets.map((t) => t.id));
-  const feedbackDelayMs = !slot.isBasic && spec.tags.includes(SkillTag.Melee) ? MELEE_HIT_FEEDBACK_MS : 0;
+  const feedbackDelayMs = !slot.isBasic && spec.tags.includes(SkillTag.Melee) && !host.meleeContact?.gunpowderBash
+    ? MELEE_HIT_FEEDBACK_MS : 0;
   /** 近戰命中特效與延後的命中音效一同送出。 */
   const emitImpact = (x: number, y: number, radius: number, fx: string, durationMs: number): void => {
     const show = () => {
@@ -399,7 +402,7 @@ function castSingle({
         fromY: host.playerY,
       });
       const impact = frostDiver ? target : hitCenter;
-      emitImpact(impact.x, impact.y, 44, `fx_${spec.id}`, frostDiver ? 1000 : 320);
+      if (!host.meleeContact?.gunpowderBash) emitImpact(impact.x, impact.y, 44, `fx_${spec.id}`, frostDiver ? 1000 : 320);
       if (spec.id === 'arcane_shot' && target.id === primary.id) {
         host.applyArcanePull?.(hitCenter, 140 * host.stats.areaMult * eff.areaFactor, computeSkillPower(spec, host.derived));
       }
@@ -722,6 +725,8 @@ function castMulti({
   const coldBolt = spec.id === 'coldbolt';
   const lightningBolt = spec.id === 'lightning';
   const castIndex = slot.casts;
+  const natural = isNaturalWizardCast(host.skillHitContext);
+  const wizardColdBolt = coldBolt && host.trackWizardColdBolt && natural;
   // 流星先覆蓋所有已選目標，再按原順序追擊。其他飛行技能維持每個目標各自發射。
   const followUp = host.starSkillRules && spec.id === 'falling_star' && pool.length < totalTargets;
   const eachSelectedTarget = !followUp && (groupedFlight || targetOverride || multiTargetBonus !== 0);
@@ -735,6 +740,7 @@ function castMulti({
     : undefined;
 
   host.emitSkillCast(spec.id, dx / len, dy / len, true);
+  if (fireBolt && natural) host.onWizardFireBoltCast?.(first, castIndex);
   // 原作雷擊聲在落地播放。新版把它當作出手聲，命中仍播放撞擊變體。
   if (spec.sound && !fireBolt && !coldBolt) {
     if (lightningBolt) host.emitSfx(spec.sound, skillCastVolume(spec.sound, 0.4), 3);
@@ -794,6 +800,7 @@ function castMulti({
           targetId: hit.id,
           rawDamage: rawDamage * 0.5 ** repeat,
           ...(numberSeries && { numberSeries }),
+          ...(wizardColdBolt && { hitContext: { wizardColdBoltCast: castIndex } }),
           skillId: spec.id,
           isBasic: false,
           element: spec.element,

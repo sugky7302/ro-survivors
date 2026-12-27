@@ -34,12 +34,13 @@ export function skillCardKind(nextLevel: number): SkillCardKind {
  */
 export function rollTalentCard(
   slot: RuntimeSkillSlot, plan: ExpeditionPlan, skills: readonly RuntimeSkillSlot[],
-  weapon: WeaponType | undefined, shield: boolean, rng: () => number,
+  weapon: WeaponType | undefined, shield: boolean, rng: () => number, banned?: ReadonlySet<string>,
 ): BattlePickerChoice | undefined {
   if (!acceptsSkillTalents(plan, slot.id)) return undefined;
   const pool = talentCards(plan, skills, weapon, shield).filter(card =>
     // 武器類天賦沒有專屬技能，可出現在任何一招的天賦輪。
-    TALENT_CATALOG[card.targetId]?.weapons?.length || talentBranchFits(card.targetId, slot.id));
+    (!plan.officialTalents || !banned?.has(card.targetId)) &&
+    (TALENT_CATALOG[card.targetId]?.weapons?.length || talentBranchFits(card.targetId, slot.id)));
   return pool.length ? pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))] : undefined;
 }
 

@@ -1,9 +1,10 @@
+import { isWizardTrialTalent } from '@game/skills';
 import { DOCUMENT, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
 import { ArenaPanelClock, buildHudView, buildStatView, type BattleViewContext } from '@web/ui/arena-panels';
 import { BattleArenaCanvasComponent } from '@web/ui/game-canvas';
 import {
-  BattleSessionHost, BossPracticeStore, pageDamageNumberOptions, battlePortraitUrl, type BattleScene,
+  BattleSessionHost, BossPracticeStore, pageDamageNumberOptions, battlePortraitUrl, type BattleScene, type BattleArenaMountOptions,
 } from '@web/adapters/battle';
 import {
   type BattleEndlessState, type BattleInitConfig, type BattlePickerState, type BattleSimulator,
@@ -30,6 +31,7 @@ import {
 } from '@game/inventory';
 import { getRarityByIndex } from '@web/shared/rarity';
 import { getMonster } from '@game/monsters';
+import { isAssassinTrialId } from '@game';
 import {
   findLocalTowerReplay, removeOutdatedTowerReplays, readTowerSpeed, saveLocalTowerReplay, writeTowerSpeed,
 } from '@web/adapters/storage/tower';
@@ -63,6 +65,8 @@ import { toSummaryView } from '../model/summary/summary-view';
 import { buildGoalLines } from '../model/summary/goal-lines';
 import { goalNameKey, goalRunChange, sameGoal, type GoalChange } from '@game/stages';
 import { AdventureGoalRepository } from '@web/adapters/adventure-goals';
+
+declare const ngDevMode: boolean | undefined;
 
 /** DPS 面板開關的本機鍵，原作 `px="ro-survivors.dps-open"`。 */
 const DPS_OPEN_KEY = 'ro-survivors.dps-open';
@@ -311,14 +315,26 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (snapshot) this.returnHub = resolveRunReturnHub(stageId, snapshot.returnHub);
     this.towerFloorMode = stageId === 'endless' && requestedFloor !== undefined && requestedFloor > 1;
     this.towerSaveUsedFlag = stageId === 'endless' && resume;
-    const config = battleConfig(
+    const baseConfig = battleConfig(
       this.storage, roster, character, stageId,
       this.difficulty.load(true), query.get('incense') === '1', resume, requestedFloor, replay ? RunMode.Replay : RunMode.Expedition,
     );
-    if (!config) {
+    if (!baseConfig) {
       this.backToTownWithResumeFailure(wantsResume ? 'blocked' : null);
       return;
     }
+    const trial = query.get('trial');
+    const knightTalentTrial = this.route.snapshot.data['knightTalentTrial'] === true &&
+      (trial === 'trident' || trial === 'ironwall') ? trial : undefined;
+    const wizardTalent = this.route.snapshot.data['wizardTalentsTrial'] === true ? query.get('talent') : null;
+    const trialTalent = query.get('talent');
+    const assassinTrial = this.route.snapshot.data['assassinTrial'] === true && isAssassinTrialId(trialTalent) ? trialTalent : undefined;
+    const config: typeof baseConfig = assassinTrial ? { ...baseConfig, assassinTrial, seed: 4373 } : isWizardTrialTalent(wizardTalent)
+      ? { ...baseConfig, wizardTalentsTrial: wizardTalent, seed: 4373 }
+      : this.route.snapshot.data['gunpowderBashTrial'] === true
+        ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 }
+        : knightTalentTrial ? { ...baseConfig, knightTalentTrial, seed: 4373 }
+          : { ...baseConfig, ...(!baseConfig.isStory && !baseConfig.training && { officialTalents: true as const }) };
 
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;
@@ -329,6 +345,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       ...(replay && { replay }),
       debugEvents: this.debugEvents,
       damageNumbers: pageDamageNumberOptions,
+      ...((typeof ngDevMode === 'undefined' || ngDevMode) && {
+        prepareTrialBattle: this.route.snapshot.data['prepareTrialBattle'] as BattleArenaMountOptions['prepareTrialBattle'],
+      }),
     }, {
       readOverlays: () => ({
         reward: this.reward() !== null,

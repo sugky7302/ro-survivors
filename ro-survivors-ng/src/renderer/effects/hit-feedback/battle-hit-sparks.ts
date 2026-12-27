@@ -137,14 +137,27 @@ export class BattleHitSparks {
   }
 }
 
-/** 提亮使用原始 RGB 的怪物貼圖。化光可用大於 1 的值疊加亮度。 */
+// 負值讓冰牢覆霜。一般閃白與化光仍使用非負值，沿用相同的實例欄位。
+export const MONSTER_HIT_COLOR = /* glsl */ `
+  vec3 monsterHitColor(vec4 source, float signal) {
+    if (signal < 0.0) {
+      float shade = dot(source.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 frost = mix(vec3(0.42, 0.48, 0.63), vec3(0.89, 0.96, 1.0), sqrt(clamp(shade, 0.0, 1.0)));
+      float rim = smoothstep(0.06, 0.7, fwidth(source.a));
+      return mix(mix(source.rgb, frost, 0.64), vec3(0.89, 0.97, 1.0), rim * 0.42);
+    }
+    return mix(source.rgb, vec3(1.0), min(1.0, signal)) + max(0.0, signal - 1.0);
+  }
+`;
+
+/** 使用原始貼圖覆霜與閃白。化光可用大於 1 的值疊加亮度。 */
 export function monsterFlashUniform(material: THREE.MeshBasicMaterial): { value: number } {
   const flash = { value: 0 };
   material.onBeforeCompile = (shader) => {
     shader.uniforms['monsterHitFlash'] = flash;
-    shader.fragmentShader = 'uniform float monsterHitFlash;\n' + shader.fragmentShader.replace(
+    shader.fragmentShader = MONSTER_HIT_COLOR + 'uniform float monsterHitFlash;\n' + shader.fragmentShader.replace(
       '#include <color_fragment>',
-      '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), min(1.0, monsterHitFlash)) + max(0.0, monsterHitFlash - 1.0);',
+      '#include <color_fragment>\ndiffuseColor.rgb = monsterHitColor(diffuseColor, monsterHitFlash);',
     ).replace('#include <colorspace_fragment>', '');
   };
   return flash;

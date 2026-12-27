@@ -150,7 +150,17 @@ export interface SkillExecutionHost {
   readonly skillHitContext?: SkillHitContext;
   /** 單次直接近戰施放的呈現資料，僅由共用接觸入口提供。 */
   readonly meleeContact?: MeleeContact;
+  /** 啟用狂擊武器接觸資料，讓盾在落槌時立起。 */
+  readonly ironwallBash?: true;
+  /** 局內已選連動且雙技能可用時，依火圈涵蓋數選取狂擊目標。 */
+  readonly gunpowderBashTargets?: SkillExecutionHost['findNearestEnemies'];
+  /** 需要辨別自然冰箭的命中批次時才開啟。 */
+  readonly trackWizardColdBolt?: true;
+  /** 自然火箭完成詠唱時通知第二頁。不接收回音與追加施放。 */
+  onWizardFireBoltCast?(target: SkillTargetRef, castIndex: number): void;
   readonly rng: () => number;
+  /** 開發試玩的自然施放替換。回傳未定義時照常施放。 */
+  castTrialSkill?(slot: RuntimeSkillSlot, host: SkillExecutionHost): boolean | undefined;
   /** 登記自然普攻，並在匠擊就緒時回傳本擊的半徑倍率。 */
   registerArtisanAttack?(): number | undefined;
 
@@ -292,4 +302,10 @@ export interface ExpeditionClock {
   actionMs: number;
   cooldownMs: number;
   retryMs?: number;
+}
+
+/** 只有玩家自然詠唱可以驅動巫師天賦。 */
+export function isNaturalWizardCast(context: SkillHitContext | undefined): boolean {
+  return !context?.copy && !context?.extraEcho && !context?.triggerOrigin && !context?.convertedBolt &&
+    !context?.suppressEquipmentProcs;
 }

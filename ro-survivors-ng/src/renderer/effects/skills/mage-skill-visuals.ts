@@ -1223,8 +1223,25 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       }
     }
 
+    /** 基礎技能圖層沒有刺客專屬管線。 */
+    async preloadAssassinTalents(_renderer: THREE.WebGLRenderer, _scene: THREE.Scene): Promise<void> {}
+
+    /** 基礎圖層沒有冰牢素材。天賦圖層可覆寫預載。 */
+    preloadIcePrison(): void {}
+
+    /** 讀取與投石共用的原作石材貼圖。 */
+    ironwallStoneTexture(): THREE.Texture | null {
+      return this.fileTexture('tex_stone');
+    }
+
+    /** 子類別可先載入雙頁詠唱使用的魔法書。 */
+    preloadDoublePage(_ceiling: import('./double-page-chant-visuals').WizardCeiling): void {}
+
+    /** 子類別可在當格補充試玩專屬出手與接觸音效。 */
+    drainWizardCues(): readonly import('./wizard-talent-visuals').WizardCue[] { return []; }
+
     /** 依素材網址共用場景貼圖。索引缺少指定素材時回傳空值。 */
-    private fileTexture(id: string): THREE.Texture | null {
+    protected fileTexture(id: string): THREE.Texture | null {
       const url = resolveManifestFxTextureUrl(this.manifest, id);
       if (!url) return null;
       let texture = this.textures.get(url);
@@ -1281,6 +1298,13 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
         }, () => this.str.delete(id));
       }
       return pending;
+    }
+
+    /** 借用已預載的原作雷系素材。未就緒時由天賦在下一格重試。 */
+    protected needleStrSources(): readonly [StrAnimationAsset, StrAnimationAsset] | undefined {
+      const lightning = this.readyStr.get('str_lightning'), storm = this.readyStr.get('str_thunderstorm');
+      if (lightning && storm) return [lightning, storm];
+      return undefined;
     }
 
     /** 將特效放在世界座標，並支援從指定時間開始播放。 */

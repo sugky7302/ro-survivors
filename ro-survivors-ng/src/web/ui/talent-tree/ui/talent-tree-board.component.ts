@@ -15,7 +15,7 @@ import {
   talentRarity,
   type TalentAllocationMap,
 } from '@game/skills';
-import { AssetManifestService, resolveManifestIconUrl } from '@web/adapters/assets';
+import { AssetManifestService, officialTalentIconSource, resolveManifestIconUrl } from '@web/adapters/assets';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { QUALITY_ORDER, qualityColors } from '@web/shared/quality-colors';
 import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
@@ -266,7 +266,7 @@ export class TalentTreeBoardComponent {
       const missing = this.hasShield() !== null && ((node.needsShield && !this.hasShield()) ||
         (node.weapons?.length && (!weapon || !node.weapons.includes(weapon))));
       const cost = talentCost(node);
-      return { id: node.id, rarity: talentRarity(node), missing, name: node.nameKey, icon: this.branchIconUrl(node.icon), active, disabled,
+      return { id: node.id, rarity: talentRarity(node), missing, name: node.nameKey, icon: officialTalentIconSource(node.id) ?? this.branchIconUrl(node.icon), active, disabled,
         tags: talentTagKeys(node), cost, shortfall: active ? 0 : Math.max(0, cost - remaining), text: talentCardText(node) };
     });
   });

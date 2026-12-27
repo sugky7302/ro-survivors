@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { wizardTrialStateSchema } from '../../talents/wizard-trial-state';
 
 export const expeditionId = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:-]*$/);
 
@@ -35,8 +36,14 @@ export const expeditionPlanSchema = z.object({
   precision: z.int().nonnegative().optional(),
   ferocity: z.int().nonnegative().optional(),
   mastery: z.int().nonnegative().optional(),
+  knightDemoPending: z.literal(true).optional(),
+  ironwall: z.object({ capacity: z.int().positive(), power: z.int().positive() }).optional(),
   talentDraws: z.int().min(0).max(2).optional(),
   talentPool: z.record(expeditionId, z.int().positive()).optional(),
+  wizardTrial: wizardTrialStateSchema.optional(),
+  officialTalents: z.literal(true).optional(),
+  wizardTalents: z.partialRecord(z.enum(['icePrison', 'thunderIceNeedle', 'doublePageChant']), wizardTrialStateSchema).optional(),
+  talentDemos: z.array(expeditionId).optional(),
   pickedTalents: z.record(expeditionId, z.int().positive()).optional(),
   limit: z.int().nonnegative(),
   core: expeditionId.nullable(),

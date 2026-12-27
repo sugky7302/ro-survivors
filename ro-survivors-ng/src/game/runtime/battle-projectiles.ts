@@ -89,7 +89,10 @@ export function updateProjectiles(
         isBasic: p.isBasic,
         hitContext: attackContext,
         element: p.element,
-        hitFlags: carry ? { ...p.hitFlags, knock: 0 } : p.hitFlags,
+        hitFlags: p.hitFlags?.['venomFangsCast'] === undefined
+          ? carry ? { ...p.hitFlags, knock: 0 } : p.hitFlags
+          : { ...p.hitFlags, venomFangsCast: p.skyrendSplit ? undefined : p.hitFlags['venomFangsCast'],
+            venomFangsAngle: Math.atan2(p.vy, p.vx), ...(carry && { knock: 0 }) },
         fromX: p.x,
         fromY: p.y,
       });

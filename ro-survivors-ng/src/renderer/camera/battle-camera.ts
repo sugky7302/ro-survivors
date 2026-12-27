@@ -182,6 +182,10 @@ export class BattleCamera {
       if (event.type === 'shake' && this.screenShake) {
         this.shakeRemainingMs = Math.max(this.shakeRemainingMs, event.durationMs);
         this.shakeMagnitude = Math.max(this.shakeMagnitude, event.magnitude);
+      } else if (this.screenShake && this.shakeRemainingMs === 0 && event.type === 'fx' &&
+          (event.fx === 'fx_trial_ice_prison' || event.fx === 'fx_gunpowder_bash')) {
+        this.shakeRemainingMs = Math.max(this.shakeRemainingMs, 74);
+        this.shakeMagnitude = Math.max(this.shakeMagnitude, event.fx === 'fx_gunpowder_bash' ? 1.65 : 1.15);
       } else if (criticalCamera || this.criticalVibration) {
         criticalTier = Math.max(criticalTier, criticalMonsterHitTier(event));
       }

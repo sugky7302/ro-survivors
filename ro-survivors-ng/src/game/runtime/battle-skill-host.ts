@@ -1,3 +1,6 @@
+import { hasOfficialTalent } from '../progression/official-talent-cards';
+import { hasAssassinTalent } from './battle-assassin-trials';
+import { IRONWALL_BASH } from '../talents/ironwall-bash';
 import { legacyMeleeFeedback, meleeContacts, type MeleeContact } from '../events/melee-contact';
 import { activeMirror, createMirrorImage } from '../skills/mirror-image';
 import { inSkillCone } from '../skills/skill-cone-targets';
@@ -14,10 +17,17 @@ import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { type ProjectileCarry, type RuntimeProjectile, SKILL_EFFECT_SHAKES } from './battle-runtime-state';
 import { artisanStrike } from '../equipment/gear-effects/gear-effect-runtime';
 import { convertedBoltStats } from './battle-stat-projection';
+import { crossSonicUpgrades } from './battle-cross-sonic';
+import { castAssassinTrial } from './battle-assassin-trials';
+import type { AssassinBattleHost } from './assassin-battle-host';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import { hasGunpowderBashSkills } from '../progression/talent-cards';
+import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
+import { activeWizardTalent, onWizardColdBoltHit, onWizardFireBoltCast } from './battle-wizard-talents';
+import { findGunpowderBashTargets } from './battle-gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
-type BattleSkillHost = Pick<BattleSimulationContext,
+type BattleSkillHost = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'config' | 'addOrRefreshBuff' | 'aimX' | 'aimY' | 'applyHitStatus' | 'applyMonsterMark' | 'applyMonsterSignum'
   | 'applyMonsterVendMark' | 'applyRawDamageToMonster' | 'arcanePull' | 'atomAreaDepth' | 'atomAreaTargets'
   | 'atomHost' | 'attackAnimMs' | 'buffs' | 'buildTalentHookHost' | 'canTargetMonster'
@@ -91,6 +101,7 @@ export function dealSkillDamage(this: BattleSkillHost, params: Parameters<SkillE
       params.skillId, params.element, undefined, params.part);
     return;
   }
+  const hpBeforeHit = target.hp;
   this.damageMonsterWithPipeline({
     monster: target,
     rawDamage: params.rawDamage,
@@ -107,6 +118,8 @@ export function dealSkillDamage(this: BattleSkillHost, params: Parameters<SkillE
     fromX: params.fromX,
     fromY: params.fromY,
   });
+  const wizardCast = params.hitContext?.wizardColdBoltCast;
+  if (wizardCast !== undefined && hpBeforeHit > target.hp) onWizardColdBoltHit(this, this.toSkillTargetRef(target), wizardCast);
 }
 
 /** 登記投射物與對應的發射回饋。技能原子與舊執行器共用命中流程。 */
@@ -219,6 +232,8 @@ export function skillProjection(host: Pick<BattleSkillHost, 'stats' | 'derived'>
 export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot): SkillExecutionHost {
   const { stats, derived } = skillProjection(this);
   const converted = convertedBoltStats(this.derived);
+  const iceTalent = activeWizardTalent(this, 'icePrison') || activeWizardTalent(this, 'thunderIceNeedle');
+  const fireTalent = activeWizardTalent(this, 'doublePageChant');
   return {
     playerX: this.playerX,
     playerY: this.playerY,
@@ -229,6 +244,16 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
     aimX: this.aimX,
     aimY: this.aimY,
     ownedSkills: this.skills,
+    ...((this.config.knightTalentTrial === 'ironwall' || hasOfficialTalent(this.config.expeditionPlan, IRONWALL_BASH.id)) && this.config.expeditionPlan?.pickedTalents?.[IRONWALL_BASH.id] &&
+      this.skills.some(slot => !slot.isBasic && slot.id === 'bash') && { ironwallBash: true as const }),
+    ...(this.assassinTrial && { castTrialSkill: (slot, host) => castAssassinTrial(this, slot, host) }),
+    ...(iceTalent ? { trackWizardColdBolt: true as const } : {}),
+    ...(fireTalent && {
+      onWizardFireBoltCast: (target, castIndex) => onWizardFireBoltCast(this, target, castIndex),
+    }),
+    ...(this.config.expeditionPlan?.pickedTalents?.[GUNPOWDER_BASH.id] && hasGunpowderBashSkills(this.skills) && {
+      gunpowderBashTargets: (count, reach) => findGunpowderBashTargets(this, count, reach),
+    }),
     stats,
     derived,
     ...(converted && { convertedBoltPower: skillProjection(converted) }),
@@ -250,7 +275,8 @@ export function buildSkillHost(this: BattleSkillHost, buffs: ActiveBuffSnapshot)
       registerArtisanAttack: () => artisanStrike(this.gearEffectState, this.gearEffectIds, 2)?.radiusFactor,
     }),
     secondJobSkillRules: this.secondJobSkillRules,
-    sharedSkillUpgrades: (slot) => sharedSkillUpgrades(slot, this.skills, this.derived),
+    sharedSkillUpgrades: (slot) => hasAssassinTalent(this, 'cross_sonic')
+      ? crossSonicUpgrades(slot, this) : sharedSkillUpgrades(slot, this.skills, this.derived),
     applyHitStatus: (targetId, skillId, flags, x, y) => this.applyHitStatus(targetId, skillId, flags, x, y),
     startSkillDash: (effect) => {
       if (this.skillDash) return false;

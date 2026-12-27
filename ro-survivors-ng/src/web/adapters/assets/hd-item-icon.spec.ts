@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { resolveHdItemIcon } from './hd-item-icon';
+import { officialTalentIconSource, resolveHdItemIcon } from './hd-item-icon';
 
 it('只替換清單內的物品小圖示，保留大圖、未知圖示、卡片與自訂素材', () => {
   expect(resolveHdItemIcon('assets/items/1104.png')).toBe('hd/items/v2/1104.webp');
@@ -24,11 +24,20 @@ it('同一個舊圖依顯示情境分開解析技能、天賦與共通卡', () =
   expect(resolveHdItemIcon('/custom/icons/mg_firebolt.png', 'mage.0.firebolt_dmg')).toBeNull();
 });
 
-it('正式天賦沿用試玩資源路徑作為原圖', () => {
-  expect(resolveHdItemIcon('talent-icons/trident-pierce.svg')).toBe('hd/talents/v1/trident_pierce.webp');
-  expect(resolveHdItemIcon('talent-icons/ice-prison.png')).toBe('hd/talents/v1/ice_prison.webp');
-  expect(resolveHdItemIcon('talent-icons/red_shadow.png')).toBe('hd/talents/v1/red_shadow.webp');
-  expect(resolveHdItemIcon('talent-icons/unknown.png')).toBeNull();
+it.each([
+  ['knight.0.gunpowder_bash', 'gunpowder_bash'],
+  ['knight.1.trident_pierce', 'trident_pierce'],
+  ['knight.0.ironwall_bash', 'ironwall_bash'],
+  ['cross_sonic', 'cross_sonic'],
+  ['venom_fangs', 'venom_fangs'],
+  ['red_shadow', 'red_shadow'],
+  ['icePrison', 'ice_prison'],
+  ['thunderIceNeedle', 'thunder_ice_needle'],
+  ['doublePageChant', 'double_page_chant'],
+])('正式天賦 %s 透過共用圖源解析高清圖', (id, file) => {
+  const original = officialTalentIconSource(id);
+  expect(original).toMatch(/^talent-icons\//);
+  expect(resolveHdItemIcon(original!, id)).toBe('hd/talents/v1/' + file + '.webp');
 });
 
 it('保留非標準資源與不存在的正式天賦原圖', () => {

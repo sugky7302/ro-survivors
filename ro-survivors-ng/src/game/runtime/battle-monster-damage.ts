@@ -1,3 +1,8 @@
+import { hasOfficialTalent } from '../progression/official-talent-cards';
+import { IRONWALL_BASH } from '../talents/ironwall-bash';
+import { hasAssassinTalent } from './battle-assassin-trials';
+import { raiseIronwall } from './battle-ironwall-bash';
+import { createMulberry32 } from '@engine';
 import { atMeleeContact, legacyMeleeFeedback, meleeDamageTargets, type MeleeContact } from '../events/melee-contact';
 import { activateBossFury, limitBossDamage } from '../bosses/boss-phases';
 import { drainWithHunterFly, orcDamageFactor } from '../cards/regional-effects';
@@ -34,9 +39,16 @@ import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
 import { triggerAt } from './battle-gear-triggers';
 import { convertedBoltStats } from './battle-stat-projection';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import { TRIDENT_PIERCE } from '../talents/trident-pierce';
+import { strikeTridentPierce, TRIDENT_PIERCE_PART } from './battle-trident-pierce';
+import type { AssassinBattleHost } from './assassin-battle-host';
+import { beginCrossSonic, CROSS_SONIC_PART } from './battle-cross-sonic';
+import { registerRedShadowHit } from './battle-red-shadow';
+import { strikeVenomFangs, venomFangsPoisonImmune } from './battle-venom-fangs';
+import { burstGunpowderBash, GUNPOWDER_BASH_PART } from './battle-gunpowder-bash';
 
 /** 本模組需要的單局狀態與回呼。 */
-type BattleMonsterDamage = Pick<BattleSimulationContext,
+type BattleMonsterDamage = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'applyHitStatus' | 'applyEndowSplash' | 'applyMonsterBurn' | 'applyMonsterSignum' | 'applyRawDamageToMonster'
   | 'applyZeroDamageHit' | 'atomHost' | 'bossAttacks' | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost'
   | 'canTargetMonster' | 'coldBoltIceHitEmitted' | 'combo' | 'config' | 'damageLogMap'
@@ -44,10 +56,10 @@ type BattleMonsterDamage = Pick<BattleSimulationContext,
   | 'emitSkillHitSound' | 'events' | 'expandedContent' | 'findEnemiesInRadius' | 'getBuffSnapshot'
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
   | 'monsterScalingRules' | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng'
-  | 'playerX' | 'playerY' | 'scheduled' | 'secondJobSkillRules'
+  | 'playerX' | 'playerY' | 'facingX' | 'facingY' | 'scheduled' | 'secondJobSkillRules'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
-  | 'damageMonsterWithPipeline' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
-  | 'zeroDamageSkillRules' | 'waveState'
+  | 'damageMonsterWithPipeline' | 'dealSkillDamage' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
+  | 'zeroDamageSkillRules' | 'waveState' | 'monstersById'
 >;
 
 /**
@@ -200,6 +212,11 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }): void {
   const { monster } = params;
   if (!this.canTargetMonster(monster)) return;
+  const contact = params.meleeContact;
+  const triggersGunpowder = params.skillId === 'bash' && contact?.gunpowderBash === 'ready' &&
+    !params.autoCast && !params.hitContext?.copy && !params.hitContext?.extraEcho && !params.hitContext?.triggerOrigin;
+  const isGunpowderDamage = params.skillId === 'magnum' && params.part === GUNPOWDER_BASH_PART;
+  const { x: hitX, y: hitY } = monster;
   // 原作 dmg 0 的技能（`Ye("frost_diver"…, dmg:F(0))`）只套用命中狀態，不造成傷害。
   // 太陽的溫暖本體只建立光環，只有正式區域脈衝可以使用技能處理器設定的傷害。
   const warmthPulse = this.config.starSkillRules && params.zonePulse && params.skillId === 'warmth_sun';
@@ -235,8 +252,10 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     monsterStatuses: monster.statuses,
     consumeFervor: suppressProcs ? undefined : () => this.spendBuff('fervor'),
   });
+  const rollSeed = params.hitContext?.wizardTalentRollSeed;
+  const hitRng = rollSeed === undefined ? this.rng : createMulberry32(rollSeed);
   const statusMods = this.getPlayerStatusModifiers();
-  if (statusMods && statusMods.hitMult < 1 && this.rng() >= statusMods.hitMult) {
+  if (statusMods && statusMods.hitMult < 1 && hitRng() >= statusMods.hitMult) {
     return;
   }
   const endow = this.secondJobSkillRules && params.isBasic && !params.part && !suppressProcs
@@ -300,13 +319,23 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
     monsterStatuses: monster.statuses,
     expandedContent: this.expandedContent,
     expandedCardAttackModifiers: this.loadout.expandedAttackModifiers,
-    rng: this.rng,
+    rng: hitRng,
   });
 
   const { stageId, stageTier } = this.waveState.script;
   const amount = this.config.bossPhaseRules
     ? limitBossDamage(monster, rolled.amount, this.elapsedMs, stageId, stageTier) : rolled.amount;
   if (amount <= 0) return;
+  const naturalTrialHit = this.assassinTrial && !params.autoCast && !params.part && !params.hitContext?.copy &&
+    !params.hitContext?.doubleAttack && !params.hitContext?.extraEcho && !params.hitContext?.triggerOrigin;
+  const sonicReach = params.hitFlags?.['crossSonicReach'];
+  if (naturalTrialHit && hasAssassinTalent(this, 'cross_sonic') && params.skillId === 'sonic_blow' &&
+      typeof sonicReach === 'number') {
+    beginCrossSonic(this, monster.id, amount, rolled.crit, sonicReach);
+    return;
+  }
+  const venomCast = naturalTrialHit && hasAssassinTalent(this, 'venom_fangs') && params.skillId === 'venom_knife'
+    ? params.hitFlags?.['venomFangsCast'] : undefined;
   if (this.config.training && rolled.factors) {
     const auto = params.autoCast || params.hitContext?.suppressEquipmentProcs;
     const echo = params.hitContext?.copy || extraEcho || params.hitContext?.doubleAttack;
@@ -324,7 +353,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   };
   if (!suppressProcs && result.amount > 0) triggerSnowCards(this, monster, result.amount, result.crit);
   // 版 1 仍即時縮短冷卻。版 2 只刷新計時，步進時讀取當下普攻頻率。
-  if (result.crit) {
+  if (result.crit && !isGunpowderDamage) {
     const spark = applySpark(this.gearEffectState, this.gearEffectIds);
     if (spark > 0 && this.gearEffectRules === 1) {
       for (const slot of this.skills) slot.cooldownMs = Math.max(0, slot.cooldownMs * (1 - spark));
@@ -349,7 +378,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   const hindsightCast = params.skillId === 'hindsight' ? HINDSIGHT_BOLT_AUDIO[params.element]?.cast : undefined;
   if (hindsightCast) this.events.push({ type: 'sfx', sound: hindsightCast, volume: skillCastVolume(hindsightCast, 0.3), limit: 3 });
   const soundOverride = params.hitFlags?.['sound'] ?? ACTIVE_SKILL_SPECS[params.skillId]?.hit?.['sound'];
-  const hitSound = battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
+  const hitSound = isGunpowderDamage ? undefined : battleSkillHitSound(params.skillId, Math.floor(this.elapsedMs) + monster.id,
     typeof soundOverride === 'string' ? soundOverride : undefined, params.element, params.part);
   if (params.skillId === 'soul_strike') {
     this.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 30, fx: 'fx_soul_strike_hit' });
@@ -450,12 +479,13 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
       hitDamage: baseDamage,
       crit: result.crit,
       skillId: params.skillId,
-      hitFlags: params.hitFlags,
+      hitFlags: typeof venomCast === 'number' && venomFangsPoisonImmune(monster)
+        ? { ...params.hitFlags, poison: 0, poisonDps: 0 } : params.hitFlags,
       stats,
       derived,
       lowHp,
       monsterIsBoss: monster.tier !== MonsterTier.Normal,
-      rng: this.rng,
+      rng: hitRng,
     });
 
     if (this.expandedContent && !suppressProcs) {
@@ -476,6 +506,28 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   }
 
   if (endow) this.applyEndowSplash(monster, params.rawDamage);
+  if ((this.config.knightTalentTrial === 'ironwall' || hasOfficialTalent(this.config.expeditionPlan, IRONWALL_BASH.id)) && params.skillId === 'bash' && contact && !params.part &&
+      !params.autoCast && !params.hitContext?.triggerOrigin && hpBeforeHit > monster.hp) {
+    raiseIronwall(this, contact, monster, hitX, hitY, baseDamage);
+  }
+  if ((this.config.knightTalentTrial === 'trident' || hasOfficialTalent(this.config.expeditionPlan, TRIDENT_PIERCE.id)) && params.skillId === 'pierce' && !params.part &&
+      contact && !contact.tridentPierceSpent && hpBeforeHit > monster.hp &&
+      !params.autoCast && !params.hitContext?.copy && !params.hitContext?.extraEcho && !params.hitContext?.triggerOrigin &&
+      this.config.expeditionPlan?.pickedTalents?.[TRIDENT_PIERCE.id]) {
+    strikeTridentPierce(this, contact, monster, Math.min(baseDamage, hpBeforeHit - monster.hp), element);
+  }
+  if (hpBeforeHit > monster.hp && typeof venomCast === 'number') {
+    const angle = params.hitFlags?.['venomFangsAngle'];
+    strikeVenomFangs(this, monster, baseDamage, params.fromX, params.fromY, venomCast,
+      typeof angle === 'number' ? angle : undefined);
+  }
+  if (hpBeforeHit > monster.hp && naturalTrialHit && !suppressProcs && hasAssassinTalent(this, 'red_shadow') &&
+      params.isBasic && params.skillId === 'atk_katar') {
+    registerRedShadowHit(this, monster, baseDamage, result.crit);
+  }
+  if (triggersGunpowder && contact && hpBeforeHit > monster.hp) {
+    burstGunpowderBash(this, contact, hitX, hitY);
+  }
 }
 
 /** 讓地屬性武器命中時震及鄰近敵人。濺射不觸發額外的裝備或附魔效果。 */
@@ -580,8 +632,8 @@ export function applyRawDamageToMonster(
   const skillSpec = status ? undefined : ACTIVE_SKILL_SPECS[skillId];
   const display = skillSpec?.damageNumbers;
   // 「連發」標籤的技能有施放群組時，同一目標的多段傷害累計成一個總數。已指定拆段者不受影響。
-  const sumHits = !!numberSeries && (display ? 'sumHits' in display : !!skillSpec?.tags.includes('burst'));
-  const hitCount = display && 'hitCount' in display && !numberSeries ? display.hitCount : undefined;
+  const sumHits = !!numberSeries && (part === CROSS_SONIC_PART || (display ? 'sumHits' in display : !!skillSpec?.tags.includes('burst')));
+  const hitCount = display && 'hitCount' in display && !numberSeries && part !== CROSS_SONIC_PART ? display.hitCount : undefined;
   const event: BattleEvent = {
     type: 'damage',
     ...(hitCount && { hitCount }),
@@ -603,15 +655,23 @@ export function applyRawDamageToMonster(
     ...(part ? { part } : {}),
   };
   if (numberSeries && hitSound) cumulativeHitSounds.set(event, hitSound);
-  const hurtSound = !killed && !status ? monster.def.hurtSound : undefined;
+  const isGunpowderDamage = skillId === 'magnum' && part === GUNPOWDER_BASH_PART;
+  const shadow = skillId === 'pierce' && part === TRIDENT_PIERCE_PART;
+  const hurtSound = !killed && !status && !isGunpowderDamage && !shadow ? monster.def.hurtSound : undefined;
   if (meleeContact) {
     meleeContact.contacts.set(monster.id, { defeated: killed });
     const sound = hitSound ?? meleeContact.fallbackSound;
-    if (sound) meleeContact.events.push(sound);
+    if (sound && !isGunpowderDamage && !shadow) meleeContact.events.push(sound);
     if (hurtSound) meleeContact.events.push({ type: 'sfx', sound: hurtSound, volume: 0.3, limit: 3 });
     meleeDamageTargets.set(event, monster.id);
     atMeleeContact(event, meleeContact);
-    meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 44, fx: `fx_${skillId}`, durationMs: 320 });
+    if (isGunpowderDamage) {
+      meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: monster.radius,
+        fx: 'fx_gunpowder_bash_ignite', durationMs: 350 });
+    }
+    if (!isGunpowderDamage && !shadow && !meleeContact.gunpowderBash) {
+      meleeContact.events.push({ type: 'fx', x: monster.x, y: monster.y, radius: 44, fx: `fx_${skillId}`, durationMs: 320 });
+    }
   }
   if (skillAtom && feedbackDelayMs && feedbackDelayMs > 0) {
     this.atomHost.schedule(feedbackDelayMs, { kind: 'hitFeedback', targetId: monster.id, hurtSound, event });
@@ -620,7 +680,9 @@ export function applyRawDamageToMonster(
   }
 
   if (killed) {
-    this.killMonster(monster, suppressProcs, convertedBolt, meleeContact);
+    const trialFollowup = !!this.assassinTrial && (part === CROSS_SONIC_PART || part === 'venomFangs' ||
+      part === 'venomFangsPoison' || part?.startsWith('redShadow.'));
+    this.killMonster(monster, suppressProcs, convertedBolt, meleeContact, trialFollowup);
   } else if (this.config.bossPhaseRules && activateBossFury(monster, this.waveState.script.stageTier, this.elapsedMs)) {
     this.bossAttacks.cancel(monster);
   } else {

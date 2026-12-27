@@ -1,3 +1,6 @@
+import { officialTalentPool } from '../progression/official-talent-cards';
+import { knightTrialPool } from './battle-knight-trial';
+import { KNIGHT_TRIALS } from '../talents/knight-trial';
 import { collectGearTriggers } from '../equipment/gear-effects/gear-triggers';
 import { PracticeTargets } from '../modes/training/practice-targets';
 import { cloneRunData } from '../saves/clone-run-data';
@@ -27,17 +30,20 @@ import type { BattleInitConfig } from './battle-init';
 import type { BattleState } from './battle-state';
 import { createComboState } from '../combat/combo-system';
 import { expeditionTalents } from '../characters/talent-loadouts';
-import { normalizeTalentPool } from '../talents/talent.rules';
+import { normalizeTalentPool, talentCost } from '../talents/talent.rules';
 import { runStartHooks } from '../talents/talent-hooks';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { createGearEffectState } from '../equipment/gear-effects/gear-effect-state';
 import { createRuntimeSkillSlot } from '../skills/skill-executor';
 import { createWaveSpawnerState, resolveStageScript } from '../spawning/wave-spawner';
+import { wizardTrialStartingSkills } from '../talents/wizard-trial-id';
+import { GUNPOWDER_BASH } from '../talents/gunpowder-bash';
+import { ASSASSIN_TRIALS } from '../talents/assassin-trials';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
-  | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
+  | 'assassinTrial' | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
   | 'charJobDecay' | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'curseDifficultyCache' | 'cheat' | 'chestsOpened' | 'combo'
@@ -284,6 +290,15 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   // 固定本局資格。已選效果由局內複本持有，不能改寫城鎮角色。
   const hero = this.config.character;
   const unlocks = normalizeTalentPool(expeditionTalents(hero, hero.expedition?.talentLoadout), hero.promotion ?? hero.job, hero.jobLevel, hero.spec, hero);
+  const knightTrial = config.knightTalentTrial;
+  const initialSkills = config.testInitialSkills ?? (config.assassinTrial ? ASSASSIN_TRIALS[config.assassinTrial].starting
+    : config.gunpowderBashTrial ? ['bash', 'magnum']
+    : knightTrial ? [KNIGHT_TRIALS[knightTrial].skill]
+      : config.wizardTalentsTrial ? wizardTrialStartingSkills(config.wizardTalentsTrial) : []);
+  const officialPool = config.officialTalents ? officialTalentPool(hero.promotion ?? hero.job, hero.stats) : {};
+  const hasOfficial = Object.keys(officialPool).length > 0;
+  const talentPool = config.gunpowderBashTrial ? { ...unlocks, [GUNPOWDER_BASH.id]: talentCost(GUNPOWDER_BASH) }
+    : knightTrial ? { ...unlocks, ...knightTrialPool(knightTrial, hero.stats.vit, initialSkills) } : { ...unlocks, ...officialPool };
   this.config = { ...this.config, character: { ...this.config.character, talents: { ...config.testInitialTalentEffects } } };
   // 1. 計算開場屬性
   this.recomputeStats(true);
@@ -304,7 +319,8 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.config = { ...this.config, expeditionPlan: {
     ...resolveExpedition(pool, unlocked, config.character.expedition),
     ...(this.config.talentGrowthRules && { talentDraws: 0 }),
-    ...(Object.keys(unlocks).length && { talentPool: { ...unlocks }, pickedTalents: {} }),
+    ...(hasOfficial && { officialTalents: true as const }),
+    ...(Object.keys(talentPool).length && { talentPool: { ...talentPool }, pickedTalents: {} }),
   } };
 
   if (this.endless) {
@@ -315,9 +331,10 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     });
   }
 
-  // 6. 僅供整合測試指定角色初始主動技能（未設定時不影響正式遊戲流程）
-  if (config.testInitialSkills?.length) {
-    for (const entry of config.testInitialSkills) {
+  // 6. 試玩及整合測試可直接以指定主動技能開局。
+  this.assassinTrial = undefined;
+  if (initialSkills.length) {
+    for (const entry of initialSkills) {
       const id = typeof entry === 'string' ? entry : entry.id;
       const level = typeof entry === 'string' ? 1 : Math.max(1, entry.level ?? 1);
       if (this.isRunSkillAllowed(id) && ACTIVE_SKILL_SPECS[id] && !this.skills.some((s) => s.id === id)) {

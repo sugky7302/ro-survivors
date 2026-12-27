@@ -1,3 +1,5 @@
+import { demonstrateKnightTalent } from './battle-knight-trial';
+import { advanceWizardTalent } from './battle-wizard-talents';
 import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
 import { activeMirror, hitMirror } from '../skills/mirror-image';
 import { ActionEvent } from '@engine';
@@ -23,10 +25,13 @@ import { tickWaveSpawner, updateMonstersMovementAndAttacks } from '../spawning/w
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
 import { advanceResolve, silentWatchShield, tickGearEffectState } from '../equipment/gear-effects/gear-effect-runtime';
+import { tickAssassinTrial } from './battle-assassin-trials';
+import type { AssassinBattleHost } from './assassin-battle-host';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
-type BattleStep = Pick<BattleSimulationContext,
+type BattleStep = AssassinBattleHost & Pick<BattleSimulationContext,
+  | 'findEnemiesInRadius' | 'findSkillEnemyById' | 'dealSkillDamage'
   | 'training' | 'monstersById' | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
   | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'canCollectMeat' | 'castAnimMs' | 'castElement'
@@ -115,6 +120,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   tickCombo(this.combo, clampedDtMs);
   const firstNewProjectileId = this.nextEntityId;
   this.flushScheduledActions(clampedDtMs);
+  if (this.config.wizardTalentsTrial || this.config.expeditionPlan?.wizardTalents) advanceWizardTalent(this);
   this.updateVending();
 
   // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）
@@ -156,6 +162,8 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
   if (!playerStatusMods?.incapacitated) {
     const skillHost = this.buildSkillHost(buffSnap);
+    if (!playerStatusMods?.cannotCastSkills) demonstrateKnightTalent(this, skillHost);
+    if (this.assassinTrial) tickAssassinTrial(this, skillHost, !!playerStatusMods?.cannotCastSkills);
     for (const slot of this.skills) {
       tickSkillSlot(slot, clampedDtMs, skillHost, playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal');
     }
@@ -173,6 +181,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
       playerY: this.playerY,
       bounds: this.mapBounds,
       difficulty: this.getSpawnDifficulty(),
+      ...(this.config.knightTalentTrial && { ordinarySpawnRange: [145, 240] }),
       isStory: Boolean(this.config.isStory),
       escort: rescue?.phase === 'escort',
       lootGraceActive: this.victoryGraceMs !== null,

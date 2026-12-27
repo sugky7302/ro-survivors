@@ -5,7 +5,7 @@ import { getFirstJobs, getJob, getSecondJobs, JobId, jobTranslationKey, type Job
 import { getSkill } from '@game/skills';
 import { getMonster } from '@game/monsters';
 import { getStageById } from '@game/stages';
-import { AssetManifestService, resolveAssetUrl, resolveManifestIconUrl } from '@web/adapters/assets';
+import { AssetManifestService, officialTalentIconSource, resolveAssetUrl, resolveManifestIconUrl } from '@web/adapters/assets';
 import { localeKeySegment, TranslatePipe } from '@web/adapters/locale';
 import { QUALITY_ORDER } from '@web/shared/quality-colors';
 import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
@@ -102,9 +102,9 @@ export class WikiJobsComponent {
   }
 
   /** 使用已載入的素材索引解析天賦圖示。 */
-  protected talentIcon(icon?: string): string | null {
+  protected talentIcon(id: string, icon?: string): string | null {
     const manifest = this.assets.manifest();
-    return icon && manifest ? resolveManifestIconUrl(manifest, icon) : null;
+    return officialTalentIconSource(id) ?? (icon && manifest ? resolveManifestIconUrl(manifest, icon) : null);
   }
 
   /** 從百科共用素材根目錄解析職業圖示。 */
