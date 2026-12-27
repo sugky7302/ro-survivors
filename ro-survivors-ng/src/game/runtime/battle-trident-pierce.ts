@@ -6,7 +6,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 export const TRIDENT_PIERCE_PART = 'tridentPierce';
 const SIDE_REACH = ACTIVE_SKILL_SPECS['pierce']!.range!;
-const SHADOW_FACTOR = 0.64;
+const SHADOW_FACTOR = 0.40;
 const HOLD_MS = 250;
 
 /** 在主刺落點兩側各選最近的活敵。共線目標不占側位，等距時保留場上順序。 */
