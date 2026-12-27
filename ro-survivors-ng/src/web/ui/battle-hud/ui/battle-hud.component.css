@@ -953,6 +953,8 @@
 .hud-compact .bar.hp, .hud-compact .hud-exp .bar { background: #edf5ff; border-color: #6c87ae; }
 .hud-compact .desktop-only { display: none; }
 .hud-compact:not(.hud-landscape) .hud-drawer:has(.hud-map) {
+  inset-inline-end: auto;
+  inline-size: min(286px, calc(100% - var(--hud-left) - var(--hud-right)));
   max-block-size: min(350px, calc(50dvh / var(--ui) - var(--drawer-offset) - 40px));
 }
 

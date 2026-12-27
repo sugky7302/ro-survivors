@@ -70,37 +70,36 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
       }
     }
     @if (!compact() || menuOpen()) {
-    <div id="skillbar" [class.compact-skillbar]="compact()" class="skillbar" [style.--skill-count]="maxSkills() + 1" data-testid="hud-skillbar">
-      @for (skill of skills(); track skill.id) {
-        <div class="skill-slot" [class.basic]="skill.isBasic" [class.passive]="skill.isPassive"
-          [class.fast]="!skill.isPassive && !skill.retrying && skill.maxCooldownMs < 250"
-          [class.ready]="isSkillReady(skill)" tabindex="0" [attr.aria-label]="skill.nameKey | translate"
-          [roSkillTooltip]="skill.tooltip ?? { id: skill.id, nameKey: skill.nameKey, icon: skill.icon, level: skill.level }"
-          [tooltipOpenOnClick]="true" tooltipPlacement="above" [attr.data-testid]="'cd-' + skill.id">
-          @if (skill.icon) {
-            <img [src]="skill.icon" [alt]="skill.nameKey | translate" />
-          } @else {
-            <b class="skill-name">{{ skill.nameKey | translate }}</b>
-          }
-          @if (!skill.isPassive && skill.maxCooldownMs >= 250) {
-            <i #sweep class="cd" [attr.data-cd]="skill.id"></i>
-            @if (skill.cooldownMs >= 950) {
-              <span class="cdt">{{ cdSeconds(skill) }}</span>
+      <div id="skillbar" [class.compact-skillbar]="compact()" class="skillbar" [style.--skill-count]="maxSkills() + 1" data-testid="hud-skillbar">
+        @for (skill of skills(); track skill.id) {
+          <div class="skill-slot" [class.basic]="skill.isBasic" [class.passive]="skill.isPassive"
+            [class.fast]="!skill.isPassive && !skill.retrying && skill.maxCooldownMs < 250"
+            [class.ready]="isSkillReady(skill)" tabindex="0" [attr.aria-label]="skill.nameKey | translate"
+            [roSkillTooltip]="skill.tooltip ?? { id: skill.id, nameKey: skill.nameKey, icon: skill.icon, level: skill.level }"
+            [tooltipOpenOnClick]="true" tooltipPlacement="above" [attr.data-testid]="'cd-' + skill.id">
+            @if (skill.icon) {
+              <img [src]="skill.icon" [alt]="skill.nameKey | translate" />
+            } @else {
+              <b class="skill-name">{{ skill.nameKey | translate }}</b>
             }
+            @if (!skill.isPassive && skill.maxCooldownMs >= 250) {
+              <i #sweep class="cd" [attr.data-cd]="skill.id"></i>
+              @if (skill.cooldownMs >= 950) {
+                <span class="cdt">{{ cdSeconds(skill) }}</span>
+              }
+            }
+            @if (skill.level != null) {
+              <span class="lvl" [class.level-formula]="skill.levelFormula">{{ skill.levelFormula ?? skill.level }}</span>
+            }
+          </div>
+          @if (skill.isBasic) {
+            <div class="slot-sep" aria-hidden="true"></div>
           }
-          @if (skill.level != null) {
-            <span class="lvl" [class.level-formula]="skill.levelFormula">{{ skill.levelFormula ?? skill.level }}</span>
-          }
-        </div>
-        @if (skill.isBasic) {
-          <div class="slot-sep" aria-hidden="true"></div>
         }
-      }
-      @for (idx of compact() ? [] : emptySkillSlots(); track idx) {
-        <div class="skill-slot empty" data-testid="skill-empty" [title]="'hud.skills.emptySlot' | translate"><span>+</span></div>
-      }
-    </div>
-
+        @for (idx of compact() ? [] : emptySkillSlots(); track idx) {
+          <div class="skill-slot empty" data-testid="skill-empty" [title]="'hud.skills.emptySlot' | translate"><span>+</span></div>
+        }
+      </div>
     }
     @if (!compact()) { <ng-container [ngTemplateOutlet]="itemSlots" /> }
     <ng-template #itemSlots>

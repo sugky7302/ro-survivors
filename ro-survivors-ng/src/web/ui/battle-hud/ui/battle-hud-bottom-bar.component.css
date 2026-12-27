@@ -384,7 +384,7 @@
 :host-context(.hud-landscape) .hud-menu {
   display: flex;
   bottom: var(--drawer-offset);
-  inline-size: min(490px, var(--available));
+  inline-size: min(400px, var(--available));
   align-items: stretch;
   padding: 4px;
   gap: 3px;
@@ -433,3 +433,7 @@
   }
   :host(.has-boss) .hud-items-toggle img { display: none; }
 }
+
+/* 放大兩倍時，面板仍須留在角色左側。 */
+:host-context(.hud-tall) .hud-menu { inline-size: min(274px, var(--available)); }
+:host-context(.hud-tall) .hud-items-toggle img { inline-size: 18px; block-size: 18px; }

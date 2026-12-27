@@ -163,7 +163,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const next = this.readHudLayout();
     this.viewportWidth.set(this.document.defaultView?.innerWidth ?? 0);
     if ((next === 'desktop') !== (this.hudLayout() === 'desktop')) {
-      this.pendingNotices.set([]);
       this.hudRef?.closeMenu();
       this.pendingNotices.set([]);
       this.noticeSnapshot = undefined;
