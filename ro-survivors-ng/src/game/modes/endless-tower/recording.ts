@@ -56,6 +56,7 @@ export function buildArenaTowerReplay(
     ...(state.kaahiPostHitHealRules && { kaahiPostHitHealRules: state.kaahiPostHitHealRules }),
     ...(state.dodgeCounterRules && { dodgeCounterRules: state.dodgeCounterRules }),
     ...(state.starSkillRules && { starSkillRules: state.starSkillRules }),
+    ...(state.officialTalents && { officialTalents: state.officialTalents }),
     ...(state.talentGrowthRules && { talentGrowthRules: state.talentGrowthRules }),
     ...(state.skillAtomsRules && { skillAtomsRules: state.skillAtomsRules }),
     ...(state.stageRampRules && { stageRampRules: 1 as const }),

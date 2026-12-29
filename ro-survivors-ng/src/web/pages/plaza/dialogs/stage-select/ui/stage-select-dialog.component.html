@@ -203,7 +203,7 @@
             @for (drop of bossLoot(); track drop.key) {
               <span class="stg-loot" [class.card]="drop.card" tabindex="0" [roQualityTooltip]="drop.tooltip">
                 @if (drop.card) {
-                  <img [src]="assetUrl(drop.icon)" [alt]="drop.name | translate" />
+                  <img [roItemIcon]="assetUrl(drop.icon)" [alt]="drop.name | translate" />
                 } @else {
                   <ro-gear-icon [itemId]="drop.key" size="small" [label]="drop.name | translate" />
                 }
@@ -302,7 +302,7 @@
         @for (drop of mob.loot; track drop.key) {
           <li>
             @if (drop.card) {
-              <img [src]="assetUrl(drop.icon)" alt="" />
+              <img [roItemIcon]="assetUrl(drop.icon)" alt="" />
             } @else {
               <ro-gear-icon [itemId]="drop.key" size="small" />
             }

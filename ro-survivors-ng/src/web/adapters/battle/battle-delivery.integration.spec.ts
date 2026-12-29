@@ -12,6 +12,7 @@ import { BattleInterpolation } from '@renderer';
 import { type BattleEvent, type BattleState } from '@game';
 import { BattleArenaSession } from './battle-arena-session';
 import { MeleeContactTimeline } from './lib/melee-contact-timeline';
+import { BattleLootPresentation } from './lib/battle-loot-presentation';
 
 const character = createCharacter({
   name: 'Trace', job: 'mage', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
@@ -21,7 +22,7 @@ const tick: TickState = {
 };
 
 /** 固定角色、種子與操作。場景和喇叭只記錄收到的事件，保留正式場次的插值和交付順序。 */
-function mount(replay?: LocalTowerReplay) {
+function mount(replay?: LocalTowerReplay, portraitDrawn: (id: number) => boolean = () => true) {
   const config = {
     character, stash: normalizeAccountStash(), difficulty: DEFAULT_DIFFICULTY,
     stageId: replay ? 'endless' : 'prontera', testInitialSkills: ['firebolt'],
@@ -29,7 +30,10 @@ function mount(replay?: LocalTowerReplay) {
   const { simulator, state, base } = startExpedition(config, {
     seed: 43, replay, debugEvents: false, walkGrid: null, isWalkable: () => true,
   });
-  const scene = { render: vi.fn() };
+  const scene = { render: vi.fn((_state: BattleState, _events: readonly BattleEvent[], _story?: unknown,
+    timing?: { onDeathPoses?: (read: (id: number) => boolean) => void }) => {
+    timing?.onDeathPoses?.(portraitDrawn);
+  }) };
   const driver = new AbortController();
   const hooks = {
     onPresentationEvents: vi.fn(), onBattleEvents: vi.fn(), onState: vi.fn(), onPaint: vi.fn(),
@@ -43,10 +47,12 @@ function mount(replay?: LocalTowerReplay) {
     render(tick: TickState): void;
     /** 移動重播位置以驗證沿途事件不重播。 */
     seekReplay(target: number): void;
+    replaySpeed: { set(value: 1 | 2): void };
     state: BattleState;
     scene: typeof scene | null;
   }, {
     simulator, state, driver, hooks, events: new SessionEvents(), melee: new MeleeContactTimeline(), battleSfx,
+    loot: new BattleLootPresentation(), pendingIceContacts: [], pendingAssassinContacts: [],
     options: { config }, activeReplay: () => replay ?? null,
     playback: replay && new TowerPlayback(replay, simulator, base, state),
     replayPlaying: signal(true), replaySpeed: signal(1), replayTick: signal(0),
@@ -113,6 +119,59 @@ it('靜音或停用繪圖時，事件、亂數游標、快照與結算相同', (
   expect(run(false, 'toggle')).toEqual(reference);
 });
 
+it('同一固定步的中毒多殺各自顯示死亡，下一幀一起呈現兩顆結晶', () => {
+  const { simulator, session, scene } = mount();
+  const { x, y } = session.state.player;
+  const ids = [
+    simulator.spawnTestMonster({ defId: 'fabre', x: x + 400, y, hp: 1, statuses: { poisonMs: 3000, poisonDps: 60, stunMs: 3000 } }),
+    simulator.spawnTestMonster({ defId: 'lunatic', x: x + 400, y: y + 40, hp: 1, statuses: { poisonMs: 3000, poisonDps: 60, stunMs: 3000 } }),
+  ];
+  for (let frame = 0; frame < 90; frame++) {
+    session.advanceFixedStep();
+    session.render(tick);
+    const [state, events] = scene.render.mock.calls.at(-1)! as [BattleState, BattleEvent[]];
+    const deaths = events.filter(event => event.type === 'monster_die' && ids.includes(event.monsterId));
+    if (!deaths.length) continue;
+    expect(deaths).toHaveLength(2);
+    expect(events.filter(event => event.type === 'damage' && event.status === 'poison')).toHaveLength(2);
+    expect(state.pickups.filter(pickup => pickup.kind === 'gem')).toHaveLength(0);
+    session.render(tick);
+    const [next, repeated] = scene.render.mock.calls.at(-1)! as [BattleState, BattleEvent[]];
+    expect(next.pickups.filter(pickup => pickup.kind === 'gem')).toHaveLength(2);
+    expect(repeated).toHaveLength(0);
+    return;
+  }
+  throw Error('兩隻中毒怪物未死亡。');
+});
+
+it('同時死亡的怪物依各自已畫出的死亡姿勢釋出結晶', () => {
+  const ready = new Set<number>();
+  const { simulator, session, scene } = mount(undefined, id => ready.has(id));
+  const { x, y } = session.state.player;
+  const ids = ['fabre', 'lunatic'].map((defId, index) =>
+    simulator.spawnTestMonster({ defId, x: x + 400, y: y + index * 40, hp: 1,
+      statuses: { poisonMs: 3000, poisonDps: 60, stunMs: 3000 } })!);
+  /** 觀察最後畫格已出現的結晶數量。 */
+  const gemCount = () => (scene.render.mock.calls.at(-1)![0] as BattleState).pickups.filter(({ kind }) => kind === 'gem').length;
+  for (let i = 0; i < 90 && session.state.pickups.length < 2; i++) {
+    session.advanceFixedStep();
+    session.render(tick);
+  }
+  expect(session.state.pickups).toHaveLength(2);
+  for (let frame = 0; frame < 6; frame++) session.render(tick);
+  expect(gemCount()).toBe(0);
+  ready.add(ids[1]!);
+  session.render(tick);
+  expect(gemCount()).toBe(0);
+  session.render(tick);
+  expect(gemCount()).toBe(1);
+  ready.add(ids[0]!);
+  session.render(tick);
+  expect(gemCount()).toBe(1);
+  session.render(tick);
+  expect(gemCount()).toBe(2);
+});
+
 it('舊版 30 Hz 重播每兩步更新一次，跳轉不補播歷史事件也不發送正式通知', () => {
   const { session, scene, hooks, battleSfx } = mount({
     id: 'demo', characterId: character.id, characterName: character.name, job: character.job,
@@ -137,6 +196,11 @@ it('舊版 30 Hz 重播每兩步更新一次，跳轉不補播歷史事件也不
   expect(battleSfx.resetSfx).toHaveBeenCalledTimes(2);
   expect(hooks.onBattleEvents).not.toHaveBeenCalled();
   expect(session.replayTick()).toBe(0);
+  session.replaySpeed.set(2);
+  session.advanceFixedStep();
+  session.render(tick);
+  expect(session.replayTick()).toBe(1);
+  expect(hooks.onBattleEvents).not.toHaveBeenCalled();
 });
 
 it('三倍速只產生兩次完整畫面，與逐步投影的事件、插值、快照及結算一致', () => {

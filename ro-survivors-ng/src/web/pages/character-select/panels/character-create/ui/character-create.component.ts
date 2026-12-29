@@ -22,7 +22,7 @@ import { jobSkillIds, getSkill, SkillKind, type SkillDef } from '@game/skills';
 import { SkillTooltipDirective } from '@web/ui/skill';
 import { AssetManifestService, getDyeDefinitions, resolveManifestIconUrl } from '@web/adapters/assets';
 import { localeKeySegment, TranslatePipe, TranslateService } from '@web/adapters/locale';
-import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective, RoWindowComponent } from '@web/ui/controls';
 import {
   clothChoices,
   generateDraftName,
@@ -71,7 +71,7 @@ const SPECIAL_MAIN_STATS: Readonly<
     CharacterPreviewComponent,
     PaletteSwatchComponent,
     RoWindowComponent,
-    RoButtonDirective,
+    RoButtonDirective, RoItemIconDirective,
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

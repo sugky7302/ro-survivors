@@ -51,8 +51,10 @@ export interface MinimapChestView {
 
 /** 局內道具顯示（原作 HUD `#runitems` 的 `df()` 格子）。 */
 export interface RunItemHudView {
-  /** 槽位 id（potion/elixir/blessing/dish）。 */
+  /** 道具名稱的語系鍵。 */
   readonly id: string;
+  /** 舊式呼叫端可省略，僅在有道具 ID 時覆寫通用物品圖。 */
+  readonly itemId?: string | null;
   /** 已解析的圖示 URL。 */
   readonly icon: string;
   /** 升級數（原作 `+${s.vals.length - 1}`）。 */

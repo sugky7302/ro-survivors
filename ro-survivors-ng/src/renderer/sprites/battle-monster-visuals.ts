@@ -139,6 +139,12 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
   // 原作 mJ 使用 wr 將不同圖集的動作調整成固定總時長。
   const MONSTER_WALK_ANIMATION_MS = 700 / 1.3;
   const MONSTER_DEATH_ANIMATION_MS = 700;
+  // 這些圖集以站立或受擊影格開場。索引指向第一格明確的爆裂、沉落或側倒。
+  const deathPoseIndexByImage: Readonly<Record<string, number>> = {
+    'poring.png': 1,
+    'fabre.png': 4,
+    'lunatic.png': 6,
+  };
 
   /** 選擇當下的動作與使用該動作的時間。無攻擊或受擊時沿用原作 move 狀態。 */
   function monsterAction(monster: BattleMonsterState, idle = false): MonsterSpriteAction {
@@ -233,7 +239,7 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
     readonly animation: InstanceType<typeof PaperdollAnimationClock>;
     direction: number;
     scale: number;
-    deathFade?: { readonly startMs: number; readonly durationMs: number };
+    deathFade?: { readonly startMs: number; readonly durationMs: number; poseDrawn: boolean };
   };
 
   /** 擷取死亡位置與階級來呈現化光。 */
@@ -320,9 +326,15 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
     beginMonsterDeathFade(death: MonsterDeath, deathFadeTimeMs: number): void {
       const view = this.monsterBillboards.get(death.monsterId);
       if (!view || !view.billboard.object3d.visible || view.deathFade) return;
-      view.deathFade = { startMs: deathFadeTimeMs, durationMs: death.tier === MonsterTier.Normal ? 620 : 760 };
+      view.deathFade = { startMs: deathFadeTimeMs, durationMs: death.tier === MonsterTier.Normal ? 620 : 760, poseDrawn: false };
       view.groundAnchor.x = death.x;
       view.groundAnchor.z = death.y;
+    }
+
+    /** 回報死亡姿勢已畫出，或精靈已移除，例如啟用減少動態效果時。 */
+    hasPresentedDefeat(id: number): boolean {
+      const view = this.monsterBillboards.get(id);
+      return !view?.billboard.object3d.visible || view.deathFade?.poseDrawn === true;
     }
 
     /** 依當幀地面錨點與受擊狀態更新精靈。共用材質仍由渲染器依深度排列。 */
@@ -357,7 +369,8 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
         const { billboard, flash, material } = view;
         const impact = this.dependencies.hitFeedback.pose(monster.id, timestamp, reducedMotion);
         if (!impact?.stopped || !view.frame) this.updateMonsterBillboard(view, monster, state, now, impact);
-        flash.value = impact?.flash ? 1 : 0;
+        const frosted = this.dependencies.hitFeedback.hasIceFrost(monster.id, timestamp);
+        flash.value = impact?.flash ? 1 : frosted ? -1 : 0;
         const scale = monsterScale(monster);
         view.scale = scale;
         // 小頭目沿紅圈的預告時間升起，落地座標仍由模擬決定。
@@ -370,7 +383,7 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
         }
         this.placeMonsterBillboard(view, facing, heightScale);
         const statusVisual = monsterStatusVisual(monster.statuses);
-        const tint = monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value > 0);
+        const tint = monsterSpriteTint(view.baseTint, monster, statusVisual, flash.value !== 0);
         const opacity = monster.bossOpacity ?? 1;
         material.color.setHex(compositeMonsterTint(tint), THREE.LinearSRGBColorSpace);
         material.opacity = opacity;
@@ -432,11 +445,7 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
               flash.value = Math.min(1.15, progress * 2.2);
               material.color.setHex(0xffffff);
               material.opacity = 1 - progress ** 1.4;
-              if (view.asset?.data.actions['die']) {
-                this.setMonsterFrame(view, monsterSpriteFrame(
-                  view.asset, 'die', view.direction, deathFadeTimeMs - startMs,
-                ));
-              }
+              this.paintDeathPose(view, deathFadeTimeMs - startMs);
               this.placeMonsterBillboard(view, facing, heightScale);
               continue;
             }
@@ -459,6 +468,29 @@ export function bindBattleMonsterVisuals(services: BattleRenderServices,
           this.monsterStatusSprites.delete(id);
         }
       }
+    }
+
+    /** 認定圖集的死亡姿勢已畫出，讓掉落跟上這隻怪物的動作。 */
+    private paintDeathPose(view: MonsterBillboardView, elapsedMs: number): void {
+      const fade = view.deathFade!;
+      const asset = view.asset;
+      const sequence = asset?.data.actions['die']?.dirs;
+      const frames = sequence?.length ? sequence[view.direction % sequence.length] : undefined;
+      if (!asset || !frames?.length) {
+        fade.poseDrawn ||= elapsedMs > 0;
+        return;
+      }
+      const frame = monsterSpriteFrame(asset, 'die', view.direction, elapsedMs);
+      this.setMonsterFrame(view, frame);
+      if (fade.poseDrawn || !frame) return;
+      const authored = deathPoseIndexByImage[asset.data.image ?? ''];
+      if (authored !== undefined) {
+        const index = Math.min(authored, frames.length - 1);
+        fade.poseDrawn = Math.floor(elapsedMs / (MONSTER_DEATH_ANIMATION_MS / frames.length)) >= index;
+        return;
+      }
+      const first = monsterSpriteFrame(asset, 'die', view.direction, 0);
+      fade.poseDrawn = !sameSpriteFrame(first, frame) || elapsedMs > 0 && view.material.opacity <= 0.85;
     }
 
     /** 怪物的圖集像素以原作比例放入世界。角色補償倍率只留在紙娃娃。 */

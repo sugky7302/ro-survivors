@@ -206,6 +206,7 @@
     [phase]="phase()"
     [summary]="summary()"
     [pausedLoot]="pausedLoot()"
+    [runItems]="phase() === 'paused' || summary() ? hudView().runItems : undefined"
     [canSuspend]="canSuspend()"
     [endless]="stageId === 'endless'"
     [floorMode]="floorMode()"

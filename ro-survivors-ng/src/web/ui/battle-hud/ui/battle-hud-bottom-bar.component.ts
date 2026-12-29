@@ -3,14 +3,14 @@ import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, computed, 
 import type { BattleHudDrawer } from '../model/battle-hud-layout';
 import { SkillTooltipDirective } from '@web/ui/skill';
 import { TranslatePipe } from '@web/adapters/locale';
-import { RoQualityTooltipDirective } from '@web/ui/controls';
+import { RoItemIconDirective, RoQualityTooltipDirective } from '@web/ui/controls';
 import type { RunItemHudView, RunItemSlotHudView, SkillCooldownView } from '../model/battle-hud.view';
 import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model/cooldown-progress';
 
 /** 戰鬥底部技能列與局內道具列子元件（對齊原作 `#skillbar` 與 `#runitems`）。 */
 @Component({
   selector: 'battle-hud-bottom-bar',
-  imports: [NgTemplateOutlet, TranslatePipe, SkillTooltipDirective, RoQualityTooltipDirective],
+  imports: [RoItemIconDirective, NgTemplateOutlet, TranslatePipe, SkillTooltipDirective, RoQualityTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './battle-hud-bottom-bar.component.css',
   template: `
@@ -28,7 +28,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
             <span class="compact-skills" aria-hidden="true">
               @for (skill of skills(); track skill.id) {
                 <span>
-                  @if (skill.icon) { <img [src]="skill.icon" alt="" /> }
+                  @if (skill.icon) { <img [roItemIcon]="skill.icon" alt="" /> }
                   @if (!skill.isPassive && !skill.retrying && skill.cooldownMs >= 950) {
                     <b>{{ cdSeconds(skill) }}</b>
                   }
@@ -62,7 +62,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
               <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons.items" /></svg>
               {{ 'hud.drawer.items' | translate }} <b>{{ itemCount().used }}/{{ itemCount().max }}</b>
               @for (slot of visibleRunItemSlots(); track slot.slot) {
-                @if (slot.state === 'filled' && slot.icon) { <img [src]="slot.icon" alt="" /> }
+                @if (slot.state === 'filled' && slot.icon) { <img [roItemIcon]="slot.icon" [roRunItemId]="slot.itemId" alt="" /> }
               }
             </button>
           }
@@ -78,7 +78,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
             [roSkillTooltip]="skill.tooltip ?? { id: skill.id, nameKey: skill.nameKey, icon: skill.icon, level: skill.level }"
             [tooltipOpenOnClick]="true" tooltipPlacement="above" [attr.data-testid]="'cd-' + skill.id">
             @if (skill.icon) {
-              <img [src]="skill.icon" [alt]="skill.nameKey | translate" />
+              <img [roItemIcon]="skill.icon" [alt]="skill.nameKey | translate" />
             } @else {
               <b class="skill-name">{{ skill.nameKey | translate }}</b>
             }
@@ -114,7 +114,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
                 <div class="run-slot" [class]="slot.qualityCls" [attr.data-item]="slot.slot"
                   [attr.data-slot]="slot.slot" [attr.aria-label]="label" tabindex="0"
                   [roQualityTooltip]="slot.tooltip ?? { title: label, quality: slot.quality ?? 0 }">
-                  @if (slot.tooltip?.body?.icon || slot.icon; as icon) { <img [src]="icon" alt="" /> }
+                  @if (slot.tooltip?.body?.icon || slot.icon; as icon) { <img [roItemIcon]="icon" [roRunItemId]="slot.itemId" alt="" /> }
                   <span class="lvl">+{{ slot.level }}</span>
                 </div>
               }
@@ -139,7 +139,7 @@ import { cooldownProgress, isCooldownReady, type CooldownSample } from '../model
         @for (item of runItems()!; track item.id) {
           <div class="run-slot" [attr.data-item]="item.id" tabindex="0"
             [attr.aria-label]="item.id | translate" [roQualityTooltip]="item.tooltip ?? { title: item.id | translate }">
-            <img [src]="item.icon" alt="" />
+            <img [roItemIcon]="item.icon" [roRunItemId]="item.itemId" alt="" />
             @if (item.level > 0) {
               <span class="lvl">+{{ item.level }}</span>
             }

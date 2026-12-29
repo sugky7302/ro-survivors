@@ -15,6 +15,7 @@ import type { StagePresentation as StageModule, StageView } from '../stages/stag
 import { deepTideAreaVisuals } from '../stages/deep_tide_rift/deep-tide-attacks';
 import { createRodProjectileTexture } from '../effects/skills/rod-projectile';
 import type { EffectMesh, bindBattleBossVisuals } from '../effects/encounters/battle-boss-visuals';
+import { IronwallBashVisuals } from '../effects/skills/ironwall-bash-visuals';
 import { PierceVisuals } from '../effects/skills/pierce-visuals';
 import { paperdollDirection } from '../sprites/paperdoll-animation';
 import { BattleCastBars } from '../effects/skills/battle-cast-bars';
@@ -142,6 +143,7 @@ export function bindBattleScene(services: BattleRenderServices,
     private readonly castVisuals: InstanceType<typeof BattleCastVisuals>;
     private rodTexture?: THREE.DataTexture;
     private readonly pierceVisuals: PierceVisuals;
+    private ironwallVisuals?: IronwallBashVisuals;
     private pierceTimeMs = 0;
     private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
     private fxQuality = DEFAULT_PREFERENCES.fxQuality;
@@ -230,7 +232,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.playerVisuals = new BattlePlayerVisuals(
         this.world.sceneRef, this.world.cameraRef, manifest, (x, y) => this.terrain.heightAt(x, y),
         () => this.camera.yaw, () => this.reducedMotion?.matches ?? false,
-        this.world.rendererRef,
+        this.world.rendererRef, () => this.fxQuality === 'low',
       );
       this.pickups = new BattlePickupVisuals(
         this.world.sceneRef, this.world.cameraRef, manifest, (x, y) => this.terrain.heightAt(x, y),
@@ -269,6 +271,31 @@ export function bindBattleScene(services: BattleRenderServices,
       } catch {
         // 預編譯只是暖機，失敗時仍交給正式渲染處理。
       }
+    }
+
+    /** 在試玩畫布顯示前提交一次重槌材質，避免首次接觸等待 GPU 編譯。 */
+    preloadIronwall(state: BattleState): void {
+      const { x, y, facingX, facingY } = state.player;
+      const landing = { x: x + facingX * 65, y: y + facingY * 65 };
+      const timing = { deltaMs: 16, speed: 1 };
+      this.render(state, [{
+        type: 'fx', fx: 'fx_ironwall_throw', x, y, radius: 40, targetX: landing.x, targetY: landing.y,
+      }], undefined, timing);
+      this.render(state, [
+        { type: 'fx', fx: 'fx_ironwall_land', ...landing, radius: 55 },
+        { type: 'fx', fx: 'fx_ironwall_chip', ...landing, radius: 22, targetX: landing.x + 35, targetY: landing.y },
+      ], undefined, timing);
+      this.ironwallVisuals?.clear();
+    }
+
+    /** 在載入畫面提交槍痕及粒子材質。清除圖形後保留已編譯的材質。 */
+    preloadTrident(state: BattleState): void {
+      const { x, y, facingX, facingY } = state.player;
+      this.render(state, [{
+        type: 'fx', fx: 'fx_trident_lance', x, y, radius: 25, angle: 0,
+        targetX: x + facingX * 65, targetY: y + facingY * 65,
+      }], undefined, { deltaMs: 16, speed: 1 });
+      this.pierceVisuals.clear();
     }
 
     /** 等待地圖、掉落物、命中材質及浮字素材就緒。 */
@@ -334,7 +361,10 @@ export function bindBattleScene(services: BattleRenderServices,
       events: readonly BattleEvent[],
       storyFrame?: StoryFrame,
       timing?: { readonly deltaMs: number; readonly speed: number; readonly visibleFrameMs?: number; readonly alpha?: number;
-        readonly melee?: MeleeContactPose; readonly contactTargets?: Pick<WeakMap<BattleEvent, number>, 'get'> },
+        readonly melee?: MeleeContactPose; readonly contactTargets?: Pick<WeakMap<BattleEvent, number>, 'get'>;
+        readonly lootOrigins?: ReadonlyMap<number, Extract<BattleEvent, { type: 'monster_die' }>>;
+        readonly presentingLoot?: boolean;
+        readonly onDeathPoses?: (isDrawn: (monsterId: number) => boolean) => void },
     ): void {
       if (this.disposed) return;
       const timestamp = performance.now();
@@ -348,7 +378,7 @@ export function bindBattleScene(services: BattleRenderServices,
       const pickerEntering = this.pickerOpenedAtMs !== undefined && timestamp - this.pickerOpenedAtMs < PICKER_ENTRY_MS;
       const pickerInterval = pickerEntering && !this.monsterVisuals.hasDeathFades && !this.hitSparks.active
         ? PICKER_ENTRY_RENDER_INTERVAL_MS : PICKER_RENDER_INTERVAL_MS;
-      if (pickerPaused && this.pickerCanSkipNextFrame && events.length === 0
+      if (pickerPaused && !timing?.presentingLoot && !timing?.lootOrigins?.size && this.pickerCanSkipNextFrame && events.length === 0
         && this.pendingVisibleFrameMs < pickerInterval) return;
       // 事件當幀與下一幀都要繪製，讓新開始化光的怪物立即開始淡出。
       this.pickerCanSkipNextFrame = pickerPaused && events.length === 0;
@@ -388,7 +418,8 @@ export function bindBattleScene(services: BattleRenderServices,
           this.monsterVisuals.clearDeathFades();
         }
         // 選卡會停住戰鬥畫面上的其他特效。已死亡怪物仍依可見影格化光。
-        if (!hidden && (state.phase === BattlePhase.Running || state.phase === BattlePhase.Picker)) {
+        if (!hidden && state.phase !== BattlePhase.Paused &&
+            (state.phase === BattlePhase.Running || state.phase === BattlePhase.Picker || timing?.presentingLoot)) {
           this.deathFadeTimeMs += visibleFrameMs;
         }
         this.lastWorldElapsedMs = elapsedMs;
@@ -404,15 +435,16 @@ export function bindBattleScene(services: BattleRenderServices,
         this.playerVisuals.recordCloak(events, elapsedMs, rewound);
         if (rewound) this.damageNumbers.clearNumbers();
         this.playerVisuals.render(visibleState, ground, now, events, Boolean(cinematicPlayer), cinematicPlayer ? undefined : timing?.melee);
+        const warningActive = visibleState.monsters.some(monster => monster.bossTelegraphs?.length);
         if (rewound || cinematicPlayer || player.dead) {
           this.pierceVisuals.clear();
+          this.ironwallVisuals?.clear();
         } else if (physicsPaused) {
           this.pierceVisuals.pause(events);
         } else {
           this.pierceTimeMs += deltaMs;
           const moving = player.moving && (player.vx !== 0 || player.vy !== 0);
           const direction = paperdollDirection(moving ? player.vx : player.facingX, moving ? player.vy : player.facingY);
-          const warningActive = visibleState.monsters.some(monster => monster.bossTelegraphs?.length);
           this.pierceVisuals.render(events, this.pierceTimeMs, direction, this.playerVisuals,
             this.fxOpacity * (warningActive ? 0.62 : 1), this.fxQuality, reducedMotion);
         }
@@ -420,6 +452,7 @@ export function bindBattleScene(services: BattleRenderServices,
           this.world.cameraRef, player.x, ground, player.y, deltaMs,
           cinematicPlayer || player.dead ? undefined : storyFrame?.mechanism?.progress);
         this.monsterVisuals.renderMonsters(visibleState, now, timestamp, reducedMotion, this.deathFadeTimeMs);
+        timing?.onDeathPoses?.(id => this.monsterVisuals.hasPresentedDefeat(id));
         this.mageVisuals.syncFrozenMonsters(visibleState.monsters, this.fxOpacity);
         this.mageVisuals.updatePlayerPoint(player);
         this.mageVisuals.syncSkillProjectiles(visibleState.projectiles, this.fxOpacity);
@@ -433,10 +466,14 @@ export function bindBattleScene(services: BattleRenderServices,
         this.mageVisuals.syncSkillZones(visibleState.zones, this.fxOpacity);
         this.renderZones(visibleState);
         this.renderVending(visibleState);
-        this.pickups.render(visibleState.pickups, deaths, now, reducedMotion);
+        this.pickups.render(visibleState.pickups, deaths, now, reducedMotion, timing?.lootOrigins);
         this.bossVisuals.render(visibleState, this.fxOpacity);
         this.damageNumbers.beginFrame(frameMs);
         this.renderEvents(events, visibleState, timestamp);
+        if (player.ironwallShield) this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt,
+              () => this.fxQuality, this.world.cameraRef, () => this.mageVisuals.ironwallStoneTexture());
+        this.ironwallVisuals?.update(player, skillVisualDt, this.fxOpacity, reducedMotion,
+          Boolean(timing?.melee && !timing.melee.contact && !timing.melee.recovery), warningActive);
         this.stageView?.render(storyFrame, this.world.cameraRef, this.fxOpacity, dtSec * 1000);
         this.updateBossFlights(deltaMs, state);
         this.updateRangedSprites(dtSec * 1000);
@@ -523,6 +560,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.stageView?.dispose();
       this.mageVisuals.dispose();
       this.pierceVisuals.dispose();
+      this.ironwallVisuals?.dispose();
       this.mapTorches?.dispose();
       this.castBars.dispose();
       this.castVisuals.dispose();
@@ -548,6 +586,26 @@ export function bindBattleScene(services: BattleRenderServices,
       this.rangedSprites.clear();
       for (const id of this.vendingViews.keys()) this.removeVending(id);
       this.viewport.dispose(options);
+    }
+
+    /** 在場景可互動前準備刺客天賦的命中材質。 */
+    preloadAssassinTalents(): Promise<void> {
+      return this.mageVisuals.preloadAssassinTalents(this.world.rendererRef, this.world.sceneRef);
+    }
+
+    /** 為冰牢試玩預先準備地形上的共享模型，不延後開戰。 */
+    preloadIcePrison(): void {
+      this.mageVisuals.preloadIcePrison();
+    }
+
+    /** 讓魔法書用實際渲染地表而非碰撞高度，背景下載不阻塞進場。 */
+    preloadDoublePage(): void {
+      this.mageVisuals.preloadDoublePage((...bounds) => this.terrain.surfaceCeiling(...bounds));
+    }
+
+    /** 在完成本格繪製後取出共用音效播放器要播放的試玩音效。 */
+    drainWizardCues(): ReturnType<InstanceType<typeof MageSkillVisuals>['drainWizardCues']> {
+      return this.mageVisuals.drainWizardCues();
     }
 
     /** 預載戰場現有及登記的怪物素材。 */
@@ -798,7 +856,14 @@ export function bindBattleScene(services: BattleRenderServices,
           if ((event.fx === 'fx_arrow_rain_circle' || event.fx === 'fx_scatter_area') && event.durationMs) {
             this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
           }
-          this.mageVisuals.add(event, state.player, this.playerVisuals.cart);
+          if (event.fx.startsWith('fx_ironwall_')) {
+            this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt,
+              () => this.fxQuality, this.world.cameraRef, () => this.mageVisuals.ironwallStoneTexture());
+            this.ironwallVisuals.add(event);
+          } else {
+            this.mageVisuals.add(event, state.player, this.playerVisuals.cart);
+          }
+          if (event.assassinEcho) this.playerVisuals.addAssassinEcho(event, this.visualTimeMs ?? timestamp);
           if (event.sprite) {
             void this.spawnRangedSprite(event.sprite, event.x, event.y, event.spriteOptions).catch(() => undefined);
           } else if (event.strKey) {

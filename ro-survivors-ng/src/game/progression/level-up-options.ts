@@ -242,7 +242,7 @@ function buildUpgradeChoices(ctx: LevelPickerRollContext): BattlePickerChoice[] 
       const kind = skillCardKind(slot.level + 1);
       if (kind === 'talent' && !talentPicked && acceptsSkillTalents(ctx.expedition, slot.id)) {
         // 該招沒有可用天賦時沿用一般強化，保留本輪其他技能抽取天賦的機會。
-        const rolled = rollTalentCard(slot, ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield, ctx.rng);
+        const rolled = rollTalentCard(slot, ctx.expedition, ctx.activeSkills, ctx.weaponType, ctx.hasShield, ctx.rng, ctx.banishedIds);
         if (rolled) {
           const card = { ...rolled, effectArgs: { skill: slot.id } };
           talentPicked = true;

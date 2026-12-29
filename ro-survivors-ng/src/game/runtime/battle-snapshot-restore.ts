@@ -1,3 +1,6 @@
+import { officialTalentCard } from '../progression/official-talent-cards';
+import { knightTrialCard } from './battle-knight-trial';
+import { KNIGHT_TRIALS } from '../talents/knight-trial';
 import {
   connectedWalkablePoints,
   createLcg as createBattleReplayRng, createMulberry32,
@@ -12,6 +15,8 @@ import { ALTAR_SPAWN_SEC, sanitizeCurses } from '../altar/altar';
 import { normalizeDifficulty } from '../difficulty/difficulty.rules';
 import type { DifficultyConfig } from '../difficulty/difficulty.types';
 import { createGearEffectState, restoreGearEffectState } from '../equipment/gear-effects/gear-effect-state';
+import { assassinTrialStateSchema } from './assassin-trial-state';
+import { currentAssassinCard } from './battle-assassin-trials';
 import { expeditionPlanSchema } from '../equipment/loadouts/expedition';
 import { isGearInstance } from '../inventory/account-stash';
 import { type RuntimePickup, isGemIcon } from '../loot/loot-system';
@@ -23,6 +28,8 @@ import { PET_CATALOG } from '../pets/pet.rules';
 import { type BattlePickerChoice, BattlePickerChoiceKind } from '../progression/picker-state';
 import { createPickerState, passiveUpgradeLines } from '../progression/picker-system';
 import { loadPickerHand, migrateUpgradeEntry, readPerkCount } from '../progression/run-picker-snapshot';
+import { wizardTrialCard } from '../talents/wizard-trial';
+import { gunpowderBashCard } from '../progression/talent-cards';
 import { nonNegativeNumber, restoreOverflowWeapon, restorePyramidPlayer, snapshotRecord } from '../saves/run-session/pyramid-snapshot';
 import type { RunSnapshotV1 } from '../saves/run-session/run-snapshot';
 import { restoreRunSnapshot } from '../saves/run-session/snapshot-codec';
@@ -49,7 +56,7 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
   | 'addMonster' | 'addOrRefreshBuff' | 'advanceCharacterJob' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState'
   | 'bossAttacks' | 'bossKills' | 'buffs' | 'charBaseExpGained' | 'charJobExpGained'
-  | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap'
+  | 'assassinTrial' | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap'
   | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent' | 'findBossMinion'
   | 'focusedIds' | 'getState' | 'hp' | 'incomingDamage' | 'init' | 'invulnMs' | 'isBankMode'
   | 'isRunSkillAllowed' | 'kills' | 'killsByMonster' | 'level' | 'loadout' | 'lootBalls' | 'lootCards'
@@ -64,7 +71,8 @@ type BattleSnapshotRestore = Pick<BattleSimulationContext,
 
 /** 還原已通過版本檢查的場次。裝備及技能沿用此局儲存的規則。 */
 export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV1, config: BattleInitConfig): BattleState {
-  if (!snapshotSkillsValid(snapshot, config.character, config.testInitialSkills)) throw new Error('續玩技能清單與職階或槽位不符。');
+  const trialSkills = config.knightTalentTrial ? [KNIGHT_TRIALS[config.knightTalentTrial].skill] : undefined;
+  if (!snapshotSkillsValid(snapshot, config.character, config.testInitialSkills ?? trialSkills)) throw new Error('續玩技能清單與職階或槽位不符。');
   const restored = restoreRunSnapshot(snapshot);
   const snap = restored.snapshot;
   const route = snap.fieldRoute && fieldRouteSchema.parse(snap.fieldRoute);
@@ -378,11 +386,23 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
 
   restorePlayerStatuses(this, snap);
 
+  if (plan?.officialTalents && config.officialTalents && (plan.pickedTalents?.['cross_sonic'] || plan.pickedTalents?.['venom_fangs'] ||
+      plan.pickedTalents?.['red_shadow'])) {
+    this.assassinTrial = assassinTrialStateSchema.safeParse(snap.assassinTalents).data ?? { demo: false, venomSpent: [] };
+  }
+  if (config.assassinTrial && snap.assassinTrial?.id === config.assassinTrial) {
+    this.assassinTrial = assassinTrialStateSchema.safeParse(snap.assassinTrial.state).data;
+  }
   const hand = loadPickerHand(snap.hand);
+  const wizardTrial = this.config.wizardTalentsTrial;
+  const trialCard = wizardTrial && !plan?.wizardTrial
+    ? wizardTrialCard(wizardTrial, this.skills, this.config.character.stats) : undefined;
   // 已選天賦沿用快照。尚未選取的下架卡不能再生效，整手失效時由下方流程重抽。
   const choices = hand?.choices.filter(choice => (choice.kind as string) !== 'deity'
     && (hand.source === 'chest' ? choice.kind === 'run_item' : choice.kind !== 'run_item')
-    && (choice.kind !== BattlePickerChoiceKind.Talent || isPoolTalent(getTalentById(choice.targetId)))
+    && (choice.kind !== BattlePickerChoiceKind.Talent || isPoolTalent(getTalentById(choice.targetId)) || (plan && officialTalentCard(plan, choice.targetId, this.skills)?.id === choice.id) || currentAssassinCard(this)?.id === choice.id || trialCard?.id === choice.id ||
+      (this.config.gunpowderBashTrial && gunpowderBashCard(plan, this.skills)?.id === choice.id) ||
+      knightTrialCard(this)?.id === choice.id)
     && this.isRunSkillAllowed(choice.targetId)
     && (choice.kind !== 'run_item' || this.resolveRunItemSlot(choice.descriptionKey, choice.targetId)));
   if (hand && choices?.length) {

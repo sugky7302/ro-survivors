@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { checkI18nKeys } from './check-i18n-keys.mjs';
-import { domains, localeFolders } from './i18n-locales.mjs';
+import { domains, flattenCatalog, localeFolders, readLocaleTree } from './i18n-locales.mjs';
 
 /** 建立最小資料集，以實際檔案驗證架構檢查。 */
 function makeFixture(t) {
@@ -111,4 +111,28 @@ test('任一語系的同一物件有重複 key 時回報檔案、行號與路徑
   assert.deepEqual(errors.filter(({ message }) => message.startsWith('重複')), [
     { file: 'public/locales/en-us/pet/training.json:5', message: '重複的 key summary.practice。' },
   ]);
+});
+
+test('各語系在選卡、持有清單及百科使用相同名稱，並能分辨近戰距離與作用範圍', () => {
+  const project = import.meta.dirname + '/..';
+  const data = path.join(project, 'src/game/run-items/data');
+  const specs = JSON.parse(fs.readFileSync(path.join(data, 'run-item-specs.data.json'), 'utf8')).runItems;
+  const catalog = JSON.parse(fs.readFileSync(path.join(data, 'run-items.data.json'), 'utf8')).catalog.RUN_ITEMS;
+  const layout = { battle: ['battle.json'], equipment: ['equipment.json'], wiki: ['wiki.json'] };
+  for (const folder of Object.values(localeFolders)) {
+    const labels = flattenCatalog(readLocaleTree(project, folder, layout));
+    for (const [prefix, kind] of [['p', '藥水'], ['b', '祝福']]) {
+      const names = ['area', 'reach'].map(effect => {
+        const id = prefix + '_' + effect;
+        const name = labels.get(specs[id].name);
+        const wikiKey = 'wiki.runItem.' + prefix + effect[0].toUpperCase() + effect.slice(1);
+        assert.ok(name, folder + ' ' + id);
+        assert.equal(labels.get(catalog.find(item => item.id === id).name), name, folder + ' ' + id);
+        assert.equal(labels.get(wikiKey), name, folder + ' ' + wikiKey);
+        return name;
+      });
+      assert.notEqual(names[0], names[1], folder + ' ' + kind);
+      if (folder === 'zh-tw') assert.deepEqual(names, ['範圍' + kind, '近戰範圍' + kind]);
+    }
+  }
 });

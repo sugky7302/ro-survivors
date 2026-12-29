@@ -1,4 +1,52 @@
 {
+  "officialTrial": {
+    "title": "Teste de talentos de expedição",
+    "all": "Três talentos habilitados",
+    "allHint": "Os dois primeiros já estão ativos. Escolha o terceiro na tela de melhoria da batalha.",
+    "switch": "Trocar talento",
+    "error": "Não foi possível iniciar o teste. Escolha novamente."
+  },
+  "redShadow": {
+    "name": "Sombra vermelha",
+    "description": "Críticos de ataques básicos com katar invocam uma sombra vermelha que golpeia um inimigo enfraquecido. Também ativa após seis segundos de ataques sem críticos."
+  },
+  "venomFangs": {
+    "name": "Presas venenosas",
+    "description": "O primeiro acerto da Faca Envenenada ergue uma fileira de presas e antecipa um pulso de dano de veneno. Requer Tocaia."
+  },
+  "crossSonic": {
+    "name": "Sônico cruzado",
+    "description": "Lâminas Destruidoras invoca duas duplicatas que aplicam oito cortes cruzados."
+  },
+  "ironwallBash": {
+    "name": "Golpe da muralha de ferro",
+    "description": "Golpe Fulminante ergue um escudo que revida com estilhaços ao ser atingido. Se continuar intacto, ele se quebra no próximo Golpe Fulminante."
+  },
+  "tridentPierce": {
+    "name": "Estocada tridente",
+    "description": "O terceiro golpe de Perfurar cria duas lanças sombrias que causam dano e imobilizam brevemente os inimigos aos lados. Sem alvos laterais, atingem o inimigo principal."
+  },
+  "wizardTrial": {
+    "hint": "O combate é automático. Ao subir de nível, abra as melhorias acumuladas para escolher uma carta.",
+    "name": "Teste de talentos de bruxo",
+    "choose": "Escolha um talento para testar"
+  },
+  "icePrison": {
+    "name": "Prisão de cristal",
+    "description": "A Lança de Gelo ergue seis grupos de pilares de gelo que ferem e prendem os inimigos próximos."
+  },
+  "thunderIceNeedle": {
+    "name": "Agulha do trovão",
+    "description": "A Lança de Gelo finca uma agulha que conduz um raio por uma fileira de inimigos."
+  },
+  "doublePageChant": {
+    "name": "Conjuração de duas páginas",
+    "description": "Ao concluir Raio de Fogo, as duas páginas de um grimório disparam contra o alvo original e a ameaça mais próxima."
+  },
+  "gunpowderBash": {
+    "name": "Golpe de Pólvora",
+    "description": "Quando Golpe acerta, uma onda de Impacto Explosivo irrompe sob o alvo."
+  },
   "echo": {
     "name": "Ressonância de eco",
     "description": {

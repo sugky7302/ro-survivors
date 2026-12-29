@@ -1,3 +1,5 @@
+import { hasOfficialTalent } from '../progression/official-talent-cards';
+import { IRONWALL_BASH } from '../talents/ironwall-bash';
 import type { BattleBuffState, BattlePlayerState, BattlePlayerStatusState } from '../characters/player-state';
 import type { BattleProjectileState, BattleZoneState } from '../combat/area-state';
 import { PLAYER_COLLISION_RADIUS } from '../combat/battle-constants';
@@ -14,6 +16,8 @@ import { battlePetView } from '../pets/battle-pet';
 import { sharedSkillUpgrades, toPublicSkillSlot } from '../skills/skill-executor';
 import type { BattleSkillDamageEntry } from '../skills/skill-state';
 import { toPublicMonsterState } from '../spawning/wave-spawner';
+import { ASSASSIN_TRIAL_MS } from '../talents/assassin-trials';
+import { GUNPOWDER_BASH_TRIAL_MS } from '../talents/gunpowder-bash';
 import { VENDING_LANDING_MS } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import type { BattleState } from './battle-state';
@@ -48,6 +52,8 @@ export function getState(this: BattleStateView): BattleState {
   const festival = viewFestivalRare(this.waveState.festivalRare, this.elapsedMs, this.waveState.script.stageId);
   const nextBoss = this.config.training ? undefined : this.waveState.script.bosses[this.waveState.nextBossIndex] ?? festival?.nextBoss;
 
+  const ironwallShield = (this.config.knightTalentTrial === 'ironwall' || hasOfficialTalent(this.config.expeditionPlan, IRONWALL_BASH.id))
+    ? this.config.expeditionPlan?.ironwall?.capacity : undefined;
   const player: BattlePlayerState = {
     characterId: this.config.character.id,
     name: this.config.character.name,
@@ -69,7 +75,8 @@ export function getState(this: BattleStateView): BattleState {
     radius: PLAYER_COLLISION_RADIUS,
     hp: Math.max(0, Math.round(this.hp)),
     maxHp: this.stats.maxHp,
-    shield: Math.max(0, Math.round(this.shield)),
+    shield: Math.max(0, Math.round(this.shield + (ironwallShield ?? 0))),
+    ...(ironwallShield && { ironwallShield }),
     level: this.level,
     exp: Math.floor(this.exp),
     expNext: this.expNext,
@@ -165,6 +172,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.config.kaahiPostHitHealRules && { kaahiPostHitHealRules: 1 as const }),
     ...(this.config.dodgeCounterRules && { dodgeCounterRules: 1 as const }),
     ...(this.config.starSkillRules && { starSkillRules: 1 as const }),
+    ...(this.config.expeditionPlan?.officialTalents && { officialTalents: 1 as const }),
     ...(this.config.talentGrowthRules && { talentGrowthRules: 1 as const }),
     ...(this.skillAtomsRules && { skillAtomsRules: this.skillAtomsRules }),
     ...(this.stageRampRules && { stageRampRules: true as const }),
@@ -244,7 +252,8 @@ export function getState(this: BattleStateView): BattleState {
       mapId: this.waveState.script.mapId,
       stageTier: this.waveState.script.stageTier,
       elapsedMs: Math.round(this.elapsedMs),
-      runLengthMs: this.waveState.script.runLengthSec * 1000,
+      runLengthMs: (this.config.gunpowderBashTrial || this.config.wizardTalentsTrial) ? GUNPOWDER_BASH_TRIAL_MS
+        : this.config.assassinTrial ? ASSASSIN_TRIAL_MS : this.waveState.script.runLengthSec * 1000,
       waveIndex: this.endless ? this.endless.spec.floor - 1 : this.waveState.waveIndex,
       hordeActive: this.waveState.hordeRemainingMs > 0,
       hordeRemainingMs: Math.round(this.waveState.hordeRemainingMs),

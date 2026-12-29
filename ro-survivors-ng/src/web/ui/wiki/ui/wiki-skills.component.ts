@@ -1,3 +1,4 @@
+import { RoItemIconDirective } from '@web/ui/controls';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { expeditionTiming } from '@game';
@@ -41,7 +42,7 @@ const SWORDSMAN_WIKI_TYPES: Readonly<Partial<Record<string, SkillType>>> = {
 @Component({
   selector: 'ro-wiki-skills',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, TranslatePipe],
+  imports: [RoItemIconDirective, NgTemplateOutlet, TranslatePipe],
   templateUrl: './wiki-skills.component.html',
   styleUrl: './wiki-skills.component.css',
 })

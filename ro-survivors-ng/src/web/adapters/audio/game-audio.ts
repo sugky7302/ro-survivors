@@ -20,8 +20,10 @@ export class GameAudio {
   private bgm: HTMLAudioElement | null = null;
   private currentBgm: BgmId | null = null;
   private readonly preloadedSfx = new Map<string, Promise<ArrayBuffer | null>>();
+  private readonly earlyImpactSounds = new Set<string>();
   private readonly bufferCache = new Map<string, AudioBuffer>();
   private readonly sfxOnsets = new WeakMap<AudioBuffer, number>();
+  private trialImpactMix = false;
 
   /** 監聽視窗焦點及解鎖手勢。擁有者離場時須呼叫 dispose。 */
   constructor(config: AudioConfig = DEFAULT_AUDIO_CONFIG) {
@@ -106,9 +108,63 @@ export class GameAudio {
         gain.connect(ctx.destination);
         this.gains.set(group, gain);
       }
+      if (this.trialImpactMix) this.limitTrialSfx(this.ctx);
+      for (const url of this.earlyImpactSounds) void this.loadBuffer(url).catch(() => undefined);
+      this.earlyImpactSounds.clear();
     }
     this.resumeEffects();
     this.applyVolumes();
+  }
+
+  /** 切換戰鬥聲道的試玩峰值保護。換局前只需指定下一局的設定。 */
+  setTrialImpactMix(enabled: boolean): void {
+    if (this.disposed || this.trialImpactMix === enabled) return;
+    this.trialImpactMix = enabled;
+    if (!this.ctx) return;
+    if (enabled) this.limitTrialSfx(this.ctx);
+    else {
+      const gain = this.gains.get('sfx');
+      gain?.disconnect();
+      gain?.connect(this.ctx.destination);
+    }
+  }
+
+  /** 在第一個接觸前將短打擊音解碼，以免首擊停在取樣解碼。 */
+  prepareTrialImpact(url: string): void {
+    this.preloadSfx(url);
+    if (this.ctx) void this.loadBuffer(url).catch(() => undefined);
+    else this.earlyImpactSounds.add(url);
+  }
+
+  /** 依輸出緩衝選擇可排程的起音時間，供特效與音效共用。靜音時立即呈現。 */
+  nextImpactAtMs(now: number): number {
+    const ctx = this.ctx;
+    if (this.muted || ctx?.state !== 'running') return now;
+    const stamp = ctx.getOutputTimestamp?.();
+    const queuedMs = stamp?.performanceTime && stamp.contextTime !== undefined
+      ? stamp.performanceTime - now + (ctx.currentTime - stamp.contextTime) * 1000
+      : ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000;
+    return now + Math.max(0, queuedMs) + 12;
+  }
+
+  /** 先壓縮密集聲部，再以平滑曲線收斂超峰值訊號。只接在樣板的戰鬥聲道。 */
+  private limitTrialSfx(ctx: AudioContext): void {
+    const gain = this.gains.get('sfx');
+    if (!gain) return;
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -12;
+    compressor.knee.value = 10;
+    compressor.ratio.value = 16;
+    compressor.attack.value = 0.001;
+    compressor.release.value = 0.09;
+    const ceiling = ctx.createWaveShaper();
+    ceiling.curve = Float32Array.from({ length: 2_049 }, (_, index) => {
+      const x = index / 1_024 - 1;
+      const over = Math.max(0, Math.abs(x) - 0.65);
+      return Math.sign(x) * (Math.min(Math.abs(x), 0.65) + 0.24 * Math.tanh(over / 0.24));
+    });
+    gain.disconnect();
+    gain.connect(compressor).connect(ceiling).connect(ctx.destination);
   }
 
   /** 重用單一循環播放器，同一首曲目保留播放位置。 */
@@ -148,7 +204,8 @@ export class GameAudio {
 
   /** 播放一個 SFX（依 URL 載入並解碼）。
    * 照原作 `playAt`：`volume` 是增益，`limit` 是同時播放上限，`pan` 是立體聲平移。
-   * `playbackRate` 改變音高及播放速度。指定 `minIntervalMs` 時，從上次實際起音算起。`voiceKey` 可讓共用素材的提示各自限流。 */
+   * `playbackRate` 改變音高及播放速度。指定 `minIntervalMs` 時，從上次實際起音算起。
+   * 指定 `allowLateStart` 時，超過音訊排程視窗會立即從原始起音播放。`voiceKey` 可讓共用素材的提示各自限流。 */
   async playSfx(
     url: string,
     options:
@@ -161,6 +218,7 @@ export class GameAudio {
           readonly pan?: number;
           readonly playbackRate?: number;
           readonly audibleAtMs?: number;
+          readonly allowLateStart?: boolean;
           readonly maxDurationMs?: number;
           readonly signal?: AbortSignal;
           readonly group?: Exclude<AudioGroup, 'master' | 'music'>;
@@ -180,12 +238,12 @@ export class GameAudio {
     // 上限檢查（原作 `const l=this.voices.get(e)??0; if(l>=s) return`）
     if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
 
-    const buffer = await this.loadBuffer(url).catch(() => null);
+    const buffer = this.bufferCache.get(url) ?? await this.loadBuffer(url).catch(() => null);
     if (!buffer || ctx.state !== 'running' || this.muted || signal?.aborted || generation !== this.generation) return;
     if ((this.activeVoices.get(voiceKey) ?? 0) >= limit) return;
     // 資料解碼完成後才檢查起音時間，避免並行載入讓同音效一起開始。
     const scheduled = audibleAtMs === undefined ? undefined : this.contactAudioTime(ctx, buffer, audibleAtMs, playbackRate ?? 1);
-    if (scheduled === null) return;
+    if (scheduled === null && !opts.allowLateStart) return;
     const time = scheduled?.start ?? ctx.currentTime;
     if (time < (this.nextSfxAt.get(voiceKey) ?? 0)) return;
     if (minIntervalMs > 0) this.nextSfxAt.set(voiceKey, time + minIntervalMs / 1000);
@@ -321,6 +379,7 @@ export class GameAudio {
     this.gains.clear();
     this.bufferCache.clear();
     this.preloadedSfx.clear();
+    this.earlyImpactSounds.clear();
   }
 
   /** 依失焦與音量偏好同步 HTML 音樂及 Web Audio 聲道。 */

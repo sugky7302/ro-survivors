@@ -185,6 +185,10 @@ export function restorePyramidMonster(monster: RuntimeMonster, raw: unknown): vo
       }
     };
     for (const key of Object.keys(createEmptyMonsterStatuses()) as Array<keyof MutableMonsterStatuses>) readStatus(key);
+    const icePrisonUntilMs = saved['icePrisonUntilMs'];
+    if (typeof icePrisonUntilMs === 'number' && Number.isFinite(icePrisonUntilMs) && icePrisonUntilMs >= 0) {
+      monster.statuses.icePrisonUntilMs = icePrisonUntilMs;
+    }
     const stacks = saved['shadowStacks'];
     if (typeof stacks === 'number' && Number.isInteger(stacks) && stacks >= 0 && stacks <= 10) {
       monster.statuses.shadowStacks = stacks;
@@ -199,7 +203,7 @@ export function restorePyramidMonster(monster: RuntimeMonster, raw: unknown): vo
         const tickMs = nonNegativeNumber(layer?.['tickMs']);
         const dps = nonNegativeNumber(layer?.['dps']);
         return typeof source === 'string' && remainingMs > 0 && dps > 0 && tickMs < 500
-          ? [{ source, remainingMs, tickMs, dps }] : [];
+          ? [{ source, remainingMs, tickMs, dps, ...(key === 'poisonLayers' && layer?.['prepaidTick'] === true && { prepaidTick: true as const }) }] : [];
       });
     }
     const sources = snapshotRecord(saved['poisonBySource']);

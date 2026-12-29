@@ -101,6 +101,7 @@ export function expeditionConfigs(
     dodgeCounterRules: replay ? replay.dodgeCounterRules === 1 : hasCounterKick(config.character.job),
     mvpSkillRules: replay ? replay.mvpSkillRules === 1 :
       Object.hasOwn(MVP_SKILL_SCALES, config.character.promotion ?? config.character.job),
+    officialTalents: replay ? replay.officialTalents === 1 ? true as const : undefined : config.officialTalents,
     talentGrowthRules: !replay || replay.talentGrowthRules === 1,
     monsterDefenseRules: !replay || replay.monsterDefenseRules === 1,
     phasedSkills: !replay || replay.phasedSkills === 1,

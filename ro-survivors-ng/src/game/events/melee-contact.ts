@@ -2,9 +2,13 @@ import type { BattleEvent } from './battle-event';
 
 /** 一次近戰施放的呈現資料。只在當下的事件物件之間傳遞，不影響快照或模擬順序。 */
 export interface MeleeContact {
+  /** 每次連刺只由第一個實際命中分出兩道槍影。 */
+  tridentPierceSpent?: true;
   readonly contacts: Map<number, MeleeContactTarget>;
   readonly events: BattleEvent[];
   readonly fallbackSound?: Extract<BattleEvent, { type: 'sfx' }>;
+  /** 火藥狂擊使用施放身分防止多目標重複引爆。只有實際扣血才消耗資格。 */
+  gunpowderBash?: 'ready' | 'spent';
 }
 
 /** 已實際扣血的目標，供 Renderer 延後閃白與致死畫面。 */

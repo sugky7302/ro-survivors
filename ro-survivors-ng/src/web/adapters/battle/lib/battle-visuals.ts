@@ -13,21 +13,13 @@ import { DEFAULT_PREFERENCES } from '@web/adapters/player-settings';
 import {
   loadPaperdollBodyAndHead, loadPaperdollEquipment,
   loadSpriteAsset, resolveManifestFxTextureUrl,
-  resolveManifestIconUrl, resolveManifestItemIconUrl, resolveManifestMapUrl, resolveManifestSpritePath,
+  resolveHdItemIcon, resolveManifestIconUrl, resolveManifestItemIconUrl, resolveManifestMapUrl, resolveManifestSpritePath,
   sampleStrAnimation, selectEquipmentAttackAction, sharedStrLoader, strAnimationDuration,
 } from '@web/adapters/assets';
 import { formatTranslation } from '@web/adapters/locale';
 import { formatCompactNumber } from '@web/shared/number-format';
 
-export const {
-  BattleCastVisuals, BattleDamageNumbers, BattlePickupVisuals, BattleScene, MageSkillVisuals, MapTorchVisuals,
-  MonsterGroundAura, MonsterHpOverlay, battlePlayerAction, battlePlayerDirection, bossZoneOpacity,
-  compositeMonsterTint, falconFlightPose, festivalRitualAreas, loadBattlePaperdollAppearance, mageBoltPose,
-  mageSoulPose, monsterBaseTint, monsterFrame, monsterHpStyle, monsterScale, monsterSpriteTint,
-  monsterStatusVisual, pageDamageNumberOptions, pickupBeamColor, pickupIconKey, stageArt,
-  telegraphOpacity,
-} = bindBattleRenderer({
-
+const renderServices = {
   BattlePhase,
   BattlePickupKind,
   CALLIGRAPHY,
@@ -50,6 +42,7 @@ export const {
   loadPaperdollEquipment,
   loadSpriteAsset,
   resolveManifestFxTextureUrl,
+  resolveHdItemIcon,
   resolveManifestIconUrl,
   resolveManifestItemIconUrl,
   resolveManifestMapUrl,
@@ -60,7 +53,25 @@ export const {
   strAnimationDuration,
   formatTranslation,
   formatCompactNumber,
-});
+} satisfies Parameters<typeof bindBattleRenderer>[0];
+
+export const {
+  BattleCastVisuals, BattleDamageNumbers, BattlePickupVisuals, BattleScene, MageSkillVisuals, MapTorchVisuals,
+  MonsterGroundAura, MonsterHpOverlay, battlePlayerAction, battlePlayerDirection, bossZoneOpacity,
+  compositeMonsterTint, falconFlightPose, festivalRitualAreas, loadBattlePaperdollAppearance, mageBoltPose,
+  mageSoulPose, monsterBaseTint, monsterFrame, monsterHpStyle, monsterScale, monsterSpriteTint,
+  monsterStatusVisual, pageDamageNumberOptions, pickupBeamColor, pickupIconKey, stageArt,
+  telegraphOpacity,
+} = bindBattleRenderer(renderServices);
+
+/** 建立戰鬥畫面時綁定本場偏好。畫面存續期間可即時讀到最新品質。 */
+export function createBattleScene(
+  readFxQuality: NonNullable<Parameters<typeof bindBattleRenderer>[1]>,
+  ...args: ConstructorParameters<typeof BattleScene>
+): BattleScene {
+  const { BattleScene: Scene } = bindBattleRenderer(renderServices, readFxQuality);
+  return new Scene(...args);
+}
 
 /** 由戰場宿主綁定素材後建立的詠唱圖層。 */
 export type BattleCastVisuals = InstanceType<typeof BattleCastVisuals>;

@@ -42,7 +42,7 @@ describe('戰鬥透明精靈批次', () => {
     far.mesh.material.opacity = 0.5;
     batch.addMonster(near.mesh, { value: 0 });
     batch.addMonster(far.mesh, { value: 1.1 });
-    batch.addMonster(mid.mesh, { value: 0 });
+    batch.addMonster(mid.mesh, { value: -1 });
     batch.prepare(testCamera());
 
     expect(draws(scene)).toHaveLength(1);
@@ -54,6 +54,7 @@ describe('戰鬥透明精靈批次', () => {
     expect(geometry.getAttribute('spriteUv').getZ(0)).toBe(0);
     expect(geometry.getAttribute('spriteTint').getW(0)).toBe(0.5);
     expect(geometry.getAttribute('spriteEffect').getY(0)).toBeCloseTo(1.1);
+    expect(geometry.getAttribute('spriteEffect').getY(1)).toBe(-1);
     expect(material.uniforms['atlases']?.value.slice(0, 2)).toEqual([t2, t1]);
     expect(material.depthTest).toBe(true);
     expect(material.depthWrite).toBe(false);

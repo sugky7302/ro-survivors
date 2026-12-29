@@ -175,7 +175,7 @@ describe('LevelUpPickerComponent', () => {
     fixture.detectChanges();
     expect(textOf('#lu-sockets > span')).toBe(`技能 ${RUN_SKILL_SLOTS[2]}/${RUN_SKILL_SLOTS[2]}`);
     expect(root.querySelectorAll('.skill-slot.empty')).toHaveLength(0);
-    expect(root.querySelector('.skill-slot.passive img')?.getAttribute('src')).toBe('assets/icons/sm_bash.png');
+    expect(root.querySelector('.skill-slot.passive img')?.getAttribute('src')).toBe('hd/skills/v1/sm_bash.webp');
     expect(textOf('.skill-slot .lvl')).toBe('2');
     expect(textOf('#pk-sub')).toBe('強化技能');
     expect(textOf('#lu-sockets > small')).toBe('欄位已滿：現在只能強化這些技能。');
@@ -210,6 +210,20 @@ describe('LevelUpPickerComponent', () => {
     expect(row.querySelectorAll('.skill-slot.empty')).toHaveLength(4);
   });
 
+  it('以節點區分同圖天賦，高清圖失敗時退回舊圖，換卡後重新選圖', async () => {
+    const view = picker();
+    const talent = { id: 'talent:mage.0.firebolt_dmg', descriptionKey: 'skill.picker.newSkill', titleKey: 'skill.firebolt.name', icon: 'mg_firebolt' };
+    const { fixture, root } = await openPicker({ ...view, choices: [talent] });
+    const img = root.querySelector<HTMLImageElement>('.pk-art img')!;
+    expect(img.getAttribute('src')).toBe('hd/talents/v1/mage.0.firebolt_dmg.webp');
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(img.getAttribute('src')).toBe('assets/icons/mg_firebolt.png');
+    fixture.componentRef.setInput('picker', { ...view, choices: [{ ...talent, id: 'new:firebolt' }] });
+    fixture.detectChanges();
+    expect(root.querySelector('.pk-art img')?.getAttribute('src')).toBe('hd/skills/v1/mg_firebolt.webp');
+  });
+
   it('以原作文字呈現技能標籤、英文名、類型、說明、按鍵與緞帶', async () => {
     const { root, textOf } = await openPicker();
     expect(root.querySelectorAll('#pk-cards > .pk-slot .pk-card')).toHaveLength(3);
@@ -220,8 +234,16 @@ describe('LevelUpPickerComponent', () => {
     expect(textOf('.pk-sub')).toBe('(Bash) · 單體');
     expect(textOf('.pk-lines')).toBe('對最近的敵人施以強力一擊。傷害強化卡會讓它有機率暈眩敵人。');
     expect(textOf('.pk-ribbon')).toBe('新！');
-    expect(root.querySelector('.pk-art img')?.getAttribute('src')).toBe('assets/icons/sm_bash.png');
+    expect(root.querySelector('.pk-art img')?.getAttribute('src')).toBe('hd/skills/v1/sm_bash.webp');
     expect(textOf('.pk-slot:nth-child(2) .pk-lines')).toBe('+3% 傷害');
+  });
+
+  it('火藥狂擊使用獨立的天賦合成圖示', async () => {
+    const view = picker();
+    const { root } = await openPicker({ ...view, choices: [{
+      ...view.choices[0]!, icon: 'talent-icons/gunpowder-bash.png',
+    }] });
+    expect(root.querySelector('.pk-art img')?.getAttribute('src')).toBe('hd/talents/v1/gunpowder_bash.webp');
   });
 
   it('火焰箭、神聖重擊與撤退在五種語系共用英文原名', async () => {
@@ -464,7 +486,7 @@ describe('LevelUpPickerComponent', () => {
     fixture.componentRef.setInput('picker', { ...view, chestSlots: { capacity: 4, entries } });
     fixture.detectChanges();
     expect(textOf('#lu-sockets > span')).toBe('道具 1/4');
-    expect(row.querySelector('.run-slot img')?.getAttribute('src')).toBe('assets/runitems/p_dmg.png');
+    expect(row.querySelector('.run-slot img')?.getAttribute('src')).toBe('hd/runitems/v1/p_dmg.webp');
     expect(textOf('.run-refine')).toBe('+0');
     expect(textOf('.pk-slot:first-child .pk-name')).toBe('傷害藥水 +1');
     expect(textOf('.pk-slot:first-child .delta-label')).toBe('傷害');
@@ -491,7 +513,7 @@ describe('LevelUpPickerComponent', () => {
     expect(cards.map((card) => card.querySelector('.pk-badge')?.textContent)).toEqual(['普通', '史詩', '普通']);
     expect(cards.map((card) => card.querySelector('.pk-sub')?.textContent)).toEqual(['藥水', '祝福', '料理']);
     expect(cards.map((card) => card.querySelector('.pk-art img')?.getAttribute('src')))
-      .toEqual(['assets/runitems/p_dmg.png', 'assets/runitems/b_reach.png', 'assets/items/12207.png']);
+      .toEqual(['hd/runitems/v1/p_dmg.webp', 'hd/runitems/v1/b_reach.webp', 'hd/runitems/v1/d_vit.webp']);
     expect(textOf('.pk-name')).toBe('傷害藥水');
     expect(cards.map((card) => card.querySelector('.delta-label')?.textContent)).toEqual(['傷害', '近戰攻擊範圍', 'VIT']);
     expect(cards.map((card) => card.querySelector('.delta-amount')?.textContent)).toEqual(['+18%', '+18%', '+1']);

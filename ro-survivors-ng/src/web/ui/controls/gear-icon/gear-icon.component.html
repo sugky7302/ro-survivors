@@ -1,5 +1,5 @@
 @if (imageUrl(); as src) {
-  <img [src]="src" alt="" (error)="onImageError(src)" />
+  <img [roItemIcon]="src" alt="" (originalFailed)="onImageError(src)" />
 } @else {
   <span class="fallback">#{{ itemId() }}</span>
 }

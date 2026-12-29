@@ -1,8 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
+import type { RunItemHudView } from '@web/ui/battle-hud';
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Output, input } from '@angular/core';
 import { PlayerPreferencesRepository } from '@web/adapters/player-settings';
 import { formatCompactNumber } from '@web/shared/number-format';
 import { TranslatePipe, TranslateService, type TranslationArgs } from '@web/adapters/locale';
-import { RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
+import { RoButtonDirective, RoItemIconDirective, RoQualityTooltipDirective, RoWindowComponent } from '@web/ui/controls';
 import { displayBattleDps } from '@web/ui/dps-meter';
 import { SummaryLootComponent, type SummaryLootItemView, type SummaryLootView } from './summary-loot.component';
 import { pauseQuitAction, pauseQuitLabel } from '../model/pause-quit.rules';
@@ -121,13 +123,25 @@ export interface PauseSummaryView {
   };
 }
 
-/** 暫停選單與結算畫面。 */
 /** 顯示戰鬥暫停操作與結算。戰敗時呈現本局受傷統計。 */
 @Component({
   selector: 'pause-summary',
-  imports: [TranslatePipe, RoWindowComponent, RoButtonDirective, SummaryLootComponent],
+  imports: [NgTemplateOutlet, RoItemIconDirective, RoQualityTooltipDirective, TranslatePipe, RoWindowComponent, RoButtonDirective, SummaryLootComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <ng-template #runBag>
+      @if (runItems()?.length) {
+        <section class="go-box run-bag">
+          <h3 class="go-box-title">{{ 'hud.drawer.items' | translate }}</h3>
+          <div>
+            @for (item of runItems(); track item.itemId ?? item.id) {
+              <img [roItemIcon]="item.icon" [roRunItemId]="item.itemId" width="32" height="32"
+                [alt]="item.id | translate" tabindex="0" [roQualityTooltip]="item.tooltip ?? { title: item.id | translate }" />
+            }
+          </div>
+        </section>
+      }
+    </ng-template>
     @if (phase() === 'paused') {
       <div class="overlay">
         <ro-window class="small-window" [windowTitle]="'battle.pause.title' | translate">
@@ -141,6 +155,7 @@ export interface PauseSummaryView {
               <button roButton type="button" (click)="abort.emit()">{{ 'battle.summary.endTheRun' | translate }}</button>
             }
           </div>
+          <ng-container [ngTemplateOutlet]="runBag" />
           @if (pausedLoot(); as loot) {
             @if (loot.items.length || loot.cards.length) {
               <ro-summary-loot class="paused-loot" [items]="loot.items" [cards]="loot.cards" />
@@ -288,6 +303,7 @@ export interface PauseSummaryView {
             </section>
            </div>
            <div class="go-right">
+            <ng-container [ngTemplateOutlet]="runBag" />
             @if (s.lootItems.length || s.lootCards.length) {
               <ro-summary-loot class="go-right-loot" mode="grid" [items]="s.lootItems" [cards]="s.lootCards" />
             }
@@ -324,6 +340,9 @@ export interface PauseSummaryView {
       /* 兩個戰鬥視窗已由共用覆蓋層套用根元素的介面比例。提示沿用該縮放。 */
       .overlay > ro-window { --ro-tooltip-zoom: 1; }
       .small-window { width: 290px; }
+      .small-window .run-bag { margin: 0 12px 12px; }
+      .run-bag > div { display: flex; flex-wrap: wrap; gap: 4px; }
+      .run-bag img { object-fit: contain; cursor: help; }
       .pause-btns { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; }
       @media (max-width: 760px), (max-height: 520px) {
         .pause-btns button, .btn-row button { min-block-size: 44px; }
@@ -425,6 +444,8 @@ export class PauseSummaryComponent {
   readonly practiceBoss = input<string | null>(null);
   private readonly preferences = inject(PlayerPreferencesRepository);
   readonly summary = input<PauseSummaryView | null>(null);
+  /** 本局持有物獨立於結算戰利品，只顯示已填入的道具格。 */
+  readonly runItems = input<readonly RunItemHudView[]>();
   /** 暫停時顯示已取得的本局戰利品。 */
   readonly pausedLoot = input<SummaryLootView | null>(null);
 

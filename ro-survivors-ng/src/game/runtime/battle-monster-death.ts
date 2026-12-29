@@ -20,7 +20,8 @@ import { fieldTable } from '../difficulty/hunt-rewards';
 import { fieldRewardStats } from '../characters/stats/expedition-stats';
 import { elixirBonus } from '../run-items/expedition-items';
 import { altarRewardBonus, huntWithAltarBonus } from '../altar/altar';
-import { rollMonsterDeathDrops } from '../loot/loot-system';
+import { rollMonsterDeathDrops, toPublicPickupState } from '../loot/loot-system';
+import { deathPickups } from '../events/loot-presentation';
 import { type RuntimeMonster, enrageSiblingGroupBosses, triggerTier3Revenge } from '../spawning/wave-spawner';
 import { applyHunterInstinct, frostCoffinDamage, frostCoffinRadius, hunterInstinctLootBonus } from '../equipment/gear-effects/gear-effect-runtime';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -84,7 +85,8 @@ function applyFrostCoffinBurst(
 
 /** 處理擊殺獎勵與掉落。轉換冰箭保留裝備的擊殺效果，跳過擊殺天賦。 */
 export function killMonster(
-  this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false, convertedBolt = false, melee?: MeleeContact,
+  this: BattleMonsterDeath, monster: RuntimeMonster, suppressProcs = false, convertedBolt = false,
+  melee?: MeleeContact, preventAdditionalCasts = false,
 ): void {
   if (monster.dead) return;
   monster.dead = true;
@@ -103,7 +105,7 @@ export function killMonster(
   if (this.config.training) return;
 
   if (handleTideDeath(monster, this.monsters, this.events, (pillar) => this.killMonster(pillar, true), () => {
-    if (this.gearEffectRules === 2 && monster.statuses.freezeMs > 0) {
+    if (!preventAdditionalCasts && this.gearEffectRules === 2 && monster.statuses.freezeMs > 0) {
       triggerFrostCoffin.call(this, monster, 2);
     }
   })) {
@@ -140,7 +142,7 @@ export function killMonster(
 
   // 裝備效果：獵人的直覺（菁英擊殺）與霜棺（冰凍目標死亡爆裂）。
   applyHunterInstinct(this.gearEffectState, this.gearEffectIds, monster.elite === true);
-  if (monster.statuses.freezeMs > 0 && (this.gearEffectRules === 2 || !suppressProcs)) {
+  if (!preventAdditionalCasts && monster.statuses.freezeMs > 0 && (this.gearEffectRules === 2 || !suppressProcs)) {
     triggerFrostCoffin.call(this, monster, this.gearEffectRules || 1);
   }
 
@@ -257,6 +259,7 @@ export function killMonster(
 
   // 計算掉落物
   const elapsedSec = this.elapsedMs / 1000;
+  const firstDropIndex = this.pickups.length;
   const dropRes = rollMonsterDeathDrops({
     hunt: huntWithAltarBonus(this.config.hunt, altarBonus),
     // 沒有狩獵獎勵表的模式，祭壇加成直接乘在掉落倍率上。
@@ -315,6 +318,9 @@ export function killMonster(
     x: monster.x,
     y: monster.y,
   };
+  if (this.pickups.length > firstDropIndex) {
+    deathPickups.set(death, this.pickups.slice(firstDropIndex).map(toPublicPickupState));
+  }
   this.events.push(atMeleeContact(death, melee));
   // 沿用本次擊殺的座標。事件留給呈現端，只有通過死亡防重檢查的這一步能推進劇情。
   if (this.config.isStory) this.config.storyController?.defeated(death.defId, death);

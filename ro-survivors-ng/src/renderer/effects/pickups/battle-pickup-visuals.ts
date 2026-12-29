@@ -13,7 +13,7 @@ import type { BattleRenderServices } from '../../scene/battle-render-services';
 export function bindBattlePickupVisuals(services: BattleRenderServices) {
   const {
     getRarityByIndex, JEWEL_COLOR_META, loadSpriteAsset, resolveManifestIconUrl,
-    resolveManifestItemIconUrl, resolveManifestSpritePath, BattlePickupKind, gemIconForValue,
+    resolveHdItemIcon, resolveManifestItemIconUrl, resolveManifestSpritePath, BattlePickupKind, gemIconForValue,
   } = services;
 
   /** 掉落物網格和各自的呈現時間，不影響拾取或物理。 */
@@ -75,6 +75,7 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
     /** 繪製掉落物與品質光柱，並將收回或移除的物件一併釋放。 */
     render(
       pickups: readonly BattlePickupState[], deaths: readonly MonsterDeath[], now: number, reducedMotion: boolean,
+      origins?: ReadonlyMap<number, MonsterDeath>,
     ): void {
       const seen = new Set<number>();
       for (const pickup of pickups) {
@@ -83,7 +84,10 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
         if (!view) {
           view = this.createPickupView(pickup, now);
           this.pickupViews.set(pickup.id, view);
-          const source = pickup.magnetizing || pickup.petCarried ? undefined : nearbyDropSource(pickup, deaths);
+          const source = pickup.magnetizing || pickup.petCarried ? undefined
+            : origins?.get(pickup.id) ?? nearbyDropSource(pickup, deaths);
+          // 掉落在死亡精靈腳下時，讓結晶在同一位置仍可辨識。
+          if (origins?.has(pickup.id) && pickup.kind === BattlePickupKind.Gem) view.billboard.object3d.renderOrder = 4;
           if (source) this.cosmeticPhysics?.bouncePickup(pickup, source);
         }
         const { billboard, shadow, glow } = view;
@@ -260,10 +264,18 @@ export function bindBattlePickupVisuals(services: BattleRenderServices) {
         url = resolveManifestIconUrl(this.manifest, iconId) ?? this.manifest.icons[iconId];
       }
       if (!url) return;
-      const icon = await loadImage(url);
+      const hdUrl = resolveHdItemIcon(url);
+      const hdIcon = hdUrl ? await loadImage(hdUrl).catch(() => null) : null;
+      const icon = hdIcon ?? await loadImage(url);
       if (this.disposed || this.pickupViews.get(pickup.id)?.billboard !== billboard) return;
-      billboard.setTexture(icon);
-      billboard.setFrame({ x: 0, y: 0, w: icon.width, h: icon.height, originX: icon.width / 2, originY: icon.height / 2 });
+      // 原圖為 24 像素。高清貼圖沿用原本的世界尺寸和中心點。
+      // 品質光柱使用加色混合且排序為 3。讓裝備最後繪製，避免光柱蓋住圖案。
+      if (pickup.kind === BattlePickupKind.Gear) billboard.object3d.renderOrder = 4;
+      if (hdIcon) billboard.setSmoothIcon(hdIcon, 24);
+      else {
+        billboard.setTexture(icon);
+        billboard.setFrame({ x: 0, y: 0, w: icon.width, h: icon.height, originX: icon.width / 2, originY: icon.height / 2 });
+      }
       billboard.object3d.visible = true;
     }
 

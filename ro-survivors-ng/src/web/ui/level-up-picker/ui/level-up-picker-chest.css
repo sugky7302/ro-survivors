@@ -9,8 +9,6 @@
   bottom: 0;
   font-size: var(--fs-xs);
   font-weight: 900;
-  color: #fff;
-  text-shadow: var(--outline);
 }
 
 @media (max-width: 720px) and (orientation: portrait) {

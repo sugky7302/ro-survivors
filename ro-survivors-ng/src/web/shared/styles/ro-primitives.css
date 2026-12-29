@@ -415,6 +415,13 @@
   background: linear-gradient(transparent, var(--ro-slot-border), transparent);
 }
 
+/* 手機抽屜在底列元件外呈現同一份道具範本。 */
+:where(battle-hud, level-up-picker) .run-slot :is(.lvl, .run-refine) {
+  color: var(--ro-text);
+  background-color: light-dark(var(--quality-bg, var(--ro-field)), var(--ro-field));
+  text-shadow: none;
+}
+
 :where(battle-hud-bottom-bar, level-up-picker) .skill-slot .lvl {
   position: absolute;
   right: 2px;

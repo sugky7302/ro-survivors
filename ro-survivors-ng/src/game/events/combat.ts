@@ -95,6 +95,8 @@ export interface CombatSoundFeedback {
   readonly limit?: number;
   readonly minIntervalMs?: number;
   readonly voiceKey?: string;
+  /** 已排入武器接觸批次的音效可在接觸後依此偏移起音。 */
+  readonly afterContactMs?: number;
 }
 
 /** 戰鬥結算與首領演出共用的事件，保留命中群組身分。 */
@@ -139,6 +141,8 @@ export type CombatEvent =
       readonly radius: number;
       readonly fx: string;
       readonly strKey?: string;
+      /** 近戰接觸前播放，時長由武器接觸排程決定。 */
+      readonly beforeMeleeContact?: true;
       /** 怪物的落點效果須在地形上方顯示。 */
       readonly terrainOverlay?: true;
       readonly sprite?: string;
@@ -148,6 +152,20 @@ export type CombatEvent =
       readonly durationMs?: number;
       readonly targetX?: number;
       readonly targetY?: number;
+      /** 刺客分身的落腳點、來源與攻擊朝向。畫面只使用模擬器已選定的目標。 */
+      readonly assassinEcho?: {
+        readonly lane: 'left' | 'right' | 'red';
+        readonly x: number;
+        readonly y: number;
+        readonly fromX: number;
+        readonly fromY: number;
+        readonly windingMs?: number;
+        /** 八方音速用零起算的連斬順序安排刀光與打擊層次。 */
+        readonly strikeIndex?: number;
+        readonly finale?: true;
+      };
+      /** 依實際攻擊順序排列的世界落點。只供多點特效重建路徑。 */
+      readonly points?: readonly { readonly x: number; readonly y: number }[];
     }
   | CombatSoundFeedback
   | {
