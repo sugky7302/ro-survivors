@@ -113,6 +113,9 @@ export function stepJump(host: Host, run: FirstRun): void {
   run.feedback = { key: avoided ? 'evaded' : value ? 'hit' : 'guarded', until: now + 1300, value };
 }
 
+const SIGNATURE_RADIUS = 340;
+const SIGNATURE_TARGETS = 6;
+
 /** 首次學會時示範原招。手動施放另有範圍衝擊，沒有目標時保留集氣。 */
 export function castFirstRun(host: Host, run: FirstRun, skills: SkillExecutionHost, pressed: boolean): void {
   const learned = host.skills.find(slot => slot.id === run.core);
@@ -132,19 +135,21 @@ export function castFirstRun(host: Host, run: FirstRun, skills: SkillExecutionHo
     if (learned) run.introduced = true;
     run.casts++;
     run.charge = 0;
-    run.capacity = 8;
+    run.capacity = SIGNATURE_RECHARGE[run.core] ?? 16;
     run.burst = burst;
-    host.events.push({ type: 'fx', fx: 'signature_' + run.core, x: target.x, y: target.y, radius: 340, durationMs: 650 });
+    host.events.push({ type: 'fx', fx: 'signature_' + run.core, x: target.x, y: target.y, radius: SIGNATURE_RADIUS, durationMs: 650 });
     host.events.push({ type: 'sfx', sound: SIGNATURE_SOUNDS[run.core] ?? 'ef_hit4', volume: 0.75 });
     host.emitShake(115, 3);
-    for (const enemy of near) {
-      if (Math.hypot(enemy.x - burst.x, enemy.y - burst.y) > 340) continue;
+    // 優先命中落點中央的目標。以命中數限制威力，保留原本的招式範圍與演出。
+    const targets = near.filter(m => m !== target && Math.hypot(m.x - burst.x, m.y - burst.y) <= SIGNATURE_RADIUS);
+    targets.sort((a, b) => Math.hypot(a.x - burst.x, a.y - burst.y) - Math.hypot(b.x - burst.x, b.y - burst.y));
+    for (const enemy of [target, ...targets.slice(0, SIGNATURE_TARGETS - 1)]) {
       const dist = Math.hypot(enemy.x - host.playerX, enemy.y - host.playerY) || 1;
       const impulse = enemy.firstField === 'chief' ? 160 : 470;
       enemy.kx += impulse * (enemy.x - host.playerX) / dist;
       enemy.ky += impulse * (enemy.y - host.playerY) / dist;
       const before = enemy.hp;
-      host.applyRawDamageToMonster(enemy, enemy.firstField === 'chief' ? 360 : 90, false, run.core);
+      host.applyRawDamageToMonster(enemy, enemy.firstField === 'chief' ? 70 : 32, false, run.core);
       if (enemy.hp < before) burst.hits++;
       if (enemy.dead) burst.kills++;
     }
@@ -157,6 +162,11 @@ export function castFirstRun(host: Host, run: FirstRun, skills: SkillExecutionHo
   run.introduced = true;
   if (!target.dead) host.applyRawDamageToMonster(target, 12, false, run.core);
 }
+
+// 拾取較少的首場玩法縮短再集氣。首發仍共用三顆寶石，後續分母直接顯示在按鈕上。
+const SIGNATURE_RECHARGE: Readonly<Record<string, number>> = {
+  tornado_kick: 8, heel_drop: 8, envenom: 8, throw_stone: 8, shuriken: 12, flaming_petals: 12,
+};
 
 const SIGNATURE_SOUNDS: Record<string, string> = {
   firebolt: 'ef_firearrow', lightning: 'ef_thunderstorm', bash: 'ef_bash', sword_dance: 'hit_sword',

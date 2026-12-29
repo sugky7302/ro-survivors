@@ -388,18 +388,18 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         : knightTalentTrial ? { ...baseConfig, knightTalentTrial, seed: 4373 }
           : { ...baseConfig, ...(!baseConfig.isStory && !baseConfig.training && { officialTalents: true as const }) };
 
-    const trial = firstRunTrial;
-    const guided = trial && !trial.started && trial.characterId === character.id && trial.core &&
+    const newbie = firstRunTrial;
+    const guided = newbie && !newbie.started && newbie.characterId === character.id && newbie.core &&
       !resume && !replay && stageId === 'prontera' && !config.isStory && !config.training &&
       !character.record.runs && !config.achievementProgress?.runs;
-    if (guided) trial.started = true;
+    if (guided) newbie.started = true;
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;
     if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
     const arena = this.host.createSession(this.canvasHost.elements(), {
       config: guided ? {
-        ...config, firstRunManual: trial.manual(),
-        character: { ...config.character, expedition: { core: trial.core, banished: [] } },
+        ...config, firstRunManual: newbie.manual(),
+        character: { ...config.character, expedition: { core: newbie.core, banished: [] } },
       } : config,
       ...(resume && snapshot && { snapshot }),
       ...(replay && { replay }),

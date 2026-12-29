@@ -37,6 +37,28 @@ describe('新手首場', () => {
     });
   }
 
+  it('對準群聚波利比落單時有效，範圍外不受傷，職業只影響下一次集氣', () => {
+    for (const [job, core, capacity] of [
+      ['mage', 'firebolt', 16], ['ninja', 'shuriken', 12], ['thief', 'throw_stone', 8],
+    ] as const) {
+      for (const count of [1, 10]) {
+        const { sim } = field(job, core);
+        const run = sim.firstRun!;
+        run.charge = run.capacity;
+        for (let i = 0; i < count; i++) {
+          sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 160, y: sim.playerY + i * 15, hp: 32 });
+        }
+        // 另一側也在選敵距離內，但和落點相隔 360，不能吃到濺射。
+        const far = sim.spawnTestMonster({ defId: 'poring', x: sim.playerX - 200, y: sim.playerY, hp: 32 })!;
+        sim.step(1000 / 60, { moveX: 0, moveY: 0, signature: true });
+        expect(run.burst?.kills).toBe(Math.min(count, 6));
+        expect(sim.monstersById.get(far)?.hp).toBe(32);
+        expect(run.capacity).toBe(capacity);
+        expect(run.charge).toBe(0);
+      }
+    }
+  });
+
   it('無試玩參數、既有角色及其他地圖不改變行為', () => {
     const { sim, config } = field('mage', 'firebolt');
     const { firstRunManual: _, ...normal } = config;
@@ -87,7 +109,7 @@ describe('新手首場', () => {
   });
 });
 
-it('有無招牌共用五波波利，手動技可整群清除且不多發寶石與經驗', () => {
+it('有無招牌共用五波波利，手動技最多清除六隻且不多發寶石與經驗', () => {
   for (const manual of [true, false]) {
     const { sim } = field('mage', 'firebolt', manual);
     const run = sim.firstRun!;
@@ -99,7 +121,9 @@ it('有無招牌共用五波波利，手動技可整群清除且不多發寶石�
     const before = sim.exp;
     sim.step(1000 / 60, { ...input, signature: true });
     expect(run.casts).toBe(Number(manual));
-    expect(run.burst?.kills ?? 0).toBe(manual ? pack.length : 0);
+    expect(run.burst?.kills ?? 0).toBe(manual ? 6 : 0);
+    expect(run.burst?.hits ?? 0).toBe(manual ? 6 : 0);
+    expect(pack.filter(m => !m.dead)).toHaveLength(pack.length - (manual ? 6 : 0));
     expect(sim.exp).toBe(before);
     expect(sim.pickups).toHaveLength(0);
     for (let i = 2; i <= 5; i++) {
@@ -122,7 +146,7 @@ it('波利大王跳躍有預警，招牌造成可見傷害，死亡只開一次�
   expect(run.landing?.at).toBeCloseTo(sim.elapsedMs + 1600);
   run.charge = run.capacity;
   sim.step(1000 / 60, { ...input, signature: true });
-  expect(chief.hp).toBeLessThanOrEqual(chief.maxHp * 0.7);
+  expect(chief.hp).toBe(chief.maxHp - 70);
   sim.killMonster(chief);
   sim.killMonster(chief);
   expect(sim.pickups.filter(p => p.id === run.prize)).toHaveLength(1);
