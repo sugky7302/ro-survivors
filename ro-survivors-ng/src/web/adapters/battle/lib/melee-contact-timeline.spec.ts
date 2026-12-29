@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { meleeContacts, type BattleEvent } from '@game';
+import { BattlePhase, meleeContacts, type BattleEvent } from '@game';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '@game/characters';
 import { normalizeAccountStash } from '@game/inventory';
 import { createBattleSimulator, DEFAULT_DIFFICULTY } from '@game/stages';
 import { MeleeContactTimeline } from './melee-contact-timeline';
+import { BattleLootPresentation } from './battle-loot-presentation';
 
 /** 用正式模擬器建立第一次單手劍出手，讓測試可比對原始事件與畫面時序。 */
-function firstStrike(hp: number, blind = false) {
+function firstStrike(hp: number, blind = false, defId = 'poring') {
   const sim = createBattleSimulator();
   const character = createCharacter({
     name: '近戰測試', job: 'swordsman', slot: 0, look: DEFAULT_CHARACTER_LOOK, stats: initialStats(),
@@ -27,12 +28,12 @@ function firstStrike(hp: number, blind = false) {
     }, config);
   }
   const { x, y } = sim.getState().player;
-  const id = sim.spawnTestMonster({ defId: 'poring', hp, x: x + 36, y, statuses: { stunMs: 5000 } });
+  const id = sim.spawnTestMonster({ defId, hp, x: x + 36, y, statuses: { stunMs: 5000 } });
   for (let step = 0; step < 100; step++) {
     const before = sim.getState();
     const state = sim.step(1000 / 60, { moveX: 0, moveY: 0 });
     const events = sim.drainEvents();
-    if (events.some(event => meleeContacts.has(event))) return { before, state, events, id };
+    if (events.some(event => meleeContacts.has(event))) return { sim, before, state, events, id };
   }
   throw new Error('測試劍士在射程內未出手。');
 }
@@ -43,6 +44,65 @@ function hasSound(events: ReturnType<typeof firstStrike>['events'], sound: strin
 }
 
 describe('近戰接觸時間軸', () => {
+  it.each(['poring', 'fabre', 'lunatic'])('%s 在致死接觸前不顯示地上的結晶', (defId) => {
+    const { sim, before, state, events, id } = firstStrike(1, false, defId);
+    expect(state.monsters.some(monster => monster.id === id)).toBe(false);
+    expect(state.pickups.some(pickup => pickup.kind === 'gem')).toBe(true);
+    const timeline = new MeleeContactTimeline();
+    const loot = new BattleLootPresentation();
+    timeline.scene(before, 990);
+    loot.frame(before, [], [], 16);
+    let current = state;
+    /** 依正式順序交付模擬事件、近戰接觸及掉落呈現。 */
+    function paint(now: number, incoming: readonly BattleEvent[]) {
+      loot.observeDeaths(incoming);
+      const rewards = loot.deferRewards(incoming);
+      const { events } = timeline.frame(rewards.immediate, now, 350, 1);
+      return { ...loot.frame(current, events, rewards.dependencies, 16), events, immediate: rewards.immediate };
+    }
+    const windup = paint(1000, events);
+    expect(windup.events.some(event => event.type === 'monster_die')).toBe(false);
+    expect(windup.pickups).toHaveLength(0);
+    for (let step = 1; step <= 10; step++) {
+      current = sim.step(1000 / 60, { moveX: 0, moveY: 0 });
+      // 略過某一格繪製時，暫停等即時 HUD 更新仍使用前一格的獎勵。
+      expect(loot.hudState(current).player.exp).toBe(0);
+      const frame = paint(1000 + step * 1000 / 60, sim.drainEvents());
+      expect(frame.pickups).toHaveLength(0);
+      expect(frame.hud.player.exp).toBe(0);
+      expect(frame.immediate.some(event => event.type === 'pickup')).toBe(false);
+    }
+    expect(current.player.exp).toBeGreaterThan(0);
+    const contact = paint(1175, []);
+    expect(contact.events.map(event => event.type)).toContain('monster_die');
+    expect(contact.events.map(event => event.type)).toContain('damage');
+    expect(contact.pickups).toHaveLength(0);
+    expect(contact.hud.player.exp).toBe(0);
+    const running = current;
+    current = { ...current, phase: BattlePhase.Paused };
+    for (let frame = 0; frame < 20; frame++) {
+      const paused = paint(1175, []);
+      expect(paused.hud.player.exp).toBe(0);
+      expect(paused.released).toHaveLength(0);
+    }
+    current = running;
+    const picked = [];
+    const displayed = [];
+    for (let frame = 1; frame <= 20; frame++) {
+      const visible = paint(1175 + frame * 16, []);
+      displayed.push(visible.pickups[0]?.magnetizing ?? null);
+      if (visible.released.some(event => event.type === 'pickup')) {
+        expect(visible.released).toContainEqual(expect.objectContaining({ type: 'sfx', sound: 'ef_coin2' }));
+        expect(visible.hud.player.exp).toBe(current.player.exp);
+        picked.push(frame);
+      }
+    }
+    expect(displayed.slice(0, 6)).toEqual([false, false, false, false, false, false]);
+    expect(displayed).toContain(true);
+    expect(picked).toHaveLength(1);
+    expect(displayed[picked[0]! - 1]).toBeNull();
+  });
+
   it('先結算 HP，接觸前隱藏閃白，接觸當幀才交付浮字和特效', () => {
     const { before, state, events, id } = firstStrike(1000);
     const previous = before.monsters.find(monster => monster.id === id)!;

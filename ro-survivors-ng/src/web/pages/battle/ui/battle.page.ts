@@ -245,6 +245,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private characterId?: string;
   private settled = false;
   private settlementAttempted = false;
+  private savedSummary: PauseSummaryView | null = null;
   private runSettleId = newRunSettleId();
   private resumedStoryCheckpoint?: RunSnapshotV1;
   private destroyed = false;
@@ -370,10 +371,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         this.chat.flush(performance.now());
       },
       onPresentationEvents: (state, events) => this.presentBattleEvents(state, events),
-      onPaint: (state) => {
+      onPaint: (state, updateRewards) => {
+        if ((state.pendingPicker || this.savedSummary) && !this.arena()?.hasPendingLootPresentation) {
+          this.syncState(false, true);
+        }
         // 冷卻弧每幀更新，其餘 HUD 維持原有節流。
         this.hudRef?.paintCooldowns(state.player.skills);
-        this.throttleHud(state);
+        this.throttleHud(state, updateRewards);
       },
       onCheckpoint: () => { this.checkpoint(); },
       onBossArrive: capture => this.bossPractice.save(capture),
@@ -424,6 +428,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     // 每局狀態重置（第二層以後才不會因 settled=true 跳過結算）
     this.settled = false;
     this.settlementAttempted = false;
+    this.savedSummary = null;
     this.panelClock = new ArenaPanelClock();
     this.closeStatsWindow();
     this.portraitUrl = '';
@@ -453,6 +458,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 路由在同一頁換局時，先移除前一局的輸入、畫面與待處理通知。 */
   private async reloadBattle(): Promise<void> {
+    this.checkpoint();
     this.teardownBattle();
     await this.startBattle();
   }
@@ -613,24 +619,27 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   /** 同步模擬狀態及介面，並在結算可用時保存結果。 */
-  private syncState(immediate = false): void {
+  private syncState(immediate = false, painted = false): void {
     const state = this.state;
     if (!state) return;
-    this.phase.set(state.phase);
-    this.picker.set(this.activeReplay() ? null : state.pendingPicker);
+    const readyToPresent = (painted || immediate) && !this.arena()?.hasPendingLootPresentation && !this.hasActiveDropReveal();
+    if (readyToPresent || (!state.pendingPicker && !state.summary)) {
+      this.phase.set(state.phase);
+      this.picker.set(this.activeReplay() ? null : state.pendingPicker);
+    }
     // 樓層公告與換層立即顯示，倒數和分數跟隨 HUD 的更新間隔。
     const tower = state.endless;
     const previous = this.endlessView();
     if (immediate || tower?.floor !== previous?.floor || tower?.announcementKey !== previous?.announcementKey) {
       this.endlessView.set(tower ?? null);
     }
-    if (state.summary && !this.settlementAttempted && !this.activeReplay() && !this.hasActiveDropReveal()) {
+    if (state.summary && !this.settlementAttempted && !this.activeReplay()) {
       this.settlementAttempted = true;
-      this.throttleHud(state, true);
-      this.commitResults();
+      this.commitResults(readyToPresent);
     } else if (immediate) {
       this.throttleHud(state, true);
     }
+    if (readyToPresent && !this.hasActiveDropReveal()) this.showSavedSummary();
     this.canSuspend.set(!this.activeReplay() && this.captureAllowed());
     this.arena()?.syncBattleBgm(state);
   }
@@ -709,6 +718,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 每次發佈 HUD 時以同一個戰鬥狀態更新 DPS。事件可立即發佈。 */
   private throttleHud(state: BattleState, immediate = false): void {
+    state = this.arena()?.lootHudState(state) ?? state;
     const sample = this.panelClock.sample(state, immediate, this.statsOpen(), this.dpsVisible(), this.dpsView().elapsedSec);
     if (!sample) return;
     this.refreshStory();
@@ -787,7 +797,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const url = await battlePortraitUrl(manifest, look, parts);
     if (this.destroyed || arena !== this.arena() || !url) return;
     this.portraitUrl = url;
-    if (this.state) this.hudView.set(this.buildHudView(this.state));
+    const state = this.state;
+    if (state) this.hudView.set(this.buildHudView(arena?.lootHudState(state) ?? state));
   }
 
   protected readonly statsOpen = signal(false);
@@ -1137,8 +1148,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.commitResults();
   }
 
-  /** 結算已完成的戰鬥，並在符合資格時保存本機塔樓重播。 */
-  private commitResults(): boolean {
+  /** 保存戰利品與重播。掉落仍在呈現時，先保存可離場的結算結果。 */
+  private commitResults(show = true): boolean {
     const summary = this.state?.summary;
     if (!summary || !this.characterId || this.activeReplay()) return false;
     if (this.settled) return true;
@@ -1182,16 +1193,23 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.settled = true;
       this.failedSettlement.set(false);
       this.error.set(undefined);
-      // 結算視窗出現前關閉所有技能與品質提示，避免提示蓋在結算上。
-      window.dispatchEvent(new Event('ro-close-tooltips'));
       const goalChange = entry && trackedGoal && goalBefore
         ? goalRunChange(entry, trackedGoal, true, goalBefore, this.goalRepo.account()) : undefined;
-      this.summary.set(this.toSummaryView(summary, convertedKafra, goalChange));
+      this.savedSummary = this.toSummaryView(summary, convertedKafra, goalChange);
+      if (show) this.showSavedSummary();
       return true;
     } catch {
       this.failedSettlement.set(true);
       this.error.set('battle.ui.couldnTSaveTheChanges');
       return false;
     }
+  }
+
+  /** 等最後一件戰利品呈現完畢，再顯示已保存的結算。 */
+  private showSavedSummary(): void {
+    if (!this.savedSummary) return;
+    window.dispatchEvent(new Event('ro-close-tooltips'));
+    this.summary.set(this.savedSummary);
+    this.savedSummary = null;
   }
 }

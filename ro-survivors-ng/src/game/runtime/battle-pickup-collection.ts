@@ -9,6 +9,8 @@ import { PET_SPEECH, type PetSpeechEvent } from '../pets/pet-speech';
 import { battleChestCost, expRequiredForLevel } from '../combat/battle-constants';
 import { BattlePhase } from './battle-input';
 import { BattlePickupKind } from '../events/loot';
+import { pickupEventSource } from '../events/loot-presentation';
+import type { BattleEvent } from '../events/battle-event';
 import type { BattlePickerChoice } from '../progression/picker-state';
 import { type RuntimePickup, rollDroppedGearInstance } from '../loot/loot-system';
 import { CURSED_CHEST_GUARDS, CURSED_CHEST_QUALITY_BONUS } from '../combat/battle-constants';
@@ -129,6 +131,14 @@ function summonCursedGuards(this: BattlePickupCollection, chest: RuntimePickup):
 
 /** 接觸寶箱時重新確認資格。只有開啟或存入成功才移除地面寶箱。詛咒寶箱要先打倒守衛。 */
 export function tryOpenChest(this: BattlePickupCollection, chest?: RuntimePickup): boolean {
+  const previous = this.events.length;
+  const opened = resolveChestPickup.call(this, chest);
+  if (chest) linkPickupEvents(this.events, previous, chest);
+  return opened;
+}
+
+/** 依目前的花費、守衛和選卡規則處理開箱。 */
+function resolveChestPickup(this: BattlePickupCollection, chest?: RuntimePickup): boolean {
   if (this.phase !== BattlePhase.Running) return false;
   if (chest?.cursed) {
     if (!chest.guardIds) {
@@ -241,6 +251,7 @@ export function canCollectMeat(this: BattlePickupCollection): boolean {
 /** 發放尚未結算的地面獎勵。節慶球在擊殺時已列入本局獎勵。 */
 export function collectPickup(this: BattlePickupCollection, p: RuntimePickup, silent = false): void {
   if (p.kind === BattlePickupKind.Meat && !this.canCollectMeat()) return;
+  const previous = this.events.length;
   this.events.push({
     type: 'pickup',
     kind: p.kind,
@@ -332,5 +343,13 @@ export function collectPickup(this: BattlePickupCollection, p: RuntimePickup, si
       break;
     default:
       break;
+  }
+  linkPickupEvents(this.events, previous, p);
+}
+
+/** 保留原始事件順序，讓呈現層辨識同一件地上物衍生的所有回饋。 */
+function linkPickupEvents(events: BattleEvent[], start: number, pickup: RuntimePickup): void {
+  for (let index = start; index < events.length; index++) {
+    pickupEventSource.set(events[index]!, pickup.id);
   }
 }

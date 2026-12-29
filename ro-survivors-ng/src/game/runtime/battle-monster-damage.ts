@@ -15,6 +15,7 @@ import { applySpark, artisanStrike, bloodDebtMultiplier } from '../equipment/gea
 import { countGearTrigger, gearCooldownReady, setGearCooldown } from '../equipment/gear-effects/gear-effect-state';
 import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import type { BattleEvent } from '../events/battle-event';
+import { fatalFeedback } from '../events/loot-presentation';
 import type { DamageNumberSeries } from '../events/combat';
 import { getMonsterAttributes, MonsterRace } from '../monsters';
 import { MonsterTier } from '../monsters/monster.constants';
@@ -682,7 +683,13 @@ export function applyRawDamageToMonster(
   if (killed) {
     const trialFollowup = !!this.assassinTrial && (part === CROSS_SONIC_PART || part === 'venomFangs' ||
       part === 'venomFangsPoison' || part?.startsWith('redShadow.'));
+    const firstDeathEvent = this.events.length;
     this.killMonster(monster, suppressProcs, convertedBolt, meleeContact, trialFollowup);
+    if (!meleeContact && feedbackDelayMs && feedbackDelayMs > 0) {
+      const death = this.events.slice(firstDeathEvent)
+        .find(candidate => candidate.type === 'monster_die' && candidate.monsterId === monster.id);
+      if (death) fatalFeedback.set(death, { event, delayMs: feedbackDelayMs });
+    }
   } else if (this.config.bossPhaseRules && activateBossFury(monster, this.waveState.script.stageTier, this.elapsedMs)) {
     this.bossAttacks.cancel(monster);
   } else {

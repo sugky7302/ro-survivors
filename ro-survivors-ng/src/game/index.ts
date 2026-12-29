@@ -19,6 +19,7 @@ export type { CombatDamageFeedback, CombatSoundFeedback } from './events/combat'
 export type { MessageArgs } from './events/story';
 export type { FalconFlightEvent } from './events/skills';
 export { BattlePickupKind } from './events/loot';
+export { deathPickups, fatalFeedback, pickupEventSource } from './events/loot-presentation';
 export * from './saves/run-session';
 export { isLoadoutRecord, type LoadoutRecord } from './saves/loadout-record';
 export type * from './presentation';

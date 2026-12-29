@@ -361,7 +361,10 @@ export function bindBattleScene(services: BattleRenderServices,
       events: readonly BattleEvent[],
       storyFrame?: StoryFrame,
       timing?: { readonly deltaMs: number; readonly speed: number; readonly visibleFrameMs?: number; readonly alpha?: number;
-        readonly melee?: MeleeContactPose; readonly contactTargets?: Pick<WeakMap<BattleEvent, number>, 'get'> },
+        readonly melee?: MeleeContactPose; readonly contactTargets?: Pick<WeakMap<BattleEvent, number>, 'get'>;
+        readonly lootOrigins?: ReadonlyMap<number, Extract<BattleEvent, { type: 'monster_die' }>>;
+        readonly presentingLoot?: boolean;
+        readonly onDeathPoses?: (isDrawn: (monsterId: number) => boolean) => void },
     ): void {
       if (this.disposed) return;
       const timestamp = performance.now();
@@ -375,7 +378,7 @@ export function bindBattleScene(services: BattleRenderServices,
       const pickerEntering = this.pickerOpenedAtMs !== undefined && timestamp - this.pickerOpenedAtMs < PICKER_ENTRY_MS;
       const pickerInterval = pickerEntering && !this.monsterVisuals.hasDeathFades && !this.hitSparks.active
         ? PICKER_ENTRY_RENDER_INTERVAL_MS : PICKER_RENDER_INTERVAL_MS;
-      if (pickerPaused && this.pickerCanSkipNextFrame && events.length === 0
+      if (pickerPaused && !timing?.presentingLoot && !timing?.lootOrigins?.size && this.pickerCanSkipNextFrame && events.length === 0
         && this.pendingVisibleFrameMs < pickerInterval) return;
       // 事件當幀與下一幀都要繪製，讓新開始化光的怪物立即開始淡出。
       this.pickerCanSkipNextFrame = pickerPaused && events.length === 0;
@@ -415,7 +418,8 @@ export function bindBattleScene(services: BattleRenderServices,
           this.monsterVisuals.clearDeathFades();
         }
         // 選卡會停住戰鬥畫面上的其他特效。已死亡怪物仍依可見影格化光。
-        if (!hidden && (state.phase === BattlePhase.Running || state.phase === BattlePhase.Picker)) {
+        if (!hidden && state.phase !== BattlePhase.Paused &&
+            (state.phase === BattlePhase.Running || state.phase === BattlePhase.Picker || timing?.presentingLoot)) {
           this.deathFadeTimeMs += visibleFrameMs;
         }
         this.lastWorldElapsedMs = elapsedMs;
@@ -448,6 +452,7 @@ export function bindBattleScene(services: BattleRenderServices,
           this.world.cameraRef, player.x, ground, player.y, deltaMs,
           cinematicPlayer || player.dead ? undefined : storyFrame?.mechanism?.progress);
         this.monsterVisuals.renderMonsters(visibleState, now, timestamp, reducedMotion, this.deathFadeTimeMs);
+        timing?.onDeathPoses?.(id => this.monsterVisuals.hasPresentedDefeat(id));
         this.mageVisuals.syncFrozenMonsters(visibleState.monsters, this.fxOpacity);
         this.mageVisuals.updatePlayerPoint(player);
         this.mageVisuals.syncSkillProjectiles(visibleState.projectiles, this.fxOpacity);
@@ -461,7 +466,7 @@ export function bindBattleScene(services: BattleRenderServices,
         this.mageVisuals.syncSkillZones(visibleState.zones, this.fxOpacity);
         this.renderZones(visibleState);
         this.renderVending(visibleState);
-        this.pickups.render(visibleState.pickups, deaths, now, reducedMotion);
+        this.pickups.render(visibleState.pickups, deaths, now, reducedMotion, timing?.lootOrigins);
         this.bossVisuals.render(visibleState, this.fxOpacity);
         this.damageNumbers.beginFrame(frameMs);
         this.renderEvents(events, visibleState, timestamp);

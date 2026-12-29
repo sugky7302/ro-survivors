@@ -42,14 +42,17 @@ function makeTimingPage() {
     toggleDps(): void;
     /** 從戰鬥進入暫停以檢查時鐘一致性。 */
     togglePause(): void;
-    arena: () => { state?: BattleState; simulator?: { setPaused: () => BattleState } };
+    arena: () => { state?: BattleState; simulator?: { setPaused: () => BattleState }; lootHudState: (state: BattleState) => BattleState };
   }, {
     hudView, dpsView, showDps, endlessView, statsOpen, buildStatView, closeDrawer: () => {}, compactHud: () => false, statView: signal(null), phase: signal('running'),
     refreshStory: vi.fn(), storage: { write: vi.fn() },
     buildHudView: (state: BattleState) => ({ ...initial, ...state.wave }),
     panelClock: new ArenaPanelClock(),
   });
-  page.arena = signal({ simulator: { setPaused: () => ({ ...page.state, phase: 'paused' as const }) } });
+  page.arena = signal({
+    simulator: { setPaused: () => ({ ...page.state, phase: 'paused' as const }) },
+    lootHudState: (state: BattleState) => state,
+  });
   return { page, hudView, dpsView, showDps, statsOpen, buildStatView, endlessView };
 }
 
