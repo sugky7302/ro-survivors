@@ -51,6 +51,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
   private revealTimer?: ReturnType<typeof setTimeout>;
 
   readonly picker = input.required<PickerView>();
+  readonly novice = input(false);
   readonly choose = output<number>();
   readonly reroll = output<void>();
   readonly rerollCard = output<number>();
@@ -128,6 +129,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     if (this.isTalentPicker()) return '';
     const view = this.picker();
     if (this.isLevelPicker()) {
+      if (this.novice()) return 'global.trial.supplies';
       const slots = view.skillSlots;
       const hasFreeSlot = slots ? slots.learned.length < RUN_SKILL_SLOTS[slots.jobRank]
         : this.cards().some((card) => card.isNewSkill);
@@ -157,7 +159,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
 
   protected readonly skillBar = computed(() => {
     const slots = this.picker().skillSlots;
-    if (this.isTalentPicker() || !this.isLevelPicker() || !slots) return null;
+    if (this.novice() || this.isTalentPicker() || !this.isLevelPicker() || !slots) return null;
     const limit = RUN_SKILL_SLOTS[slots.jobRank];
     return {
       count: slots.learned.length,

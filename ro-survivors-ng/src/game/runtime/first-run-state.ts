@@ -2,6 +2,9 @@
 export interface FirstRun {
   readonly core: string;
   readonly manual: boolean;
+  novice?: boolean;
+  introducedPack?: boolean;
+  promotedAt?: number;
   gems: number;
   charge: number;
   capacity: number;

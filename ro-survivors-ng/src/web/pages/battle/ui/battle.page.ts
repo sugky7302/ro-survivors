@@ -1,3 +1,6 @@
+import { buildPaperdollLook } from '@web/adapters/manage-cosmetics';
+import { SlotCharacterPreviewComponent } from '@web/adapters/slot-character-preview';
+import { careerChoices, noviceOutfit, saveCareer, type CareerChoice } from '../model/novice';
 import { firstRunTrial } from '@web/adapters/storage';
 import { isWizardTrialTalent } from '@game/skills';
 import { DOCUMENT, NgTemplateOutlet, PercentPipe } from '@angular/common';
@@ -76,7 +79,7 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 @Component({
   selector: 'app-battle',
   providers: [BattleSessionHost],
-  imports: [NgTemplateOutlet, PercentPipe, BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe, BattleStatWindowComponent],
+  imports: [SlotCharacterPreviewComponent, NgTemplateOutlet, PercentPipe, BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './battle.page.html',
   styleUrl: './battle.page.css',
@@ -132,6 +135,58 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private readonly reveals = new DropRevealQueue();
   protected readonly dropRevealView = computed(() => this.reveals.visible(!!this.picker()));
   private static readonly INITIAL_PHASE: BattlePhase = 'running';
+  protected readonly careers = signal<CareerChoice[]>([]);
+  protected readonly selectedCareer = signal<CareerChoice | null>(null);
+  protected readonly changingJob = signal(false);
+  protected readonly changeError = signal(false);
+  protected readonly firstStrike = signal(false);
+  private firstKillAt?: number;
+
+  /** 凍結戰局直至新造型就緒。重複按鈕或離場後的載入結果不得覆寫角色。 */
+  protected async confirmCareer(): Promise<void> {
+    const choice = this.selectedCareer();
+    const arena = this.arena();
+    const base = arena?.baseInitConfig;
+    const manifest = arena?.manifest;
+    if (!choice || !this.careers().includes(choice) || this.changingJob() || !arena?.scene ||
+        !manifest || !base || !firstRunTrial || this.characters.read().length) return;
+    this.changingJob.set(true);
+    this.changeError.set(false);
+    try {
+      const hero = choice.character;
+      const parts = buildPaperdollLook(manifest, hero, choice.stash.inventory, {});
+      await arena.scene.setPlayerLook(hero.look, parts);
+      if (this.destroyed || this.arena() !== arena || this.characters.read().length) return;
+      const config: BattleInitConfig = {
+        ...base, noviceTrial: undefined, firstRunManual: true,
+        character: { ...hero, expedition: { core: choice.core, banished: [] } }, stash: choice.stash,
+      };
+      const promoted = arena.simulator?.promoteNovice?.(config);
+      if (!promoted) throw new Error('無法套用轉職。');
+      saveCareer(this.storage, choice);
+      this.characters.select(hero.id);
+      firstRunTrial.started = true;
+      firstRunTrial.characterId = hero.id;
+      firstRunTrial.core = choice.core;
+      this.character = hero;
+      arena.baseInitConfig = config;
+      arena.state = promoted;
+      this.careers.set([]);
+      this.selectedCareer.set(null);
+      void this.renderHudPortrait(manifest, hero.look, parts);
+      this.syncState(true);
+    } catch {
+      this.changeError.set(true);
+    } finally {
+      this.changingJob.set(false);
+    }
+  }
+
+  /** 顯示原作技能名，與戰鬥聊天和右下招牌一致。 */
+  protected careerSkill(id: string): string {
+    return battleChatSkill(this.translate, id);
+  }
+
   protected readonly guide = signal<BattleState['firstRun']>(undefined);
   protected readonly chiefHp = signal<number | null>(null);
   protected readonly impact = signal('');
@@ -173,8 +228,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     } : null);
     const feedback = run.feedback && run.feedback.until > now ? run.feedback : null;
     this.hitEdge.set(feedback?.key === 'hit');
+    if (run.novice && state.wave.kills && this.firstKillAt === undefined) this.firstKillAt = now;
+    this.firstStrike.set(!!run.novice && this.firstKillAt !== undefined && now - this.firstKillAt < 1900);
     const key = point ? (chief ? 'chiefJump' : 'jump') : feedback?.key ??
-      (this.hitAt >= 0 && now - this.hitAt < 1900 ? 'learn' :
+      (run.novice ? this.firstStrike() ? 'firstKill' : this.gemAt < 0 ? 'gems' : 'nextJob' :
+        run.promotedAt !== undefined && now - run.promotedAt < 3100 && !run.casts ? 'promoted' :
+        this.hitAt >= 0 && now - this.hitAt < 1900 ? 'learn' :
         this.gemAt >= 0 && now - this.gemAt < 1350 ? 'firstGem' :
         this.gemAt < 0 && now < 8500 ? 'gems' :
         run.manual && !run.casts && run.charge === run.capacity ? 'ready' :
@@ -220,7 +279,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if ((next === 'desktop') !== (this.hudLayout() === 'desktop')) {
       this.hudRef?.closeMenu();
       this.pendingNotices.set([]);
-      this.noticeSnapshot = undefined;
+      this.careers.set([]);
+    this.selectedCareer.set(null);
+    this.firstKillAt = undefined;
+    this.noticeSnapshot = undefined;
       this.activeDrawer.set(null);
       this.closeStatsWindow();
     }
@@ -337,7 +399,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const query = this.route.snapshot.queryParamMap;
     const id = query.get('characterId') ?? this.characters.activeId();
     const roster = this.characters.read();
-    const character = roster.find((entry) => entry.id === id);
+    const intro = firstRunTrial?.mode === 'on' && !roster.length && query.get('intro') === '1' &&
+      !id && !query.has('resume') && !query.has('stageId') && !query.has('replayId')
+      ? noviceOutfit(firstRunTrial.gender()) : undefined;
+    if (firstRunTrial?.mode === 'on' && query.get('intro') === '1' && !intro) {
+      await this.router.navigate(['/characters'], { replaceUrl: true });
+      return;
+    }
+    const character = intro?.character ?? roster.find((entry) => entry.id === id);
     if (!character) {
       void this.router.navigate(['/characters']);
       return;
@@ -381,7 +450,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const wizardTalent = this.route.snapshot.data['wizardTalentsTrial'] === true ? query.get('talent') : null;
     const trialTalent = query.get('talent');
     const assassinTrial = this.route.snapshot.data['assassinTrial'] === true && isAssassinTrialId(trialTalent) ? trialTalent : undefined;
-    const config: typeof baseConfig = assassinTrial ? { ...baseConfig, assassinTrial, seed: 4373 } : isWizardTrialTalent(wizardTalent)
+    const config: typeof baseConfig = intro ? {
+      ...baseConfig, character: { ...intro.character, expedition: { core: 'envenom', banished: [] } },
+      stash: intro.stash, firstRunManual: false, noviceTrial: true, officialTalents: true,
+    } : assassinTrial ? { ...baseConfig, assassinTrial, seed: 4373 } : isWizardTrialTalent(wizardTalent)
       ? { ...baseConfig, wizardTalentsTrial: wizardTalent, seed: 4373 }
       : this.route.snapshot.data['gunpowderBashTrial'] === true
         ? { ...baseConfig, gunpowderBashTrial: true as const, seed: 4373 }
@@ -410,7 +482,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       }),
     }, {
       readOverlays: () => ({
-        reward: this.reward() !== null,
+        reward: this.reward() !== null || this.careers().length > 0,
         dropReveal: this.hasActiveDropReveal(),
         compactDrops: this.compactDrops(),
         options: this.showOptions(),
@@ -538,7 +610,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected onKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
     if (target?.tagName === 'INPUT' || target?.closest('[data-chat-panel]') || event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (this.showOptions() || this.dialogue() || this.reward() || this.hasActiveDropReveal()) return;
+    if (this.careers().length || this.showOptions() || this.dialogue() || this.reward() || this.hasActiveDropReveal()) return;
     const key = event.key.toLowerCase();
     if (key === 'f' && this.guide()?.manual) {
       event.preventDefault();
@@ -684,7 +756,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private syncState(immediate = false, painted = false): void {
     const state = this.state;
     if (!state) return;
+    if (state.firstRun?.novice && state.summary) {
+      if (this.settlementAttempted) return;
+      this.settlementAttempted = true;
+      void this.router.navigate(['/'], { queryParams: { trial: 'on' }, replaceUrl: true });
+      return;
+    }
     if (state.firstRun || this.guide()) this.updateGuide(state);
+    if (state.firstRun?.novice && state.wave.elapsedMs >= 50000 && state.phase === BattlePhase.Running &&
+        !this.careers().length && this.character && !this.hasActiveDropReveal() && !this.arena()?.hasPendingLootPresentation) {
+      this.careers.set(careerChoices(this.character));
+    }
     const readyToPresent = (painted || immediate) && !this.arena()?.hasPendingLootPresentation && !this.hasActiveDropReveal();
     if (readyToPresent || (!state.pendingPicker && !state.summary)) {
       this.phase.set(state.phase);
@@ -718,7 +800,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 將頁面狀態交給核心檢查，離場和手動存檔使用相同條件。 */
   private captureAllowed(): boolean {
     const state = this.state;
-    return !!state && !!this.characterId && canSaveBattle({
+    return !!state && !state.firstRun?.novice && !!this.characterId && canSaveBattle({
       characterId: this.characterId, stage: state.wave.stageId, state: state.phase,
       dead: state.player.dead, settled: this.settled || !!state.summary, story: !!this.story,
       cheated: !!state.cheat, endless: this.stageId === 'endless',
@@ -840,11 +922,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 在 HUD 取樣時讀取面板與場景資料。 */
   private buildHudView(state: BattleState): BattleHudView {
     const arena = this.arena();
-    return buildHudView({
+    const view = buildHudView({
       ...this.viewContext(), mapId: this.mapId, scene: this.scene, story: this.story,
       statsOpen: this.statsOpen(), showDps: this.dpsVisible(), portraitUrl: this.portraitUrl,
       zenyIconUrl: arena?.zenyIconUrl ?? '', minimapUrl: arena?.minimapUrl ?? '',
     }, state);
+    return state.firstRun?.novice ? { ...view, jobLabel: 'global.trial.novice' } : view;
   }
 
   /**

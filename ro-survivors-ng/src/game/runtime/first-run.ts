@@ -9,7 +9,7 @@ export function newFirstRun(config: BattleInitConfig): FirstRun | undefined {
   const core = config.expeditionPlan?.core;
   if (!core || config.firstRunManual === undefined || !config.firstExpedition || config.stageId !== 'prontera'
     || config.training || config.isStory || config.character.record.runs || config.achievementProgress?.runs) return;
-  return { core, manual: config.firstRunManual, gems: 0, charge: 0, capacity: 3, casts: 0, introduced: false, jumps: 0, waves: 0 };
+  return { core, ...(config.noviceTrial && { novice: true }), manual: config.firstRunManual, gems: 0, charge: 0, capacity: 3, casts: 0, introduced: false, jumps: 0, waves: 0 };
 }
 
 /** 只讀取跳躍與核心施放需要的模擬器欄位。 */
@@ -53,9 +53,34 @@ function spawnPack(host: Host, run: FirstRun, chief: boolean): void {
   }
 }
 
+/** 開局只補三隻會正常掉落的弱波利，讓近戰新手立即看見第一顆寶石。 */
+function spawnPracticePorings(host: Host): void {
+  for (const [dx, dy] of [[0, 38], [-47, 82], [47, 82]] as const) {
+    const x = host.playerX + dx, y = host.playerY + dy;
+    if (host.mapBounds.isWalkable && !host.mapBounds.isWalkable(x, y)) continue;
+    const monster = createRuntimeMonster({
+      id: host.nextEntityId++, defId: 'poring', x, y, difficulty: host.difficulty, elapsedSec: 0,
+      stageTier: host.waveState.script.stageTier, gemExpMult: 1, elite: false, isT3Unit: false,
+    });
+    if (!monster) continue;
+    monster.hp = monster.maxHp = 5;
+    host.addMonster(monster);
+    host.events.push({ type: 'monster_spawn', monsterId: monster.id, defId: monster.defId,
+      tier: monster.tier, elite: false, x, y });
+  }
+}
+
 /** 兩組都依實際拾取數啟動波次，無須開啟或使用手動招式。 */
 export function stepFirstField(host: Host, run: FirstRun): void {
   const now = host.elapsedMs;
+  if (run.novice) {
+    if (!run.introducedPack) {
+      run.introducedPack = true;
+      spawnPracticePorings(host);
+    }
+    stepJump(host, run);
+    return;
+  }
   // 只在退場時掃描一次。逃走的加演怪不計擊殺，不與下一波疊加。
   if (run.disperseAt !== undefined && now >= run.disperseAt) {
     run.disperseAt = undefined;
@@ -80,6 +105,19 @@ export function stepFirstField(host: Host, run: FirstRun): void {
   }
   if (!run.bossId && now >= 82000 && now < 110000) spawnPack(host, run, true);
   stepJump(host, run);
+}
+
+/** 轉職當下直接給第一群目標，避免玩家按在尚無敵人的空窗。 */
+export function welcomeNewJob(host: Host, run: FirstRun): void {
+  run.promotedAt = host.elapsedMs;
+  run.jumps = 2;
+  run.gems = Math.max(3, run.gems);
+  run.nextWave = host.elapsedMs;
+  stepFirstField(host, run);
+  run.openingUntil = host.elapsedMs + 2600;
+  host.events.push({ type: 'sfx', sound: 'levelup', volume: 0.8 },
+    { type: 'fx', fx: 'fx_heal_column', x: host.playerX, y: host.playerY, radius: 94, durationMs: 1500 },
+    { type: 'fx', fx: 'fx_angelus', x: host.playerX, y: host.playerY, radius: 80, durationMs: 1200 });
 }
 
 /** 鎖定落點後不追蹤玩家。低血量、無敵及封閉地形不強制扣血。 */
@@ -118,6 +156,7 @@ const SIGNATURE_TARGETS = 6;
 
 /** 首次學會時示範原招。手動施放另有範圍衝擊，沒有目標時保留集氣。 */
 export function castFirstRun(host: Host, run: FirstRun, skills: SkillExecutionHost, pressed: boolean): void {
+  if (run.novice) return;
   const learned = host.skills.find(slot => slot.id === run.core);
   const manual = pressed && run.manual && run.charge >= run.capacity;
   if (!manual && (!learned || run.introduced || host.elapsedMs < (run.openingUntil ?? 0))) return;

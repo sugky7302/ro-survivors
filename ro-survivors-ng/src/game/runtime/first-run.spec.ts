@@ -156,3 +156,48 @@ it('波利大王跳躍有預警，招牌造成可見傷害，死亡只開一次�
   expect(sim.zeny).toBe(0);
   expect(run.prize).toBeUndefined();
 });
+
+describe('初心者原野', () => {
+  it('開場十秒內可擊倒波利並選通用道具，職業技能不提前出現', () => {
+    const { sim, config } = field('thief', 'envenom', false);
+    sim.init({ ...config, noviceTrial: true });
+    for (let i = 0; i < 600 && !sim.pendingPicker; i++) {
+      sim.stepIntermediate(1000 / 60, { moveX: 0, moveY: 0, signature: true });
+    }
+    expect(sim.kills).toBeGreaterThan(0);
+    expect(sim.pendingPicker?.choices.length).toBeGreaterThan(0);
+    expect(sim.pendingPicker?.choices.some(c => c.kind === 'new_skill')).toBe(false);
+    expect(sim.firstRun?.casts).toBe(0);
+    expect(sim.promoteNovice(field('mage', 'firebolt').config)).toBeUndefined();
+  });
+
+  for (const [job, core] of [
+    ['swordsman', 'bash'], ['mage', 'firebolt'], ['archer', 'double_strafe'],
+    ['acolyte', 'holy_light'], ['merchant', 'mammonite'], ['thief', 'envenom'],
+    ['ninja', 'shuriken'], ['taekwon', 'tornado_kick'], ['gunslinger', 'triple_action'],
+  ] as const) {
+    it(job + ' 只轉職一次，保留進度、補滿血並立即施放，頭目仍於第 82 秒登場', () => {
+      const { sim, config } = field('thief', 'envenom', false);
+      sim.init({ ...config, noviceTrial: true });
+      sim.hp = 1;
+      sim.level = 3;
+      sim.kills = 15;
+      sim.elapsedMs = 50000;
+      const chosen = field(job, core).config;
+      expect(sim.promoteNovice(chosen)?.firstRun?.core).toBe(core);
+      expect(sim.promoteNovice(chosen)).toBeUndefined();
+      expect(sim.config.character.job).toBe(job);
+      expect(sim.level).toBe(3);
+      expect(sim.kills).toBe(15);
+      expect(sim.elapsedMs).toBe(50000);
+      expect(sim.hp).toBe(sim.stats.maxHp);
+      expect(sim.skills.map(slot => slot.id)).toContain(core);
+      expect(sim.monsters.filter(m => m.firstField === 'pack')).toHaveLength(10);
+      sim.step(1000 / 60, { moveX: 0, moveY: 0, signature: true });
+      expect(sim.firstRun?.burst?.kills).toBe(6);
+      sim.elapsedMs = 82000;
+      sim.step(1000 / 60, { moveX: 0, moveY: 0 });
+      expect(sim.firstRun?.bossId).toBeDefined();
+    });
+  }
+});

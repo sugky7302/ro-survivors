@@ -44,7 +44,7 @@ import {
   readStash,
   saveRosterWithStash,
 } from '../model/roster-progress';
-import { SlotCharacterPreviewComponent } from './slot-character-preview.component';
+import { SlotCharacterPreviewComponent } from '@web/adapters/slot-character-preview';
 
 const dragCharacterType = 'text/x-ro-char';
 

@@ -152,7 +152,7 @@ export interface PauseSummaryView {
               <button roButton type="button" (click)="quit()">{{ quitLabel() | translate }}</button>
             }
             @if (firstRun() || (endless() && !floorMode())) {
-              <button roButton type="button" (click)="abort.emit()">{{ 'battle.summary.endTheRun' | translate }}</button>
+              <button roButton type="button" (click)="abort.emit()">{{ (novice() ? 'global.trial.leave' : 'battle.summary.endTheRun') | translate }}</button>
             }
           </div>
           <ng-container [ngTemplateOutlet]="runBag" />
@@ -436,6 +436,7 @@ export class PauseSummaryComponent {
 
   readonly phase = input.required<PausePhase>();
   readonly firstRun = input(false);
+  readonly novice = input(false);
   readonly canSuspend = input(false);
   readonly endless = input(false);
   readonly floorMode = input(false);

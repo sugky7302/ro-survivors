@@ -1,17 +1,17 @@
 import { JobId } from '@game/jobs';
 import {
-  ACCOUNT_STASH_STORAGE_KEY, removeCharacterGear, type AccountStash, type GearInstance,
+  ACCOUNT_STASH_STORAGE_KEY, removeCharacterGear, type AccountStash,
   ACHIEVEMENT_STORAGE_KEY, completedAchievements, petAchievementInputs, normalizeAchievements,
   type AchievementProgress, COSMETICS_STORAGE_KEY, parseCosmeticCollection, type CosmeticCollection,
   PET_STORAGE_KEY, type PetCollection,
 } from '@game/inventory';
 import { readAccountStash } from '@web/adapters/account-stash';
 import {
-  CHARACTER_STORAGE_KEY, characterJob, normalizeCharacter, removeCharacter, type Character,
+  CHARACTER_STORAGE_KEY, normalizeCharacter, removeCharacter,
   type CharacterV1,
 } from '@game/characters';
 import {
-  calculateItemGearScore, reconcileSoulLinkerWeapon, createStarterGear, getEquipmentById, type GearAffix,
+  calculateItemGearScore, type GearAffix,
 } from '@game/equipment';
 import { scoreCard } from '@game/items';
 import { runSnapshotKey, isProgressKey, type ProgressKey } from '@game';
@@ -47,34 +47,7 @@ export function profileProgress(storage: StoragePort, characters: readonly Chara
   return { count, dyes: progress.dyes };
 }
 
-/** 首次進城發放綁定裝備，已領取的舊悟靈士只處理換杖。 */
-export function assignStarterGear(
-  character: Character,
-  stash: AccountStash,
-  nextId: () => string,
-): { character: Character; stash: AccountStash } {
-  if (character.starterGiven) return reconcileSoulLinkerWeapon(character, stash, nextId);
-  const equipped = { ...character.equipped };
-  const gear = (characterJob(character.job)?.starterItemIds ?? []).flatMap<GearInstance>(
-    (itemId) => {
-      const definition = getEquipmentById(itemId);
-      if (!definition) return [];
-      const owned = stash.inventory.find(item => item.owner === character.id && item.itemId === itemId);
-      if (owned) {
-        equipped[definition.slot] ??= owned.uid;
-        return [];
-      }
-      const uid = nextId();
-      equipped[definition.slot] ??= uid;
-      return [createStarterGear(uid, itemId, character.id)];
-    },
-  );
-  return reconcileSoulLinkerWeapon(
-    { ...character, equipped, starterGiven: true },
-    { ...stash, inventory: [...stash.inventory, ...gear] },
-    nextId,
-  );
-}
+export { assignStarterGear } from '@web/adapters/account-stash';
 
 export function saveRosterWithStash(
   storage: StoragePort,

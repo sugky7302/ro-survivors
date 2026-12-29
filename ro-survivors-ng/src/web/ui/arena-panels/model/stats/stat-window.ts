@@ -54,7 +54,7 @@ export function buildStatView(context: BattleViewContext): BattleStatWindowView 
       overflow, formatLocale(context.translate.locale(), 'interface'), 'battle.overflow.basicCritical',
     ) }),
     characterName: state.player.name,
-    jobLabel: job ? context.translate.t(job.statWindowNameKey) : state.player.jobId,
+    jobLabel: state.firstRun?.novice ? context.label('global.trial.novice') : job ? context.translate.t(job.statWindowNameKey) : state.player.jobId,
     level: state.player.level,
   };
 }

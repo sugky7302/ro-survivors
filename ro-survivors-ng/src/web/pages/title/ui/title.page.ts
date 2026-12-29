@@ -8,6 +8,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { firstRunTrial } from '@web/adapters/storage';
+import { CharacterRepository } from '@web/adapters/character';
 import { Router, RouterLink } from '@angular/router';
 import { AutoBackupService } from '@web/adapters/auto-backup';
 import { LegalNoticeComponent } from '@web/ui/legal-notice';
@@ -97,12 +99,21 @@ export class TitlePageComponent {
     }
   }
 
-  protected async play(): Promise<void> {
+  protected readonly trial = firstRunTrial;
+  private readonly roster = firstRunTrial?.mode === 'on' ? inject(CharacterRepository) : null;
+  protected readonly directStart = this.roster?.read().length === 0;
+
+  /** 新帳號可直接進入初心者原野。手動選職與已有角色維持選角入口。 */
+  protected async play(selectJob = false): Promise<void> {
     if (this.state().phase !== 'ready' || this.navigating()) return;
     this.navigating.set(true);
     this.audio.start();
     try {
-      await this.router.navigate(['/characters']);
+      if (!selectJob && this.directStart && !this.roster?.read().length) {
+        await this.router.navigate(['/battle'], { queryParams: { trial: 'on', intro: 1 } });
+      } else {
+        await this.router.navigate(['/characters']);
+      }
     } catch {
       this.state.set({ phase: 'failed' });
     } finally {

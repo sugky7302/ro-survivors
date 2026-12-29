@@ -15,7 +15,7 @@
             </p>
           }
         </ro-brand>
-        <p class="sp-invitation">{{ 'title.invitation' | translate }}</p>
+        <p class="sp-invitation">{{ (directStart ? 'global.trial.intro' : 'title.invitation') | translate }}</p>
         <div class="sp-start">
           @if (state(); as current) {
             @switch (current.phase) {
@@ -37,6 +37,13 @@
                 >
                   <span>{{ 'title.play' | translate }}</span>
                 </button>
+                @if (directStart && trial) {
+                  <div class="intro-options">
+                    <button roButton type="button" [attr.aria-pressed]="trial.gender() === 'm'" (click)="trial.gender.set('m')">{{ 'global.trial.male' | translate }}</button>
+                    <button roButton type="button" [attr.aria-pressed]="trial.gender() === 'f'" (click)="trial.gender.set('f')">{{ 'global.trial.female' | translate }}</button>
+                    <button type="button" roButton [disabled]="navigating()" (click)="play(true)">{{ 'global.trial.custom' | translate }}</button>
+                  </div>
+                }
               }
               @case ('failed') {
                 <p class="sp-error" role="status">

@@ -1,4 +1,10 @@
 import type { SkillAtomImpactHost } from '../skills/skill-atom-types';
+import { hasCounterKick } from '../skills/job-skill-pool.catalog';
+import { createRuntimeSkillSlot } from '../skills/skill-slots';
+import { MVP_SKILL_SCALES } from '../combat/boss-multipliers';
+import type { BattleInitConfig } from './battle-init';
+import type { BattleState } from './battle-state';
+import { welcomeNewJob } from './first-run';
 import type { BattleSimulator } from './simulator';
 import { BattleRuntimeState } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -202,6 +208,35 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
     damageArea: (source, x, y, radius, options) => this.damageSkillAtomArea(source, x, y, radius, options),
   };
   init = init;
+
+  /** 借用正式入場計算新裝備與技能池，保留原有場地、亂數、經驗、戰利品和已選道具。 */
+  promoteNovice(config: BattleInitConfig): BattleState | undefined {
+    const previous = this.firstRun;
+    if (!previous?.novice || this.elapsedMs < 50000 || this.phase !== 'running' ||
+        config.character.id !== this.config.character.id || config.noviceTrial || !config.firstRunManual) return;
+    const job = new DefaultBattleSimulator();
+    job.init({
+      ...config, mapBounds: this.mapBounds, seed: this.seed,
+      dodgeCounterRules: hasCounterKick(config.character.job),
+      mvpSkillRules: Object.hasOwn(MVP_SKILL_SCALES, config.character.job),
+    });
+    const run = job.firstRun;
+    if (!run || !job.config.expeditionPlan?.pool.some(skill => skill.id === run.core)) return;
+    this.config = job.config;
+    this.affixLoadout = job.affixLoadout;
+    this.forgeLoadout = job.forgeLoadout;
+    this.gearEffectIds = job.gearEffectIds;
+    this.playerBaseSpeed = job.playerBaseSpeed;
+    this.skills = [...job.skills, createRuntimeSkillSlot(run.core, false)];
+    this.skillSlots = [run.core];
+    this.gearTriggers = job.gearTriggers;
+    this.recomputeStats(true);
+    this.hp = this.stats.maxHp;
+    this.firstRun = run;
+    run.gems = previous.gems;
+    welcomeNewJob(this, run);
+    return this.getState();
+  }
   step = step;
   stepIntermediate = stepIntermediate;
   getSkillTooltipStats = getSkillTooltipStats;

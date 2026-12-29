@@ -185,7 +185,7 @@
   @if (pickerView(); as p) {
     <div class="picker-overlay">
       <level-up-picker
-        [picker]="p"
+        [picker]="p" [novice]="!!guide()?.novice"
         (choose)="choosePicker($event)"
         (reroll)="rerollPicker()"
         (rerollCard)="rerollCardPicker($event)"
@@ -201,7 +201,7 @@
     [view]="dropRevealView()"
     (dismissed)="onDropRevealDismissed($event)"
   />
-  <pause-summary [firstRun]="!!guide()"
+  <pause-summary [firstRun]="!!guide()" [novice]="!!guide()?.novice"
     [class.tall-layout]="hudLayout() === 'tall'"
     [phase]="phase()"
     [summary]="summary()"
@@ -236,3 +236,34 @@
     </div>
   }
 </div>
+
+@if (careers().length) {
+  <section class="career-shade" role="dialog" aria-modal="true" aria-labelledby="career-title">
+    <div class="career-window">
+      <h2 id="career-title">{{ 'global.trial.change' | translate }}</h2>
+      <p>{{ 'global.trial.compare' | translate }}</p>
+      <div class="career-grid">
+        @for (choice of careers(); track choice.job) {
+          <button type="button" class="career-card" [attr.data-career]="choice.job"
+            [disabled]="changingJob()" [attr.aria-pressed]="selectedCareer() === choice"
+            (click)="selectedCareer.set(choice)">
+            <app-slot-character-preview [character]="choice.character" [inventory]="choice.stash.inventory"
+              [selected]="selectedCareer() === choice" />
+            <b>{{ choice.label | translate }}</b>
+            <span>{{ choice.hint | translate }}</span>
+            <strong>{{ careerSkill(choice.core) }}</strong>
+          </button>
+        }
+      </div>
+      @if (changeError()) { <p role="alert">{{ 'global.saveChangesFailed' | translate }}</p> }
+      <button type="button" class="career-confirm" roButton variant="primary"
+        [disabled]="!selectedCareer() || changingJob()" (click)="confirmCareer()">
+        @if (selectedCareer(); as choice) {
+          {{ 'global.trial.become' | translate }} {{ choice.label | translate }}
+        } @else {
+          {{ 'global.trial.pick' | translate }}
+        }
+      </button>
+    </div>
+  </section>
+}
