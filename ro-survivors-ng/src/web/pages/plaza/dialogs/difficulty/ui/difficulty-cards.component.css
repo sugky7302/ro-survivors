@@ -36,7 +36,7 @@ output small { width: 100%; }
 h3 { margin: 0; color: var(--ro-blue-3); font-size: var(--fs-lg); }
 h3 span { font-size: var(--fs-md); }
 .levels { display: flex; flex-direction: column; gap: 6px; align-self: start; }
-.level-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.level-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 button, .oaths label {
   background: var(--ro-panel);
   color: inherit;
@@ -78,8 +78,7 @@ aside b { margin-inline-end: 6px; }
 @media (max-width: 720px) {
   :host { grid-template-columns: minmax(0, 1fr); }
   .oaths.locked { display: none; }
-  .levels { order: 1; }
-  .level-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .levels { order: -1; }
   button { min-height: 44px; }
   .level-name { display: block; }
   .reward { display: inline-block; margin-inline-end: 6px; }

@@ -51,6 +51,7 @@ try {
   await browser.evaluate(() => {
     const key = 'ro-survivors.characters.v1';
     const roster = JSON.parse(localStorage.getItem(key));
+    roster[0].level = 60;
     roster[0].mvpsDefeated = ['high_orc'];
     roster[0].legacyStageGearAccess = ['geffen'];
     localStorage.setItem(key, JSON.stringify(roster));
@@ -84,12 +85,12 @@ try {
   for (const rule of ['bossUp', 'revenge', 'totem', 'caster']) {
     await browser.click('[data-rule="' + rule + '"]');
   }
-  await browser.wait('ro-hunt-rewards p');
-  assert.deepEqual(await browser.evaluate(() => [...document.querySelectorAll('.rewards strong')].map(el => el.innerText)),
-    ['×3.00', '×3.50', '×2.50', '×3.00']);
+  await browser.wait('ro-difficulty-cards output small.cap');
+  assert.deepEqual(await browser.evaluate(() => [...document.querySelectorAll('ro-difficulty-cards output span b')].map(el => el.innerText)),
+    ['×3.00', '×3.50', '×2.50 × 1.80 = ×4.50']);
   if (process.argv[3]) await browser.screenshot(process.argv[3] + '-rules.png');
-  await browser.click('ro-difficulty-dialog [data-action="cancel"]');
-  await browser.wait('ro-difficulty-dialog', { hidden: true });
+  await browser.click('ro-stage-select-dialog [data-action="back-info"]');
+  await browser.wait('ro-difficulty-cards', { hidden: true });
   await browser.click('[data-location="goblin_camp"]');
   await browser.click('[data-entry="hunt_goblin_throne"]');
   await browser.wait('[data-drop="2502"]');
@@ -122,10 +123,10 @@ try {
   await browser.wait('[data-location="prontera_field"][aria-pressed="true"]');
   await browser.click('[data-action="depart"]');
   await browser.click('[data-level="hell6"]');
-  await browser.wait('[data-level="hell6"][aria-pressed="true"]');
-  assert.equal(await browser.evaluate(() => document.querySelectorAll('[data-level]').length), 9);
+  await browser.wait('[data-level="hell6"][aria-checked="true"]');
+  assert.equal(await browser.evaluate(() => document.querySelectorAll('[data-level]').length), 4);
   if (process.argv[3]) await browser.screenshot(process.argv[3] + '-difficulty.png');
-  await browser.click('ro-difficulty-dialog [data-action="cancel"]');
+  await browser.click('ro-stage-select-dialog [data-action="back-info"]');
   await browser.wait('.branches');
   await browser.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await browser.send('Emulation.setTouchEmulationEnabled', { enabled: true });
@@ -161,9 +162,9 @@ try {
   assert.deepEqual(urls.filter(path => !path.endsWith('/minimap.png')), []);
   await browser.click('[data-action="depart"]');
   await browser.click('[data-level="nightmare"]');
-  await browser.wait('[data-level="nightmare"][aria-pressed="true"]');
+  await browser.wait('[data-level="nightmare"][aria-checked="true"]');
   if (process.argv[3]) await browser.screenshot(process.argv[3] + '-difficulty-mobile.png');
-  await browser.click('ro-difficulty-dialog [data-action="cancel"]');
+  await browser.click('ro-stage-select-dialog [data-action="back-info"]');
   console.log('世界地圖檢查通過，戰場目錄只要求小地圖。', [...new Set(urls)]);
 } catch (error) {
   if (process.argv[3]) await browser.screenshot(process.argv[3] + '-failed.png');

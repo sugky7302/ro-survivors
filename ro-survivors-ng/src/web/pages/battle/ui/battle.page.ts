@@ -316,9 +316,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (snapshot) this.returnHub = resolveRunReturnHub(stageId, snapshot.returnHub);
     this.towerFloorMode = stageId === 'endless' && requestedFloor !== undefined && requestedFloor > 1;
     this.towerSaveUsedFlag = stageId === 'endless' && resume;
+    // 只有開發路由能指定試玩強度。正式出征不得由網址參數啟用自訂難度。
+    const data = this.route.snapshot.data;
+    const talentTrial = data['knightTalentTrial'] === true || data['wizardTalentsTrial'] === true ||
+      data['assassinTrial'] === true || data['gunpowderBashTrial'] === true;
     const baseConfig = battleConfig(
       this.storage, roster, character, stageId,
-      this.difficulty.load(true), query.get('incense') === '1', resume, requestedFloor, replay ? RunMode.Replay : RunMode.Expedition,
+      talentTrial ? this.difficulty.loadTrial() : this.difficulty.load(), query.get('incense') === '1', resume,
+      requestedFloor, replay ? RunMode.Replay : RunMode.Expedition, { talentTrial },
     );
     if (!baseConfig) {
       this.backToTownWithResumeFailure(wantsResume ? 'blocked' : null);

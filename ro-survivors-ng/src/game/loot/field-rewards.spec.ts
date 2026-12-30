@@ -16,8 +16,8 @@ const hunt = prepareHunt(entry, applyHuntLevel(DEFAULT_DIFFICULTY, 'hell6'))!;
 const field = { hunt, stage: entry.stageId, seed: 3, kills: 10000, gear: [], victory: true,
   mvps: [entry.gate!.mvp.id], auto: false, materials: 0, exalted: 0 };
 
-it('依序選擇四張表，裝備分數差一點不能滿足門檻', () => {
-  expect(HUNT_LEVELS.map(fieldTable)).toEqual([1, 1, 2, 3, 3, 3, 4, 4, 4]);
+it('四種難度沿用普通、噩夢與最高地獄的掉落表，裝備分數差一點不能滿足門檻', () => {
+  expect(HUNT_LEVELS.map(fieldTable)).toEqual([1, 1, 2, 4]);
   const gated = listWorldEntries(true).find(e => e.gate?.gsMin)!;
   const gearScore = gated.gate!.gsMin!;
   expect(evaluateWorldEntry({ jobLevel: 1, gearScore: gearScore - 1 }, gated).gsOk).toBe(false);

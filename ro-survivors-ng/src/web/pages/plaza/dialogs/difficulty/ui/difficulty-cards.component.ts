@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import {
-  HUNT_LEVELS, HUNT_CAPS, TIER3_MODIFIERS, TIER3_MODIFIER_STEP_BONUS, allowsHuntModifier,
+  HUNT_LEVELS, HUNT_CAPS, OATH_LEVEL, TIER3_MODIFIERS, TIER3_MODIFIER_STEP_BONUS, allowsHuntModifier,
   applyHuntLevel, clearTier3Modifiers, fieldTable, huntLevel, huntRewards, normalizeDifficulty,
   DEFAULT_DIFFICULTY, type DifficultyConfig, type Tier3ModifierKey,
 } from '@game/stages';
@@ -9,10 +9,7 @@ import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 /** 可供玩家點選的固定難度，不包含自訂設定。 */
 type CardLevel = (typeof HUNT_LEVELS)[number];
 
-/** 只有地獄 6 提供誓約。 */
-const OATH_LEVEL: CardLevel = 'hell6';
-
-/** 顯示九級難度與誓約預覽，僅允許在地獄 6 變更相容的誓約。 */
+/** 顯示四種難度與誓約預覽，僅允許在地獄變更相容的誓約。 */
 @Component({
   selector: 'ro-difficulty-cards',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,13 +50,12 @@ export class DifficultyCardsComponent {
   /** 摘要與卡片共用同一份獎勵結果，避免誓約加成或封頂值不同步。 */
   protected readonly oathSummary = computed(() => this.cards().find(card => card.selected && card.level === OATH_LEVEL));
 
-  /** 選擇難度時保留節奏等設定，換到非地獄 6 就清掉誓約。 */
+  /** 選擇難度時保留節奏等設定，離開地獄時清除誓約。 */
   protected select(level: CardLevel): void {
-    const next = applyHuntLevel(this.config(), level);
-    this.config.set(level === OATH_LEVEL ? next : clearTier3Modifiers(next));
+    this.config.set(applyHuntLevel(this.config(), level));
   }
 
-  /** 依當前入口與簡單模式決定誓約是否可選。 */
+  /** 依難度與關卡條件決定誓約是否可選。 */
   protected allowed(key: Tier3ModifierKey): boolean {
     return this.selectedLevel() === OATH_LEVEL && allowsHuntModifier(key, this.stageTier(), !!this.config().easy, this.hasBoss());
   }

@@ -17,7 +17,7 @@ function candidates() {
     for (const job of jobs) {
       for (const [spec, strategy] of ['single', 'mixed', 'basic'].entries()) {
         for (const tier of [0, 1, 2, 3]) {
-          for (const difficulty of ['normal', 'nightmare', 'hell1', 'hell4']) {
+          for (const difficulty of ['normal', 'hard', 'nightmare', 'hell6']) {
             list.push({ group: 'matrix', seed, job, spec, strategy, tier, difficulty });
           }
         }

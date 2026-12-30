@@ -1,4 +1,4 @@
-import { prepareHunt } from './hunt';
+import { buildHunt, prepareHunt } from './hunt';
 import { DEFAULT_DIFFICULTY } from '../../difficulty/difficulty.catalog';
 import { hasEquippedForgeChoice } from '../../equipment/forge.rules';
 import type { BattleInitConfig } from '../../runtime/battle-init';
@@ -14,6 +14,8 @@ export interface ExpeditionEntry extends Pick<BattleInitConfig,
   readonly expandedContent: boolean;
   readonly resuming: boolean;
   readonly gearScore: number;
+  /** 只供隔離的職業試玩路由沿用固定強度，不由存檔決定。 */
+  readonly talentTrial?: boolean;
 }
 
 /** 核對遠征、故事與塔樓的入場資格。待選鍛造、無效地圖或條件不足時拒絕入場。 */
@@ -39,7 +41,8 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
     };
   }
   const newHunt = !resuming && entry.mode === WorldEntryMode.Hunt;
-  const hunt = newHunt ? prepareHunt(entry, difficulty) : null;
+  const createHunt = input.talentTrial && stageId === 'byalan' ? buildHunt : prepareHunt;
+  const hunt = newHunt ? createHunt(entry, difficulty) : null;
   if (newHunt && !hunt) return null;
 
   let towerMaxFloor: number | undefined;

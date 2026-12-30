@@ -1,13 +1,13 @@
-/** 遠征畫面底部的出征選項：節奏、選卡時間、累積升級與簡單模式。 */
+/** 遠征畫面底部的出征選項：節奏、選卡時間與累積升級。 */
 import { ChangeDetectionStrategy, Component, computed, inject, model } from '@angular/core';
 import {
-  DEFAULT_DIFFICULTY, DIFFICULTY_PACE_OPTIONS, DIFFICULTY_PICK_RANGE, applyEasyPreset, clearTier3Modifiers,
+  DEFAULT_DIFFICULTY, DIFFICULTY_PACE_OPTIONS, DIFFICULTY_PICK_RANGE,
   normalizeDifficulty, type DifficultyConfig, type DifficultyPace,
 } from '@game/stages';
 import { RoButtonDirective } from '@web/ui/controls';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 
-/** 節奏、選卡時間與兩個旗標，變更直接寫回難度設定。 */
+/** 節奏、選卡時間與累積升級，變更直接寫回難度設定。 */
 @Component({
   selector: 'ro-difficulty-options',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,11 +36,6 @@ import { TranslatePipe, TranslateService } from '@web/adapters/locale';
       <input data-flag="bank" type="checkbox" [checked]="config().bank === 1" (change)="toggleBank($event)" />
       <span>{{ 'stage.difficulty.bankedLevels' | translate }}</span>
     </label>
-    <label class="check-opt" [title]="'stage.difficulty.easyBalance' | translate">
-      <input data-flag="easy" type="checkbox" [attr.aria-description]="'stage.difficulty.easyBalance' | translate"
-        [checked]="config().easy === 1" (change)="toggleEasy($event)" />
-      <span>{{ 'stage.difficulty.easy' | translate }}</span>
-    </label>
   `,
   styles: `
     :host { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: var(--fs-md); }
@@ -67,7 +62,7 @@ import { TranslatePipe, TranslateService } from '@web/adapters/locale';
   `,
 })
 export class DifficultyOptionsComponent {
-  /** 預載出征選項與簡單模式說明所需的語系。 */
+  /** 預載出征選項所需的語系。 */
   constructor() {
     void inject(TranslateService).preloadDomains(['settings', 'stage']);
   }
@@ -92,13 +87,5 @@ export class DifficultyOptionsComponent {
   /** 更新累積升級偏好。 */
   protected toggleBank(event: Event): void {
     this.patch({ bank: (event.target as HTMLInputElement | null)?.checked ? 1 : 0 });
-  }
-
-  /** 切換簡單模式時清除互斥的誓約。 */
-  protected toggleEasy(event: Event): void {
-    const checked = (event.target as HTMLInputElement | null)?.checked ? 1 : 0;
-    const base = { ...this.config(), easy: checked as 0 | 1 };
-    const next = checked === 1 ? clearTier3Modifiers(applyEasyPreset(base)) : base;
-    this.config.set(normalizeDifficulty(next as unknown as Record<string, unknown>, true));
   }
 }

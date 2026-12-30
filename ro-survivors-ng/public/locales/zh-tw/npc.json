@@ -433,7 +433,7 @@
     "removeCard": "減少一張{name}",
     "cardQuantity": "{name}的販賣張數，最多 {max} 張",
     "addCard": "增加一張{name}",
-    "concentratedOreSource": "符合條件的野外狩獵從惡夢難度起有機會掉落這種濃縮礦。",
+    "concentratedOreSource": "符合條件的野外狩獵從噩夢難度起有機會掉落這種濃縮礦。",
     "workshopGearUnavailable": "原裝備已變更或無法繼續加工。請重新選擇裝備。",
     "buyOre": "購買{name}",
     "viewOreSource": "查看掉落來源",

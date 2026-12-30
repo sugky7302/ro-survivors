@@ -231,14 +231,15 @@ it('防禦章分別顯示受擊和迴避期望值', async () => {
   expect(wiki.page.querySelectorAll('.wk-table tbody tr')).toHaveLength(5);
 });
 
-it('本局章列出寶箱價格、單機難度範圍和累積升級', async () => {
+it('本局章列出寶箱價格、四種難度的基礎倍率和累積升級', async () => {
   const wiki = await openWikiSection('run');
   expect(wiki.text('.wk-grid3 .wk-mini:nth-child(5) b')).toBe('Zeny');
   expect(wiki.text('.wk-chips .wk-chip:nth-child(2) b')).toBe(String(chestCost(1)) + ' z');
-  const firstDifficulty = wiki.page.querySelector<HTMLTableRowElement>('.wk-table tbody tr')!;
-  expect(wiki.text('.wk-table thead th:nth-child(2)')).toBe('範圍');
-  expect(firstDifficulty.cells[1].textContent?.trim()).toBe('×1 – ×3.5');
-  expect(firstDifficulty.cells[2].textContent?.trim()).toBe('+30%');
+  const rows = [...wiki.page.querySelectorAll<HTMLTableRowElement>('.wk-table tbody tr')];
+  expect(wiki.text('.wk-table thead th:nth-child(2)')).toBe('基礎倍率');
+  expect(rows.map(row => row.cells[0].textContent)).toEqual(['普通', '困難', '噩夢', '地獄']);
+  expect(rows[0].cells[1].textContent).toBe('×1');
+  expect(rows[3].cells[1].textContent).toBe('×2.5');
   expect(wiki.page.textContent).toContain('累積升級');
   expect(wiki.page.textContent).not.toContain('隊長');
 });

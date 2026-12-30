@@ -2,12 +2,21 @@ import type { RandomStream } from '@engine';
 import { DIFFICULTY_SLIDERS, TIER3_MODIFIERS } from '../../difficulty/difficulty.catalog';
 import { normalizeDifficulty } from '../../difficulty/difficulty.rules';
 import type { DifficultyConfig } from '../../difficulty/difficulty.types';
-import { allowsHuntModifier, huntLevel, huntModifiers, huntRewards } from '../../difficulty/hunt-rewards';
+import { HUNT_LEVELS, OATH_LEVEL, allowsHuntModifier, huntLevel, huntModifiers, huntRewards } from '../../difficulty/hunt-rewards';
 import { getWorldEntryForStage, type WorldEntry } from '../../stages/world-map.catalog';
 import { WorldEntryMode } from '../../stages/world-map.constants';
 
-/** 建立狩獵的固定條件。拒絕超出滑桿範圍、簡易模式與無法生效的追加規則組合。 */
+/** 新局只接受目前開放的難度。只有地獄可以啟用誓約。 */
 export function prepareHunt(entry: WorldEntry, config: DifficultyConfig) {
+  const hunt = buildHunt(entry, config);
+  if (!hunt) return null;
+  const { level, modifiers } = hunt.selection;
+  if (!HUNT_LEVELS.some(current => current === level) || (level !== OATH_LEVEL && modifiers.length)) return null;
+  return hunt;
+}
+
+/** 驗證當局倍率與關卡限制。只供還原、開發試玩與正式入場驗證共用。 */
+export function buildHunt(entry: WorldEntry, config: DifficultyConfig) {
   const { gate, entryId, regionId, floorId, stageId } = entry;
   if (!gate || entry.mode !== WorldEntryMode.Hunt) return null;
   const normalized = normalizeDifficulty({ ...config });
@@ -44,7 +53,7 @@ export function restoreHunt(
   if (!record?.selection || !isUint32(record.seed) || !isUint32(record.rng?.state) ||
     !['lcg', 'mulberry32'].includes(record.rng.mode) || !difficulty || typeof difficulty !== 'object') return null;
   const entry = getWorldEntryForStage(stage, expanded);
-  const hunt = entry && prepareHunt(entry, difficulty as DifficultyConfig);
+  const hunt = entry && buildHunt(entry, difficulty as DifficultyConfig);
   if (!hunt) return null;
   const { version, entryId, regionId, floorId, stageId, level, modifiers } = record.selection;
   const expected = hunt.selection;
