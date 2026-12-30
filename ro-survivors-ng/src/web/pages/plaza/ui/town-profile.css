@@ -59,7 +59,7 @@
   border-radius: inherit;
   background: #507ddc;
 }
-.town-level:last-child .town-track > span { background: #30af8c; }
+.town-level + .town-level .town-track > span { background: #30af8c; }
 
 @media (max-width: 1000px) {
   .town-profile { width: min(300px, 100% - 28px); }

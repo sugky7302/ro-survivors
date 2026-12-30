@@ -1,4 +1,5 @@
 import { officialTalentPool } from '../progression/official-talent-cards';
+import { startRoom } from './room-combat';
 import { knightTrialPool } from './battle-knight-trial';
 import { KNIGHT_TRIALS } from '../talents/knight-trial';
 import { collectGearTriggers } from '../equipment/gear-effects/gear-triggers';
@@ -43,7 +44,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
-  | 'assassinTrial' | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
+  | 'roomCombat' | 'addMonster' | 'assassinTrial' | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
   | 'charJobDecay' | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'curseDifficultyCache' | 'cheat' | 'chestsOpened' | 'combo'
@@ -68,6 +69,8 @@ type BattleInitialization = Pick<BattleSimulationContext,
 
 /** 初始化一局獨立戰鬥，重設前一局的選取設定。 */
 export function init(this: BattleInitialization, config: BattleInitConfig): BattleState {
+  // 房間首領不會執行原關卡的必要階段，不能讓月夜貓鎖在原本的轉階血量。
+  if (config.roomTrial) config = { ...config, bossPhaseRules: undefined };
   const version = config.affixPoolRules;
   this.affixPoolRules = version === false ? undefined : version === 1 || version === true ? 1 : 2;
   this.skillLevelAffixRules = this.affixPoolRules !== undefined && config.skillLevelAffixRules !== false;
@@ -136,7 +139,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   const baseMobScale = config.standaloneBalanceRules && !config.isStory && !script.isArena && config.stageId !== 'endless'
     ? this.difficulty.easy === 1 ? 0.5 : 0.7
     : 1;
-  const field = config.firstExpedition && config.stageId === 'prontera' && !config.training && !config.isStory;
+  const field = !config.roomTrial && config.firstExpedition && config.stageId === 'prontera' && !config.training && !config.isStory;
   const route = field ? { runLengthSec: 900, mvpTimeSec: 90,
     bosses: [...FIELD_MINIS, { id: 'mastering', t: FIELD_MVP_SEC }] } : {};
   const huntKey = config.hunt?.selection.level;
@@ -153,7 +156,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     this.waveState.nextEliteAtSec = 150;
   }
   const festivalRare = resolveFestivalActivity(script.stageId)?.rare;
-  if (festivalRare && !config.isStory && !config.training) {
+  if (!config.roomTrial && festivalRare && !config.isStory && !config.training) {
     this.waveState.festivalRare = festivalRare.initialize(this.seed, config.useIncense === true);
   }
   this.mapBounds = config.mapBounds ?? DEFAULT_MAP_BOUNDS;
@@ -359,5 +362,7 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
     });
   }
 
+  this.roomCombat = undefined;
+  if (config.roomTrial) startRoom(this, 'fight', 0, 1);
   return this.getState();
 }

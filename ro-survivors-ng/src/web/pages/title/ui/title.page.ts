@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ROOM_TRIAL } from '@web/shared/room-trial';
 import { Router, RouterLink } from '@angular/router';
 import { AutoBackupService } from '@web/adapters/auto-backup';
 import { LegalNoticeComponent } from '@web/ui/legal-notice';
@@ -46,6 +47,7 @@ type TitleState = { phase: 'loading'; percent: number } | { phase: 'ready' } | {
 })
 /** 提供遊戲入口與啟動狀態。 */
 export class TitlePageComponent {
+  protected readonly roomTrial = ROOM_TRIAL;
   private readonly assets = inject(AssetManifestService);
   private readonly audio = inject(MenuAudio);
   private readonly router = inject(Router);

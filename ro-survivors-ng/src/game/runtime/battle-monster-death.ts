@@ -221,7 +221,7 @@ export function killMonster(
 
     const overCap = this.charJobProgress.level - this.charJobStageCap;
     const jobPenalty = overCap < 0 ? 1 : this.charJobDecay ** (overCap + 1);
-    const jobGain = baseGain * JOB_EXP_RATIO * (script.jobExpMult ?? 1) * jobPenalty;
+    const jobGain = this.config.roomTrial ? 0 : baseGain * JOB_EXP_RATIO * (script.jobExpMult ?? 1) * jobPenalty;
     this.charJobExpGained += jobGain;
     if (script.jobCap !== undefined) this.advanceCharacterJob(jobGain);
     // 除錯事件只在作弊局或明確開啟時輸出，避免正常遊玩多餘的事件成本。
@@ -261,7 +261,7 @@ export function killMonster(
     difficulty: this.difficulty,
     stageTier: this.waveState.script.stageTier,
     isStory: Boolean(this.config.isStory),
-    noChest: this.pickups.some(p => !p.dead && p.cursed && p.guardIds?.includes(monster.id)),
+    noChest: this.config.roomTrial || this.pickups.some(p => !p.dead && p.cursed && p.guardIds?.includes(monster.id)),
     isSeason: this.waveState.script.isSeason,
     isArena: this.waveState.script.isArena,
     hasAliveGroupSibling,

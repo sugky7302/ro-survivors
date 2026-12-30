@@ -1,3 +1,4 @@
+export { RoomCaptainComponent } from './ui/room-captain.component';
 export {
   StageSelectDialogComponent,
   type StageLaunchEvent,

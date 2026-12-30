@@ -1,4 +1,6 @@
 {
+  "roomsIntro": "プロンテラ平原 → フェイヨン洞窟 · このページ限定",
+  "roomsPlay": "体験版を遊ぶ",
   "legacyZenyConverted": "旧残高の Zeny ×{zeny} をカプラポイント ×{kafra} に交換しました。",
   "gainPerLevels": "{levels} レベルごとに +{h}%",
   "later": "あとで",

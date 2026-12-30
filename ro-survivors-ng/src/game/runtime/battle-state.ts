@@ -17,6 +17,8 @@ import type { BattleSummary } from './battle-summary';
 
 /** 提供渲染、操作與結算所需的當前戰況唯讀狀態。 */
 export interface BattleState extends SceneFrame {
+  /** 試玩房的剩餘敵人、機關與過門狀態。一般出征不提供。 */
+  readonly roomCombat?: Readonly<import('./room-combat-state').RoomCombatState>;
   readonly cheat?: RunCheatState;
   /** 新開局啟用。舊快照和舊重播省略。 */
   readonly overflowRules?: true;

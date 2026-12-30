@@ -270,6 +270,8 @@ export class BattleRuntimeState {
   /** 目前開啟的寶箱的品質加成（詛咒寶箱為 1）。重抽沿用，續玩後歸零。 */
   pendingChestBoost = 0;
   // 實體清單與遞增 ID
+  /** 換關重新初始化，進房只更換房內敵人與機關。 */
+  roomCombat?: import('./room-combat-state').RoomCombat;
   assassinTrial?: import('./assassin-trial-state').AssassinTrialState;
   nextEntityId = 1;
   readonly monsters: RuntimeMonster[] = [];

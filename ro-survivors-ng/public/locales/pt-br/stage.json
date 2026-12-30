@@ -1,4 +1,15 @@
 {
+  "rooms": {
+    "points": "Pontos de teste {n} / 78",
+    "shared": "Os espaços são compartilhados. Cada herói salva sua lista. Alterações gratuitas, sem gastar pontos de conquistas reais.",
+    "designated": "Priorizar",
+    "banished": "Banir",
+    "unlock": "Abrir · {n} pts",
+    "full": "Máx.",
+    "limit": "Mantenha pelo menos 6 habilidades. Esta classe pode banir até {n}.",
+    "skills": "Habilidades de expedição",
+    "hint": "Abra espaços e escolha em ordem. Cada sala oferece uma habilidade prioritária por vez e omite as banidas. Toque de novo para cancelar ou parta sem escolher."
+  },
   "xmas": {
     "stockingItem": "Meia dos desejos",
     "name": "Festival da Neve",

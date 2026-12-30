@@ -80,7 +80,9 @@
                   <p class="hero-job">{{ jobLabel(character) }}</p>
                   <div class="levels">
                     <span>{{ 'character.select.baseLevel' | translate: { n: character.level ?? 1 } }}</span>
-                    <span>{{ 'character.select.jobLevel' | translate: { n: character.jobLevel ?? 1 } }}</span>
+                    @if (!roomTrial) {
+                      <span>{{ 'character.select.jobLevel' | translate: { n: character.jobLevel ?? 1 } }}</span>
+                    }
                   </div>
                 </div>
                 <div class="hero-side">

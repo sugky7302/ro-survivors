@@ -39,7 +39,7 @@ type BattleStateView = Pick<BattleSimulationContext,
   | 'stageMixPoolRules' | 'nativeEncounterRules' | 'stageRampRules' | 'stats' | 'storyActor' | 'summary' | 'toItemKeyedRunItems'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers'
   | 'toPublicRunItemSlots' | 'vendingMachines' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules'
-  | 'zones'
+  | 'zones' | 'roomCombat'
 >;
 
 /** 提供頁面目前戰鬥及各局快捷設定的唯讀狀態。 */
@@ -49,7 +49,7 @@ export function getState(this: BattleStateView): BattleState {
     if (!m.dead && (m.tier === MonsterTier.Mini || m.tier === MonsterTier.Mvp)) activeBossIds.push(m.id);
   }
   const festival = viewFestivalRare(this.waveState.festivalRare, this.elapsedMs, this.waveState.script.stageId);
-  const nextBoss = this.config.training ? undefined : this.waveState.script.bosses[this.waveState.nextBossIndex] ?? festival?.nextBoss;
+  const nextBoss = this.config.training || this.roomCombat ? undefined : this.waveState.script.bosses[this.waveState.nextBossIndex] ?? festival?.nextBoss;
 
   const ironwallShield = (this.config.knightTalentTrial === 'ironwall' || hasOfficialTalent(this.config.expeditionPlan, IRONWALL_BASH.id))
     ? this.config.expeditionPlan?.ironwall?.capacity : undefined;
@@ -152,6 +152,7 @@ export function getState(this: BattleStateView): BattleState {
 
   return {
     phase: this.phase,
+    ...(this.roomCombat && { roomCombat: { ...this.roomCombat.view } }),
     ...(this.cheat && { cheat: this.cheat }),
     ...(this.overflowRules && { overflowRules: true as const }),
     ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),
@@ -205,6 +206,7 @@ export function getState(this: BattleStateView): BattleState {
     }),
     monsters: this.monsters.map((monster) => {
       const state = toPublicMonsterState(monster, this.elapsedMs);
+      if (this.roomCombat?.jumping === monster) return { ...state, bossElevation: this.roomCombat.elevation };
       const attack = this.bossAttacks.view(monster, this.elapsedMs);
       return attack ? { ...state, ...attack } : state;
     }),

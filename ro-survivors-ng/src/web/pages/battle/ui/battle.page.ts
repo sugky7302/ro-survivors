@@ -1,3 +1,7 @@
+import { ROOM_TRIAL } from '@web/shared/room-trial';
+import { roomSkillPool, resolveRoomSkills } from '@game/equipment';
+import { RoomExpedition, roomSettlement, type RoomEncounter } from '../model/room-expedition';
+import { RoomOverlayComponent } from './room-overlay.component';
 import { isWizardTrialTalent } from '@game/skills';
 import { DOCUMENT, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { DropRevealQueue } from '../model/loot/drop-reveal-queue';
@@ -75,7 +79,7 @@ const DPS_OPEN_KEY = 'ro-survivors.dps-open';
 @Component({
   selector: 'app-battle',
   providers: [BattleSessionHost],
-  imports: [NgTemplateOutlet, PercentPipe, BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe, BattleStatWindowComponent],
+  imports: [RoomOverlayComponent, NgTemplateOutlet, PercentPipe, BattleArenaCanvasComponent, ChatLogComponent, LevelUpPickerComponent, BattleHudComponent, DropRevealComponent, DpsMeterComponent, PauseSummaryComponent, OptionsComponent, StoryDialogueComponent, RoButtonDirective, StoryRewardComponent, DemoBarComponent, TranslatePipe, BattleStatWindowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './battle.page.html',
   styleUrl: './battle.page.css',
@@ -103,13 +107,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private get story(): StoryController | undefined { return this.arena()?.story; }
 
   /** HUD 與掉落介面共用場景已載入的素材索引。 */
-  private get manifest(): AssetManifest | null { return this.arena()?.manifest ?? null; }
+  protected get manifest(): AssetManifest | null { return this.arena()?.manifest ?? null; }
 
   /** 與耗用物品及塔的結算共用入場設定。 */
   private get baseInitConfig(): BattleInitConfig | null { return this.arena()?.baseInitConfig ?? null; }
 
   /** 取得目前畫布的螢幕座標投影。 */
-  private get scene(): BattleScene | null { return this.arena()?.scene ?? null; }
+  protected get scene(): BattleScene | null { return this.arena()?.scene ?? null; }
 
   /** 取得素材索引用於場景和小地圖的 ID。 */
   private get mapId(): string { return this.arena()?.mapId ?? ''; }
@@ -251,6 +255,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private destroyed = false;
   /** `?debug=events` 時把 `char_exp` 事件寫進 `window.__charExpLog`（只在除錯模式生效）。 */
   private debugEvents: boolean = false;
+  protected readonly journey = signal<RoomExpedition | null>(null);
+  protected readonly roomState = signal<BattleState | null>(null);
   private loadedOnce = false;
   private querySub: { unsubscribe: () => void } | null = null;
 
@@ -292,15 +298,17 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       return;
     }
     this.characterId = character.id;
-    const stageId = query.get('stageId') ?? 'prontera';
+    const requested = query.get('stageId') ?? 'prontera';
+    // 洞穴入口只接受原野結算後同一趟遠征的轉場，不接受網址直接跳關。
+    const stageId = ROOM_TRIAL ? (this.journey()?.area() === 1 ? 'payon_cave' : 'prontera') : requested;
     // 除錯模式：把每殺經驗寫進 window.__charExpLog 供 QA 讀取。
     this.debugEvents = query.get('debug') === 'events';
     this.stageId = stageId;
     this.returnHub = resolveRunReturnHub(stageId, query.get('returnHub'));
-    const replayId = query.get('replayId');
+    const replayId = ROOM_TRIAL ? null : query.get('replayId');
     if (!replayId && stageId === 'endless') removeOutdatedTowerReplays(this.storage, BOSS_TREE_RULES);
     const replay = replayId ? findLocalTowerReplay(this.storage, replayId) : undefined;
-    const wantsResume = !replayId && query.get('resume') === '1';
+    const wantsResume = !ROOM_TRIAL && !replayId && query.get('resume') === '1';
     const start = resolveExpeditionStart({
       stageId, character: normalizeCharacter(character), replayRequested: !!replayId, replay, wantsResume,
       read: replayId ? { state: 'empty', snapshot: null } : this.runs.inspect(character.id),
@@ -342,6 +350,10 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         : knightTalentTrial ? { ...baseConfig, knightTalentTrial, seed: 4373 }
           : { ...baseConfig, ...(!baseConfig.isStory && !baseConfig.training && { officialTalents: true as const }) };
 
+    if (ROOM_TRIAL && !this.journey()) {
+      const pool = roomSkillPool(config.character);
+      this.journey.set(new RoomExpedition(pool, resolveRoomSkills(pool, config.character.expedition)));
+    }
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;
     if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
@@ -356,9 +368,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       }),
     }, {
       readOverlays: () => ({
-        reward: this.reward() !== null,
+        reward: this.reward() !== null || this.roomOverlayActive(),
         dropReveal: this.hasActiveDropReveal(),
-        compactDrops: this.compactDrops(),
+        compactDrops: ROOM_TRIAL || this.compactDrops(),
         options: this.showOptions(),
         picker: this.picker() !== null,
       }),
@@ -394,7 +406,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     try {
       await arena.mount();
       // 自動選卡與自動開寶箱屬局外設定，進場時套用到本局。
-      if (this.arena() === arena && !replay && !config.isStory) {
+      if (this.arena() === arena && this.journey()) {
+        this.journey()!.ready();
+        this.syncTracks();
+      }
+      if (this.arena() === arena && !ROOM_TRIAL && !replay && !config.isStory) {
         const { autoPickCards, autoOpenChests } = this.preferences.preferences();
         if (autoPickCards) this.autoSelectSkills(true);
         if (autoOpenChests) this.autoSelectChests(true);
@@ -426,6 +442,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     clearTimeout(this.chestCostNoticeTimer);
     this.chestCostNoticeTimer = undefined;
     this.chestCostNotice.set(null);
+    this.roomState.set(null);
     this.host.unmount(options);
     this.chat.flush(performance.now(), true);
     for (const id of this.lootToastIds.splice(0)) this.overlay.dismissToast(id);
@@ -484,6 +501,16 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   protected onKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
     if (target?.tagName === 'INPUT' || target?.closest('[data-chat-panel]') || event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    const journey = this.journey();
+    if (journey) {
+      if ((event.key.toLowerCase() === 'm' || (event.key === 'Escape' && journey.mapOpen())) &&
+        !this.state?.summary && this.phase() === BattlePhase.Running) {
+        event.preventDefault();
+        journey.mapOpen.update(open => !open);
+        this.arena()?.clearMovement();
+      }
+      return;
+    }
     if (this.showOptions() || this.dialogue() || this.reward() || this.hasActiveDropReveal()) return;
     const key = event.key.toLowerCase();
     if (key === 'enter' && !target?.closest('button, a, [role="tab"]') && this.sceneVisible()
@@ -627,6 +654,12 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private syncState(immediate = false, painted = false): void {
     const state = this.state;
     if (!state) return;
+    const journey = this.journey();
+    if (journey && state.roomCombat) {
+      if (journey.screen() === 'combat' && state.roomCombat.cleared) this.arena()?.clearMovement();
+      journey.observe(state);
+      this.roomState.set(state);
+    }
     const readyToPresent = (painted || immediate) && !this.arena()?.hasPendingLootPresentation && !this.hasActiveDropReveal();
     if (readyToPresent || (!state.pendingPicker && !state.summary)) {
       this.phase.set(state.phase);
@@ -649,6 +682,59 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.arena()?.syncBattleBgm(state);
   }
 
+  /** 選路、查看地圖與結算時停止固定步進。單獨拖曳軌道不暫停。 */
+  private roomOverlayActive(): boolean {
+    if (!ROOM_TRIAL) return false;
+    const journey = this.journey();
+    return !!journey && (journey.mapOpen() || journey.screen() !== 'combat');
+  }
+
+  /** 將當前軌道套用至現有戰鬥，保留已開始的技能冷卻。 */
+  protected syncTracks(): void {
+    const model = this.journey();
+    if (!model || !this.simulator) return;
+    this.simulator.setRoomTracks?.(model.tracks.active());
+    this.state = this.simulator.getState();
+    this.syncState(true);
+  }
+
+  /** 使用戰鬥中的兩格補給。失敗不扣除，成功即同步血量和狀態。 */
+  protected useSupply(index: number): void {
+    const sim = this.simulator;
+    if (!sim || this.phase() !== BattlePhase.Running) return;
+    this.journey()?.use(index, id => sim.useRoomItem?.(id) ?? false);
+    this.state = sim.getState();
+    this.syncState(true);
+  }
+
+  /** 進入選定房間並清除上一房殘留的指向移動。 */
+  protected enterRoom(next: RoomEncounter): void {
+    const sim = this.simulator;
+    if (!sim?.enterRoom) return;
+    this.arena()?.clearMovement();
+    this.state = sim.enterRoom(next.kind, next.index, next.threat);
+    this.syncTracks();
+  }
+
+  /** 王房完成後先結算一次。原野只提供前往洞穴的出口，死亡或最終通關才回城。 */
+  protected finishArea(): void {
+    const run = this.journey();
+    if (!run || !this.simulator) return;
+    if (run.screen() === 'checkpoint') {
+      this.state = this.simulator.finishRooms?.() ?? this.state;
+      this.syncState(true);
+      return;
+    }
+    if (run.screen() !== 'summary' || !this.settled) return;
+    if (run.cross()) {
+      void this.router.navigate(['/battle'], { replaceUrl: true, queryParams: {
+        characterId: this.characterId, stageId: 'payon_cave', trial: 'rooms',
+      } });
+    } else {
+      this.backToTown();
+    }
+  }
+
   /** 開啟已累積的升級選卡。 */
   protected pressBank(): void {
     const state = this.state;
@@ -660,7 +746,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   /** 將頁面狀態交給核心檢查，離場和手動存檔使用相同條件。 */
   private captureAllowed(): boolean {
     const state = this.state;
-    return !!state && !!this.characterId && canSaveBattle({
+    return !ROOM_TRIAL && !!state && !!this.characterId && canSaveBattle({
       characterId: this.characterId, stage: state.wave.stageId, state: state.phase,
       dead: state.player.dead, settled: this.settled || !!state.summary, story: !!this.story,
       cheated: !!state.cheat, endless: this.stageId === 'endless',
@@ -921,7 +1007,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 切換暫停。進入暫停時先發佈停止步進當下的 HUD 與 DPS。 */
   protected togglePause(): void {
-    if (!this.simulator || !this.state || this.story?.dialogue || this.state.summary) return;
+    if (!this.simulator || !this.state || this.story?.dialogue || this.state.summary || this.roomOverlayActive()) return;
     this.hudRef?.closeMenu();
     const wasPaused = this.state.phase === BattlePhase.Paused;
     this.state = this.simulator.setPaused(!wasPaused);
@@ -930,6 +1016,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       this.throttleHud(this.state, true);
     }
     this.phase.set(this.state.phase);
+    if (this.state.roomCombat) this.roomState.set(this.state);
   }
 
   /** 從暫停選單切回單局。 */
@@ -1155,7 +1242,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
   /** 保存戰利品與重播。掉落仍在呈現時，先保存可離場的結算結果。 */
   private commitResults(show = true): boolean {
-    const summary = this.state?.summary;
+    const raw = this.state?.summary;
+    const journey = this.journey();
+    const summary = raw && journey ? roomSettlement(raw, journey.balance(), journey.prizes) : raw;
     if (!summary || !this.characterId || this.activeReplay()) return false;
     if (this.settled) return true;
     try {
@@ -1196,6 +1285,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         }
       }
       this.settled = true;
+      journey?.settle(summary);
       this.failedSettlement.set(false);
       this.error.set(undefined);
       const goalChange = entry && trackedGoal && goalBefore

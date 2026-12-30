@@ -56,7 +56,8 @@ export function updateProjectiles(
       continue;
     }
 
-    // 玩家投射物碰撞怪物。拖曳投射物沿本次移動的線段取樣。
+    // 近身的波利可能在一步內被普攻飛箭穿過。試玩與拖曳投射物沿移動線段取樣。
+    const sweep = p.carry || this.config?.roomTrial;
     let consumed = false;
     const moveX = p.x - oldX;
     const moveY = p.y - oldY;
@@ -66,11 +67,11 @@ export function updateProjectiles(
       const m = candidates[j]!;
       if (m.dead) continue;
       const reach = p.radius + m.radius;
-      const relative = p.carry && moveSq > 0
+      const relative = sweep && moveSq > 0
         ? Math.max(0, Math.min(1, ((m.x - oldX) * moveX + (m.y - oldY) * moveY) / moveSq))
         : 1;
-      const dx = m.x - (p.carry ? oldX + moveX * relative : p.x);
-      const dy = m.y - (p.carry ? oldY + moveY * relative : p.y);
+      const dx = m.x - (sweep ? oldX + moveX * relative : p.x);
+      const dy = m.y - (sweep ? oldY + moveY * relative : p.y);
       if (dx * dx + dy * dy > reach * reach) continue;
       // 先排除未接觸的怪物，接觸後才查詢首領的隱藏狀態與既有命中。
       if (p.hitIds.has(m.id) || !this.canTargetMonster(m)) continue;

@@ -75,7 +75,7 @@ export function gainRunExp(this: BattlePickupCollection, rawExp: number): void {
     this.exp -= this.expNext;
     this.level += 1;
     this.expNext = expRequiredForLevel(this.level, this.config.earlyExpRules);
-    this.pendingLevelUps += 1;
+    if (!this.config.roomTrial) this.pendingLevelUps += 1;
     levelsGained += 1;
     this.events.push({ type: 'level_up', level: this.level });
     // 原作 leveledUp：H.play("levelup", .6)
@@ -85,6 +85,7 @@ export function gainRunExp(this: BattlePickupCollection, rawExp: number): void {
   if (levelsGained > 0) {
     this.recomputeStats(false);
     this.healPlayer(this.stats.maxHp * this.stats.levelUpHeal * levelsGained);
+    if (this.config.roomTrial) return;
     if (this.isBankMode()) {
       this.bankedLevels += levelsGained;
     } else if (this.phase === BattlePhase.Running) {

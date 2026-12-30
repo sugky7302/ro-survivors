@@ -1,3 +1,4 @@
+import { ROOM_TRIAL_TOWN } from '../model/room-trial';
 import { battlePortraitUrl } from '@web/adapters/battle';
 import { bindTownMouse } from './town-mouse';
 import { ChatLog } from '@web/adapters/chat-log';
@@ -70,7 +71,7 @@ import { ArmoryDialogComponent } from './armory-dialog.component';
 import { BlacksmithDialogComponent } from '../dialogs/blacksmith';
 import { hasUnreadMail, MailboxDialogComponent } from '../dialogs/mailbox';
 import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent, type WikiJobKey, type WikiVisit } from '@web/ui/wiki';
-import { StageSelectDialogComponent, type StageLaunchEvent } from '../dialogs/stage-select';
+import { RoomCaptainComponent, StageSelectDialogComponent, type StageLaunchEvent } from '../dialogs/stage-select';
 import { TowerkeeperComponent } from '../dialogs/towerkeeper';
 import { CharacterPanelComponent, type CharacterPanelChangeEvent } from '../dialogs/character-panel';
 import { LoadoutPresetsDialogComponent } from '@web/ui/loadout-presets';
@@ -132,7 +133,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
     BlacksmithDialogComponent,
     MailboxDialogComponent,
     WikiDialogComponent,
-    StageSelectDialogComponent,
+    StageSelectDialogComponent, RoomCaptainComponent,
     TowerkeeperComponent,
     CharacterPanelComponent,
     LoadoutPresetsDialogComponent,
@@ -184,17 +185,23 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               (purchased)="onArmoryPurchased($event.stash)" (closed)="closeWindow()" />
           }
           @case ('wiki') {
-            <ro-wiki-dialog [initialVisit]="wikiVisit()" [canOpenCharacter]="true"
+            <ro-wiki-dialog [initialVisit]="wikiVisit()" [canOpenCharacter]="!roomTrial"
               [availableNpcIds]="availableNpcIds()" (npcServiceRequested)="openNpcShortcut($event)"
               (characterJob)="openJobFromWiki($event)" (closed)="closeWindow()" />
           }
           @case ('stages') {
-            <ro-stage-select-dialog [stash]="stash()" [claimed]="specialPrizeClaimed()" [cosmetics]="cosmetics()" (offeringsChanged)="saveChange($event)"
-              [towerAvailable]="!southGate()" [towerEligible]="towerEligible()" [initialStageId]="towerStageHint()"
-              [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
-              [launchNotice]="expeditionLaunchNotice()" (noticeDismissed)="expeditionLaunchNotice.set(null)"
-              (loadoutChanged)="saveChange({ character: $event })"
-              (serviceRequested)="openWorldService($event)" (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
+            @if (roomTrial) {
+              <ro-room-captain [character]="character" [launchNotice]="expeditionLaunchNotice()"
+                (loadoutChanged)="saveChange({ character: $event })"
+                (launched)="launchStage($event)" (closed)="closeWindow()" />
+            } @else {
+              <ro-stage-select-dialog [stash]="stash()" [claimed]="specialPrizeClaimed()" [cosmetics]="cosmetics()" (offeringsChanged)="saveChange($event)"
+                [towerAvailable]="!southGate()" [towerEligible]="towerEligible()" [initialStageId]="towerStageHint()"
+                [character]="character" [gearScore]="gearScore()" [otherCharacters]="otherCharacters()"
+                [launchNotice]="expeditionLaunchNotice()" (noticeDismissed)="expeditionLaunchNotice.set(null)"
+                (loadoutChanged)="saveChange({ character: $event })"
+                (serviceRequested)="openWorldService($event)" (launched)="launchStage($event)" (storySkipped)="openSkipStory($event.storyId)" (closed)="closeWindow()" />
+            }
           }
           @case ('tower') {
             <towerkeeper
@@ -219,7 +226,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               [activeTab]="towerJobHint() ? 'talents' : 'equip'"
               [cosmeticsCollection]="cosmetics()" [petCollection]="pets()"
               [activeTab]="restoredCharacterJob() ? 'talents' : 'equip'" [initialTalentJob]="restoredCharacterJob()"
-              [canBrowseJob]="true" (browseJob)="openWikiFromJob($event)"
+              [canBrowseJob]="!roomTrial" (browseJob)="openWikiFromJob($event)"
               [availableNpcIds]="availableNpcIds()" (npcServiceRequested)="openNpcShortcut($event)"
               (stateChanged)="saveChange($event)" (closed)="closeWindow()" />
           }
@@ -306,7 +313,7 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
       @if (notice(); as message) {
         <aside class="town-notice" role="status">
           <p>{{ message.title | translate }}</p>
-          @if (message.exp !== undefined) {
+          @if (!roomTrial && message.exp !== undefined) {
             <p [innerHTML]="'plaza.town.discardRewards' | translate: { exp: message.exp, job: message.job ?? 0 }"></p>
           }
           <button roButton type="button" (click)="notice.set(null)">{{ 'global.close' | translate }}</button>
@@ -364,11 +371,15 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
 })
 /** 呈現廣場場景，並以同一個視窗入口管理角色與 NPC 介面。 */
 export class TownComponent implements AfterViewInit, OnDestroy {
+  protected readonly roomTrial = inject(ROOM_TRIAL_TOWN);
   @ViewChild('battleCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild(PlazaHudComponent) private hudRef?: PlazaHudComponent;
 
   readonly southGate = input(false);
-  protected readonly plazaNpcs = computed(() => this.southGate() ? SOUTH_GATE_NPCS : PLAZA_NPCS);
+  protected readonly plazaNpcs = computed(() => {
+    const npcs = this.southGate() ? SOUTH_GATE_NPCS : PLAZA_NPCS;
+    return this.roomTrial ? npcs.filter(npc => npc.id !== 'tower' && npc.id !== TRAINING_GROUND_NPC_ID) : npcs;
+  });
   /** 頭上顯示驚嘆號的 NPC。開關視窗時重新讀取郵差的已讀狀態。 */
   protected readonly alertNpcIds = computed<readonly string[]>(() =>
     this.activeWindow() !== 'mailbox' && hasUnreadMail(this.storage) ? ['postman'] : []);
@@ -464,7 +475,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   protected readonly npcShortcut = signal<NpcShortcutVisit | null>(null);
   private readonly navigationState = this.router.currentNavigation()?.extras.state;
   protected readonly wikiVisit = signal(this.navigationState?.['wikiVisit'] as WikiVisit | undefined);
-  protected readonly restoredCharacterJob = signal(this.navigationState?.['wikiCharacterJob'] as JobId | undefined);
+  protected readonly restoredCharacterJob = signal(this.roomTrial ? undefined : this.navigationState?.['wikiCharacterJob'] as JobId | undefined);
   protected readonly wikiJobOverlay = signal<{ key: WikiJobKey; id: JobId } | null>(null);
   protected readonly characterJobOverlay = signal<JobId | null>(null);
   protected readonly towerStageHint = signal<string | null>(null);
@@ -506,8 +517,14 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   private pendingLaunch?: { stageId: string; extra: Record<string, number> };
   private lastConfirm = false;
 
-  /** 清理本機舊重播，並處理戰鬥頁退回的續玩請求。 */
+  /** 清理舊重播並處理續玩請求。試玩僅於建角後首次進城開啟隊長。 */
   constructor() {
+    // 試玩可先設定技能，無須等待城鎮場景及角色外觀就緒。
+    if (this.roomTrial && this.route.snapshot.queryParamMap.get('roomDeparture') === '1') {
+      afterNextRender(() => {
+        if (this.activeCharacter() && !this.activeWindow() && !this.notice()) this.openStageWindow();
+      });
+    }
     const showLegacyZenyNotice = injectLegacyZenyNotice();
     showLegacyZenyNotice();
     removeOutdatedTowerReplays(this.storage, BOSS_TREE_RULES);
@@ -870,8 +887,13 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     }
     try {
       patchProgressValues(this.storage, values);
+      if (this.expeditionLaunchNotice() === 'global.saveChangesFailed') this.expeditionLaunchNotice.set(null);
     } catch {
-      this.notice.set({ title: 'global.saveChangesFailed' });
+      if (this.roomTrial && this.activeWindow() === TownWindow.Stages) {
+        this.expeditionLaunchNotice.set('global.saveChangesFailed');
+      } else {
+        this.notice.set({ title: 'global.saveChangesFailed' });
+      }
     }
   }
 
@@ -893,6 +915,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.openWindow('skip-story');
   }
 
+  /** 開啟遠征隊長，試玩可從城鎮捷徑直接進入。 */
   protected openStageWindow(): void {
     this.openWindow('stages');
   }
@@ -937,7 +960,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
 
   /** 再次檢查資格與選層範圍，再進入共用的出發流程。 */
   protected enterTower(floor: number): void {
-    if (!this.characterId || !this.towerEligible() || this.towerMaxFloor() <= 0) return;
+    if (this.roomTrial || !this.characterId || !this.towerEligible() || this.towerMaxFloor() <= 0) return;
     const clamped = Math.max(1, Math.min(this.towerMaxFloor(), Math.trunc(floor)));
     this.offerRunOrEnter('endless', { floor: clamped });
   }
@@ -971,8 +994,9 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  /** 試玩只接受原野一般入口，其餘場次沿用正式角色的關卡判定。 */
   protected launch(stageId: string, story = false, incense = false): void {
-    if (!this.characterId) return;
+    if (!this.characterId || (this.roomTrial && (stageId !== 'prontera' || story))) return;
     const extra = { ...(story && { story: 1 }), ...(incense && { incense: 1 }) };
     this.offerRunOrEnter(stageId, extra);
   }

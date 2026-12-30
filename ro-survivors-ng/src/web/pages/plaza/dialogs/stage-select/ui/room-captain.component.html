@@ -1,0 +1,70 @@
+<ro-window [windowTitle]="'npc.names.captain' | translate" [closable]="true" (closed)="closed.emit()"
+  [closeLabel]="'stage.selector.close' | translate">
+  <div class="captain-layout">
+    <section class="settings">
+      <header>
+        <img [src]="banner()" alt="" />
+        <strong>{{ 'stage.prontera.name' | translate }}</strong>
+        <span>→ {{ 'stage.payonCave.name' | translate }}</span>
+      </header>
+      <h3>{{ 'stage.difficulty.choose' | translate }}</h3>
+      <div class="levels">
+        @for (item of levels; track item) {
+          <button type="button" [attr.data-level]="item" [attr.aria-pressed]="level() === item" (click)="choose(item)">
+            @if (level() === item) { ✓ }{{ ('stage.hunt.' + item) | translate }}
+          </button>
+        }
+      </div>
+      <section class="wallet">
+        <strong aria-live="polite">{{ 'stage.rooms.points' | translate: { n: access().available } }}</strong>
+        <small>{{ 'stage.rooms.shared' | translate }}</small>
+        @for (kind of kinds; track kind) {
+          <div class="slots">
+            <b>{{ ('stage.rooms.' + kind) | translate }}　{{ plan()[kind].length }}/{{ access()[kind] }}</b>
+            @if (access().next[kind]; as price) {
+              <button type="button" [attr.data-unlock]="kind" (click)="unlock(kind, access()[kind])">
+                {{ 'stage.rooms.unlock' | translate: { n: price } }}
+              </button>
+            } @else {
+              <span>✓ {{ 'stage.rooms.full' | translate }}</span>
+            }
+          </div>
+        }
+      </section>
+      <small>{{ 'stage.rooms.limit' | translate: { n: banishLimit() } }}</small>
+    </section>
+    <section class="choices">
+      <h3>{{ character().name }} · {{ 'stage.rooms.skills' | translate }}</h3>
+      <small>{{ 'stage.rooms.hint' | translate }}</small>
+      <div class="skill-grid">
+        @for (skill of skills(); track skill.id) {
+          <article [attr.data-skill]="skill.id">
+            <b>
+              @if (skill.icon) { <img [roItemIcon]="skill.icon" alt="" /> }
+              {{ skill.name | translate }}
+            </b>
+            <div class="actions">
+              @for (kind of kinds; track kind) {
+                @let index = plan()[kind].indexOf(skill.id);
+                <button type="button" [attr.data-kind]="kind" [attr.aria-pressed]="index >= 0"
+                  [disabled]="!canToggle(kind, skill.id)" (click)="toggle(kind, skill.id)">
+                  @if (index >= 0) { {{ kind === 'designated' ? index + 1 : '✓' }} }
+                  {{ ('stage.rooms.' + kind) | translate }}
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  </div>
+  <footer roWindowFooter>
+    @if (error() || launchNotice()) {
+      <span tabindex="-1" role="alert" class="expedition-alert">{{ (launchNotice() || 'global.saveChangesFailed') | translate }}</span>
+    }
+    <button roButton type="button" (click)="closed.emit()">{{ 'stage.selector.close' | translate }}</button>
+    <button roButton type="button" variant="primary" data-action="confirm" (click)="depart()">
+      {{ 'stage.difficulty.depart' | translate }}
+    </button>
+  </footer>
+</ro-window>

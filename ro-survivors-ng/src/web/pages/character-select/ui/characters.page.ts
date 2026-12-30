@@ -28,6 +28,7 @@ import { injectLegacyZenyNotice, SaveTransferComponent } from '@web/ui/save-tran
 import { InstallPrompt } from '@web/adapters/settings';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
+import { ROOM_TRIAL } from '@web/shared/room-trial';
 import { createUuidV4 } from '@web/shared/uuid';
 import { RoBrandComponent, RoButtonDirective, RoWindowComponent } from '@web/ui/controls';
 import { EntryBackdropComponent } from '@web/ui/entry-backdrop';
@@ -92,6 +93,7 @@ export class CharactersComponent {
   private readonly cancelMove = viewChild<ElementRef<HTMLButtonElement>>('cancelMove');
   private readonly moreDialog = viewChild.required<ElementRef<HTMLDialogElement>>('moreDialog');
   private dragging = false;
+  protected readonly roomTrial = ROOM_TRIAL;
   protected readonly fieldScene = resolveStageBannerUrl('prontera');
   protected readonly locale = this.i18n.locale;
   protected readonly maximum = MAX_CHARACTERS;
@@ -253,7 +255,7 @@ export class CharactersComponent {
     this.creating.set(vacant.slot);
   }
 
-  /** 建立單機角色並保存初始裝備。 */
+  /** 建立角色並保存初始裝備。試玩首次進城時直接開啟隊長。 */
   protected add(draft: CharacterDraft): void {
     try {
       const stored = this.repository.read();
@@ -267,6 +269,13 @@ export class CharactersComponent {
       saveRosterWithStash(this.storage, [...stored, assigned.character], assigned.stash);
       this.creating.set(null);
       this.refresh(created.id);
+      if (this.roomTrial) {
+        this.repository.select(created.id);
+        void this.router.navigate(['/town'], {
+          queryParams: { characterId: created.id, roomDeparture: 1 },
+        });
+        return;
+      }
       this.focusCurrent();
     } catch {
       this.creationError.set('character.create.failed');

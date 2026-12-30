@@ -2,7 +2,7 @@ import { REGION_ACHIEVEMENTS } from './region-achievements';
 import { TOWER_DYE_REWARDS } from '../cosmetics/tower-dyes.catalog';
 import { PET_CATALOG, PET_INTIMACY_TIERS, type PetCollection } from '../pets';
 import { SHADOW_DYE } from './achievement.constants';
-import type { AchievementCharacter, AchievementInputs, AchievementProgress, AchievementRun } from './achievement.types';
+import type { AchievementCharacter, AchievementInputs, AchievementProgress, AchievementRun, RoomSlots } from './achievement.types';
 import { ACHIEVEMENT_DEFINITIONS, ACHIEVEMENT_PERKS } from './achievements.catalog';
 import type { AchievementDefinition, PerkId } from './achievement-catalog.schema';
 
@@ -71,6 +71,8 @@ export function normalizeAchievements(
       const priorLevel = standalonePromotion?.baseJobLevel ?? 0;
       return Math.max(max, jobLevel, Number.isSafeInteger(priorLevel) ? priorLevel : 0);
     }, saved.maxJobLevel ?? 0),
+    ...(saved.roomSlots && { roomSlots: slotRanks(saved.roomSlots) }),
+    ...(saved.trialRoomSlots && { trialRoomSlots: slotRanks(saved.trialRoomSlots) }),
     perks: { ...saved.perks }, perksOff: [...(saved.perksOff ?? [])],
     seen: [...(saved.seen ?? [])], dyes: progressionDyes(saved.dyes, eligible),
   };
@@ -162,7 +164,7 @@ function perkRank(progress: AchievementProgress, id: PerkId): number {
 export function achievementPoints(progress: AchievementProgress, inputs?: AchievementInputs): { earned: number; spent: number; available: number } {
   const earned = completedAchievements(progress, inputs).reduce((sum, { points }) => sum + points, 0);
   const spent = ACHIEVEMENT_PERKS.reduce((sum, { id, cost }) =>
-    sum + cost.slice(0, perkRank(progress, id)).reduce((total, value) => total + value, 0), 0);
+    sum + cost.slice(0, perkRank(progress, id)).reduce((total, value) => total + value, 0), roomSlotSpent(progress, 'account'));
   return { earned, spent, available: earned - spent };
 }
 
@@ -183,4 +185,48 @@ export function activeAchievementPerks(progress: AchievementProgress): Readonly<
 /** 只看帳號已購階級。停用局內能力、耗盡局內次數或單獨購買強化放逐都不改變資格。 */
 export function expeditionBanishAccess(progress: AchievementProgress) {
   return { unlocked: perkRank(progress, 'banish') >= 1, cost: perks.get('banish')!.cost[0] };
+}
+
+const slotCosts = { designated: [5, 10, 20], banished: [3, 5, 8, 12, 15] } as const;
+
+/** 將舊存檔的名額限制在可購買範圍，無效數字不占用點數。 */
+function slotRanks(saved?: RoomSlots): RoomSlots {
+  const { designated = 0, banished = 0 } = saved ?? {};
+  return {
+    designated: Number.isSafeInteger(designated) ? Math.max(0, Math.min(designated, slotCosts.designated.length)) : 0,
+    banished: Number.isSafeInteger(banished) ? Math.max(0, Math.min(banished, slotCosts.banished.length)) : 0,
+  };
+}
+
+/** 正式帳號的首格放逐沿用既有放逐特權，成就總額已另計該階費用。 */
+function roomSlotSpent(progress: AchievementProgress, wallet: 'trial' | 'account'): number {
+  const ranks = slotRanks(wallet === 'trial' ? progress.trialRoomSlots : progress.roomSlots);
+  const firstPaid = wallet === 'account' && expeditionBanishAccess(progress).unlocked;
+  return [...slotCosts.designated.slice(0, ranks.designated), ...slotCosts.banished.slice(firstPaid ? 1 : 0, ranks.banished)]
+    .reduce<number>((sum, cost) => sum + cost, 0);
+}
+
+/** 讀取格數與下一格價格。試玩另給 78 點，完全獨立於實際成就與局內次數。 */
+export function roomSlotAccess(progress: AchievementProgress, wallet: 'trial' | 'account', inputs?: AchievementInputs) {
+  const ranks = slotRanks(wallet === 'trial' ? progress.trialRoomSlots : progress.roomSlots);
+  const designated = ranks.designated;
+  const inherited = wallet === 'account' && expeditionBanishAccess(progress).unlocked;
+  const banished = Math.max(ranks.banished, inherited ? 1 : 0);
+  return {
+    designated, banished,
+    next: { designated: slotCosts.designated[designated], banished: slotCosts.banished[banished] },
+    available: wallet === 'trial' ? 78 - roomSlotSpent(progress, wallet) : achievementPoints(progress, inputs).available,
+  };
+}
+
+/** 僅購買畫面所示的下一格。重複操作、已滿或點數不足時原樣回傳。 */
+export function buyRoomSlot(
+  progress: AchievementProgress, wallet: 'trial' | 'account', kind: keyof RoomSlots, expectedRank: number, inputs?: AchievementInputs,
+): AchievementProgress {
+  const access = roomSlotAccess(progress, wallet, inputs);
+  const cost = access.next[kind];
+  if (expectedRank !== access[kind] || cost === undefined || cost > access.available) return progress;
+  if (wallet === 'account' && kind === 'banished' && expectedRank === 0) return buyAchievementPerk(progress, 'banish', inputs);
+  const ranks = { designated: access.designated, banished: access.banished, [kind]: expectedRank + 1 };
+  return wallet === 'trial' ? { ...progress, trialRoomSlots: ranks } : { ...progress, roomSlots: ranks };
 }
