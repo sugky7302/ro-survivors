@@ -18,7 +18,7 @@ import {
 } from '@game/stages';
 import {
   type BattleEvent, BattlePhase, type BattleState, type BattleDebugCommand as CheatCommand,
-  BOSS_TREE_RULES, resolveRunReturnHub, type RunSnapshotV1,
+  BOSS_TREE_RULES, isNovicePromotionTime, resolveRunReturnHub, type RunSnapshotV1,
 } from '@game';
 import { BattleStatWindowComponent, type BattleStatWindowView } from '@web/ui/battle-stat-window';
 import { readProgressValue } from '@web/adapters/save-game';
@@ -763,7 +763,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       return;
     }
     if (state.firstRun || this.guide()) this.updateGuide(state);
-    if (state.firstRun?.novice && state.wave.elapsedMs >= 50000 && state.phase === BattlePhase.Running &&
+    if (state.firstRun?.novice && isNovicePromotionTime(state.wave.elapsedMs) && state.phase === BattlePhase.Running &&
         !this.careers().length && this.character && !this.hasActiveDropReveal() && !this.arena()?.hasPendingLootPresentation) {
       this.careers.set(careerChoices(this.character));
     }

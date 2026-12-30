@@ -1,3 +1,8 @@
+/** 以戰況顯示的整數毫秒判斷轉職時機，避免面板暫停後仍差不到一毫秒。 */
+export function isNovicePromotionTime(elapsedMs: number): boolean {
+  return Math.round(elapsedMs) >= 50_000;
+}
+
 /** 首場原野的短期狀態。只由新局初始化，不移植到其他地圖或舊存檔。 */
 export interface FirstRun {
   readonly core: string;

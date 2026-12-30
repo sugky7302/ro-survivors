@@ -5,6 +5,7 @@ import { MVP_SKILL_SCALES } from '../combat/boss-multipliers';
 import type { BattleInitConfig } from './battle-init';
 import type { BattleState } from './battle-state';
 import { welcomeNewJob } from './first-run';
+import { isNovicePromotionTime } from './first-run-state';
 import type { BattleSimulator } from './simulator';
 import { BattleRuntimeState } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -212,7 +213,7 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   /** 借用正式入場計算新裝備與技能池，保留原有場地、亂數、經驗、戰利品和已選道具。 */
   promoteNovice(config: BattleInitConfig): BattleState | undefined {
     const previous = this.firstRun;
-    if (!previous?.novice || this.elapsedMs < 50000 || this.phase !== 'running' ||
+    if (!previous?.novice || !isNovicePromotionTime(this.elapsedMs) || this.phase !== 'running' ||
         config.character.id !== this.config.character.id || config.noviceTrial || !config.firstRunManual) return;
     const job = new DefaultBattleSimulator();
     job.init({

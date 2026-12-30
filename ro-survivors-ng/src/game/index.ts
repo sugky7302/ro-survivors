@@ -11,6 +11,7 @@ export * from './equipment/forge.catalog';
 export { FORGE_SHIELD_EFFECTS } from './equipment/forge-shield.rules';
 export * from './runtime/battle-click-move';
 export * from './runtime/battle-input';
+export { isNovicePromotionTime } from './runtime/first-run-state';
 export { BattleDebugStat } from './runtime/debug-command';
 export type { BattleDebugCommand } from './runtime/debug-command';
 export type { CombatArea, CombatAreaBounds } from './combat/combat-area';

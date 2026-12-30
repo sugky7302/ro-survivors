@@ -171,6 +171,32 @@ describe('初心者原野', () => {
     expect(sim.promoteNovice(field('mage', 'firebolt').config)).toBeUndefined();
   });
 
+  it('走動撿裝備並選道具後，畫面首次達到 50 秒就能轉職且保留戰利品', () => {
+    const { sim, config } = field('thief', 'envenom', false);
+    sim.init({ ...config, noviceTrial: true });
+    const chosen = field('mage', 'firebolt').config;
+    sim.pickups.push({
+      id: sim.nextEntityId++, kind: 'gear', itemId: 1202, x: sim.playerX + 80, y: sim.playerY,
+      value: 1, magnetizing: false, vacuum: false, dead: false,
+    });
+    // 依戰場的 60 Hz 固定步往返，直接指定整數毫秒會跳過累加誤差。
+    for (let frame = 0; frame < 2999; frame++) {
+      sim.stepIntermediate(1000 / 60, { moveX: frame % 120 < 60 ? 1 : -1, moveY: 0 });
+      if (sim.pendingPicker) sim.choosePickerOption(0);
+    }
+    expect(sim.getState().wave.elapsedMs).toBe(49983);
+    expect(sim.promoteNovice(chosen)).toBeUndefined();
+    const before = sim.step(1000 / 60, { moveX: -1, moveY: 0 });
+    expect(before.wave.elapsedMs).toBe(50000);
+    expect(before.loot.gear).toContainEqual(expect.objectContaining({ itemId: 1202 }));
+    expect(Object.keys(before.player.runItems).length).toBeGreaterThan(0);
+    const promoted = sim.promoteNovice(chosen);
+    expect(promoted?.firstRun?.core, `模擬時間 ${sim.elapsedMs} 毫秒`).toBe('firebolt');
+    expect(promoted?.player.runItems).toEqual(before.player.runItems);
+    expect(promoted?.loot.gear).toEqual(before.loot.gear);
+    expect(sim.promoteNovice(chosen)).toBeUndefined();
+  });
+
   for (const [job, core] of [
     ['swordsman', 'bash'], ['mage', 'firebolt'], ['archer', 'double_strafe'],
     ['acolyte', 'holy_light'], ['merchant', 'mammonite'], ['thief', 'envenom'],
