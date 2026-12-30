@@ -24,6 +24,7 @@ import type { BattleState } from './battle-state';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStateView = Pick<BattleSimulationContext,
+  | 'firstRun'
   | 'affixPoolRules' | 'affixTierRules' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills'
   | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'buildDamageLogSnapshot' | 'castAnimMs' | 'castElement' | 'cheat'
@@ -152,6 +153,7 @@ export function getState(this: BattleStateView): BattleState {
 
   return {
     phase: this.phase,
+    ...(this.firstRun && { firstRun: { ...this.firstRun } }),
     ...(this.cheat && { cheat: this.cheat }),
     ...(this.overflowRules && { overflowRules: true as const }),
     ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),

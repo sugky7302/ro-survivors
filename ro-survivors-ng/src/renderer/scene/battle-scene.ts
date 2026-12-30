@@ -841,8 +841,13 @@ export function bindBattleScene(services: BattleRenderServices,
 
     /** 將本影格的事件分派至各戰鬥呈現層。 */
     private renderEvents(events: readonly BattleEvent[], state: BattleState, timestamp: number): void {
+      // 同一招的群體擊殺有獨立計數。只保留首兩個傷害數字，避免十個相同數字蓋掉招式。
+      let signatureHits = 0;
+      const trial = state.firstRun;
       for (const event of events) {
         if (event.type === 'damage' || event.type === 'heal') {
+          if (event.type === 'damage' && !event.isPlayerTarget && trial?.burst &&
+              event.skillId === trial.core && state.wave.elapsedMs - trial.burst.at < 40 && ++signatureHits > 2) continue;
           if (isDirectMonsterHit(event)) this.mageVisuals.addImpact(event);
           this.damageNumbers.add(event, this.damageNumberOptions.color(event), timestamp, state.wave?.elapsedMs ?? 0, state.player.x);
         } else if (event.type === 'damage_number_echo') {

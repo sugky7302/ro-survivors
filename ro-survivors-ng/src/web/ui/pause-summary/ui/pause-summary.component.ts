@@ -148,9 +148,11 @@ export interface PauseSummaryView {
           <div class="pause-btns">
             <button roButton type="button" (click)="resume.emit()">{{ 'battle.pause.resume' | translate }}</button>
             <button roButton type="button" (click)="openOptions.emit()">{{ 'battle.summary.options' | translate }}</button>
-            <button roButton type="button" (click)="quit()">{{ quitLabel() | translate }}</button>
-            @if (endless() && !floorMode()) {
-              <button roButton type="button" (click)="abort.emit()">{{ 'battle.summary.endTheRun' | translate }}</button>
+            @if (!firstRun()) {
+              <button roButton type="button" (click)="quit()">{{ quitLabel() | translate }}</button>
+            }
+            @if (firstRun() || (endless() && !floorMode())) {
+              <button roButton type="button" (click)="abort.emit()">{{ (novice() ? 'global.trial.leave' : 'battle.summary.endTheRun') | translate }}</button>
             }
           </div>
           <ng-container [ngTemplateOutlet]="runBag" />
@@ -315,14 +317,18 @@ export interface PauseSummaryView {
            </div>
           </div>
           <div roWindowFooter class="btn-row pad">
-            @if (canRerun() && !s.cheatCommands?.length) {
+            @if (firstRun()) {
+              <button roButton variant="primary" type="button" data-testid="summary-adjust" (click)="adjust.emit()">{{ 'global.trial.town' | translate }}</button>
+            } @else if (canRerun() && !s.cheatCommands?.length) {
               <button roButton variant="primary" type="button" data-testid="summary-again" (click)="again.emit()">{{ 'battle.summary.again' | translate }}</button>
               <button roButton type="button" data-testid="summary-adjust" (click)="adjust.emit()">{{ 'battle.summary.adjust' | translate }}</button>
             }
             @if (practiceBoss(); as boss) {
               <button roButton type="button" data-testid="summary-practice" (click)="practice.emit()">{{ 'battle.summary.practiceBoss' | translate: { boss } }}</button>
             }
-            <button roButton [attr.variant]="canRerun() ? null : 'primary'" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
+            @if (!firstRun()) {
+              <button roButton [attr.variant]="canRerun() ? null : 'primary'" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
+            }
           </div>
         </ro-window>
       </div>
@@ -429,6 +435,8 @@ export class PauseSummaryComponent {
   }
 
   readonly phase = input.required<PausePhase>();
+  readonly firstRun = input(false);
+  readonly novice = input(false);
   readonly canSuspend = input(false);
   readonly endless = input(false);
   readonly floorMode = input(false);

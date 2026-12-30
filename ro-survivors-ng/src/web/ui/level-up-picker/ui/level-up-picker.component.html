@@ -182,14 +182,14 @@
     @if (cards().length > 1) {
       <p id="pk-hint">{{ 'skill.picker.pickACard1N' | translate: { n: cards().length } }}</p>
     }
-    @if (showPerk('reroll', picker().rerollsLeft) || isLevelPicker() || showAutoChests()) {
+    @if (showPerk('reroll', picker().rerollsLeft) || (isLevelPicker() && !novice()) || showAutoChests()) {
       <div id="pk-bar">
         @if (showPerk('reroll', picker().rerollsLeft)) {
           <button type="button" class="pk-act" [disabled]="picker().rerollsLeft <= 0"
             [attr.title]="'skill.picker.swapsAllTheCardsForNewOnes' | translate"
             (click)="reroll.emit()">{{ 'skill.picker.rerollDeck' | translate }} <small>{{ picker().rerollsLeft }}</small></button>
         }
-        @if (isLevelPicker()) {
+        @if (isLevelPicker() && !novice()) {
           <button type="button" class="pk-act pk-auto" [disabled]="!picker().canAutoSelectSkills"
             [attr.title]="'skill.picker.picksThisAndEveryNextSkillCardAtRandomWithoutPausingThe' | translate"
             (click)="enableAutoSelect()">{{ 'skill.picker.autoSkills' | translate }}</button>

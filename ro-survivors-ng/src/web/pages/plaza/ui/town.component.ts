@@ -1,3 +1,5 @@
+import { firstRunTrial } from '@web/adapters/storage';
+import { canRaiseStat, remainingStatPoints } from '@game/characters';
 import { battlePortraitUrl } from '@web/adapters/battle';
 import { bindTownMouse } from './town-mouse';
 import { ChatLog } from '@web/adapters/chat-log';
@@ -170,6 +172,15 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
     </div>
 
     @if (activeCharacter(); as character) {
+      @if (sceneVisible() && trialUpgrade(); as offer) {
+        <ro-window class="trial-upgrade" [windowTitle]="'global.trial.raise' | translate">
+          <p>{{ 'global.trial.cost' | translate: offer.preview }}</p>
+          <div class="resume-actions">
+            <button roButton type="button" (click)="closeUpgrade()">{{ 'global.cancel' | translate }}</button>
+            <button roButton type="button" variant="primary" (click)="applyUpgrade()">{{ 'global.trial.apply' | translate }}</button>
+          </div>
+        </ro-window>
+      }
       <dialog #dialog class="town-dialog" (cancel)="closeWindow($event)"
         [attr.aria-label]="activeWindow() === 'tower' ? ('tower.keeper.endlessTower' | translate) : null">
         @switch (activeWindow()) {
@@ -343,6 +354,12 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
         overflow: hidden;
         outline: none;
       }
+      .trial-upgrade {
+        position: fixed; z-index: 80; top: 25%; left: 50%; transform: translateX(-50%);
+        width: min(340px, calc(100vw - 32px)); background: #f5fbff; color: #214b73; border-radius: 8px;
+      }
+      .trial-upgrade p { padding: 4px 12px; }
+      .trial-upgrade .resume-actions { padding: 0 12px 12px; }
       .town-dialog::backdrop { background: rgb(0 0 0 / 36%); }
       .suspended-window { width: min(485px, calc((100vw - 24px) / var(--ui, 1))); }
       .resume-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end; }
@@ -854,6 +871,32 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   /** 返回工坊時重讀角色與倉庫，即使玩家沒有在商店成交也適用。 */
   protected reloadWorkshopState(): void {
     this.workshopRevision.update((value) => value + 1);
+  }
+
+  protected readonly trialUpgrade = computed(() => {
+    const c = this.activeCharacter();
+    if (!c || firstRunTrial?.rewardFor() !== c.id) return null;
+    const before = c.stats.vit;
+    const stats = { ...c.stats };
+    while (stats.vit < before + 10 && canRaiseStat(c.level, stats, 'vit')) stats.vit++;
+    if (stats.vit === before) return null;
+    const cost = remainingStatPoints(c.level, c.stats) - remainingStatPoints(c.level, stats);
+    return { character: { ...c, stats }, preview: { cost, before, after: stats.vit, delta: stats.vit - before } };
+  });
+
+  /** 略過預覽，不扣點也不更動角色。 */
+  protected closeUpgrade(): void {
+    firstRunTrial?.rewardFor.set('');
+  }
+
+  /** 依最新可用點數套用預覽，透過城鎮既有存檔流程寫入。 */
+  protected applyUpgrade(): void {
+    const offer = this.trialUpgrade();
+    if (!offer) return;
+    this.saveChange({ character: offer.character });
+    if (this.activeCharacter()?.stats.vit !== offer.preview.after) return;
+    this.closeUpgrade();
+    this.notice.set({ title: 'global.trial.done' });
   }
 
   /** 同時保存角色及倉庫。 */

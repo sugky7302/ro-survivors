@@ -25,6 +25,7 @@ import { tickWaveSpawner, updateMonstersMovementAndAttacks } from '../spawning/w
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 import { MONSTER_ATTACK_SFX_OPTIONS } from './battle-runtime-state';
 import { advanceResolve, silentWatchShield, tickGearEffectState } from '../equipment/gear-effects/gear-effect-runtime';
+import { castFirstRun, stepFirstField } from './first-run';
 import { tickAssassinTrial } from './battle-assassin-trials';
 import type { AssassinBattleHost } from './assassin-battle-host';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -32,6 +33,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStep = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'findEnemiesInRadius' | 'findSkillEnemyById' | 'dealSkillDamage'
+  | 'firstRun' | 'hp'
   | 'training' | 'monstersById' | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
   | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'canCollectMeat' | 'castAnimMs' | 'castElement'
@@ -153,6 +155,8 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   // 4. 玩家移動與邊界／可行走夾限
   this.updatePlayerMovement(clampedDtSec, input, buffSnap, playerStatusMods);
 
+  if (this.firstRun) stepFirstField(this, this.firstRun);
+
   // 5. 再生（持續再生、靜止／移動再生、每 5 秒 regen5）
   this.updatePlayerRegen(clampedDtSec, buffSnap, playerStatusMods);
 
@@ -162,9 +166,14 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
   if (!playerStatusMods?.incapacitated) {
     const skillHost = this.buildSkillHost(buffSnap);
+    if (this.firstRun && !playerStatusMods?.cannotCastSkills) {
+      castFirstRun(this, this.firstRun, skillHost, input.signature === true);
+    }
     if (!playerStatusMods?.cannotCastSkills) demonstrateKnightTalent(this, skillHost);
     if (this.assassinTrial) tickAssassinTrial(this, skillHost, !!playerStatusMods?.cannotCastSkills);
     for (const slot of this.skills) {
+      // 示範與自動核心可能同時出手。只在首群進場時保留短暫的手動施放機會。
+      if (this.firstRun && slot.id === this.firstRun.core && this.elapsedMs < (this.firstRun.openingUntil ?? 0)) continue;
       tickSkillSlot(slot, clampedDtMs, skillHost, playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal');
     }
   }
@@ -383,6 +392,12 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
       else if (this.mirrorImage === mirror) hitMirror(mirror, monster.damage, this.elapsedMs);
     },
     onMonsterMeleeHit: (monster, damage = monster.damage) => {
+      // 同群接觸共用一秒冷卻。首場加演不可靠同幀重疊把角色打倒。
+      const trial = this.firstRun;
+      if (monster.firstField && trial) {
+        if (this.hp <= this.stats.maxHp * 0.35 || this.elapsedMs < (trial.contactAt ?? 0)) return;
+        trial.contactAt = this.elapsedMs + 1000;
+      }
       if (monster.def.attackSound) {
         this.events.push({ type: 'sfx', sound: monster.def.attackSound, ...MONSTER_ATTACK_SFX_OPTIONS });
       }
@@ -440,6 +455,15 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   // 13. 推進拾取物吸附與收集（若開啟寶箱選單會切換 phase 至 picker）
   if (!this.dead) {
     const chestCost = this.getChestCost();
+    // 只拉近前三顆經驗結晶。裝備與寶箱仍需自行靠近。
+    if (this.firstRun && this.firstRun.gems < 3) {
+      let left = 3 - this.firstRun.gems;
+      for (const pickup of this.pickups) {
+        if (pickup.kind !== 'gem' || pickup.dead) continue;
+        pickup.magnetizing = true;
+        if (--left === 0) break;
+      }
+    }
     updatePickups(this.pickups, {
       dtSec: clampedDtSec,
       playerX: this.playerX,

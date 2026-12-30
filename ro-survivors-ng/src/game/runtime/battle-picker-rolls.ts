@@ -27,7 +27,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattlePickerRolls = Pick<BattleSimulationContext,
-  | 'assassinTrial' | 'events' | 'bankedLevels' | 'banishedIds' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'expandedContent'
+  | 'firstRun' | 'assassinTrial' | 'events' | 'bankedLevels' | 'banishedIds' | 'chooseRunItem' | 'config' | 'derived' | 'difficulty' | 'expandedContent'
   | 'focusedIds' | 'healPlayer' | 'level' | 'pendingLevelUps' | 'loadout' | 'nextPassiveBonuses' | 'passiveRanks'
   | 'passives' | 'pendingChestBoost' | 'pendingPicker' | 'perksLeft' | 'phase' | 'recomputeStats' | 'resolveRunItemSlot'
   | 'rng' | 'rollCurrentChestChoices' | 'rollCurrentLevelChoices' | 'runItemSlots'
@@ -36,6 +36,8 @@ type BattlePickerRolls = Pick<BattleSimulationContext,
 
 /** 用本局上鎖的技能池規則抽卡。塔樓可提供獨立的固定 RNG。 */
 export function rollCurrentLevelChoices(this: BattlePickerRolls, rngOverride?: () => number): BattlePickerChoice[] {
+  // 尚未轉職時只提供本局通用道具，保留玩家選擇，也不會誤學暫借造型的職業技能。
+  if (this.firstRun?.novice) return this.rollCurrentChestChoices();
   // 一次拾取可能連升多級。待選數包含當前手牌，重抽不會消耗待選數。
   const firstLevel = this.level - Math.max(1, this.pendingLevelUps) === 1;
   const choices = rollLevelUpChoices({

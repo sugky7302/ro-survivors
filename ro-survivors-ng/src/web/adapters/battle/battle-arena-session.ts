@@ -157,6 +157,14 @@ export class BattleArenaSession {
   private currentBgm: BgmId | null = null;
   private playback?: TowerPlayback;
   private readonly recorder?: TowerRecorder;
+  private signatureQueued = false;
+  private impactFrames = 0;
+
+  /** 只將按鍵交給下一個模擬步驟，避免同一幀的追趕步驟重複施放。 */
+  requestSignature(): void {
+    this.signatureQueued = true;
+  }
+
   private readonly recordSeed: number;
   private previousBattleState?: BattleState;
   private previousStoryFrame?: StoryFrame;
@@ -175,7 +183,8 @@ export class BattleArenaSession {
     private readonly translate: Pick<TranslateService, 'translate'>,
   ) {
     this.activeReplay.set(options.replay ?? null);
-    this.recordSeed = options.replay?.seed ?? options.config.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+    this.recordSeed = options.replay?.seed ?? (options.config.firstRunManual !== undefined
+      ? 101 : options.config.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0));
     if (!options.replay && options.config.stageId === 'endless') {
       this.recorder = new TowerRecorder(this.recordSeed, Date.now(), SIMULATION_HZ);
     }
@@ -467,6 +476,11 @@ export class BattleArenaSession {
       if (intent.camera.rotateAxis !== 0) this.scene.rotateAxis(intent.camera.rotateAxis, STEP_MS / 1000);
     }
 
+    if (this.impactFrames > 0) {
+      this.impactFrames--;
+      return;
+    }
+    const casts = this.state.firstRun?.casts;
     let steps: number = this.stageId === 'endless' ? this.towerSpeed()
       : regularBattle ? this.state.difficulty.pace ?? 1 : 1;
     const cheatSpeed = this.state.cheat?.speed;
@@ -493,10 +507,12 @@ export class BattleArenaSession {
       // 塔的重播存檔只記方向輸入，點地路徑上限交由一般地圖使用。
       const waypoint = this.stageId !== 'endless' && this.walkGrid && resolved.clickPath?.[0];
       const battleInput: BattleInput = {
+        ...(this.signatureQueued && { signature: true }),
         moveX: resolved.moveX,
         moveY: resolved.moveY,
         ...(waypoint && { waypointDistance: Math.hypot(waypoint.x - position.x, waypoint.y - position.y) }),
       };
+      this.signatureQueued = false;
       this.recorder?.move(battleInput.moveX, battleInput.moveY);
       // 留下最後兩步供畫面插值。劇情可能在任一步開啟對話，沿用完整投影。
       if (!this.story && remaining >= 2 && simulator.stepIntermediate) {
@@ -514,6 +530,8 @@ export class BattleArenaSession {
       if (this.story?.dialogue || this.story?.playingCutscene) return false;
       return !fullDropDisplay || !simulator.hasPendingDropReveal();
     });
+    if (casts !== undefined && this.state.firstRun?.casts !== casts &&
+        !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) this.impactFrames = 4;
     // 擊殺步保留倒地演出的第零幀，下一步才開始計時。
     if (this.story?.dialogue || this.story?.playingCutscene) {
       this.refreshStory();

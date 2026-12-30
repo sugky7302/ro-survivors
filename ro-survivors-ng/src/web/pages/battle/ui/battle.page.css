@@ -173,6 +173,39 @@
 
 .battle-hud:not(.compact) :is(.endless-hud, .battle-announcements) { grid-area: auto; }
 
+.first-field { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
+.first-field.hurt { box-shadow: inset 0 0 35px 5px #ea382383; }
+.jump-ring, .jump-poring { position: absolute; transform: translate(-50%, -50%); }
+.jump-ring { border-radius: 50%; border: 3px solid #fa3420; box-shadow: 0 0 0 2px white; background: #f848313b; }
+.jump-poring { width: 37px; height: 36px; background-position: -1793px -129px; transform: translate(-50%, -100%) scale(1.65); image-rendering: pixelated; }
+.field-tip {
+  position: absolute; top: 30%; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: #eaf7ffed; color: #205380; border: 2px solid #85bce8; border-radius: 16px;
+  font: bold clamp(15px, 15px * var(--field-scale), 26px)/1.4 sans-serif; padding: 4px 13px; box-shadow: 0 2px 6px #23364d47;
+}
+.field-tip.danger { color: #a72314; background: #fff5e9; border-color: #db513b; }
+.signature {
+  position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: calc(132px * var(--field-scale) + env(safe-area-inset-bottom));
+  width: 56px; height: 56px; transform-origin: right bottom; transform: scale(clamp(1, var(--field-scale), 1.5));
+  padding: 0; pointer-events: auto; touch-action: manipulation;
+  cursor: pointer; border-radius: 15px; border: 2px solid white; background: linear-gradient(#72b8ee, #458ecb 49%, #eefaff 50%);
+  box-shadow: 0 0 0 2px #4688b6, 0 0 12px 6px #ffdf60; color: white; font: bold 12px/23px sans-serif;
+}
+.signature b, .signature span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.signature span { color: #175177; }
+.signature:disabled { box-shadow: 0 0 0 2px #7293b0; cursor: default; }
+@media (pointer: coarse) { .signature kbd { display: none; } }
+
+.field-impact {
+  position: absolute; left: 50%; transform: translateX(-50%); text-align: center;
+  top: 36%; width: min(92%, 460px); color: #fff2a7;
+  font: bold clamp(16px, 16px * var(--field-scale), 24px)/1.3 sans-serif;
+  text-shadow: 0 1px 2px #4b2c18, 0 0 3px #381607, 1px 0 2px #391800;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jump-poring { display: none; }
+  .first-field.hurt { box-shadow: none; }
+}
 /* 只在窄版將拖曳交給遊戲搖桿。控制鍵在畫布外獨立接收點按。 */
 .battle-root:has(.battle-hud.compact) battle-arena-canvas { touch-action: none; }
 .battle-hud.compact .tc-pause {
@@ -180,4 +213,74 @@
   border-color: #829fda;
   border-radius: 11px;
   color: #294c87;
+}
+
+/* 與手機選單共用安全邊距。招牌佔右下預留格，不改動原有列與抽屜。 */
+.first-field.compact .signature {
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(34px, env(safe-area-inset-bottom));
+  transform: none;
+  box-sizing: border-box;
+}
+.first-field.landscape .signature { bottom: max(21px, env(safe-area-inset-bottom)); }
+.battle-root:has(.signature) .compact-notice { max-inline-size: calc(100% - 148px); }
+
+.career-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: grid;
+  justify-items: center;
+  align-items: safe center;
+  background: #16263770;
+  overflow: auto;
+  padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+}
+.career-window {
+  width: min(600px, 100%);
+  box-sizing: border-box;
+  padding: 0 10px 12px;
+  background: linear-gradient(#f9fdff, #deecfa);
+  border: 2px solid white;
+  border-radius: 14px;
+  color: #21476c;
+  font-size: 14px;
+  text-align: center;
+  box-shadow: 0 0 0 1px #7397bb, 0 6px 18px #15273755;
+}
+.career-window h2 {
+  border-radius: 12px 12px 0 0;
+  margin: 0 -10px;
+  padding: 9px;
+  color: white;
+  font-size: 20px;
+  background: linear-gradient(#afdaff, #6199d1);
+  text-shadow: 0 1px 3px #254877;
+}
+.career-window p { margin: 10px 0; }
+.career-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.career-card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  background: linear-gradient(#edf7ff, white 58%);
+  color: #244467;
+  border: 1px solid #a2bfde;
+  border-radius: 9px;
+  padding: 7px 2px;
+  font: inherit;
+  line-height: 1.4;
+  cursor: pointer;
+  --slot-preview-size: clamp(48px, 10dvh, 100px);
+}
+.career-card b { font-size: 1.15em; }
+.career-card strong { color: #215f98; }
+.career-card[aria-pressed=true] { box-shadow: inset 0 0 0 2px #3380c6; background: #d5ecff; }
+.career-card:focus-visible { outline: 3px solid #155999; }
+.career-confirm.ro-btn { margin-top: 12px; min-height: 46px; width: 85%; font-size: 16px; }
+@media (max-width: 480px) {
+  .career-window { font-size: 12px; padding-inline: 6px; }
+  .career-grid { gap: 5px; }
+  .career-window h2 { margin-inline: -6px; }
 }

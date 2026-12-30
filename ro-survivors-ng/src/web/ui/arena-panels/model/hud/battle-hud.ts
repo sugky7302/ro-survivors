@@ -55,7 +55,7 @@ export function buildHudView(context: HudContext, state: BattleState): BattleHud
     elapsedMs: state.wave.elapsedMs,
     mvpEnrageAtMs: state.wave.mvpEnrageAtMs,
     lootUntilMs: state.wave.lootUntilMs,
-    bosses: buildHudBosses(state.wave.activeBossIds, state.monsters),
+    bosses: buildHudBosses(state.wave.activeBossIds, state.monsters, state.firstRun),
     gearEffects: buildGearEffectBadges(state.gearEffectIds ?? [], state.gearEffectState, state.gearEffectRules),
     playerStatuses: buildPlayerStatusHud(player, (key, args) => context.label(key, args)),
     kills: state.wave.kills,

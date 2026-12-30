@@ -1,3 +1,4 @@
+import { firstRunTrial } from '@web/adapters/storage';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -90,6 +91,24 @@ export class CharacterCreateComponent {
   private readonly i18n = inject(TranslateService);
   private readonly destroy = inject(DestroyRef);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
+  protected readonly trial = firstRunTrial;
+  protected readonly segment = localeKeySegment;
+  protected readonly playIndex = signal(0);
+  protected readonly plays = computed(() => {
+    const choices: Record<string, string[]> = {
+      swordsman: ['bash', 'sword_dance'],
+      mage: ['firebolt', 'lightning'],
+      archer: ['double_strafe', 'arrow_shower'],
+      acolyte: ['holy_light', 'holy_smite'],
+      thief: ['envenom', 'throw_stone'],
+      merchant: ['mammonite', 'cart_revolution'],
+      taekwon: ['tornado_kick', 'heel_drop'],
+      ninja: ['shuriken', 'flaming_petals'],
+      gunslinger: ['triple_action', 'rapid_shower'],
+    };
+    return (choices[this.job()] ?? []).map(id => getSkill(id)).filter(skill => !!skill);
+  });
 
   protected readonly jobs = CHARACTER_JOB_REFERENCES.filter((entry) => entry.rank === 1);
   protected readonly job = signal<JobId>(JobId.Swordsman);
@@ -299,6 +318,9 @@ export class CharacterCreateComponent {
     const error = characterNameError(name, this.characters());
     this.error.set(error ? nameErrors[error] : '');
     if (error || this.busy() || this.assetError()) return;
+    if (this.trial && !this.characters().length) {
+      this.trial.core = this.plays()[this.playIndex()]?.id ?? '';
+    }
     this.created.emit({
       name,
       slot: this.slot(),

@@ -184,3 +184,18 @@ export function activeAchievementPerks(progress: AchievementProgress): Readonly<
 export function expeditionBanishAccess(progress: AchievementProgress) {
   return { unlocked: perkRank(progress, 'banish') >= 1, cost: perks.get('banish')!.cost[0] };
 }
+
+/** 展開成就標題與描述共用的參數，讓通知與圖鑑使用相同的語系與怪物名稱。 */
+export function achievementArgs(
+  definition: AchievementDefinition, translate: (key: string) => string, monsterName: (id: string) => string,
+): Record<string, string | number> {
+  const args: Record<string, string | number> = {};
+  for (const [name, value] of Object.entries(definition.vars)) {
+    if (value === undefined) continue;
+    if (typeof value === 'string') args[name] = translate(value);
+    else if (typeof value === 'number') args[name] = value;
+    else if ('monsterId' in value) args[name] = monsterName(value.monsterId);
+    else args[name] = value.monsterIds.map(monsterName).join(', ');
+  }
+  return args;
+}

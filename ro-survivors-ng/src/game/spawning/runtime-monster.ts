@@ -5,6 +5,8 @@ import { type MutableMonsterStatuses } from '../combat/damage-pipeline';
 
 /** 場上可變怪物實體 */
 export interface RuntimeMonster {
+  /** 首場加演的魔物只計擊殺，不再產生正常經驗與裝備。 */
+  readonly firstField?: 'pack' | 'chief';
   readonly id: number;
   readonly defId: string;
   readonly def: MonsterDef;

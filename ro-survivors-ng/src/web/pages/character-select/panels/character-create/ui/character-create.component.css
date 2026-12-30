@@ -248,3 +248,10 @@ legend {
     height: 172px;
   }
 }
+
+.trial-play {
+  display: flex; align-items: center; gap: 6px; width: 100%; text-align: left;
+  min-height: 44px; margin: 4px 0; border: 1px solid #b2c9df; border-radius: 5px;
+  background: #fff; color: #355775; cursor: pointer; font: inherit;
+}
+.trial-play[aria-pressed=true] { background: #ddf2ff; box-shadow: inset 0 0 0 2px #448ac1; }

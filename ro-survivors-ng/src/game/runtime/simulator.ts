@@ -20,6 +20,8 @@ export interface BattleSimulator {
   applyCheat(command: BattleDebugCommand): string | null;
   /** 初始化新的一場戰鬥。 */
   init(config: BattleInitConfig): BattleState;
+  /** 只接受暫存初心者首次選職。無效或重複請求不改變戰局。 */
+  promoteNovice?(config: BattleInitConfig): BattleState | undefined;
   /** 推進固定步長模擬（dtMs 單位為毫秒，內部會夾限單步上限避免數值爆走）。 */
   step(dtMs: number, input: BattleInput): BattleState;
   /** 倍速中間步不生成畫面。宿主中斷時須以 getState 取得完整結果。 */

@@ -422,6 +422,19 @@
   background: linear-gradient(90deg, #7e0f20, #d7303e 60%, #ff7a52);
 }
 
+.chief .bar.boss {
+  height: 18px;
+}
+
+.chief .boss-hp {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.chief .bar.boss > div {
+  background: linear-gradient(#ffa585, #ee4532);
+}
+
 .mini .mvp-tag {
   background: linear-gradient(#ffb15a, #d0620e);
 }
