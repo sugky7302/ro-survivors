@@ -43,9 +43,9 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
-  | 'assassinTrial' | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'cardProcs' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
+  | 'assassinTrial' | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
-  | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
+  | 'buffs' | 'cardProcs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
   | 'charJobDecay' | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'curseDifficultyCache' | 'cheat' | 'chestsOpened' | 'combo'
   | 'config' | 'damageLogMap' | 'dead' | 'deadTargetMultiHitRules' | 'deathTimerMs'
   | 'skillDash' | 'derived' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events'
