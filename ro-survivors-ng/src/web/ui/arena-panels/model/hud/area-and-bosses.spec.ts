@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import type { BattleMonsterState } from '@game';
 import { TranslateService } from '@web/adapters/locale';
 import { useLocaleFixtures } from '@web/adapters/locale/testing';
 import { buildHudBosses, resolveBattleAreaName } from './area-and-bosses';
@@ -30,6 +31,19 @@ describe('地區與首領血條', () => {
       { id: 10, nameKey: 'monster.mastering.name', tier: 'mvp', hp: 4000, maxHp: 5000 },
       { id: 11, nameKey: 'monster.bitingTarou.name', tier: 'mini', hp: 1200, maxHp: 5500 },
     ]);
+  });
+
+  it('試玩只為指定的波利大王顯示血條，倒下或離場後移除', () => {
+    const poring = { id: 1, name: 'monster.poring.name', tier: 'normal', hp: 16, maxHp: 16 } as BattleMonsterState;
+    const chief = { ...poring, id: 2, hp: 375, maxHp: 1000 };
+    const monsters = [poring, chief];
+    expect(buildHudBosses([], monsters)).toEqual([]);
+    expect(buildHudBosses([], monsters, { bossId: 2 })).toEqual([
+      { id: 2, nameKey: 'global.trial.chief', tier: 'chief', hp: 375, maxHp: 1000 },
+    ]);
+    expect(buildHudBosses([], monsters, { bossId: 2, bossDown: true })).toEqual([]);
+    expect(buildHudBosses([], [poring, { ...chief, hp: 0 }], { bossId: 2 })).toEqual([]);
+    expect(buildHudBosses([], [poring], { bossId: 2 })).toEqual([]);
   });
 
   it('分段血條扣減：受擊後 buildHudBosses 的 hp 下降，maxHp 不變', () => {

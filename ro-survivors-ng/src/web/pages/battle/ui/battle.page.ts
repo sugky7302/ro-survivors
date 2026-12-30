@@ -188,7 +188,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   }
 
   protected readonly guide = signal<BattleState['firstRun']>(undefined);
-  protected readonly chiefHp = signal<number | null>(null);
   protected readonly impact = signal('');
   protected readonly guideMessage = signal('');
   protected readonly signatureName = signal('');
@@ -216,7 +215,6 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (this.gemAt < 0 && run.gems) this.gemAt = now;
     if (this.hitAt < 0 && state.damageLog.some(d => d.skillId === run.core && d.totalDamage > 0)) this.hitAt = now;
     const chief = run.bossId && !run.bossDown ? state.monsters.find(m => m.id === run.bossId) : undefined;
-    this.chiefHp.set(chief ? 100 * chief.hp / chief.maxHp : null);
     const burst = run.burst;
     this.impact.set(burst && now - burst.at < 1450 ?
       this.label(burst.kills ? 'global.trial.sweep' : 'global.trial.strike', { name, n: burst.kills || burst.hits }) : '');

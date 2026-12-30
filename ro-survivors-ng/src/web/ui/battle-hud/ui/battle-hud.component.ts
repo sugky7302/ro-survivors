@@ -250,7 +250,7 @@ const MAX_BOSS_ROWS = 6;
         <div id="boss-bar" class="boss-bar" data-testid="hud-boss-bar">
           @for (boss of bossRows(); track boss.id) {
             @let bossName = boss.nameKey | translate;
-            <div class="boss-row" [class.mini]="boss.tier === 'mini'" [attr.data-boss]="boss.id">
+            <div class="boss-row" [class.mini]="boss.tier === 'mini'" [class.chief]="boss.tier === 'chief'" [attr.data-boss]="boss.id">
               <div class="boss-name">
                 <span class="mvp-tag">{{ (boss.tier === 'mvp' ? 'hud.display.mvp' : 'hud.display.boss') | translate }}</span>
                 <span>{{ bossName }}</span>

@@ -387,6 +387,23 @@ describe('BattleHudComponent 戰鬥狀態', () => {
     expect(timer.querySelector('time')?.textContent).toBe('00:00');
   });
 
+  it.each(['portrait', 'tall', 'landscape', 'desktop'])('%s 版型顯示波利大王名稱、頭目標籤與剩餘血量', async layout => {
+    const fixture = await render({ bosses: [
+      { id: 2, nameKey: 'global.trial.chief', tier: 'chief', hp: 375, maxHp: 1000 },
+    ] });
+    await TestBed.inject(TranslateService).setLocale('zh-TW');
+    await TestBed.inject(TranslateService).preloadDomains(['global', 'hud']);
+    fixture.componentRef.setInput('layout', layout);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const bar = root.querySelector<HTMLElement>('.boss-row.chief [role="meter"]')!;
+    expect(root.querySelectorAll('.boss-row')).toHaveLength(1);
+    expect(root.querySelector('.boss-row .mvp-tag')?.textContent).toBe('頭目');
+    expect(bar.getAttribute('aria-label')).toBe('波利大王');
+    expect(bar.querySelector('div')?.style.width).toBe('37.5%');
+    expect(bar.querySelector('.boss-hp')?.textContent).toMatch(/^375 \/ 1,?000$/);
+  });
+
   it('原作 jx=6：超過六個頭目時顯示五條血條與其餘頭目數', async () => {
     const bosses: NonNullable<BattleHudView['bosses']> = [
       { id: 1, nameKey: 'monster.mastering.name', tier: 'mvp', hp: 71, maxHp: 100 },

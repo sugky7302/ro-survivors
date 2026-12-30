@@ -6,12 +6,6 @@
   @if (guide(); as run) {
     @if (phase() === running && sceneVisible() && !hasActiveDropReveal()) {
       <div class="first-field" [class.compact]="compactHud()" [class.landscape]="hudLayout() === 'landscape'" [style.--field-scale]="hudUiScale() ?? 1" [class.hurt]="hitEdge()">
-        @if (chiefHp() !== null) {
-          <div class="field-chief">
-            <b>{{ 'global.trial.chief' | translate }}</b>
-            <div class="chief-track"><div [style.width.%]="chiefHp()"></div></div>
-          </div>
-        }
         @if (impact()) {
           <div class="field-impact" role="status">{{ impact() }}</div>
         }

@@ -82,7 +82,8 @@ export interface BossHudView {
   /** 場上實例識別碼，同種頭目各有一個。 */
   readonly id: number;
   readonly nameKey: string;
-  readonly tier: 'mvp' | 'mini';
+  /** 試玩的波利大王使用完整血條與頭目標籤，戰鬥中仍是普通波利。 */
+  readonly tier: 'mvp' | 'mini' | 'chief';
   /** 屬性標籤：語系鍵、識別碼（決定顏色）與屬性等級。 */
   readonly elementKey?: string;
   readonly element?: string;
