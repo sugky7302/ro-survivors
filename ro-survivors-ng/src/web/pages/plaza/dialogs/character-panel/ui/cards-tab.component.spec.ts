@@ -247,6 +247,9 @@ it('標題顯示種類與總張數，相容裝備列出部位、卡槽並送出�
   expect(component.ownedCopies()).toBe(5);
   expect(root.querySelector('.album .heading')?.textContent)
     .toContain(i18n.t('character.cards.owned', { count: 5 }));
+  // 依卡片分數排序，先明確選取護甲卡來驗證相容裝備。
+  root.querySelector<HTMLButtonElement>('[data-card-id="4001"]')!.click();
+  fixture.detectChanges();
   const [row] = component.compatibleRows();
   expect(row?.slotLabelKey).toBeTruthy();
   expect(row?.sockets.startsWith('◆◇')).toBe(true);

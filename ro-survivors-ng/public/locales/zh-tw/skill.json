@@ -1,4 +1,7 @@
 {
+  "cardBurst": {
+    "name": "卡片追擊"
+  },
   "timing": {
     "title": "出征計時預覽",
     "attack": "普攻間隔",

@@ -154,7 +154,6 @@ export function statTooltip(
       rule('curseChance');
       break;
   }
-  if (current.giantWhisper && (stat === 'str' || stat === 'vit' || stat === 'luk')) rule('whisper' + stat);
   if ((stat === 'agi' || stat === 'vit' || stat === 'luk') && current.scaling.has(stat)) rule('skill');
   if (stat === 'luk') lines.push(...(discoveryTooltip(current, i18n).body?.lines ?? []));
   return {

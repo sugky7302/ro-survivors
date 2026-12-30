@@ -21,7 +21,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleSnapshotWrite = Pick<BattleSimulationContext,
-  | 'assassinTrial' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'derived' | 'aimX' | 'aimY' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bossAttacks' | 'bossKills'
+  | 'assassinTrial' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'cardProcs' | 'derived' | 'aimX' | 'aimY' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bossAttacks' | 'bossKills'
   | 'bossLootRules' | 'buffs' | 'capturePyramidCombat'
   | 'capturePyramidModifiers' | 'captureSkillAtoms' | 'charBaseExpGained' | 'charJobExpGained'
   | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'cheat' | 'chestsOpened' | 'combo' | 'config' | 'damageLogMap' | 'deadTargetMultiHitRules' | 'difficulty' | 'mirrorImage' | 'elapsedMs' | 'endless' | 'exp' | 'expNext' | 'expandedContent'
@@ -151,7 +151,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
       ...(this.affixTierRules && { affixTierRules: 1 as const }),
       ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
       ...(this.gearEffectIds.length > 0 && { gearEffectIds: this.gearEffectIds }),
-      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 ||
+      ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 || this.cardProcs.length > 0 ||
         Object.values(this.gearEffectState.cooldowns).some(ms => ms > 0) ||
         this.derived.ext['hunterFlyChance'] || this.derived.ext['marionette']) && {
         gearEffectState: cloneRunData(this.gearEffectState),
@@ -293,7 +293,7 @@ export function toSnapshot(this: BattleSnapshotWrite, savedAt = Date.now()): Run
 
 /** 等待中的工作及持續技能保留命中需要的實體。已結束的普攻沿用原續玩範圍。 */
 export function captureSkillAtoms(this: BattleSnapshotWrite, bosses: readonly RuntimeMonster[], pickups: readonly RuntimePickup[], force = false) {
-  if (!force && !this.gearTriggers.length && !this.skills.some((slot) => !slot.isBasic && getSkillProgram(slot.id, this.skillAtomsRules || 0)) &&
+  if (!force && !this.gearTriggers.length && !this.cardProcs.length && !this.skills.some((slot) => !slot.isBasic && getSkillProgram(slot.id, this.skillAtomsRules || 0)) &&
     !this.scheduled.some((item) => 'atom' in item) && !this.projectiles.some((projectile) => projectile.skillAtom) &&
     !(this.skillAtomsRules === 4 && this.zones.some((zone) => zone.skillId === 'call_spirits'))) {
     return undefined;
@@ -327,7 +327,10 @@ export function captureSkillAtoms(this: BattleSnapshotWrite, bosses: readonly Ru
       ...zone, trapTriggers: undefined, healPerTick: undefined,
     })),
     ...(this.skillAtomsRules && this.skillAtomsRules >= 2 && { projectiles: captureAtomProjectiles(this.projectiles) }),
-    player: capturePyramidPlayer(this.buffs, this.skills, this.invulnMs),
+    player: {
+      ...capturePyramidPlayer(this.buffs, this.skills, this.invulnMs),
+      ...(this.shield > 0 && this.cardProcs.some(proc => proc.kind === 'shield') && { shieldHp: this.shield }),
+    },
   };
 }
 

@@ -34,7 +34,8 @@ type BattleMonsterDeath = Pick<BattleSimulationContext,
   | 'charJobDecay' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead'
   | 'derived' | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
   | 'healPlayer' | 'hp' | 'killMonster' | 'kills' | 'killsByMonster' | 'lastMeatAtSec' | 'lootBalls'
-  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'buildSkillHost' | 'skillAtomsRules' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'cardProcs' | 'buildSkillHost' | 'skillAtomsRules' | 'frostCoffinBursts' | 'damageMonsterWithPipeline'
+  | 'addOrRefreshBuff' | 'applyRawDamageToMonster' | 'canTargetMonster' | 'shield'
   | 'mapBounds' | 'monsters' | 'mvpsDefeated' | 'nextEntityId' | 'noEgg' | 'petRng' | 'petSpeech'
   | 'pickups' | 'playerX' | 'playerY' | 'rng' | 'skills' | 'stats' | 'toHitHookTarget'
   | 'waveState' | 'runItemSlots'
@@ -115,7 +116,7 @@ export function killMonster(
     return;
   }
 
-  if (!suppressProcs && this.gearTriggers.length) {
+  if (!suppressProcs && (this.gearTriggers.length || this.cardProcs.length)) {
     triggerAt(this, TriggerEvent.OnKill, monster.x, monster.y);
   }
 

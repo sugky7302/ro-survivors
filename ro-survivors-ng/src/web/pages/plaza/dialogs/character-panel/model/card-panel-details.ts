@@ -9,7 +9,7 @@ import { resolveAssetUrl, type AssetManifest } from '@web/adapters/assets';
 /** 取得卡片頁及插卡提示共用的效果語系鍵。 */
 export function cardPanelEffects(card: CardDefinition, expanded: boolean) {
   return {
-    bonusTexts: collectCardBonusTexts(card).map((_, index) => `card.${card.id}.effect.${index + 1}`),
+    bonusTexts: collectCardBonusTexts(card),
     expandedExtraTexts: getOriginalCardExpandedStatusInflicts(card.id, expanded)
       .filter(({ text }) => Boolean(text))
       .map((_, index) => `card.${card.id}.expandedEffect.${index + 1}`),

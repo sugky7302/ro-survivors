@@ -64,10 +64,6 @@
           {
             "effects": [
               {
-                "stat": "vit",
-                "value": 1
-              },
-              {
                 "stat": "xmasCookieHeal",
                 "value": 0.05
               }
@@ -106,13 +102,24 @@
         "image": "cards/4323.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4323.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.24,
+              "cooldownMs": 3000,
+              "value": 2.4
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "xmasFrozenDamage",
                 "value": 0.25
               }
             ],
-            "text": "card.4323.effect.1"
+            "text": "card.4323.effect.2"
           }
         ]
       },
@@ -126,13 +133,15 @@
         "image": "cards/4293.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4293.effect.1"
+            "effects": [],
+            "text": "card.4293.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.29,
+              "cooldownMs": 5000,
+              "value": 0.35
+            }
           }
         ]
       },
@@ -146,13 +155,15 @@
         "image": "cards/4297.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "xmasRangedPhysicalDamage",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4297.effect.1"
+            "effects": [],
+            "text": "card.4297.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.24,
+              "cooldownMs": 3000,
+              "value": 2.4
+            }
           }
         ]
       },
@@ -166,17 +177,15 @@
         "image": "cards/4206.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.02
-              },
-              {
-                "stat": "zenyMult",
-                "value": 0.15
-              }
-            ],
-            "text": "card.4206.effect.1"
+            "effects": [],
+            "text": "card.4206.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.29,
+              "cooldownMs": 3000,
+              "value": 2.4
+            }
           }
         ]
       },
@@ -191,10 +200,6 @@
         "bonuses": [
           {
             "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.03
-              },
               {
                 "stat": "xmasPumpkin",
                 "value": 1
@@ -216,10 +221,6 @@
           {
             "effects": [
               {
-                "stat": "vit",
-                "value": 2
-              },
-              {
                 "stat": "xmasIceGuard",
                 "value": 0.1
               }
@@ -238,13 +239,15 @@
         "image": "cards/4415.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHpPct",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4415.effect.1"
+            "effects": [],
+            "text": "card.4415.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.44,
+              "cooldownMs": 6500,
+              "value": 0.16
+            }
           }
         ]
       },
@@ -259,10 +262,6 @@
         "bonuses": [
           {
             "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.03
-              },
               {
                 "stat": "xmasGiftHeal",
                 "value": 0.05
@@ -284,10 +283,6 @@
           {
             "effects": [
               {
-                "stat": "agi",
-                "value": 2
-              },
-              {
                 "stat": "xmasSnowball",
                 "value": 0.05
               }
@@ -306,25 +301,24 @@
         "image": "cards/4066.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.95102.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.44,
+              "cooldownMs": 6500,
+              "value": 0.16
+            }
+          },
+          {
             "effects": [
-              {
-                "stat": "str",
-                "value": 1
-              },
-              {
-                "stat": "armor",
-                "value": 1
-              },
-              {
-                "stat": "lowHpDamage",
-                "value": 0.05
-              },
               {
                 "stat": "xmasLowHpGuard",
                 "value": 0.1
               }
             ],
-            "text": "card.95102.effect.1"
+            "text": "card.95102.effect.2"
           }
         ]
       },
@@ -339,10 +333,6 @@
         "bonuses": [
           {
             "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.1
-              },
               {
                 "stat": "xmasStormGust",
                 "value": 0.03
@@ -364,14 +354,6 @@
           {
             "effects": [
               {
-                "stat": "maxHpPct",
-                "value": 0.04
-              },
-              {
-                "stat": "speedMult",
-                "value": 0.05
-              },
-              {
                 "stat": "xmasHowl",
                 "value": 1
               }
@@ -390,7 +372,18 @@
         "bonuses": [
           {
             "effects": [],
-            "text": "card.99002.effect.1"
+            "text": "card.99002.effect.1",
+            "trigger": {
+              "event": "OnKill",
+              "chance": 0.15,
+              "cooldownMs": 3500,
+              "skill": "heavens_drive",
+              "level": 2
+            }
+          },
+          {
+            "effects": [],
+            "text": "card.99002.effect.2"
           }
         ]
       },
@@ -425,22 +418,15 @@
         "image": "cards/4001.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4001.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4001.effect.2"
+            "effects": [],
+            "text": "card.4001.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.35,
+              "cooldownMs": 6500,
+              "value": 0.1
+            }
           }
         ]
       },
@@ -454,13 +440,15 @@
         "image": "cards/4002.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 30
-              }
-            ],
-            "text": "card.4002.effect.1"
+            "effects": [],
+            "text": "card.4002.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.35,
+              "cooldownMs": 6000,
+              "value": 0.05
+            }
           }
         ]
       },
@@ -474,13 +462,15 @@
         "image": "cards/4003.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 40
-              }
-            ],
-            "text": "card.4003.effect.1"
+            "effects": [],
+            "text": "card.4003.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.44,
+              "cooldownMs": 6000,
+              "value": 0.08
+            }
           }
         ]
       },
@@ -494,22 +484,15 @@
         "image": "cards/4004.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "projSpeedMult",
-                "value": 0.06
-              }
-            ],
-            "text": "card.4004.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4004.effect.2"
+            "effects": [],
+            "text": "card.4004.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.15,
+              "cooldownMs": 3000,
+              "value": 1.35
+            }
           }
         ]
       },
@@ -523,22 +506,15 @@
         "image": "cards/4006.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4006.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4006.effect.2"
+            "effects": [],
+            "text": "card.4006.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "haste",
+              "chance": 0.35,
+              "cooldownMs": 5000,
+              "value": 0.22
+            }
           }
         ]
       },
@@ -552,13 +528,15 @@
         "image": "cards/4007.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4007.effect.1"
+            "effects": [],
+            "text": "card.4007.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.29,
+              "cooldownMs": 7000,
+              "value": 0.12
+            }
           }
         ]
       },
@@ -572,22 +550,15 @@
         "image": "cards/4008.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4004.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 10
-              }
-            ],
-            "text": "card.4008.effect.2"
+            "effects": [],
+            "text": "card.4008.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shock",
+              "chance": 0.35,
+              "cooldownMs": 4500,
+              "value": 600
+            }
           }
         ]
       },
@@ -601,13 +572,15 @@
         "image": "cards/4009.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4009.effect.1"
+            "effects": [],
+            "text": "card.4009.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.2,
+              "cooldownMs": 5000,
+              "value": 0.22
+            }
           }
         ]
       },
@@ -621,13 +594,15 @@
         "image": "cards/4010.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "haste",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4010.effect.1"
+            "effects": [],
+            "text": "card.4010.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.18,
+              "cooldownMs": 3800,
+              "value": 750
+            }
           }
         ]
       },
@@ -641,22 +616,15 @@
         "image": "cards/4012.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 25
-              }
-            ],
-            "text": "card.4012.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4012.effect.2"
+            "effects": [],
+            "text": "card.4012.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.32,
+              "cooldownMs": 6750,
+              "value": 0.11
+            }
           }
         ]
       },
@@ -670,13 +638,15 @@
         "image": "cards/4014.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 40
-              }
-            ],
-            "text": "card.4003.effect.1"
+            "effects": [],
+            "text": "card.4014.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.44,
+              "cooldownMs": 5500,
+              "value": 0.04
+            }
           }
         ]
       },
@@ -690,13 +660,15 @@
         "image": "cards/4015.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4015.effect.1"
+            "effects": [],
+            "text": "card.4015.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "haste",
+              "chance": 0.35,
+              "cooldownMs": 5000,
+              "value": 0.22
+            }
           }
         ]
       },
@@ -710,13 +682,15 @@
         "image": "cards/4016.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4001.effect.1"
+            "effects": [],
+            "text": "card.4016.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "haste",
+              "chance": 0.35,
+              "cooldownMs": 5000,
+              "value": 0.22
+            }
           }
         ]
       },
@@ -750,22 +724,15 @@
         "image": "cards/4019.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4004.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.01
-              }
-            ],
-            "text": "card.4019.effect.2"
+            "effects": [],
+            "text": "card.4019.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.15,
+              "cooldownMs": 3000,
+              "value": 1.35
+            }
           }
         ]
       },
@@ -799,13 +766,15 @@
         "image": "cards/4021.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4021.effect.1"
+            "effects": [],
+            "text": "card.4021.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.2,
+              "cooldownMs": 3000,
+              "value": 1.35
+            }
           }
         ]
       },
@@ -819,13 +788,15 @@
         "image": "cards/4022.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 2
-              }
-            ],
-            "text": "card.4022.effect.1"
+            "effects": [],
+            "text": "card.4022.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "frost",
+              "chance": 0.38,
+              "cooldownMs": 4200,
+              "value": 1900
+            }
           }
         ]
       },
@@ -839,13 +810,15 @@
         "image": "cards/4023.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "haste",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4023.effect.1"
+            "effects": [],
+            "text": "card.4023.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.15,
+              "cooldownMs": 3800,
+              "value": 600
+            }
           }
         ]
       },
@@ -879,13 +852,15 @@
         "image": "cards/4025.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4021.effect.1"
+            "effects": [],
+            "text": "card.4025.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "shock",
+              "chance": 0.18,
+              "cooldownMs": 4500,
+              "value": 750
+            }
           },
           {
             "effects": [
@@ -908,22 +883,15 @@
         "image": "cards/4026.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4001.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4026.effect.2"
+            "effects": [],
+            "text": "card.4026.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.19,
+              "cooldownMs": 2500,
+              "value": 1.08
+            }
           }
         ]
       },
@@ -937,13 +905,24 @@
         "image": "cards/4027.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4027.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "frost",
+              "chance": 0.15,
+              "cooldownMs": 4200,
+              "value": 1600
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "slowSpecialist",
                 "value": 0.08
               }
             ],
-            "text": "card.4027.effect.1"
+            "text": "card.4027.effect.2"
           }
         ]
       },
@@ -957,13 +936,24 @@
         "image": "cards/4028.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4028.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "shock",
+              "chance": 0.15,
+              "cooldownMs": 4500,
+              "value": 600
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "stunSpecialist",
                 "value": 0.08
               }
             ],
-            "text": "card.4028.effect.1"
+            "text": "card.4028.effect.2"
           }
         ]
       },
@@ -977,22 +967,15 @@
         "image": "cards/4029.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4004.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4001.effect.2"
+            "effects": [],
+            "text": "card.4029.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.18,
+              "cooldownMs": 3000,
+              "value": 1.65
+            }
           }
         ]
       },
@@ -1006,13 +989,15 @@
         "image": "cards/4030.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4030.effect.1"
+            "effects": [],
+            "text": "card.4030.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "frost",
+              "chance": 0.15,
+              "cooldownMs": 4200,
+              "value": 1600
+            }
           }
         ]
       },
@@ -1026,13 +1011,15 @@
         "image": "cards/4033.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "regen",
-                "value": 0.5
-              }
-            ],
-            "text": "card.4033.effect.1"
+            "effects": [],
+            "text": "card.4033.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.38,
+              "cooldownMs": 6000,
+              "value": 0.06
+            }
           }
         ]
       },
@@ -1046,13 +1033,24 @@
         "image": "cards/4034.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4034.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "shock",
+              "chance": 0.18,
+              "cooldownMs": 4500,
+              "value": 750
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "markedSpecialist",
                 "value": 0.08
               }
             ],
-            "text": "card.4034.effect.1"
+            "text": "card.4034.effect.2"
           }
         ]
       },
@@ -1066,13 +1064,15 @@
         "image": "cards/4035.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4030.effect.1"
+            "effects": [],
+            "text": "card.4035.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "shock",
+              "chance": 0.15,
+              "cooldownMs": 4500,
+              "value": 600
+            }
           }
         ]
       },
@@ -1086,22 +1086,15 @@
         "image": "cards/4037.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4006.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4026.effect.2"
+            "effects": [],
+            "text": "card.4037.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.22,
+              "cooldownMs": 2500,
+              "value": 1.32
+            }
           }
         ]
       },
@@ -1115,13 +1108,15 @@
         "image": "cards/4038.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "regen",
-                "value": 1
-              }
-            ],
-            "text": "card.4038.effect.1"
+            "effects": [],
+            "text": "card.4038.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.38,
+              "cooldownMs": 6000,
+              "value": 0.06
+            }
           }
         ]
       },
@@ -1135,22 +1130,15 @@
         "image": "cards/4040.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4040.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4006.effect.2"
+            "effects": [],
+            "text": "card.4040.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "haste",
+              "chance": 0.44,
+              "cooldownMs": 4500,
+              "value": 0.18
+            }
           }
         ]
       },
@@ -1164,22 +1152,15 @@
         "image": "cards/4041.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4012.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 20
-              }
-            ],
-            "text": "card.4041.effect.2"
+            "effects": [],
+            "text": "card.4041.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.41,
+              "cooldownMs": 6500,
+              "value": 0.14
+            }
           }
         ]
       },
@@ -1193,22 +1174,15 @@
         "image": "cards/4044.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "pickupRadius",
-                "value": 15.6
-              }
-            ],
-            "text": "card.4044.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4044.effect.2"
+            "effects": [],
+            "text": "card.4044.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.23,
+              "cooldownMs": 5000,
+              "value": 0.26
+            }
           }
         ]
       },
@@ -1223,11 +1197,22 @@
         "bonuses": [
           {
             "effects": [],
-            "text": "card.4047.effect.1"
+            "text": "card.4047.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.39,
+              "cooldownMs": 6250,
+              "value": 0.09
+            }
           },
           {
             "effects": [],
             "text": "card.4047.effect.2"
+          },
+          {
+            "effects": [],
+            "text": "card.4047.effect.3"
           }
         ]
       },
@@ -1241,13 +1226,24 @@
         "image": "cards/4048.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4048.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "shock",
+              "chance": 0.22,
+              "cooldownMs": 4000,
+              "value": 600
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "poisonSpecialist",
                 "value": 0.08
               }
             ],
-            "text": "card.4048.effect.1"
+            "text": "card.4048.effect.2"
           }
         ]
       },
@@ -1261,13 +1257,15 @@
         "image": "cards/4049.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4030.effect.1"
+            "effects": [],
+            "text": "card.4049.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.15,
+              "cooldownMs": 3500,
+              "value": 1.98
+            }
           }
         ]
       },
@@ -1281,13 +1279,24 @@
         "image": "cards/4052.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4052.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "shock",
+              "chance": 0.18,
+              "cooldownMs": 4500,
+              "value": 750
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "burnSpecialist",
                 "value": 0.08
               }
             ],
-            "text": "card.4052.effect.1"
+            "text": "card.4052.effect.2"
           }
         ]
       },
@@ -1301,22 +1310,15 @@
         "image": "cards/4054.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 60
-              }
-            ],
-            "text": "card.4054.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 2
-              }
-            ],
-            "text": "card.4022.effect.1"
+            "effects": [],
+            "text": "card.4054.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.38,
+              "cooldownMs": 6500,
+              "value": 0.12
+            }
           }
         ]
       },
@@ -1330,22 +1332,24 @@
         "image": "cards/4055.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4055.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "frost",
+              "chance": 0.19,
+              "cooldownMs": 3700,
+              "value": 1300
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "stunChance",
                 "value": 0.05
               }
             ],
-            "text": "card.4017.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4026.effect.2"
+            "text": "card.4055.effect.2"
           }
         ]
       },
@@ -1359,13 +1363,15 @@
         "image": "cards/4060.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4060.effect.1"
+            "effects": [],
+            "text": "card.4060.effect.1",
+            "trigger": {
+              "event": "OnHit",
+              "chance": 0.08,
+              "cooldownMs": 3500,
+              "skill": "heavens_drive",
+              "level": 4
+            }
           }
         ]
       },
@@ -1379,22 +1385,15 @@
         "image": "cards/4061.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4012.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4007.effect.1"
+            "effects": [],
+            "text": "card.4061.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.48,
+              "cooldownMs": 6000,
+              "value": 0.1
+            }
           }
         ]
       },
@@ -1408,13 +1407,15 @@
         "image": "cards/4066.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4066.effect.1"
+            "effects": [],
+            "text": "card.4066.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.38,
+              "cooldownMs": 6500,
+              "value": 0.12
+            }
           }
         ]
       },
@@ -1428,13 +1429,15 @@
         "image": "cards/4069.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4030.effect.1"
+            "effects": [],
+            "text": "card.4069.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.12,
+              "cooldownMs": 3500,
+              "value": 1.62
+            }
           }
         ]
       },
@@ -1448,13 +1451,15 @@
         "image": "cards/4073.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "zenyMult",
-                "value": 0.15
-              }
-            ],
-            "text": "card.4073.effect.1"
+            "effects": [],
+            "text": "card.4073.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.25,
+              "cooldownMs": 2500,
+              "value": 1.08
+            }
           }
         ]
       },
@@ -1468,13 +1473,15 @@
         "image": "cards/4074.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4007.effect.1"
+            "effects": [],
+            "text": "card.4074.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.48,
+              "cooldownMs": 6000,
+              "value": 0.1
+            }
           }
         ]
       },
@@ -1488,22 +1495,15 @@
         "image": "cards/4075.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4012.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4075.effect.2"
+            "effects": [],
+            "text": "card.4075.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shock",
+              "chance": 0.41,
+              "cooldownMs": 4500,
+              "value": 900
+            }
           }
         ]
       },
@@ -1517,13 +1517,15 @@
         "image": "cards/4077.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "haste",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4077.effect.1"
+            "effects": [],
+            "text": "card.4077.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.18,
+              "cooldownMs": 3800,
+              "value": 750
+            }
           }
         ]
       },
@@ -1537,13 +1539,15 @@
         "image": "cards/4080.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4030.effect.1"
+            "effects": [],
+            "text": "card.4080.effect.1",
+            "trigger": {
+              "event": "OnHit",
+              "chance": 0.1,
+              "cooldownMs": 3000,
+              "skill": "heavens_drive",
+              "level": 3
+            }
           }
         ]
       },
@@ -1557,13 +1561,15 @@
         "image": "cards/4084.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "areaMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4084.effect.1"
+            "effects": [],
+            "text": "card.4084.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "frost",
+              "chance": 0.18,
+              "cooldownMs": 4200,
+              "value": 1900
+            }
           }
         ]
       },
@@ -1577,13 +1583,15 @@
         "image": "cards/4085.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "bossUndeadMult",
-                "value": 0.12
-              }
-            ],
-            "text": "card.4085.effect.1"
+            "effects": [],
+            "text": "card.4085.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.21,
+              "cooldownMs": 3000,
+              "value": 2
+            }
           }
         ]
       },
@@ -1597,13 +1605,15 @@
         "image": "cards/4086.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4086.effect.1"
+            "effects": [],
+            "text": "card.4086.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.18,
+              "cooldownMs": 3800,
+              "value": 750
+            }
           }
         ]
       },
@@ -1617,22 +1627,15 @@
         "image": "cards/4089.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4012.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4007.effect.1"
+            "effects": [],
+            "text": "card.4089.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.28,
+              "cooldownMs": 7250,
+              "value": 0.12
+            }
           }
         ]
       },
@@ -1646,13 +1649,15 @@
         "image": "cards/4090.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 2
-              }
-            ],
-            "text": "card.4022.effect.1"
+            "effects": [],
+            "text": "card.4090.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.32,
+              "cooldownMs": 7000,
+              "value": 0.14
+            }
           }
         ]
       },
@@ -1666,13 +1671,15 @@
         "image": "cards/4091.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4086.effect.1"
+            "effects": [],
+            "text": "card.4091.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.26,
+              "cooldownMs": 2500,
+              "value": 1.6
+            }
           }
         ]
       },
@@ -1686,13 +1693,15 @@
         "image": "cards/4093.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 25
-              }
-            ],
-            "text": "card.4012.effect.1"
+            "effects": [],
+            "text": "card.4093.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.38,
+              "cooldownMs": 6000,
+              "value": 0.06
+            }
           }
         ]
       },
@@ -1706,22 +1715,15 @@
         "image": "cards/4094.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4001.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4094.effect.2"
+            "effects": [],
+            "text": "card.4094.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.16,
+              "cooldownMs": 3250,
+              "value": 1.81
+            }
           }
         ]
       },
@@ -1735,13 +1737,15 @@
         "image": "cards/4095.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4015.effect.1"
+            "effects": [],
+            "text": "card.4095.effect.1",
+            "trigger": {
+              "event": "OnHurt",
+              "chance": 0.28,
+              "cooldownMs": 4300,
+              "skill": "heavens_drive",
+              "level": 1
+            }
           }
         ]
       },
@@ -1755,22 +1759,15 @@
         "image": "cards/4098.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4098.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4098.effect.2"
+            "effects": [],
+            "text": "card.4098.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shock",
+              "chance": 0.38,
+              "cooldownMs": 4500,
+              "value": 750
+            }
           }
         ]
       },
@@ -1784,22 +1781,15 @@
         "image": "cards/4100.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "haste",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4077.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 15
-              }
-            ],
-            "text": "card.4100.effect.2"
+            "effects": [],
+            "text": "card.4100.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.18,
+              "cooldownMs": 3800,
+              "value": 750
+            }
           }
         ]
       },
@@ -1813,22 +1803,15 @@
         "image": "cards/4102.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4102.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": -0.04
-              }
-            ],
-            "text": "card.4102.effect.2"
+            "effects": [],
+            "text": "card.4102.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.35,
+              "cooldownMs": 6500,
+              "value": 0.1
+            }
           }
         ]
       },
@@ -1842,13 +1825,15 @@
         "image": "cards/4103.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "areaMult",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4103.effect.1"
+            "effects": [],
+            "text": "card.4103.effect.1",
+            "trigger": {
+              "event": "OnKill",
+              "chance": 0.1,
+              "cooldownMs": 5000,
+              "skill": "meteor_storm",
+              "level": 3
+            }
           }
         ]
       },
@@ -1862,13 +1847,15 @@
         "image": "cards/4111.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "bossEliteMult",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4111.effect.1"
+            "effects": [],
+            "text": "card.4111.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.2,
+              "cooldownMs": 2750,
+              "value": 1.48
+            }
           }
         ]
       },
@@ -1882,22 +1869,15 @@
         "image": "cards/4114.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4012.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 25
-              }
-            ],
-            "text": "card.4012.effect.1"
+            "effects": [],
+            "text": "card.4114.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.41,
+              "cooldownMs": 6500,
+              "value": 0.14
+            }
           }
         ]
       },
@@ -1911,13 +1891,15 @@
         "image": "cards/4118.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4030.effect.1"
+            "effects": [],
+            "text": "card.4118.effect.1",
+            "trigger": {
+              "event": "OnKill",
+              "chance": 0.18,
+              "cooldownMs": 3800,
+              "skill": "heavens_drive",
+              "level": 4
+            }
           }
         ]
       },
@@ -1931,13 +1913,15 @@
         "image": "cards/4120.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4120.effect.1"
+            "effects": [],
+            "text": "card.4120.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.41,
+              "cooldownMs": 6500,
+              "value": 0.14
+            }
           }
         ]
       },
@@ -1951,22 +1935,15 @@
         "image": "cards/4123.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.12
-              }
-            ],
-            "text": "card.4123.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 2
-              }
-            ],
-            "text": "card.4022.effect.1"
+            "effects": [],
+            "text": "card.4123.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.23,
+              "cooldownMs": 5000,
+              "value": 0.26
+            }
           }
         ]
       },
@@ -1980,13 +1957,15 @@
         "image": "cards/4125.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.06
-              }
-            ],
-            "text": "card.4125.effect.1"
+            "effects": [],
+            "text": "card.4125.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.14,
+              "cooldownMs": 3750,
+              "value": 2.06
+            }
           }
         ]
       },
@@ -2000,13 +1979,15 @@
         "image": "cards/4128.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.15
-              }
-            ],
-            "text": "card.4128.effect.1"
+            "effects": [],
+            "text": "card.4128.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.35,
+              "cooldownMs": 6500,
+              "value": 0.1
+            }
           }
         ]
       },
@@ -2020,22 +2001,15 @@
         "image": "cards/4131.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4131.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "regenMoving",
-                "value": 0.6
-              }
-            ],
-            "text": "card.4131.effect.2"
+            "effects": [],
+            "text": "card.4131.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.29,
+              "cooldownMs": 4500,
+              "value": 0.21
+            }
           }
         ]
       },
@@ -2049,22 +2023,15 @@
         "image": "cards/4137.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "bossEliteMult",
-                "value": 0.15
-              }
-            ],
-            "text": "card.4137.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4030.effect.1"
+            "effects": [],
+            "text": "card.4137.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.14,
+              "cooldownMs": 3250,
+              "value": 1.49
+            }
           }
         ]
       },
@@ -2078,22 +2045,15 @@
         "image": "cards/4143.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 3
-              }
-            ],
-            "text": "card.4143.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 40
-              }
-            ],
-            "text": "card.4003.effect.1"
+            "effects": [],
+            "text": "card.4143.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.51,
+              "cooldownMs": 6000,
+              "value": 0.11
+            }
           }
         ]
       },
@@ -2127,22 +2087,15 @@
         "image": "cards/4147.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "areaMult",
-                "value": 0.2
-              }
-            ],
-            "text": "card.4147.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.1
-              }
-            ],
-            "text": "card.300297.effect.1"
+            "effects": [],
+            "text": "card.4147.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.24,
+              "cooldownMs": 2800,
+              "value": 1.7
+            }
           }
         ]
       },
@@ -2178,22 +2131,15 @@
         "image": "cards/4155.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4060.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4006.effect.1"
+            "effects": [],
+            "text": "card.4155.effect.1",
+            "trigger": {
+              "event": "OnKill",
+              "chance": 0.15,
+              "cooldownMs": 4500,
+              "skill": "meteor_storm",
+              "level": 4
+            }
           }
         ]
       },
@@ -2207,22 +2153,15 @@
         "image": "cards/4156.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4001.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critMult",
-                "value": 0.1
-              }
-            ],
-            "text": "card.4156.effect.2"
+            "effects": [],
+            "text": "card.4156.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.18,
+              "cooldownMs": 3500,
+              "value": 2.4
+            }
           }
         ]
       },
@@ -2236,22 +2175,15 @@
         "image": "cards/4157.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4001.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critMult",
-                "value": 0.1
-              }
-            ],
-            "text": "card.4156.effect.2"
+            "effects": [],
+            "text": "card.4157.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.19,
+              "cooldownMs": 3250,
+              "value": 2.2
+            }
           }
         ]
       },
@@ -2265,22 +2197,15 @@
         "image": "cards/4159.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "agi",
-                "value": 2
-              }
-            ],
-            "text": "card.4159.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.025
-              }
-            ],
-            "text": "card.4159.effect.2"
+            "effects": [],
+            "text": "card.4159.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.23,
+              "cooldownMs": 5000,
+              "value": 0.26
+            }
           }
         ]
       },
@@ -2294,13 +2219,15 @@
         "image": "cards/4172.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critMult",
-                "value": 0.2
-              }
-            ],
-            "text": "card.4172.effect.1"
+            "effects": [],
+            "text": "card.4172.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.21,
+              "cooldownMs": 2250,
+              "value": 1.4
+            }
           }
         ]
       },
@@ -2314,13 +2241,15 @@
         "image": "cards/4174.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.12
-              }
-            ],
-            "text": "card.4174.effect.1"
+            "effects": [],
+            "text": "card.4174.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "frost",
+              "chance": 0.38,
+              "cooldownMs": 4200,
+              "value": 1900
+            }
           }
         ]
       },
@@ -2334,13 +2263,15 @@
         "image": "cards/4178.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4040.effect.1"
+            "effects": [],
+            "text": "card.4178.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.29,
+              "cooldownMs": 4500,
+              "value": 0.21
+            }
           }
         ]
       },
@@ -2354,22 +2285,15 @@
         "image": "cards/4179.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "agi",
-                "value": 1
-              }
-            ],
-            "text": "card.4179.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4006.effect.2"
+            "effects": [],
+            "text": "card.4179.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.25,
+              "cooldownMs": 4500,
+              "value": 0.18
+            }
           }
         ]
       },
@@ -2383,22 +2307,15 @@
         "image": "cards/4183.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "str",
-                "value": 1
-              }
-            ],
-            "text": "card.4183.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4021.effect.1"
+            "effects": [],
+            "text": "card.4183.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.18,
+              "cooldownMs": 3000,
+              "value": 1.65
+            }
           }
         ]
       },
@@ -2412,13 +2329,15 @@
         "image": "cards/4195.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4195.effect.1"
+            "effects": [],
+            "text": "card.4195.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.32,
+              "cooldownMs": 7000,
+              "value": 0.14
+            }
           }
         ]
       },
@@ -2432,22 +2351,15 @@
         "image": "cards/4197.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.06
-              }
-            ],
-            "text": "card.4197.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4006.effect.1"
+            "effects": [],
+            "text": "card.4197.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.17,
+              "cooldownMs": 3500,
+              "value": 1.62
+            }
           }
         ]
       },
@@ -2461,13 +2373,15 @@
         "image": "cards/4199.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "regen",
-                "value": 0.6
-              }
-            ],
-            "text": "card.4199.effect.1"
+            "effects": [],
+            "text": "card.4199.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "heal",
+              "chance": 0.23,
+              "cooldownMs": 6000,
+              "value": 0.06
+            }
           }
         ]
       },
@@ -2481,22 +2395,15 @@
         "image": "cards/4210.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.06
-              }
-            ],
-            "text": "card.4197.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4040.effect.1"
+            "effects": [],
+            "text": "card.4210.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.19,
+              "cooldownMs": 5500,
+              "value": 0.31
+            }
           }
         ]
       },
@@ -2510,22 +2417,15 @@
         "image": "cards/4211.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.06
-              }
-            ],
-            "text": "card.4211.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4001.effect.1"
+            "effects": [],
+            "text": "card.4211.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.2,
+              "cooldownMs": 5000,
+              "value": 0.22
+            }
           }
         ]
       },
@@ -2539,13 +2439,24 @@
         "image": "cards/4212.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4212.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "frost",
+              "chance": 0.22,
+              "cooldownMs": 3700,
+              "value": 1500
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "freezeSpecialist",
                 "value": 0.08
               }
             ],
-            "text": "card.4212.effect.1"
+            "text": "card.4212.effect.2"
           }
         ]
       },
@@ -2559,13 +2470,15 @@
         "image": "cards/4217.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "regen",
-                "value": 1.2
-              }
-            ],
-            "text": "card.4217.effect.1"
+            "effects": [],
+            "text": "card.4217.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.48,
+              "cooldownMs": 5500,
+              "value": 0.05
+            }
           }
         ]
       },
@@ -2579,22 +2492,15 @@
         "image": "cards/4221.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.06
-              }
-            ],
-            "text": "card.4211.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "bossUndeadMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4221.effect.2"
+            "effects": [],
+            "text": "card.4221.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.23,
+              "cooldownMs": 3000,
+              "value": 1.65
+            }
           }
         ]
       },
@@ -2608,13 +2514,15 @@
         "image": "cards/4225.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4030.effect.1"
+            "effects": [],
+            "text": "card.4225.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.18,
+              "cooldownMs": 3000,
+              "value": 1.65
+            }
           }
         ]
       },
@@ -2628,13 +2536,15 @@
         "image": "cards/4227.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "potionMult",
-                "value": 0.5
-              }
-            ],
-            "text": "card.4227.effect.1"
+            "effects": [],
+            "text": "card.4227.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.48,
+              "cooldownMs": 5500,
+              "value": 0.05
+            }
           }
         ]
       },
@@ -2648,13 +2558,15 @@
         "image": "cards/4239.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "expMult",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4239.effect.1"
+            "effects": [],
+            "text": "card.4239.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.23,
+              "cooldownMs": 3000,
+              "value": 1.65
+            }
           }
         ]
       },
@@ -2668,22 +2580,15 @@
         "image": "cards/4259.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 2
-              }
-            ],
-            "text": "card.4022.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "regen",
-                "value": 1
-              }
-            ],
-            "text": "card.4038.effect.1"
+            "effects": [],
+            "text": "card.4259.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.35,
+              "cooldownMs": 6750,
+              "value": 0.13
+            }
           }
         ]
       },
@@ -2697,22 +2602,15 @@
         "image": "cards/4266.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 50
-              }
-            ],
-            "text": "card.4266.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4012.effect.2"
+            "effects": [],
+            "text": "card.4266.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shock",
+              "chance": 0.35,
+              "cooldownMs": 4500,
+              "value": 600
+            }
           }
         ]
       },
@@ -2726,22 +2624,15 @@
         "image": "cards/4283.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 30
-              }
-            ],
-            "text": "card.4002.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4012.effect.2"
+            "effects": [],
+            "text": "card.4283.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.38,
+              "cooldownMs": 6500,
+              "value": 0.12
+            }
           }
         ]
       },
@@ -2755,22 +2646,15 @@
         "image": "cards/4287.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.04
-              }
-            ],
-            "text": "card.4120.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 30
-              }
-            ],
-            "text": "card.4002.effect.1"
+            "effects": [],
+            "text": "card.4287.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.38,
+              "cooldownMs": 6000,
+              "value": 0.06
+            }
           }
         ]
       },
@@ -2784,22 +2668,15 @@
         "image": "cards/4290.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 50
-              }
-            ],
-            "text": "card.4266.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "regen",
-                "value": 0.5
-              }
-            ],
-            "text": "card.4033.effect.1"
+            "effects": [],
+            "text": "card.4290.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.38,
+              "cooldownMs": 6000,
+              "value": 0.06
+            }
           }
         ]
       },
@@ -2813,22 +2690,15 @@
         "image": "cards/4291.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4060.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4006.effect.1"
+            "effects": [],
+            "text": "card.4291.effect.1",
+            "trigger": {
+              "event": "OnHit",
+              "chance": 0.1,
+              "cooldownMs": 3400,
+              "skill": "heavens_drive",
+              "level": 5
+            }
           }
         ]
       },
@@ -2842,22 +2712,15 @@
         "image": "cards/4292.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4001.effect.2"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critMult",
-                "value": 0.1
-              }
-            ],
-            "text": "card.4156.effect.2"
+            "effects": [],
+            "text": "card.4292.effect.1",
+            "trigger": {
+              "event": "OnKill",
+              "chance": 0.14,
+              "cooldownMs": 4200,
+              "skill": "meteor_storm",
+              "level": 3
+            }
           }
         ]
       },
@@ -2871,13 +2734,15 @@
         "image": "cards/4296.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "zenyMult",
-                "value": 0.12
-              }
-            ],
-            "text": "card.4296.effect.1"
+            "effects": [],
+            "text": "card.4296.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.2,
+              "cooldownMs": 3000,
+              "value": 1.35
+            }
           }
         ]
       },
@@ -2891,13 +2756,15 @@
         "image": "cards/4306.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4015.effect.1"
+            "effects": [],
+            "text": "card.4306.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "haste",
+              "chance": 0.44,
+              "cooldownMs": 4500,
+              "value": 0.18
+            }
           }
         ]
       },
@@ -2911,13 +2778,15 @@
         "image": "cards/4314.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.06
-              }
-            ],
-            "text": "card.4314.effect.1"
+            "effects": [],
+            "text": "card.4314.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shock",
+              "chance": 0.35,
+              "cooldownMs": 4500,
+              "value": 600
+            }
           }
         ]
       },
@@ -2931,22 +2800,15 @@
         "image": "cards/4328.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.06
-              }
-            ],
-            "text": "card.4314.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4001.effect.1"
+            "effects": [],
+            "text": "card.4328.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "haste",
+              "chance": 0.38,
+              "cooldownMs": 5000,
+              "value": 0.26
+            }
           }
         ]
       },
@@ -2960,22 +2822,15 @@
         "image": "cards/4330.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "int",
-                "value": 3
-              }
-            ],
-            "text": "card.4330.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "haste",
-                "value": 0.06
-              }
-            ],
-            "text": "card.4330.effect.2"
+            "effects": [],
+            "text": "card.4330.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.15,
+              "cooldownMs": 3800,
+              "value": 600
+            }
           }
         ]
       },
@@ -2989,22 +2844,15 @@
         "image": "cards/4372.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHpPct",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4372.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "regen",
-                "value": 1
-              }
-            ],
-            "text": "card.4038.effect.1"
+            "effects": [],
+            "text": "card.4372.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.32,
+              "cooldownMs": 6500,
+              "value": 0.07
+            }
           }
         ]
       },
@@ -3018,13 +2866,24 @@
         "image": "cards/4524.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4524.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "frost",
+              "chance": 0.18,
+              "cooldownMs": 4200,
+              "value": 1900
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "petrifySpecialist",
                 "value": 0.08
               }
             ],
-            "text": "card.4524.effect.1"
+            "text": "card.4524.effect.2"
           }
         ]
       },
@@ -3038,22 +2897,15 @@
         "image": "cards/4525.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.08
-              }
-            ],
-            "text": "card.4102.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4006.effect.1"
+            "effects": [],
+            "text": "card.4525.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.22,
+              "cooldownMs": 2500,
+              "value": 1.32
+            }
           }
         ]
       },
@@ -3065,22 +2917,15 @@
         "tier": 1,
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "areaMult",
-                "value": 0.2
-              }
-            ],
-            "text": "card.4147.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.1
-              }
-            ],
-            "text": "card.300297.effect.1"
+            "effects": [],
+            "text": "card.94147.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.24,
+              "cooldownMs": 2800,
+              "value": 1.7
+            }
           }
         ]
       },
@@ -3100,22 +2945,15 @@
         "tier": 3,
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.04
-              }
-            ],
-            "text": "card.95061.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critMult",
-                "value": 0.08
-              }
-            ],
-            "text": "card.95061.effect.2"
+            "effects": [],
+            "text": "card.95061.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.23,
+              "cooldownMs": 2750,
+              "value": 1.8
+            }
           }
         ]
       },
@@ -3127,13 +2965,15 @@
         "tier": 3,
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "maxHp",
-                "value": 30
-              }
-            ],
-            "text": "card.4002.effect.1"
+            "effects": [],
+            "text": "card.95062.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.51,
+              "cooldownMs": 6000,
+              "value": 0.11
+            }
           }
         ]
       },
@@ -3145,13 +2985,15 @@
         "tier": 3,
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "speedMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4009.effect.1"
+            "effects": [],
+            "text": "card.95063.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.26,
+              "cooldownMs": 5000,
+              "value": 0.3
+            }
           }
         ]
       },
@@ -3163,13 +3005,15 @@
         "tier": 3,
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageReduction",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4007.effect.1"
+            "effects": [],
+            "text": "card.95064.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.51,
+              "cooldownMs": 6000,
+              "value": 0.11
+            }
           }
         ]
       },
@@ -3181,13 +3025,15 @@
         "tier": 3,
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4001.effect.1"
+            "effects": [],
+            "text": "card.95065.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "haste",
+              "chance": 0.26,
+              "cooldownMs": 5000,
+              "value": 0.3
+            }
           }
         ]
       },
@@ -3199,13 +3045,15 @@
         "tier": 3,
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "haste",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4010.effect.1"
+            "effects": [],
+            "text": "card.95092.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.21,
+              "cooldownMs": 3800,
+              "value": 900
+            }
           }
         ]
       },
@@ -3217,13 +3065,15 @@
         "tier": 3,
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4030.effect.1"
+            "effects": [],
+            "text": "card.95093.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.21,
+              "cooldownMs": 3000,
+              "value": 2
+            }
           }
         ]
       },
@@ -3237,13 +3087,15 @@
         "image": "cards/300297.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "damageMult",
-                "value": 0.1
-              }
-            ],
-            "text": "card.300297.effect.1"
+            "effects": [],
+            "text": "card.300297.effect.1",
+            "trigger": {
+              "event": "OnKill",
+              "chance": 0.2,
+              "cooldownMs": 3900,
+              "skill": "heavens_drive",
+              "level": 3
+            }
           }
         ]
       },
@@ -3257,13 +3109,24 @@
         "image": "cards/4255.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4255.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.17,
+              "cooldownMs": 3750,
+              "value": 2.5
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "orcDamage",
                 "value": 0.3
               }
             ],
-            "text": "card.4255.effect.1"
+            "text": "card.4255.effect.2"
           }
         ]
       },
@@ -3297,13 +3160,15 @@
         "image": "cards/4322.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4322.effect.1"
+            "effects": [],
+            "text": "card.4322.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shock",
+              "chance": 0.51,
+              "cooldownMs": 4000,
+              "value": 700
+            }
           },
           {
             "effects": [
@@ -3346,13 +3211,15 @@
         "image": "cards/4117.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "doubleChance",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4117.effect.1"
+            "effects": [],
+            "text": "card.4117.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.21,
+              "cooldownMs": 3800,
+              "value": 900
+            }
           }
         ]
       },
@@ -3386,13 +3253,24 @@
         "image": "cards/4079.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4079.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "shock",
+              "chance": 0.21,
+              "cooldownMs": 4500,
+              "value": 900
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "bleedSpecialist",
                 "value": 0.08
               }
             ],
-            "text": "card.4079.effect.1"
+            "text": "card.4079.effect.2"
           }
         ]
       },
@@ -3426,22 +3304,15 @@
         "image": "cards/4129.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "agi",
-                "value": 3
-              }
-            ],
-            "text": "card.4129.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "critChance",
-                "value": 0.01
-              }
-            ],
-            "text": "card.4129.effect.2"
+            "effects": [],
+            "text": "card.4129.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.26,
+              "cooldownMs": 3000,
+              "value": 2
+            }
           }
         ]
       },
@@ -3455,22 +3326,15 @@
         "image": "cards/4110.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "armor",
-                "value": 1
-              }
-            ],
-            "text": "card.4110.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "regen",
-                "value": 5
-              }
-            ],
-            "text": "card.4110.effect.2"
+            "effects": [],
+            "text": "card.4110.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.41,
+              "cooldownMs": 6000,
+              "value": 0.07
+            }
           }
         ]
       },
@@ -3484,13 +3348,15 @@
         "image": "cards/4190.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "dotDmg",
-                "value": 0.2
-              }
-            ],
-            "text": "card.4190.effect.1"
+            "effects": [],
+            "text": "card.4190.effect.1",
+            "trigger": {
+              "event": "OnKill",
+              "chance": 0.12,
+              "cooldownMs": 3600,
+              "skill": "heavens_drive",
+              "level": 3
+            }
           }
         ]
       },
@@ -3504,13 +3370,24 @@
         "image": "cards/4136.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4136.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.34,
+              "cooldownMs": 7000,
+              "value": 0.17
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "demonResist",
                 "value": 0.3
               }
             ],
-            "text": "card.4136.effect.1"
+            "text": "card.4136.effect.2"
           }
         ]
       },
@@ -3524,13 +3401,15 @@
         "image": "cards/4140.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "physicalBossDamage",
-                "value": 0.25
-              }
-            ],
-            "text": "card.4140.effect.1"
+            "effects": [],
+            "text": "card.4140.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.25,
+              "cooldownMs": 2250,
+              "value": 1.7
+            }
           }
         ]
       },
@@ -3546,20 +3425,11 @@
           {
             "effects": [
               {
-                "stat": "flee",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4113.effect.1"
-          },
-          {
-            "effects": [
-              {
                 "stat": "marionette",
                 "value": 1
               }
             ],
-            "text": "card.4113.effect.2"
+            "text": "card.4113.effect.1"
           }
         ]
       },
@@ -3573,13 +3443,15 @@
         "image": "cards/4122.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "str",
-                "value": 1
-              }
-            ],
-            "text": "card.4122.effect.1"
+            "effects": [],
+            "text": "card.4122.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shock",
+              "chance": 0.44,
+              "cooldownMs": 4500,
+              "value": 1050
+            }
           },
           {
             "effects": [
@@ -3602,13 +3474,15 @@
         "image": "cards/4127.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "agi",
-                "value": 1
-              }
-            ],
-            "text": "card.4127.effect.1"
+            "effects": [],
+            "text": "card.4127.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "frost",
+              "chance": 0.44,
+              "cooldownMs": 4200,
+              "value": 2500
+            }
           },
           {
             "effects": [
@@ -3671,13 +3545,15 @@
         "image": "cards/4142.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flatAspd",
-                "value": 2
-              }
-            ],
-            "text": "card.4142.effect.1"
+            "effects": [],
+            "text": "card.4142.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.24,
+              "cooldownMs": 3800,
+              "value": 1100
+            }
           }
         ]
       },
@@ -3693,20 +3569,11 @@
           {
             "effects": [
               {
-                "stat": "flee",
-                "value": 0.03
-              }
-            ],
-            "text": "card.4313.effect.1"
-          },
-          {
-            "effects": [
-              {
                 "stat": "punkSpeed",
                 "value": 0.2
               }
             ],
-            "text": "card.4313.effect.2"
+            "text": "card.4313.effect.1"
           }
         ]
       },
@@ -3720,22 +3587,15 @@
         "image": "cards/4185.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "int",
-                "value": 2
-              }
-            ],
-            "text": "card.4185.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "rideword",
-                "value": 1
-              }
-            ],
-            "text": "card.4185.effect.2"
+            "effects": [],
+            "text": "card.4185.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.24,
+              "cooldownMs": 3800,
+              "value": 1100
+            }
           }
         ]
       },
@@ -3769,22 +3629,15 @@
         "image": "cards/4244.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "vit",
-                "value": 1
-              }
-            ],
-            "text": "card.4244.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "maxHpPct",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4244.effect.2"
+            "effects": [],
+            "text": "card.4244.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.44,
+              "cooldownMs": 6500,
+              "value": 0.16
+            }
           }
         ]
       },
@@ -3798,13 +3651,15 @@
         "image": "cards/4251.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "magicBossDamage",
-                "value": 0.15
-              }
-            ],
-            "text": "card.4251.effect.1"
+            "effects": [],
+            "text": "card.4251.effect.1",
+            "trigger": {
+              "event": "OnKill",
+              "chance": 0.13,
+              "cooldownMs": 4600,
+              "skill": "meteor_storm",
+              "level": 5
+            }
           }
         ]
       },
@@ -3818,13 +3673,15 @@
         "image": "cards/4626.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "physicalMobDamage",
-                "value": 0.15
-              }
-            ],
-            "text": "card.4626.effect.1"
+            "effects": [],
+            "text": "card.4626.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.3,
+              "cooldownMs": 2500,
+              "value": 1.92
+            }
           }
         ]
       },
@@ -3838,22 +3695,15 @@
         "image": "cards/4229.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "int",
-                "value": 3
-              }
-            ],
-            "text": "card.4229.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "castHaste",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4229.effect.2"
+            "effects": [],
+            "text": "card.4229.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "refresh",
+              "chance": 0.44,
+              "cooldownMs": 3800,
+              "value": 1100
+            }
           }
         ]
       },
@@ -3869,8 +3719,8 @@
           {
             "effects": [
               {
-                "stat": "timeholderMatk",
-                "value": 0.15
+                "stat": "timeholderStop",
+                "value": 1
               }
             ],
             "text": "card.4625.effect.1"
@@ -3887,13 +3737,24 @@
         "image": "cards/4133.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4133.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "frost",
+              "chance": 0.44,
+              "cooldownMs": 4200,
+              "value": 2500
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "neutralResist",
                 "value": 0.2
               }
             ],
-            "text": "card.4133.effect.1"
+            "text": "card.4133.effect.2"
           }
         ]
       },
@@ -3907,13 +3768,15 @@
         "image": "cards/4169.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "darkIllusion",
-                "value": 0.2
-              }
-            ],
-            "text": "card.4169.effect.1"
+            "effects": [],
+            "text": "card.4169.effect.1",
+            "trigger": {
+              "event": "OnHurt",
+              "chance": 0.3,
+              "cooldownMs": 4500,
+              "skill": "meteor_storm",
+              "level": 4
+            }
           }
         ]
       },
@@ -3927,22 +3790,15 @@
         "image": "cards/4187.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "dex",
-                "value": 2
-              }
-            ],
-            "text": "card.4187.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "basicAttackSpeed",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4187.effect.2"
+            "effects": [],
+            "text": "card.4187.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.24,
+              "cooldownMs": 3800,
+              "value": 1100
+            }
           }
         ]
       },
@@ -3956,13 +3812,24 @@
         "image": "cards/4253.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4253.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shock",
+              "chance": 0.44,
+              "cooldownMs": 4500,
+              "value": 1050
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "aliceGuard",
                 "value": 0.4
               }
             ],
-            "text": "card.4253.effect.1"
+            "text": "card.4253.effect.2"
           }
         ]
       },
@@ -3976,22 +3843,15 @@
         "image": "cards/4303.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.02
-              }
-            ],
-            "text": "card.4303.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "giantWhisper",
-                "value": 1
-              }
-            ],
-            "text": "card.4303.effect.2"
+            "effects": [],
+            "text": "card.4303.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "frost",
+              "chance": 0.55,
+              "cooldownMs": 3700,
+              "value": 2000
+            }
           }
         ]
       },
@@ -4065,13 +3925,24 @@
         "image": "cards/4275.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4275.effect.1",
+            "proc": {
+              "event": "OnKill",
+              "kind": "burst",
+              "chance": 0.29,
+              "cooldownMs": 3000,
+              "value": 2.4
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "undeadExp",
                 "value": 0.1
               }
             ],
-            "text": "card.4275.effect.1"
+            "text": "card.4275.effect.2"
           }
         ]
       },
@@ -4085,22 +3956,15 @@
         "image": "cards/4277.png",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "luk",
-                "value": 2
-              }
-            ],
-            "text": "card.4277.effect.1"
-          },
-          {
-            "effects": [
-              {
-                "stat": "performerDamage",
-                "value": 0.1
-              }
-            ],
-            "text": "card.4277.effect.2"
+            "effects": [],
+            "text": "card.4277.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "refresh",
+              "chance": 0.24,
+              "cooldownMs": 3800,
+              "value": 1100
+            }
           }
         ]
       },
@@ -4114,13 +3978,24 @@
         "image": "cards/4329.png",
         "bonuses": [
           {
+            "effects": [],
+            "text": "card.4329.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "heal",
+              "chance": 0.24,
+              "cooldownMs": 6000,
+              "value": 0.08
+            }
+          },
+          {
             "effects": [
               {
                 "stat": "humanDrain",
                 "value": 0.01
               }
             ],
-            "text": "card.4329.effect.1"
+            "text": "card.4329.effect.2"
           }
         ]
       }

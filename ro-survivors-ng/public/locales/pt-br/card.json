@@ -2,7 +2,7 @@
   "4235": {
     "name": "Carta de Christmas Cookie",
     "effect": {
-      "1": "VIT +1 · A cada 25 monstros derrotados, recupera 5% do HP máximo."
+      "1": "A cada 25 monstros derrotados, recupera 5% do HP máximo."
     }
   },
   "4196": {
@@ -14,73 +14,75 @@
   "4323": {
     "name": "Carta de Garm Baby",
     "effect": {
-      "1": "+25% de dano contra inimigos congelados ou resfriados."
+      "1": "Ao acertar, 24% de chance de causar 240% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s.",
+      "2": "+25% de dano contra inimigos congelados ou resfriados."
     }
   },
   "4293": {
     "name": "Carta de Cookie",
     "effect": {
-      "1": "Velocidade +5%"
+      "1": "Ao derrotar um inimigo, 29% de chance de aumentar a velocidade de movimento em 35% por 3 s. Recarga de 5 s."
     }
   },
   "4297": {
     "name": "Carta de Cruiser",
     "effect": {
-      "1": "Dano físico à distância +8%."
+      "1": "Ao acertar, 24% de chance de causar 240% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4206": {
     "name": "Carta de Myst Case",
     "effect": {
-      "1": "Esquiva +2% · Zeny +15%"
+      "1": "Ao derrotar um inimigo, 29% de chance de causar 240% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4109": {
     "name": "Carta de Christmas Jakk",
     "effect": {
-      "1": "Crítico +3% · <strong>Ao acertar um crítico</strong>, uma abóbora explode no alvo e causa 100% desse golpe aos outros inimigos a até 90.\nRecarga de 3 s."
+      "1": "<strong>Ao acertar um crítico</strong>, uma abóbora explode no alvo e causa 100% desse golpe aos outros inimigos a até 90.\nRecarga de 3 s."
     }
   },
   "4417": {
     "name": "Carta de Ice Titan",
     "effect": {
-      "1": "VIT +2 · 10% de chance ao sofrer um ataque corpo a corpo de congelar o atacante por 2 s. Chefes são imunes."
+      "1": "10% de chance ao sofrer um ataque corpo a corpo de congelar o atacante por 2 s. Chefes são imunes."
     }
   },
   "4415": {
     "name": "Carta de Snowier",
     "effect": {
-      "1": "HP máximo +8%"
+      "1": "Ao sofrer dano, 44% de chance de ganhar um escudo de 16% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4243": {
     "name": "Carta de Antonio",
     "effect": {
-      "1": "Redução de dano +3% · A cada 20 s cai uma carne ao seu lado; ao pegá-la, recupera 5% do HP máximo."
+      "1": "A cada 20 s cai uma carne ao seu lado; ao pegá-la, recupera 5% do HP máximo."
     }
   },
   "95101": {
     "name": "Carta de Christmas Goblin",
     "effect": {
-      "1": "AGI +2 · 5% de chance ao acertar de grudar uma bola de neve que deixa o alvo lento por 3 s (chefes: 1.5 s)."
+      "1": "5% de chance ao acertar de grudar uma bola de neve que deixa o alvo lento por 3 s (chefes: 1.5 s)."
     }
   },
   "95102": {
     "name": "Carta de Christmas Orc",
     "effect": {
-      "1": "STR +1 · Armadura +1 · Dano com HP baixo +5% · Com menos de 40% de HP, dano recebido -10%."
+      "1": "Ao sofrer dano, 44% de chance de ganhar um escudo de 16% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s.",
+      "2": "Com menos de 40% de HP, dano recebido -10%."
     }
   },
   "94318": {
     "name": "Carta de Stormy Knight",
     "effect": {
-      "1": "Dano +10% · <strong>Ao acertar</strong>, 3% de chance de lançar Nevasca no alvo: causa 3× o maior entre ATK e MATK aos inimigos a até 140 e congela monstros normais e de elite por 2 s.\nRecarga de 8 s. Apenas uma carta por personagem."
+      "1": "<strong>Ao acertar</strong>, 3% de chance de lançar Nevasca no alvo: causa 3× o maior entre ATK e MATK aos inimigos a até 140 e congela monstros normais e de elite por 2 s.\nRecarga de 8 s. Apenas uma carta por personagem."
     }
   },
   "94324": {
     "name": "Carta de Garm",
     "effect": {
-      "1": "HP máximo +4% · Velocidade +5% · <strong>Quando seu HP cai abaixo de 30%</strong>, você uiva: monstros normais e de elite a até 300 congelam por 3 s e você não sofre dano por 2 s.\nRecarga de 60 s. Apenas uma carta por personagem."
+      "1": "<strong>Quando seu HP cai abaixo de 30%</strong>, você uiva: monstros normais e de elite a até 300 congelam por 3 s e você não sofre dano por 2 s.\nRecarga de 60 s. Apenas uma carta por personagem."
     }
   },
   "99001": {
@@ -92,90 +94,86 @@
   "99002": {
     "name": "Carta Formiga Negra",
     "effect": {
-      "1": "Com Orc Zumbi e Esqueleto em outras peças, magias de carta ativam 50% mais e usam o maior nível de habilidade ativa."
+      "1": "Ao derrotar um inimigo, 15% de chance de lançar Fúria da Terra de nível 2. Recarga de 3,5 s.",
+      "2": "Com Orc Zumbi e Esqueleto em outras peças, magias de carta ativam 50% mais e usam o maior nível de habilidade ativa."
     }
   },
   "4001": {
     "name": "Carta Poring",
     "effect": {
-      "1": "+3% de Esquiva",
-      "2": "+2% de crítico"
+      "1": "Ao sofrer dano, 35% de chance de ganhar um escudo de 10% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4002": {
     "name": "Carta Fabre",
     "effect": {
-      "1": "+30 de HP máximo"
+      "1": "Ao sofrer dano, 35% de chance de recuperar 5% do HP máximo. Recarga de 6 s."
     }
   },
   "4003": {
     "name": "Carta Pupa",
     "effect": {
-      "1": "+40 de HP máximo"
+      "1": "Ao sofrer dano, 44% de chance de ganhar um escudo de 8% do HP máximo. Mantém o escudo mais forte. Recarga de 6 s."
     }
   },
   "4004": {
     "name": "Carta Drops",
     "effect": {
-      "1": "+6% de velocidade do projétil",
-      "2": "+3% de dano"
+      "1": "Ao acertar, 15% de chance de causar 135% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4006": {
     "name": "Carta Lunático",
     "effect": {
-      "1": "+3% de crítico",
-      "2": "+2% de Esquiva"
+      "1": "Ao sofrer dano, 35% de chance de aumentar a velocidade de movimento em 22% por 3 s. Recarga de 5 s."
     }
   },
   "4007": {
     "name": "Carta Ovo de PecoPeco",
     "effect": {
-      "1": "-3% de dano recebido"
+      "1": "Ao sofrer dano, 29% de chance de ganhar um escudo de 12% do HP máximo. Mantém o escudo mais forte. Recarga de 7 s."
     }
   },
   "4008": {
     "name": "Carta Picky",
     "effect": {
-      "1": "+3% de dano",
-      "2": "+10 de HP máximo"
+      "1": "Ao sofrer dano, 35% de chance de atordoar inimigos em um raio de 120 por 0,6 s. Chefes são imunes. Recarga de 4,5 s."
     }
   },
   "4009": {
     "name": "Carta Chonchon",
     "effect": {
-      "1": "+5% de velocidade de movimento"
+      "1": "Ao derrotar um inimigo, 20% de chance de aumentar a velocidade de movimento em 22% por 3 s. Recarga de 5 s."
     }
   },
   "4010": {
     "name": "Carta Salgueiro",
     "effect": {
-      "1": "+5 de Aceleração"
+      "1": "Ao acertar, 18% de chance de reduzir a recarga restante das habilidades ativas em 0,75 s. Recarga de 3,8 s."
     }
   },
   "4012": {
     "name": "Carta Ovo de Besouro-Ladrão",
     "effect": {
-      "1": "+25 de HP máximo",
-      "2": "+1 de armadura"
+      "1": "Ao sofrer dano, 32% de chance de ganhar um escudo de 11% do HP máximo. Mantém o escudo mais forte. Recarga de 6,75 s."
     }
   },
   "4014": {
     "name": "Carta Sapo de Rodda",
     "effect": {
-      "1": "+40 de HP máximo"
+      "1": "Ao sofrer dano, 44% de chance de recuperar 4% do HP máximo. Recarga de 5,5 s."
     }
   },
   "4015": {
     "name": "Carta Condor",
     "effect": {
-      "1": "+5% de Esquiva"
+      "1": "Ao sofrer dano, 35% de chance de aumentar a velocidade de movimento em 22% por 3 s. Recarga de 5 s."
     }
   },
   "4016": {
     "name": "Carta Besouro-Ladrão",
     "effect": {
-      "1": "+3% de Esquiva"
+      "1": "Ao sofrer dano, 35% de chance de aumentar a velocidade de movimento em 22% por 3 s. Recarga de 5 s."
     }
   },
   "4017": {
@@ -187,8 +185,7 @@
   "4019": {
     "name": "Carta Zangão",
     "effect": {
-      "1": "+3% de dano",
-      "2": "+1% de crítico"
+      "1": "Ao acertar, 15% de chance de causar 135% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4020": {
@@ -200,19 +197,19 @@
   "4021": {
     "name": "Carta Rocker",
     "effect": {
-      "1": "+4% de dano"
+      "1": "Ao derrotar um inimigo, 20% de chance de causar 135% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4022": {
     "name": "Carta Esporo",
     "effect": {
-      "1": "+2 de armadura"
+      "1": "Ao sofrer dano, 38% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 1,9 s. Dura metade do tempo em chefes. Recarga de 4,2 s."
     }
   },
   "4023": {
     "name": "Carta Filhote de Lobo do Deserto",
     "effect": {
-      "1": "+3 de Aceleração"
+      "1": "Ao acertar, 15% de chance de reduzir a recarga restante das habilidades ativas em 0,6 s. Recarga de 3,8 s."
     }
   },
   "4024": {
@@ -227,356 +224,343 @@
   "4025": {
     "name": "Carta Esqueleto",
     "effect": {
-      "1": "+4% de dano",
+      "1": "Ao acertar, 18% de chance de atordoar inimigos em um raio de 120 por 0,75 s. Chefes são imunes. Recarga de 4,5 s.",
       "2": "+2% de chance de atordoar ao acertar"
     }
   },
   "4026": {
     "name": "Carta Besouro-Ladrão Fêmea",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+2% de dano"
+      "1": "Ao acertar, 19% de chance de causar 108% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,5 s."
     }
   },
   "4027": {
     "name": "Carta Kukre",
     "effect": {
-      "1": "+8% de dano contra inimigos lentos."
+      "1": "Ao acertar, 15% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 1,6 s. Dura metade do tempo em chefes. Recarga de 4,2 s.",
+      "2": "+8% de dano contra inimigos lentos."
     }
   },
   "4028": {
     "name": "Carta Tarou",
     "effect": {
-      "1": "+8% de dano contra inimigos atordoados."
+      "1": "Ao acertar, 15% de chance de atordoar inimigos em um raio de 120 por 0,6 s. Chefes são imunes. Recarga de 4,5 s.",
+      "2": "+8% de dano contra inimigos atordoados."
     }
   },
   "4029": {
     "name": "Carta Lobo",
     "effect": {
-      "1": "+3% de dano",
-      "2": "+2% de crítico"
+      "1": "Ao acertar, 18% de chance de causar 165% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4030": {
     "name": "Carta Mandrágora",
     "effect": {
-      "1": "+5% de dano"
+      "1": "Ao acertar, 15% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 1,6 s. Dura metade do tempo em chefes. Recarga de 4,2 s."
     }
   },
   "4033": {
     "name": "Carta Poporing",
     "effect": {
-      "1": "+0,5 HP/s"
+      "1": "Ao sofrer dano, 38% de chance de recuperar 6% do HP máximo. Recarga de 6 s."
     }
   },
   "4034": {
     "name": "Carta Rabo-de-Verme",
     "effect": {
-      "1": "+8% de dano contra inimigos marcados."
+      "1": "Ao acertar, 18% de chance de atordoar inimigos em um raio de 120 por 0,75 s. Chefes são imunes. Recarga de 4,5 s.",
+      "2": "+8% de dano contra inimigos marcados."
     }
   },
   "4035": {
     "name": "Carta Hidra",
     "effect": {
-      "1": "+5% de dano"
+      "1": "Ao acertar, 15% de chance de atordoar inimigos em um raio de 120 por 0,6 s. Chefes são imunes. Recarga de 4,5 s."
     }
   },
   "4037": {
     "name": "Carta Jiboia",
     "effect": {
-      "1": "+3% de crítico",
-      "2": "+2% de dano"
+      "1": "Ao acertar, 22% de chance de causar 132% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,5 s."
     }
   },
   "4038": {
     "name": "Carta Zumbi",
     "effect": {
-      "1": "+1 HP/s"
+      "1": "Ao sofrer dano, 38% de chance de recuperar 6% do HP máximo. Recarga de 6 s."
     }
   },
   "4040": {
     "name": "Carta Creamy",
     "effect": {
-      "1": "+4% de velocidade de movimento",
-      "2": "+2% de Esquiva"
+      "1": "Ao sofrer dano, 44% de chance de aumentar a velocidade de movimento em 18% por 3 s. Recarga de 4,5 s."
     }
   },
   "4041": {
     "name": "Carta Coco",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "+20 de HP máximo"
+      "1": "Ao sofrer dano, 41% de chance de ganhar um escudo de 14% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4044": {
     "name": "Carta Fumacento",
     "effect": {
-      "1": "+12% de raio de coleta",
-      "2": "+3% de velocidade de movimento"
+      "1": "Ao derrotar um inimigo, 23% de chance de aumentar a velocidade de movimento em 26% por 3 s. Recarga de 5 s."
     }
   },
   "4047": {
     "name": "Carta Ghostring",
     "effect": {
-      "1": "Defesa fantasma. Dano físico ou neutro −35%, demais danos elementais +25%.",
-      "2": "Metade da resistência neutra excedente é somada ao dano das habilidades."
+      "1": "Ao sofrer dano, 39% de chance de ganhar um escudo de 9% do HP máximo. Mantém o escudo mais forte. Recarga de 6,25 s.",
+      "2": "Defesa fantasma. Dano físico ou neutro −35%, demais danos elementais +25%.",
+      "3": "Metade da resistência neutra excedente é somada ao dano das habilidades."
     }
   },
   "4048": {
     "name": "Carta Esporo Venenoso",
     "effect": {
-      "1": "+8% de dano contra inimigos envenenados."
+      "1": "Ao acertar, 22% de chance de atordoar inimigos em um raio de 120 por 0,6 s. Chefes são imunes. Recarga de 4 s.",
+      "2": "+8% de dano contra inimigos envenenados."
     }
   },
   "4049": {
     "name": "Carta Vadon",
     "effect": {
-      "1": "+5% de dano"
+      "1": "Ao acertar, 15% de chance de causar 198% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,5 s."
     }
   },
   "4052": {
     "name": "Carta Salgueiro Ancião",
     "effect": {
-      "1": "+8% de dano contra inimigos queimando."
+      "1": "Ao acertar, 18% de chance de atordoar inimigos em um raio de 120 por 0,75 s. Chefes são imunes. Recarga de 4,5 s.",
+      "2": "+8% de dano contra inimigos queimando."
     }
   },
   "4054": {
     "name": "Carta Angeling",
     "effect": {
-      "1": "+60 de HP máximo",
-      "2": "+2 de armadura"
+      "1": "Ao sofrer dano, 38% de chance de ganhar um escudo de 12% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4055": {
     "name": "Carta Marina",
     "effect": {
-      "1": "+5% de chance de atordoar ao acertar",
-      "2": "+2% de dano"
+      "1": "Ao acertar, 19% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 1,3 s. Dura metade do tempo em chefes. Recarga de 3,7 s.",
+      "2": "+5% de chance de atordoar ao acertar"
     }
   },
   "4060": {
     "name": "Carta Goblin",
     "effect": {
-      "1": "+8% de dano"
+      "1": "Ao acertar, 8% de chance de lançar Fúria da Terra de nível 4. Recarga de 3,5 s."
     }
   },
   "4061": {
     "name": "Carta Cornutus",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "-3% de dano recebido"
+      "1": "Ao sofrer dano, 48% de chance de ganhar um escudo de 10% do HP máximo. Mantém o escudo mais forte. Recarga de 6 s."
     }
   },
   "4066": {
     "name": "Carta Guerreiro Orc",
     "effect": {
-      "1": "-8% de dano recebido"
+      "1": "Ao sofrer dano, 38% de chance de ganhar um escudo de 12% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4069": {
     "name": "Carta Drainliar",
     "effect": {
-      "1": "+5% de dano"
+      "1": "Ao acertar, 12% de chance de causar 162% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,5 s."
     }
   },
   "4071": {
     "name": "Carta Orc Zumbi",
     "effect": {
-      "1": "+5% de Esquiva",
+      "1": "Ao sofrer dano, 38% de chance de ganhar um escudo de 12% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s.",
       "2": "-30% de dano da propriedade Maldito"
     }
   },
   "4073": {
     "name": "Carta Esqueleto Pirata",
     "effect": {
-      "1": "+15% de zeny"
+      "1": "Ao derrotar um inimigo, 25% de chance de causar 108% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,5 s."
     }
   },
   "4074": {
     "name": "Carta Pé-Grande",
     "effect": {
-      "1": "-3% de dano recebido"
+      "1": "Ao sofrer dano, 48% de chance de ganhar um escudo de 10% do HP máximo. Mantém o escudo mais forte. Recarga de 6 s."
     }
   },
   "4075": {
     "name": "Carta Argos",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "-2% de dano recebido"
+      "1": "Ao sofrer dano, 41% de chance de atordoar inimigos em um raio de 120 por 0,9 s. Chefes são imunes. Recarga de 4,5 s."
     }
   },
   "4077": {
     "name": "Carta Fen",
     "effect": {
-      "1": "+4 de Aceleração"
+      "1": "Ao acertar, 18% de chance de reduzir a recarga restante das habilidades ativas em 0,75 s. Recarga de 3,8 s."
     }
   },
   "4080": {
     "name": "Carta Flora",
     "effect": {
-      "1": "+5% de dano"
+      "1": "Ao acertar, 10% de chance de lançar Fúria da Terra de nível 3. Recarga de 3 s."
     }
   },
   "4084": {
     "name": "Carta Esfera Marinha",
     "effect": {
-      "1": "+5% de área"
+      "1": "Ao acertar, 18% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 1,9 s. Dura metade do tempo em chefes. Recarga de 4,2 s."
     }
   },
   "4085": {
     "name": "Carta Orc Esqueleto",
     "effect": {
-      "1": "+12% de dano contra chefes e mortos-vivos"
+      "1": "Ao acertar, 21% de chance de causar 200% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4086": {
     "name": "Carta Esqueleto Soldado",
     "effect": {
-      "1": "+5% de crítico"
+      "1": "Ao acertar, 18% de chance de reduzir a recarga restante das habilidades ativas em 0,75 s. Recarga de 3,8 s."
     }
   },
   "4089": {
     "name": "Carta Peixe-Espada",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "-3% de dano recebido"
+      "1": "Ao sofrer dano, 28% de chance de ganhar um escudo de 12% do HP máximo. Mantém o escudo mais forte. Recarga de 7,25 s."
     }
   },
   "4090": {
     "name": "Carta Munak",
     "effect": {
-      "1": "+2 de armadura"
+      "1": "Ao sofrer dano, 32% de chance de ganhar um escudo de 14% do HP máximo. Mantém o escudo mais forte. Recarga de 7 s."
     }
   },
   "4091": {
     "name": "Carta Kobold",
     "effect": {
-      "1": "+5% de crítico"
+      "1": "Ao acertar, 26% de chance de causar 160% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,5 s."
     }
   },
   "4093": {
     "name": "Carta Obeaune",
     "effect": {
-      "1": "+25 de HP máximo"
+      "1": "Ao sofrer dano, 38% de chance de recuperar 6% do HP máximo. Recarga de 6 s."
     }
   },
   "4094": {
     "name": "Carta Esqueleto Arqueiro",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+5% de dano crítico"
+      "1": "Ao acertar, 16% de chance de causar 181% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,25 s."
     }
   },
   "4095": {
     "name": "Carta Marse",
     "effect": {
-      "1": "+5% de Esquiva"
+      "1": "Ao sofrer dano, 28% de chance de lançar Fúria da Terra de nível 1. Recarga de 4,3 s."
     }
   },
   "4098": {
     "name": "Carta Dokebi",
     "effect": {
-      "1": "+4% de Esquiva",
-      "2": "+2% de velocidade de movimento"
+      "1": "Ao sofrer dano, 38% de chance de atordoar inimigos em um raio de 120 por 0,75 s. Chefes são imunes. Recarga de 4,5 s."
     }
   },
   "4100": {
     "name": "Carta Sohee",
     "effect": {
-      "1": "+4 de Aceleração",
-      "2": "+15 de HP máximo"
+      "1": "Ao acertar, 18% de chance de reduzir a recarga restante das habilidades ativas em 0,75 s. Recarga de 3,8 s."
     }
   },
   "4102": {
     "name": "Carta Sussurro",
     "effect": {
-      "1": "+8% de Esquiva",
-      "2": "+4% de dano recebido"
+      "1": "Ao sofrer dano, 35% de chance de ganhar um escudo de 10% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4103": {
     "name": "Carta Horong",
     "effect": {
-      "1": "+4% de área"
+      "1": "Ao derrotar um inimigo, 10% de chance de lançar Chuva de Meteoros de nível 3. Recarga de 5 s."
     }
   },
   "4111": {
     "name": "Carta Strouf",
     "effect": {
-      "1": "+8% de dano contra chefes e elites"
+      "1": "Ao acertar, 20% de chance de causar 148% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,75 s."
     }
   },
   "4114": {
     "name": "Carta Argiope",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "+25 de HP máximo"
+      "1": "Ao sofrer dano, 41% de chance de ganhar um escudo de 14% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4116": {
     "name": "Carta Ísis",
     "effect": {
-      "1": "+5% de Esquiva",
+      "1": "Ao sofrer dano, 48% de chance de recuperar 5% do HP máximo. Recarga de 5,5 s.",
       "2": "-30% de dano da propriedade Sombrio"
     }
   },
   "4118": {
     "name": "Carta Petite Terrestre",
     "effect": {
-      "1": "+5% de dano"
+      "1": "Ao derrotar um inimigo, 18% de chance de lançar Fúria da Terra de nível 4. Recarga de 3,8 s."
     }
   },
   "4120": {
     "name": "Carta Petite Celeste",
     "effect": {
-      "1": "-4% de dano recebido"
+      "1": "Ao sofrer dano, 41% de chance de ganhar um escudo de 14% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4123": {
     "name": "Carta Eddga",
     "effect": {
-      "1": "+12% de velocidade de movimento",
-      "2": "+2 de armadura"
+      "1": "Ao derrotar um inimigo, 23% de chance de aumentar a velocidade de movimento em 26% por 3 s. Recarga de 5 s."
     }
   },
   "4125": {
     "name": "Carta Deviace",
     "effect": {
-      "1": "+6% de dano"
+      "1": "Ao acertar, 14% de chance de causar 206% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,75 s."
     }
   },
   "4126": {
     "name": "Carta Minorous",
     "effect": {
-      "1": "+5 ATQ",
+      "1": "Ao acertar, 16% de chance de causar 190% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,75 s.",
       "2": "+15% de dano contra Grandes"
     }
   },
   "4128": {
     "name": "Carta Besouro-Ladrão Dourado",
     "effect": {
-      "1": "-15% de dano recebido"
+      "1": "Ao sofrer dano, 35% de chance de ganhar um escudo de 10% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4131": {
     "name": "Carta Flor do Luar",
     "effect": {
-      "1": "+8% de velocidade de movimento",
-      "2": "+0,6 HP/s em movimento"
+      "1": "Ao derrotar um inimigo, 29% de chance de aumentar a velocidade de movimento em 21% por 3 s. Recarga de 4,5 s."
     }
   },
   "4137": {
     "name": "Carta Drake",
     "effect": {
-      "1": "+15% de dano contra chefes e elites",
-      "2": "+5% de dano"
+      "1": "Ao acertar, 14% de chance de causar 149% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,25 s."
     }
   },
   "4143": {
     "name": "Carta Orc Herói",
     "effect": {
-      "1": "+3 de armadura",
-      "2": "+40 de HP máximo"
+      "1": "Ao sofrer dano, 51% de chance de ganhar um escudo de 11% do HP máximo. Mantém o escudo mais forte. Recarga de 6 s."
     }
   },
   "4144": {
@@ -588,8 +572,7 @@
   "4147": {
     "name": "Carta Bafomé",
     "effect": {
-      "1": "+20% de área",
-      "2": "+10% de dano"
+      "1": "Ao derrotar um inimigo, 24% de chance de causar 170% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,8 s."
     }
   },
   "4168": {
@@ -601,204 +584,189 @@
   "4155": {
     "name": "Carta Líder Goblin",
     "effect": {
-      "1": "+8% de dano",
-      "2": "+3% de crítico"
+      "1": "Ao derrotar um inimigo, 15% de chance de lançar Chuva de Meteoros de nível 4. Recarga de 4,5 s."
     }
   },
   "4156": {
     "name": "Carta Goblin Steamrider",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+10% de dano crítico"
+      "1": "Ao acertar, 18% de chance de causar 240% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,5 s."
     }
   },
   "4157": {
     "name": "Carta Goblin Arqueiro",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+10% de dano crítico"
+      "1": "Ao acertar, 19% de chance de causar 220% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,25 s."
     }
   },
   "4159": {
     "name": "Carta Nove Caudas",
     "effect": {
-      "1": "+2 AGI",
-      "2": "+2,5% de Esquiva"
+      "1": "Ao derrotar um inimigo, 23% de chance de aumentar a velocidade de movimento em 26% por 3 s. Recarga de 5 s."
     }
   },
   "4172": {
     "name": "The Paper Card",
     "effect": {
-      "1": "+20% de dano crítico"
+      "1": "Ao acertar, 21% de chance de causar 140% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,25 s."
     }
   },
   "4174": {
     "name": "Carta Deviling",
     "effect": {
-      "1": "-12% de dano recebido"
+      "1": "Ao sofrer dano, 38% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 1,9 s. Dura metade do tempo em chefes. Recarga de 4,2 s."
     }
   },
   "4178": {
     "name": "Carta Lavadeira",
     "effect": {
-      "1": "+4% de velocidade de movimento"
+      "1": "Ao derrotar um inimigo, 29% de chance de aumentar a velocidade de movimento em 21% por 3 s. Recarga de 4,5 s."
     }
   },
   "4179": {
     "name": "Carta Libélula",
     "effect": {
-      "1": "+1 AGI",
-      "2": "+2% de Esquiva"
+      "1": "Ao derrotar um inimigo, 25% de chance de aumentar a velocidade de movimento em 18% por 3 s. Recarga de 4,5 s."
     }
   },
   "4183": {
     "name": "Carta Lobo Errante",
     "effect": {
-      "1": "+1 FOR",
-      "2": "+4% de dano"
+      "1": "Ao acertar, 18% de chance de causar 165% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4188": {
     "name": "Carta Leib Olmai",
     "effect": {
-      "1": "-10% de dano da propriedade Fogo"
+      "1": "Ao sofrer dano, 38% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 1,9 s. Dura metade do tempo em chefes. Recarga de 4,2 s.",
+      "2": "-10% de dano da propriedade Fogo"
     }
   },
   "4195": {
     "name": "Leaf Cat Card",
     "effect": {
-      "1": "-5% de dano recebido"
+      "1": "Ao sofrer dano, 32% de chance de ganhar um escudo de 14% do HP máximo. Mantém o escudo mais forte. Recarga de 7 s."
     }
   },
   "4197": {
     "name": "Carta Mastering",
     "effect": {
-      "1": "+6% de Esquiva",
-      "2": "+3% de crítico"
+      "1": "Ao derrotar um inimigo, 17% de chance de causar 162% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,5 s."
     }
   },
   "4199": {
     "name": "Carta Tritão",
     "effect": {
-      "1": "+0,6 HP/s"
+      "1": "Ao derrotar um inimigo, 23% de chance de recuperar 6% do HP máximo. Recarga de 6 s."
     }
   },
   "4210": {
     "name": "Wanderer Card",
     "effect": {
-      "1": "+6% de Esquiva",
-      "2": "+4% de velocidade de movimento"
+      "1": "Ao derrotar um inimigo, 19% de chance de aumentar a velocidade de movimento em 31% por 3 s. Recarga de 5,5 s."
     }
   },
   "4211": {
     "name": "Carta Vocal",
     "effect": {
-      "1": "+6% de velocidade de movimento",
-      "2": "+3% de Esquiva"
+      "1": "Ao derrotar um inimigo, 20% de chance de aumentar a velocidade de movimento em 22% por 3 s. Recarga de 5 s."
     }
   },
   "4212": {
     "name": "Carta Bongun",
     "effect": {
-      "1": "+8% de dano contra inimigos congelados."
+      "1": "Ao acertar, 22% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 1,5 s. Dura metade do tempo em chefes. Recarga de 3,7 s.",
+      "2": "+8% de dano contra inimigos congelados."
     }
   },
   "4217": {
     "name": "Enchanted Peach Tree Card",
     "effect": {
-      "1": "+1,2 HP/s"
+      "1": "Ao sofrer dano, 48% de chance de recuperar 5% do HP máximo. Recarga de 5,5 s."
     }
   },
   "4221": {
     "name": "Carta Esqueleto General",
     "effect": {
-      "1": "+6% de velocidade de movimento",
-      "2": "+5% de dano contra chefes e mortos-vivos"
+      "1": "Ao derrotar um inimigo, 23% de chance de causar 165% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4225": {
     "name": "Stone Shooter Card",
     "effect": {
-      "1": "+5% de dano"
+      "1": "Ao acertar, 18% de chance de causar 165% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4227": {
     "name": "Spring Rabbit Card",
     "effect": {
-      "1": "+50% de cura da carne"
+      "1": "Ao sofrer dano, 48% de chance de recuperar 5% do HP máximo. Recarga de 5,5 s."
     }
   },
   "4239": {
     "name": "Iron Fist Card",
     "effect": {
-      "1": "+8% de EXP"
+      "1": "Ao derrotar um inimigo, 23% de chance de causar 165% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4259": {
     "name": "Wooden Golem Card",
     "effect": {
-      "1": "+2 de armadura",
-      "2": "+1 HP/s"
+      "1": "Ao sofrer dano, 35% de chance de ganhar um escudo de 13% do HP máximo. Mantém o escudo mais forte. Recarga de 6,75 s."
     }
   },
   "4266": {
     "name": "Carta Eclipse",
     "effect": {
-      "1": "+50 de HP máximo",
-      "2": "+1 de armadura"
+      "1": "Ao sofrer dano, 35% de chance de atordoar inimigos em um raio de 120 por 0,6 s. Chefes são imunes. Recarga de 4,5 s."
     }
   },
   "4283": {
     "name": "Carta Guardião da Floresta",
     "effect": {
-      "1": "+30 de HP máximo",
-      "2": "+1 de armadura"
+      "1": "Ao sofrer dano, 38% de chance de ganhar um escudo de 12% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4287": {
     "name": "Kapha Card",
     "effect": {
-      "1": "-4% de dano recebido",
-      "2": "+30 de HP máximo"
+      "1": "Ao sofrer dano, 38% de chance de recuperar 6% do HP máximo. Recarga de 6 s."
     }
   },
   "4290": {
     "name": "Carta Gato de Nove Caudas",
     "effect": {
-      "1": "+50 de HP máximo",
-      "2": "+0,5 HP/s"
+      "1": "Ao sofrer dano, 38% de chance de recuperar 6% do HP máximo. Recarga de 6 s."
     }
   },
   "4291": {
     "name": "Carta Líder Kobold",
     "effect": {
-      "1": "+8% de dano",
-      "2": "+3% de crítico"
+      "1": "Ao acertar, 10% de chance de lançar Fúria da Terra de nível 5. Recarga de 3,4 s."
     }
   },
   "4292": {
     "name": "Carta Kobold Arqueiro",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+10% de dano crítico"
+      "1": "Ao derrotar um inimigo, 14% de chance de lançar Chuva de Meteoros de nível 3. Recarga de 4,2 s."
     }
   },
   "4296": {
     "name": "Carta Cãibra",
     "effect": {
-      "1": "+12% de zeny"
+      "1": "Ao derrotar um inimigo, 20% de chance de causar 135% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4306": {
     "name": "Carta Sapo-Cururu",
     "effect": {
-      "1": "+5% de Esquiva"
+      "1": "Ao sofrer dano, 44% de chance de aumentar a velocidade de movimento em 18% por 3 s. Recarga de 4,5 s."
     }
   },
   "4314": {
     "name": "Carta Penomena",
     "effect": {
-      "1": "-6% de dano recebido"
+      "1": "Ao sofrer dano, 35% de chance de atordoar inimigos em um raio de 120 por 0,6 s. Chefes são imunes. Recarga de 4,5 s."
     }
   },
   "4318": {
@@ -816,55 +784,52 @@
   "4328": {
     "name": "Carta Yao Jun",
     "effect": {
-      "1": "-6% de dano recebido",
-      "2": "+3% de Esquiva"
+      "1": "Ao sofrer dano, 38% de chance de aumentar a velocidade de movimento em 26% por 3 s. Recarga de 5 s."
     }
   },
   "4330": {
     "name": "Dark Snake Lord Card",
     "effect": {
-      "1": "+3 INT",
-      "2": "+6 de Aceleração"
+      "1": "Ao acertar, 15% de chance de reduzir a recarga restante das habilidades ativas em 0,6 s. Recarga de 3,8 s."
     }
   },
   "4340": {
     "name": "Carta Ursinho",
     "effect": {
-      "1": "-30% de dano da raça Morto-Vivo"
+      "1": "Ao sofrer dano, 35% de chance de ganhar um escudo de 13% do HP máximo. Mantém o escudo mais forte. Recarga de 6,75 s.",
+      "2": "-30% de dano da raça Morto-Vivo"
     }
   },
   "4372": {
     "name": "White Lady Card",
     "effect": {
-      "1": "+8% de HP máximo",
-      "2": "+1 HP/s"
+      "1": "Ao sofrer dano, 32% de chance de recuperar 7% do HP máximo. Recarga de 6,5 s."
     }
   },
   "4375": {
     "name": "Carta Orc Bebê",
     "effect": {
-      "1": "+10% de Esquiva",
+      "1": "Ao sofrer dano, 38% de chance de atordoar inimigos em um raio de 120 por 0,75 s. Chefes são imunes. Recarga de 4,5 s.",
       "2": "-10% de dano da propriedade Neutro"
     }
   },
   "4524": {
     "name": "Carta Dramoh Rei",
     "effect": {
-      "1": "+8% de dano contra inimigos petrificados."
+      "1": "Ao acertar, 18% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 1,9 s. Dura metade do tempo em chefes. Recarga de 4,2 s.",
+      "2": "+8% de dano contra inimigos petrificados."
     }
   },
   "4525": {
     "name": "Carta Kraken",
     "effect": {
-      "1": "+8% de Esquiva",
-      "2": "+3% de crítico"
+      "1": "Ao acertar, 22% de chance de causar 132% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,5 s."
     }
   },
   "94147": {
     "name": "Baphomet Card [Prize]",
     "effect": {
-      "1": "+20% de área",
-      "2": "+10% de dano"
+      "1": "Ao derrotar um inimigo, 24% de chance de causar 170% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,8 s."
     }
   },
   "94148": {
@@ -873,50 +838,49 @@
   "95061": {
     "name": "Goblin Card I",
     "effect": {
-      "1": "+4% de crítico",
-      "2": "+8% de dano crítico"
+      "1": "Ao acertar, 23% de chance de causar 180% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,75 s."
     }
   },
   "95062": {
     "name": "Goblin Card II",
     "effect": {
-      "1": "+30 de HP máximo"
+      "1": "Ao sofrer dano, 51% de chance de ganhar um escudo de 11% do HP máximo. Mantém o escudo mais forte. Recarga de 6 s."
     }
   },
   "95063": {
     "name": "Goblin Card III",
     "effect": {
-      "1": "+5% de velocidade de movimento"
+      "1": "Ao derrotar um inimigo, 26% de chance de aumentar a velocidade de movimento em 30% por 3 s. Recarga de 5 s."
     }
   },
   "95064": {
     "name": "Goblin Card IV",
     "effect": {
-      "1": "-3% de dano recebido"
+      "1": "Ao sofrer dano, 51% de chance de ganhar um escudo de 11% do HP máximo. Mantém o escudo mais forte. Recarga de 6 s."
     }
   },
   "95065": {
     "name": "Goblin Card V",
     "effect": {
-      "1": "+3% de Esquiva"
+      "1": "Ao derrotar um inimigo, 26% de chance de aumentar a velocidade de movimento em 30% por 3 s. Recarga de 5 s."
     }
   },
   "95092": {
     "name": "Kobold Card II",
     "effect": {
-      "1": "+5 de Aceleração"
+      "1": "Ao acertar, 21% de chance de reduzir a recarga restante das habilidades ativas em 0,9 s. Recarga de 3,8 s."
     }
   },
   "95093": {
     "name": "Kobold Card III",
     "effect": {
-      "1": "+5% de dano"
+      "1": "Ao acertar, 21% de chance de causar 200% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "300297": {
     "name": "Carta Rei Goblin",
     "effect": {
-      "1": "+10% de dano"
+      "1": "Ao derrotar um inimigo, 20% de chance de lançar Fúria da Terra de nível 3. Recarga de 3,9 s."
     }
   },
   "filter": {
@@ -948,7 +912,8 @@
   "4255": {
     "name": "Carta Senhora Orc",
     "effect": {
-      "1": "+30% de dano a orcs, exceto Herói Orc e Senhor dos Orcs"
+      "1": "Ao acertar, 17% de chance de causar 250% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3,75 s.",
+      "2": "+30% de dano a orcs, exceto Herói Orc e Senhor dos Orcs"
     }
   },
   "4256": {
@@ -960,7 +925,7 @@
   "4322": {
     "name": "Carta Grand Orc",
     "effect": {
-      "1": "+1 de armadura",
+      "1": "Ao sofrer dano, 51% de chance de atordoar inimigos em um raio de 120 por 0,7 s. Chefes são imunes. Recarga de 4 s.",
       "2": "Reflete 5% do dano corpo a corpo"
     }
   },
@@ -973,7 +938,7 @@
   "4117": {
     "name": "Carta Jibóia",
     "effect": {
-      "1": "+3% de chance de conjuração dupla"
+      "1": "Ao acertar, 21% de chance de reduzir a recarga restante das habilidades ativas em 0,9 s. Recarga de 3,8 s."
     }
   },
   "4115": {
@@ -985,7 +950,8 @@
   "4079": {
     "name": "Carta Mantis",
     "effect": {
-      "1": "+8% de dano contra inimigos sangrando."
+      "1": "Ao acertar, 21% de chance de atordoar inimigos em um raio de 120 por 0,9 s. Chefes são imunes. Recarga de 4,5 s.",
+      "2": "+8% de dano contra inimigos sangrando."
     }
   },
   "4301": {
@@ -997,53 +963,51 @@
   "4129": {
     "name": "Carta Bafomé Jr.",
     "effect": {
-      "1": "AGI +3",
-      "2": "+1% de chance de crítico"
+      "1": "Ao derrotar um inimigo, 26% de chance de causar 200% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s."
     }
   },
   "4110": {
     "name": "Carta Carniçal",
     "effect": {
-      "1": "Armadura +1",
-      "2": "Recupera 5 HP/s"
+      "1": "Ao sofrer dano, 41% de chance de recuperar 7% do HP máximo. Recarga de 6 s."
     }
   },
   "4190": {
     "name": "Carta Alma Penada",
     "effect": {
-      "1": "Dano contínuo +20%"
+      "1": "Ao derrotar um inimigo, 12% de chance de lançar Fúria da Terra de nível 3. Recarga de 3,6 s."
     }
   },
   "4136": {
     "name": "Carta Khalitzburg",
     "effect": {
-      "1": "Dano de demônios -30%"
+      "1": "Ao sofrer dano, 34% de chance de ganhar um escudo de 17% do HP máximo. Mantém o escudo mais forte. Recarga de 7 s.",
+      "2": "Dano de demônios -30%"
     }
   },
   "4140": {
     "name": "Carta Cavaleiro do Abismo",
     "effect": {
-      "1": "Dano físico contra chefes +25%"
+      "1": "Ao acertar, 25% de chance de causar 170% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,25 s."
     }
   },
   "4113": {
     "name": "Carta Marionete",
     "effect": {
-      "1": "Esquiva +3%",
-      "2": "Ao esquivar, cria um clone com 100% dos seus PV máximos por 2 s. Recarga de 8 s. Apenas um clone por vez, incluindo o do ninja."
+      "1": "Ao esquivar, cria um clone com 100% dos seus PV máximos por 2 s. Recarga de 8 s. Apenas um clone por vez, incluindo o do ninja."
     }
   },
   "4122": {
     "name": "Carta Deviruchi",
     "effect": {
-      "1": "STR +1",
+      "1": "Ao sofrer dano, 44% de chance de atordoar inimigos em um raio de 120 por 1,05 s. Chefes são imunes. Recarga de 4,5 s.",
       "2": "Duração do silêncio inimigo -50%"
     }
   },
   "4127": {
     "name": "Carta Pesadelo",
     "effect": {
-      "1": "AGI +1",
+      "1": "Ao sofrer dano, 44% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 2,5 s. Dura metade do tempo em chefes. Recarga de 4,2 s.",
       "2": "Duração da lentidão inimiga -50%"
     }
   },
@@ -1062,21 +1026,19 @@
   "4142": {
     "name": "Carta Doppelganger",
     "effect": {
-      "1": "ASPD +2"
+      "1": "Ao acertar, 24% de chance de reduzir a recarga restante das habilidades ativas em 1,1 s. Recarga de 3,8 s."
     }
   },
   "4313": {
     "name": "Carta de Punk",
     "effect": {
-      "1": "Esquiva +3%",
-      "2": "Ao esquivar, velocidade de movimento +20% por 2 s. Recarga de 6 s."
+      "1": "Ao esquivar, velocidade de movimento +20% por 2 s. Recarga de 6 s."
     }
   },
   "4185": {
     "name": "Carta de Rideword",
     "effect": {
-      "1": "INT +2",
-      "2": "Classes de Noviço recebem mais 1 INT e 1 de armadura."
+      "1": "Ao acertar, 24% de chance de reduzir a recarga restante das habilidades ativas em 1,1 s. Recarga de 3,8 s."
     }
   },
   "4299": {
@@ -1088,65 +1050,63 @@
   "4244": {
     "name": "Carta de Alarme",
     "effect": {
-      "1": "VIT +1",
-      "2": "HP máximo +5%"
+      "1": "Ao sofrer dano, 44% de chance de ganhar um escudo de 16% do HP máximo. Mantém o escudo mais forte. Recarga de 6,5 s."
     }
   },
   "4251": {
     "name": "Carta de Ancião",
     "effect": {
-      "1": "Dano mágico contra minichefes e MVPs +15%."
+      "1": "Ao derrotar um inimigo, 13% de chance de lançar Chuva de Meteoros de nível 5. Recarga de 4,6 s."
     }
   },
   "4626": {
     "name": "Carta de Relógio Furioso",
     "effect": {
-      "1": "Dano físico contra monstros normais +15%. Chefes excluídos."
+      "1": "Ao acertar, 30% de chance de causar 192% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 2,5 s."
     }
   },
   "4229": {
     "name": "Carta de Gerente da Torre",
     "effect": {
-      "1": "INT +3",
-      "2": "Velocidade de conjuração +5%"
+      "1": "Ao sofrer dano, 44% de chance de reduzir a recarga restante das habilidades ativas em 1,1 s. Recarga de 3,8 s."
     }
   },
   "4625": {
     "name": "Carta de Guardião do Tempo",
     "effect": {
-      "1": "MATK +15%.\n<strong>Ao atacar um inimigo com magia</strong>, você paralisa os monstros normais próximos por 1,5 s.\nRecarga de 10 s."
+      "1": "<strong>Ao atacar um inimigo com magia</strong>, você paralisa os monstros normais próximos por 1,5 s.\nRecarga de 10 s."
     }
   },
   "4133": {
     "name": "Raydric Carta",
     "effect": {
-      "1": "Dano neutro −20%"
+      "1": "Ao sofrer dano, 44% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 2,5 s. Dura metade do tempo em chefes. Recarga de 4,2 s.",
+      "2": "Dano neutro −20%"
     }
   },
   "4169": {
     "name": "Ilusão das Trevas Carta",
     "effect": {
-      "1": "Tempo de conjuração -20%. Com a Carta Senhor das Trevas, HP máx. +10%."
+      "1": "Ao sofrer dano, 30% de chance de lançar Chuva de Meteoros de nível 4. Recarga de 4,5 s."
     }
   },
   "4187": {
     "name": "Raydric Arqueiro Carta",
     "effect": {
-      "1": "DEX +2",
-      "2": "+5% de velocidade de ataque básico"
+      "1": "Ao acertar, 24% de chance de reduzir a recarga restante das habilidades ativas em 1,1 s. Recarga de 3,8 s."
     }
   },
   "4253": {
     "name": "Alice Carta",
     "effect": {
-      "1": "Dano físico recebido de minichefes e MVPs -40%, de monstros normais e de elite +40%."
+      "1": "Ao sofrer dano, 44% de chance de atordoar inimigos em um raio de 120 por 1,05 s. Chefes são imunes. Recarga de 4,5 s.",
+      "2": "Dano físico recebido de minichefes e MVPs -40%, de monstros normais e de elite +40%."
     }
   },
   "4303": {
     "name": "Sussurro Gigante Carta",
     "effect": {
-      "1": "FLEE +2%",
-      "2": "Atributos base\nSTR ≥ 80 → ATK +20\nVIT ≥ 80 → HP +3%\nLUK ≥ 80 → CRI +3%"
+      "1": "Ao sofrer dano, 55% de chance de reduzir em 50% a velocidade de inimigos em um raio de 120 por 2 s. Dura metade do tempo em chefes. Recarga de 3,7 s."
     }
   },
   "4194": {
@@ -1170,20 +1130,21 @@
   "4275": {
     "name": "Prisioneiro Zumbi Carta",
     "effect": {
-      "1": "EXP de monstros Mortos-Vivos +10%"
+      "1": "Ao derrotar um inimigo, 29% de chance de causar 240% do maior valor entre ATK e MATK a até 4 inimigos em um raio de 120. Recarga de 3 s.",
+      "2": "EXP de monstros Mortos-Vivos +10%"
     }
   },
   "4277": {
     "name": "Zealotus Carta",
     "effect": {
-      "1": "LUK +2",
-      "2": "Dano de Vulcão de Flechas e Dissonância +10%"
+      "1": "Ao acertar, 24% de chance de reduzir a recarga restante das habilidades ativas em 1,1 s. Recarga de 3,8 s."
     }
   },
   "4329": {
     "name": "Phendark Carta",
     "effect": {
-      "1": "Ataques físicos corpo a corpo absorvem como HP 1% do dano a monstros Humanoides e jogadores. Compartilha o limite de roubo de vida."
+      "1": "Ao acertar, 24% de chance de recuperar 8% do HP máximo. Recarga de 6 s.",
+      "2": "Ataques físicos corpo a corpo absorvem como HP 1% do dano a monstros Humanoides e jogadores. Compartilha o limite de roubo de vida."
     }
   }
 }

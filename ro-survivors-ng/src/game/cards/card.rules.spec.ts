@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CARD_CATALOG,
   CARD_FILTER_SLOTS,
+  EXPANDED_CARD_CATALOG,
   canCardFitGearSlot,
   getCardById,
   listCardsByFilter,
@@ -22,7 +23,7 @@ describe('game/cards 靜態資料完整性', () => {
     expect(listCardsByFilter('all')).toHaveLength(174);
   });
 
-  it('每張卡片皆具合法部位，且一般卡片具數值加成（僅巴風特卡 94148 為特殊戰鬥效果）', () => {
+  it('可用的原生及擴充卡皆有事件效果，插卡不會直接累加常駐屬性', () => {
     const validSlots = new Set([
       'weapon',
       'headgear',
@@ -32,11 +33,23 @@ describe('game/cards 靜態資料完整性', () => {
       'shoes',
       'accessory',
     ]);
-    for (const card of Object.values(CARD_CATALOG)) {
+    const triggered = new Set([
+      'stunChance', 'xmasPumpkin', 'marionette', 'hunterFlyChance', 'revives', 'nightmareCurseChance',
+      'counterStunChance', 'xmasChillChance', 'killExpBonus', 'counterSleepChance', 'extraGemChance',
+      'xmasCookieHeal', 'xmasGiftHeal', 'orcArcherChance', 'sonicBlowChance', 'clockGuard',
+      'killerMantisChance', 'punkSpeed', 'meleeReflect', 'humanDrain', 'xmasIceGuard',
+      'timeholderStop', 'xmasStormGust', 'xmasHowl', 'xmasSnowball',
+    ]);
+    for (const card of [...Object.values(CARD_CATALOG), ...Object.values(EXPANDED_CARD_CATALOG)]) {
       expect(validSlots.has(card.compound)).toBe(true);
-      if (card.id !== 94148) {
-        expect(card.bonuses.length).toBeGreaterThan(0);
-      }
+      if (card.id === 94148) continue; // 已過期的獎品卡不再提供戰鬥效果。
+      const expanded = EXPANDED_CARD_CATALOG[card.id];
+      const hasTrigger = card.bonuses.some(b => b.trigger || b.proc || b.effects.some(e => triggered.has(e.stat)));
+      expect(hasTrigger || !!expanded?.statusInflicts?.length || !!expanded?.statusOnHitTaken?.length, String(card.id)).toBe(true);
+      const stats = card.bonuses.flatMap(b => b.effects.map(e => e.stat));
+      expect(stats, String(card.id)).not.toContainEqual(expect.stringMatching(
+        /^(str|agi|vit|int|dex|luk|atk|matk|flee|maxHp|armor|speedMult|damageMult|haste|critChance|regen|critMult|damageReduction|flatAspd)$/,
+      ));
     }
   });
 });
@@ -59,8 +72,11 @@ describe('game/cards 部位正規化與評分', () => {
     expect(canCardFitGearSlot(4001, 'weapon')).toBe(false);
   });
 
-  it('scoreCard 與 scoreCardSlots 依職業權重計分（Wl）', () => {
-    // 4001: +3% flee (220 * 0.03 = 6.6) + 2% critChance (180 * 0.02 = 3.6) = 10.2 -> 10
+  it('護盾觸發計入單卡與插槽分數，延長冷卻會降低分數', () => {
+    const poring = CARD_CATALOG[4001]!;
+    const bonus = poring.bonuses[0]!;
+    const slower = { ...bonus, proc: { ...bonus.proc!, cooldownMs: 12000 } };
+    expect(scoreCard({ ...poring, bonuses: [slower] }, 'swordsman')).toBeLessThan(10);
     expect(scoreCard(4001, 'swordsman')).toBe(10);
     expect(scoreCardSlots([4001, null, 4001], 'swordsman')).toBe(20);
   });

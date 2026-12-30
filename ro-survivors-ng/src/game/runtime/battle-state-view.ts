@@ -37,7 +37,7 @@ type BattleStateView = Pick<BattleSimulationContext,
   | 'playerX' | 'playerY' | 'projectileTargetsRules' | 'projectiles' | 'revivesUsed' | 'shield'
   | 'skillAtomsRules' | 'skillLevelAffixRules' | 'skills'
   | 'stageMixPoolRules' | 'nativeEncounterRules' | 'stageRampRules' | 'stats' | 'storyActor' | 'summary' | 'toItemKeyedRunItems'
-  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'cardProcs'
   | 'toPublicRunItemSlots' | 'vendingMachines' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules'
   | 'zones'
 >;
@@ -159,7 +159,7 @@ export function getState(this: BattleStateView): BattleState {
     ...(this.stageMixPoolRules && { stageMixPoolRules: true as const }),
     ...(this.gearEffectRules && { gearEffectRules: this.gearEffectRules }),
     ...(this.gearEffectIds.length > 0 && { gearEffectIds: this.gearEffectIds }),
-    ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0) && { gearEffectState: this.gearEffectState }),
+    ...((this.gearEffectIds.length > 0 || this.gearTriggers.length > 0 || this.cardProcs.length > 0) && { gearEffectState: this.gearEffectState }),
     ...(this.nativeEncounterRules && { nativeEncounterRules: true as const }),
     ...(this.monsterScalingRules && { monsterScalingRules: true as const }),
     ...(this.projectileTargetsRules && { projectileTargetsRules: true as const }),

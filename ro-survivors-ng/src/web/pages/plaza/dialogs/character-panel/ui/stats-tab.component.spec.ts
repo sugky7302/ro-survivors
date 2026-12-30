@@ -150,7 +150,7 @@ describe('素質名稱的加成提示', () => {
     },
   );
 
-  describe.each([false, true])('探索者套裝與金幣卡片啟用 %s', (withRewards) => {
+  describe.each([false, true])('探索者套裝與擊殺追擊卡片啟用 %s', (withRewards) => {
     it.each([
       [1, 0, 0.3, 0.2],
       [16, 0, 4.8, 3.2],
@@ -177,7 +177,7 @@ describe('素質名稱的加成提示', () => {
 
         expect(tab.primaryRows().find(row => row.stat === 'luk')?.equipBonus).toBe(gearLuk);
         const values = [...root.querySelectorAll('#cp-derived .stat-group:last-child dd')].map(row => row.textContent?.trim());
-        const goldText = `+${(gold + (withRewards ? 25 : 0)).toFixed(1)}%`;
+        const goldText = `+${(gold + (withRewards ? 10 : 0)).toFixed(1)}%`;
         const discoveryText = `+${(discovery + (withRewards ? 5 : 0)).toFixed(1)}%`;
         expect(values).toEqual(['+0%', goldText, discoveryText]);
         const lines = tab.primaryRows().find(row => row.stat === 'luk')!.tooltip.body!.lines!;

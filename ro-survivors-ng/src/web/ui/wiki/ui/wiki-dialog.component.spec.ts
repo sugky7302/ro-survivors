@@ -552,5 +552,5 @@ it('狩獵卡片依魔物列出來源，關閉擴充後保留密穴的共用卡�
   const dungeonFly = wiki.page.querySelector('[data-card-id="4115"]')!;
   expect(dungeonFly.textContent).toContain('吉芬地下密穴');
   expect(dungeonFly.textContent).not.toContain('迷宮');
-  expect(wiki.page.querySelector('[data-card-id="4142"]')?.textContent).toContain('ASPD +2');
+  expect(wiki.page.querySelector('[data-card-id="4142"]')?.textContent).toContain('主動技能的剩餘冷卻縮短');
 });

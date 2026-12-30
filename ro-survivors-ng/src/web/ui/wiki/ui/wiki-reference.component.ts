@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import {
-  CARD_CATALOG, getCardArtworkPath, getOriginalCardExpandedStatusInflicts,
+  CARD_CATALOG, collectCardBonusTexts, getCardArtworkPath, getOriginalCardExpandedStatusInflicts,
   isExpandedCard, listExpandedCards, type CardCompoundSlot, EQUIPMENT_SLOTS, GearSlotKind,
 } from '@game/items';
 import { buildKeyedGearAffixLines, formatGearAffixLine, equipmentGroupId } from '@web/ui/item';
@@ -286,13 +286,7 @@ export class WikiReferenceComponent {
           .sort((a, b) => a.id - b.id)
           .map((card) => {
             const displayName = this.i18n.translate(card.englishName ?? card.name);
-            const parts = [
-              ...card.bonuses.map((_, index) => this.i18n.translate(`wiki.card.${card.id}.bonuses.${index}`)),
-              ...(card.attackModifiers ?? []).map((m, index) => m.text ? this.i18n.translate(`wiki.card.${card.id}.attackModifiers.${index}`) : ''),
-              ...(card.defenseModifiers ?? []).map((m, index) => m.text ? this.i18n.translate(`wiki.card.${card.id}.defenseModifiers.${index}`) : ''),
-              ...(card.statusInflicts ?? []).map((m, index) => m.text ? this.i18n.translate(`wiki.card.${card.id}.statusInflicts.${index}`) : ''),
-              ...(card.statusOnHitTaken ?? []).map((m, index) => m.text ? this.i18n.translate(`wiki.card.${card.id}.statusOnHitTaken.${index}`) : ''),
-            ].filter(Boolean);
+            const parts = collectCardBonusTexts(card).map(key => this.i18n.translate(key));
             const drops = cardDrops.get(card.id) ?? [];
             const stageIndices = [...new Set(drops.map((d) => d.stageIndex))].sort((a, b) => a - b);
             const stageDrops = stageIndices.map((stageIndex) => {

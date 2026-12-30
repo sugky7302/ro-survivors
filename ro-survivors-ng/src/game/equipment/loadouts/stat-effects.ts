@@ -25,7 +25,6 @@ export function previewStatEffects(character: Character, stash: AccountStash) {
   return {
     summary: summarizeLoadoutStats(computed),
     discovery: { ...discovery, luk: stats.luk, luck, set: stats.luckDiscoveryBonus - luck, cap: FIELD_GEAR_DISCOVERY_CAP },
-    giantWhisper: Boolean(derived.ext['giantWhisper']),
     hpRegen: Boolean(stats.regenPct5),
     skills: new Set(pool.map(skill => skill.id)),
     scaling: new Set(pool.map(skill => secondaryScaling[skill.id])),

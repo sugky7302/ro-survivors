@@ -2,6 +2,7 @@ import { MageDrillComponent } from './mage-drill.component';
 import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import { ChangeDetectionStrategy, Component, HostListener, ViewChild, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { damageSourceKey } from '@game/skills';
 import { getJob, jobTranslationKey } from '@game/jobs';
 import { TrainingToolsComponent } from '@web/ui/training-tools';
 import { BattlePhase, type BattleState } from '@game';
@@ -14,7 +15,7 @@ import { ArenaPanelClock, buildHudView, buildStatView } from '@web/ui/arena-pane
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { readPracticeConfig } from '../api/read-practice-config';
 import {
-  CHEAT_USAGE, getActiveSkillSpec, parseCheatCommand, PRACTICE_COMMANDS, practiceBattleConfig, practiceCommand, practiceIntent,
+  CHEAT_USAGE, parseCheatCommand, PRACTICE_COMMANDS, practiceBattleConfig, practiceCommand, practiceIntent,
   practiceStats, type BattleSimulator, type PracticeConfig, type TrainingIntent,
 } from '@game/stages';
 import { TrainingHitLog } from '../model/training-hit-log';
@@ -180,7 +181,7 @@ export class TrainingGroundPage {
 
   /** 傷害來源的顯示名稱鍵。 */
   protected skillName(skillId: string): string {
-    return getActiveSkillSpec(skillId)?.name ?? skillId;
+    return damageSourceKey(skillId);
   }
 
   /** 剩餘時間的分秒格式。 */

@@ -1,4 +1,7 @@
 {
+  "cardBurst": {
+    "name": "Card burst"
+  },
   "timing": {
     "title": "Expedition timing preview",
     "attack": "Attack interval",
