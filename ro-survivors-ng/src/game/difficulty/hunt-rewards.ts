@@ -1,6 +1,6 @@
 import { HUNT_PRESETS, HUNT_CAPS, DIFFICULTY_SLIDERS, TIER3_MODIFIERS, TIER3_MODIFIER_MIN_STAGE_TIER, TIER3_MODIFIER_STEP_BONUS } from './difficulty.catalog';
 import { HuntLevel, type Tier3ModifierKey } from './difficulty.constants';
-import { calculateBaseRewardMult } from './difficulty.rules';
+import { calculateBaseRewardMult, clearTier3Modifiers } from './difficulty.rules';
 import type { DifficultyConfig } from './difficulty.types';
 
 const FIELD_TABLES = {
@@ -12,19 +12,32 @@ export function fieldTable(level: HuntLevel = 'normal') {
   return FIELD_TABLES[level];
 }
 
-export const HUNT_LEVELS = Object.keys(HUNT_PRESETS) as (keyof typeof HUNT_PRESETS)[];
+// 快照需按當時的五項倍率辨識，不能只查詢目前開放的選項。
+const SAVED_LEVELS = Object.keys(HUNT_PRESETS) as (keyof typeof HUNT_PRESETS)[];
+
+/** 新局僅提供四種難度。地獄沿用原先最高難度的識別碼、掉落表與怪物等級。 */
+export const HUNT_LEVELS = [HuntLevel.Normal, HuntLevel.Hard, HuntLevel.Nightmare, HuntLevel.Hell6] as const;
+export const OATH_LEVEL = HuntLevel.Hell6;
 export { HUNT_CAPS };
 
 /** 只替換敵人強度，保留倍速、選卡、累積升級及合法的追加規則。 */
-export function applyHuntLevel(config: DifficultyConfig, level: keyof typeof HUNT_PRESETS): DifficultyConfig {
-  return { ...config, ...HUNT_PRESETS[level], easy: 0 };
+export function applyHuntLevel(config: DifficultyConfig, level: (typeof HUNT_LEVELS)[number]): DifficultyConfig {
+  const next = { ...config, ...HUNT_PRESETS[level], easy: 0 } as const;
+  return level === OATH_LEVEL ? next : clearTier3Modifiers(next);
 }
 
 /** 透過實際滑桿值辨認預設。舊設定不需升版，也不會被四捨五入到最近一級。 */
 export function huntLevel(config: DifficultyConfig): HuntLevel {
   if (config.easy) return HuntLevel.Custom;
-  return HUNT_LEVELS.find(level => DIFFICULTY_SLIDERS.every(({ key }) =>
+  return SAVED_LEVELS.find(level => DIFFICULTY_SLIDERS.every(({ key }) =>
     HUNT_PRESETS[level][key] === config[key])) ?? HuntLevel.Custom;
+}
+
+/** 將舊偏好轉成新局可用的難度。簡易與自訂回到普通，舊地獄各級統一為地獄。 */
+export function huntPreference(config: DifficultyConfig): DifficultyConfig {
+  const level = huntLevel(config);
+  if (level === HuntLevel.Custom) return applyHuntLevel(config, HuntLevel.Normal);
+  return applyHuntLevel(config, HUNT_LEVELS.find(current => current === level) ?? HuntLevel.Hell6);
 }
 
 /** 依目錄順序取得勾選項目，讓快照能檢查重複或偽造的規則。 */

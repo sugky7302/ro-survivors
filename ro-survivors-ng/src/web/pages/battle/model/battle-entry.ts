@@ -12,11 +12,11 @@ import type { StoragePort } from '@web/adapters/storage';
 import { type BattleInitConfig, prepareExpedition, RunMode } from '@game/stages';
 export { battleRewards } from '@game/stages';
 
-/** 取得戰鬥設定。穿戴的裝備等待升階選詞時拒絕入場。 */
+/** 取得戰鬥設定。僅限隔離的開發試玩路由可指定 talentTrial。待選升階詞時拒絕入場。 */
 export function battleConfig(
   storage: StoragePort, roster: readonly CharacterV1[], saved: CharacterV1,
   stageId: string, difficulty: DifficultyConfig, useIncense: boolean, resuming: boolean,
-  towerStartFloor?: number, mode: RunMode = RunMode.Expedition,
+  towerStartFloor?: number, mode: RunMode = RunMode.Expedition, options: { talentTrial?: boolean } = {},
 ): BattleInitConfig | null {
   // 重播可讀取舊倉庫和資格。遷移資料只留在這次入場，不寫回帳號。
   const source: StoragePort = mode !== RunMode.Expedition ? {
@@ -27,7 +27,7 @@ export function battleConfig(
   const protectedRoster = preserveStageGearAccess(source, roster, stash);
   const character = normalizeCharacter(protectedRoster.find(({ id }) => id === saved.id) ?? saved);
   return prepareExpedition({
-    character, stash, stageId, difficulty, useIncense, resuming, towerStartFloor,
+    character, stash, stageId, difficulty, useIncense, resuming, towerStartFloor, talentTrial: options.talentTrial,
     gearScore: computeCharacterGearScore(character, stash),
     expandedContent: readExpandedContentSetting(source),
     achievements: normalizeAchievements(

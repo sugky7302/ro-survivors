@@ -10,16 +10,36 @@ test('首次取得計入失敗整局與局內出現時刻，無來源不可報�
   assert.throws(() => firstDropSeconds([[]], 100));
 });
 
-test('報表涵蓋全部有效組合，抽查首領、共圖入口和地獄六封頂', () => {
+test('所有出征關卡只列四種難度，且只有高階地獄提供誓約', () => {
+  const stages = Map.groupBy([...profiles()], ([entry]) => entry.stageId);
+  assert.equal(stages.size, 20);
+  for (const [stage, cases] of stages) {
+    const expected = [['normal', 0], ['hard', 0], ['nightmare', 0], ['hell6', 0]];
+    if (cases[0][0].gate.tier >= 3) {
+      for (let count = 1; count <= 4; count++) expected.push(['hell6', count]);
+    }
+    assert.deepEqual(cases.map(([, level, count]) => [level, count]), expected, stage);
+  }
+});
+
+test('舊報表保留有效組合，抽查首領、共圖入口和地獄封頂', () => {
   const file = new URL('../../docs/battle-fsd-split/T65.4-HUNTS.tsv', import.meta.url);
-  const [header, ...lines] = readFileSync(file, 'utf8').trimEnd().split('\n');
-  const cases = [...profiles()];
-  assert.equal(cases.length, 504);
-  assert.equal(lines.length, cases.length);
-  for (const [i, args] of cases.entries()) {
+  const [header, ...archive] = readFileSync(file, 'utf8').trimEnd().split('\n');
+  // 歷史報表包含已停用的地獄分級及低難度誓約。僅比對仍可出征的列。
+  const lines = archive.filter(line => {
+    const [, level, count] = line.split('\t');
+    return level === 'hell6' || (['normal', 'hard', 'nightmare'].includes(level) && count === '0');
+  });
+  const cases = new Map([...profiles()].map(args => {
     const [entry, level, count] = args;
-    const fields = lines[i].split('\t');
-    assert.deepEqual(fields.slice(0, 3), [entry.stageId, level, String(count)]);
+    return [[entry.stageId, level, count].join('\t'), args];
+  }));
+  assert.equal(lines.length, 104);
+  for (const line of lines) {
+    const fields = line.split('\t');
+    const args = cases.get(fields.slice(0, 3).join('\t'));
+    assert.ok(args, line);
+    const [entry, level, count] = args;
     assert.ok(Number(fields.at(-1)) > 0);
     if (level === 'normal' && count === 0 || entry.stageId === 'geffen' && level === 'hell6' && count === 4) {
       const row = measure(...args);

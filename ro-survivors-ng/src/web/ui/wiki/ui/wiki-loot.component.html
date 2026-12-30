@@ -59,12 +59,12 @@
   </section>
   <section class="stg-sec wk-box">
     <h4 class="box-title">{{ 'wiki.guide.difficulty' | translate }}</h4>
-    <p class="wk-p">{{ 'wiki.guide.beforeLeavingYouCanRaiseTheDifficultyEachSlid' | translate }}</p>
+    <p class="wk-p">{{ 'wiki.guide.huntDifficulty' | translate }}</p>
     <div class="wk-table-wrap"><table class="wk-table">
-      <thead><tr><th>{{ 'wiki.guide.control' | translate }}</th><th>{{ difficultyRangeKey | translate }}</th><th>{{ 'wiki.guide.extraLootAtMax' | translate }}</th></tr></thead>
+      <thead><tr><th>{{ 'wiki.guide.difficulty' | translate }}</th><th>{{ 'stage.hunt.base' | translate }}</th></tr></thead>
       <tbody>
-        @for (row of difficulties; track row.key) {
-          <tr><td>{{ row.name | translate }}</td><td>×{{ number(row.min, 2) }} – ×{{ number(row.soloMax, 2) }}</td><td>+{{ number(row.loot * 100) }}%</td></tr>
+        @for (row of difficulties; track row.level) {
+          <tr><td>{{ ('stage.hunt.' + row.level) | translate }}</td><td>×{{ number(row.base, 2) }}</td></tr>
         }
       </tbody>
     </table></div>

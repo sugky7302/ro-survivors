@@ -11,7 +11,7 @@ const { evaluateWorldEntry } = game('stages/world-map.rules');
 const { listWorldEntries, getWorldEntryForStage } = game('stages/world-map.catalog');
 const { getMonster } = game('monsters/monsters.rules');
 const { prepareHunt } = game('modes/expedition/hunt');
-const { HUNT_LEVELS, applyHuntLevel, DEFAULT_DIFFICULTY, TIER3_MODIFIERS } = game('difficulty/index');
+const { HUNT_LEVELS, OATH_LEVEL, applyHuntLevel, DEFAULT_DIFFICULTY, TIER3_MODIFIERS } = game('difficulty/index');
 const { huntPool, huntChance, listHuntSources } = game('loot/hunt-drops');
 const { gearRollChances, rollMonsterDeathDrops, rollDroppedGearInstance } = game('loot/loot-system');
 const { createWaveSpawnerState, resolveStageScript, tickWaveSpawner } = game('spawning/wave-spawner');
@@ -146,7 +146,7 @@ export function measure(entry, level, count) {
 /** 逐區列出全部難度與有效規則數，避免輸出順序受地圖排序影響。 */
 export function* profiles() {
   for (const entry of entries) for (const level of HUNT_LEVELS) {
-    const max = entry.gate.tier >= 3 ? TIER3_MODIFIERS.length : 0;
+    const max = level === OATH_LEVEL && entry.gate.tier >= 3 ? TIER3_MODIFIERS.length : 0;
     for (let count = 0; count <= max; count++) yield [entry, level, count];
   }
 }

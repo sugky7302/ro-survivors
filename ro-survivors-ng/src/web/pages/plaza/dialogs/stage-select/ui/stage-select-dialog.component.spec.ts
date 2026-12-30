@@ -475,7 +475,7 @@ it('吉芬狩獵不必先通關普隆德拉城堡故事，通關並結算後仍�
   expect(launch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stageId: 'geffen', isStory: false }));
 });
 
-it('E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴', () => {
+it('E2 出發保存累積升級與難度，並清除低階關卡的誓約', () => {
   const { fixture, click, root, storage } = setup();
   const launch = vi.fn();
   fixture.componentInstance.launched.subscribe(launch);
@@ -487,11 +487,12 @@ it('E2 出發保存 bank 與 easy，並清除低階關卡隱藏的 Tier 3 詞綴
   click('[data-action="confirm"]');
   expect(JSON.parse(storage.get(DIFFICULTY_STORAGE_KEY)!)).toMatchObject({ bank: 1, bossUp: 0, totem: 0 });
   click('[data-action="depart"]');
-  click('[data-flag="easy"]');
+  expect(root.querySelector('[data-flag="easy"]')).toBeNull();
+  click('[data-level="nightmare"]');
   click('[data-action="confirm"]');
-  expect(TestBed.inject(DifficultyRepository).load()).toMatchObject({ bank: 1, easy: 1, count: 2.5, events: 2 });
+  expect(TestBed.inject(DifficultyRepository).load()).toMatchObject({ bank: 1, easy: 0, count: 1.5, events: 1.25 });
   expect(launch).toHaveBeenLastCalledWith(expect.objectContaining({
-    stageId: 'prontera', difficulty: expect.objectContaining({ bank: 1, easy: 1, bossUp: 0, count: 2.5 }),
+    stageId: 'prontera', difficulty: expect.objectContaining({ bank: 1, easy: 0, bossUp: 0, count: 1.5 }),
   }));
 });
 

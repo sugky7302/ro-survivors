@@ -2,8 +2,7 @@ import { RoItemIconDirective } from '@web/ui/controls';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ACHIEVEMENT_PERKS } from '@game/inventory';
 import {
-  DEFAULT_DIFFICULTY, DIFFICULTY_SLIDERS, calculateBaseRewardMult, normalizeDifficulty,
-  type DifficultySliderKey,
+  DEFAULT_DIFFICULTY, HUNT_LEVELS, applyHuntLevel, calculateBaseRewardMult,
 } from '@game/stages';
 import {
   REFINE_ORE_IDS, REFINE_SUCCESS_RATES, getRefineMultiplier, getRefineOreId, getRefineSuccessRate,
@@ -16,11 +15,6 @@ import { gearAffixes, gearSlots, runRhythm } from '../model/wiki-loot';
 
 const GEAR_DROP_OVERVIEW = 'wiki.guide.gearDropsFromMonstersEachOneSRoDropsAndBelong';
 const GEAR_PICKUP = 'wiki.guide.duringTheRunWhatAMonsterDropsFallsOnTheGround';
-
-const DIFFICULTY_NAMES: Record<DifficultySliderKey, string> = {
-  count: 'wiki.guide.numberOfEnemies', damage: 'wiki.guide.enemyDamage', hp: 'wiki.guide.enemyHealth',
-  speed: 'wiki.guide.enemySpeed', events: 'wiki.guide.numberOfEvents',
-};
 
 const ITEM_GROUPS = [
   { slot: 'potion', title: 'wiki.guide.potion' },
@@ -42,7 +36,6 @@ export class WikiLootComponent {
   private readonly i18n = inject(TranslateService);
 
   readonly section = input.required<'run' | 'gear'>();
-  protected readonly difficultyRangeKey = 'wiki.guide.range';
   protected readonly gearSlots = gearSlots;
   protected readonly gearAffixes = gearAffixes;
   protected readonly gearDropOverview = computed(() => {
@@ -72,9 +65,8 @@ export class WikiLootComponent {
       : 'wiki.guide.orideconWeaponsEluniumOthers';
     return { level, ore, rate: getRefineSuccessRate(level), total: getRefineMultiplier(level) };
   });
-  protected readonly difficulties = DIFFICULTY_SLIDERS.map((slider) => ({
-    ...slider, name: DIFFICULTY_NAMES[slider.key],
-    loot: calculateBaseRewardMult(normalizeDifficulty({ ...DEFAULT_DIFFICULTY, [slider.key]: slider.soloMax })) - 1,
+  protected readonly difficulties = HUNT_LEVELS.map(level => ({
+    level, base: calculateBaseRewardMult(applyHuntLevel(DEFAULT_DIFFICULTY, level)),
   }));
   protected readonly autoArgs = computed(() => ({
     0: this.i18n.translate('wiki.guide.autoSkills'), 1: this.i18n.translate('wiki.guide.autoChests'),
@@ -103,6 +95,7 @@ export class WikiLootComponent {
     return resolveAssetUrl(path, this.assets.base());
   }
 
+  /** 按介面語系格式化數值，倍率最多保留指定的小數位數。 */
   protected number(value: number, digits = 0): string {
     return value.toLocaleString(formatLocale(this.i18n.locale(), 'interface'), { maximumFractionDigits: digits });
   }

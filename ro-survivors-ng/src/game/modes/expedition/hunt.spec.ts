@@ -2,8 +2,9 @@ import { createFullTransferSave, previewTransferSave, readTransferSave } from '.
 import { expect, it } from 'vitest';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats } from '../../characters';
 import {
-  DEFAULT_DIFFICULTY, HUNT_LEVELS, HuntLevel, applyHuntLevel, huntLevel, huntRewards, normalizeDifficulty,
+  DEFAULT_DIFFICULTY, HUNT_LEVELS, HuntLevel, applyHuntLevel, fieldTable, huntLevel, huntRewards, normalizeDifficulty,
 } from '../../difficulty';
+import { HUNT_PRESETS } from '../../difficulty/difficulty.catalog';
 import { normalizeAccountStash } from '../../inventory/account-stash';
 import { decodeRunSnapshot, encodeRunSnapshot, isRunSnapshotV1 } from '../../saves/run-session';
 import { getWorldEntryForStage } from '../../stages/world-map.catalog';
@@ -20,8 +21,8 @@ const options = { seed: 731, debugEvents: true, walkGrid: null, isWalkable: () =
 const config = { character, stash, stageId: 'prontera', difficulty: DEFAULT_DIFFICULTY,
   expandedContent: false, resuming: false, gearScore: 0 };
 
-it('九級預設皆可往返五項滑桿，普通為一倍，倍速不影響獎勵', () => {
-  expect(HUNT_LEVELS).toEqual(['normal', 'hard', 'nightmare', 'hell1', 'hell2', 'hell3', 'hell4', 'hell5', 'hell6']);
+it('四種預設皆可往返五項滑桿，普通為一倍，倍速不影響獎勵', () => {
+  expect(HUNT_LEVELS).toEqual(['normal', 'hard', 'nightmare', 'hell6']);
   let previous = 0;
   for (const level of HUNT_LEVELS) {
     const current = applyHuntLevel({ ...DEFAULT_DIFFICULTY, pick: 2, bank: 1 }, level);
@@ -40,6 +41,9 @@ it('正式入場拒絕無效規則，啟用四項時各自封頂', () => {
   const hard = { ...applyHuntLevel(DEFAULT_DIFFICULTY, HuntLevel.Hell6), bossUp: 1, revenge: 1, caster: 1, totem: 1 } as const;
   expect(prepareExpedition({ ...config, difficulty: hard })).toBeNull();
   expect(prepareHunt(entry, { ...hard, easy: 1 })).toBeNull();
+  expect(prepareHunt(entry, { ...DEFAULT_DIFFICULTY, easy: 1 })).toBeNull();
+  expect(prepareHunt(entry, { ...DEFAULT_DIFFICULTY, speed: 1.13 })).toBeNull();
+  expect(prepareHunt(entry, { ...DEFAULT_DIFFICULTY, revenge: 1 })).toBeNull();
   expect(prepareHunt(entry, { ...hard, hp: 99 })).toBeNull();
   expect(huntRewards(hard, 3, false).bonus).toBeCloseTo(0.6);
   expect(prepareHunt(entry, hard)?.rewards).toMatchObject({
@@ -48,14 +52,14 @@ it('正式入場拒絕無效規則，啟用四項時各自封頂', () => {
 });
 
 it('實際開局保存入口與亂數，跨偏好續玩不重抽，過新或重複規則快照被拒絕', () => {
-  const difficulty = { ...applyHuntLevel(DEFAULT_DIFFICULTY, HuntLevel.Hell2), revenge: 1, pace: 3 } as const;
+  const difficulty = { ...applyHuntLevel(DEFAULT_DIFFICULTY, HuntLevel.Hell6), revenge: 1, pace: 3 } as const;
   const init = { ...config, stageId: entry.stageId, difficulty, hunt: prepareHunt(entry, difficulty)! };
   const original = startExpedition(init, options);
   original.simulator.step(16, { moveX: 0, moveY: 0 });
   const snap = original.simulator.toSnapshot(100);
   const { selection } = snap.hunt!;
   expect(selection).toMatchObject({ entryId: 'hunt_geffen', regionId: 'geffen', floorId: 'field',
-    stageId: 'geffen', level: 'hell2', modifiers: ['revenge'] });
+    stageId: 'geffen', level: 'hell6', modifiers: ['revenge'] });
   const decoded = decodeRunSnapshot(encodeRunSnapshot(snap))!;
   expect(decoded.hunt).toEqual(snap.hunt);
   const restored = startExpedition({ ...init, difficulty: DEFAULT_DIFFICULTY, hunt: undefined }, { ...options, seed: 9 }, decoded);
@@ -67,6 +71,38 @@ it('實際開局保存入口與亂數，跨偏好續玩不重抽，過新或重�
   expect(isRunSnapshotV1({ ...snap, hunt: { ...snap.hunt, rng: undefined } })).toBe(false);
   const old = startExpedition(init, options, { ...decoded, hunt: undefined });
   expect(old.simulator.toSnapshot(102).hunt).toBeUndefined();
+});
+
+it('舊地獄與自訂快照保留原始倍率、誓約及掉落表，但不能當作新局設定', () => {
+  const init = { ...config, stageId: entry.stageId, hunt: prepareHunt(entry, DEFAULT_DIFFICULTY)! };
+  const snapshot = startExpedition(init, options).simulator.toSnapshot(100);
+  const original = snapshot.hunt!;
+  const tables = [['hell1', 3], ['hell2', 3], ['hell3', 3], ['hell4', 4], ['hell5', 4], ['custom', 1]] as const;
+  for (const [level, table] of tables) {
+    const preset = level === 'custom' ? { ...DEFAULT_DIFFICULTY, speed: 1.13 } : HUNT_PRESETS[level];
+    const difficulty = { ...preset, revenge: 1, pace: 3 } as const;
+    expect(prepareHunt(entry, difficulty)).toBeNull();
+    const selection: typeof original.selection = { ...original.selection, level, modifiers: ['revenge'] };
+    const hunt = { ...original, selection };
+    const decoded = decodeRunSnapshot(encodeRunSnapshot({ ...snapshot, difficulty, hunt }))!;
+    const run = startExpedition({ ...init, hunt: undefined }, options, decoded);
+    const saved = run.simulator.toSnapshot(101);
+    expect(saved.hunt).toEqual(hunt);
+    expect(saved.difficulty).toMatchObject(difficulty);
+    expect(fieldTable(saved.hunt!.selection.level)).toBe(table);
+    const wrongLevel = { ...hunt, selection: { ...selection, level: 'hell6' } };
+    expect(isRunSnapshotV1({ ...snapshot, difficulty, hunt: wrongLevel })).toBe(false);
+  }
+});
+
+it('隔離的職業試玩沿用指定強度，正式出征不能用同一組自訂設定', () => {
+  const difficulty = { count: 2.6, damage: 1.2, hp: 2.5, speed: 1.25, events: 1.4 };
+  const input = { ...config, difficulty, stageId: 'byalan', gearScore: 999,
+    character: { ...character, level: 90, jobLevel: 30, promotion: 'knight' as const } };
+  expect(prepareExpedition(input)).toBeNull();
+  expect(prepareExpedition({ ...input, talentTrial: true })).toMatchObject({
+    difficulty, hunt: { selection: { level: HuntLevel.Custom } },
+  });
 });
 
 it('新手狩獵透過正式入口鎖定難度，續玩不沿用這次偏好', () => {

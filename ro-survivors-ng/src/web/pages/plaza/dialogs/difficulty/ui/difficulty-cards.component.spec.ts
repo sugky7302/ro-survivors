@@ -6,7 +6,7 @@ import { DifficultyCardsComponent } from './difficulty-cards.component';
 
 useLocaleFixtures();
 
-it('九級難度與誓約分組，僅地獄 6 可勾選誓約，離開後清除勾選', async () => {
+it('四種難度與誓約分組，僅地獄 可勾選誓約，離開後清除勾選', async () => {
   const locale = TestBed.inject(TranslateService);
   await locale.preloadDomains(['settings', 'stage']);
   await locale.setLocale('zh-TW');
@@ -21,7 +21,8 @@ it('九級難度與誓約分組，僅地獄 6 可勾選誓約，離開後清除�
 
   levels.querySelector<HTMLButtonElement>('[data-level="hell6"]')!.click();
   fixture.detectChanges();
-  expect(levels.querySelectorAll('[role="radio"]')).toHaveLength(9);
+  expect([...levels.querySelectorAll('[role="radio"] strong')].map(node => node.textContent))
+    .toEqual(['普通', '困難', '噩夢', '地獄']);
   expect(oaths!.querySelectorAll('input[type="checkbox"]:enabled')).toHaveLength(4);
   const boss = oaths!.querySelector<HTMLInputElement>('[data-rule="bossUp"]')!;
   boss.click();
@@ -35,7 +36,7 @@ it('九級難度與誓約分組，僅地獄 6 可勾選誓約，離開後清除�
   expect(fixture.componentInstance.config().bossUp).toBe(0);
 });
 
-it('地獄 6 勾選三項誓約時，摘要分別顯示封頂獎勵與未封頂的計算結果', async () => {
+it('地獄 勾選三項誓約時，摘要分別顯示封頂獎勵與未封頂的計算結果', async () => {
   const locale = TestBed.inject(TranslateService);
   await locale.preloadDomains(['settings', 'stage']);
   await locale.setLocale('zh-TW');

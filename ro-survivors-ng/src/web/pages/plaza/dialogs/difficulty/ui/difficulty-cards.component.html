@@ -1,6 +1,6 @@
 @if (oathSummary(); as summary) {
   <output>
-    <strong>{{ 'stage.hunt.hell6' | translate }}　✓ {{ 'stage.difficulty.chosen' | translate }}</strong>
+    <strong>{{ ('stage.hunt.' + summary.level) | translate }}　✓ {{ 'stage.difficulty.chosen' | translate }}</strong>
     @if (summary.capped) { <b class="cap">{{ 'stage.hunt.capped' | translate }}</b> }
     <span>{{ 'stage.hunt.exp' | translate }} <b>×{{ summary.exp.toFixed(2) }}</b></span>
     <span>{{ 'stage.hunt.treasure' | translate }} <b>×{{ summary.gear.toFixed(2) }}</b></span>

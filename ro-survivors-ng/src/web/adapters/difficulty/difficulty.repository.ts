@@ -4,7 +4,7 @@
 
 import { inject, Injectable } from '@angular/core';
 import {
-  DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY, normalizeDifficulty, type DifficultyConfig,
+  DEFAULT_DIFFICULTY, DIFFICULTY_STORAGE_KEY, huntPreference, normalizeDifficulty, type DifficultyConfig,
 } from '@game/stages';
 import { LOCAL_STORAGE_PORT, readJsonRecord } from '@web/adapters/storage';
 
@@ -13,15 +13,21 @@ import { LOCAL_STORAGE_PORT, readJsonRecord } from '@web/adapters/storage';
 export class DifficultyRepository {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
 
-  /** 讀取並正規化本機難度設定（單機模式預設開放 soloMax 與倍速） */
-  load(solo: boolean = true): DifficultyConfig {
-    const raw = readJsonRecord(this.storage, DIFFICULTY_STORAGE_KEY);
-    return normalizeDifficulty(raw, solo);
+  /** 讀取開發試玩在記憶體指定的強度。正式出征需改用 load 套用目前的難度選項。 */
+  loadTrial(): DifficultyConfig {
+    return normalizeDifficulty(readJsonRecord(this.storage, DIFFICULTY_STORAGE_KEY));
   }
 
-  /** 正規化後寫入本機儲存 */
+  /** 讀取新局偏好。僅在記憶體轉換舊設定，不修改存檔或未完成的場次。 */
+  load(solo: boolean = true): DifficultyConfig {
+    const normalized = normalizeDifficulty(readJsonRecord(this.storage, DIFFICULTY_STORAGE_KEY), solo);
+    return solo ? huntPreference(normalized) : normalized;
+  }
+
+  /** 儲存合法的出征偏好，非單機模式仍遵守較低的倍率上限。 */
   save(config: DifficultyConfig, solo: boolean = true): DifficultyConfig {
-    const normalized = normalizeDifficulty(config as unknown as Record<string, unknown>, solo);
+    const settings = normalizeDifficulty({ ...config }, solo);
+    const normalized = solo ? huntPreference(settings) : settings;
     this.storage.write(DIFFICULTY_STORAGE_KEY, JSON.stringify(normalized));
     return normalized;
   }

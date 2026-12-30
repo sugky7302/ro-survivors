@@ -19,6 +19,6 @@ export const TIER3_MODIFIER_MIN_STAGE_TIER = settings.tier3MinStageTier;
 export const EASY_MODE_REWARD_FACTOR = settings.easyRewardFactor;
 export const DIFFICULTY_BANK_CAP = settings.bankCap;
 
-/** 九級狩獵難度採用與舊設定相同的五項倍率。 */
+/** 保留所有舊倍率供續玩辨識。新局選項由 HUNT_LEVELS 限制。 */
 export const HUNT_PRESETS = data.huntLevels;
 export const HUNT_CAPS = data.huntCaps;
