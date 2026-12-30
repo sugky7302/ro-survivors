@@ -1,0 +1,214 @@
+import type { SkillHitContext } from '../skills/skill-execution-host';
+import type { SkillAtomImpactHost } from '../skills/skill-atom-types';
+import { activeSkillTiming, createRuntimeSkillSlot, executeActiveSkill, getActiveSkillSpec, tickSkillSlot,
+  type RuntimeSkillSlot, type SkillExecutionHost } from '../skills/skill-executor';
+
+/** 保存一招已解析的軌道配置。數量含技能原生目標與連發，裝備另由原有施放流程處理。 */
+export interface RoomTrackSkill {
+  readonly id: string;
+  readonly level: number;
+  readonly extraCount: number;
+  readonly extraTargets: number;
+  readonly extraBurst: number;
+  readonly burst: number;
+  readonly area: number;
+  readonly cooldownFactor: number;
+  /** 同列正左方技能的識別碼。只有緊鄰的前一招可啟動此技能。 */
+  readonly afterHit?: string;
+  readonly awakening?: 'echo' | 'rapid';
+}
+
+/** 以本局普攻槽區分場次。收起的技能保留原物件，移回時沿用詠唱與冷卻。 */
+interface TrackState {
+  readonly slots: Map<string, RuntimeSkillSlot>;
+  readonly loadout: Map<RuntimeSkillSlot, RoomTrackSkill>;
+  readonly next: Map<RuntimeSkillSlot, RuntimeSkillSlot>;
+}
+
+const sessions = new WeakMap<RuntimeSkillSlot, TrackState>();
+
+/** 以軌道順序替換房間試玩的主動技能。保留開局能力，每招最多保留一份計時狀態。 */
+export function setRoomTracks(
+  this: { skills: RuntimeSkillSlot[]; config: { roomTrial?: true } }, skills: readonly RoomTrackSkill[],
+): void {
+  const basic = this.skills.find(slot => slot.isBasic);
+  if (!this.config.roomTrial || !basic) return;
+  const state: TrackState = sessions.get(basic) ?? { slots: new Map(), loadout: new Map(), next: new Map() };
+  sessions.set(basic, state);
+  const initial = this.skills.filter(slot => !state.loadout.has(slot));
+  const active = [...initial];
+  state.loadout.clear();
+  state.next.clear();
+  for (const skill of skills) {
+    const spec = getActiveSkillSpec(skill.id);
+    if (!spec || spec.tags.includes('basic') || active.some(slot => slot.id === skill.id)) continue;
+    let slot = state.slots.get(skill.id);
+    if (!slot) {
+      slot = createRuntimeSkillSlot(skill.id, false);
+      slot.readyOnLearn = true;
+      if (skill.afterHit) slot.cooldownMs = 0;
+      state.slots.set(skill.id, slot);
+    }
+    slot.level = skill.level;
+    slot.mods = {
+      ...slot.mods,
+      count: skill.extraCount,
+      targets: skill.extraTargets,
+      area: skill.area,
+      effect: spec.isBolt || skill.id === 'soul_strike' ? skill.extraBurst : 0,
+    };
+    const previous = active.at(-1);
+    // 只將已處理的前一格接到新格。重複技能已排除，無法回到較早的節點。
+    const linked = previous && state.loadout.has(previous) && previous.id === skill.afterHit;
+    if (linked) state.next.set(previous, slot);
+    active.push(slot);
+    state.loadout.set(slot, linked ? skill : { ...skill, afterHit: undefined });
+  }
+  this.skills.splice(0, this.skills.length, ...active);
+}
+
+/** 只在第一發成功出手時套用冷卻代價，不縮減固定動作，也不讓兩輪連發重疊。 */
+function applyTrackCast(
+  slot: RuntimeSkillSlot, skill: RoomTrackSkill, host: SkillExecutionHost, cast = slot,
+): void {
+  const clock = slot.phases;
+  const action = clock?.actionMs ?? 0;
+  const cooldown = Math.max(0, slot.maxCooldownMs - action);
+  const echo = skill.awakening === 'echo';
+  const spec = getActiveSkillSpec(skill.id)!;
+  // 原生元素箭會讓其他目標延後最多 200 ms 起手。回響本身的連發也要在下一輪開始前結束。
+  const gap = skill.id === 'soul_strike' ? (spec.burstGap ?? .15) * 1000 : 100;
+  const volley = (skill.burst - 1) * gap + (spec.isBolt ? 200 : 0);
+  const echoDelay = volley + 300;
+  const duration = volley + (echo ? echoDelay : 0);
+  if (clock && skill.id === 'double_strafe' && !cooldown) {
+    // 二連矢只有詠唱和固定動作，將冷卻加成套用到下一次詠唱，保留固定動作。
+    clock.castMs = slot.castingTotalMs = Math.round(clock.castMs * skill.cooldownFactor);
+  }
+  slot.cooldownMs = slot.maxCooldownMs = Math.max(
+    250, duration + 100, action + Math.round(cooldown * skill.cooldownFactor),
+  );
+  if (clock) clock.cooldownMs = slot.cooldownMs - action;
+  // 元素箭與聖靈由原生施放器自行排入連發。其他傷害技只補出手，不再進入冷卻或抽取回音。
+  const repeats = spec.isBolt || skill.id === 'soul_strike' ? 0 : skill.extraBurst;
+  if (!repeats && !echo) return;
+  const frozen = { ...cast, mods: { ...cast.mods } };
+  const hitContext = { ...host.skillHitContext, copy: true, extraEcho: true, suppressEquipmentProcs: true } as const;
+  const source: SkillExecutionHost = {
+    ...host, skillHitContext: hitContext, consumeSelfHp: undefined,
+    dealDirectDamage: hit => host.dealDirectDamage({ ...hit, hitContext: { ...hit.hitContext, ...hitContext } }),
+    spawnProjectile: shot => host.spawnProjectile({ ...shot, hitContext: { ...shot.hitContext, ...hitContext } }),
+    spawnZone: zone => host.spawnZone({ ...zone, hitContext: { ...zone.hitContext, ...hitContext } }),
+  };
+  for (let i = 1; i <= repeats; ++i) {
+    host.scheduleAction(i * 100, () => executeActiveSkill(frozen, source));
+  }
+  if (echo) host.scheduleAction(echoDelay, () => executeActiveSkill(frozen, source));
+}
+
+const linkToken = Symbol('roomHit');
+
+/** 一輪只有一條向右的路徑。所有投射物、連發及區域傷害共用同一段的一次性資格。 */
+interface HitLink {
+  readonly from: string;
+  readonly slot: RuntimeSkillSlot;
+  readonly skill: RoomTrackSkill;
+  readonly mods: RuntimeSkillSlot['mods'];
+  readonly next?: HitLink;
+  used: boolean;
+}
+
+/** 把本輪資格附加在命中上下文，不寫入普通戰鬥或持久存檔。 */
+type LinkedHit = SkillHitContext & { [linkToken]: HitLink };
+
+/** 起手時凍結後續格與強化。冷卻仍讀取當前的同一個技能槽。 */
+function captureLink(state: TrackState, source: RuntimeSkillSlot): HitLink | undefined {
+  const slot = state.next.get(source);
+  if (!slot) return;
+  return {
+    from: source.id, slot, skill: state.loadout.get(slot)!, mods: slot.mods, used: false,
+    next: captureLink(state, slot),
+  };
+}
+
+/** 原生技能可能直接命中、產生延遲原子或建立場上物件，三條路徑都須帶回起手紀錄。 */
+function linkedHost(host: SkillExecutionHost, link?: HitLink): SkillExecutionHost {
+  if (!link) return host;
+  /** 保留裝備與天賦原有的觸發限制。 */
+  function mark(hitContext?: SkillHitContext): LinkedHit {
+    return { ...hitContext, [linkToken]: link! };
+  }
+  const atoms = host.skillAtoms;
+  const wrapped: SkillAtomImpactHost | undefined = atoms && {
+    ...atoms,
+    dealDirectDamage: hit => host.dealDirectDamage({ ...hit, hitContext: mark() }),
+    spawnProjectile: shot => atoms.spawnProjectile({ ...shot, hitContext: mark(shot.hitContext) }),
+    damageArea: (source, x, y, radius, options) =>
+      atoms.damageArea({ ...source, hitContext: mark(source.hitContext) }, x, y, radius, options),
+    schedule: (delay, task) => {
+      if ('source' in task) {
+        const source = { ...task.source, hitContext: mark(task.source.hitContext) };
+        atoms.schedule(delay, { ...task, source });
+      } else if (task.kind === 'projectile') {
+        const shot = task.projectile;
+        atoms.schedule(delay, { ...task, projectile: { ...shot, hitContext: mark(shot.hitContext) } });
+      } else atoms.schedule(delay, task);
+    },
+  };
+  return {
+    ...host, skillAtoms: wrapped,
+    dealDirectDamage: hit => host.dealDirectDamage({ ...hit, hitContext: mark(hit.hitContext) }),
+    spawnProjectile: shot => host.spawnProjectile({ ...shot, hitContext: mark(shot.hitContext) }),
+    spawnZone: zone => host.spawnZone({ ...zone, hitContext: mark(zone.hitContext) }),
+  };
+}
+
+/** 僅在實際扣血後認領下一招。冷卻中不補放，先消耗資格再排入下一步，避免重入傷害結算。 */
+export function triggerRoomTrackHit(
+  id: string, context: SkillHitContext, readHost: () => SkillExecutionHost | undefined,
+): void {
+  const link = (context as Partial<LinkedHit>)[linkToken];
+  if (!link || link.used || link.from !== id || context.triggerOrigin || link.slot.cooldownMs > 0) return;
+  const host = readHost();
+  if (!host) return;
+  link.used = true;
+  host.scheduleAction(0, () => {
+    const { slot, skill } = link;
+    const current = readHost();
+    if (!current || slot.cooldownMs > 0) return;
+    const source = linkedHost(current, link.next);
+    const frozen = { ...slot, level: skill.level, mods: link.mods };
+    if (!executeActiveSkill(frozen, source)) return;
+    const timing = activeSkillTiming(frozen, current)!;
+    slot.casts++;
+    slot.readyOnLearn = false;
+    slot.retrying = false;
+    slot.castingMs = 0;
+    slot.groundCast = undefined;
+    slot.phases = current.expeditionAgi === undefined ? undefined : { id: slot.id, ...timing };
+    slot.castingTotalMs = timing.castMs;
+    slot.maxCooldownMs = timing.actionMs + timing.cooldownMs;
+    applyTrackCast(slot, skill, source, frozen);
+  });
+}
+
+/** 逐格推進原生技能，連發與覺醒只由成功的自然出手啟動。備用欄不參與施放與命中。 */
+export function tickRoomTracks(
+  slots: readonly RuntimeSkillSlot[], dtMs: number, host: SkillExecutionHost, mode: 'normal' | 'silenced',
+): void {
+  const basic = slots.find(slot => slot.isBasic);
+  const state = basic && sessions.get(basic);
+  for (const slot of slots) {
+    const config = state?.loadout.get(slot);
+    if (config?.afterHit) {
+      // 借用沉默時的計時規則，讓後續技能只走冷卻，永遠不自行詠唱出手。
+      tickSkillSlot(slot, dtMs, host, 'silenced');
+      continue;
+    }
+    const before = slot.casts;
+    const source = state && config && slot.cooldownMs <= dtMs && slot.castingMs <= dtMs
+      ? linkedHost(host, captureLink(state, slot)) : host;
+    tickSkillSlot(slot, dtMs, source, mode);
+    if (config && slot.casts !== before) applyTrackCast(slot, config, source);
+  }
+}

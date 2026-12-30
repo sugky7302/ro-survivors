@@ -15,7 +15,7 @@
             </p>
           }
         </ro-brand>
-        <p class="sp-invitation">{{ 'title.invitation' | translate }}</p>
+        <p class="sp-invitation">{{ (roomTrial ? 'global.roomsIntro' : 'title.invitation') | translate }}</p>
         <div class="sp-start">
           @if (state(); as current) {
             @switch (current.phase) {
@@ -35,7 +35,7 @@
                   [disabled]="navigating()"
                   (click)="play()"
                 >
-                  <span>{{ 'title.play' | translate }}</span>
+                  <span>{{ (roomTrial ? 'global.roomsPlay' : 'title.play') | translate }}</span>
                 </button>
               }
               @case ('failed') {

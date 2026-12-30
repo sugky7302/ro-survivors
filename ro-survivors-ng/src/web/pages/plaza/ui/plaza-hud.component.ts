@@ -1,3 +1,4 @@
+import { ROOM_TRIAL_TOWN } from '../model/room-trial';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,6 +7,7 @@ import {
   Output,
   ViewChild,
   input,
+  inject,
   computed,
 } from '@angular/core';
 import { TranslatePipe } from '@web/adapters/locale';
@@ -90,9 +92,15 @@ export interface ProjectedNpcHead {
               {{ 'plaza.hud.switchCharacter' | translate }} <kbd class="desktop-only">X</kbd>
             </button>
           }
-          <button type="button" class="ro-btn" id="lobby-travel" (click)="travel.emit()">
-            {{ (southGate() ? 'plaza.hud.returnToPlaza' : 'plaza.hud.goSouthGate') | translate }}
-          </button>
+          @if (roomTrial && !southGate()) {
+            <button type="button" class="ro-btn primary trial-depart" (click)="interact.emit('captain')">
+              {{ 'stage.difficulty.depart' | translate }}
+            </button>
+          } @else {
+            <button type="button" class="ro-btn" id="lobby-travel" (click)="travel.emit()">
+              {{ (southGate() ? 'plaza.hud.returnToPlaza' : 'plaza.hud.goSouthGate') | translate }}
+            </button>
+          }
           <button
             type="button"
             class="ro-btn"
@@ -196,6 +204,7 @@ export interface ProjectedNpcHead {
         gap: 6px;
         pointer-events: auto;
       }
+      .trial-depart { min-height: 44px; min-width: 72px; }
       #lobby-actions .ro-btn {
         margin: 0;
         gap: 4px;
@@ -349,7 +358,9 @@ export interface ProjectedNpcHead {
     `,
   ],
 })
+/** 顯示城鎮角色狀態、地點與可用捷徑。試玩可直接找到遠征隊長。 */
 export class PlazaHudComponent {
+  protected readonly roomTrial = inject(ROOM_TRIAL_TOWN);
   readonly southGate = input(false);
   readonly npcs = input<readonly PlazaNpc[]>([]);
   /** 名稱旁顯示驚嘆號的 NPC。 */
@@ -372,9 +383,9 @@ export class PlazaHudComponent {
       levels: [
         { key: 'plaza.hud.baseLevel', level: hero.level,
           percent: experiencePercent(hero.exp, baseExperienceToNext(hero.level), hero.level >= BASE_LEVEL_CAP) },
-        { key: 'plaza.hud.jobLevel', level: hero.jobLevel,
+        ...(this.roomTrial ? [] : [{ key: 'plaza.hud.jobLevel', level: hero.jobLevel,
           percent: locked ? 0 : experiencePercent(hero.jobExp, jobExperienceToNext(hero.jobLevel, hero),
-            hero.jobLevel >= jobLevelLimit(hero, rank)) },
+            hero.jobLevel >= jobLevelLimit(hero, rank)) }]),
       ],
     };
   });

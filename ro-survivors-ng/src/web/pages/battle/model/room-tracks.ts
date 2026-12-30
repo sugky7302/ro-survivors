@@ -1,0 +1,279 @@
+import { signal } from '@angular/core';
+import type { RoomTrackSkill } from '@game';
+import { ACTIVE_SKILL_SPECS, getSkill, skillBurstCount, skillPrimaryCount, SkillType } from '@game/skills';
+
+const boosts = ['spread', 'burst', 'giant', 'quick', 'onHit'] as const;
+
+/** 只列入戰鬥施放器能處理的強化。 */
+export type RoomBoost = typeof boosts[number];
+
+/** 在整趟遠征中以唯一序號追蹤卡片。技能升級和強化升階共用等級欄。 */
+export type RoomCard = { uid: number; level: number; name: string; icon?: string } & (
+  { kind: 'skill'; id: string; awakening?: 'rapid' | 'echo' } | { kind: 'boost'; id: RoomBoost }
+);
+
+/** 格子從左往右緊密排列。最後一列永遠是備用欄。 */
+export interface RoomTrack {
+  capacity: number;
+  cards: RoomCard[];
+}
+
+/** 每次領獎只提交一項。名稱與說明均使用語系鍵，參數不含待翻譯文字。 */
+export interface RoomTrackOffer {
+  kind: 'skill' | 'boost' | 'expand' | 'awaken';
+  id: string;
+  name: string;
+  description: string;
+  params: Record<string, number>;
+  level?: number;
+  icon?: string;
+  awakening?: 'rapid' | 'echo';
+}
+
+const prefix = 'skill.roomTracks.';
+const spread = [1, 2, 4, 7, 10];
+const burst = [1, 2, 3, 5, 8];
+
+/** 只允許有對應數值或可安全重播的技能接受強化。 */
+export function acceptsBoost(id: string, boost: RoomBoost): boolean {
+  const spec = ACTIVE_SKILL_SPECS[id];
+  if (!spec) return false;
+  switch (boost) {
+    case 'spread': return [SkillType.Single, SkillType.Multi, SkillType.Projectile].some(type => type === spec.type)
+      && (spec.aspects.includes('count') || spec.aspects.includes('targets'));
+    case 'giant': return spec.aspects.includes('area');
+    case 'burst': return spec.dmgBase > 0 && id !== 'counter_kick';
+    case 'quick': return true;
+    case 'onHit': return id !== 'counter_kick';
+  }
+}
+
+/** 僅以能直接扣血的技能當作串聯起點，避免治療與增益鎖住後續技能。 */
+function canLead(id: string): boolean {
+  return ACTIVE_SKILL_SPECS[id]?.dmgBase > 0 && id !== 'counter_kick';
+}
+
+/** 找出連接卡左側最近的攻擊技能。不能跳過中間的非攻擊技能。 */
+export function linkSource(row: RoomTrack, index: number): string | undefined {
+  const left = row.cards.slice(0, index).reverse().find(card => card.kind === 'skill');
+  return left && canLead(left.id) ? left.id : undefined;
+}
+
+/** 計算卡片作用目標。遇到第一張技能就停止，不跳過不相容的技能。 */
+export function targetCard(row: RoomTrack, index: number): RoomCard | undefined {
+  return row.cards.slice(index).find(card => card.kind === 'skill');
+}
+
+/** 將同組強化合併成一次出手的設定。多重投射依原技能增加方向或可鎖定的敵人。 */
+export function resolveTrackSkill(
+  skill: RoomCard & { kind: 'skill' }, cards: readonly RoomCard[], source?: string,
+): RoomTrackSkill {
+  const spec = ACTIVE_SKILL_SPECS[skill.id];
+  const baseCount = skillPrimaryCount(spec);
+  const baseBurst = skillBurstCount(spec, spec.isBolt ? Math.floor((skill.level - 1) / 2) : 0);
+  let directions = baseCount;
+  // 原生元素箭每兩級多一發。房間制每級加一發，只補足差額以免重複計算。
+  let shots = spec.isBolt ? skillBurstCount(spec, skill.level - 1) : baseBurst;
+  let area = 0;
+  let cost = 0;
+  let afterHit: string | undefined;
+  for (const card of cards) {
+    if (card.kind !== 'boost' || !acceptsBoost(skill.id, card.id)) continue;
+    const tier = card.level - 1;
+    switch (card.id) {
+      case 'spread': directions += spread[tier]; cost += 10; break;
+      case 'burst': shots += burst[tier]; cost += 15; break;
+      case 'giant': area += [30, 50, 80, 120, 160][tier]; cost += 10; break;
+      case 'onHit':
+        if (source) {
+          afterHit = source;
+          cost -= tier * 10;
+        }
+        break;
+      case 'quick': cost -= [20, 30, 40, 50, 60][tier]; break;
+    }
+  }
+  const extra = Math.max(0, Math.min(30, directions) - baseCount);
+  const targets = !spec.aspects.includes('count');
+  const rapid = skill.awakening === 'rapid';
+  return {
+    id: skill.id, level: skill.level, awakening: skill.awakening, afterHit,
+    extraCount: targets ? 0 : extra, extraTargets: targets ? extra : 0,
+    extraBurst: Math.max(0, Math.min(20, shots) - baseBurst), burst: Math.min(20, shots),
+    area: Math.min(200, area) / 100, cooldownFactor: Math.max(.2, 1 + cost / 100) * (rapid ? .55 : 1),
+  };
+}
+
+/** 將指定卡插到目標位置。跨列且目標已滿時交換兩張卡，無效位置不更動原配置。 */
+export function previewMove(
+  rows: readonly RoomTrack[], uid: number, row: number, index: number,
+): RoomTrack[] | undefined {
+  const source = rows.findIndex(track => track.cards.some(card => card.uid === uid));
+  if (source < 0 || !rows[row] || !Number.isInteger(index) || index < 0 || index >= rows[row].capacity) return;
+  const next = rows.map(track => ({ ...track, cards: [...track.cards] }));
+  const from = next[source].cards;
+  const to = next[row].cards;
+  const origin = from.findIndex(card => card.uid === uid);
+  const [moving] = from.splice(origin, 1);
+  if (to.length === next[row].capacity) from.splice(origin, 0, ...to.splice(index, 1));
+  to.splice(index, 0, moving);
+  return next;
+}
+
+/** 同一遠征跨關共用一份軌道。新遠征須另建實例，切換畫面不清空卡片。 */
+export class RoomTracks {
+  readonly rows = signal<RoomTrack[]>([
+    { capacity: 3, cards: [] }, { capacity: 3, cards: [] }, { capacity: 4, cards: [] },
+  ]);
+  private readonly pool: string[];
+  private readonly designated: string[];
+  private serial = 0;
+
+  /** 只接受當前職業的候選，先排除放逐技能再依指定順序保底。 */
+  constructor(pool: readonly string[], loadout: { designated: readonly string[]; banished: readonly string[] }) {
+    this.pool = [...new Set(pool)].filter(id => !!getSkill(id) && !!ACTIVE_SKILL_SPECS[id]
+      && !ACTIVE_SKILL_SPECS[id].tags.includes('basic') && !loadout.banished.includes(id));
+    this.designated = loadout.designated.filter(id => this.pool.includes(id));
+  }
+
+  /** 依軌道與格子順序輸出戰鬥設定。備用欄與列尾的強化不生效。 */
+  active(): RoomTrackSkill[] {
+    const skills: RoomTrackSkill[] = [];
+    for (const row of this.rows().slice(0, -1)) {
+      let start = 0;
+      row.cards.forEach((card, i) => {
+        if (card.kind !== 'skill') return;
+        skills.push(resolveTrackSkill(card, row.cards.slice(start, i), linkSource(row, i)));
+        start = i + 1;
+      });
+    }
+    return skills;
+  }
+
+  /** 每個房間只抽一次。即使略過獎勵，該房已展示的指定技能仍視為用過。 */
+  offers(kind: RoomTrackOffer['kind'], options: { market?: boolean } = {}): RoomTrackOffer[] {
+    const cards = this.rows().flatMap(row => row.cards);
+    const learned = cards.filter(card => card.kind === 'skill');
+    if (kind === 'awaken') {
+      return learned.filter(card => card.level === 5 && !card.awakening).flatMap(card =>
+        (['echo', 'rapid'] as const).map(awakening => ({
+          kind, id: card.id, name: card.name, icon: card.icon, description: prefix + awakening, params: {}, awakening,
+        })));
+    }
+    if (kind === 'expand') {
+      const lanes = this.rows().slice(0, -1);
+      const options: RoomTrackOffer[] = [];
+      lanes.forEach(({ capacity }, i) => {
+        if (capacity < 6) options.push({ kind, id: String(i), name: prefix + 'expand',
+          description: prefix + 'capacity', params: { row: i + 1, slots: capacity + 1 } });
+      });
+      if (lanes.length < 3) options.push({ kind, id: 'new', name: prefix + 'new',
+        description: prefix + 'capacity', params: { row: 3, slots: 2 } });
+      return options;
+    }
+    if (kind === 'boost') {
+      const candidates = draw(boosts.filter(boost => boost !== 'onHit' &&
+        this.pool.some(id => acceptsBoost(id, boost))));
+      if (learned.length >= 2 && learned.some(card => canLead(card.id))) candidates.unshift('onHit');
+      return candidates.slice(0, 3).map(id => ({
+        kind, id, name: prefix + id, description: prefix + id + 'Info', params: {},
+      }));
+    }
+    const available = this.pool.filter(id => !learned.some(card => card.id === id && card.level === 5));
+    while (!options.market && this.designated.length && !available.includes(this.designated[0])) this.designated.shift();
+    const pinned = options.market ? undefined : this.designated.shift();
+    const priority = pinned ? [pinned] : [];
+    const upgrades = learned.filter(card => card.level < 5).map(card => card.id);
+    if (!options.market && upgrades.length && !upgrades.includes(pinned ?? '')) priority.push(draw(upgrades)[0]);
+    // 前兩間保留一招新的攻擊技，避免只抽到增益與重複技能而無法試用連接卡。
+    if (!options.market && learned.length < 2) {
+      const attacks = available.filter(id => canLead(id) && !priority.includes(id) && !learned.some(card => card.id === id));
+      if (attacks.length) priority.push(draw(attacks)[0]);
+    }
+    return [...priority, ...draw(available.filter(id => !priority.includes(id)))].slice(0, 3).map(id => {
+      const def = getSkill(id)!;
+      const level = (learned.find(card => card.id === id)?.level ?? 0) + 1;
+      return { kind, id, name: def.name, icon: def.icon, description: prefix + (level > 1 ? 'upgrade' : 'learn'),
+        params: { level } };
+    });
+  }
+
+  /** 重新驗證容量與等級再領取。失敗時保留原配置，允許先整理再領。 */
+  take(offer: RoomTrackOffer): boolean {
+    const rows = this.rows().map(row => ({ ...row, cards: [...row.cards] }));
+    const { id, kind } = offer;
+    if (kind === 'expand') {
+      if (id === 'new' && rows.length < 4) rows.splice(-1, 0, { capacity: 2, cards: [] });
+      else if (rows[+id]?.capacity < 6 && +id < rows.length - 1) rows[+id].capacity++;
+      else return false;
+    } else if (kind === 'boost' && boosts.some(boost => boost === id)) {
+      const boost = id as RoomBoost;
+      const level = Number.isInteger(offer.level) ? Math.max(1, Math.min(5, offer.level!)) : 1;
+      const free = rows.filter(row => row.cards.length < row.capacity);
+      if (!free.length) return false;
+      // 一般強化自動放在第一張相容技能之前。連接卡必須在同一列兩招之間。
+      let row = free[0];
+      let target = row.cards.length;
+      for (const track of free) {
+        const index = track.cards.findIndex((card, i) => card.kind === 'skill' && acceptsBoost(card.id, boost)
+          && (boost !== 'onHit' || !!linkSource(track, i)));
+        if (index < 0) continue;
+        row = track;
+        target = index;
+        break;
+      }
+      row.cards.splice(target, 0, { uid: ++this.serial, kind, id: boost, name: prefix + id, level });
+    } else if (this.pool.includes(id) && (kind === 'skill' || kind === 'awaken')) {
+      const owner = rows.find(row => row.cards.some(card => card.kind === 'skill' && card.id === id));
+      const row = owner ?? rows.find(track => track.cards.length < track.capacity);
+      if (!row) return false;
+      const index = row.cards.findIndex(card => card.kind === 'skill' && card.id === id);
+      const card = row.cards[index];
+      if (kind === 'awaken') {
+        if (card?.kind !== 'skill' || card.level !== 5 || card.awakening || !offer.awakening) return false;
+        row.cards[index] = { ...card, awakening: offer.awakening };
+      } else if (!card) {
+        const def = getSkill(id)!;
+        row.cards.push({ uid: ++this.serial, kind, id, level: 1, name: def.name, icon: def.icon });
+      } else if (card.level < 5) row.cards[index] = { ...card, level: card.level + 1 };
+      else return false;
+    } else return false;
+    this.rows.set(rows);
+    return true;
+  }
+
+  /** 放手後才套用預覽。放在空格時自動靠左補齊。 */
+  move(uid: number, row: number, index: number): boolean {
+    const next = previewMove(this.rows(), uid, row, index);
+    if (!next) return false;
+    this.rows.set(next);
+    return true;
+  }
+
+  /** 只有三張不同且同名同階的強化卡可以合成，成品沿用第一張的位置。 */
+  fuse(ids: readonly number[]): boolean {
+    const all = this.rows().flatMap(row => row.cards);
+    const cards = ids.map(id => all.find(card => card.uid === id));
+    const first = cards[0];
+    if (ids.length !== 3 || new Set(ids).size !== 3 || !first || first.level >= 5 ||
+      !cards.every(card => card?.kind === 'boost' && card.id === first.id && card.level === first.level)) return false;
+    this.rows.update(rows => rows.map(row => ({
+      ...row, cards: row.cards.filter(card => !ids.slice(1).includes(card.uid))
+        .map(card => card === first ? { ...card, level: first.level + 1 } : card),
+    })));
+    return true;
+  }
+
+  /** 確認丟棄後只移除選中的一張。 */
+  discard(uid: number): void {
+    this.rows.update(rows => rows.map(row => ({ ...row, cards: row.cards.filter(card => card.uid !== uid) })));
+  }
+}
+
+/** 不放回抽出至多三項，保留候選目錄順序供下一房使用。 */
+function draw<T>(options: readonly T[]): T[] {
+  const pool = [...options];
+  const result: T[] = [];
+  while (pool.length && result.length < 3) result.push(...pool.splice(Math.floor(Math.random() * pool.length), 1));
+  return result;
+}

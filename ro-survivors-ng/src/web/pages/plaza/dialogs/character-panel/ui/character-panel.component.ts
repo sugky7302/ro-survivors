@@ -1,8 +1,9 @@
+import { ROOM_TRIAL_TOWN } from '../../../model/room-trial';
 import { activeAdvancement, advancedJobNameKey } from '@game/characters';
 import { ExpeditionTabComponent } from './expedition-tab.component';
 /**
  * 角色綜合面板主元件（web/pages/plaza/dialogs/character-panel，對齊原作 #charpanel）。
- * 提供 Base/Job 等級、Gearscore、八個分頁、配裝方案與 ESC 關閉。
+ * 依模式顯示等級、裝備評分與可用分頁。
  */
 
 import {
@@ -291,6 +292,7 @@ export class CharacterPanelComponent {
   }
 
   private readonly storage = inject(LOCAL_STORAGE_PORT);
+  private readonly roomTrial = inject(ROOM_TRIAL_TOWN);
 
   readonly character = input.required<Character>();
   readonly stash = input.required<AccountStash>();
@@ -353,6 +355,10 @@ export class CharacterPanelComponent {
   protected readonly expeditionTab = viewChild(ExpeditionTabComponent);
   readonly panelTitle = computed(() => {
     const hero = this.character();
+    if (this.roomTrial) {
+      const level = this.i18n.t('character.select.baseLevel', { n: hero.level });
+      return [hero.name, this.jobDisplayName(hero), level].join(' · ');
+    }
     return this.i18n.t('character.panel.identity', {
       name: hero.name, job: this.jobDisplayName(hero), level: hero.level, jobLevel: hero.jobLevel,
     });
@@ -362,7 +368,7 @@ export class CharacterPanelComponent {
     remainingStatPoints(this.character().level, this.character().stats),
   );
 
-  readonly talentPointsLeft = computed(() =>
+  readonly talentPointsLeft = computed(() => this.roomTrial ? 0 :
     getRemainingTalentPoints(
       this.talentJob(),
       this.character().jobLevel,
@@ -394,8 +400,9 @@ export class CharacterPanelComponent {
     }
   }
 
-  /** 切換分頁時結束目前分頁的插卡操作。 */
+  /** 僅切換目前模式支援的分頁，並結束進行中的插卡操作。 */
   onTabChange(tabId: CharacterPanelTab): void {
+    if (this.roomTrial && (tabId === 'talents' || tabId === 'expedition')) return;
     if (tabId !== this.activeTab()) this.resetSocketPanel();
     this.activeTab.set(tabId);
   }

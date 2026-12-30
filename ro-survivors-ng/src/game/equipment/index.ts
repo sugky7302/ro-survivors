@@ -87,6 +87,7 @@ export { equipmentNameKey } from './equipment-text-keys';
 export { gearSummary } from './stats/gear-summary';
 export { computeGearInstanceScore, computeCharacterGearScore } from './stats/gear-score';
 export { previewExpedition, expeditionPool, resolveExpedition, type ExpeditionPlan } from './loadouts/expedition-pool';
+export { resolveRoomSkills, roomSkillPool } from './loadouts/room-skills';
 export type { ExpeditionSelection } from './loadouts/expedition';
 export { canJobEquipItem, createStarterGear, reconcileSoulLinkerWeapon } from './loadouts/job-equipment';
 export {

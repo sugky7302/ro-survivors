@@ -1,4 +1,15 @@
 {
+  "rooms": {
+    "points": "Trial points {n} / 78",
+    "shared": "Slots are shared. Each hero saves a separate list. Changes are free and use no real achievement points.",
+    "designated": "Priority",
+    "banished": "Banish",
+    "unlock": "Unlock · {n} pts",
+    "full": "Max",
+    "limit": "Keep at least 6 skills. This class can banish up to {n}.",
+    "skills": "Expedition skills",
+    "hint": "Unlock slots and pick in order. Each skill room offers one priority skill in turn. Banished skills stay out. Tap again to undo or depart with no picks."
+  },
   "xmas": {
     "stockingItem": "Wish Stocking",
     "name": "Snow Festival",

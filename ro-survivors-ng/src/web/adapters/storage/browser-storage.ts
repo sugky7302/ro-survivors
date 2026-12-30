@@ -1,3 +1,4 @@
+import { ROOM_TRIAL } from '@web/shared/room-trial';
 import { InjectionToken } from '@angular/core';
 
 import type { StoragePort } from './storage-port';
@@ -32,7 +33,18 @@ export function createBrowserStorage(
   };
 }
 
-export const browserStorage = createBrowserStorage();
+/** 試玩帳號、偏好與結算只留在同一分頁，重新整理即清空。 */
+export function createRoomStorage(): StoragePort {
+  const data = new Map<string, string>();
+  return {
+    keys: () => [...data.keys()],
+    read: key => data.get(key) ?? null,
+    write: (key, value) => data.set(key, value),
+    remove: key => data.delete(key),
+  };
+}
+
+export const browserStorage = ROOM_TRIAL ? createRoomStorage() : createBrowserStorage();
 
 export const LOCAL_STORAGE_PORT = new InjectionToken<StoragePort>('本機儲存介面', {
   providedIn: 'root',

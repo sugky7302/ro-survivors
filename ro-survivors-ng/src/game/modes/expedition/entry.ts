@@ -16,6 +16,8 @@ export interface ExpeditionEntry extends Pick<BattleInitConfig,
   readonly gearScore: number;
   /** 只供隔離的職業試玩路由沿用固定強度，不由存檔決定。 */
   readonly talentTrial?: boolean;
+  /** 房間試玩以第一關結算銜接洞穴，使用獨立分頁帳號。 */
+  readonly roomTrial?: true;
 }
 
 /** 核對遠征、故事與塔樓的入場資格。待選鍛造、無效地圖或條件不足時拒絕入場。 */
@@ -28,7 +30,8 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
   const endless = entry.mode === WorldEntryMode.Tower;
   const progress = { ...character, gearScore };
   // 續玩沿用開局資格。深潮裂口仍須符合原有的轉職及通關條件。
-  if ((!resuming || stageId === 'glast_rescue' || entry.gate?.requiresPromotion) && !evaluateWorldEntry(progress, entry).canEnter) {
+  const trial = input.roomTrial && (stageId === 'prontera' || stageId === 'payon_cave');
+  if (!trial && (!resuming || stageId === 'glast_rescue' || entry.gate?.requiresPromotion) && !evaluateWorldEntry(progress, entry).canEnter) {
     return null;
   }
 
@@ -58,6 +61,7 @@ export function prepareExpedition(input: ExpeditionEntry): BattleInitConfig | nu
   }
 
   return {
+    ...(trial && { roomTrial: true as const }),
     ...(hunt && { hunt, bossPhaseRules: 1 as const, fieldDiscoveryRules: 1 as const }),
     achievementProgress: input.achievements,
     character, stash, stageId,

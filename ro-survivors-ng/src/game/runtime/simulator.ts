@@ -9,6 +9,7 @@ import type { BattleInput } from './battle-input';
 import type { BattleState } from './battle-state';
 import type { BattleSummary } from './battle-summary';
 import type { BattleDebugCommand } from './debug-command';
+import type { RoomTrackSkill } from './room-tracks';
 import type { RunSnapshotV1 } from '../saves/run-session/run-snapshot';
 import type { BattleSkillTooltipStats, BattleSkillUpgradeEntry } from '../skills/skill-state';
 
@@ -20,6 +21,14 @@ export interface BattleSimulator {
   applyCheat(command: BattleDebugCommand): string | null;
   /** 初始化新的一場戰鬥。 */
   init(config: BattleInitConfig): BattleState;
+  /** 僅在試玩清房後進入所選房間。房序從零起算，追兵威脅為一至五。 */
+  enterRoom?(kind: 'fight' | 'pursuit' | 'boss', index: number, threat: number): BattleState;
+  /** 確認王房獎勵後結算本關，重複呼叫不重複發獎。 */
+  finishRooms?(): BattleState;
+  /** 試玩戰鬥中使用消耗品。只有生效時才回傳 true 供介面扣除數量。 */
+  useRoomItem?(id: 'heal' | 'speed' | 'freeze'): boolean;
+  /** 以試玩軌道的順序與強化更新本局技能。 */
+  setRoomTracks?(skills: readonly RoomTrackSkill[]): void;
   /** 推進固定步長模擬（dtMs 單位為毫秒，內部會夾限單步上限避免數值爆走）。 */
   step(dtMs: number, input: BattleInput): BattleState;
   /** 倍速中間步不生成畫面。宿主中斷時須以 getState 取得完整結果。 */

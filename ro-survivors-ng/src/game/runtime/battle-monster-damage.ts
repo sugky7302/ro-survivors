@@ -1,3 +1,4 @@
+import { triggerRoomTrackHit } from './room-tracks';
 import { hasOfficialTalent } from '../progression/official-talent-cards';
 import { IRONWALL_BASH } from '../talents/ironwall-bash';
 import { hasAssassinTalent } from './battle-assassin-trials';
@@ -398,6 +399,13 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
     undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs,
     params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom, convertedBolt, params.meleeContact);
+  if (this.config.roomTrial && hpBeforeHit > monster.hp && params.hitContext && !params.autoCast && !params.isBasic) {
+    triggerRoomTrackHit(params.skillId, params.hitContext, () => {
+      const status = this.getPlayerStatusModifiers();
+      if (this.hp <= 0 || status?.incapacitated || status?.cannotCastSkills) return;
+      return this.buildSkillHost(this.getBuffSnapshot());
+    });
+  }
   if (!suppressProcs && this.gearTriggers.length && hpBeforeHit > monster.hp) {
     triggerAt(this, TriggerEvent.OnHit, monster.x, monster.y);
   }

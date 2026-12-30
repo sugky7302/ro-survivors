@@ -58,6 +58,8 @@ export interface BattleTestMonsterSpec {
 
 /** 設定單局的角色與規則。劇情局在開局或還原時須提供該局專用的控制器。 */
 export interface BattleInitConfig {
+  /** 房間制試玩由選門推進，停用原關卡的計時波次與選卡。 */
+  readonly roomTrial?: true;
   /** 新版普隆德拉一般遠征使用 15 分鐘腳本，續玩以存檔為準。 */
   readonly firstExpedition?: boolean;
   /** 首張遠征與狩獵掉裝採計裝備尋寶的版本。續玩缺省表示原規則。 */

@@ -2,6 +2,8 @@ import type { SkillAtomImpactHost } from '../skills/skill-atom-types';
 import type { BattleSimulator } from './simulator';
 import { BattleRuntimeState } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
+import { enterRoom, finishRooms, useRoomItem } from './room-combat';
+import { setRoomTracks } from './room-tracks';
 import { init } from './battle-initialization';
 import { step, stepIntermediate, flushScheduledActions } from './battle-step';
 import {
@@ -202,6 +204,10 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
     damageArea: (source, x, y, radius, options) => this.damageSkillAtomArea(source, x, y, radius, options),
   };
   init = init;
+  enterRoom = enterRoom;
+  finishRooms = finishRooms;
+  useRoomItem = useRoomItem;
+  setRoomTracks = setRoomTracks;
   step = step;
   stepIntermediate = stepIntermediate;
   getSkillTooltipStats = getSkillTooltipStats;

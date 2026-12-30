@@ -1,0 +1,229 @@
+{
+  "format": 1,
+  "title": "房間制遠征",
+  "kind": "game",
+  "pitch": "探索兩張地圖，決定繞路購物或直接挑戰王",
+  "players": {
+    "who": "第一次玩與回鍋的玩家",
+    "minors": true
+  },
+  "session": "兩個區域各三間戰鬥房及一間王房。假設每間戰鬥都獲勝，只驗證路線與支出。",
+  "drives": {
+    "accomplishment": 8,
+    "creativity": 7,
+    "unpredictability": 6
+  },
+  "resources": [
+    {
+      "id": "zeny",
+      "name": "本區金幣",
+      "kind": "spend",
+      "resets": true
+    },
+    {
+      "id": "choices",
+      "name": "已取得的構築獎勵",
+      "kind": "progress",
+      "resets": true
+    },
+    {
+      "id": "bosses",
+      "name": "已通關區域",
+      "kind": "progress",
+      "resets": true
+    },
+    {
+      "id": "supplies",
+      "name": "額外補給",
+      "kind": "progress",
+      "resets": true
+    },
+    {
+      "id": "detours",
+      "name": "未清除的追兵進度",
+      "kind": "spend",
+      "resets": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "clear",
+      "name": "清房選門",
+      "does": "避開機關，打倒房間內魔物。",
+      "choice": "上方技能或右方強化，依目前的軌道選擇。",
+      "gains": {
+        "zeny": 10,
+        "choices": 1
+      },
+      "feedback": "門上顯示可領取的獎勵和繞路代價。",
+      "cards": [
+        "hidden-map"
+      ]
+    },
+    {
+      "id": "shop",
+      "name": "支線交易",
+      "does": "每次繞路消耗一格距離。每兩次繞路迎戰追兵。",
+      "costs": {
+        "zeny": 10
+      },
+      "gains": {
+        "supplies": 1,
+        "detours": 1
+      },
+      "choice": "繞路換取補給，或保留距離直行。",
+      "feedback": "顯示追兵距離和剩餘金幣。"
+    },
+    {
+      "id": "chief",
+      "name": "過王房",
+      "does": "擊退追兵後挑戰區域王。",
+      "gains": {
+        "bosses": 1
+      },
+      "choice": "新增軌道或增加一格。",
+      "feedback": "保留該區全部獎勵。"
+    },
+    {
+      "id": "pursuit",
+      "name": "迎擊追兵",
+      "does": "追兵距離歸零時先戰鬥，擊退後重新拉開兩房。",
+      "costs": {
+        "detours": 2
+      },
+      "feedback": "可再次繞路。"
+    }
+  ],
+  "loops": [
+    {
+      "id": "room",
+      "name": "探索與補給",
+      "scale": "moment",
+      "steps": [
+        "clear",
+        "shop?",
+        "pursuit?"
+      ],
+      "repeat": 3
+    },
+    {
+      "id": "expedition",
+      "name": "遠征",
+      "scale": "session",
+      "steps": [
+        "room",
+        "chief"
+      ],
+      "repeat": 2,
+      "prompt": "在遠征隊長處選擇難度並出發。"
+    }
+  ],
+  "rules": [
+    {
+      "id": "start",
+      "type": "setup",
+      "text": "從普隆德拉原野開始，沒有 {zeny}。"
+    },
+    {
+      "id": "doors",
+      "type": "turn",
+      "text": "每次 {clear} 後可選擇 {shop}。完成三間戰鬥房之後 {chief}。"
+    },
+    {
+      "id": "finish",
+      "type": "win",
+      "text": "完成兩次 {chief} 後，{bosses} 達到 2，遠征結束。",
+      "when": {
+        "bosses": 2
+      }
+    }
+  ],
+  "journey": {
+    "onboarding": {
+      "goal": "首房得到第一個主動技能",
+      "cards": [
+        "first-win"
+      ]
+    },
+    "scaffolding": {
+      "goal": "第二次繞路會引來追兵"
+    },
+    "endgame": {
+      "goal": "挑戰斐揚洞穴的王"
+    },
+    "discovery": {
+      "goal": "玩家看到兩道門上的獎勵並選擇前進方向。"
+    }
+  },
+  "lasts": 1,
+  "tests": [
+    {
+      "id": "detour",
+      "name": "每房都繞路",
+      "sessions": 1,
+      "expect": [
+        {
+          "of": "finish",
+          "share": [
+            1,
+            1
+          ]
+        },
+        {
+          "of": "shop",
+          "perSession": [
+            6,
+            6
+          ]
+        },
+        {
+          "of": "choices",
+          "amount": [
+            6,
+            6
+          ]
+        },
+        {
+          "of": "pursuit",
+          "perSession": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direct",
+      "name": "只走主線",
+      "sessions": 1,
+      "player": {
+        "avoids": [
+          "shop"
+        ]
+      },
+      "expect": [
+        {
+          "of": "finish",
+          "share": [
+            1,
+            1
+          ]
+        },
+        {
+          "of": "shop",
+          "share": [
+            0,
+            0
+          ]
+        },
+        {
+          "of": "pursuit",
+          "share": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

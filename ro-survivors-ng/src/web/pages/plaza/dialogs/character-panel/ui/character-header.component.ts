@@ -1,9 +1,10 @@
+import { ROOM_TRIAL_TOWN } from '../../../model/room-trial';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import { RoTabsComponent, type RoTabItem } from '@web/ui/controls';
 import type { CharacterPanelTab } from '../model/character-panel.types';
 
-/** 共用角色摘要與八個分頁，所有導覽要求都交由外層處理插卡狀態與換頁。 */
+/** 共用角色摘要與可用分頁，所有導覽要求都交由外層處理插卡狀態與換頁。 */
 @Component({
   selector: 'ro-character-header',
   imports: [TranslatePipe, RoTabsComponent],
@@ -17,7 +18,7 @@ import type { CharacterPanelTab } from '../model/character-panel.types';
             {{ 'character.panel.statsLeft' | translate: { n: statPointsLeft() } }}
           </button>
         }
-        @if (talentPointsLeft() > 0) {
+        @if (!roomTrial && talentPointsLeft() > 0) {
           <button type="button" class="points-pill" data-points="talents" (click)="tabChange.emit('talents')">
             {{ 'character.panel.talentsLeft' | translate: { n: talentPointsLeft() } }}
           </button>
@@ -33,6 +34,7 @@ import type { CharacterPanelTab } from '../model/character-panel.types';
   styleUrl: './character-header.component.css',
 })
 export class CharacterHeaderComponent {
+  protected readonly roomTrial = inject(ROOM_TRIAL_TOWN);
   private readonly i18n = inject(TranslateService);
   readonly title = input.required<string>();
   readonly activeTab = input.required<CharacterPanelTab>();
@@ -51,13 +53,13 @@ export class CharacterHeaderComponent {
     const hasNew = this.hasNewEquip();
     return [
       { id: 'equip', label: this.i18n.translate('character.tabs.equipment'), hasNew },
-      { id: 'expedition', label: this.i18n.translate('character.tabs.expedition') },
+      ...(this.roomTrial ? [] : [{ id: 'expedition' as const, label: this.i18n.translate('character.tabs.expedition') }]),
       { id: 'inv', label: this.i18n.translate('character.tabs.inventory'), hasNew },
       { id: 'cards', label: this.i18n.translate('character.tabs.cards') },
       { id: 'pets', label: this.i18n.translate('character.tabs.pets') },
       { id: 'cos', label: this.i18n.translate('character.tabs.cosmetics') },
       { id: 'stats', label: this.i18n.translate('character.tabs.status') },
-      { id: 'talents', label: this.i18n.translate('character.tabs.job') },
+      ...(this.roomTrial ? [] : [{ id: 'talents' as const, label: this.i18n.translate('character.tabs.job') }]),
     ];
   });
 

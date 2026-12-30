@@ -1,0 +1,78 @@
+@if (open()) {
+  <section [attr.aria-label]="'skill.roomTracks.title' | translate">
+    <header>{{ 'skill.roomTracks.title' | translate }}
+      <span>{{ 'skill.roomTracks.hint' | translate }}</span>
+    </header>
+    @for (row of rows(); track $index; let r = $index; let spare = $last) {
+      <div class="lane" [class.spare]="spare">
+        <b>{{ spare ? ('skill.roomTracks.reserve' | translate) : r + 1 }}</b>
+        @for (unused of slots.slice(0, row.capacity); track $index; let i = $index) {
+          @let card = row.cards[i];
+          @let inactive = card && reason(row, card, i);
+          <button type="button" class="cell" [attr.data-track-row]="r" [attr.data-track-index]="i"
+            [attr.data-group]="card && !inactive ? group(row, i) : null"
+            [class.off]="!!inactive" [class.dragging]="card && dragging() === card.uid"
+            [attr.aria-pressed]="!!card && selected().includes(card.uid)"
+            [attr.aria-label]="card ? (card.name | translate) + ' ' + card.level : ('skill.roomTracks.empty' | translate)"
+            (pointerdown)="start($event, card)" (click)="select(r, i, $event)">
+            @if (card) {
+              @if (card.kind === 'boost') {
+                <strong>{{ glyphs[card.id] }}</strong>
+              } @else if (icon(card); as url) {
+                <img [roItemIcon]="url" alt="" draggable="false">
+              } @else {
+                <small>{{ card.name | translate }}</small>
+              }
+              <i>{{ card.kind === 'skill' && card.awakening ? '★' : '' }}{{ card.level }}</i>
+              @if (card.kind === 'skill' && !spare && cooldown(card.id); as cd) { <em>{{ cd }}</em> }
+              @if (inactive && !spare) { <u>!</u> }
+            } @else { <span class="empty">+</span> }
+          </button>
+        }
+      </div>
+    }
+    @if (selectedCard(); as card) {
+      <footer>
+        <div class="info">
+          <b>{{ card.name | translate }} · {{ card.level }}</b>
+          @if (placing()) { {{ 'skill.roomTracks.place' | translate }} }
+          @else if (confirm()) { {{ 'skill.roomTracks.remove' | translate }} }
+          @else if (selectedReason(); as why) { {{ why | translate }} }
+          @else if (current(); as skill) {
+            {{ 'skill.roomTracks.stats' | translate: summary(skill) }}
+            @if (skill.afterHit) { {{ 'skill.roomTracks.linked' | translate }} }
+            @if (skill.awakening) { {{ 'skill.roomTracks.' + skill.awakening | translate }} }
+          } @else {
+            {{ 'skill.roomTracks.' + card.id + 'Info' | translate }}
+          }
+        </div>
+        @if (!placing() && !confirm() && card.kind === 'boost' && card.level < 5) {
+          <span>{{ 'skill.roomTracks.fuseHint' | translate: { n: selected().length } }}</span>
+        }
+        <div class="actions">
+          @if (confirm()) {
+            <button type="button" class="danger" (click)="discard()">{{ 'skill.roomTracks.discard' | translate }}</button>
+          } @else if (!placing()) {
+            @if (selected().length === 3) {
+              <button type="button" (click)="fuse()">{{ 'skill.roomTracks.fuse' | translate: { level: card.level + 1 } }}</button>
+            } @else if (selected().length === 1) {
+              <button type="button" (click)="placing.set(true)">{{ 'skill.roomTracks.move' | translate }}</button>
+              <button type="button" (click)="confirm.set(true)">{{ 'skill.roomTracks.discard' | translate }}</button>
+            }
+          }
+          <button type="button" (click)="reset()">{{ 'skill.roomTracks.cancel' | translate }}</button>
+        </div>
+      </footer>
+    }
+  </section>
+}
+<button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="open() ? close() : open.set(true)">
+  <strong>{{ open() ? '▾' : '▴' }}</strong>{{ 'skill.roomTracks.title' | translate }}
+  @for (card of shortcuts(); track card.uid) {
+    @if (icon(card); as url) {
+      <span><img [roItemIcon]="url" alt="" draggable="false">
+        @if (cooldown(card.id); as cd) { <em>{{ cd }}</em> }
+      </span>
+    }
+  }
+</button>

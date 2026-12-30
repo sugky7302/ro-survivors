@@ -1,3 +1,5 @@
+import { advanceRoom, checkRoomClear } from './room-combat';
+import { tickRoomTracks } from './room-tracks';
 import { demonstrateKnightTalent } from './battle-knight-trial';
 import { advanceWizardTalent } from './battle-wizard-talents';
 import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
@@ -31,6 +33,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStep = AssassinBattleHost & Pick<BattleSimulationContext,
+  | 'roomCombat' | 'zones' | 'skillDash' | 'vendingMachines' | 'moving' | 'playerVx' | 'playerVy'
   | 'findEnemiesInRadius' | 'findSkillEnemyById' | 'dealSkillDamage'
   | 'training' | 'monstersById' | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
   | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
@@ -66,6 +69,9 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   if (this.phase === BattlePhase.Victory || this.phase === BattlePhase.Defeat || this.phase === BattlePhase.Paused || this.phase === BattlePhase.Picker) {
     return;
   }
+
+  // 清房時已收妥獎勵，等待選門期間不消耗冷卻或推進傷害。
+  if (this.roomCombat?.view.cleared) return;
 
   // 允許手動打開累積升級（Bank）選單
   if (input.openBank && (this.bankedLevels > 0 || this.bankedChestCosts.length > 0)) {
@@ -164,14 +170,20 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     const skillHost = this.buildSkillHost(buffSnap);
     if (!playerStatusMods?.cannotCastSkills) demonstrateKnightTalent(this, skillHost);
     if (this.assassinTrial) tickAssassinTrial(this, skillHost, !!playerStatusMods?.cannotCastSkills);
-    for (const slot of this.skills) {
-      tickSkillSlot(slot, clampedDtMs, skillHost, playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal');
+    const mode = playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal';
+    if (this.roomCombat) {
+      tickRoomTracks(this.skills, clampedDtMs, skillHost, mode);
+    } else {
+      for (const slot of this.skills) tickSkillSlot(slot, clampedDtMs, skillHost, mode);
     }
   }
 
   // 8. 推進波次、頭目、精英、獸潮、MVP 狂暴與 Tier 3（無盡之塔由樓層系統接管）
   const encounter = stageRegistry.resolve(this.waveState.script.stageId)?.encounter;
-  if (this.endless) {
+  if (this.roomCombat) {
+    advanceRoom(this, this.roomCombat, clampedDtMs);
+    if (this.dead) return;
+  } else if (this.endless) {
     this.tickEndless(clampedDtMs, clampedDtSec);
   } else if (!this.training && rescue?.phase !== 'duel' && rescue?.phase !== 'throne') {
     tickWaveSpawner(this.waveState, {
@@ -263,7 +275,9 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     for (const tick of dotTicks) {
       if (m.dead) break;
       const before = m.hp;
-      this.applyRawDamageToMonster(m, tick.amount, tick.crit, tick.skillId, undefined, tick.status);
+      // 原關卡以數萬生命的首領校準持續傷害，短王房每次異常扣血以最大生命的 0.75% 為限。
+      const amount = m === this.roomCombat?.boss ? Math.min(tick.amount, Math.ceil(m.maxHp * 0.0075)) : tick.amount;
+      this.applyRawDamageToMonster(m, amount, tick.crit, tick.skillId, undefined, tick.status);
       if (tick.bleedHeal > 0) {
         const fraction = this.config.bossPhaseRules && m.tier !== MonsterTier.Normal && tick.amount > 0
           ? Math.min(1, (before - m.hp) / tick.amount) : 1;
@@ -295,7 +309,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     difficulty: this.getSpawnDifficulty(),
     poisonSlow: this.stats.poisonSlow,
     rng: this.rng,
-    updateBossAttack: (monster) => this.bossAttacks.update(monster, {
+    updateBossAttack: (monster) => !this.roomCombat && this.bossAttacks.update(monster, {
       nowMs: this.elapsedMs,
       bounds: this.mapBounds,
       gcdMultiplier: this.endless && monster.tier === MonsterTier.Mvp ? 0.7 : 1,
@@ -371,7 +385,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
       ),
     }),
     isBossObject: (monster) =>
-      monster.defId === 'kobold_runner' || monster.defId === 'kobold_banner' || monster.defId === 'argiope_egg'
+      this.roomCombat?.jumping === monster || monster.defId === 'kobold_runner' || monster.defId === 'kobold_banner' || monster.defId === 'argiope_egg'
       || isTidePillar(monster),
     getDecoy: (monster) => {
       if (monster.tier === MonsterTier.Normal && activeMirror(image, this.elapsedMs)) return mirrorTarget;
@@ -435,7 +449,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   this.updateZones(clampedDtSec, clampedDtMs);
 
   // 12b. 祭壇依時間出現
-  this.tickAltars();
+  if (!this.roomCombat) this.tickAltars();
 
   // 13. 推進拾取物吸附與收集（若開啟寶箱選單會切換 phase 至 picker）
   if (!this.dead) {
@@ -468,6 +482,10 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   this.pickups = this.pickups.filter((p) => !p.dead);
 
   // 15. 檢查勝利條件（排程頭目全數登場且場上無存活頭目 → 進入 15 秒拾取寬限 → victory）
+  if (this.roomCombat) {
+    checkRoomClear(this, this.roomCombat);
+    return;
+  }
   if (!this.training) this.checkVictoryCondition(clampedDtMs);
   this.resolveAutomaticPicker();
   return undefined;

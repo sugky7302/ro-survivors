@@ -2,6 +2,7 @@ import {
   ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, type AchievementProgress, COSMETICS_STORAGE_KEY,
   parseCosmeticCollection, wornCosmetics, PET_STORAGE_KEY, parsePetCollection,
 } from '@game/inventory';
+import { ROOM_TRIAL } from '@web/shared/room-trial';
 import { readAccountStash } from '@web/adapters/account-stash';
 import { normalizeCharacter, type CharacterV1 } from '@game/characters';
 import type { DifficultyConfig } from '@game/stages';
@@ -28,6 +29,7 @@ export function battleConfig(
   const character = normalizeCharacter(protectedRoster.find(({ id }) => id === saved.id) ?? saved);
   return prepareExpedition({
     character, stash, stageId, difficulty, useIncense, resuming, towerStartFloor, talentTrial: options.talentTrial,
+    roomTrial: ROOM_TRIAL && (stageId === 'prontera' || stageId === 'payon_cave') ? true : undefined,
     gearScore: computeCharacterGearScore(character, stash),
     expandedContent: readExpandedContentSetting(source),
     achievements: normalizeAchievements(

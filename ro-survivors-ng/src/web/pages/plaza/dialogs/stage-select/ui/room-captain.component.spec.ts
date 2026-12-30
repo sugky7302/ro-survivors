@@ -1,0 +1,73 @@
+import { TestBed } from '@angular/core/testing';
+import { normalizeCharacter, type Character } from '@game/characters';
+import { ACHIEVEMENT_STORAGE_KEY } from '@game/inventory';
+import { huntLevel } from '@game/stages';
+import { useLocaleFixtures } from '@web/adapters/locale/testing';
+import { LOCAL_STORAGE_PORT, type StoragePort } from '@web/adapters/storage';
+import { expect, it, vi } from 'vitest';
+import { RoomCaptainComponent } from './room-captain.component';
+
+useLocaleFixtures();
+
+/** 使用記憶體存檔與實際角色正規化流程，避免測試改寫瀏覽器的進度。 */
+function captain() {
+  const values = new Map<string, string>();
+  const storage: StoragePort = {
+    read: key => values.get(key) ?? null,
+    write: (key, value) => values.set(key, value),
+    keys: () => [...values.keys()],
+    remove: key => values.delete(key),
+  };
+  TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE_PORT, useValue: storage }] });
+  const fixture = TestBed.createComponent(RoomCaptainComponent);
+  const root: HTMLElement = fixture.nativeElement;
+  const initial = normalizeCharacter({
+    id: 'mage', name: 'Mage', slot: 0, job: 'mage', record: {},
+    look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 },
+  });
+  /** 模擬城鎮將當前角色寫回後重新載入。 */
+  const show = (hero: Character) => {
+    fixture.componentRef.setInput('character', normalizeCharacter(hero));
+    fixture.detectChanges();
+  };
+  fixture.componentInstance.loadoutChanged.subscribe(show);
+  show(initial);
+  /** 點選後同步畫面，確保下一次點擊取得新格數。 */
+  const click = (selector: string) => {
+    root.querySelector<HTMLButtonElement>(selector)!.click();
+    fixture.detectChanges();
+  };
+  return { fixture, root, click, show, initial, values };
+}
+
+it('可不指定技能直接出發，只有普隆德拉入口和四種難度', () => {
+  const { fixture, root, click } = captain();
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  expect(root.querySelectorAll('[data-level]')).toHaveLength(4);
+  click('[data-level=hell6]');
+  click('[data-action=confirm]');
+  expect(launch).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'prontera', isStory: false }));
+  expect(huntLevel(launch.mock.calls[0][0].difficulty)).toBe('hell6');
+});
+
+it('跨角色共用試玩格數，免費調整保留指定順序，已指定的技能不能再放逐', () => {
+  const { fixture, root, click, show, initial, values } = captain();
+  click('[data-unlock=designated]');
+  click('[data-unlock=designated]');
+  click('[data-unlock=banished]');
+  const balance = values.get(ACHIEVEMENT_STORAGE_KEY);
+  click('[data-skill=coldbolt] [data-kind=designated]');
+  click('[data-skill=firebolt] [data-kind=designated]');
+  expect(root.querySelector<HTMLButtonElement>('[data-skill=firebolt] [data-kind=banished]')!.disabled).toBe(true);
+  click('[data-skill=lightning] [data-kind=banished]');
+  const mage = fixture.componentInstance.character();
+  expect(mage.expedition).toMatchObject({ designated: ['coldbolt', 'firebolt'], banished: ['lightning'] });
+  show({ ...initial, id: 'second' });
+  click('[data-skill=firebolt] [data-kind=designated]');
+  expect(fixture.componentInstance.character().expedition?.designated).toEqual(['firebolt']);
+  show(mage);
+  click('[data-skill=coldbolt] [data-kind=designated]');
+  expect(fixture.componentInstance.character().expedition).toMatchObject({ designated: ['firebolt'], banished: ['lightning'] });
+  expect(values.get(ACHIEVEMENT_STORAGE_KEY)).toBe(balance);
+});

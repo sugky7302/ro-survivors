@@ -55,3 +55,5 @@ export { ExpeditionEvents, type ExpeditionActions, type ExpeditionEvent, type Ex
 export { weaponTiming } from './combat/attack-speed';
 export { expeditionTiming } from './skills/skill-executor';
 export { MageTraining } from './runtime/mage-training';
+
+export type { RoomTrackSkill } from './runtime/room-tracks';

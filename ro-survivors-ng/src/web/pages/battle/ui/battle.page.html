@@ -3,6 +3,13 @@
   @if (!sceneVisible() && !error()) {
     <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
   }
+  @if (journey(); as run) {
+    @if (sceneVisible() && roomState(); as current) {
+      <app-room-overlay [run]="run" [state]="current" [manifest]="manifest" [scene]="scene"
+        (nextRoom)="enterRoom($event)" (useItem)="useSupply($event)" (tracksChanged)="syncTracks()"
+        (pause)="togglePause()" (finish)="finishArea()" />
+    }
+  } @else {
   <battle-hud #hud class="battle-hud" [class.compact]="compactHud()" [class.dps-open]="dpsVisible()" [view]="hudView()" [damageTotals]="activeDrawer() === 'damage' ? dpsView() : undefined"
     [layout]="hudLayout()" [drawer]="activeDrawer()" [replay]="!!activeReplay()"
     (bank)="pressBank()" (toggleDps)="toggleDps()" (toggleStats)="toggleStatsWindow()"
@@ -191,6 +198,7 @@
     (continueFloor)="continueTowerFloor($event)"
   />
   @if (showOptions()) { <app-options (closed)="closeOptions()" /> }
+  }
   @if (error(); as message) {
     <div class="battle-error">
       <p role="alert">{{ message | translate }}</p>

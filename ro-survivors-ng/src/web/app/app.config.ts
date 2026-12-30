@@ -11,6 +11,7 @@ import { MenuAudio } from '@web/adapters/settings';
 import { AutoBackupService, requestPersistentStorage } from '@web/adapters/auto-backup';
 import { APP_BUILD } from '@web/app/build-info';
 import { bootstrapPwa } from './pwa/bootstrap-pwa';
+import { ROOM_TRIAL } from '@web/shared/room-trial';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -18,7 +19,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     { provide: APP_BUILD_INFO, useValue: APP_BUILD },
-    provideAppInitializer(bootstrapPwa),
+    provideAppInitializer(() => ROOM_TRIAL ? undefined : bootstrapPwa()),
     provideAppInitializer(() => {
       const audio = inject(MenuAudio);
       const route = inject(Router);
@@ -34,6 +35,7 @@ export const appConfig: ApplicationConfig = {
     // 原作沒有的新功能：要求永久儲存（不清除 localStorage）並啟動自動備份排程。
     provideAppInitializer(() => {
       // inject() 必須在同步的注入內容中取得（await 之後就沒有注入內容了）。
+      if (ROOM_TRIAL) return;
       const backup = inject(AutoBackupService);
       void requestPersistentStorage().then(() => backup.start());
     }),

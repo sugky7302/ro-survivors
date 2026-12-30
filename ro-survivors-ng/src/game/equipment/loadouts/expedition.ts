@@ -6,12 +6,14 @@ export const expeditionId = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:-]*$/);
 export const expeditionSelection = z.strictObject({
   talentLoadout: z.string().trim().min(1).max(32).optional(),
   core: expeditionId.nullable(),
+  designated: z.array(expeditionId).max(3).readonly().optional(),
   banished: z.array(expeditionId).readonly(),
-}).refine(({ core, banished }) =>
+}).refine(({ core, banished, designated }) =>
+  (!designated || (new Set(designated).size === designated.length && designated.every(id => !banished.includes(id)))) &&
   new Set(banished).size === banished.length && (core === null || !banished.includes(core)),
 ).readonly();
 
-/** 保存角色或預設指定的核心與放逐清單，不含局內取得的技能。 */
+/** 保存角色或預設指定的舊核心、有序指定與放逐清單，不含局內取得的技能。 */
 export type ExpeditionSelection = z.infer<typeof expeditionSelection>;
 
 /** 依放逐前的合法技能數計算上限。資格由帳號判定，不讀取局內次數。 */

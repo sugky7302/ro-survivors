@@ -3,6 +3,12 @@ import type { PerkId } from './achievement-catalog.schema';
 
 export type { AchievementCategory, AchievementDefinition, AchievementVariable, PerkId } from './achievement-catalog.schema';
 
+/** 帳號共用的永久格數。實際技能與順序由各角色保存。 */
+export interface RoomSlots {
+  readonly designated: number;
+  readonly banished: number;
+}
+
 /** 帳號成就與獎勵。染色接受舊版編號及原作名稱。 */
 export interface AchievementProgress {
   readonly kills: Readonly<Record<string, number>>;
@@ -15,6 +21,8 @@ export interface AchievementProgress {
   readonly maxLevel: number;
   readonly maxJobLevel: number;
   readonly perks: Readonly<Partial<Record<PerkId, number>>>;
+  readonly roomSlots?: RoomSlots;
+  readonly trialRoomSlots?: RoomSlots;
   readonly perksOff: readonly string[];
   readonly seen: readonly string[];
   readonly dyes: readonly (number | string)[];

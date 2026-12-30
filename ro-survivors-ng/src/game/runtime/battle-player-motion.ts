@@ -12,7 +12,7 @@ type BattlePlayerMotion = Pick<BattleSimulationContext,
   | 'advanceSkillDash' | 'aimX' | 'aimY' | 'buffs' | 'skillDash' | 'derived' | 'expandedContent'
   | 'facingX' | 'facingY' | 'healPlayer' | 'hp' | 'mapBounds' | 'moving' | 'playerBaseSpeed'
   | 'playerVx' | 'playerVy' | 'playerX' | 'playerY' | 'regen5TimerSec' | 'resolvePlayerPosition'
-  | 'stats' | 'stillTimeSec'
+  | 'stats' | 'stillTimeSec' | 'roomCombat'
 >;
 
 /** 依角色狀態與輸入投影位移，點地移動至多前進到目前路徑點。 */
@@ -94,6 +94,14 @@ export function resolvePlayerPosition(this: BattlePlayerMotion, x: number, y: nu
     x: Math.max(pad, Math.min(this.mapBounds.width - pad, x)),
     y: Math.max(pad, Math.min(this.mapBounds.height - pad, y)),
   };
+  const room = this.roomCombat?.view;
+  if (room) {
+    const distance = Math.hypot(to.x - room.centerX, to.y - room.centerY);
+    if (distance > room.radius) {
+      to.x = room.centerX + (to.x - room.centerX) * room.radius / distance;
+      to.y = room.centerY + (to.y - room.centerY) * room.radius / distance;
+    }
+  }
   const position = sweepGroundMotion(this.mapBounds, { x: this.playerX, y: this.playerY }, to, slide);
   this.playerX = position.x;
   this.playerY = position.y;
