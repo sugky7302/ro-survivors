@@ -60,8 +60,10 @@ export interface BattleTestMonsterSpec {
 export interface BattleInitConfig {
   /** 新版普隆德拉一般遠征使用 15 分鐘腳本，續玩以存檔為準。 */
   readonly firstExpedition?: boolean;
-  /** 未指定時完全沿用普通遠征。布林值只切換新手招牌技。 */
+  /** 未指定時沿用普通遠征。只有舊版試玩可開啟手動招牌技。 */
   readonly firstRunManual?: boolean;
+  /** 設為 false 時，首場學會核心技能後只按正常冷卻施放，略過舊版的額外示範。 */
+  readonly firstRunDemo?: false;
   /** 只供暫存的新手試玩首場開啟，轉職後清除。 */
   readonly noviceTrial?: true;
   /** 首張遠征與狩獵掉裝採計裝備尋寶的版本。續玩缺省表示原規則。 */

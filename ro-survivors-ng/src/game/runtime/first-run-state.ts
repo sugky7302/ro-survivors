@@ -7,6 +7,7 @@ export function isNovicePromotionTime(elapsedMs: number): boolean {
 export interface FirstRun {
   readonly core: string;
   readonly manual: boolean;
+  readonly demo: boolean;
   novice?: boolean;
   introducedPack?: boolean;
   promotedAt?: number;
@@ -20,7 +21,7 @@ export interface FirstRun {
   contactAt?: number;
   nextWave?: number;
   disperseAt?: number;
-  /** 首波剛入鏡時留給玩家看見敵群的時間，兩版同樣延後核心的自動施放。 */
+  /** 舊版試玩首群入鏡時延後核心的自動施放，讓玩家有時間看見敵群。 */
   openingUntil?: number;
   bossId?: number;
   bossDown?: boolean;

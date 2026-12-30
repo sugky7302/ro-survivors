@@ -44,8 +44,10 @@
                     <span><b>{{ skillName(skill) }}</b><br />{{ ('global.trial.' + segment(skill.id)) | translate }}</span>
                   </button>
                 }
-                <label><input type="checkbox" [checked]="trial.manual()" (change)="trial.manual.set(!trial.manual())" />
-                  {{ 'global.trial.manual' | translate }}</label>
+                @if (trial.mode !== 'on') {
+                  <label><input type="checkbox" [checked]="trial.manual()" (change)="trial.manual.set(!trial.manual())" />
+                    {{ 'global.trial.manual' | translate }}</label>
+                }
               } @else {
               <b>{{ label(currentJob.id) }}</b> — {{ jobTitle(currentJob.id) }}<br />
               HP <b>{{ currentJob.hp }}</b> · {{ 'character.create.speed' | translate }}

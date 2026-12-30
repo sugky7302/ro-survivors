@@ -9,7 +9,7 @@
     "novice": "Principiante",
     "firstKill": "¡Primera baja! Recoge la gema",
     "nextJob": "Recoge gemas y sube de nivel",
-    "promoted": "¡Cambio de clase! Usa tu habilidad",
+    "promoted": "¡Cambio de clase! Aprendiste {name}.",
     "change": "Cambiar de clase",
     "compare": "En pausa. Compara las clases y confirma.",
     "become": "Cambiar a",

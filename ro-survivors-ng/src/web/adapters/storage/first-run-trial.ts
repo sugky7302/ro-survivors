@@ -6,7 +6,7 @@ import type { StoragePort } from './storage-port';
 function readTrial() {
   if (!FIRST_RUN_MODE) return null;
   return {
-    mode: FIRST_RUN_MODE, gender: signal<'m' | 'f'>('m'), manual: signal(FIRST_RUN_MODE !== 'off'), core: '', characterId: '', started: false,
+    mode: FIRST_RUN_MODE, gender: signal<'m' | 'f'>('m'), manual: signal(FIRST_RUN_MODE === 'v2'), core: '', characterId: '', started: false,
     rewardFor: signal(''),
   };
 }

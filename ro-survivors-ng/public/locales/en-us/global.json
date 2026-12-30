@@ -9,7 +9,7 @@
     "novice": "Novice",
     "firstKill": "First kill! Collect the gem",
     "nextJob": "Collect gems before changing class",
-    "promoted": "Class changed! Tap your skill",
+    "promoted": "Class changed! You learned {name}.",
     "change": "Change class",
     "compare": "Battle paused. Compare classes, then confirm.",
     "become": "Become",

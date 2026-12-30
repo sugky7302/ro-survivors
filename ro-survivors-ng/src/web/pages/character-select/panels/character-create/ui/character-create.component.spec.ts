@@ -96,7 +96,7 @@ afterEach(() => {
 });
 
 /** 建立使用測試素材與指定語系的創角介面。 */
-async function createSut(options?: { locale?: 'es' | 'zh-TW'; withHeads?: boolean }) {
+async function createSut(options?: { locale?: 'es' | 'zh-TW'; withHeads?: boolean; trial?: 'on' | 'v2' | 'off' }) {
   const manifest = buildTestManifest({ withHeads: options?.withHeads });
   TestBed.configureTestingModule({
     providers: [
@@ -115,6 +115,10 @@ async function createSut(options?: { locale?: 'es' | 'zh-TW'; withHeads?: boolea
   await i18n.setLocale(options?.locale ?? 'zh-TW');
   await i18n.preloadDomains(['character', 'job', 'skill', 'attribute']);
   const fixture = TestBed.createComponent(CharacterCreateComponent);
+  if (options?.trial) {
+    // 每次開啟頁面只會有一個試玩版本，於第一次渲染前設定。
+    Object.assign(fixture.componentInstance, { trial: { mode: options.trial, manual: signal(options.trial === 'v2') } });
+  }
   fixture.componentRef.setInput('slot', 2);
   fixture.componentRef.setInput('characters', []);
   fixture.detectChanges();
@@ -122,6 +126,14 @@ async function createSut(options?: { locale?: 'es' | 'zh-TW'; withHeads?: boolea
   fixture.detectChanges();
   return fixture;
 }
+
+it.each(['on', 'v2', 'off'] as const)('自選職業保留技能選擇，只有舊版可切換手動招牌技能（%s）', async trial => {
+  const fixture = await createSut({ trial });
+  const root: HTMLElement = fixture.nativeElement;
+  expect(root.querySelectorAll('#cc-jobinfo .trial-play')).toHaveLength(2);
+  expect(!!root.querySelector('#cc-jobinfo input[type="checkbox"]')).toBe(trial !== 'on');
+  fixture.destroy();
+});
 
 it('B3 建立角色的預覽可繪製八方向與六種動作，取消不建立角色', async () => {
   const fixture = await createSut({ locale: 'es', withHeads: false });

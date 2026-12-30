@@ -158,7 +158,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       await arena.scene.setPlayerLook(hero.look, parts);
       if (this.destroyed || this.arena() !== arena || this.characters.read().length) return;
       const config: BattleInitConfig = {
-        ...base, noviceTrial: undefined, firstRunManual: true,
+        ...base, noviceTrial: undefined, firstRunManual: false, firstRunDemo: false,
         character: { ...hero, expedition: { core: choice.core, banished: [] } }, stash: choice.stash,
       };
       const promoted = arena.simulator?.promoteNovice?.(config);
@@ -232,7 +232,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.firstStrike.set(!!run.novice && this.firstKillAt !== undefined && now - this.firstKillAt < 1900);
     const key = point ? (chief ? 'chiefJump' : 'jump') : feedback?.key ??
       (run.novice ? this.firstStrike() ? 'firstKill' : this.gemAt < 0 ? 'gems' : 'nextJob' :
-        run.promotedAt !== undefined && now - run.promotedAt < 3100 && !run.casts ? 'promoted' :
+        run.promotedAt !== undefined && now - run.promotedAt < 3100 ? 'promoted' :
         this.hitAt >= 0 && now - this.hitAt < 1900 ? 'learn' :
         this.gemAt >= 0 && now - this.gemAt < 1350 ? 'firstGem' :
         this.gemAt < 0 && now < 8500 ? 'gems' :
@@ -471,6 +471,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const arena = this.host.createSession(this.canvasHost.elements(), {
       config: guided ? {
         ...config, firstRunManual: newbie.manual(),
+        ...(newbie.mode === 'on' && { firstRunDemo: false }),
         character: { ...config.character, expedition: { core: newbie.core, banished: [] } },
       } : config,
       ...(resume && snapshot && { snapshot }),

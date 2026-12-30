@@ -9,7 +9,7 @@
     "novice": "初心者",
     "firstKill": "打倒第一隻！靠近寶石",
     "nextJob": "撿寶石升級，準備轉職",
-    "promoted": "轉職成功！按右下角放招",
+    "promoted": "轉職成功！學會了「{name}」",
     "change": "初心者轉職",
     "compare": "戰鬥已暫停。點選職業比較，再確認轉職。",
     "become": "轉職為",

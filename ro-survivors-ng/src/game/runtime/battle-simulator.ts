@@ -210,14 +210,15 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
   };
   init = init;
 
-  /** 借用正式入場計算新裝備與技能池，保留原有場地、亂數、經驗、戰利品和已選道具。 */
+  /** 轉職後只使用職業技能槽，保留原有場地、亂數、經驗、戰利品和已選道具。 */
   promoteNovice(config: BattleInitConfig): BattleState | undefined {
     const previous = this.firstRun;
     if (!previous?.novice || !isNovicePromotionTime(this.elapsedMs) || this.phase !== 'running' ||
-        config.character.id !== this.config.character.id || config.noviceTrial || !config.firstRunManual) return;
+        config.character.id !== this.config.character.id || config.noviceTrial || config.firstRunManual === undefined) return;
     const job = new DefaultBattleSimulator();
     job.init({
       ...config, mapBounds: this.mapBounds, seed: this.seed,
+      firstRunManual: false, firstRunDemo: false,
       dodgeCounterRules: hasCounterKick(config.character.job),
       mvpSkillRules: Object.hasOwn(MVP_SKILL_SCALES, config.character.job),
     });

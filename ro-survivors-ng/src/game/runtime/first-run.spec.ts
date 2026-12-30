@@ -84,7 +84,7 @@ describe('新手首場', () => {
     }
   });
 
-  it('同種子首抽與首次傷害相同，只有開啟手動的版本可消耗集氣', () => {
+  it('舊版兩組同種子首抽與首次示範傷害相同，只有開啟手動的版本可消耗集氣', () => {
     const results = [true, false].map(manual => {
       const { sim } = field('mage', 'firebolt', manual);
       let picked = 0;
@@ -102,6 +102,7 @@ describe('新手首場', () => {
       expect(picked).toBeGreaterThan(0);
       expect(hit).toBeGreaterThanOrEqual(picked);
       expect(hit - picked).toBeLessThan(180);
+      expect(sim.firstRun?.introduced).toBe(true);
       expect(sim.firstRun?.casts).toBe(manual ? 1 : 0);
       return [picked, hit];
     });
@@ -158,6 +159,30 @@ it('波利大王跳躍有預警，招牌造成可見傷害，死亡只開一次�
 });
 
 describe('初心者原野', () => {
+  it('自選職業後首抽核心不示範，也不在技能冷卻時附加傷害', () => {
+    const { sim, config } = field('mage', 'firebolt', false);
+    sim.init({ ...config, firstRunDemo: false });
+    sim.gainRunExp(sim.expNext);
+    const choice = sim.pendingPicker!.choices.findIndex(c => c.targetId === 'firebolt');
+    expect(choice).toBeGreaterThanOrEqual(0);
+    sim.choosePickerOption(choice);
+    const target = sim.spawnTestMonster({ defId: 'poring', x: sim.playerX + 160, y: sim.playerY, hp: 100 })!;
+    sim.step(1000 / 60, { moveX: 0, moveY: 0, signature: true });
+    expect(sim.monstersById.get(target)?.hp).toBe(100);
+    expect(sim.firstRun).toMatchObject({ charge: 0, casts: 0, introduced: false });
+  });
+
+  it('舊版設定轉職時也會停用招牌與示範', () => {
+    const { sim, config } = field('thief', 'envenom');
+    sim.init({ ...config, noviceTrial: true });
+    expect(sim.firstRun?.manual).toBe(false);
+    sim.elapsedMs = 50000;
+    const promoted = sim.promoteNovice(field('mage', 'firebolt').config);
+    expect(promoted?.firstRun?.manual).toBe(false);
+    sim.step(1000 / 60, { moveX: 0, moveY: 0, signature: true });
+    expect(sim.firstRun).toMatchObject({ charge: 0, casts: 0, introduced: false });
+  });
+
   it('開場十秒內可擊倒波利並選通用道具，職業技能不提前出現', () => {
     const { sim, config } = field('thief', 'envenom', false);
     sim.init({ ...config, noviceTrial: true });
@@ -174,7 +199,7 @@ describe('初心者原野', () => {
   it('走動撿裝備並選道具後，畫面首次達到 50 秒就能轉職且保留戰利品', () => {
     const { sim, config } = field('thief', 'envenom', false);
     sim.init({ ...config, noviceTrial: true });
-    const chosen = field('mage', 'firebolt').config;
+    const chosen = { ...field('mage', 'firebolt', false).config, firstRunDemo: false as const };
     sim.pickups.push({
       id: sim.nextEntityId++, kind: 'gear', itemId: 1202, x: sim.playerX + 80, y: sim.playerY,
       value: 1, magnetizing: false, vacuum: false, dead: false,
@@ -202,14 +227,14 @@ describe('初心者原野', () => {
     ['acolyte', 'holy_light'], ['merchant', 'mammonite'], ['thief', 'envenom'],
     ['ninja', 'shuriken'], ['taekwon', 'tornado_kick'], ['gunslinger', 'triple_action'],
   ] as const) {
-    it(job + ' 只轉職一次，保留進度、補滿血並立即施放，頭目仍於第 82 秒登場', () => {
+    it(job + ' 轉職保留進度並補滿血，只施放正常技能，頭目仍於第 82 秒登場', () => {
       const { sim, config } = field('thief', 'envenom', false);
       sim.init({ ...config, noviceTrial: true });
       sim.hp = 1;
       sim.level = 3;
       sim.kills = 15;
       sim.elapsedMs = 50000;
-      const chosen = field(job, core).config;
+      const chosen = { ...field(job, core, false).config, firstRunDemo: false as const };
       expect(sim.promoteNovice(chosen)?.firstRun?.core).toBe(core);
       expect(sim.promoteNovice(chosen)).toBeUndefined();
       expect(sim.config.character.job).toBe(job);
@@ -217,10 +242,25 @@ describe('初心者原野', () => {
       expect(sim.kills).toBe(15);
       expect(sim.elapsedMs).toBe(50000);
       expect(sim.hp).toBe(sim.stats.maxHp);
-      expect(sim.skills.map(slot => slot.id)).toContain(core);
+      const skill = sim.skills.find(slot => slot.id === core)!;
+      expect(skill).toBeDefined();
       expect(sim.monsters.filter(m => m.firstField === 'pack')).toHaveLength(10);
-      sim.step(1000 / 60, { moveX: 0, moveY: 0, signature: true });
-      expect(sim.firstRun?.burst?.kills).toBe(6);
+      const run = sim.firstRun!;
+      expect(run.openingUntil).toBeUndefined();
+      const before = run.gems;
+      sim.pickups.push({
+        id: sim.nextEntityId++, kind: 'gem', x: sim.playerX, y: sim.playerY,
+        value: 1, dead: false, magnetizing: false, vacuum: false,
+      });
+      // 持續按住舊按鍵超過原本的示範時間，確認只由職業技能槽出招。
+      for (let i = 0; i < 300; i++) {
+        sim.stepIntermediate(1000 / 60, { moveX: 0, moveY: 0, signature: true });
+        if (sim.pendingPicker) sim.choosePickerOption(0);
+      }
+      expect(skill.casts).toBeGreaterThan(0);
+      expect(run.gems).toBeGreaterThan(before);
+      expect(run).toMatchObject({ manual: false, charge: 0, casts: 0, introduced: false });
+      expect(run.burst).toBeUndefined();
       sim.elapsedMs = 82000;
       sim.step(1000 / 60, { moveX: 0, moveY: 0 });
       expect(sim.firstRun?.bossId).toBeDefined();

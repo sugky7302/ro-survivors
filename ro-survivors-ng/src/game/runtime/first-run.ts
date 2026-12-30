@@ -4,12 +4,17 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 import type { BattleInitConfig } from './battle-init';
 import type { FirstRun } from './first-run-state';
 
-/** 首場教學不接受訓練、劇情、已玩角色或未通過裝備檢查的核心。 */
+/** 僅為首場原野建立教學狀態。初心者不使用舊版的手動招牌與技能示範。 */
 export function newFirstRun(config: BattleInitConfig): FirstRun | undefined {
   const core = config.expeditionPlan?.core;
   if (!core || config.firstRunManual === undefined || !config.firstExpedition || config.stageId !== 'prontera'
     || config.training || config.isStory || config.character.record.runs || config.achievementProgress?.runs) return;
-  return { core, ...(config.noviceTrial && { novice: true }), manual: config.firstRunManual, gems: 0, charge: 0, capacity: 3, casts: 0, introduced: false, jumps: 0, waves: 0 };
+  return {
+    core, ...(config.noviceTrial && { novice: true }),
+    manual: !config.noviceTrial && config.firstRunManual,
+    demo: !config.noviceTrial && config.firstRunDemo !== false,
+    gems: 0, charge: 0, capacity: 3, casts: 0, introduced: false, jumps: 0, waves: 0,
+  };
 }
 
 /** 只讀取跳躍與核心施放需要的模擬器欄位。 */
@@ -70,7 +75,7 @@ function spawnPracticePorings(host: Host): void {
   }
 }
 
-/** 兩組都依實際拾取數啟動波次，無須開啟或使用手動招式。 */
+/** 依寶石數或轉職時機啟動波次，只有舊版試玩會預留首波施放時間。 */
 export function stepFirstField(host: Host, run: FirstRun): void {
   const now = host.elapsedMs;
   if (run.novice) {
@@ -91,11 +96,11 @@ export function stepFirstField(host: Host, run: FirstRun): void {
       host.events.push({ type: 'fx', fx: 'fx_smoke', x: m.x, y: m.y, radius: 22, durationMs: 350 });
     }
   }
-  // 等首抽示範的範圍攻擊收尾，讓第一次手動施放有完整的一群目標。
+  // 撿滿三顆後保留首抽技能的收尾時間。轉職時已排好首波，可直接出怪。
   if (run.gems >= 3 && run.nextWave === undefined) run.nextWave = now + 1400;
   if (now < 115000 && run.waves < 5 && run.gems >= 3 && now >= (run.nextWave ?? 0)) {
     spawnPack(host, run, false);
-    if (!run.waves) {
+    if (!run.waves && (run.demo || run.manual)) {
       run.openingUntil = now + 1400;
       if (run.manual) run.charge = run.capacity;
     }
@@ -107,14 +112,13 @@ export function stepFirstField(host: Host, run: FirstRun): void {
   stepJump(host, run);
 }
 
-/** 轉職當下直接給第一群目標，避免玩家按在尚無敵人的空窗。 */
+/** 轉職當下直接給職業技能第一群目標，不延後正常施放。 */
 export function welcomeNewJob(host: Host, run: FirstRun): void {
   run.promotedAt = host.elapsedMs;
   run.jumps = 2;
   run.gems = Math.max(3, run.gems);
   run.nextWave = host.elapsedMs;
   stepFirstField(host, run);
-  run.openingUntil = host.elapsedMs + 2600;
   host.events.push({ type: 'sfx', sound: 'levelup', volume: 0.8 },
     { type: 'fx', fx: 'fx_heal_column', x: host.playerX, y: host.playerY, radius: 94, durationMs: 1500 },
     { type: 'fx', fx: 'fx_angelus', x: host.playerX, y: host.playerY, radius: 80, durationMs: 1200 });
@@ -154,12 +158,12 @@ export function stepJump(host: Host, run: FirstRun): void {
 const SIGNATURE_RADIUS = 340;
 const SIGNATURE_TARGETS = 6;
 
-/** 首次學會時示範原招。手動施放另有範圍衝擊，沒有目標時保留集氣。 */
+/** 舊版試玩可額外示範一次核心技能或手動施放範圍衝擊。沒有目標時保留集氣。 */
 export function castFirstRun(host: Host, run: FirstRun, skills: SkillExecutionHost, pressed: boolean): void {
-  if (run.novice) return;
+  if (!run.manual && !run.demo) return;
   const learned = host.skills.find(slot => slot.id === run.core);
   const manual = pressed && run.manual && run.charge >= run.capacity;
-  if (!manual && (!learned || run.introduced || host.elapsedMs < (run.openingUntil ?? 0))) return;
+  if (!manual && (!run.demo || !learned || run.introduced || host.elapsedMs < (run.openingUntil ?? 0))) return;
   const near = host.monsters.filter(m => !m.dead && m.hp > 0 &&
     Math.hypot(m.x - host.playerX, m.y - host.playerY) <= 520);
   near.sort((a, b) => Math.hypot(a.x - host.playerX, a.y - host.playerY) - Math.hypot(b.x - host.playerX, b.y - host.playerY));
