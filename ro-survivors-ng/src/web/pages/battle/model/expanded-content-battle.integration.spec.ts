@@ -226,7 +226,7 @@ describe('擴充內容接線至戰鬥（E1 屬性相剋、E2 擴充卡片、頭�
       expandedContent: false,
     });
 
-    expect(minorousExpanded.stats.atk).toBe(plainExpanded.stats.atk + 5 * (1 + plainExpanded.stats.str * 0.005));
+    expect(minorousExpanded.stats.atk).toBe(plainExpanded.stats.atk);
     expect(minorousOff.stats.atk).toBe(plainExpanded.stats.atk);
     expect(minorousExpanded.loadout.expandedAttackModifiers).toHaveLength(1);
     expect(minorousOff.loadout.expandedAttackModifiers).toHaveLength(0);
@@ -493,7 +493,7 @@ describe('擴充內容接線至戰鬥（E1 屬性相剋、E2 擴充卡片、頭�
     const resumedOn = createBattleSimulator();
     resumedOn.fromSnapshot(snapOn, makeBattleConfig(character, stash, { expandedContent: false }));
     expect(resumedOn.toSnapshot(1733450000001).expandedContent).toBe(true);
-    // 米洛斯卡片 +5 ATK 在續玩中仍然生效
+    // 米洛斯的觸發傷害不會改寫續玩時的常駐攻擊力。
     const plainAtk = computeBattleStats({
       character,
       stash,
@@ -502,7 +502,7 @@ describe('擴充內容接線至戰鬥（E1 屬性相剋、E2 擴充卡片、頭�
       runItems: {},
       expandedContent: false,
     }).stats.atk;
-    expect(resumedOn.getState().player.stats.atk).toBe(plainAtk + 5 * (1 + resumedOn.getState().player.stats.str * 0.005));
+    expect(resumedOn.getState().player.stats.atk).toBe(plainAtk);
 
     // 情境 2：以 expandedContent: false 開局 → 存快照 → 設定改成 true 後續玩，仍維持 false
     const simOff = createBattleSimulator();

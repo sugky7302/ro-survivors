@@ -1,7 +1,7 @@
 import { officialTalentPool } from '../progression/official-talent-cards';
 import { knightTrialPool } from './battle-knight-trial';
 import { KNIGHT_TRIALS } from '../talents/knight-trial';
-import { collectGearTriggers } from '../equipment/gear-effects/gear-triggers';
+import { collectBattleTriggers } from '../equipment/gear-effects/gear-triggers';
 import { PracticeTargets } from '../modes/training/practice-targets';
 import { cloneRunData } from '../saves/clone-run-data';
 import { LATEST_SKILL_ATOMS_RULES } from '../skills/skill-programs.catalog';
@@ -43,7 +43,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleInitialization = Pick<BattleSimulationContext,
-  | 'assassinTrial' | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
+  | 'assassinTrial' | 'training' | 'affixLoadout' | 'affixPoolRules' | 'affixTierRules' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'cardProcs' | 'aimX' | 'aimY' | 'attackAnimMs' | 'autoSelectChests' | 'autoSelectSkills' | 'banishedIds' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet'
   | 'bleedHealLeft' | 'bleedHealResetSec' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buffs' | 'castAnimMs' | 'castElement' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit'
   | 'charJobDecay' | 'charJobProgress' | 'charJobStageCap' | 'charTrackBaseLevel' | 'altarCurses' | 'altarsSpawned' | 'curseDifficultyCache' | 'cheat' | 'chestsOpened' | 'combo'
@@ -118,8 +118,10 @@ export function init(this: BattleInitialization, config: BattleInitConfig): Batt
   this.zeroDamageSkillRules = config.zeroDamageSkillRules !== false;
   this.deadTargetMultiHitRules = config.deadTargetMultiHitRules !== false;
   this.expandedContent = Boolean(config.expandedContent);
-  this.gearTriggers = this.gearEffectRules === 2 && this.skillAtomsRules && this.skillAtomsRules >= 3
-    ? collectGearTriggers(gear, this.expandedContent) : [];
+  const triggers = this.gearEffectRules === 2 && this.skillAtomsRules && this.skillAtomsRules >= 3
+    ? collectBattleTriggers(gear, this.expandedContent) : undefined;
+  this.gearTriggers = triggers?.gearTriggers ?? [];
+  this.cardProcs = triggers?.cardProcs ?? [];
   this.seed = config.seed ?? 0;
   this.rng = config.rng ?? createMulberry32(this.seed);
   this.bossAttacks.reset(this.seed);

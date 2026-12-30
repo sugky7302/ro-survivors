@@ -14,7 +14,7 @@ import * as equipment from '../equipment.rules';
 import { computeGearInstanceScore } from '../stats/gear-score';
 import { createGearEffectState } from './gear-effect-state';
 import { tickGearEffectState } from './gear-effect-runtime';
-import { collectGearTriggers, dispatchGearTriggers } from './gear-triggers';
+import { collectBattleTriggers, collectGearTriggers, dispatchGearTriggers } from './gear-triggers';
 import { TriggerEvent } from './trigger-event';
 import { triggerSchema } from './trigger-schema';
 import { triggerSkillValues } from './trigger-skill';
@@ -296,7 +296,12 @@ it('法師套卡只放大卡片觸發，缺少部位時恢復原機率', () => {
     { uid: 'b', itemId: 2502, cards: [4071] },
     { uid: 'c', itemId: 2603, cards: [99002] },
   ];
-  expect(collectGearTriggers(gear, true)[0]).toMatchObject({ chance: 0.12, inheritLevel: true });
+  const { gearTriggers, cardProcs } = collectBattleTriggers(gear, true);
+  expect(gearTriggers.find(rule => rule.skill === 'meteor_storm')).toMatchObject({ chance: 0.12, inheritLevel: true });
+  const quake = gearTriggers.find(rule => rule.skill === 'heavens_drive')!;
+  expect(quake).toMatchObject({ event: 'OnKill', inheritLevel: true });
+  expect(quake.chance).toBeCloseTo(0.225);
+  expect(cardProcs.find(proc => proc.kind === 'shock')?.chance).toBe(0.18);
   expect(collectGearTriggers(gear.slice(0, 2), true)[0]?.chance).toBe(0.08);
   expect(collectGearTriggers([{ ...gear[0]!, cards: [99001, 4025, 4071, 99002] }], true)[0]?.chance).toBe(0.08);
 });
@@ -318,4 +323,134 @@ it('套卡以觸發當下最高主動等級施法，不採用普攻等級或預�
     isBasic: false, fromX: 1200, fromY: 1200, element: 'neutral' });
   expect(meteors(sim)).toHaveLength(triggerSkillValues({ ...sim.gearTriggers[0]!, level: 3 }).hits);
   expect(sim.getSkillTooltipStats('meteor_storm')).toBeUndefined();
+});
+
+describe('魔物卡片的戰鬥事件', () => {
+  /** 從穿戴欄讀取各部位卡片，固定亂數使首次有效判定必定成功。 */
+  function equip(weapon: number[], armor: number[] = [], garment: number[] = []) {
+    const { config } = start();
+    const inventory = [
+      { ...shoes, uid: 'blade', itemId: 1104, cards: weapon },
+      { ...shoes, uid: 'coat', itemId: 2301, cards: armor },
+      { ...shoes, uid: 'cloak', itemId: 2502, cards: garment },
+    ];
+    return start({ character: { ...config.character, equipped: { weapon: 'blade', armor: 'coat', garment: 'cloak' } },
+      stash: normalizeAccountStash({ inventory }) });
+  }
+
+  /** 在玩家右方放置指定生命值的測試敵人，用於判定半徑與追擊擊殺。 */
+  function target(sim: DefaultBattleSimulator, x: number, hp = 5000, tier: 'normal' | 'mini' | 'mvp' = 'normal') {
+    const id = sim.spawnTestMonster({ defId: 'poring', x, y: 1200, tier, hp })!;
+    return sim.monstersById.get(id)!;
+  }
+
+  /** 經過正式傷害流程，模擬普攻或禁止連鎖的追加命中。 */
+  function hit(sim: DefaultBattleSimulator, options: { suppressEquipmentProcs?: true } = {}) {
+    sim.damageMonsterWithPipeline({
+      monster: target(sim, 1500), rawDamage: 5, skillId: sim.skills[0]!.id, isBasic: true,
+      fromX: sim.playerX, fromY: sim.playerY, element: 'neutral', hitContext: options,
+    });
+  }
+
+  it('同卡共用一次判定與冷卻，機率最多百分之百，錯誤部位及舊局不生效', () => {
+    const { sim, config } = equip([4019, 4019, 4001]);
+    expect(sim.cardProcs).toHaveLength(1);
+    expect(sim.cardProcs[0]).toMatchObject({ kind: 'burst', chance: 0.3 });
+    expect(collectBattleTriggers([{ ...shoes, itemId: 1104, cards: Array(10).fill(4019) }], false)
+      .cardProcs[0]!.chance).toBe(1);
+    expect(start({ ...config, gearEffectRules: 1 }).sim.cardProcs).toEqual([]);
+    expect(start({ ...config, character: { ...config.character, equipped: {} } }).sim.cardProcs).toEqual([]);
+    const roll = vi.fn(() => 0.299);
+    const proc = vi.fn();
+    for (const elapsed of [0, 2999, 1]) {
+      tickGearEffectState(sim.gearEffectState, elapsed, 0);
+      dispatchGearTriggers(sim.cardProcs, TriggerEvent.OnHit, sim.gearEffectState, roll, proc);
+    }
+    expect(roll).toHaveBeenCalledTimes(2);
+    expect(proc).toHaveBeenCalledTimes(2);
+  });
+
+  it('追擊按較高攻擊力結算，範圍邊界可受擊，追加傷害與擊殺不再連鎖', () => {
+    const { sim } = equip([4019], [], [4009]);
+    const near = target(sim, 1620);
+    const far = target(sim, 1621);
+    const victim = target(sim, 1450, 1);
+    sim.gearEffectIds = ['frost_coffin'];
+    victim.statuses.freezeMs = 1000;
+    hit(sim, { suppressEquipmentProcs: true });
+    expect(sim.gearEffectState.totals).toEqual({});
+    hit(sim);
+    expect(near.hp).toBe(5000 - Math.round(Math.max(sim.stats.atk, sim.stats.matk) * 1.35));
+    expect(far.hp).toBe(5000);
+    expect(victim.dead).toBe(true);
+    expect(sim.getBuffSnapshot().speed).toBe(0);
+    expect(Object.values(sim.gearEffectState.totals)).toEqual([1]);
+  });
+
+  it('範圍追擊只打離落點最近的四名目標，與生成順序無關', () => {
+    const { sim } = equip([4019]);
+    const others = [100, 90, 30, 20, 10].map(offset => target(sim, 1500 + offset));
+    hit(sim);
+    // hit 會在落點建立一名直接命中的敵人，追擊另有三個名額。
+    expect(others.map(mob => mob.hp < 5000)).toEqual([false, false, true, true, true]);
+  });
+
+  it('緩速與暈眩不覆蓋較強控場，首領只承受半程緩速', () => {
+    const { sim } = equip([4030, 4035]);
+    const normal = target(sim, 1470);
+    const stronger = target(sim, 1480);
+    Object.assign(stronger.statuses, { slowMs: 4000, slowFactor: 0.65, stunMs: 1500 });
+    const bosses = [target(sim, 1460, 5000, 'mini'), target(sim, 1450, 5000, 'mvp')];
+    hit(sim);
+    expect(normal.statuses).toMatchObject({ slowMs: 1600, slowFactor: 0.5, stunMs: 600 });
+    expect(stronger.statuses).toMatchObject({ slowMs: 4000, slowFactor: 0.65, stunMs: 1500 });
+    for (const boss of bosses) expect(boss.statuses).toMatchObject({ slowMs: 800, slowFactor: 0.5, stunMs: 0 });
+  });
+
+  it('全額吸收或致命傷不觸發，實際扣血才回復生命與補盾，既有護盾不相加', () => {
+    const { sim } = equip([], [4001, 4002, 4003]);
+    sim.shield = 100;
+    sim.hurtPlayer(10, undefined, false);
+    expect(sim.gearEffectState.totals).toEqual({});
+    sim.shield = 0;
+    sim.hp = sim.stats.maxHp / 2;
+    const before = sim.hp;
+    sim.hurtPlayer(10, undefined, true);
+    expect(sim.hp).toBeCloseTo(before - 10 + sim.stats.maxHp * 0.05);
+    expect(sim.shield).toBe(Math.round(sim.stats.maxHp * 0.1));
+    expect(Object.values(sim.gearEffectState.totals)).toEqual([1, 1, 1]);
+    const fatal = equip([], [4001, 4002]).sim;
+    fatal.hurtPlayer(999999, undefined, true);
+    expect(fatal.gearEffectState.totals).toEqual({});
+  });
+
+  it('只縮短主動技能的剩餘冷卻，保留普攻與原始冷卻時間', () => {
+    const { config } = equip([4023]);
+    const { sim } = start({ ...config, testInitialSkills: ['bash', 'magnum'] });
+    for (const slot of sim.skills) slot.cooldownMs = slot.id === 'bash' ? 200 : 1000;
+    const initial = sim.skills.map(slot => slot.maxCooldownMs);
+    hit(sim);
+    expect(sim.skills.map(slot => slot.cooldownMs)).toEqual([1000, 0, 400]);
+    expect(sim.skills.map(slot => slot.maxCooldownMs)).toEqual(initial);
+  });
+
+  it('一般關卡續玩沿用原配裝、護盾、加速與剩餘冷卻，加速於三秒後失效', () => {
+    const { sim, config } = equip([], [4001], [4009]);
+    sim.hurtPlayer(10, undefined, true);
+    sim.killMonster(target(sim, 1440));
+    expect(sim.getBuffSnapshot().speed).toBeCloseTo(0.22);
+    tickGearEffectState(sim.gearEffectState, 500, 0);
+    sim.tickBuffs(500);
+    const saved = decodeRunSnapshot(encodeRunSnapshot(sim.toSnapshot(0)))!;
+    const resumed = new DefaultBattleSimulator();
+    resumed.fromSnapshot(saved, { ...config, character: { ...config.character, equipped: {} } });
+    expect(resumed.cardProcs).toEqual(sim.cardProcs);
+    expect(resumed.shield).toBeGreaterThan(0);
+    expect(resumed.shield).toBe(sim.shield);
+    expect(resumed.gearEffectState).toEqual(sim.gearEffectState);
+    resumed.tickBuffs(2499);
+    expect(resumed.getBuffSnapshot().speed).toBeCloseTo(0.22);
+    resumed.tickBuffs(1);
+    expect(resumed.getBuffSnapshot().speed).toBe(0);
+  });
 });

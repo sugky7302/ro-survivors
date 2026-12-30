@@ -1,4 +1,5 @@
-import { type BattleSkillDamageEntry, getActiveSkillSpec } from '@game/stages';
+import type { BattleSkillDamageEntry } from '@game/stages';
+import { damageSourceKey } from '@game/skills';
 import { displayBattleDps } from '@web/ui/dps-meter';
 import type { SummaryDpsView } from '@web/ui/pause-summary';
 
@@ -9,7 +10,7 @@ export function buildSummaryDps(
 ): { readonly dps: readonly SummaryDpsView[]; readonly totalDamage: number } {
   const totalDamage = damageBySkill.reduce((sum, entry) => sum + entry.totalDamage, 0);
   const dps: SummaryDpsView[] = damageBySkill.map((entry) => ({
-    name: getActiveSkillSpec(entry.skillId)?.name ?? entry.skillId,
+    name: damageSourceKey(entry.skillId),
     damage: entry.totalDamage,
     dps: displayBattleDps(entry.totalDamage, elapsedMs / 1000),
     ratio: totalDamage > 0 ? entry.totalDamage / totalDamage : 0,

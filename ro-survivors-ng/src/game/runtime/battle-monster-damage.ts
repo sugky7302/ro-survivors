@@ -37,6 +37,7 @@ import { SkillTag } from '../skills/skill.constants';
 import { getSkillTags } from '../skills/skills.rules';
 import { MONSTER_HURT_ANIMATION_MS, type RuntimeMonster } from '../spawning/wave-spawner';
 import { evaluateDamageMultHooks, runHitHooks } from '../talents/talent-hooks';
+import { CARD_BURST_SKILL } from '../skills/damage-source';
 import { triggerAt } from './battle-gear-triggers';
 import { convertedBoltStats } from './battle-stat-projection';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -50,6 +51,7 @@ import { burstGunpowderBash, GUNPOWDER_BASH_PART } from './battle-gunpowder-bash
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleMonsterDamage = AssassinBattleHost & Pick<BattleSimulationContext,
+  | 'addOrRefreshBuff' | 'shield'
   | 'applyHitStatus' | 'applyEndowSplash' | 'applyMonsterBurn' | 'applyMonsterSignum' | 'applyRawDamageToMonster'
   | 'applyZeroDamageHit' | 'atomHost' | 'bossAttacks' | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost'
   | 'canTargetMonster' | 'coldBoltIceHitEmitted' | 'combo' | 'config' | 'damageLogMap'
@@ -58,7 +60,7 @@ type BattleMonsterDamage = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'getPlayerStatusModifiers' | 'healPlayer' | 'hookState' | 'hp' | 'killMonster' | 'loadout'
   | 'monsterScalingRules' | 'monsters' | 'overflowRules' | 'presentMonsterHit' | 'recordSkillDamage' | 'rng'
   | 'playerX' | 'playerY' | 'facingX' | 'facingY' | 'scheduled' | 'secondJobSkillRules'
-  | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
+  | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'cardProcs' | 'skillAtomsRules' | 'skills'
   | 'damageMonsterWithPipeline' | 'dealSkillDamage' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
   | 'zeroDamageSkillRules' | 'waveState' | 'monstersById'
 >;
@@ -124,7 +126,7 @@ function triggerTimeholderCard(
   host: BattleMonsterDamage, target: RuntimeMonster,
   params: { readonly skillId: string; readonly part?: string; readonly hitFlags?: SkillHitFlags },
 ): void {
-  if (!host.derived.ext['timeholderMatk'] || (host.gearEffectState.cooldowns['timeholder'] ?? 0) > 0) return;
+  if (!host.derived.ext['timeholderStop'] || (host.gearEffectState.cooldowns['timeholder'] ?? 0) > 0) return;
   const tags = getSkillTags(params.skillId);
   if (!tags.includes(SkillTag.Magic) || tags.includes(SkillTag.Persistent)) return;
   let stopped = false;
@@ -398,7 +400,7 @@ export function damageMonsterWithPipeline(this: BattleMonsterDamage, params: {
   this.applyRawDamageToMonster(monster, result.amount, result.crit, params.skillId, element,
     undefined, params.damagePart ?? params.part, params.feedbackDelayMs, result.critTier, suppressProcs,
     params.numberSeries, result.elementMult, hitSoundEvent, params.skillAtom, convertedBolt, params.meleeContact);
-  if (!suppressProcs && this.gearTriggers.length && hpBeforeHit > monster.hp) {
+  if (!suppressProcs && (this.gearTriggers.length || this.cardProcs.length) && hpBeforeHit > monster.hp) {
     triggerAt(this, TriggerEvent.OnHit, monster.x, monster.y);
   }
   const splash = derived.ext['splash:' + params.skillId];
@@ -684,7 +686,8 @@ export function applyRawDamageToMonster(
     const trialFollowup = !!this.assassinTrial && (part === CROSS_SONIC_PART || part === 'venomFangs' ||
       part === 'venomFangsPoison' || part?.startsWith('redShadow.'));
     const firstDeathEvent = this.events.length;
-    this.killMonster(monster, suppressProcs, convertedBolt, meleeContact, trialFollowup);
+    // 霜棺可以接續一般裝備效果，但卡片追擊與刺客追加命中都必須在此終止連鎖。
+    this.killMonster(monster, suppressProcs, convertedBolt, meleeContact, trialFollowup || skillId === CARD_BURST_SKILL);
     if (!meleeContact && feedbackDelayMs && feedbackDelayMs > 0) {
       const death = this.events.slice(firstDeathEvent)
         .find(candidate => candidate.type === 'monster_die' && candidate.monsterId === monster.id);

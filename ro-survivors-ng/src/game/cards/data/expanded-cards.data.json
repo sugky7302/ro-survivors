@@ -15,13 +15,15 @@
         "source": "RO official (roidv.com / RateMyServer: Garment, Undead property resistance +30%, FLEE +5)",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4015.effect.1"
+            "effects": [],
+            "text": "card.4071.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.38,
+              "cooldownMs": 6500,
+              "value": 0.12
+            }
           }
         ],
         "defenseModifiers": [
@@ -46,13 +48,15 @@
         "source": "RO official (roidv.com / RateMyServer: Garment, Shadow property resistance +30%, FLEE +5)",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.05
-              }
-            ],
-            "text": "card.4015.effect.1"
+            "effects": [],
+            "text": "card.4116.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "heal",
+              "chance": 0.48,
+              "cooldownMs": 5500,
+              "value": 0.05
+            }
           }
         ],
         "defenseModifiers": [
@@ -77,13 +81,15 @@
         "source": "RO official (roidv.com / RateMyServer: Weapon, +15% damage to Large size, ATK +5)",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "atk",
-                "value": 5
-              }
-            ],
-            "text": "card.4126.effect.1"
+            "effects": [],
+            "text": "card.4126.effect.1",
+            "proc": {
+              "event": "OnHit",
+              "kind": "burst",
+              "chance": 0.16,
+              "cooldownMs": 3750,
+              "value": 1.9
+            }
           }
         ],
         "attackModifiers": [
@@ -106,14 +112,26 @@
         "image": "expansion/cards/4188.png",
         "expanded": true,
         "source": "RO official (roidv.com / RateMyServer / Divine Pride: Headgear, Fire property resistance +10%; Red Blood drop omitted)",
-        "bonuses": [],
+        "bonuses": [
+          {
+            "effects": [],
+            "text": "card.4188.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "frost",
+              "chance": 0.38,
+              "cooldownMs": 4200,
+              "value": 1900
+            }
+          }
+        ],
         "defenseModifiers": [
           {
             "kind": "elementResist",
             "target": "fire",
             "value": 0.1,
             "expanded": true,
-            "text": "card.4188.effect.1"
+            "text": "card.4188.effect.2"
           }
         ]
       },
@@ -168,14 +186,26 @@
         "image": "expansion/cards/4340.png",
         "expanded": true,
         "source": "RO official (roidv.com / Divine Pride: Shield, -30% damage from Undead race)",
-        "bonuses": [],
+        "bonuses": [
+          {
+            "effects": [],
+            "text": "card.4340.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shield",
+              "chance": 0.35,
+              "cooldownMs": 6750,
+              "value": 0.13
+            }
+          }
+        ],
         "defenseModifiers": [
           {
             "kind": "raceResist",
             "target": "undead",
             "value": 0.3,
             "expanded": true,
-            "text": "card.4340.effect.1"
+            "text": "card.4340.effect.2"
           }
         ]
       },
@@ -191,13 +221,15 @@
         "source": "RO official (roidv.com / Divine Pride: Garment, Neutral property resistance +10%, FLEE +10; +9 refine bonus deferred)",
         "bonuses": [
           {
-            "effects": [
-              {
-                "stat": "flee",
-                "value": 0.1
-              }
-            ],
-            "text": "card.4375.effect.1"
+            "effects": [],
+            "text": "card.4375.effect.1",
+            "proc": {
+              "event": "OnHurt",
+              "kind": "shock",
+              "chance": 0.38,
+              "cooldownMs": 4500,
+              "value": 750
+            }
           }
         ],
         "defenseModifiers": [

@@ -1,5 +1,5 @@
 import type { BattleEvent } from '@game';
-import { ACTIVE_SKILL_SPECS } from '@game/skills';
+import { damageSourceKey } from '@game/skills';
 
 /** 僅保存本次訓練局的命中，避免保留包含怪物和場景參照的事件批次。 */
 type TrainingHit = Extract<BattleEvent, { type: 'training_hit' }>;
@@ -18,7 +18,7 @@ function trainingHitRow(hit: TrainingHit) {
   return {
     at: (hit.atMs / 1000).toFixed(3),
     origin: originKeys[hit.trigger],
-    name: ACTIVE_SKILL_SPECS[hit.skillId]?.name ?? hit.skillId,
+    name: damageSourceKey(hit.skillId),
     factors: [f.base, f.additive, f.independent, f.critical, f.elemental, f.specialized, f.mitigation]
       .map(value => Number(value.toFixed(3))).join(' × '),
     sources: hit.sources && Object.entries(hit.sources).map(([key, value]) => {

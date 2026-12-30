@@ -95,14 +95,16 @@ describe('騎士天賦試玩', () => {
   it('受擊後只反打一次，傷害由盾的儲存值決定', () => {
     const { sim, config } = trial({ knightTalentTrial: 'ironwall' });
     sim.choosePickerOption(0);
-    addEnemy(sim);
+    const attacker = addEnemy(sim);
     bash(sim);
     const snapshot = sim.toSnapshot(1);
     const shield = snapshot.expeditionPlan?.ironwall!;
     expect(shield.power).toBeGreaterThan(0);
     const loaded = new DefaultBattleSimulator();
     loaded.fromSnapshot(snapshot, config);
-    const target = addEnemy(loaded);
+    // 裝備事件的續玩會還原原本的敵人。額外生成第二隻會讓反擊傷害分攤。
+    const target = loaded.monstersById.get(attacker.id)!;
+    expect(target).toBeDefined();
     const hp = loaded.hp;
     loaded.invulnMs = 0;
     expect(loaded.hurtPlayer(1, target, true)).toBe(true);

@@ -1,12 +1,33 @@
 import { z } from 'zod';
 import { triggerSchema } from '../equipment/gear-effects/trigger-schema';
+import { TriggerEvent } from '../equipment/gear-effects/trigger-event';
 import { CardCompoundSlot } from './card.constants';
 
 const label = z.string().regex(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/);
 const itemKey = z.string().regex(/^[1-9][0-9]*$/);
 const itemId = z.number().int().positive();
 const effect = z.strictObject({ stat: z.string().min(1), value: z.number() }).readonly();
-const bonus = z.strictObject({ effects: z.array(effect).readonly(), text: label, trigger: triggerSchema.optional() }).readonly();
+const procEvent = z.strictObject({
+  event: z.enum(TriggerEvent),
+  chance: z.number().positive().max(1),
+  cooldownMs: z.number().int().positive(),
+});
+const proc = z.discriminatedUnion('kind', [
+  procEvent.extend({ kind: z.literal('burst'), value: z.number().positive().max(5) }),
+  procEvent.extend({ kind: z.literal('frost'), value: z.number().int().positive().max(3000) }),
+  procEvent.extend({ kind: z.literal('shock'), value: z.number().int().positive().max(1200) }),
+  procEvent.extend({ kind: z.literal('heal'), value: z.number().positive().max(0.1) }),
+  procEvent.extend({ kind: z.literal('shield'), value: z.number().positive().max(0.2) }),
+  procEvent.extend({ kind: z.literal('haste'), value: z.number().positive().max(0.5) }),
+  procEvent.extend({ kind: z.literal('refresh'), value: z.number().int().positive().max(2000) }),
+]).readonly();
+
+/** 魔物卡片在戰鬥事件發生時判定的效果。同卡共用冷卻時間。 */
+export type CardProc = z.infer<typeof proc>;
+
+const bonus = z.strictObject({
+  effects: z.array(effect).readonly(), text: label, trigger: triggerSchema.optional(), proc: proc.optional(),
+}).readonly();
 const filter = z.strictObject({ id: z.union([z.literal('all'),z.enum(CardCompoundSlot)]), label }).readonly();
 
 /** 驗證原生與擴充卡片共同使用的欄位。 */

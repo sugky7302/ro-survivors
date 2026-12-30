@@ -259,6 +259,7 @@ export function fromSnapshot(this: BattleSnapshotRestore, snapshot: RunSnapshotV
     const caster = restorePyramidPlayer(savedAtoms.player, this.skills);
     this.buffs = caster.buffs;
     this.invulnMs = caster.shieldMs;
+    this.shield = nonNegativeNumber(snapshotRecord(savedAtoms.player)?.['shieldHp']);
   }
   if (pyramidPlayer) {
     this.buffs = pyramidPlayer.buffs;

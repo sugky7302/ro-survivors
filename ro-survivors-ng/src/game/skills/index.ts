@@ -1,6 +1,7 @@
 export { MVP_SKILL_SCALES } from '../combat/boss-multipliers';
 export { BOSS_SKILL_MULTIPLIERS, BOSS_SPECIAL_MULTIPLIERS } from './boss-skill-multipliers.constants';
 export { CARD_MELEE_BASIC_TARGET_CAP, CARD_PROJECTILE_CAP, CARD_PULSE_CAP, CARD_TARGET_CAP } from './card-caps.constants'
+export { damageSourceKey } from './damage-source';
 export { jobSkillIds } from './expedition-catalog'
 export { BASE_SKILL_TAGS, compileSkillTags, matchesSkillTags, runtimeSkillTags, SKILL_DIMENSIONS, type ExpeditionTag, type SkillMask } from './expedition-skill';
 export { isSecondJobSkill, SECOND_JOB_SKILLS } from './second-job-skills.catalog';

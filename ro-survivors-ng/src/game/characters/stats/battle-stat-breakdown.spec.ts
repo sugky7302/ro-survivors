@@ -27,9 +27,9 @@ function makeCharacter(): { readonly character: Character; readonly stash: Accou
     },
     { id: 'stats-hero-1', createdAt: 1, characters: [] },
   );
-  // 1104 是武器、2357 是護甲，兩件都穿上，並在武器上插一張卡片（4004 Drops）。
+  // 1104 是武器、2357 是護甲，兩件都穿上，並在武器上插一張武器卡（4019 蜂兵）。
   const inventory = [
-    { uid: 'wep-1', itemId: 1104, quality: 3, refine: 2, cards: [4004] },
+    { uid: 'wep-1', itemId: 1104, quality: 3, refine: 2, cards: [4019] },
     { uid: 'arm-1', itemId: 2357, quality: 2, cards: [] },
   ];
   return {
@@ -39,7 +39,7 @@ function makeCharacter(): { readonly character: Character; readonly stash: Accou
       stats: base.stats,
       equipped: { ...base.equipped, weapon: 'wep-1', armor: 'arm-1' },
     },
-    stash: normalizeAccountStash({ inventory, cards: { 4004: 1 } }),
+    stash: normalizeAccountStash({ inventory, cards: { 4019: 1 } }),
   };
 }
 
@@ -172,12 +172,12 @@ describe('同一角色與精煉裝備的開局基準', () => {
   it('先套用被動、料理及敏捷靈巧增益，再計算等級、塔強化與指定機率', () => {
     const input = { ...makeCharacter(), runLevel: 12, passives: PASSIVES, runItems: RUN_ITEMS, agiDexBuff: 0.2 };
     const { stats } = projectBattleStats(input);
-    expect(stats).toMatchObject({ maxHp: 289, atkRanged: 51.32, doubleChance: 0, damageMult: expect.closeTo(1.37 * RUN_LEVEL_12_DAMAGE) });
+    expect(stats).toMatchObject({ maxHp: 289, atkRanged: 51.32, doubleChance: 0, damageMult: expect.closeTo(1.34 * RUN_LEVEL_12_DAMAGE) });
     const tower = projectBattleStats(input, { damage: 2 }, { attributes: { dex: 10 }, crit: 0, double: 2 });
-    expect(tower.stats.damageMult).toBeCloseTo(1.37 * 1.1 * RUN_LEVEL_12_DAMAGE);
+    expect(tower.stats.damageMult).toBeCloseTo(1.34 * 1.1 * RUN_LEVEL_12_DAMAGE);
     expect(tower.stats).toMatchObject({ dex: 12, critChance: 0, doubleChance: 2 });
     expect(input.character.stats.dex).toBe(3);
-    expect(computeLoadoutStats(input).stats).toMatchObject({ dex: 3, maxHp: 289, damageMult: expect.closeTo(1.03) });
+    expect(computeLoadoutStats(input).stats).toMatchObject({ dex: 3, maxHp: 289, damageMult: expect.closeTo(1) });
     expect(adjustedHp(110, 143, 151)).toBe(118);
     expect(adjustedHp(148, 151, 143)).toBe(143);
     expect(adjustedHp(110, 151, 143)).toBe(110);
@@ -190,8 +190,8 @@ describe('同一角色與精煉裝備的開局基準', () => {
     };
     const legacy = computeBattleStats(input).stats;
     const easy = computeBattleStats({ ...input, easyMode: true, overflowRules: true }).stats;
-    expect(legacy).toMatchObject({ damageMult: expect.closeTo(4.03), critMult: 1.6 });
-    expect(easy).toMatchObject({ damageMult: expect.closeTo(5.03), critMult: 1.5 });
+    expect(legacy).toMatchObject({ damageMult: expect.closeTo(4), critMult: 1.6 });
+    expect(easy).toMatchObject({ damageMult: expect.closeTo(5), critMult: 1.5 });
     for (const stats of [legacy, easy]) {
       expect(stats).toMatchObject({ flee: 0.5, damageReduction: 0.6, critChance: 1.536, doubleChance: 2 });
     }
@@ -218,7 +218,7 @@ it('新基底精煉失敗保留原物，舊寶石不影響戰鬥，武器分支�
   expect(stats.haste).toBe(speed.haste);
 });
 
-it('死靈卡只加固定攻速，卸下時失效，兩件尋寶、三件金幣與幸運獨立計入', () => {
+it('死靈卡只在命中時觸發，不再提高固定攻速，兩件尋寶、三件金幣與幸運獨立計入', () => {
   const { character, stash } = makeCharacter();
   const input = { character, stash, runLevel: 1, passives: {}, runItems: {} };
   const baseProgress = { tier: 2, fp: 10, branch: 'defense' } as const;
@@ -230,7 +230,7 @@ it('死靈卡只加固定攻速，卸下時失效，兩件尋寶、三件金幣�
     inventory: [...parts.slice(0, 2), { ...parts[2]!, baseProgress: undefined }, plain] } }).stats;
   const noSet = computeBattleStats({ ...input, character: fixed, stash: { ...stash,
     inventory: [...parts.map(part => ({ ...part, baseProgress: undefined })), { ...plain, cards: [4142] }] } }).stats;
-  expect(noSet.flatAspd).toBe(2);
+  expect(noSet.flatAspd).toBeUndefined();
   expect(two.flatAspd).toBeUndefined();
   expect(two.haste).toBe(noSet.haste);
   expect(two.luckDiscoveryBonus - noSet.luckDiscoveryBonus).toBeCloseTo(0.05);

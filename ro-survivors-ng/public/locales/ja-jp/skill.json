@@ -1,4 +1,7 @@
 {
+  "cardBurst": {
+    "name": "カード追撃"
+  },
   "timing": {
     "title": "出撃時の時間プレビュー",
     "attack": "攻撃間隔",

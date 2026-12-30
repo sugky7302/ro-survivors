@@ -1,4 +1,7 @@
 {
+  "cardBurst": {
+    "name": "Ataque de carta"
+  },
   "timing": {
     "title": "Tempos da expedição",
     "attack": "Intervalo de ataque",

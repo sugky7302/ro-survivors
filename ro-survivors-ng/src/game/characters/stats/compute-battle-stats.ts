@@ -396,20 +396,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
       if (character.pet === 'aliza' && bonus.stat === 'potionMult') ext['alizaHealing'] = bonus.value;
     }
   }
-  const whispers = ext['giantWhisper'] ?? 0;
-  if (character.stats.str >= 80) stats.atk += whispers * 20;
-  if (character.stats.luk >= 80) stats.critChance += whispers * 0.03;
   if (character.stats.dex >= 77 && ext['counterStunChance']) ext['counterStunChance'] *= 3;
-  if (ext['darkIllusion']) stats.castHaste += ext['darkIllusion'];
-  if (ext['performerDamage']) {
-    for (const skill of ['arrow_vulcan', 'dissonance']) getOrCreateSkillMod(skillMods, skill).dmg += ext['performerDamage'];
-  }
-
-  // 鐘塔卡片：飛行魔書讓服事系每張額外 +1 INT／護甲；時間支配者提高 MATK。
-  if (ext['rideword'] && jobLineage.includes('acolyte')) {
-    stats.int += ext['rideword'];
-    stats.armor += ext['rideword'];
-  }
 
   const sets = expeditionSets(equipped.map(entry => entry.instance));
   const gearProjectiles = useForgeSkillRules ? stats.extraProjectiles : undefined;
@@ -653,10 +640,7 @@ export function computeBattleStats(input: ComputeStatsInput): ComputedBattleStat
   stats.reachMult = 1 + stats.reachBase + diminishRunStat(stats.reachMult - 1 - stats.reachBase);
   stats.speedMult = 1 + stats.speedBase + diminishRunStat(stats.speedMult - 1 - stats.speedBase);
 
-  if (ext['timeholderMatk']) stats.matk *= 1 + ext['timeholderMatk'];
-  const castleHp = (character.stats.vit >= 80 ? whispers * 0.03 : 0) +
-    (ext['darkIllusion'] && equippedCardIds.includes(4168) ? 0.1 : 0);
-  stats.maxHp = finalMaxHp((stats.maxHp + (ext['basilicaHp'] ?? 0)) * (1 + castleHp));
+  stats.maxHp = finalMaxHp(stats.maxHp + (ext['basilicaHp'] ?? 0));
   stats.regen5 += stats.maxHp * stats.regenPct5;
 
   const {

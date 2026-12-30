@@ -1,6 +1,6 @@
 import type { JobId } from '@game/jobs';
 import { type GearInstance, PET_CATALOG } from '@game/inventory';
-import { getCardArtworkId, getCardArtworkPath, getCardById, getExpandedCardById } from '@game/items';
+import { collectCardBonusTexts, getCardArtworkId, getCardArtworkPath, getCardById, getExpandedCardById } from '@game/items';
 import { translateItemAssetName } from '@web/ui/item';
 import { getEquipmentById } from '@game/equipment';
 import {
@@ -36,15 +36,7 @@ export function buildDropRevealItemView(
     const iconUrl = manifest
       ? (resolveManifestIconUrl(manifest, 'card') ?? undefined)
       : undefined;
-    const details = [
-      ...(card?.bonuses.map((bonus) => ({ key: bonus.text })) ?? []),
-      ...(expandedCard?.attackModifiers ?? [])
-        .filter((m): m is typeof m & { readonly text: string } => Boolean(m.text))
-        .map((m) => ({ key: m.text })),
-      ...(expandedCard?.defenseModifiers ?? [])
-        .filter((m): m is typeof m & { readonly text: string } => Boolean(m.text))
-        .map((m) => ({ key: m.text })),
-    ];
+    const details = card ? collectCardBonusTexts(card).map(key => ({ key })) : [];
     return {
       id: event.id,
       nameKey,

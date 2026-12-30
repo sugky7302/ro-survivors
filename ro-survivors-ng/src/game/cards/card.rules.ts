@@ -1,4 +1,5 @@
 import { JOB_SCALING_BY_ID } from '../jobs/jobs.catalog';
+import type { CardProc } from './cards.schema';
 import { scoreTrigger } from '../equipment/gear-effects/trigger-skill';
 import type { CardStatusInflictModifier, ExpandedCardDefinition } from './card-modifiers.rules';
 import { CARD_ART_ALIASES, CARD_CATALOG } from './cards.catalog';
@@ -68,7 +69,7 @@ const CARD_BASE_WEIGHTS: Readonly<Record<string, number>> = {
   xmasStormGust: 250,
   xmasHowl: 5,
   rideword: 1.5 * 0.25,
-  timeholderMatk: 250 * 0.25,
+  timeholderStop: 25,
   basicAttackSpeed: 250 * 0.25,
   silenceResist: 120 * 0.5 * 0.25,
   nightmareSlowResist: 120 * 0.5 * 0.25,
@@ -216,8 +217,21 @@ export function listCardsByFilter(filter: CardFilterSlot): CardDefinition[] {
   return all.filter((card) => card.compound === filter);
 }
 
+// 以同一種效果的一次標準觸發量為單位，將傷害、控場時間及回復比例換算成分數。
+const PROC_UNIT: Readonly<Record<CardProc['kind'], number>> = {
+  burst: 1.35, frost: 1600, shock: 600, heal: 0.05, shield: 0.1, haste: 0.22, refresh: 600,
+};
+
+/** 依單張卡片預期發動間隔估分，計入不同事件的觸發機會及冷卻空窗。 */
+function scoreProc(proc: CardProc): number {
+  // 以每秒命中兩次、擊殺一次、每兩秒受傷一次作為跨裝備比較基準。
+  const eventSeconds = { OnHit: 0.5, OnKill: 1, OnHurt: 2 }[proc.event];
+  const interval = proc.cooldownMs / 1000 + eventSeconds / proc.chance;
+  return 120 * proc.value / PROC_UNIT[proc.kind] / interval;
+}
+
 /**
- * 計算單張卡片的裝備分數（對應 bundle Wl）。
+ * 依事件頻率、冷卻及職業權重估算單張卡片的裝備分數。
  * @param cardOrId 卡片 ID 或卡片定義
  * @param jobOrScaling 職業 ID（如 'swordsman'）或主軸（'melee' | 'ranged' | 'magic'）
  */
@@ -238,6 +252,7 @@ export function scoreCard(cardOrId: number | CardDefinition, jobOrScaling: strin
 
   let raw = 0;
   for (const bonus of card.bonuses) {
+    if (bonus.proc) raw += scoreProc(bonus.proc);
     if (bonus.trigger) raw += scoreTrigger(bonus.trigger, weights);
     for (const effect of bonus.effects) {
       if (effect.stat === 'pickupRadius') {

@@ -2,7 +2,7 @@
   "4235": {
     "name": "Carta de Christmas Cookie",
     "effect": {
-      "1": "VIT +1 · Cada 25 monstruos derrotados recuperas el 5% de tus PS máximos."
+      "1": "Cada 25 monstruos derrotados recuperas el 5% de tus PS máximos."
     }
   },
   "4196": {
@@ -14,73 +14,75 @@
   "4323": {
     "name": "Carta de Garm Baby",
     "effect": {
-      "1": "+25% de daño a enemigos congelados o enfriados."
+      "1": "Al golpear, 24% de probabilidad de infligir un 240% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s.",
+      "2": "+25% de daño a enemigos congelados o enfriados."
     }
   },
   "4293": {
     "name": "Carta de Cookie",
     "effect": {
-      "1": "Velocidad +5%"
+      "1": "Al derrotar a un enemigo, 29% de probabilidad de aumentar la velocidad de movimiento un 35% durante 3 s. Recarga de 5 s."
     }
   },
   "4297": {
     "name": "Carta de Cruiser",
     "effect": {
-      "1": "Daño físico a distancia +8%."
+      "1": "Al golpear, 24% de probabilidad de infligir un 240% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4206": {
     "name": "Carta de Myst Case",
     "effect": {
-      "1": "Evasión +2% · Zeny +15%"
+      "1": "Al derrotar a un enemigo, 29% de probabilidad de infligir un 240% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4109": {
     "name": "Carta de Christmas Jakk",
     "effect": {
-      "1": "Crítico +3% · <strong>Al hacer un crítico</strong>, una calabaza explota en el objetivo e inflige a los demás enemigos a 90 el 100% de ese golpe.\nRecarga de 3 s."
+      "1": "<strong>Al hacer un crítico</strong>, una calabaza explota en el objetivo e inflige a los demás enemigos a 90 el 100% de ese golpe.\nRecarga de 3 s."
     }
   },
   "4417": {
     "name": "Carta de Ice Titan",
     "effect": {
-      "1": "VIT +2 · 10% de probabilidad al recibir un ataque cuerpo a cuerpo de congelar al atacante 2 s. Los jefes son inmunes."
+      "1": "10% de probabilidad al recibir un ataque cuerpo a cuerpo de congelar al atacante 2 s. Los jefes son inmunes."
     }
   },
   "4415": {
     "name": "Carta de Snowier",
     "effect": {
-      "1": "HP máximos +8%"
+      "1": "Al recibir daño, 44% de probabilidad de obtener un escudo del 16% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4243": {
     "name": "Carta de Antonio",
     "effect": {
-      "1": "Reducción de daño +3% · Cada 20 s cae una carne a tu lado; al recogerla recuperas el 5% de tus PS máximos."
+      "1": "Cada 20 s cae una carne a tu lado; al recogerla recuperas el 5% de tus PS máximos."
     }
   },
   "95101": {
     "name": "Carta de Christmas Goblin",
     "effect": {
-      "1": "AGI +2 · 5% de probabilidad al golpear de pegar una bola de nieve que ralentiza al objetivo 3 s (jefes, 1.5 s)."
+      "1": "5% de probabilidad al golpear de pegar una bola de nieve que ralentiza al objetivo 3 s (jefes, 1.5 s)."
     }
   },
   "95102": {
     "name": "Carta de Christmas Orc",
     "effect": {
-      "1": "STR +1 · Armadura +1 · Daño con poca vida +5% · Con menos del 40% de vida recibes un 10% menos de daño."
+      "1": "Al recibir daño, 44% de probabilidad de obtener un escudo del 16% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s.",
+      "2": "Con menos del 40% de vida recibes un 10% menos de daño."
     }
   },
   "94318": {
     "name": "Carta de Stormy Knight",
     "effect": {
-      "1": "Daño +10% · <strong>Al golpear</strong>, 3% de probabilidad de lanzar Tormenta de nieve en el objetivo: inflige 3 veces tu mayor valor entre ATK y MATK a los enemigos a 140 y congela 2 s a los monstruos normales y de élite.\nRecarga de 8 s. Solo se aplica una carta por personaje."
+      "1": "<strong>Al golpear</strong>, 3% de probabilidad de lanzar Tormenta de nieve en el objetivo: inflige 3 veces tu mayor valor entre ATK y MATK a los enemigos a 140 y congela 2 s a los monstruos normales y de élite.\nRecarga de 8 s. Solo se aplica una carta por personaje."
     }
   },
   "94324": {
     "name": "Carta de Garm",
     "effect": {
-      "1": "HP máximos +4% · Velocidad +5% · <strong>Cuando tus PS bajan del 30%</strong>, aúllas: congelas 3 s a los monstruos normales y de élite a 300 y no recibes daño durante 2 s.\nRecarga de 60 s. Solo se aplica una carta por personaje."
+      "1": "<strong>Cuando tus PS bajan del 30%</strong>, aúllas: congelas 3 s a los monstruos normales y de élite a 300 y no recibes daño durante 2 s.\nRecarga de 60 s. Solo se aplica una carta por personaje."
     }
   },
   "99001": {
@@ -92,90 +94,86 @@
   "99002": {
     "name": "Carta de Hormiga Negra",
     "effect": {
-      "1": "Con Orco Zombi y Esqueleto en otras piezas, los hechizos de carta se activan un 50% más y usan el mayor nivel de habilidad activa."
+      "1": "Al derrotar a un enemigo, 15% de probabilidad de lanzar Impulso celestial de nivel 2. Recarga de 3,5 s.",
+      "2": "Con Orco Zombi y Esqueleto en otras piezas, los hechizos de carta se activan un 50% más y usan el mayor nivel de habilidad activa."
     }
   },
   "4001": {
     "name": "Poring Card",
     "effect": {
-      "1": "+3% de Flee",
-      "2": "+2% de crítico"
+      "1": "Al recibir daño, 35% de probabilidad de obtener un escudo del 10% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4002": {
     "name": "Fabre Card",
     "effect": {
-      "1": "+30 HP máximo"
+      "1": "Al recibir daño, 35% de probabilidad de recuperar el 5% de los PS máximos. Recarga de 6 s."
     }
   },
   "4003": {
     "name": "Pupa Card",
     "effect": {
-      "1": "+40 HP máximo"
+      "1": "Al recibir daño, 44% de probabilidad de obtener un escudo del 8% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6 s."
     }
   },
   "4004": {
     "name": "Drops Card",
     "effect": {
-      "1": "+6% de velocidad de proyectil",
-      "2": "+3% de daño"
+      "1": "Al golpear, 15% de probabilidad de infligir un 135% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4006": {
     "name": "Lunatic Card",
     "effect": {
-      "1": "+3% de crítico",
-      "2": "+2% de Flee"
+      "1": "Al recibir daño, 35% de probabilidad de aumentar la velocidad de movimiento un 22% durante 3 s. Recarga de 5 s."
     }
   },
   "4007": {
     "name": "Pecopeco Egg Card",
     "effect": {
-      "1": "-3% de daño recibido"
+      "1": "Al recibir daño, 29% de probabilidad de obtener un escudo del 12% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 7 s."
     }
   },
   "4008": {
     "name": "Picky Card",
     "effect": {
-      "1": "+3% de daño",
-      "2": "+10 HP máximo"
+      "1": "Al recibir daño, 35% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,6 s. Los jefes son inmunes. Recarga de 4,5 s."
     }
   },
   "4009": {
     "name": "Chonchon Card",
     "effect": {
-      "1": "+5% de velocidad de movimiento"
+      "1": "Al derrotar a un enemigo, 20% de probabilidad de aumentar la velocidad de movimiento un 22% durante 3 s. Recarga de 5 s."
     }
   },
   "4010": {
     "name": "Willow Card",
     "effect": {
-      "1": "+5 de Celeridad"
+      "1": "Al golpear, 18% de probabilidad de reducir 0,75 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4012": {
     "name": "Thiefbug Egg Card",
     "effect": {
-      "1": "+25 HP máximo",
-      "2": "+1 de armadura"
+      "1": "Al recibir daño, 32% de probabilidad de obtener un escudo del 11% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,75 s."
     }
   },
   "4014": {
     "name": "Roda Frog Card",
     "effect": {
-      "1": "+40 HP máximo"
+      "1": "Al recibir daño, 44% de probabilidad de recuperar el 4% de los PS máximos. Recarga de 5,5 s."
     }
   },
   "4015": {
     "name": "Condor Card",
     "effect": {
-      "1": "+5% de Flee"
+      "1": "Al recibir daño, 35% de probabilidad de aumentar la velocidad de movimiento un 22% durante 3 s. Recarga de 5 s."
     }
   },
   "4016": {
     "name": "Thief Bug Card",
     "effect": {
-      "1": "+3% de Flee"
+      "1": "Al recibir daño, 35% de probabilidad de aumentar la velocidad de movimiento un 22% durante 3 s. Recarga de 5 s."
     }
   },
   "4017": {
@@ -187,8 +185,7 @@
   "4019": {
     "name": "Hornet Card",
     "effect": {
-      "1": "+3% de daño",
-      "2": "+1% de crítico"
+      "1": "Al golpear, 15% de probabilidad de infligir un 135% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4020": {
@@ -200,19 +197,19 @@
   "4021": {
     "name": "Rocker Card",
     "effect": {
-      "1": "+4% de daño"
+      "1": "Al derrotar a un enemigo, 20% de probabilidad de infligir un 135% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4022": {
     "name": "Spore Card",
     "effect": {
-      "1": "+2 de armadura"
+      "1": "Al recibir daño, 38% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 1,9 s. Dura la mitad contra jefes. Recarga de 4,2 s."
     }
   },
   "4023": {
     "name": "Baby Desert Wolf Card",
     "effect": {
-      "1": "+3 de Celeridad"
+      "1": "Al golpear, 15% de probabilidad de reducir 0,6 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4024": {
@@ -227,356 +224,343 @@
   "4025": {
     "name": "Skeleton Card",
     "effect": {
-      "1": "+4% de daño",
+      "1": "Al golpear, 18% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,75 s. Los jefes son inmunes. Recarga de 4,5 s.",
       "2": "+2% de aturdir al golpear"
     }
   },
   "4026": {
     "name": "Female Thiefbug Card",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+2% de daño"
+      "1": "Al golpear, 19% de probabilidad de infligir un 108% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,5 s."
     }
   },
   "4027": {
     "name": "Kukre Card",
     "effect": {
-      "1": "+8% de daño contra enemigos ralentizados."
+      "1": "Al golpear, 15% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 1,6 s. Dura la mitad contra jefes. Recarga de 4,2 s.",
+      "2": "+8% de daño contra enemigos ralentizados."
     }
   },
   "4028": {
     "name": "Tarou Card",
     "effect": {
-      "1": "+8% de daño contra enemigos aturdidos."
+      "1": "Al golpear, 15% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,6 s. Los jefes son inmunes. Recarga de 4,5 s.",
+      "2": "+8% de daño contra enemigos aturdidos."
     }
   },
   "4029": {
     "name": "Wolf Card",
     "effect": {
-      "1": "+3% de daño",
-      "2": "+2% de crítico"
+      "1": "Al golpear, 18% de probabilidad de infligir un 165% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4030": {
     "name": "Mandragora Card",
     "effect": {
-      "1": "+5% de daño"
+      "1": "Al golpear, 15% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 1,6 s. Dura la mitad contra jefes. Recarga de 4,2 s."
     }
   },
   "4033": {
     "name": "PoPoring Card",
     "effect": {
-      "1": "+0,5 HP/s"
+      "1": "Al recibir daño, 38% de probabilidad de recuperar el 6% de los PS máximos. Recarga de 6 s."
     }
   },
   "4034": {
     "name": "Wormtail Card",
     "effect": {
-      "1": "+8% de daño contra enemigos marcados."
+      "1": "Al golpear, 18% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,75 s. Los jefes son inmunes. Recarga de 4,5 s.",
+      "2": "+8% de daño contra enemigos marcados."
     }
   },
   "4035": {
     "name": "Hydra Card",
     "effect": {
-      "1": "+5% de daño"
+      "1": "Al golpear, 15% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,6 s. Los jefes son inmunes. Recarga de 4,5 s."
     }
   },
   "4037": {
     "name": "Snake Card",
     "effect": {
-      "1": "+3% de crítico",
-      "2": "+2% de daño"
+      "1": "Al golpear, 22% de probabilidad de infligir un 132% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,5 s."
     }
   },
   "4038": {
     "name": "Zombie Card",
     "effect": {
-      "1": "+1 HP/s"
+      "1": "Al recibir daño, 38% de probabilidad de recuperar el 6% de los PS máximos. Recarga de 6 s."
     }
   },
   "4040": {
     "name": "Creamy Card",
     "effect": {
-      "1": "+4% de velocidad de movimiento",
-      "2": "+2% de Flee"
+      "1": "Al recibir daño, 44% de probabilidad de aumentar la velocidad de movimiento un 18% durante 3 s. Recarga de 4,5 s."
     }
   },
   "4041": {
     "name": "Coco Card",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "+20 HP máximo"
+      "1": "Al recibir daño, 41% de probabilidad de obtener un escudo del 14% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4044": {
     "name": "Smokie Card",
     "effect": {
-      "1": "+12% de radio de recogida",
-      "2": "+3% de velocidad de movimiento"
+      "1": "Al derrotar a un enemigo, 23% de probabilidad de aumentar la velocidad de movimiento un 26% durante 3 s. Recarga de 5 s."
     }
   },
   "4047": {
     "name": "Ghostring Card",
     "effect": {
-      "1": "Defensa fantasmal. Daño físico o neutral −35%, resto del daño elemental +25%.",
-      "2": "La mitad del exceso de resistencia neutral se suma al daño de habilidades."
+      "1": "Al recibir daño, 39% de probabilidad de obtener un escudo del 9% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,25 s.",
+      "2": "Defensa fantasmal. Daño físico o neutral −35%, resto del daño elemental +25%.",
+      "3": "La mitad del exceso de resistencia neutral se suma al daño de habilidades."
     }
   },
   "4048": {
     "name": "Poison Spore Card",
     "effect": {
-      "1": "+8% de daño contra enemigos envenenados."
+      "1": "Al golpear, 22% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,6 s. Los jefes son inmunes. Recarga de 4 s.",
+      "2": "+8% de daño contra enemigos envenenados."
     }
   },
   "4049": {
     "name": "Vadon Card",
     "effect": {
-      "1": "+5% de daño"
+      "1": "Al golpear, 15% de probabilidad de infligir un 198% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,5 s."
     }
   },
   "4052": {
     "name": "Elder Willow Card",
     "effect": {
-      "1": "+8% de daño contra enemigos quemados."
+      "1": "Al golpear, 18% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,75 s. Los jefes son inmunes. Recarga de 4,5 s.",
+      "2": "+8% de daño contra enemigos quemados."
     }
   },
   "4054": {
     "name": "Angelring Card",
     "effect": {
-      "1": "+60 HP máximo",
-      "2": "+2 de armadura"
+      "1": "Al recibir daño, 38% de probabilidad de obtener un escudo del 12% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4055": {
     "name": "Marina Card",
     "effect": {
-      "1": "+5% de aturdir al golpear",
-      "2": "+2% de daño"
+      "1": "Al golpear, 19% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 1,3 s. Dura la mitad contra jefes. Recarga de 3,7 s.",
+      "2": "+5% de aturdir al golpear"
     }
   },
   "4060": {
     "name": "Goblin Card",
     "effect": {
-      "1": "+8% de daño"
+      "1": "Al golpear, 8% de probabilidad de lanzar Impulso celestial de nivel 4. Recarga de 3,5 s."
     }
   },
   "4061": {
     "name": "Cornutus Card",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "-3% de daño recibido"
+      "1": "Al recibir daño, 48% de probabilidad de obtener un escudo del 10% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6 s."
     }
   },
   "4066": {
     "name": "Orc Warrior Card",
     "effect": {
-      "1": "-8% de daño recibido"
+      "1": "Al recibir daño, 38% de probabilidad de obtener un escudo del 12% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4069": {
     "name": "Drainliar Card",
     "effect": {
-      "1": "+5% de daño"
+      "1": "Al golpear, 12% de probabilidad de infligir un 162% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,5 s."
     }
   },
   "4071": {
     "name": "Orc Zombie Card",
     "effect": {
-      "1": "+5% de Flee",
+      "1": "Al recibir daño, 38% de probabilidad de obtener un escudo del 12% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s.",
       "2": "-30% de daño de elemento No muerto"
     }
   },
   "4073": {
     "name": "Pirate Skel Card",
     "effect": {
-      "1": "+15% de zeny"
+      "1": "Al derrotar a un enemigo, 25% de probabilidad de infligir un 108% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,5 s."
     }
   },
   "4074": {
     "name": "Bigfoot Card",
     "effect": {
-      "1": "-3% de daño recibido"
+      "1": "Al recibir daño, 48% de probabilidad de obtener un escudo del 10% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6 s."
     }
   },
   "4075": {
     "name": "Argos Card",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "-2% de daño recibido"
+      "1": "Al recibir daño, 41% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,9 s. Los jefes son inmunes. Recarga de 4,5 s."
     }
   },
   "4077": {
     "name": "Phen Card",
     "effect": {
-      "1": "+4 de Celeridad"
+      "1": "Al golpear, 18% de probabilidad de reducir 0,75 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4080": {
     "name": "Flora Card",
     "effect": {
-      "1": "+5% de daño"
+      "1": "Al golpear, 10% de probabilidad de lanzar Impulso celestial de nivel 3. Recarga de 3 s."
     }
   },
   "4084": {
     "name": "Marine Sphere Card",
     "effect": {
-      "1": "+5% de área"
+      "1": "Al golpear, 18% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 1,9 s. Dura la mitad contra jefes. Recarga de 4,2 s."
     }
   },
   "4085": {
     "name": "Orc Skeleton Card",
     "effect": {
-      "1": "+12% de daño a jefes y no-muertos"
+      "1": "Al golpear, 21% de probabilidad de infligir un 200% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4086": {
     "name": "Soldier Skeleton Card",
     "effect": {
-      "1": "+5% de crítico"
+      "1": "Al golpear, 18% de probabilidad de reducir 0,75 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4089": {
     "name": "Swordfish Card",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "-3% de daño recibido"
+      "1": "Al recibir daño, 28% de probabilidad de obtener un escudo del 12% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 7,25 s."
     }
   },
   "4090": {
     "name": "Munak Card",
     "effect": {
-      "1": "+2 de armadura"
+      "1": "Al recibir daño, 32% de probabilidad de obtener un escudo del 14% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 7 s."
     }
   },
   "4091": {
     "name": "Kobold Card",
     "effect": {
-      "1": "+5% de crítico"
+      "1": "Al golpear, 26% de probabilidad de infligir un 160% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,5 s."
     }
   },
   "4093": {
     "name": "Obeaune Card",
     "effect": {
-      "1": "+25 HP máximo"
+      "1": "Al recibir daño, 38% de probabilidad de recuperar el 6% de los PS máximos. Recarga de 6 s."
     }
   },
   "4094": {
     "name": "Archer Skeleton Card",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+5% de daño crítico"
+      "1": "Al golpear, 16% de probabilidad de infligir un 181% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,25 s."
     }
   },
   "4095": {
     "name": "Marse Card",
     "effect": {
-      "1": "+5% de Flee"
+      "1": "Al recibir daño, 28% de probabilidad de lanzar Impulso celestial de nivel 1. Recarga de 4,3 s."
     }
   },
   "4098": {
     "name": "Dokkaebi Card",
     "effect": {
-      "1": "+4% de Flee",
-      "2": "+2% de velocidad de movimiento"
+      "1": "Al recibir daño, 38% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,75 s. Los jefes son inmunes. Recarga de 4,5 s."
     }
   },
   "4100": {
     "name": "Sohee Card",
     "effect": {
-      "1": "+4 de Celeridad",
-      "2": "+15 HP máximo"
+      "1": "Al golpear, 18% de probabilidad de reducir 0,75 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4102": {
     "name": "Whisper Card",
     "effect": {
-      "1": "+8% de Flee",
-      "2": "+4% de daño recibido"
+      "1": "Al recibir daño, 35% de probabilidad de obtener un escudo del 10% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4103": {
     "name": "Horong Card",
     "effect": {
-      "1": "+4% de área"
+      "1": "Al derrotar a un enemigo, 10% de probabilidad de lanzar Tormenta de meteoros de nivel 3. Recarga de 5 s."
     }
   },
   "4111": {
     "name": "Strouf Card",
     "effect": {
-      "1": "+8% de daño a jefes y élites"
+      "1": "Al golpear, 20% de probabilidad de infligir un 148% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,75 s."
     }
   },
   "4114": {
     "name": "Argiope Card",
     "effect": {
-      "1": "+1 de armadura",
-      "2": "+25 HP máximo"
+      "1": "Al recibir daño, 41% de probabilidad de obtener un escudo del 14% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4116": {
     "name": "Isis Card",
     "effect": {
-      "1": "+5% de Flee",
+      "1": "Al recibir daño, 48% de probabilidad de recuperar el 5% de los PS máximos. Recarga de 5,5 s.",
       "2": "-30% de daño de elemento Sombra"
     }
   },
   "4118": {
     "name": "Earth Petite Card",
     "effect": {
-      "1": "+5% de daño"
+      "1": "Al derrotar a un enemigo, 18% de probabilidad de lanzar Impulso celestial de nivel 4. Recarga de 3,8 s."
     }
   },
   "4120": {
     "name": "Sky Petite Card",
     "effect": {
-      "1": "-4% de daño recibido"
+      "1": "Al recibir daño, 41% de probabilidad de obtener un escudo del 14% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4123": {
     "name": "Eddga Card",
     "effect": {
-      "1": "+12% de velocidad de movimiento",
-      "2": "+2 de armadura"
+      "1": "Al derrotar a un enemigo, 23% de probabilidad de aumentar la velocidad de movimiento un 26% durante 3 s. Recarga de 5 s."
     }
   },
   "4125": {
     "name": "Deviace Card",
     "effect": {
-      "1": "+6% de daño"
+      "1": "Al golpear, 14% de probabilidad de infligir un 206% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,75 s."
     }
   },
   "4126": {
     "name": "Minorous Card",
     "effect": {
-      "1": "+5 ATK",
+      "1": "Al golpear, 16% de probabilidad de infligir un 190% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,75 s.",
       "2": "+15% de daño a Grande"
     }
   },
   "4128": {
     "name": "Golden Thiefbug Card",
     "effect": {
-      "1": "-15% de daño recibido"
+      "1": "Al recibir daño, 35% de probabilidad de obtener un escudo del 10% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4131": {
     "name": "Moonlight Flower Card",
     "effect": {
-      "1": "+8% de velocidad de movimiento",
-      "2": "+0,6 HP/s al moverte"
+      "1": "Al derrotar a un enemigo, 29% de probabilidad de aumentar la velocidad de movimiento un 21% durante 3 s. Recarga de 4,5 s."
     }
   },
   "4137": {
     "name": "Drake Card",
     "effect": {
-      "1": "+15% de daño a jefes y élites",
-      "2": "+5% de daño"
+      "1": "Al golpear, 14% de probabilidad de infligir un 149% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,25 s."
     }
   },
   "4143": {
     "name": "Orc Hero Card",
     "effect": {
-      "1": "+3 de armadura",
-      "2": "+40 HP máximo"
+      "1": "Al recibir daño, 51% de probabilidad de obtener un escudo del 11% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6 s."
     }
   },
   "4144": {
@@ -588,8 +572,7 @@
   "4147": {
     "name": "Baphomet Card",
     "effect": {
-      "1": "+20% de área",
-      "2": "+10% de daño"
+      "1": "Al derrotar a un enemigo, 24% de probabilidad de infligir un 170% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,8 s."
     }
   },
   "4168": {
@@ -601,204 +584,189 @@
   "4155": {
     "name": "Goblin Leader Card",
     "effect": {
-      "1": "+8% de daño",
-      "2": "+3% de crítico"
+      "1": "Al derrotar a un enemigo, 15% de probabilidad de lanzar Tormenta de meteoros de nivel 4. Recarga de 4,5 s."
     }
   },
   "4156": {
     "name": "Goblin Steamrider Card",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+10% de daño crítico"
+      "1": "Al golpear, 18% de probabilidad de infligir un 240% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,5 s."
     }
   },
   "4157": {
     "name": "Goblin Archer Card",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+10% de daño crítico"
+      "1": "Al golpear, 19% de probabilidad de infligir un 220% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,25 s."
     }
   },
   "4159": {
     "name": "Nine Tail Card",
     "effect": {
-      "1": "+2 AGI",
-      "2": "+2,5% de Flee"
+      "1": "Al derrotar a un enemigo, 23% de probabilidad de aumentar la velocidad de movimiento un 26% durante 3 s. Recarga de 5 s."
     }
   },
   "4172": {
     "name": "The Paper Card",
     "effect": {
-      "1": "+20% de daño crítico"
+      "1": "Al golpear, 21% de probabilidad de infligir un 140% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,25 s."
     }
   },
   "4174": {
     "name": "Devilring Card",
     "effect": {
-      "1": "-12% de daño recibido"
+      "1": "Al recibir daño, 38% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 1,9 s. Dura la mitad contra jefes. Recarga de 4,2 s."
     }
   },
   "4178": {
     "name": "Dragon Tail Card",
     "effect": {
-      "1": "+4% de velocidad de movimiento"
+      "1": "Al derrotar a un enemigo, 29% de probabilidad de aumentar la velocidad de movimiento un 21% durante 3 s. Recarga de 4,5 s."
     }
   },
   "4179": {
     "name": "Dragonfly Card",
     "effect": {
-      "1": "+1 AGI",
-      "2": "+2% de Flee"
+      "1": "Al derrotar a un enemigo, 25% de probabilidad de aumentar la velocidad de movimiento un 18% durante 3 s. Recarga de 4,5 s."
     }
   },
   "4183": {
     "name": "Wandering Wolf Card",
     "effect": {
-      "1": "+1 STR",
-      "2": "+4% de daño"
+      "1": "Al golpear, 18% de probabilidad de infligir un 165% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4188": {
     "name": "Leib Olmai Card",
     "effect": {
-      "1": "-10% de daño de elemento Fuego"
+      "1": "Al recibir daño, 38% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 1,9 s. Dura la mitad contra jefes. Recarga de 4,2 s.",
+      "2": "-10% de daño de elemento Fuego"
     }
   },
   "4195": {
     "name": "Leaf Cat Card",
     "effect": {
-      "1": "-5% de daño recibido"
+      "1": "Al recibir daño, 32% de probabilidad de obtener un escudo del 14% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 7 s."
     }
   },
   "4197": {
     "name": "Mastering Card",
     "effect": {
-      "1": "+6% de Flee",
-      "2": "+3% de crítico"
+      "1": "Al derrotar a un enemigo, 17% de probabilidad de infligir un 162% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,5 s."
     }
   },
   "4199": {
     "name": "Merman Card",
     "effect": {
-      "1": "+0,6 HP/s"
+      "1": "Al derrotar a un enemigo, 23% de probabilidad de recuperar el 6% de los PS máximos. Recarga de 6 s."
     }
   },
   "4210": {
     "name": "Wanderer Card",
     "effect": {
-      "1": "+6% de Flee",
-      "2": "+4% de velocidad de movimiento"
+      "1": "Al derrotar a un enemigo, 19% de probabilidad de aumentar la velocidad de movimiento un 31% durante 3 s. Recarga de 5,5 s."
     }
   },
   "4211": {
     "name": "Vocal Card",
     "effect": {
-      "1": "+6% de velocidad de movimiento",
-      "2": "+3% de Flee"
+      "1": "Al derrotar a un enemigo, 20% de probabilidad de aumentar la velocidad de movimiento un 22% durante 3 s. Recarga de 5 s."
     }
   },
   "4212": {
     "name": "Bongun Card",
     "effect": {
-      "1": "+8% de daño contra enemigos congelados."
+      "1": "Al golpear, 22% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 1,5 s. Dura la mitad contra jefes. Recarga de 3,7 s.",
+      "2": "+8% de daño contra enemigos congelados."
     }
   },
   "4217": {
     "name": "Enchanted Peach Tree Card",
     "effect": {
-      "1": "+1,2 HP/s"
+      "1": "Al recibir daño, 48% de probabilidad de recuperar el 5% de los PS máximos. Recarga de 5,5 s."
     }
   },
   "4221": {
     "name": "Skeleton General Card",
     "effect": {
-      "1": "+6% de velocidad de movimiento",
-      "2": "+5% de daño a jefes y no-muertos"
+      "1": "Al derrotar a un enemigo, 23% de probabilidad de infligir un 165% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4225": {
     "name": "Stone Shooter Card",
     "effect": {
-      "1": "+5% de daño"
+      "1": "Al golpear, 18% de probabilidad de infligir un 165% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4227": {
     "name": "Spring Rabbit Card",
     "effect": {
-      "1": "+50% curación de la carne"
+      "1": "Al recibir daño, 48% de probabilidad de recuperar el 5% de los PS máximos. Recarga de 5,5 s."
     }
   },
   "4239": {
     "name": "Iron Fist Card",
     "effect": {
-      "1": "+8% de EXP"
+      "1": "Al derrotar a un enemigo, 23% de probabilidad de infligir un 165% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4259": {
     "name": "Wooden Golem Card",
     "effect": {
-      "1": "+2 de armadura",
-      "2": "+1 HP/s"
+      "1": "Al recibir daño, 35% de probabilidad de obtener un escudo del 13% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,75 s."
     }
   },
   "4266": {
     "name": "Eclipse Card",
     "effect": {
-      "1": "+50 HP máximo",
-      "2": "+1 de armadura"
+      "1": "Al recibir daño, 35% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,6 s. Los jefes son inmunes. Recarga de 4,5 s."
     }
   },
   "4283": {
     "name": "Greatest General Card",
     "effect": {
-      "1": "+30 HP máximo",
-      "2": "+1 de armadura"
+      "1": "Al recibir daño, 38% de probabilidad de obtener un escudo del 12% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4287": {
     "name": "Kapha Card",
     "effect": {
-      "1": "-4% de daño recibido",
-      "2": "+30 HP máximo"
+      "1": "Al recibir daño, 38% de probabilidad de recuperar el 6% de los PS máximos. Recarga de 6 s."
     }
   },
   "4290": {
     "name": "Cat O' Nine Tails Card",
     "effect": {
-      "1": "+50 HP máximo",
-      "2": "+0,5 HP/s"
+      "1": "Al recibir daño, 38% de probabilidad de recuperar el 6% de los PS máximos. Recarga de 6 s."
     }
   },
   "4291": {
     "name": "Kobold Leader Card",
     "effect": {
-      "1": "+8% de daño",
-      "2": "+3% de crítico"
+      "1": "Al golpear, 10% de probabilidad de lanzar Impulso celestial de nivel 5. Recarga de 3,4 s."
     }
   },
   "4292": {
     "name": "Kobold Archer Card",
     "effect": {
-      "1": "+2% de crítico",
-      "2": "+10% de daño crítico"
+      "1": "Al derrotar a un enemigo, 14% de probabilidad de lanzar Tormenta de meteoros de nivel 3. Recarga de 4,2 s."
     }
   },
   "4296": {
     "name": "Cramp Card",
     "effect": {
-      "1": "+12% de zeny"
+      "1": "Al derrotar a un enemigo, 20% de probabilidad de infligir un 135% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4306": {
     "name": "Toad Card",
     "effect": {
-      "1": "+5% de Flee"
+      "1": "Al recibir daño, 44% de probabilidad de aumentar la velocidad de movimiento un 18% durante 3 s. Recarga de 4,5 s."
     }
   },
   "4314": {
     "name": "Penomena Card",
     "effect": {
-      "1": "-6% de daño recibido"
+      "1": "Al recibir daño, 35% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,6 s. Los jefes son inmunes. Recarga de 4,5 s."
     }
   },
   "4318": {
@@ -816,55 +784,52 @@
   "4328": {
     "name": "Yao Jun Card",
     "effect": {
-      "1": "-6% de daño recibido",
-      "2": "+3% de Flee"
+      "1": "Al recibir daño, 38% de probabilidad de aumentar la velocidad de movimiento un 26% durante 3 s. Recarga de 5 s."
     }
   },
   "4330": {
     "name": "Dark Snake Lord Card",
     "effect": {
-      "1": "+3 INT",
-      "2": "+6 de Celeridad"
+      "1": "Al golpear, 15% de probabilidad de reducir 0,6 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4340": {
     "name": "Teddy Bear Card",
     "effect": {
-      "1": "-30% de daño de raza No muerto"
+      "1": "Al recibir daño, 35% de probabilidad de obtener un escudo del 13% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,75 s.",
+      "2": "-30% de daño de raza No muerto"
     }
   },
   "4372": {
     "name": "White Lady Card",
     "effect": {
-      "1": "+8% de HP máximo",
-      "2": "+1 HP/s"
+      "1": "Al recibir daño, 32% de probabilidad de recuperar el 7% de los PS máximos. Recarga de 6,5 s."
     }
   },
   "4375": {
     "name": "Orc Baby Card",
     "effect": {
-      "1": "+10% de Flee",
+      "1": "Al recibir daño, 38% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,75 s. Los jefes son inmunes. Recarga de 4,5 s.",
       "2": "-10% de daño de elemento Neutro"
     }
   },
   "4524": {
     "name": "King Dramoh Card",
     "effect": {
-      "1": "+8% de daño contra enemigos petrificados."
+      "1": "Al golpear, 18% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 1,9 s. Dura la mitad contra jefes. Recarga de 4,2 s.",
+      "2": "+8% de daño contra enemigos petrificados."
     }
   },
   "4525": {
     "name": "Kraken Card",
     "effect": {
-      "1": "+8% de Flee",
-      "2": "+3% de crítico"
+      "1": "Al golpear, 22% de probabilidad de infligir un 132% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,5 s."
     }
   },
   "94147": {
     "name": "Baphomet Card [Prize]",
     "effect": {
-      "1": "+20% de área",
-      "2": "+10% de daño"
+      "1": "Al derrotar a un enemigo, 24% de probabilidad de infligir un 170% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,8 s."
     }
   },
   "94148": {
@@ -873,50 +838,49 @@
   "95061": {
     "name": "Goblin Card I",
     "effect": {
-      "1": "+4% de crítico",
-      "2": "+8% de daño crítico"
+      "1": "Al golpear, 23% de probabilidad de infligir un 180% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,75 s."
     }
   },
   "95062": {
     "name": "Goblin Card II",
     "effect": {
-      "1": "+30 HP máximo"
+      "1": "Al recibir daño, 51% de probabilidad de obtener un escudo del 11% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6 s."
     }
   },
   "95063": {
     "name": "Goblin Card III",
     "effect": {
-      "1": "+5% de velocidad de movimiento"
+      "1": "Al derrotar a un enemigo, 26% de probabilidad de aumentar la velocidad de movimiento un 30% durante 3 s. Recarga de 5 s."
     }
   },
   "95064": {
     "name": "Goblin Card IV",
     "effect": {
-      "1": "-3% de daño recibido"
+      "1": "Al recibir daño, 51% de probabilidad de obtener un escudo del 11% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6 s."
     }
   },
   "95065": {
     "name": "Goblin Card V",
     "effect": {
-      "1": "+3% de Flee"
+      "1": "Al derrotar a un enemigo, 26% de probabilidad de aumentar la velocidad de movimiento un 30% durante 3 s. Recarga de 5 s."
     }
   },
   "95092": {
     "name": "Kobold Card II",
     "effect": {
-      "1": "+5 de Celeridad"
+      "1": "Al golpear, 21% de probabilidad de reducir 0,9 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "95093": {
     "name": "Kobold Card III",
     "effect": {
-      "1": "+5% de daño"
+      "1": "Al golpear, 21% de probabilidad de infligir un 200% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "300297": {
     "name": "Goblin King Card",
     "effect": {
-      "1": "+10% de daño"
+      "1": "Al derrotar a un enemigo, 20% de probabilidad de lanzar Impulso celestial de nivel 3. Recarga de 3,9 s."
     }
   },
   "filter": {
@@ -948,7 +912,8 @@
   "4255": {
     "name": "Orc Lady Card",
     "effect": {
-      "1": "+30% de daño a orcos salvo Orc Hero y Orc Lord"
+      "1": "Al golpear, 17% de probabilidad de infligir un 250% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3,75 s.",
+      "2": "+30% de daño a orcos salvo Orc Hero y Orc Lord"
     }
   },
   "4256": {
@@ -960,7 +925,7 @@
   "4322": {
     "name": "High Orc Card",
     "effect": {
-      "1": "+1 de armadura",
+      "1": "Al recibir daño, 51% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,7 s. Los jefes son inmunes. Recarga de 4 s.",
       "2": "Refleja el 5% del daño cuerpo a cuerpo"
     }
   },
@@ -973,7 +938,7 @@
   "4117": {
     "name": "Sidewinder Card",
     "effect": {
-      "1": "+3% de probabilidad de lanzamiento doble"
+      "1": "Al golpear, 21% de probabilidad de reducir 0,9 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4115": {
@@ -985,7 +950,8 @@
   "4079": {
     "name": "Mantis Card",
     "effect": {
-      "1": "+8% de daño contra enemigos sangrantes."
+      "1": "Al golpear, 21% de probabilidad de aturdir a los enemigos en un radio de 120 durante 0,9 s. Los jefes son inmunes. Recarga de 4,5 s.",
+      "2": "+8% de daño contra enemigos sangrantes."
     }
   },
   "4301": {
@@ -997,53 +963,51 @@
   "4129": {
     "name": "Baphomet Jr. Card",
     "effect": {
-      "1": "AGI +3",
-      "2": "+1% de probabilidad de crítico"
+      "1": "Al derrotar a un enemigo, 26% de probabilidad de infligir un 200% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s."
     }
   },
   "4110": {
     "name": "Ghoul Card",
     "effect": {
-      "1": "Armadura +1",
-      "2": "Regenera 5 HP/s"
+      "1": "Al recibir daño, 41% de probabilidad de recuperar el 7% de los PS máximos. Recarga de 6 s."
     }
   },
   "4190": {
     "name": "Wraith Card",
     "effect": {
-      "1": "Daño periódico +20%"
+      "1": "Al derrotar a un enemigo, 12% de probabilidad de lanzar Impulso celestial de nivel 3. Recarga de 3,6 s."
     }
   },
   "4136": {
     "name": "Khalitzburg Card",
     "effect": {
-      "1": "Daño de demonios -30%"
+      "1": "Al recibir daño, 34% de probabilidad de obtener un escudo del 17% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 7 s.",
+      "2": "Daño de demonios -30%"
     }
   },
   "4140": {
     "name": "Abysmal Knight Card",
     "effect": {
-      "1": "Daño físico a jefes +25%"
+      "1": "Al golpear, 25% de probabilidad de infligir un 170% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,25 s."
     }
   },
   "4113": {
     "name": "Carta de Marioneta",
     "effect": {
-      "1": "Evasión +3%",
-      "2": "Al esquivar, creas un clon con el 100% de tus PS máximos durante 2 s. Recarga de 8 s. Solo un clon a la vez, incluido el del ninja."
+      "1": "Al esquivar, creas un clon con el 100% de tus PS máximos durante 2 s. Recarga de 8 s. Solo un clon a la vez, incluido el del ninja."
     }
   },
   "4122": {
     "name": "Carta de Deviruchi",
     "effect": {
-      "1": "STR +1",
+      "1": "Al recibir daño, 44% de probabilidad de aturdir a los enemigos en un radio de 120 durante 1,05 s. Los jefes son inmunes. Recarga de 4,5 s.",
       "2": "Duración del silencio enemigo -50%"
     }
   },
   "4127": {
     "name": "Carta de Pesadilla",
     "effect": {
-      "1": "AGI +1",
+      "1": "Al recibir daño, 44% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 2,5 s. Dura la mitad contra jefes. Recarga de 4,2 s.",
       "2": "Duración de la ralentización enemiga -50%"
     }
   },
@@ -1062,21 +1026,19 @@
   "4142": {
     "name": "Carta de Doppelganger",
     "effect": {
-      "1": "ASPD +2"
+      "1": "Al golpear, 24% de probabilidad de reducir 1,1 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4313": {
     "name": "Carta de Punk",
     "effect": {
-      "1": "Esquiva +3%",
-      "2": "Al esquivar, velocidad de movimiento +20% durante 2 s. Recarga de 6 s."
+      "1": "Al esquivar, velocidad de movimiento +20% durante 2 s. Recarga de 6 s."
     }
   },
   "4185": {
     "name": "Carta de Rideword",
     "effect": {
-      "1": "INT +2",
-      "2": "Clases de Acólito: INT +1 y armadura +1 adicionales."
+      "1": "Al golpear, 24% de probabilidad de reducir 1,1 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4299": {
@@ -1088,65 +1050,63 @@
   "4244": {
     "name": "Carta de Alarm",
     "effect": {
-      "1": "VIT +1",
-      "2": "+5% de PS máximos"
+      "1": "Al recibir daño, 44% de probabilidad de obtener un escudo del 16% de los PS máximos. Se conserva el escudo más fuerte. Recarga de 6,5 s."
     }
   },
   "4251": {
     "name": "Carta de Elder",
     "effect": {
-      "1": "Daño mágico a minijefes y MVP +15%."
+      "1": "Al derrotar a un enemigo, 13% de probabilidad de lanzar Tormenta de meteoros de nivel 5. Recarga de 4,6 s."
     }
   },
   "4626": {
     "name": "Carta de Angry Clock",
     "effect": {
-      "1": "Daño físico a enemigos normales +15%. No afecta a jefes."
+      "1": "Al golpear, 30% de probabilidad de infligir un 192% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 2,5 s."
     }
   },
   "4229": {
     "name": "Carta de Clock Tower Manager",
     "effect": {
-      "1": "INT +3",
-      "2": "Velocidad de lanzamiento +5%"
+      "1": "Al recibir daño, 44% de probabilidad de reducir 1,1 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4625": {
     "name": "Carta de Timeholder",
     "effect": {
-      "1": "MATK +15%.\n<strong>Al atacar a un enemigo con magia</strong>, detienes a los monstros normales cercanos durante 1,5 s.\nRecarga de 10 s."
+      "1": "<strong>Al atacar a un enemigo con magia</strong>, detienes a los monstros normales cercanos durante 1,5 s.\nRecarga de 10 s."
     }
   },
   "4133": {
     "name": "Raydric Carta",
     "effect": {
-      "1": "Daño neutral −20%"
+      "1": "Al recibir daño, 44% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 2,5 s. Dura la mitad contra jefes. Recarga de 4,2 s.",
+      "2": "Daño neutral −20%"
     }
   },
   "4169": {
     "name": "Dark Illusion Carta",
     "effect": {
-      "1": "Tiempo de lanzamiento -20%. Con la carta Dark Lord, PS máx. +10%."
+      "1": "Al recibir daño, 30% de probabilidad de lanzar Tormenta de meteoros de nivel 4. Recarga de 4,5 s."
     }
   },
   "4187": {
     "name": "Raydric Archer Carta",
     "effect": {
-      "1": "DEX +2",
-      "2": "+5% de velocidad de ataque básico"
+      "1": "Al golpear, 24% de probabilidad de reducir 1,1 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4253": {
     "name": "Alice Carta",
     "effect": {
-      "1": "Daño físico recibido de minijefes y MVP -40%, de monstruos normales y élites +40%."
+      "1": "Al recibir daño, 44% de probabilidad de aturdir a los enemigos en un radio de 120 durante 1,05 s. Los jefes son inmunes. Recarga de 4,5 s.",
+      "2": "Daño físico recibido de minijefes y MVP -40%, de monstruos normales y élites +40%."
     }
   },
   "4303": {
     "name": "Giant Whisper Carta",
     "effect": {
-      "1": "FLEE +2%",
-      "2": "Atributos base\nSTR ≥ 80 → ATK +20\nVIT ≥ 80 → HP +3%\nLUK ≥ 80 → CRI +3%"
+      "1": "Al recibir daño, 55% de probabilidad de ralentizar un 50% a los enemigos en un radio de 120 durante 2 s. Dura la mitad contra jefes. Recarga de 3,7 s."
     }
   },
   "4194": {
@@ -1170,20 +1130,21 @@
   "4275": {
     "name": "Zombie Prisoner Carta",
     "effect": {
-      "1": "EXP de monstruos no muertos +10%"
+      "1": "Al derrotar a un enemigo, 29% de probabilidad de infligir un 240% del mayor valor entre ATK y MATK a un máximo de 4 enemigos en un radio de 120. Recarga de 3 s.",
+      "2": "EXP de monstruos no muertos +10%"
     }
   },
   "4277": {
     "name": "Zealotus Carta",
     "effect": {
-      "1": "LUK +2",
-      "2": "Daño de Arrow Vulcan y Dissonance +10%"
+      "1": "Al golpear, 24% de probabilidad de reducir 1,1 s la recarga restante de las habilidades activas. Recarga de 3,8 s."
     }
   },
   "4329": {
     "name": "Phendark Carta",
     "effect": {
-      "1": "Los ataques físicos cuerpo a cuerpo absorben como HP el 1% del daño a monstruos semihumanos y jugadores. Comparte el límite de robo de vida."
+      "1": "Al golpear, 24% de probabilidad de recuperar el 8% de los PS máximos. Recarga de 6 s.",
+      "2": "Los ataques físicos cuerpo a cuerpo absorben como HP el 1% del daño a monstruos semihumanos y jugadores. Comparte el límite de robo de vida."
     }
   }
 }

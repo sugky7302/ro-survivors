@@ -37,7 +37,7 @@ type BattlePlayerDamage = Pick<BattleSimulationContext,
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'cheat' | 'config'
   | 'dead' | 'deathTimerMs' | 'derived' | 'elapsedMs' | 'emitPetSpeech' | 'events' | 'expandedContent'
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
-  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
+  | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'cardProcs' | 'skillAtomsRules' | 'skills'
   | 'mirrorImage' | 'facingX' | 'facingY' | 'monstersById' | 'canTargetMonster' | 'findEnemiesInRadius'
   | 'hp' | 'incomingDamage' | 'invulnMs' | 'loadout' | 'monsters' | 'petRng'
   | 'petSpeech' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerX' | 'playerY' | 'pyramidLootProtected'
@@ -303,7 +303,7 @@ export function hurtPlayer(
     return lostHp > 0 || res.shieldAbsorbed > 0 || ironwallAbsorbed > 0;
   }
 
-  if (lostHp > 0 && this.gearTriggers.length) {
+  if (lostHp > 0 && (this.gearTriggers.length || this.cardProcs.length)) {
     triggerAt(this, TriggerEvent.OnHurt, attacker?.x ?? this.playerX, attacker?.y ?? this.playerY);
   }
 
