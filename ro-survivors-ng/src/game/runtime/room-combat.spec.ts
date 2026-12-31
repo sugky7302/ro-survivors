@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { isWalkableCell, pathTo } from '@engine';
 import { buildRoomLayout, roomBounds } from './room-layout';
+import { computeBattleClickPath, resolveBattleMoveInput } from './battle-click-move';
 import { prepareExpedition } from '../modes/expedition/entry';
 import { initialStats } from '../characters/character-growth.rules';
 import { createStarterGear } from '../equipment/loadouts/job-equipment';
@@ -80,9 +81,15 @@ it('清房回收掉落，等待時無傷害與逾時，王房確認只結算一�
   const cleared = sim.getState();
   expect(cleared.summary).toBeFalsy();
   expect(cleared.pickups).toHaveLength(0);
-  expect(sim.step(50, { moveX: 1, moveY: 0 })).toMatchObject({
-    wave: { elapsedMs: cleared.wave.elapsedMs }, player: { hp: cleared.player.hp, x: cleared.player.x },
-  });
+  const moving = sim.step(50, { moveX: 1, moveY: 0 });
+  expect(moving.wave.elapsedMs).toBe(cleared.wave.elapsedMs + 50);
+  expect(moving.player.x).toBeGreaterThan(cleared.player.x);
+  expect(moving.player.hp).toBe(cleared.player.hp);
+  expect(moving.phase).toBe('running');
+  sim.setPaused(true);
+  expect(sim.step(50, { moveX: 1, moveY: 0 }).player.x).toBe(moving.player.x);
+  expect(sim.getState().wave.elapsedMs).toBe(moving.wave.elapsedMs);
+  sim.setPaused(false);
   const pursuit = sim.enterRoom('pursuit', 2, 3);
   expect(pursuit.monsters.some(m => m.elite)).toBe(true);
   expect(pursuit.monsters.some(m => m.defId === 'chonchon')).toBe(true);
@@ -243,9 +250,14 @@ it.each(['field', 'cave'] as const)('逐格核對 %s 所有房型的走道、柱
     const grid = walkGrid!;
     const width = rows[0]!.length;
     expect(width).toBeGreaterThanOrEqual(13);
-    expect(width).toBeLessThanOrEqual(17);
-    expect(rows.length).toBeGreaterThanOrEqual(13);
-    expect(rows.length).toBeLessThanOrEqual(21);
+    const wide = i === (theme === 'field' ? 1 : 4);
+    const long = i === (theme === 'field' ? 4 : 2);
+    if (wide) {
+      expect(width).toBe(21);
+      expect(rows[(rows.length - 1) / 2]!).toMatch(/^#[.P]{19}#$/);
+    } else expect(width).toBeLessThanOrEqual(17);
+    if (long) expect(rows.length).toBe(33);
+    else expect([19, 21, 25, 27]).toContain(rows.length);
     expect(rows.at(-1)!.match(/E/g)).toHaveLength(1);
     expect(isWalkableCell(grid, spawnX, spawnY)).toBe(true);
     shapes.add(rows.join(''));
@@ -260,7 +272,9 @@ it.each(['field', 'cave'] as const)('逐格核對 %s 所有房型的走道、柱
       }
     }
     for (const count of [1, 2, 3, 4]) {
-      const wall = buildRoomLayout(theme, kind, i, count).rows[0]!;
+      const actual = buildRoomLayout(theme, kind, i, count);
+      const wall = actual.rows[0]!;
+      const gateGrid = roomBounds(actual).walkGrid!;
       const gates = [...wall.matchAll(/D/g)].map(match => match.index);
       expect(gates).toHaveLength(count);
       for (const x of gates) {
@@ -268,7 +282,11 @@ it.each(['field', 'cave'] as const)('逐格核對 %s 所有房型的走道、柱
         expect(wall[width - 1 - x]).toBe('D');
         const px = spawnX + (x - (width - 1) / 2) * tileSize;
         const py = spawnY - (rows.length - 1) * tileSize / 2;
-        expect(pathTo(grid, spawnX, spawnY, px, py + tileSize)).not.toBeNull();
+        expect(actual.rows[1]![x]).toBe('P');
+        expect(pathTo(gateGrid, spawnX, spawnY, px, py + tileSize)).not.toBeNull();
+        for (const dx of [-12, 12]) for (const dy of [-12, 12]) {
+          expect(isWalkableCell(gateGrid, px + dx, py + tileSize + dy)).toBe(true);
+        }
       }
     }
   }
@@ -356,5 +374,83 @@ it.each(['prontera', 'payon_cave'])('普通難度一級劍士可用技能與走�
     expect(sim.elapsedMs - start).toBeGreaterThan(i === 7 ? 17_000 : 11_000);
     expect(sim.roomCombat?.view.cleared).toBe(true);
   }
+  expect(sim.finishRooms().summary?.victory).toBe(true);
+});
+
+/** 沿用戰場點地尋路與 60 Hz 步長，從當前位置走到指定格中央。 */
+function walkToRoomTile(sim: DefaultBattleSimulator, column: number, row: number): void {
+  const { centerX, centerY, layout } = sim.roomCombat!.view;
+  const { tileSize, rows } = layout;
+  const target = {
+    x: centerX + (column - (rows[0]!.length - 1) / 2) * tileSize,
+    y: centerY + (row - (rows.length - 1) / 2) * tileSize,
+  };
+  const { walkGrid, width, height } = sim.mapBounds;
+  let player = { x: sim.playerX, y: sim.playerY };
+  let clickPath = computeBattleClickPath(walkGrid!, { x0: 0, y0: 0, x1: width, y1: height }, player, target);
+  expect(clickPath).not.toBeNull();
+  for (let tick = 0; tick < 1200 && clickPath; tick++) {
+    const resolved = resolveBattleMoveInput({ inputX: 0, inputY: 0, yaw: 0, player, clickPath });
+    clickPath = resolved.clickPath;
+    const waypoint = clickPath?.[0];
+    player = sim.stepIntermediate(1000 / 60, {
+      moveX: resolved.moveX, moveY: resolved.moveY,
+      waypointDistance: waypoint ? Math.hypot(waypoint.x - player.x, waypoint.y - player.y) : 0,
+    });
+    if (!isWalkableCell(walkGrid!, player.x, player.y)) throw new Error('清房後穿越牆壁');
+  }
+  expect(Math.hypot(target.x - player.x, target.y - player.y)).toBeLessThan(6);
+}
+
+it.each(['prontera', 'payon_cave'])('清房後可依點地路徑走到 %s 各門前，移動不重複收獎', stageId => {
+  const sim = trial({ stageId });
+  for (let i = 0; i < 9; i++) {
+    if (i) sim.enterRoom(i === 8 ? 'boss' : i === 7 ? 'pursuit' : 'fight', i, 1, i % 4 + 1);
+    defeatWaves(sim);
+    const room = sim.roomCombat!.view;
+    const loot = sim.getState().loot;
+    const before = sim.elapsedMs;
+    sim.drainEvents();
+    const { rows } = room.layout;
+    const middle = (rows[0]!.length - 1) / 2;
+    // 寬房左右最外側都必須可達。一般房的寶箱固定在北牆下第二列，領取後才走向門檻。
+    if (rows[0]!.length === 21) {
+      walkToRoomTile(sim, 1, (rows.length - 1) / 2);
+      walkToRoomTile(sim, rows[0]!.length - 2, (rows.length - 1) / 2);
+    }
+    if (room.kind === 'fight') walkToRoomTile(sim, middle, 2);
+    for (const match of rows[0]!.matchAll(/D/g)) walkToRoomTile(sim, match.index, 1);
+    expect(sim.elapsedMs).toBeGreaterThan(before);
+    expect(sim.getState().loot).toEqual(loot);
+    expect(sim.drainEvents().some(e => e.type === 'pickup' || e.type === 'monster_spawn')).toBe(false);
+    expect(sim.getState().phase).toBe('running');
+    expect(sim.getState().roomCombat?.cleared).toBe(true);
+  }
+});
+
+it('末隻魔物死亡當步即可擋下致命殘箭，長時間等待只推進時間與冷卻', () => {
+  const sim = trial({ phasedSkills: true });
+  defeatWaves(sim);
+  sim.enterRoom('boss', 7, 1);
+  sim.setRoomTracks([{ id: 'bash', level: 1, extraCount: 0, extraTargets: 0,
+    extraBurst: 0, burst: 1, area: 0, cooldownFactor: 1 }]);
+  sim.killMonster(sim.monsters[0]!);
+  sim.projectiles.push({
+    id: sim.nextEntityId++, owner: 'monster', skillId: 'mob_poring', isBasic: false, fx: '',
+    ttlMs: 5000, maxTtlMs: 5000, x: sim.playerX, y: sim.playerY, vx: 0, vy: 0, rawDamage: 1_000_000,
+    element: 'neutral', radius: 14, pierceLeft: 0, hitIds: new Set(),
+  });
+  sim.scheduled.push({ delayMs: 200, fn: () => sim.hurtPlayer(1_000_000, undefined, true) });
+  const state = sim.step(50, idle);
+  expect(state.roomCombat?.cleared).toBe(true);
+  const casts = sim.skills.map(slot => slot.casts);
+  for (let i = 0; i < 1200; i++) sim.stepIntermediate(50, idle);
+  expect(sim.getState().wave.elapsedMs).toBe(state.wave.elapsedMs + 60_000);
+  expect(sim.dead).toBe(false);
+  expect(sim.monsters).toHaveLength(0);
+  expect(sim.projectiles).toHaveLength(0);
+  expect(sim.scheduled).toHaveLength(0);
+  expect(sim.skills.map(slot => slot.casts)).toEqual(casts);
+  expect(sim.skills.every(slot => slot.cooldownMs === 0)).toBe(true);
   expect(sim.finishRooms().summary?.victory).toBe(true);
 });

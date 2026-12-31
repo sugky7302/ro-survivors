@@ -4,8 +4,10 @@ import type { BattleState } from '@game';
 import type { BattleScene } from '@web/adapters/battle';
 import { resolveManifestItemIconUrl, resolveAssetUrl, resolveManifestIconUrl, type AssetManifest } from '@web/adapters/assets';
 import { TranslatePipe } from '@web/adapters/locale';
+import { LevelUpPickerComponent, PICKER_SKILL_COPY, type PickerView } from '@web/ui/level-up-picker';
 import { RoButtonDirective } from '@web/ui/controls';
 import { RoomExpedition, type RoomChoice, type RoomEncounter } from '../model/room-expedition';
+import { roomBoostIcon } from '../model/room-tracks';
 import { ROUTE_LENGTH } from '../model/room-route';
 import { RoomPortalsComponent } from './room-portals.component';
 import { RoomRouteMapComponent } from './room-route-map.component';
@@ -14,7 +16,6 @@ import { RoomTracksComponent } from './room-tracks';
 const iconIds: Record<string, string> = {
   skill: 'mg_firebolt', boost: 'mg_energycoat', shop: 'mc_vending',
   heal: 'al_heal', speed: 'al_incagi', freeze: 'mg_frostdiver', expand: 'cr_autoguard', awaken: 'mg_sight',
-  giant: 'mg_firewall', spread: 'mg_coldbolt', burst: 'sm_bash', quick: 'al_incagi',
 };
 
 /** 只在兩區試玩顯示房間狀態與選路。投影沿用場景鏡頭，選卡與補給由宿主套用到當前場次。 */
@@ -23,7 +24,7 @@ const iconIds: Record<string, string> = {
   // 戰場會攔截 Enter 作為確認鍵。保留按鈕的原生鍵盤啟用行為。
   host: { '(keydown.enter)': '$event.stopPropagation()' },
   standalone: true,
-  imports: [TranslatePipe, RoButtonDirective, RoomTracksComponent, RoomRouteMapComponent, RoomPortalsComponent],
+  imports: [TranslatePipe, RoButtonDirective, LevelUpPickerComponent, RoomTracksComponent, RoomRouteMapComponent, RoomPortalsComponent],
   templateUrl: './room-overlay.component.html',
   styleUrl: './room-overlay.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,9 +32,11 @@ const iconIds: Record<string, string> = {
 export class RoomOverlayComponent {
   readonly state = input.required<BattleState>();
   readonly run = input.required<RoomExpedition>();
+  readonly portraitUrl = input<string>();
   readonly manifest = input<AssetManifest | null>();
   readonly scene = input<BattleScene | null>();
   readonly nextRoom = output<RoomEncounter>();
+  readonly approach = output<number>();
   readonly useItem = output<number>();
   readonly tracksChanged = output<void>();
   readonly pause = output<void>();
@@ -46,6 +49,31 @@ export class RoomOverlayComponent {
   protected readonly areaName = computed(() => this.run().area() ? 'battle.rooms.cave' : 'battle.rooms.field');
   protected readonly room = computed(() => this.state().roomCombat);
   protected readonly hp = computed(() => Math.ceil(Math.max(0, this.state().player.hp)));
+  protected readonly roomPicker = computed<PickerView | null>(() => {
+    const trip = this.run();
+    const reward = trip.reward();
+    if (trip.screen() !== 'choose' || !trip.choices().length ||
+        (reward !== 'skill' && reward !== 'boost' && reward !== 'gear' && reward !== 'material')) return null;
+    return {
+      source: 'room', roomTitleKey: 'battle.rooms.' + reward,
+      rerollsLeft: 0, banishesLeft: 0, focusesLeft: 0,
+      choices: trip.choices().map(choice => {
+        const offer = choice.offer;
+        const skill = offer?.kind === 'skill' ? PICKER_SKILL_COPY[offer.id] : undefined;
+        return {
+          id: String(offer?.id ?? choice.equipment?.itemId ?? choice.material),
+          titleKey: this.choiceName(choice),
+          icon: this.choiceIcon(choice),
+          rarity: choice.equipment?.quality,
+          descriptionKey: skill?.descriptionKey ?? offer?.description ?? 'battle.rooms.' + reward + 'Hint',
+          descriptionArgs: offer?.params,
+          subKey: skill ? offer?.description : undefined,
+          badgeKey: skill?.typeKey,
+          freshKey: offer?.kind === 'skill' && offer.params['level'] === 1 ? 'skill.picker.newSkill' : undefined,
+        };
+      }),
+    };
+  });
   protected readonly marker = computed(() => {
     const warning = this.room()?.warning;
     if (!warning) return;
@@ -71,6 +99,10 @@ export class RoomOverlayComponent {
   /** 顯示實際將入庫的裝備圖示，尚未載入時使用獎勵類型圖。 */
   protected choiceIcon(choice: RoomChoice): string {
     const manifest = this.manifest();
+    if (choice.offer?.kind === 'boost') {
+      const icon = roomBoostIcon(choice.offer.id);
+      if (icon) return icon;
+    }
     const gear = choice.equipment;
     if (gear && manifest) return resolveManifestItemIconUrl(manifest, gear.itemId) || this.icon('gear');
     return this.icon(choice.item ?? choice.offer?.id ?? this.run().reward(), choice.offer?.icon);
@@ -82,10 +114,13 @@ export class RoomOverlayComponent {
     return choice.offer?.name ?? 'battle.rooms.' + (choice.material ?? choice.item ?? 'unlock');
   }
 
-  /** 從支線返回時只解鎖主線，第二次繞路必須先擊退追兵。 */
-  protected visit(): void {
-    const next = this.run().visitSide();
-    if (next) this.nextRoom.emit(next);
+  /** 本房領獎成功便回到選門。滿格時保留本次選項，讓玩家整理軌道或略過。 */
+  protected pickRoomCard(index: number): void {
+    const trip = this.run();
+    const choice = trip.choices()[index];
+    if (!this.roomPicker() || !choice || trip.picked() || trip.mapOpen()) return;
+    this.choose(choice);
+    if (trip.picked() === choice) this.next();
   }
 
   /** 有效領取後通知戰鬥同步，重新選擇要替換的補給不會先扣款。 */
@@ -94,7 +129,7 @@ export class RoomOverlayComponent {
     if (this.run().picked()) this.tracksChanged.emit();
   }
 
-  /** 領取主線獎勵後直接入房，其餘流程留在目前的戰場。 */
+  /** 結束當前選項。只有遠征要求開戰時才通知宿主換房。 */
   protected next(): void {
     const next = this.run().proceed();
     if (next) this.nextRoom.emit(next);

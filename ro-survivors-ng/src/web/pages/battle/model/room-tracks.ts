@@ -7,6 +7,12 @@ const boosts = ['spread', 'burst', 'giant', 'quick', 'onHit'] as const;
 /** 只列入戰鬥施放器能處理的強化。 */
 export type RoomBoost = typeof boosts[number];
 
+/** 讓選牌、商店及軌道共用同一張強化圖。只接受已定義的強化識別碼。 */
+export function roomBoostIcon(id: string): string | null {
+  const boost = boosts.find(candidate => candidate === id);
+  return boost ? `icons/room-boost/${boost}.svg` : null;
+}
+
 /** 在整趟遠征中以唯一序號追蹤卡片。技能升級和強化升階共用等級欄。 */
 export type RoomCard = { uid: number; level: number; name: string; icon?: string } & (
   { kind: 'skill'; id: string; awakening?: 'rapid' | 'echo' } | { kind: 'boost'; id: RoomBoost }

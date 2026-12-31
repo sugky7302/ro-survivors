@@ -39,7 +39,7 @@ type BattlePlayerDamage = Pick<BattleSimulationContext,
   | 'getBuffSnapshot' | 'getPlayerStatusModifiers' | 'handlePlayerDeath' | 'healPlayer' | 'hitFlashMs'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'mirrorImage' | 'facingX' | 'facingY' | 'monstersById' | 'canTargetMonster' | 'findEnemiesInRadius'
-  | 'hp' | 'incomingDamage' | 'invulnMs' | 'loadout' | 'monsters' | 'petRng'
+  | 'roomCombat' | 'hp' | 'incomingDamage' | 'invulnMs' | 'loadout' | 'monsters' | 'petRng'
   | 'petSpeech' | 'playerStatusImmunityMs' | 'playerStatuses' | 'playerX' | 'playerY' | 'pyramidLootProtected'
   | 'revivesUsed' | 'rng' | 'shield' | 'skills' | 'spendBuff' | 'stats' | 'toHitHookTarget' | 'toSkillTargetRef'
   | 'tryInflictMonsterOnHitTakenStatuses' | 'tryInflictPlayerStatus' | 'tryTriggerYggdrasilBrew'
@@ -62,6 +62,8 @@ export function hurtPlayer(
     } = {},
   ): boolean {
   if (this.cheat?.god || this.dead || this.invulnMs > 0 || this.pyramidLootProtected()) return false;
+  // 最後一隻怪死亡到本步清房之間仍可能命中舊飛箭。尚有下一波時不提早保護。
+  if (this.roomCombat && !this.roomCombat.packsLeft && !this.monsters.some(m => !m.dead)) return false;
 
   const buffs = this.getBuffSnapshot();
   const statusMods = this.getPlayerStatusModifiers();

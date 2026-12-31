@@ -5,19 +5,33 @@ import { resolveManifestIconUrl, type AssetManifest } from '@web/adapters/assets
 import { TranslatePipe } from '@web/adapters/locale';
 import { RoItemIconDirective } from '@web/ui/controls';
 import {
-  acceptsBoost, linkSource, previewMove, targetCard, type RoomCard, type RoomTrack, type RoomTracks,
+  acceptsBoost, linkSource, previewMove, roomBoostIcon, targetCard, type RoomCard, type RoomTrack, type RoomTracks,
 } from '../model/room-tracks';
 
 /** 保留起手的指標與卡片，預覽期間不改寫戰鬥中的技能配置。 */
 interface Drag {
   pointer: number;
-  uid: number;
-  x: number;
-  y: number;
-  ready: boolean;
-  moved: boolean;
+  card: RoomCard;
+  source: HTMLElement;
+  hover?: HTMLElement | null;
+  rows: readonly RoomTrack[];
+  startX: number;
+  startY: number;
+  touch: boolean;
   timer?: ReturnType<typeof setTimeout>;
-  target?: [number, number];
+}
+
+/** 浮卡獨立於軌道排列，以面板為原點。指標放開前不改寫技能資料。 */
+interface LiftedCard {
+  readonly card: RoomCard;
+  readonly left: number;
+  readonly top: number;
+}
+
+/** 連續排列後真正會落下的格子，可能比手指指向的空格更靠左。 */
+interface Destination {
+  readonly row: number;
+  readonly index: number;
 }
 
 /** 整理本局技能與強化。戰鬥持續推進，只有確認操作後才通知宿主重算施放設定。 */
@@ -34,7 +48,7 @@ interface Drag {
     '(lostpointercapture)': 'cancel($event)',
     '(window:blur)': 'cancel()',
     '(contextmenu)': '$event.preventDefault()',
-    '(keydown.escape)': 'close()',
+    '(keydown.escape)': 'escape($event)',
   },
 })
 export class RoomTracksComponent {
@@ -47,9 +61,10 @@ export class RoomTracksComponent {
   protected readonly selected = signal<number[]>([]);
   protected readonly confirm = signal(false);
   protected readonly placing = signal(false);
-  protected readonly dragging = signal<number | null>(null);
-  protected readonly preview = signal<RoomTrack[] | null>(null);
-  protected readonly rows = computed(() => this.preview() ?? this.tracks().rows());
+  protected readonly lifted = signal<LiftedCard | null>(null);
+  protected readonly destination = signal<Destination | null>(null);
+  protected readonly landed = signal<number | null>(null);
+  protected readonly rows = computed(() => this.tracks().rows());
   protected readonly selectedCard = computed(() => this.tracks().rows()
     .flatMap(row => row.cards).find(card => card.uid === this.selected()[0]));
   protected readonly current = computed(() => this.tracks().active().find(skill => skill.id === this.selectedCard()?.id));
@@ -60,7 +75,6 @@ export class RoomTracksComponent {
     const row = card && this.rows().find(item => item.cards.includes(card));
     return row && this.reason(row, card!, row.cards.indexOf(card!));
   });
-  protected readonly glyphs = { spread: '↗', burst: '⨠', giant: '✥', quick: '◷', onHit: '➜' };
   private readonly host = inject(ElementRef<HTMLElement>);
   private drag?: Drag;
   private suppressClick = false;
@@ -79,6 +93,7 @@ export class RoomTracksComponent {
 
   /** 使用與既有技能列相同的圖示。未載入時由格子顯示文字。 */
   protected icon(card: RoomCard): string | null {
+    if (card.kind === 'boost') return roomBoostIcon(card.id);
     const manifest = this.manifest();
     return manifest && card.icon ? resolveManifestIconUrl(manifest, card.icon) : null;
   }
@@ -104,71 +119,110 @@ export class RoomTracksComponent {
     return row.cards.slice(0, index).filter(card => card.kind === 'skill').length % 3;
   }
 
-  /** 觸控長按才開始拖曳。滑鼠與觸控筆在游標離開起點後即可拖曳。 */
+  /** 觸控需長按。滑鼠或筆則在離開點擊範圍後拾起，短按仍可選取或合成。 */
   protected start(event: PointerEvent, card?: RoomCard): void {
+    if (this.drag || event.button !== 0) return;
     this.suppressClick = false;
-    if (this.drag || !card || this.placing() || event.button !== 0) return;
-    const element = event.currentTarget as HTMLElement;
-    element.setPointerCapture(event.pointerId);
+    if (!card || this.placing()) return;
+    const source = event.currentTarget as HTMLElement;
+    source.setPointerCapture(event.pointerId);
     const drag: Drag = {
-      pointer: event.pointerId, uid: card.uid, x: event.clientX, y: event.clientY,
-      ready: event.pointerType !== 'touch', moved: false,
+      pointer: event.pointerId, card, source, rows: this.rows(), startX: event.clientX, startY: event.clientY,
+      touch: event.pointerType === 'touch',
     };
     this.drag = drag;
-    if (!drag.ready) drag.timer = setTimeout(() => {
-      drag.ready = true;
-      this.dragging.set(drag.uid);
-    }, 300);
+    this.landed.set(null);
+    if (drag.touch) drag.timer = setTimeout(() => {
+      if (this.drag === drag) this.follow(drag, drag.startX, drag.startY);
+    }, 250);
   }
 
-  /** 指標捕捉期間以實際座標辨識落點，讓預覽卡留在目標格，避免遮住相鄰格。 */
+  /** 依指標的視窗座標定位浮卡，讓卡片在指尖上方，避免擋住落點與手指。 */
+  private follow(drag: Drag, x: number, y: number): void {
+    const root: HTMLElement = this.host.nativeElement;
+    const bounds = root.getBoundingClientRect();
+    const left = Math.max(32, Math.min(x, root.ownerDocument.documentElement.clientWidth - 32));
+    const top = y - (drag.touch ? 94 : 86);
+    this.lifted.set({ card: drag.card, left: left - bounds.left, top: (top < 4 ? y + 24 : top) - bounds.top });
+  }
+
+  /** 只高亮預定位置。保持既有卡片和空格不動，避免手指越過相鄰格時整列跳動。 */
   protected move(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || drag.pointer !== event.pointerId) return;
-    const distance = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
-    if (!drag.ready) {
-      if (distance > 12) this.cancel();
+    const { clientX: x, clientY: y } = event;
+    if (!this.lifted()) {
+      const distance = Math.hypot(x - drag.startX, y - drag.startY);
+      if (drag.touch) {
+        if (distance > 12) this.cancel();
+        return;
+      }
+      if (distance < 5) return;
+    }
+    // 其他操作若同步改變了軌道，原來的格子就不再代表同一張卡。
+    if (drag.rows !== this.rows()) {
+      this.cancel();
       return;
     }
-    if (!drag.moved && distance < 5) return;
-    drag.moved = true;
-    this.dragging.set(drag.uid);
+    this.follow(drag, x, y);
     const root: HTMLElement = this.host.nativeElement;
-    const cell = root.ownerDocument.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-track-row]');
-    if (!cell || !root.contains(cell)) {
-      drag.target = undefined;
-      this.preview.set(null);
+    const cell = root.ownerDocument.elementFromPoint(x, y)?.closest<HTMLElement>('[data-track-row]');
+    if (cell === drag.hover) return;
+    drag.hover = cell;
+    if (!cell || !root.contains(cell) || cell === drag.source) {
+      this.destination.set(null);
       return;
     }
     const row = Number(cell.dataset['trackRow']);
     const index = Number(cell.dataset['trackIndex']);
-    if (drag.target?.[0] === row && drag.target[1] === index) return;
-    drag.target = [row, index];
-    this.preview.set(previewMove(this.tracks().rows(), drag.uid, row, index) ?? null);
+    const rows = this.rows();
+    const next = previewMove(rows, drag.card.uid, row, index);
+    const actual = next?.[row].cards.findIndex(card => card.uid === drag.card.uid) ?? -1;
+    this.destination.set(actual < 0 || rows[row].cards[actual]?.uid === drag.card.uid
+      ? null : { row, index: actual });
   }
 
-  /** 僅接受同一指標在格內放手，抬起前重新核對落點。 */
+  /** 放手時重新檢查落點。長按未移動或在原格放手，都不產生點擊或重複同步。 */
   protected end(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || drag.pointer !== event.pointerId) return;
     this.move(event);
-    this.suppressClick = drag.moved;
-    this.cancel();
-    if (drag.moved && drag.target && this.tracks().move(drag.uid, ...drag.target)) this.commit();
+    if (this.drag !== drag) return;
+    const target = this.destination();
+    this.suppressClick = !!this.lifted();
+    this.release(drag);
+    if (target && this.tracks().move(drag.card.uid, target.row, target.index)) {
+      this.landed.set(drag.card.uid);
+      this.commit();
+    }
   }
 
-  /** 中止長按與預覽，不變更原有順序。 */
+  /** 清除計時器並歸還指標。先解除目前拖曳，避免失去捕捉的事件取消下一次操作。 */
+  private release(drag: Drag): void {
+    this.drag = undefined;
+    clearTimeout(drag.timer);
+    this.lifted.set(null);
+    this.destination.set(null);
+    if (drag.source.hasPointerCapture?.(drag.pointer)) drag.source.releasePointerCapture(drag.pointer);
+  }
+
+  /** 拖曳中斷或長按前手指已滑開時復原原位，忽略接續的合成點擊事件。 */
   protected cancel(event?: PointerEvent): void {
     if (!this.drag || (event && this.drag.pointer !== event.pointerId)) return;
-    clearTimeout(this.drag.timer);
-    this.drag = undefined;
-    this.dragging.set(null);
-    this.preview.set(null);
+    this.suppressClick = true;
+    this.release(this.drag);
+  }
+
+  /** 優先中止未完成的拖曳，讓玩家不必重開面板即可再試。 */
+  protected escape(event: Event): void {
+    event.preventDefault();
+    if (this.drag) this.cancel();
+    else this.close();
   }
 
   /** 點選技能看數值。點選同名同階強化卡可指定合成素材，鍵盤也可逐格移動。 */
   protected select(row: number, index: number, event: MouseEvent): void {
-    if (this.suppressClick && event.detail) return;
+    if (this.drag || (this.suppressClick && event.detail)) return;
     const ids = this.selected();
     if (this.placing() && ids.length) {
       if (this.tracks().move(ids[0], row, index)) this.commit();

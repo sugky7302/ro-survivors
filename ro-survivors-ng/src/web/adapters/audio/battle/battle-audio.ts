@@ -11,6 +11,9 @@ import { resolveManifestSoundUrl, type AssetManifest } from '../../assets';
 
 export { GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, ZENY_PICKUP_SFX } from '@game';
 
+// 劍士的出手與命中分批交付。預先解碼同一份命中素材，不額外播放出手聲。
+export const ROOM_SWORD_HIT_SOUND = 'hit_sword';
+
 // 縮短光球的出手聲，另設聲部，避免普攻占用聖靈召喚的播放名額。
 export const ROOM_ROD_CAST_SFX = {
   sound: 'ef_soulstrike',

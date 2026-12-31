@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { RoomDungeon } from './room-dungeon';
+import { cliffHeight, roomCliffs } from './room-cliffs';
 import { roomFloor, type DungeonLayout } from './room-floor';
 
 const layout: DungeonLayout = {
@@ -22,27 +23,52 @@ it('原野與洞穴的地板遮罩都保留外角空洞和中心石路', () => {
   }
 });
 
-it('敵人減少時保留房間批次，開門會汰換舊資源，離場可重複釋放', () => {
+it('換門狀態時只替換出口，換房才回收山壁，借用的圖集仍歸原地圖所有', () => {
   const scene = new THREE.Scene();
-  const dungeon = new RoomDungeon(scene);
+  const atlas = new THREE.Texture();
+  const atlasDispose = vi.spyOn(atlas, 'dispose');
+  const dungeon = new RoomDungeon(scene, atlas);
   dungeon.update(room);
   const group = scene.children[0]!;
   expect(group.position.toArray()).toEqual([2048, 0, 2048]);
   const floor = group.children[0] as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  const stone = group.children[1] as THREE.InstancedMesh;
-  expect(stone.isInstancedMesh).toBe(true);
-  expect(stone.count).toBeGreaterThan(layout.rows.length);
+  const cliff = group.getObjectByName('room-cliffs') as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  expect(cliff.material.uniforms['atlas']!.value).toBe(atlas);
   const texture = vi.spyOn(floor.material.map!, 'dispose');
-  const batch = vi.spyOn(stone, 'dispose');
+  const terrain = vi.spyOn(cliff.geometry, 'dispose');
+  const gate = vi.spyOn(group.children.at(-1) as THREE.InstancedMesh, 'dispose');
   dungeon.update({ ...room, remaining: 1 });
-  expect(group.children[0]).toBe(floor);
-  expect(texture).not.toHaveBeenCalled();
+  expect(gate).not.toHaveBeenCalled();
   dungeon.update({ ...room, cleared: true, remaining: 0 });
-  expect(group.children[0]).not.toBe(floor);
+  expect(gate).toHaveBeenCalledTimes(1);
+  expect(group.children[0]).toBe(floor);
+  expect(group.getObjectByName('room-cliffs')).toBe(cliff);
+  expect(terrain).not.toHaveBeenCalled();
+  dungeon.update({ ...room, layout: { ...layout, theme: 'cave' } });
+  expect(terrain).toHaveBeenCalledTimes(1);
   expect(texture).toHaveBeenCalledTimes(1);
-  expect(batch).toHaveBeenCalledTimes(1);
   dungeon.dispose();
   dungeon.dispose();
+  expect(atlasDispose).not.toHaveBeenCalled();
   expect(scene.children).toHaveLength(0);
   expect(group.children).toHaveLength(0);
+  atlas.dispose();
+});
+
+it.each(['field', 'cave'] as const)('%s 山稜連續跨格，門洞與可走格中心保留零高度地板', theme => {
+  const plan = { ...layout, theme };
+  for (const [j, row] of plan.rows.entries()) {
+    for (const [i, cell] of [...row].entries()) {
+      const height = cliffHeight(plan, i, j);
+      if (cell === '#' || cell === 'O') expect(height).toBeGreaterThan(0);
+      else expect(height).toBeLessThan(0);
+    }
+  }
+  expect(cliffHeight(plan, 0, 1.5)).toBeGreaterThan(0);
+  expect(cliffHeight(plan, 0, 1)).not.toBe(cliffHeight(plan, 0, 2));
+  const ridge = roomCliffs(plan);
+  expect(ridge.geometry.getAttribute('position').count).toBeLessThan(2500);
+  expect(ridge.geometry.index?.count).toBeGreaterThan(0);
+  ridge.geometry.dispose();
+  (ridge.material as THREE.Material).dispose();
 });

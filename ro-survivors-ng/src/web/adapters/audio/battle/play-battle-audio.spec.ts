@@ -74,3 +74,37 @@ it('樣板打擊音使用專屬音檔與命中時鐘，保留爆燃的尾段', (
     volume: 0.86, limit: 1, audibleAtMs: 190, signal,
   });
 });
+
+it('試玩劍士普攻只沿用接觸批次的劍聲，錯過排程時仍可起音', () => {
+  const playSfx = vi.fn(async () => {});
+  const signal = new AbortController().signal;
+  const frame = {
+    player: { playSfx, muted: false }, manifest: { sounds: { hit_sword: 'sounds/hit_sword.wav' } },
+    pitch: new CumulativeHitPitch(), pitchEnabled: false, roomTrial: true, playerImpact: false, critical: false,
+  };
+  const cast = { type: 'skill_cast', skillId: 'atk_sword', x: 0, y: 0, dirX: 1, dirY: 0, castAction: 'attack' } as const;
+  const hit = { type: 'damage', x: 10, y: 12, amount: 7, crit: false, skillId: 'atk_sword', isPlayerTarget: false } as const;
+  const sword = { type: 'sfx', sound: 'hit_sword', volume: 0.54, limit: 3 } as const;
+  playBattleAudio([cast], frame);
+  expect(playSfx).not.toHaveBeenCalled();
+  playBattleAudio([sword, hit, sword, hit], { ...frame, audibleAtMs: 120, signal });
+  expect(playSfx).toHaveBeenCalledExactlyOnceWith('assets/sounds/hit_sword.wav',
+    { volume: 0.54, limit: 2, audibleAtMs: 120, signal, allowLateStart: true });
+});
+
+it('一般模式、其他近戰技能與不同素材維持原有起音限制', () => {
+  const playSfx = vi.fn(async () => {});
+  const frame = {
+    player: { playSfx, muted: false }, manifest: { sounds: { hit_sword: 'sword.wav', ef_hit2: 'hit.wav' } },
+    pitch: new CumulativeHitPitch(), pitchEnabled: false, playerImpact: false, critical: false, audibleAtMs: 120,
+  };
+  const hit = { type: 'damage', x: 10, y: 12, amount: 7, crit: false, skillId: 'atk_sword', isPlayerTarget: false } as const;
+  const sword = { type: 'sfx', sound: 'hit_sword', volume: 0.54, limit: 3 } as const;
+  playBattleAudio([sword, hit], frame);
+  playBattleAudio([sword, { ...hit, skillId: 'bash' }], { ...frame, roomTrial: true });
+  playBattleAudio([{ ...sword, sound: 'ef_hit2' }, hit], { ...frame, roomTrial: true });
+  const options = { volume: 0.54, limit: 2, audibleAtMs: 120 };
+  expect(playSfx.mock.calls).toEqual([
+    ['assets/sword.wav', options], ['assets/sword.wav', options], ['assets/hit.wav', options],
+  ]);
+});

@@ -25,8 +25,9 @@ const forecourt: Plan = {
   bands: [...landing, [2, 4], ...gallery, [2, 5], ...steps],
   columns: [[-3, -3], [3, -3], [-4, 2], [4, 2]],
 };
+// 天井外側多留兩格迴廊，中央橫向可走十九格，門廳維持原寬。
 const twinAisles: Plan = {
-  bands: [...landing, [11, 7], ...steps],
+  bands: [...landing, [1, 8], [9, 9], [1, 8], ...steps],
   columns: cloister, courtyards: true,
 };
 const pairedHalls: Plan = {
@@ -37,9 +38,11 @@ const elbow: Plan = {
   bands: [...landing, [4, 3, -3], [3, 6], [4, 3, 3], [1, 2, 3]],
   columns: [[-5, -2], [-1, -4], [1, 4], [5, 2]],
 };
+// 兩段橋各增加三列，橋面中央留出會車空間。柱子保留在橋頭的寬地板上。
+const span = [[1, 2], [2, 1], [2, 3], [2, 1], [1, 2]] as const;
 const bridge: Plan = {
-  bands: [...landing, [1, 4], ...narrows, [1, 3], ...narrows, [2, 5], [2, 3]],
-  columns: [[-4, -8], [4, -8], [-4, 7], [4, 7]],
+  bands: [...landing, [1, 4], ...span, [1, 3], ...span, [2, 5], [2, 3]],
+  columns: [[-4, -9], [4, -9], [-4, 10], [4, 10]],
 };
 const crossing: Plan = {
   bands: [...landing, [3, 2], [1, 5], ...gallery, [1, 5], [3, 2], [3, 4]],
@@ -68,6 +71,14 @@ export function buildRoomLayout(
   const plans = theme === 'field' ? field : cave;
   const plan = kind === 'boss' ? throne : kind === 'pursuit' ? pursuit : plans[index % plans.length]!;
   const bands = plan.bands.flatMap(band => Array<Band>(band[0]).fill(band));
+  // 從南北兩側等量加深走廊與側室，保留中央戰鬥區、柱位及原本的室寬。
+  const depth = bands.length >= 17 ? 3 : 2;
+  const side = index % 2 ? 1 : -1;
+  const entrance = bands.at(-1)?.[2] ?? 0;
+  const north: Band = [1, 4, 2 * side];
+  const south: Band = [1, 4, 2 * (Math.sign(entrance) || -side)];
+  bands.splice(2, 0, [1, 2], ...Array<Band>(depth - 1).fill(north));
+  bands.splice(-1, 0, ...Array<Band>(depth - 1).fill(south), [1, 2, entrance]);
   const half = Math.max(...bands.map(([, width, offset = 0]) => width + Math.abs(offset)));
   const width = half * 2 + 3;
   const height = bands.length + 2;

@@ -61,6 +61,8 @@
   zoom: var(--pk-scale);
 }
 
+/* 房間額外提供的滿格操作也需位於進場遮罩上方。 */
+.pk-inner.pk-room { position: relative; }
 .pk-inner > * { flex-shrink: 0; }
 .pk-head { text-align: center; }
 

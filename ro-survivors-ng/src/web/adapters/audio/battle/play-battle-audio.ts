@@ -1,7 +1,7 @@
 import { GEM_PICKUP_SFX, ZENY_PICKUP_SFX, type BattleEvent } from '@game';
 import { resolveManifestSoundUrl, type AssetManifest } from '../../assets';
 import type { GameAudio } from '../game-audio';
-import { CRITICAL_HIT_SFX, criticalHitSoundUrls, ROOM_ROD_CAST_SFX, TALENT_IMPACT_SFX } from './battle-audio';
+import { CRITICAL_HIT_SFX, criticalHitSoundUrls, ROOM_ROD_CAST_SFX, ROOM_SWORD_HIT_SOUND, TALENT_IMPACT_SFX } from './battle-audio';
 import type { CumulativeHitPitch } from './cumulative-hit-pitch';
 
 /** 一次呈現所需的播放能力。輸入事件保留物件身分，供連擊依施放群組配對。 */
@@ -45,6 +45,9 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
     const url = resolveManifestSoundUrl(manifest, ROOM_ROD_CAST_SFX.sound);
     if (url) void player.playSfx(url, ROOM_ROD_CAST_SFX.options).catch(() => undefined);
   }
+  // 試玩劍士沿用近戰接觸事件。解碼或裝置輸出延遲時仍讓同一聲起音，保留換局取消與批次去重。
+  const roomSwordHit = frame.roomTrial && timing && events.some(event =>
+    event.type === 'damage' && !event.isPlayerTarget && event.skillId === 'atk_sword');
   const contactSounds = timing ? new Set<string>() : undefined;
   let gems = 0;
   let coins = 0;
@@ -71,6 +74,7 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
       volume: event.volume ?? 1,
       ...(frame.signal && { signal: frame.signal }),
       ...(impactTiming ?? timing),
+      ...(roomSwordHit && event.sound === ROOM_SWORD_HIT_SOUND && { allowLateStart: true }),
       ...(timing && event.afterContactMs !== undefined && { audibleAtMs: timing.audibleAtMs + event.afterContactMs }),
       ...(playbackRate !== undefined ? { playbackRate } : {}),
       ...(voiceKey !== undefined ? { voiceKey } : {}),

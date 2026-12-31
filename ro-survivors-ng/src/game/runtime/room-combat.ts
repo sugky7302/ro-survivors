@@ -245,7 +245,7 @@ export function advanceRoom(
 /** 死亡清理後判定。收取散落物並移除所有可能越房命中的攻擊。 */
 export function checkRoomClear(
   host: Pick<BattleSimulationContext, 'dead' | 'monsters' | 'pickups' | 'collectPickup' | 'projectiles' | 'zones'
-    | 'moving' | 'playerVx' | 'playerVy' | 'playerStatuses' | 'scheduled' | 'skillDash' | 'mirrorImage'
+    | 'moving' | 'playerVx' | 'playerVy' | 'playerStatuses' | 'scheduled' | 'skills' | 'skillDash' | 'mirrorImage'
     | 'battlePet' | 'vending' | 'vendingMachines'>, room: RoomCombat,
 ): void {
   const { view } = room;
@@ -267,6 +267,15 @@ export function checkRoomClear(
   host.projectiles.length = 0;
   host.zones.length = 0;
   host.scheduled.length = 0;
+  // 回音與詠唱落點由技能槽另外保存，不能在新房間沿用舊目標。
+  for (const slot of host.skills) {
+    slot.echoes = undefined;
+    slot.echoGroundCast = undefined;
+    slot.echoDelayMs = 0;
+    slot.groundCast = undefined;
+    if (slot.castingMs > 0 && slot.phases) slot.phases.castMs = slot.castingTotalMs;
+    slot.castingMs = 0;
+  }
   host.playerStatuses = [];
   host.moving = false;
   host.playerVx = host.playerVy = 0;

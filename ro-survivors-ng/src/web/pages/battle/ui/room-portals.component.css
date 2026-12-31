@@ -1,11 +1,12 @@
 :host {
   position:absolute;
   inset:0;
-  pointer-events:auto;
+  pointer-events:none;
   touch-action:manipulation;
   color:white;
 }
 .door {
+  pointer-events:auto;
   --rise:max(6px,calc(14 * var(--unit)));
   position:absolute;
   transform:translate(-50%,calc(-1 * var(--rise) - max(22px,calc(44 * var(--unit)))));
@@ -52,10 +53,50 @@
 .side .tag { background:#38260dee; color:#ffe393; border-color:#ffd46e; }
 .side small { font-size:12px; text-wrap:balance; }
 .side .caught { color:#ffaba0; }
-.done { opacity:.72; cursor:default; }
+
 .door:enabled:is(:hover,:focus-visible) .tag { background:#184775; border-color:white; }
 .door:enabled:is(:hover,:focus-visible) img { transform:scale(1.12); }
 .door:focus-visible { outline:3px solid #ffdb61; outline-offset:1px; }
+.treasure {
+  position:absolute;
+  pointer-events:auto;
+  touch-action:manipulation;
+  transform:translate(-50%,-65%);
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  min-width:48px;
+  min-height:48px;
+  border:0;
+  padding:0;
+  font:inherit;
+  background:transparent;
+  cursor:pointer;
+}
+.treasure img {
+  width:clamp(34px,calc(62 * var(--unit)),72px);
+  image-rendering:pixelated;
+  filter:drop-shadow(0 2px 1px #150c19) drop-shadow(0 0 8px #ffdd68);
+  animation:land .36s ease-in both;
+}
+.treasure strong {
+  position:absolute;
+  top:100%;
+  padding:3px 9px;
+  border-radius:8px;
+  color:#ffeb97;
+  background:#24150ce8;
+  border:1px solid #ffd875;
+  font-size:13px;
+  white-space:nowrap;
+}
+@keyframes land {
+  0% { transform:translateY(-72px); opacity:0; }
+  72% { transform:translateY(0); opacity:1; }
+  88% { transform:translateY(-8px); }
+  100% { transform:translateY(0); }
+}
+@media (prefers-reduced-motion:reduce) { .treasure img { animation:none; } }
 .guidance {
   position:absolute;
   left:50%;

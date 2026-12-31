@@ -6,7 +6,7 @@ import { RoomExpedition } from '../model/room-expedition';
 import { RoomPortalsComponent } from './room-portals.component';
 
 describe('北牆選門', () => {
-  it('獎勵直接對準門洞。支線只可進入一次，返回後主門保留原位置', () => {
+  it('門框只預告下一房。點門僅尋路，當房寶箱只在門廳中央顯示一次', () => {
     TestBed.configureTestingModule({
       imports: [RoomPortalsComponent],
       providers: [{ provide: TranslateService, useValue: { t: (key: string) => key } }],
@@ -24,7 +24,8 @@ describe('北牆選門', () => {
       projectPlayerFeet: (x: number, y: number) => ({ x, y: y + 8, scale: 1 }),
     });
     fixture.componentRef.setInput('icons', { skill: 'a', boost: 'b', chest: 'c' });
-    fixture.componentInstance.visitSide.subscribe(() => run.visitSide());
+    const targets: number[] = [];
+    fixture.componentInstance.approach.subscribe(index => targets.push(index));
     fixture.detectChanges();
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
@@ -32,14 +33,18 @@ describe('北牆選門', () => {
     expect([...doors].map(button => button.style.left)).toEqual(['244px', '500px', '756px']);
     expect([...doors].map(button => button.dataset['door'])).toEqual(['skill', 'boost', 'chest']);
     doors[2].click();
-    expect(run.reward()).toBe('chest');
-    run.proceed();
-    fixture.detectChanges();
-    expect(doors[2].disabled).toBe(true);
-    expect(doors[0].style.left).toBe('244px');
-    doors[0].click();
+    expect(targets).toEqual([2]);
     expect(run.reward()).toBe('skill');
-    expect(run.screen()).toBe('choose');
+    expect(run.screen()).toBe('doors');
+    expect(root.querySelector('[data-room-chest]')).toBeNull();
+    run.chestVisible.set(true);
+    fixture.detectChanges();
+    const chests = root.querySelectorAll<HTMLButtonElement>('[data-room-chest]');
+    expect(chests).toHaveLength(1);
+    expect(chests[0].style.left).toBe('500px');
+    chests[0].click();
+    expect(targets).toEqual([2, 0]);
+    expect(run.route()).toEqual([1]);
     fixture.destroy();
   });
 });

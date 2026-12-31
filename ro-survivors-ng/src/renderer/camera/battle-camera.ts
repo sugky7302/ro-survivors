@@ -7,6 +7,26 @@ import { criticalMonsterHitTier } from '../effects/battle-hit-feedback';
 type RoomBounds = Pick<NonNullable<BattleState['roomCombat']>,
   'kind' | 'index' | 'centerX' | 'centerY' | 'layout' | 'cleared'>;
 
+// 保留 0 作手動縮回全寬的下限，預設倍率相對全寬約為 2.6^0.22。
+const ROOM_DEFAULT_ZOOM = 0.22;
+
+/** 計算北牆整排獎勵與角色同時入鏡的最小距離。窄螢幕需保留按鈕及門框兩側的空間。 */
+function portalDistance(
+  room: RoomBounds, playerX: number, width: number, height: number, slope: number, pitch: number,
+): number {
+  const { rows, tileSize } = room.layout;
+  const north = rows[0]!;
+  const center = (north.length - 1) / 2;
+  const first = north.indexOf('D');
+  const last = north.lastIndexOf('D');
+  const halfRow = first < 0 ? 0 : Math.max(center - first, last - center) * tileSize;
+  const span = Math.max(halfRow, Math.abs(playerX - room.centerX));
+  const usable = width - 2 * Math.min(76, width * .13);
+  const horizontal = span * height / (usable * slope) + 2.25 * tileSize * Math.sin(pitch);
+  const vertical = (138 * Math.cos(pitch) + 12) * height / (2 * slope * Math.max(64, .54 * height - 100));
+  return Math.max(horizontal, vertical);
+}
+
 /** 由場景提供的畫面與裝置震動偏好。未指定的選項保留上一次設定。 */
 export interface ShakeSettings {
   readonly screenShake: boolean;
@@ -244,7 +264,7 @@ export class BattleCamera {
     device.vibrate(CRITICAL_VIBRATION_MS);
   }
 
-  /** 進房時立即顯示全景。放大後跟隨玩家，其他戰鬥沿用原本的鏡頭距離。 */
+  /** 進房後以較近視角跟隨角色。手動縮回全寬時只跟隨縱深，走近出口時才為整排寶箱預留空間。 */
   applyBattleCamera(
     targetX: number,
     targetZ: number,
@@ -257,13 +277,13 @@ export class BattleCamera {
     // 戰況每幀複製一次，不能以物件身分判定是否換房。
     if (room?.kind !== this.room?.kind || room?.index !== this.room?.index ||
         room?.centerX !== this.room?.centerX || room?.centerY !== this.room?.centerY) {
-      this.cameraZoom = this.targetZoom = room ? 0 : 0.3;
+      this.cameraZoom = this.targetZoom = room ? ROOM_DEFAULT_ZOOM : 0.3;
       this.room = room;
     }
     const doors = room?.cleared && room.kind !== 'boss';
     if (doors) {
-      // 選門期間可停止模擬。直接定位，避免按鈕投影取到先前的放大、旋轉或震動。
-      this.targetYaw = this.cameraYaw = this.targetZoom = this.cameraZoom = 0;
+      // 清房後讓北牆維持在前進方向。角色仍可移動，鏡頭沿房間縱深跟隨。
+      this.targetYaw = this.cameraYaw = 0;
       shakeX = shakeY = 0;
     }
     // 原作 XY：每幀以 1 - exp(-dt * 6) 趨近目標值。
@@ -299,14 +319,26 @@ export class BattleCamera {
       orbit = (span / slope + clearance) / Math.pow(2.6, zoom);
       const playerDepth = (targetX - room.centerX) * dx + (targetZ - room.centerY) * dz;
       let pan = Math.max(-travel, Math.min(travel, playerDepth));
-      if (doors) {
-        // 反推第一列門洞的地面中心，使門頂避開狀態列。極矮畫面最多移至畫面中線。
+      let follow = Math.min(1, 2 * zoom);
+      if (doors && playerDepth < 0) {
+        // 距離寶箱四格內才漸漸回到房間中線。保留玩家的縮放目標，走離後自動恢復。
+        const tilesToChest = (playerDepth + halfZ) / tileSize - 1.5;
+        const t = Math.max(0, Math.min(1, (4 - tilesToChest) / 3));
+        const approach = t * t * (3 - 2 * t);
+        if (approach > 0) {
+          const minimum = portalDistance(room, targetX, width, height, slope, pitch);
+          orbit += Math.max(0, minimum - orbit) * approach;
+          follow *= 1 - approach;
+        }
+        // 只放寬北側捲動範圍。依第一列門的位置反推停止點，讓門前一格的寶箱與圖示避開狀態列。
         const scale = height / (2 * slope * orbit);
-        const row = Math.min(height * 0.5, Math.max(0.30 * height, 108 + 146 * scale));
+        const row = Math.min(height * 0.54, Math.max(0.30 * height, 108 + 146 * scale));
         const offset = (2 * row / height - 1) * slope;
-        pan = -halfZ + tileSize / 2 - orbit * offset / (Math.sin(pitch) + offset * Math.cos(pitch));
+        const northLimit = -halfZ + tileSize / 2 - orbit * offset / (Math.sin(pitch) + offset * Math.cos(pitch));
+        // 鏡頭逐漸領先角色，最多一格半。站在房間南端清房時不會直接跳到出口。
+        const lead = Math.min(-playerDepth, 1.5 * tileSize);
+        pan = Math.max(Math.min(-travel, northLimit), playerDepth - lead);
       }
-      const follow = Math.min(1, 2 * zoom);
       const x = room.centerX + pan * dx;
       const z = room.centerY + pan * dz;
       targetX = x + (targetX - x) * follow;

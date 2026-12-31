@@ -269,6 +269,11 @@ export class TerrainRenderer {
     return !this.disposed && revision === this.themeRevision;
   }
 
+  /** 借出已載入的地圖圖集。地下城只讀取原材質，不得修改或提前釋放貼圖。 */
+  get roomAtlas(): THREE.Texture | undefined {
+    return this.floorMaterial?.uniforms['atlas']?.value;
+  }
+
   /** 地下城使用獨立地板。地圖就緒後才切換，保留原本的網格與主題供離房時恢復。 */
   setDungeonActive(active: boolean): void {
     if (active && !this.resumeTerrain) this.resumeTerrain = this.resources.suspend();

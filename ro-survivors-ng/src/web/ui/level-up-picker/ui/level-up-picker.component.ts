@@ -119,6 +119,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
     switch (this.picker().source) {
       case 'chest': return 'skill.picker.treasureChest';
       case 'shrine': return 'skill.picker.sanctuary';
+      case 'room': return this.picker().roomTitleKey ?? 'skill.picker.chooseASkill';
       case 'altar': return 'battle.altar.title';
       default: return 'skill.picker.chooseASkill';
     }
@@ -220,6 +221,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
 
   /** 解析選項顯示使用的圖示位置。 */
   protected iconUrl(icon: string): string {
+    if (icon.startsWith('icons/room-boost/')) return icon;
     if (icon.startsWith('/') || icon.startsWith('assets/') || icon.startsWith('talent-icons/')) return icon;
     if (icon.startsWith('icons/') || icon.startsWith('items/') || icon.startsWith('runitems/')) return 'assets/' + icon;
     if (/^\d+$/.test(icon)) return 'assets/items/' + icon + '.png';

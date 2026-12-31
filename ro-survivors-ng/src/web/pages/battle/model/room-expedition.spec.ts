@@ -5,27 +5,68 @@ import { normalizeAccountStash } from '@game/inventory';
 import { DEFAULT_DIFFICULTY, DefaultBattleSimulator, prepareExpedition, type BattleState, type BattleSummary } from '@game/stages';
 import { RoomExpedition, roomSettlement } from './room-expedition';
 
-/** 測試用固定第一房為寶箱，其餘六房為商品房。 */
+/** 固定第二房的付費選項為寶箱，第三至第七房的付費選項為商店。 */
 function expedition(): RoomExpedition {
   return new RoomExpedition(['coldbolt', 'firebolt', 'lightning', 'fire_wall', 'soul_strike'],
     { designated: ['coldbolt', 'firebolt'], banished: ['lightning'] }, () => 0);
 }
 
-/** 只交付已完成的房間與原生拾取金額，避免透過模擬器修改測試狀態。 */
-function clear(run: RoomExpedition, kind: 'fight' | 'pursuit' | 'boss', index: number): void {
-  run.observe({ roomCombat: { kind, index, cleared: true }, loot: { zeny: 3 } } as BattleState);
+/** 沿用模擬器的完整欄位。各測試只更換位置、房序、時間與拾取金額。 */
+function firstFrame(): BattleState {
+  const sim = new DefaultBattleSimulator();
+  return sim.init({
+    character: normalizeCharacter({
+      id: 'mage', name: 'Mage', slot: 0, job: 'mage', record: {},
+      look: { gender: 'm', cloth: 0, hair: 1, hairColor: 0 },
+    }),
+    stash: normalizeAccountStash({}), stageId: 'prontera', difficulty: DEFAULT_DIFFICULTY,
+    roomTrial: true, seed: 42,
+  });
 }
 
-/**
- * 從指定的一般房一路選技能到目標岔路。已領取的技能留在軌道中。
- */
-function reach(run: RoomExpedition, from: number, to: number): void {
-  for (let index = from; index <= to; index++) {
-    clear(run, 'fight', index);
-    if (index === to) break;
-    run.chooseDoor('skill');
-    run.take(run.choices()[0]);
-    expect(run.proceed()).toMatchObject({ kind: 'fight', index: index + 1 });
+const initial = firstFrame();
+const center = { x: 640, y: 640 };
+const chest = { x: 640, y: 320 };
+
+/** 模擬十五列的房間。北牆位於 y=192，門檻與寶箱分別位於下方第一與第二格。 */
+function frame(index: number, elapsedMs = 0, player = center, kind: 'fight' | 'pursuit' | 'boss' = 'fight'): BattleState {
+  const north = index === 6 ? '#####D#####' : '#D###D###D#';
+  return {
+    ...initial, monsters: [],
+    roomCombat: { kind, index, cleared: true, remaining: 0, radius: 480, centerX: center.x, centerY: center.y,
+      layout: { tileSize: 64, theme: 'field', rows: [north, ...Array<string>(13).fill('#.........#'), '#####E#####'] } },
+    player: { ...initial.player, ...player }, wave: { ...initial.wave, elapsedMs }, loot: { ...initial.loot, zeny: 3 },
+  };
+}
+
+/** 清房後移動到中央寶箱，等落地再檢查當房選項。 */
+function openChest(run: RoomExpedition, index: number): void {
+  run.observe(frame(index));
+  expect(run.screen()).toBe('doors');
+  expect(run.destination(0)).toEqual(chest);
+  run.observe(frame(index, 1000, chest));
+  expect(run.chestVisible()).toBe(true);
+  run.observe(frame(index, 1360, chest));
+  expect(run.screen()).toBe('choose');
+  expect(run.chestVisible()).toBe(false);
+}
+
+/** 領取第一個免費獎勵並解鎖出口。必須另選門才會進入下一場戰鬥。 */
+function claimFree(run: RoomExpedition, index: number): void {
+  openChest(run, index);
+  const choice = run.choices()[0];
+  expect(choice.cost).toBe(0);
+  run.take(choice);
+  expect(run.proceed()).toBeUndefined();
+  expect(run.exitReady()).toBe(true);
+  expect(run.screen()).toBe('doors');
+}
+
+/** 從首房開始沿技能路線到指定房間，停在已領獎的出口前。 */
+function reach(run: RoomExpedition, last: number): void {
+  for (let index = 0; index <= last; index++) {
+    if (index) expect(run.chooseDoor('skill')).toMatchObject({ kind: 'fight', index });
+    claimFree(run, index);
   }
 }
 
@@ -61,7 +102,11 @@ describe('兩關房間制遠征', () => {
     }
     run.observe(sim.getState());
     expect(run.screen()).toBe('doors');
-    run.chooseDoor('skill');
+    const target = run.destination(0)!;
+    const cleared = sim.getState();
+    const player = { ...cleared.player, ...target };
+    run.observe({ ...cleared, player });
+    run.observe({ ...cleared, player, wave: { ...cleared.wave, elapsedMs: cleared.wave.elapsedMs + 360 } });
     expect(run.choices()).toHaveLength(3);
     expect(run.choices()[0].offer?.id).toBe('coldbolt');
 
@@ -76,64 +121,139 @@ describe('兩關房間制遠征', () => {
     expect(run.tracks.offers('skill')).toEqual([]);
   });
 
-  it('清房、開寶箱與領取都只計算一次。繞路兩次後先擊退追兵才能開店', () => {
+  it('清房與點擊都不直接開箱。走進門廳只落一箱，落地滿 360 毫秒且在範圍內才拾取', () => {
     const run = expedition();
-    clear(run, 'fight', 0);
-    clear(run, 'fight', 0);
+    run.observe(frame(0));
+    run.observe(frame(0, 8000));
     expect(run.wallet()).toBe(13);
-    expect(run.visitSide()).toBeUndefined();
-    expect(run.distance()).toBe(1);
+    expect(run.chestVisible()).toBe(false);
+    expect(run.choices()).toEqual([]);
     expect(run.doorCount('fight')).toBe(3);
-    const chest = run.choices()[0]!;
-    run.take(chest);
-    run.take(chest);
-    expect(run.wallet()).toBe(3);
-    const reward = run.choices()[0]!;
-    expect(reward.offer?.level).toBe(2);
-    run.take(reward);
-    run.take(reward);
-    expect(run.tracks.rows()[0].cards).toHaveLength(1);
-    run.proceed();
-    expect(run.visitSide()).toBeUndefined();
+    expect([0, 1, 2].map(i => run.destination(i))).toEqual([chest, chest, chest]);
+    expect(run.destination(3)).toBeUndefined();
+    expect(run.chooseDoor('boost')).toBeUndefined();
+    expect(run.route()).toEqual([1]);
     expect(run.screen()).toBe('doors');
-    run.chooseDoor('skill');
-    expect(run.choices()[0]?.offer?.id).toBe('coldbolt');
-    run.take(run.choices()[0]);
-    expect(run.proceed()).toEqual({ kind: 'fight', index: 1, threat: 1 });
-    clear(run, 'fight', 1);
-    const coins = run.wallet();
-    expect(run.visitSide()).toEqual({ kind: 'pursuit', index: 2, threat: 1 });
-    run.chooseDoor('skill');
+    run.observe(frame(0, 9000, { x: 640, y: 400 }));
+    expect(run.chestVisible()).toBe(true);
+    expect(run.destination(2)).toEqual(chest);
+    run.observe(frame(0, 9359, chest));
+    expect(run.screen()).toBe('doors');
+    run.observe(frame(0, 9360, { x: 640, y: 256 }));
+    expect(run.screen()).toBe('doors');
+    expect(run.chestVisible()).toBe(true);
+    run.observe(frame(0, 9361, chest));
+    expect(run.chestVisible()).toBe(false);
+    expect(run.screen()).toBe('choose');
+    expect(run.reward()).toBe('skill');
+    const options = run.choices();
+    run.observe(frame(0, 9999, chest));
+    expect(run.choices()).toBe(options);
+    run.proceed();
+    expect(run.screen()).toBe('choose');
+    run.take(options[0]);
+    run.take(options[0]);
+    expect(run.tracks.active()).toMatchObject([{ id: 'coldbolt', level: 1 }]);
+    expect(run.proceed()).toBeUndefined();
+    expect(run.screen()).toBe('doors');
+    expect(run.cleared()).toBe(1);
+    expect(run.wallet()).toBe(13);
+    expect(run.destination(1)).toEqual({ x: 640, y: 256 });
+    expect(run.observe(frame(0, 11000, chest))).toBeUndefined();
+    expect(run.chestVisible()).toBe(false);
+    expect(run.observe(frame(0, 11200, { x: 640, y: 256 }))).toEqual({ kind: 'fight', index: 1, threat: 1 });
+    expect(run.reward()).toBe('boost');
     expect(run.screen()).toBe('combat');
-    clear(run, 'pursuit', 2);
-    expect(run.wallet()).toBe(coins);
+    expect(run.choices()).toEqual([]);
+    expect(run.route()).toEqual([1, 3]);
+  });
+
+  it('地圖開啟、暫停或角色死亡時，不會因停在寶箱上而領獎', () => {
+    const run = expedition();
+    run.observe(frame(0));
+    run.mapOpen.set(true);
+    run.observe(frame(0, 1000, chest));
+    expect(run.chestVisible()).toBe(false);
+    run.mapOpen.set(false);
+    const near = frame(0, 1200, chest);
+    run.observe(near);
+    expect(run.chestVisible()).toBe(true);
+    const landed = frame(0, 1560, chest);
+    run.observe({ ...landed, phase: 'paused' });
+    run.observe({ ...landed, player: { ...near.player, dead: true } });
+    expect(run.screen()).toBe('doors');
+    run.observe(landed);
+    expect(run.screen()).toBe('choose');
+  });
+
+  it('付費房取代免費獎勵，連選兩次先擊退追兵再進商店房，商品與寶箱都只扣款一次', () => {
+    const run = expedition();
+    claimFree(run, 0);
+    expect(run.chooseDoor('chest')).toEqual({ kind: 'fight', index: 1, threat: 1 });
+    expect(run.distance()).toBe(1);
+    expect(run.choices()).toEqual([]);
+    openChest(run, 1);
+    expect(run.reward()).toBe('chest');
+    expect(run.choices()).toEqual([{ cost: 10 }]);
+    const purchase = run.choices()[0];
+    run.take(purchase);
+    run.take(purchase);
+    expect(run.wallet()).toBe(13);
+    const prize = run.choices()[0];
+    expect(prize.offer).toMatchObject({ level: 2, kind: 'boost' });
+    run.take(prize);
+    run.take(prize);
+    expect(run.tracks.rows()[0].cards).toHaveLength(2);
+    expect(run.proceed()).toBeUndefined();
+    expect(run.exitReady()).toBe(true);
+    expect(run.chooseDoor('shop')).toEqual({ kind: 'pursuit', index: 2, threat: 1 });
+    expect(run.distance()).toBe(0);
+    expect(run.doorCount('pursuit')).toBe(0);
+    const coins = run.wallet();
+    const path = run.route();
+    run.observe(frame(2));
+    expect(run.cleared()).toBe(2);
+    expect(run.screen()).toBe('combat');
+    const chase = frame(2, 3000, center, 'pursuit');
+    expect(run.observe(chase)).toEqual({ kind: 'fight', index: 2, threat: 2 });
+    expect(run.observe(chase)).toBeUndefined();
     expect(run.distance()).toBe(2);
     expect(run.threat()).toBe(2);
-    expect(run.reward()).toBe('shop');
-    const speed = run.choices().find(c => c.item === 'speed')!;
-    run.take(speed);
     expect(run.wallet()).toBe(coins);
+    expect(run.route()).toEqual(path);
+    expect(run.choices()).toEqual([]);
+    openChest(run, 2);
+    expect(run.reward()).toBe('shop');
+    expect(run.choices().every(choice => choice.cost > 0 && choice.cost <= 10)).toBe(true);
+    const speed = run.choices().find(choice => choice.item === 'speed')!;
+    run.take(speed);
+    expect(run.replacing()).toBe(speed);
+    expect(run.wallet()).toBe(coins + 10);
+    run.take(speed, 0);
     run.take(speed, 0);
     expect(run.items()).toEqual(['speed', 'freeze']);
-    expect(run.wallet()).toBe(coins - 5);
-    run.proceed();
-    run.chooseDoor('skill');
-    expect(run.choices()[0]?.offer?.id).toBe('firebolt');
+    expect(run.wallet()).toBe(coins + 5);
+    expect(run.proceed()).toBeUndefined();
+    expect(run.chooseDoor('skill')).toEqual({ kind: 'fight', index: 3, threat: 2 });
+    openChest(run, 3);
+    expect(run.choices()[0].offer?.id).toBe('firebolt');
     expect(run.choices().some(c => c.offer?.id === 'lightning')).toBe(false);
   });
 
-  it('第二與第三房的裝備、碎片延後入帳。死亡只影響本區，折半為零的材料不送倉庫', () => {
+  it('第三與第四房的裝備、碎片延後入帳。死亡只影響本區，折半為零的材料不送倉庫', () => {
     const run = expedition();
-    reach(run, 0, 1);
-    run.chooseDoor('gear');
-    expect(run.choices()).toHaveLength(2);
+    reach(run, 1);
+    expect(run.chooseDoor('gear')).toMatchObject({ kind: 'fight', index: 2 });
+    openChest(run, 2);
+    expect(run.choices().map(c => c.equipment?.itemId)).toEqual([2102, 2262, 2301]);
+    expect(run.choices().every(c => c.equipment && !c.cost)).toBe(true);
     run.take(run.choices()[0]);
+    run.take(run.choices()[0]);
+    expect(run.prizes).toHaveLength(1);
     run.proceed();
-    clear(run, 'fight', 2);
-    run.chooseDoor('material');
-    run.take(run.choices()[0]);
-    expect(run.proceed()).toMatchObject({ kind: 'fight', index: 3 });
-    expect(run.route()).toEqual([1, 2, 4, 7]);
+    expect(run.chooseDoor('material')).toMatchObject({ kind: 'fight', index: 3 });
+    claimFree(run, 3);
+    expect(run.route()).toEqual([1, 2, 5, 9]);
     const defeat = roomSettlement(result(false), -4, run.prizes);
     expect(defeat.baseExpGained).toBe(50);
     expect(defeat.jobExpGained).toBe(0);
@@ -145,14 +265,11 @@ describe('兩關房間制遠征', () => {
 
   it('同區繞回裝備路線時，同款獎勵具有不同的物件編號', () => {
     const run = expedition();
-    reach(run, 0, 1);
-    run.chooseDoor('gear');
-    run.take(run.choices()[0]);
-    run.proceed();
-    reach(run, 2, 3);
-    run.chooseDoor('gear');
-    run.take(run.choices()[0]);
-    run.proceed();
+    reach(run, 1);
+    for (const [i, reward] of (['gear', 'skill', 'gear'] as const).entries()) {
+      expect(run.chooseDoor(reward)).toMatchObject({ kind: 'fight', index: i + 2 });
+      claimFree(run, i + 2);
+    }
     const [a, b] = run.prizes.map(prize => prize.equipment!);
     expect(a.itemId).toBe(b.itemId);
     expect(a.uid).not.toBe(b.uid);
@@ -160,59 +277,63 @@ describe('兩關房間制遠征', () => {
 
   it('另一側的門不能越過岔路選取，過期清房畫面也不能重複領錢', () => {
     const run = expedition();
-    clear(run, 'fight', 0);
+    claimFree(run, 0);
     run.chooseDoor('boost');
-    run.take(run.choices()[0]);
-    run.proceed();
-    clear(run, 'fight', 0);
+    run.observe(frame(0));
     expect(run.wallet()).toBe(13);
     expect(run.route()).toEqual([1, 3]);
-    clear(run, 'fight', 1);
-    run.chooseDoor('gear');
+    claimFree(run, 1);
+    expect(run.chooseDoor('gear')).toBeUndefined();
     expect(run.screen()).toBe('doors');
-    run.chooseDoor('skill');
-    expect(run.choices()[0].offer?.id).toBe('coldbolt');
+    expect(run.chooseDoor('skill')).toMatchObject({ index: 2 });
+    openChest(run, 2);
+    expect(run.choices()[0].offer?.id).toBe('firebolt');
   });
 
-  it('王房前繞路被追上時先擊退追兵，返回同一岔路後才能入王房', () => {
+  it('六次都選付費房共打三場追兵。最後一場後仍須通過第七房，再由單門進王房', () => {
     const run = expedition();
-    clear(run, 'fight', 0);
-    run.visitSide();
-    run.proceed();
-    run.chooseDoor('skill');
-    run.take(run.choices()[0]);
-    run.proceed();
-    reach(run, 1, 6);
-    const route = run.route();
-    expect(run.doorCount('fight')).toBe(2);
-    expect(run.visitSide()).toEqual({ kind: 'pursuit', index: 7, threat: 1 });
-    expect(run.doorCount('pursuit')).toBe(1);
-    clear(run, 'boss', 7);
-    run.chooseDoor('skill');
-    expect(run.screen()).toBe('combat');
-    clear(run, 'pursuit', 7);
-    run.proceed();
-    expect(run.route()).toEqual(route);
-    run.chooseDoor('skill');
-    run.take(run.choices()[0]);
-    expect(run.proceed()).toEqual({ kind: 'boss', index: 7, threat: 2 });
-    expect(run.route().at(-1)).toBe(18);
+    claimFree(run, 0);
+    for (let i = 1; i <= 6; i++) {
+      const reward = i === 1 ? 'chest' : 'shop';
+      const next = run.chooseDoor(reward);
+      expect(next).toMatchObject({ kind: i % 2 ? 'fight' : 'pursuit', index: i });
+      if (i % 2 === 0) {
+        expect(run.chooseDoor(null)).toBeUndefined();
+        expect(run.observe(frame(i, 0, center, 'pursuit'))).toEqual({ kind: 'fight', index: i, threat: 1 + i / 2 });
+      }
+      openChest(run, i);
+      expect(run.reward()).toBe(reward);
+      run.take(run.choices().find(c => c.cost === 10)!);
+      if (reward === 'chest') run.take(run.choices()[0]);
+      expect(run.proceed()).toBeUndefined();
+      expect(run.balance()).toBe(10);
+    }
+    expect(run.doorCount('fight')).toBe(1);
+    expect(run.doors().map(door => door.reward)).toEqual([null]);
+    expect(run.chooseDoor('shop')).toBeUndefined();
+    expect(run.chooseDoor(null)).toEqual({ kind: 'boss', index: 7, threat: 4 });
+    expect(run.route().at(-1)).toBe(24);
     expect(run.doorCount('boss')).toBe(0);
+    expect(run.observe(frame(7, 0, center, 'pursuit'))).toBeUndefined();
+    expect(run.threat()).toBe(4);
+    run.observe(frame(7, 0, center, 'boss'));
+    expect(run.reward()).toBe('expand');
+    expect(run.chestVisible()).toBe(false);
+    expect(run.balance()).toBe(10);
   });
 
-  it('王房必給擴充。跨關保留軌道、道具與追兵距離，原野獎勵不能被洞穴死亡回扣或重領', () => {
+  it('王房必給擴充。跨區保留軌道、道具與追兵距離，原野獎勵不能被洞穴死亡回扣或重領', () => {
     const run = expedition();
     expect(run.cross()).toBe(false);
     run.use(0, () => false);
     expect(run.items()[0]).toBe('heal');
     run.use(0, () => true);
-    reach(run, 0, 6);
-    run.visitSide();
-    run.proceed();
-    run.chooseDoor('skill');
-    run.take(run.choices()[0]);
-    expect(run.proceed()).toMatchObject({ kind: 'boss', index: 7 });
-    clear(run, 'boss', 7);
+    reach(run, 5);
+    expect(run.chooseDoor('shop')).toMatchObject({ kind: 'fight', index: 6 });
+    openChest(run, 6);
+    expect(run.proceed()).toBeUndefined();
+    expect(run.chooseDoor(null)).toMatchObject({ kind: 'boss', index: 7 });
+    run.observe(frame(7, 0, center, 'boss'));
     expect(run.reward()).toBe('expand');
     run.take(run.choices().find(c => c.offer?.id === 'new')!);
     run.proceed();
@@ -228,12 +349,15 @@ describe('兩關房間制遠征', () => {
     expect(run.cross()).toBe(false);
     run.ready();
     expect(run.route()).toEqual([1]);
-    expect(run.doors().map(door => door.reward)).toEqual(['skill', 'boost']);
+    expect(run.doors().map(door => door.reward)).toEqual(['skill', 'boost', 'chest']);
     expect(run.distance()).toBe(1);
     expect(run.tracks.rows().map(row => row.capacity)).toEqual([3, 3, 2, 4]);
     expect(run.tracks.active()[0]?.id).toBe('coldbolt');
     expect(run.items()).toEqual([null, 'freeze']);
     expect(run.wallet()).toBe(0);
+    expect(run.reward()).toBe('skill');
+    claimFree(run, 0);
+    expect(run.chooseDoor('chest')).toEqual({ kind: 'pursuit', index: 1, threat: 1 });
     run.settle(roomSettlement(result(false), 0));
     expect(run.history().map(row => row.exp)).toEqual([101, 50]);
     expect(run.cross()).toBe(false);
