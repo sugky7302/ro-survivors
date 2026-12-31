@@ -801,7 +801,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
           event, this.manifest, (key, args) => this.label(key, args), this.translate.locale(), gear, this.character?.job,
         );
         this.announceGoalPickup(event);
-        if (!story && !state.endless && this.compactDrops()) this.showCompactDrop(item);
+        // 房間制不掛載一般掉落視窗，排入確認佇列會永久攔截輸入與結算。
+        if (state.roomCombat || (!story && !state.endless && this.compactDrops())) this.showCompactDrop(item);
         else pendingReveals.push(item);
       }
     }
