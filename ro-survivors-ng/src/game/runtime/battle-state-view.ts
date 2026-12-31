@@ -13,6 +13,7 @@ import { toPublicEndlessState } from '../modes/endless-tower/endless-tower';
 import { viewFestivalRare } from '../modes/festival';
 import { MonsterTier } from '../monsters/monster.constants';
 import { battlePetView } from '../pets/battle-pet';
+import { lookupCast } from '../skills/casts/registry';
 import { sharedSkillUpgrades, toPublicSkillSlot } from '../skills/skill-executor';
 import type { BattleSkillDamageEntry } from '../skills/skill-state';
 import { toPublicMonsterState } from '../spawning/wave-spawner';
@@ -96,7 +97,12 @@ export function getState(this: BattleStateView): BattleState {
     skills: this.skills.map((slot) => {
       const gearLevel = this.derived.skillLevelSources?.[slot.id]
         ? sharedSkillUpgrades(slot, this.skills, this.derived).gearLevel : undefined;
-      return toPublicSkillSlot(slot, gearLevel);
+      const skill = toPublicSkillSlot(slot, gearLevel);
+      if (!this.roomCombat || slot.isBasic) return skill;
+      // 三段計時在首次步進才建立。新學技能會直接進入詠唱，不能把建槽的暫存值顯示為冷卻。
+      // 受擊技沿用自己的計時，沒有首次減免。出手次數可辨識同一步歸零又進入冷卻的瞬發技能。
+      const readyOnLearn = this.config.phasedSkills && slot.readyOnLearn && !slot.phases && !lookupCast(slot.id)?.onPlayerHit;
+      return { ...skill, casts: slot.casts, cooldownMs: readyOnLearn ? 0 : skill.cooldownMs };
     }),
     passives: { ...this.passiveRanks },
     runItems: this.toItemKeyedRunItems(),

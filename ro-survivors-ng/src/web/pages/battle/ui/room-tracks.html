@@ -1,72 +1,84 @@
 @if (open()) {
   @let floating = lifted();
   @let drop = destination();
-  <section [class.holding]="!!floating" [attr.aria-label]="'skill.roomTracks.title' | translate">
-    <header>{{ 'skill.roomTracks.title' | translate }}
-      <span>{{ 'skill.roomTracks.hint' | translate }}</span>
-    </header>
-    @for (row of rows(); track $index; let r = $index; let spare = $last) {
-      <div class="lane" [class.spare]="spare">
-        <b>{{ spare ? ('skill.roomTracks.reserve' | translate) : r + 1 }}</b>
-        @for (unused of slots.slice(0, row.capacity); track $index; let i = $index) {
-          @let card = row.cards[i];
-          @let inactive = card && reason(row, card, i);
-          <button type="button" class="cell" [attr.data-track-row]="r" [attr.data-track-index]="i"
-            [attr.data-group]="card && !inactive ? group(row, i) : null"
-            [class.off]="!!inactive" [class.origin]="card && floating?.card?.uid === card.uid"
-            [class.drop-target]="drop && drop.row === r && drop.index === i"
-            [class.landed]="card && landed() === card.uid"
-            [attr.aria-pressed]="!!card && selected().includes(card.uid)"
-            [attr.aria-label]="card ? (card.name | translate) + ' ' + card.level : ('skill.roomTracks.empty' | translate)"
-            (pointerdown)="start($event, card)" (click)="select(r, i, $event)">
-            @if (card) {
-              @if (icon(card); as url) {
-                <img [roItemIcon]="url" alt="" draggable="false">
-              } @else {
-                <small>{{ card.name | translate }}</small>
-              }
-              <i>{{ card.kind === 'skill' && card.awakening ? '★' : '' }}{{ card.level }}</i>
-              @if (card.kind === 'skill' && !spare && cooldown(card.id); as cd) { <em>{{ cd }}</em> }
-              @if (inactive && !spare) { <u>!</u> }
-            } @else { <span class="empty">+</span> }
-          </button>
-        }
-      </div>
-    }
-    @if (selectedCard(); as card) {
-      <footer>
-        <div class="info">
-          <b>{{ card.name | translate }} · {{ card.level }}</b>
-          @if (placing()) { {{ 'skill.roomTracks.place' | translate }} }
-          @else if (confirm()) { {{ 'skill.roomTracks.remove' | translate }} }
-          @else if (selectedReason(); as why) { {{ why | translate }} }
-          @else if (current(); as skill) {
-            {{ 'skill.roomTracks.stats' | translate: summary(skill) }}
-            @if (skill.afterHit) { {{ 'skill.roomTracks.linked' | translate }} }
-            @if (skill.awakening) { {{ 'skill.roomTracks.' + skill.awakening | translate }} }
-          } @else {
-            {{ 'skill.roomTracks.' + card.id + 'Info' | translate }}
+  <ro-window class="editor" [windowTitle]="'skill.roomTracks.title' | translate"
+    [padded]="false" [closable]="true" (closed)="close()"
+    [style.--capacity]="expandedSlots()">
+    <span class="hint" roWindowHeaderExtra>{{ 'skill.roomTracks.direction' | translate }}</span>
+    <section [class.holding]="!!floating" [attr.aria-label]="'skill.roomTracks.title' | translate">
+      @for (row of rows(); track $index; let r = $index; let spare = $last) {
+        <div class="lane" [class.spare]="spare">
+          <b>{{ spare ? ('skill.roomTracks.reserve' | translate) : r + 1 }}</b>
+          @for (unused of slots.slice(0, row.capacity); track $index; let i = $index) {
+            @let card = row.cards[i];
+            @let inactive = card && reason(row, card, i);
+            @if (i && !spare) { <span class="arrow" aria-hidden="true">›</span> }
+            <button type="button" class="cell" [class.boost]="card?.kind === 'boost'" [class.free]="!card" [attr.data-track-row]="r" [attr.data-track-index]="i"
+              [attr.data-group]="card && !inactive ? group(row, i) : null"
+              [class.off]="!!inactive" [class.origin]="card && floating?.card?.uid === card.uid"
+              [class.drop-target]="drop && drop.row === r && drop.index === i"
+              [class.landed]="card && landed() === card.uid"
+              [attr.aria-pressed]="!!card && selected().includes(card.uid)"
+              [attr.aria-label]="card ? (card.name | translate) + ' ' + card.level : ('skill.roomTracks.empty' | translate)"
+              (pointerdown)="start($event, card)" (click)="select(r, i, $event)">
+              @if (card) {
+                @if (icon(card); as url) {
+                  <img [roItemIcon]="url" alt="" draggable="false">
+                } @else {
+                  <small>{{ card.name | translate }}</small>
+                }
+                <i>{{ card.kind === 'skill' && card.awakening ? '★' : '' }}{{ card.level }}</i>
+                @if (card.kind === 'skill' && !spare) {
+                  <app-room-cooldown [skill]="timing(card.id)" />
+                }
+                @if (inactive && !spare) { <u>!</u> }
+              } @else { <span class="empty">+</span> }
+            </button>
           }
         </div>
-        @if (!placing() && !confirm() && card.kind === 'boost' && card.level < 5) {
-          <span>{{ 'skill.roomTracks.fuseHint' | translate: { n: selected().length } }}</span>
-        }
-        <div class="actions">
-          @if (confirm()) {
-            <button type="button" class="danger" (click)="discard()">{{ 'skill.roomTracks.discard' | translate }}</button>
-          } @else if (!placing()) {
-            @if (selected().length === 3) {
-              <button type="button" (click)="fuse()">{{ 'skill.roomTracks.fuse' | translate: { level: card.level + 1 } }}</button>
-            } @else if (selected().length === 1) {
-              <button type="button" (click)="placing.set(true)">{{ 'skill.roomTracks.move' | translate }}</button>
-              <button type="button" (click)="confirm.set(true)">{{ 'skill.roomTracks.discard' | translate }}</button>
+      }
+      @if (selectedCard(); as card) {
+        <footer>
+          <div class="info">
+            <b>{{ card.name | translate }} · {{ card.level }}</b>
+            @if (placing()) { {{ 'skill.roomTracks.place' | translate }} }
+            @else if (confirm()) { {{ 'skill.roomTracks.remove' | translate }} }
+            @else if (selectedReason(); as why) { {{ why | translate }} }
+            @else if (current(); as skill) {
+              {{ 'skill.roomTracks.stats' | translate: summary(skill) }}
+              @if (skill.afterHit) { {{ 'skill.roomTracks.linked' | translate }} }
+              @if (skill.awakening) { {{ 'skill.roomTracks.' + skill.awakening | translate }} }
+            } @else {
+              {{ 'skill.roomTracks.' + card.id + 'Info' | translate }}
             }
+          </div>
+          @if (!placing() && !confirm() && card.kind === 'boost' && card.level < 5) {
+            <span>{{ 'skill.roomTracks.fuseHint' | translate: { n: selected().length } }}</span>
           }
-          <button type="button" (click)="reset()">{{ 'skill.roomTracks.cancel' | translate }}</button>
+          <div class="actions">
+            @if (confirm()) {
+              <button type="button" class="danger" (click)="discard()">{{ 'skill.roomTracks.discard' | translate }}</button>
+            } @else if (!placing()) {
+              @if (selected().length === 3) {
+                <button type="button" (click)="fuse()">{{ 'skill.roomTracks.fuse' | translate: { level: card.level + 1 } }}</button>
+              } @else if (selected().length === 1) {
+                <button type="button" (click)="placing.set(true)">{{ 'skill.roomTracks.move' | translate }}</button>
+                <button type="button" (click)="confirm.set(true)">{{ 'skill.roomTracks.discard' | translate }}</button>
+              }
+            }
+            <button type="button" (click)="reset()">{{ 'skill.roomTracks.cancel' | translate }}</button>
+          </div>
+        </footer>
+      } @else if (featured(); as info) {
+        <div class="summary">
+          <b>{{ info.card.name | translate }}</b> Lv.{{ info.card.level }}
+          @for (boost of info.boosts; track boost.uid) { · {{ boost.name | translate }} }
         </div>
-      </footer>
-    }
-  </section>
+      } @else {
+        <div class="summary">{{ 'skill.roomTracks.hint' | translate }}</div>
+      }
+    </section>
+  </ro-window>
   @if (floating) {
     @let held = floating.card;
     <div class="dragging" aria-hidden="true" [style.transform]="'translate3d(' + floating.left + 'px,' + floating.top + 'px,0)'">
@@ -77,18 +89,30 @@
           <small>{{ held.name | translate }}</small>
         }
         <i>{{ held.kind === 'skill' && held.awakening ? '★' : '' }}{{ held.level }}</i>
-        @if (held.kind === 'skill' && cooldown(held.id); as cd) { <em>{{ cd }}</em> }
+        @if (held.kind === 'skill') { <app-room-cooldown [skill]="timing(held.id)" /> }
       </div>
     </div>
   }
 }
-<button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="open() ? close() : open.set(true)">
-  <strong>{{ open() ? '▾' : '▴' }}</strong>{{ 'skill.roomTracks.title' | translate }}
-  @for (card of shortcuts(); track card.uid) {
-    @if (icon(card); as url) {
-      <span><img [roItemIcon]="url" alt="" draggable="false">
-        @if (cooldown(card.id); as cd) { <em>{{ cd }}</em> }
-      </span>
-    }
+<div class="strip" [attr.aria-label]="'skill.roomTracks.title' | translate" role="group">
+  <button type="button" class="toggle" [attr.aria-expanded]="open()"
+    [attr.aria-label]="'skill.roomTracks.title' | translate" (click)="open() ? close() : open.set(true)">
+    <strong aria-hidden="true">{{ open() ? '⌄' : '⌃' }}</strong>
+    {{ (shortcuts().length ? 'skill.roomTracks.short' : 'skill.roomTracks.title') | translate }}
+  </button>
+  @if (shortcuts().length) {
+    <div class="active-skills">
+      @for (card of shortcuts(); track card.uid) {
+        <button type="button" class="shortcut" [attr.data-equipped]="card.id"
+          [attr.aria-label]="(card.name | translate) + ' ' + card.level" (click)="inspect(card.uid)">
+          <span class="face">
+            @if (icon(card); as url) { <img [roItemIcon]="url" alt="" draggable="false"> }
+            <app-room-cooldown [skill]="timing(card.id)" />
+            <i>{{ card.kind === 'skill' && card.awakening ? '★' : '' }}{{ card.level }}</i>
+          </span>
+          <span class="caption">{{ card.name | translate }}</span>
+        </button>
+      }
+    </div>
   }
-</button>
+</div>

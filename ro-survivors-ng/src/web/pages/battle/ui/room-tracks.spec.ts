@@ -25,6 +25,29 @@ function panel() {
 }
 
 describe('房間技能拖曳', () => {
+  it('擴充只多一個格子，第四個技能也保留在常駐列，備用欄不參與冷卻', () => {
+    const { model, fixture, root, cells } = panel();
+    const first = model.rows()[0].cards[0]!;
+    expect(model.take(model.offers('expand')[0])).toBe(true);
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.cell')).toHaveLength(cells.length + 1);
+    expect(root.querySelectorAll('[data-track-row="0"]')).toHaveLength(4);
+    expect(root.querySelectorAll('[data-track-row="1"]')).toHaveLength(3);
+    model.rows.update(rows => [
+      { ...rows[0], cards: [first, ...['firebolt', 'lightning', 'fire_wall'].map((id, i) => ({ ...first, id, uid: i + 20, kind: 'skill' as const }))] },
+      rows[1], { ...rows[2], cards: [{ ...first, uid: 25, kind: 'skill', id: 'sight' }] },
+    ]);
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.shortcut')).toHaveLength(4);
+    expect(root.querySelector('.spare app-room-cooldown')).toBeNull();
+    root.querySelector<HTMLButtonElement>('.ro-window-close')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.editor')).toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-equipped="fire_wall"]')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-track-index="3"][aria-pressed="true"]')).toBeTruthy();
+  });
+
   it('觸控長按時可持續更新冷卻，預覽不改規則，取消不送出，放手只送一次', () => {
     const { model, fixture, root, change, cells } = panel();
     const doc = root.ownerDocument;
@@ -39,9 +62,10 @@ describe('房間技能拖曳', () => {
         vi.advanceTimersByTime(310);
         const atTarget = { bubbles: true, pointerId: 1, pointerType: 'touch', clientY: 60 };
         cells[0].dispatchEvent(new PointerEvent('pointermove', atTarget));
-        fixture.componentRef.setInput('skills', [{ id: 'coldbolt', cooldownMs: 1500 }]);
+        fixture.componentRef.setInput('skills', [{ id: 'coldbolt', cooldownMs: 1500, maxCooldownMs: 2400 }]);
         fixture.detectChanges();
-        expect(root.querySelector('.dragging em')?.textContent).toBe('1.5');
+        expect(root.querySelector('.dragging app-room-cooldown em')?.textContent?.trim()).toBe('2');
+        expect(root.querySelector<HTMLElement>('.dragging')!.style.transform).toMatch(/,\s*5px,\s*0/);
         expect(root.querySelector('.origin')).toBe(cells[0]);
         expect(root.querySelector('.drop-target')).toBe(cells[3]);
         expect(model.rows()[0].cards).toHaveLength(1);

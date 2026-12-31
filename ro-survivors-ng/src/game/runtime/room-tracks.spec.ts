@@ -4,7 +4,7 @@ import { createStarterGear } from '../equipment/loadouts/job-equipment';
 import { getEquipmentById } from '../equipment/equipment.rules';
 import { characterJob } from '../characters/character.rules';
 import { normalizeAccountStash } from '../inventory/account-stash';
-import { executeActiveSkill } from '../skills/skill-executor';
+import { createRuntimeSkillSlot, executeActiveSkill } from '../skills/skill-executor';
 import { legacyExpedition } from '../testing/legacy-expedition';
 import { DefaultBattleSimulator } from './battle-simulator';
 import type { RoomTrackSkill } from './room-tracks';
@@ -52,6 +52,64 @@ describe('房間制技能施放', () => {
     const sim = start();
     sim.setRoomTracks([cold]);
     expect(sim.skills.map(slot => slot.id)).not.toContain(cold.id);
+  });
+
+  it('新學技能第一幀直接顯示就緒，讀取戰況不推進技能，下一步仍需正常詠唱', () => {
+    const sim = start(true);
+    sim.setRoomTracks([cold]);
+    const slot = sim.skills.at(-1)!;
+    const before = slot.cooldownMs;
+    expect(before).toBeGreaterThan(0);
+    const first = sim.getState().player.skills;
+    expect(first.at(-1)).toMatchObject({ id: cold.id, cooldownMs: 0, casts: 0 });
+    expect(first.find(skill => skill.isBasic)?.casts).toBeUndefined();
+    expect(slot.cooldownMs).toBe(before);
+    expect(slot.phases).toBeUndefined();
+    sim.stepIntermediate(50, { moveX: 0, moveY: 0 });
+    const cast = sim.getState().player.skills.at(-1)!;
+    expect(cast.castingMs).toBeGreaterThan(0);
+    expect(cast.castingTotalMs).toBe(slot.castingTotalMs);
+    expect(cast.cooldownMs).toBe(0);
+    expect(cast.casts).toBe(0);
+  });
+
+  it('瞬發招式在同一步回到冷卻時仍能辨別二次出手，收起再裝回不額外計次', () => {
+    const sim = start(true);
+    for (const target of sim.monsters) {
+      target.hp = 1000000;
+      target.x = sim.playerX + 30;
+      target.y = sim.playerY;
+    }
+    const bash = { ...cold, id: 'bash', burst: 1, extraBurst: 0, extraCount: 0, cooldownFactor: 0.5 };
+    sim.setRoomTracks([bash]);
+    const idle = { moveX: 0, moveY: 0 };
+    sim.stepIntermediate(50, idle);
+    let skill = sim.getState().player.skills.at(-1)!;
+    expect(skill.casts).toBe(1);
+    expect(skill.cooldownMs).toBe(skill.maxCooldownMs);
+    for (let i = 0; i < 180 && skill.casts === 1; i++) {
+      expect(skill.cooldownMs).toBeGreaterThan(0);
+      sim.stepIntermediate(50, idle);
+      skill = sim.getState().player.skills.at(-1)!;
+    }
+    expect(skill.casts).toBe(2);
+    expect(skill.cooldownMs).toBeGreaterThan(0);
+    sim.setRoomTracks([]);
+    sim.setRoomTracks([bash]);
+    expect(sim.getState().player.skills.at(-1)).toEqual(skill);
+  });
+
+  it('一般模式不覆寫技能冷卻和出手欄位，受擊技也不套用首次減免', () => {
+    const normal = start();
+    const learned = createRuntimeSkillSlot(cold.id, false);
+    learned.readyOnLearn = true;
+    normal.skills.push(learned);
+    const skill = normal.getState().player.skills.at(-1)!;
+    expect(skill.cooldownMs).toBe(learned.cooldownMs);
+    expect(skill.casts).toBeUndefined();
+    const room = start(true);
+    room.setRoomTracks([{ ...cold, id: 'counter_kick' }]);
+    expect(room.getState().player.skills.at(-1)?.cooldownMs).toBe(room.skills.at(-1)?.cooldownMs);
   });
 
   it('保留普攻與起始能力，重排、收起再裝回都沿用原技能狀態', () => {
@@ -127,6 +185,7 @@ describe('命中時施放', () => {
     for (let i = 0; i < 60 && !follow.casts; ++i) sim.stepIntermediate(50, input);
     expect(lead.casts).toBe(1);
     expect(follow.casts).toBe(1);
+    expect(sim.getState().player.skills.at(-1)?.casts).toBe(1);
     expect(follow.cooldownMs).toBeGreaterThan(0);
     const remaining = follow.cooldownMs;
     sim.setRoomTracks([first, second]);

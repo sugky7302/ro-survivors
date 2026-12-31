@@ -5,6 +5,8 @@
     "needAttack": "Requer um ataque à esquerda.",
     "linked": "Só ativa quando a habilidade anterior acerta.",
     "title": "Trilhas",
+    "short": "Trilhas",
+    "direction": "Reforços à direita",
     "hint": "Segure e arraste · Melhora à direita",
     "reserve": "Extra",
     "empty": "Espaço livre",
