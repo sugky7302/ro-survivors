@@ -137,6 +137,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       private readonly manifest: AssetManifest,
       private readonly ground: (x: number, y: number) => number,
       private readonly camera: THREE.Camera,
+      reducedShieldMotion: () => boolean = () => false,
     ) {
       this.lensPool = new HitLensPool(group, () => this.sprite(THREE.AdditiveBlending),
         sprites => this.removeSprites(sprites));
@@ -145,7 +146,7 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
         sprite: (blending) => this.sprite(blending),
         place: (sprite, x, y, height) => this.place(sprite, x, y, height),
         removeSprites: (sprites) => this.removeSprites(sprites),
-      });
+      }, reducedShieldMotion);
       for (const id of TIMED_STR_IDS) {
         if (this.manifest.str?.[id]) void this.loadStr(id).catch(() => undefined);
       }
@@ -889,7 +890,12 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
         case 'jupitel_thunder': this.addStr('str_lightning', event, 0.5); break;
         case 'acid_terror': this.addStr('str_venomsplasher', event, 0.5); break;
         case 'venom_knife': this.addVenomHit(event); break;
-        case 'shield_bash': this.addShieldHit(event, 2); break;
+        case 'shield_bash': {
+          if (event.isPlayerTarget || event.amount <= 0 || event.status) break;
+          const hit = this.fieldVisuals.shieldBash.impact(event, this.playerPoint);
+          if (hit) this.effects.push(hit);
+          break;
+        }
         case 'shield_boomerang':
         case 'shield_charge': this.addShieldHit(event, 1); break;
         case 'atk_infused':
@@ -1031,28 +1037,12 @@ export function bindMageSkillVisuals(services: BattleRenderServices) {
       return this.fieldVisuals.hasSkillProjectile(id);
     }
 
-    /** 盾形在角色前方 60 單位聚形，發射後由飛行投射物接手。 */
+    /** 角色移動時保留原來的施放方向。發射後改由實際投射物接手。 */
     private addShieldForm(event: VisualEvent): void {
       const { targetX, targetY } = event;
       if (targetX === undefined || targetY === undefined) return;
-      const shield = this.fieldVisuals.makeShieldVisual();
-      const duration = event.durationMs ?? 500;
-      this.effects.push({
-        age: 0, duration,
-        frame: (age, opacity) => {
-          const { x, y } = this.playerPoint;
-          const angle = Math.atan2(targetY - event.y, targetX - event.x);
-          const progress = age / duration;
-          const distance = 60 - Math.max(0, progress - 0.65) / 0.35 * 12;
-          const shieldX = x + Math.cos(angle) * distance;
-          const shieldY = y + Math.sin(angle) * distance;
-          shield.mesh.position.set(shieldX, this.ground(shieldX, shieldY) + 39, shieldY);
-          this.fieldVisuals.orientShield(shield.mesh, angle);
-          shield.mesh.scale.setScalar(0.15 + 0.85 * progress);
-          shield.opacity(Math.min(1, 4 * progress) * opacity);
-        },
-        dispose: shield.dispose,
-      });
+      const angle = Math.atan2(targetY - event.y, targetX - event.x);
+      this.effects.push(this.fieldVisuals.shieldBash.form(() => this.playerPoint, angle, event.durationMs ?? 500));
     }
 
     /** 同步聖光環繞球及地面場，使用區域自己的位置和剩餘時間。 */

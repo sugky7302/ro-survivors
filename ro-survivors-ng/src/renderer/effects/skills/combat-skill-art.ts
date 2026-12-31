@@ -56,8 +56,6 @@ export const COMBAT_PARTICLES: Readonly<Partial<Record<string, readonly [
   fx_kaupe: ['tex_pok3', 0xa8e1ff, 8, 700],
   fx_enchant_poison: ['tex_pok1', 0xc89cd0, 8, 800],
   fx_blitz_beat: ['tex_pok2', 0xfff2d0, 6, 500],
-  fx_shield_bash_launch: ['tex_alpha_down', 0xffd29d, 10, 380],
-  fx_shield_bash_end: ['tex_alpha_down', 0xd5ad83, 12, 380],
   fx_cart_rush_end: ['tex_alpha_down', 0xd9b37b, 12, 400],
   fx_cart_rush: ['tex_alpha_down', 0xffd060, 12, 520],
   fx_sandman: ['tex_pok1', 0xf0dfb0, 18, 1000],

@@ -224,6 +224,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.castVisuals = new BattleCastVisuals(this.world.sceneRef, manifest, (x, y) => this.terrain.heightAt(x, y));
       this.mageVisuals = new MageSkillVisuals(
         this.fxLayer, manifest, (x, y) => this.terrain.heightAt(x, y), this.world.cameraRef,
+        () => Boolean(this.reducedMotion?.matches) || this.fxQuality === 'low',
       );
       this.hitPrograms = this.prepareHitPrograms();
       if (stageArt(mapId)?.mapFirePoints) {
