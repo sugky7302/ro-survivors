@@ -21,10 +21,10 @@ async function openReward(reward: RoomReward, choices?: readonly RoomChoice[], s
   } as const;
   if (reward === 'expand') {
     // 交給遠征的王房流程判斷先擴充、直接覺醒，或已無合法獎勵。
-    run.route.set([1, 2, 5, 9, 13, 17, 21, 24]);
-    run.cleared.set(7);
+    run.route.set([1, 2, 5, 9, 13]);
+    run.cleared.set(4);
     setupBoss?.(run);
-    run.observe({ roomCombat: { ...roomCombat, kind: 'boss', index: 7 }, loot: { zeny: 0 } } as unknown as BattleState);
+    run.observe({ roomCombat: { ...roomCombat, kind: 'boss', index: 4 }, loot: { zeny: 0 } } as unknown as BattleState);
   } else {
     // 依實際落點移動，等本房寶箱落地後再拾取。
     for (const elapsedMs of [0, 400]) {

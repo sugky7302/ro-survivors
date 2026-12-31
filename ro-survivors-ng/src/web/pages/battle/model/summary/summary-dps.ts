@@ -9,7 +9,8 @@ export function buildSummaryDps(
 ): { readonly dps: readonly SummaryDpsView[]; readonly totalDamage: number } {
   const totalDamage = damageBySkill.reduce((sum, entry) => sum + entry.totalDamage, 0);
   const dps: SummaryDpsView[] = damageBySkill.map((entry) => ({
-    name: getActiveSkillSpec(entry.skillId)?.name ?? entry.skillId,
+    name: entry.skillId === 'roomCounter' ? 'battle.rooms.counterDamage'
+      : getActiveSkillSpec(entry.skillId)?.name ?? entry.skillId,
     damage: entry.totalDamage,
     dps: displayBattleDps(entry.totalDamage, elapsedMs / 1000),
     ratio: totalDamage > 0 ? entry.totalDamage / totalDamage : 0,

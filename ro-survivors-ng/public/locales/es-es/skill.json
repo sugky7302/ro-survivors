@@ -3,6 +3,8 @@
     "onHit": "Lanzar al impactar",
     "onHitInfo": "Entre dos habilidades. Al infligir daño con la izquierda, lanza una vez la derecha. Cada rango adicional reduce su recarga un 10%.",
     "needAttack": "Requiere un ataque a la izquierda.",
+    "costSp": "Coste de SP",
+    "keptSp": "Reserva de pista",
     "castCount": "Lanzamientos por ciclo",
     "castChange": "Ajuste de conjuro",
     "cooldownChange": "Ajuste de recarga",

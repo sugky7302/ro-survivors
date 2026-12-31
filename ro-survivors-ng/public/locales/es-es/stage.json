@@ -1,5 +1,10 @@
 {
   "rooms": {
+    "closed": "No disponible",
+    "prerequisite": "Completa el campo de Prontera para desbloquear",
+    "floor": "Piso inicial",
+    "setup": "Dificultad y habilidades",
+    "scaling": "El nivel se adapta a tu personaje",
     "points": "Puntos de prueba {n} / 78",
     "shared": "Las ranuras se comparten. Cada personaje guarda su lista. Los cambios son gratis y no gastan puntos de logros reales.",
     "designated": "Priorizar",

@@ -23,6 +23,19 @@ export const PausePhase = {
 /** 限制暫停介面可呈現的戰鬥階段。 */
 export type PausePhase = (typeof PausePhase)[keyof typeof PausePhase];
 
+/** 房間遠征已完成結算的區域收入。只用於顯示，不參與本區獎勵計算。 */
+interface SettledArea {
+  readonly floor?: number;
+  readonly stage: string;
+  readonly victory: boolean;
+  readonly exp: number;
+  readonly gold: number;
+  readonly kills: number;
+  readonly gear: number;
+  readonly cards: number;
+  readonly shards: number;
+}
+
 /** 單一技能傷害列。 */
 export interface SummaryDpsView {
   /** 原作技能名稱鍵（或已翻譯顯示名稱）。 */
@@ -163,8 +176,12 @@ export interface PauseSummaryView {
       </div>
     }
     @if (summary(); as s) {
+      @let history = roomHistory();
+      @let lastArea = history?.at(-1);
+      @let continuing = s.victory && (lastArea?.stage === 'prontera' || (lastArea?.floor ?? 5) < 5);
+      @let heading = continuing ? 'battle.rooms.areaClear' : s.victory ? 'battle.rooms.complete' : 'battle.rooms.fallen';
       <div class="overlay">
-        <ro-window class="summary-window" [windowTitle]="titleKey(s.outcome) | translate">
+        <ro-window class="summary-window" [windowTitle]="(history ? heading : titleKey(s.outcome)) | translate">
           <div class="go-stats">
            <div class="go-left">
             @if (s.boss; as boss) {
@@ -230,14 +247,16 @@ export interface PauseSummaryView {
                     <span class="levelup-msg">{{ 'battle.summary.youReachedBaseLvLv' | translate: { lv: s.newBaseLevel } }} {{ 'battle.summary.nStatPoints' | translate: { n: s.statPointsGained } }}</span>
                   }
                   <div class="bar exp" [class.full]="s.isBaseMaxLevel"><div [style.width.%]="expPct(s.baseExpRatio)"></div></div>
-                  <span>{{ 'battle.summary.jobExp' | translate }}: <b>+{{ s.jobExpGained }}</b> · Job Lv <b>{{ s.newJobLevel }}</b></span>
-                  @if (s.jobExpNotice; as notice) {
-                    <span data-testid="summary-job-exp-notice">{{ notice.key | translate: notice.args }}</span>
+                  @if (!history) {
+                    <span>{{ 'battle.summary.jobExp' | translate }}: <b>+{{ s.jobExpGained }}</b> · Job Lv <b>{{ s.newJobLevel }}</b></span>
+                    @if (s.jobExpNotice; as notice) {
+                      <span data-testid="summary-job-exp-notice">{{ notice.key | translate: notice.args }}</span>
+                    }
+                    @if (s.jobLevelsGained > 0) {
+                      <span class="levelup-msg">{{ 'battle.summary.youReachedJobLvLv' | translate: { lv: s.newJobLevel } }} {{ (s.talentPointsGained > 1 ? 'battle.summary.nTalentPoints' : 'battle.summary.nTalentPoint') | translate: { n: s.talentPointsGained } }}</span>
+                    }
+                    <div class="bar exp job" [class.full]="s.isJobMaxLevel"><div [style.width.%]="expPct(s.jobExpRatio)"></div></div>
                   }
-                  @if (s.jobLevelsGained > 0) {
-                    <span class="levelup-msg">{{ 'battle.summary.youReachedJobLvLv' | translate: { lv: s.newJobLevel } }} {{ (s.talentPointsGained > 1 ? 'battle.summary.nTalentPoints' : 'battle.summary.nTalentPoint') | translate: { n: s.talentPointsGained } }}</span>
-                  }
-                  <div class="bar exp job" [class.full]="s.isJobMaxLevel"><div [style.width.%]="expPct(s.jobExpRatio)"></div></div>
                 </div>
               </section>
             }
@@ -301,9 +320,26 @@ export interface PauseSummaryView {
             </section>
            </div>
            <div class="go-right">
+            @if (history) {
+              <section class="go-box room-history" data-room-history>
+                <h3 class="go-box-title">{{ 'battle.rooms.history' | translate }}</h3>
+                @for (row of history; track $index) {
+                  <div class="ledger" [class.kept]="!row.victory">
+                    <strong>{{ (row.stage === 'prontera' ? 'battle.rooms.field' : 'battle.rooms.cave') | translate }} @if (row.stage === 'payon_cave' && row.floor) { · {{ row.floor }}F }</strong>
+                    <b>{{ (row.victory ? 'battle.rooms.saved' : 'battle.rooms.kept') | translate }}</b>
+                    <span>EXP +{{ fmt(row.exp) }}</span>
+                    <span>+{{ fmt(row.gold) }} z</span>
+                    <span>{{ 'battle.rooms.kills' | translate: { n: row.kills } }}</span>
+                    <span>{{ 'battle.rooms.loot' | translate: { g: row.gear, c: row.cards } }}</span>
+                    @if (row.shards) { <span>{{ 'battle.rooms.shards' | translate: { n: row.shards } }}</span> }
+                  </div>
+                }
+                @if (!s.victory) { <p class="loss">{{ 'battle.rooms.loss' | translate }}</p> }
+              </section>
+            }
             <ng-container [ngTemplateOutlet]="runBag" />
             @if (s.lootItems.length || s.lootCards.length) {
-              <ro-summary-loot class="go-right-loot" mode="grid" [items]="s.lootItems" [cards]="s.lootCards" />
+              <ro-summary-loot class="go-right-loot" [class.fit-loot]="!!history" mode="grid" [items]="s.lootItems" [cards]="s.lootCards" />
             }
 
             @if (s.goalLines?.length) {
@@ -322,7 +358,14 @@ export interface PauseSummaryView {
             @if (practiceBoss(); as boss) {
               <button roButton type="button" data-testid="summary-practice" (click)="practice.emit()">{{ 'battle.summary.practiceBoss' | translate: { boss } }}</button>
             }
-            <button roButton [attr.variant]="canRerun() ? null : 'primary'" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
+            @if (history) {
+              <button roButton variant="primary" type="button" data-room-return (click)="confirm.emit()">
+                {{ (continuing ? 'battle.rooms.toCave' : 'battle.returnToTown') | translate }}
+                @if (continuing) { {{ lastArea?.stage === 'prontera' ? 1 : (lastArea?.floor ?? 0) + 1 }}F }
+              </button>
+            } @else {
+              <button roButton [attr.variant]="canRerun() ? null : 'primary'" type="button" (click)="confirm.emit()">{{ 'battle.summary.backToCharacter' | translate }}</button>
+            }
           </div>
         </ro-window>
       </div>
@@ -355,6 +398,33 @@ export interface PauseSummaryView {
       .go-left, .go-right { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
       .go-left { overflow-y: auto; }
       .go-right-loot { flex: 1; min-height: 0; }
+      .room-history { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .room-history h3 { margin-top: 0; }
+      .ledger { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+      .ledger + .ledger { border-top: 1px solid var(--ro-line); padding-top: 7px; margin-top: 7px; }
+      .ledger strong { color: var(--ro-blue-3); }
+      .ledger b { color: light-dark(#17623d, #89e0be); }
+      .ledger.kept b, .loss { color: var(--ro-red); }
+      .loss { margin: 8px 0 0; }
+      :host([data-room-screen]) .go-stats { --summary-right-width: min(52%, 600px); }
+      :host([data-room-screen]) .go-right { overflow-y: auto; }
+      :host([data-room-screen]) .go-right > * { flex-shrink: 0; }
+      /* 整欄共用捲軸，避免個別卡圖因戰利品等比分配剩餘高度而被裁掉。 */
+      :host([data-room-screen]) .go-right .go-right-loot { flex: none; max-height: none; }
+      :host([data-room-screen]) .btn-row button { min-height: 44px; }
+      :host([data-room-screen].tall-layout) .overlay > .summary-window {
+        --room-zoom: min(1.25, var(--battle-ui-scale, 1));
+        zoom: var(--room-zoom);
+        width: calc((100vw - 24px) / var(--room-zoom));
+        max-inline-size: calc((100vw - 24px) / var(--room-zoom));
+        max-block-size: calc((100dvh - 24px) / var(--room-zoom));
+      }
+      @media (max-width: 960px) {
+        :host([data-room-screen]) .go-right { overflow: visible; }
+      }
+      @media (max-width: 600px) {
+        :host([data-room-screen]) .go-right { order: -1; }
+      }
       :host(.tall-layout) .summary-window {
         width: calc(100vw / var(--battle-ui-scale, 1) - 24px);
         height: auto;
@@ -437,6 +507,8 @@ export class PauseSummaryComponent {
   readonly practiceBoss = input<string | null>(null);
   private readonly preferences = inject(PlayerPreferencesRepository);
   readonly summary = input<PauseSummaryView | null>(null);
+  /** 只有房間制遠征傳入分區收入。首區勝利時確認鍵作為跨區入口。 */
+  readonly roomHistory = input<readonly SettledArea[]>();
   /** 本局持有物獨立於結算戰利品，只顯示已填入的道具格。 */
   readonly runItems = input<readonly RunItemHudView[]>();
   /** 暫停時顯示已取得的本局戰利品。 */

@@ -1,3 +1,4 @@
+import { roomSkillSpCost } from '@game';
 import { ACTIVE_SKILL_SPECS, SkillType, getSkill } from '@game/skills';
 import type { Translator } from '@web/adapters/locale';
 import type { SkillTooltipData, SkillTooltipRow } from '@web/ui/skill';
@@ -8,6 +9,7 @@ interface BoostGroup {
   readonly levels: Map<number, number>;
   bonus: number;
   cooldown: number;
+  sp: number;
 }
 
 /** 將正負號與百分比單位放在數值旁，避免將增加的冷卻代價顯示成減免。 */
@@ -33,16 +35,16 @@ export function roomSkillTooltip(
   const groups = new Map<RoomBoost, BoostGroup>();
   for (const boost of boosts) {
     if (boost.kind !== 'boost' || !acceptsBoost(card.id, boost.id) || (boost.id === 'onHit' && !source)) continue;
-    const group = groups.get(boost.id) ?? { levels: new Map<number, number>(), bonus: 0, cooldown: 0 };
+    const group = groups.get(boost.id) ?? { levels: new Map<number, number>(), bonus: 0, cooldown: 0, sp: 0 };
     const effect = roomBoostEffect(boost);
     group.levels.set(boost.level, (group.levels.get(boost.level) ?? 0) + 1);
     group.bonus += effect.bonus;
     group.cooldown += effect.cooldown;
+    group.sp += effect.sp;
     groups.set(boost.id, group);
   }
-  if (!groups.size && !card.awakening) return live;
 
-  const skill = resolveTrackSkill(card, boosts, source);
+  const skill = resolveTrackSkill(card, boosts, { source, reservePercent: row.reservePercent });
   const rows: SkillTooltipRow[] = [...live.rows ?? []];
   const upgrades = [...live.upgrades ?? []];
   const nativeBurst = spec.isBolt || card.id === 'soul_strike';
@@ -78,8 +80,13 @@ export function roomSkillTooltip(
       parts.push(label(unit) + ' ' + (bonus < group.bonus ? label('skill.tooltip.cappedValue', { value }) : value));
     }
     if (group.cooldown) parts.push(label(card.id === 'double_strafe' ? 'battle.ui.cast' : 'battle.ui.cooldown') + ' ' + signed(group.cooldown));
+    if (group.sp) parts.push('+' + group.sp + ' SP');
     upgrades.push(parts.join(' · '));
   }
   if (card.awakening) upgrades.push(label('skill.roomTracks.' + card.awakening));
-  return { ...live, rows, upgrades };
+  rows.push(
+    { label: 'skill.roomTracks.costSp', value: roomSkillSpCost(skill) + ' SP' },
+    { label: 'skill.roomTracks.keptSp', value: (skill.reservePercent ?? 0) + '%' },
+  );
+  return { ...live, rows, ...(upgrades.length && { upgrades }) };
 }

@@ -3,6 +3,8 @@
     "onHit": "命中時発動",
     "onHitInfo": "スキルの間に配置。左の攻撃が当たると右を1回発動。ランク上昇ごとに右の再使用時間 −10%。",
     "needAttack": "左に攻撃スキルが必要です。",
+    "costSp": "消費SP",
+    "keptSp": "トラック確保率",
     "castCount": "1周期の発動回数",
     "castChange": "詠唱時間補正",
     "cooldownChange": "クールタイム補正",

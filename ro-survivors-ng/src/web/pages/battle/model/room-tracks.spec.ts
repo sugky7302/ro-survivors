@@ -94,7 +94,7 @@ describe('房間技能軌道', () => {
     expect(trackCells(model.rows()[row])[column]?.id).toBe('coldbolt');
     expect(trackCells(model.rows()[0])[0]).toBeUndefined();
     run.screen.set('summary');
-    run.history.set([{ stage: 'prontera', victory: true, exp: 0, gold: 0, gear: 0, cards: 0, kills: 0, shards: 0 }]);
+    run.history.set([{ stage: 'prontera', floor: 1, victory: true, exp: 0, gold: 0, gear: 0, cards: 0, kills: 0, shards: 0 }]);
     expect(run.cross()).toBe(true);
     run.ready();
     model.take(first);
@@ -197,5 +197,55 @@ describe('房間連接卡與強化自動裝配', () => {
     expect(model.rows()[2].cards[0]).toMatchObject({ uid: skill.uid, level: 2 });
     model.move(skill.uid, 0, 1);
     expect(model.active()[0]).toMatchObject({ level: 2, burst: 4 });
+  });
+});
+
+describe('軌道 SP 保留量和強化費用', () => {
+  it('預設零保留，只允許實際存在的主動軌設定四種百分比，擴充後新軌獨立', () => {
+    const model = tracks();
+    expect(model.reserve(0)).toBe(0);
+    for (const invalid of [-5, 5, 100, NaN]) expect(model.setReserve(0, invalid)).toBe(false);
+    for (const row of [-1, 0.5, 2, 3]) expect(model.setReserve(row, 50)).toBe(false);
+    for (const percent of [25, 50, 75, 0]) {
+      expect(model.setReserve(1, percent)).toBe(true);
+      expect(model.setReserve(1, percent)).toBe(false);
+      expect(model.reserve(1)).toBe(percent);
+      expect(model.reserve(0)).toBe(0);
+    }
+    model.take(model.offers('expand').find(o => o.id === 'new')!);
+    expect(model.reserve(2)).toBe(0);
+    expect(model.setReserve(2, 75)).toBe(true);
+    expect(model.setReserve(3, 25)).toBe(false);
+  });
+
+  it('保留設定留在原軌，跨列移動、合成和丟棄只改變實際作用的強化費用', () => {
+    const model = tracks(() => true);
+    model.take(model.offers('skill')[0]);
+    model.setReserve(0, 25);
+    model.setReserve(1, 75);
+    model.take(boost('spread'));
+    model.take(boost('spread'));
+    model.take(boost('spread'));
+    expect(model.active()[0]).toMatchObject({ extraSpCost: 2, reservePercent: 25 });
+    expect(model.fuse([2, 3, 4])).toBe(true);
+    expect(model.active()[0]).toMatchObject({ extraSpCost: 1, reservePercent: 25 });
+    model.move(1, 1, 2);
+    expect(model.active()[0]).toMatchObject({ extraSpCost: 0, reservePercent: 75 });
+    model.move(2, 1, 1);
+    expect(model.active()[0]).toMatchObject({ extraSpCost: 1, reservePercent: 75 });
+    model.discard(2);
+    expect(model.active()[0]).toMatchObject({ extraSpCost: 0, reservePercent: 75 });
+    expect(model.reserve(0)).toBe(25);
+  });
+
+  it('只把相容的投射、連發與巨大化各計一次，快速冷卻和命中連接不加收', () => {
+    const cards: RoomCard[] = (['spread', 'burst', 'giant', 'quick', 'onHit'] as const).map((id, i) =>
+      ({ kind: 'boost', id, uid: i + 1, level: 5, name: id }));
+    const skill = { id: 'shield_bash', kind: 'skill', uid: 6, level: 1, name: 'shield_bash' } as const;
+    expect(resolveTrackSkill(skill, cards, { source: 'bash', reservePercent: 50 })).toMatchObject({
+      extraSpCost: 3, reservePercent: 50, afterHit: 'bash',
+    });
+    expect(resolveTrackSkill({ ...skill, id: 'coldbolt' }, cards).extraSpCost).toBe(2);
+    expect(resolveTrackSkill({ ...skill, id: 'magnum' }, cards).extraSpCost).toBe(2);
   });
 });

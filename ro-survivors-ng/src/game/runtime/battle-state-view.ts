@@ -22,6 +22,7 @@ import { GUNPOWDER_BASH_TRIAL_MS } from '../talents/gunpowder-bash';
 import { VENDING_LANDING_MS } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import type { BattleState } from './battle-state';
+import { ROOM_MAX_SP, roomReservePercent, roomSkillSpCost, roomSp, roomTrackLoadout } from './room-tracks';
 import { roomPractices } from './room-practice';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -58,8 +59,10 @@ export function getState(this: BattleStateView): BattleState {
   // 打靶時只借用練習副本的外觀、技能計時與特效，正式血量及所有戰績仍來自遠征。
   const practice = this.roomCombat?.view.shop && roomPractices.get(this.roomCombat);
   const display = practice?.preview ?? this;
+  const tracks = this.roomCombat && roomTrackLoadout(display.skills);
   const player: BattlePlayerState = {
     characterId: this.config.character.id,
+    ...(this.roomCombat && { sp: roomSp(display.skills), maxSp: ROOM_MAX_SP }),
     name: this.config.character.name,
     jobId: this.config.character.job,
     jobRank: this.derived.jobRank,
@@ -102,11 +105,16 @@ export function getState(this: BattleStateView): BattleState {
       const gearLevel = this.derived.skillLevelSources?.[slot.id]
         ? sharedSkillUpgrades(slot, display.skills, this.derived).gearLevel : undefined;
       const skill = toPublicSkillSlot(slot, gearLevel);
-      if (!this.roomCombat || slot.isBasic) return skill;
+      if (!this.roomCombat) return skill;
+      if (slot.isBasic) return { ...skill, spCost: 0, reservePercent: 0 };
+      const track = tracks?.get(slot);
       // 三段計時在首次步進才建立。新學技能會直接進入詠唱，不能把建槽的暫存值顯示為冷卻。
       // 受擊技沿用自己的計時，沒有首次減免。出手次數可辨識同一步歸零又進入冷卻的瞬發技能。
       const readyOnLearn = this.config.phasedSkills && slot.readyOnLearn && !slot.phases && !lookupCast(slot.id)?.onPlayerHit;
-      return { ...skill, casts: slot.casts, cooldownMs: readyOnLearn ? 0 : skill.cooldownMs };
+      return {
+        ...skill, casts: slot.casts, cooldownMs: readyOnLearn ? 0 : skill.cooldownMs,
+        spCost: roomSkillSpCost(track), reservePercent: roomReservePercent(track),
+      };
     }),
     passives: { ...this.passiveRanks },
     runItems: this.toItemKeyedRunItems(),
@@ -159,10 +167,14 @@ export function getState(this: BattleStateView): BattleState {
   };
 
   const damageLog = this.buildDamageLogSnapshot();
+  const plate = this.roomCombat?.view.plate;
 
   return {
     phase: this.phase,
-    ...(this.roomCombat && { roomCombat: { ...this.roomCombat.view, baseExpGained: this.charBaseExpGained } }),
+    ...(this.roomCombat && { roomCombat: {
+      ...this.roomCombat.view, baseExpGained: this.charBaseExpGained,
+      ...(plate && { plate: { ...plate, available: !plate.used && this.hp > 0 && this.hp < this.stats.maxHp } }),
+    } }),
     ...(this.cheat && { cheat: this.cheat }),
     ...(this.overflowRules && { overflowRules: true as const }),
     ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),

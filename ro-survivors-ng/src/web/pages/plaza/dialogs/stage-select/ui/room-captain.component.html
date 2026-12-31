@@ -1,11 +1,38 @@
 <ro-window [windowTitle]="'npc.names.captain' | translate" [closable]="true" (closed)="closed.emit()"
   [closeLabel]="'stage.selector.close' | translate">
-  <div class="captain-layout">
+  <nav class="switches">
+    @for (world of ['midgard', 'international']; track world) {
+      <button type="button" [attr.aria-pressed]="!setup() && current().entry.worldId === world"
+        (click)="setup.set(false); switchWorld(world)">{{ ('stage.world.' + world) | translate }}</button>
+    }
+    <button type="button" data-action="setup" [attr.aria-pressed]="setup()" (click)="setup.set(true)">
+      {{ 'stage.rooms.setup' | translate }}
+    </button>
+  </nav>
+  @if (!setup()) {
+    <ro-world-map [places]="places()" [current]="current()" [characterId]="character().id"
+      closedLabel="stage.rooms.closed" (chosen)="select($event)" />
+  }
+  <section class="destination">
+    <strong>{{ stageName() | translate }}</strong>
+    @if (current().status.canEnter) {
+      <small>{{ 'stage.rooms.scaling' | translate }}</small>
+      <div class="switches">
+        {{ 'stage.rooms.floor' | translate }}
+        @for (item of floors(); track item) {
+          <button type="button" [attr.data-floor]="item" [attr.aria-pressed]="item === floor()"
+            (click)="floor.set(item)">{{ item }}</button>
+        }
+      </div>
+    } @else {
+      <b>{{ (current().status.closed ? 'stage.rooms.closed' : 'stage.rooms.prerequisite') | translate }}</b>
+    }
+  </section>
+  <div class="captain-layout" [hidden]="!setup()">
     <section class="settings">
       <header>
         <img [src]="banner()" alt="" />
-        <strong>{{ 'stage.prontera.name' | translate }}</strong>
-        <span>→ {{ 'stage.payonCave.name' | translate }}</span>
+        <strong>{{ stageName() | translate }}</strong>
       </header>
       <h3>{{ 'stage.difficulty.choose' | translate }}</h3>
       <div class="levels">
@@ -63,7 +90,7 @@
       <span tabindex="-1" role="alert" class="expedition-alert">{{ (launchNotice() || 'global.saveChangesFailed') | translate }}</span>
     }
     <button roButton type="button" (click)="closed.emit()">{{ 'stage.selector.close' | translate }}</button>
-    <button roButton type="button" variant="primary" data-action="confirm" (click)="depart()">
+    <button roButton type="button" variant="primary" data-action="confirm" [disabled]="!current().status.canEnter" (click)="depart()">
       {{ 'stage.difficulty.depart' | translate }}
     </button>
   </footer>

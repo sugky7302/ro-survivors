@@ -46,7 +46,7 @@
 
 @media (max-width: 880px) {
   .ro-title { flex-wrap: wrap; padding: 6px 10px; gap: 5px; font-size: 15px; }
-  .ro-title .ro-title-text { flex-basis: 100%; }
+  .ro-title .ro-title-text { flex-basis: max-content; }
   .cp-header { flex-wrap: wrap; gap: 4px; }
   .cp-header > * { min-width: 0; padding: 2px 8px; }
   .cp-tabrow { padding: 4px 6px 0; --tab-columns: 4; }

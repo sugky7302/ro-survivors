@@ -3,6 +3,8 @@
     "onHit": "Conjurar ao atingir",
     "onHitInfo": "Entre duas habilidades. Ao causar dano com a da esquerda, ativa a da direita uma vez. Cada nível adicional reduz a recarga em 10%.",
     "needAttack": "Requer um ataque à esquerda.",
+    "costSp": "Custo de SP",
+    "keptSp": "Reserva da trilha",
     "castCount": "Usos por ciclo",
     "castChange": "Ajuste de conjuração",
     "cooldownChange": "Ajuste de recarga",

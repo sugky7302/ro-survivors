@@ -4,7 +4,10 @@
     <div class="battle-loading" role="status">{{ 'battle.loading' | translate }}</div>
   }
   @if (journey(); as run) {
-    @if (sceneVisible() && roomState(); as current) {
+    @if (run.screen() === 'summary' && summary(); as saved) {
+      <pause-summary data-room-screen="summary" [class.tall-layout]="hudLayout() === 'tall'"
+        [phase]="phase()" [summary]="saved" [roomHistory]="run.history()" (confirm)="finishArea()" />
+    } @else if (sceneVisible() && roomState(); as current) {
       <app-room-overlay [hudSkills]="hudView().skills" [portraitUrl]="hudView().portraitUrl" [run]="run" [state]="current" [manifest]="manifest" [scene]="scene"
         (shopAction)="shopAction($event)" (approach)="approachPortal($event)" (nextRoom)="enterRoom($event)" (useItem)="useSupply($event)" (tracksChanged)="syncTracks()"
         (pause)="togglePause()" (finish)="finishArea()" />

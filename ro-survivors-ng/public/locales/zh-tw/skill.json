@@ -3,6 +3,8 @@
     "onHit": "命中時施放",
     "onHitInfo": "置於兩招之間。左招造成傷害時，觸發右招一次。每升一階，右招冷卻 −10%。",
     "needAttack": "左側需要能造成傷害的技能。",
+    "costSp": "SP 消耗",
+    "keptSp": "軌道保留",
     "castCount": "每輪施放次數",
     "castChange": "詠唱調整",
     "cooldownChange": "冷卻段調整",

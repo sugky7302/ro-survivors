@@ -3,6 +3,8 @@
     "onHit": "Cast on hit",
     "onHitInfo": "Place between skills. A damaging hit on the left triggers the right skill once. Each tier above 1 reduces its cooldown by 10%.",
     "needAttack": "Requires a damaging skill on the left.",
+    "costSp": "SP cost",
+    "keptSp": "Track reserve",
     "castCount": "Casts per cycle",
     "castChange": "Cast time change",
     "cooldownChange": "Cooldown change",

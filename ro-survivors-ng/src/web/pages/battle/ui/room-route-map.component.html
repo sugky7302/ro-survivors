@@ -1,64 +1,83 @@
 @let trip = run();
+@let chosen = preview();
 @let open = trip.screen() === 'doors';
-@let king = (trip.area() ? 'battle.rooms.moon' : 'battle.rooms.poring') | translate;
-<div class="route-map" [class.cave]="trip.area() === 1">
-  <svg class="paths" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-    <g class="contours">
-      <path d="M-5 45Q10 36 10 21T25 -6M-5 50Q15 42 13 22T31 -6M-5 59Q21 42 17 19T39 -6"/>
-      <path d="M55 110Q74 98 71 83T97 70T102 40M61 111Q77 99 74 84T98 75T105 39M68 109Q81 99 77 86T101 80T109 35"/>
-    </g>
-    <g class="routes">
-      @for (edge of edges(); track edge.to.id) {
-        <line [attr.x1]="edge.from.x" [attr.y1]="edge.from.y" [attr.x2]="edge.to.x" [attr.y2]="edge.to.y"
-          [attr.data-from]="edge.from.id" [attr.data-to]="edge.to.id" [attr.data-path]="edge.state" />
-      }
-    </g>
-  </svg>
-  @for (node of nodes(); track node.id) {
-    @let available = node.state === 'available';
-    @let current = node.state === 'current';
-    @let fog = node.state === 'fog';
-    @let plain = roomTextKey(node.reward);
-    @let label = node.boss ? king : node.reward ? ((plain ?? 'battle.rooms.' + node.reward) | translate) : '';
-    <button type="button" class="point" [class.boss]="node.boss"
-      [attr.data-state]="node.state" [attr.data-node]="node.id"
-      [attr.data-reward]="available ? node.reward : null"
-      [style.--x]="node.x + '%'" [style.--y]="node.y + '%'"
-      [disabled]="!open || !available" [attr.aria-current]="current ? 'location' : null"
-      [attr.aria-label]="fog ? '?' : ('battle.rooms.room' | translate: {n: node.id}) + ' ' + label"
-      (click)="approach.emit(node.index)">
-      @if (fog) { ? }
-      @else if (node.boss) {
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
-          <path d="m2 7 7 5 5-9 5 9 7-5-3 13H5Zm3 15h18v3H5Z"/>
-        </svg>
-      } @else if (current) {
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <path d="m16 2 11 26-11-6-11 6Z" stroke="white" stroke-linejoin="round" stroke-width="2" fill="#cefaff"/>
-          <path d="m16 5 8 20-8-5Z" fill="#7bbaff"/>
-        </svg>
-      } @else if (plain) {
-        <span class="room-name">{{ label }}</span>
-      } @else if (node.reward) {
-        <img [src]="icons()[node.reward]" alt=""/>
-      } @else { ✓ }
-      @if (!fog) {
-        <span class="number">#{{ node.id }}</span>
-        @if (current || node.boss || (available && !plain)) {
-          <span class="label">{{ current ? ('battle.rooms.you' | translate) : label }}</span>
+<ro-window class="work-window" [windowTitle]="'battle.rooms.map' | translate" [padded]="false" [closable]="true" (closed)="trip.mapOpen.set(false)">
+  <span roWindowTitleSuffix class="location">{{ (trip.area() ? 'battle.rooms.cave' : 'battle.rooms.field') | translate }}</span>
+  <div class="sheet">
+    <div class="status">
+      <strong>{{ 'battle.rooms.mapFloor' | translate: { n: trip.floor() } }} · {{ 'battle.rooms.room' | translate: { n: trip.route().length } }}</strong>
+      <b class="gold">{{ trip.wallet() }} z</b>
+      <span class="warning">
+        <svg viewBox="0 0 28 26" fill="currentColor" aria-hidden="true"><ellipse cx="5" cy="11" rx="3" ry="4"/><ellipse cx="11" cy="5" rx="3" ry="4"/><ellipse cx="18" cy="5" rx="3" ry="4"/><ellipse cx="24" cy="11" rx="3" ry="4"/><path d="M6 21c0-3 5-10 8-10s9 7 9 10-3 4-6 3c-2-1-4-1-6 0s-5 0-5-3"/></svg>
+        {{ 'battle.rooms.gap' | translate: { n: trip.distance() } }}
+        <small>{{ 'battle.rooms.threat' | translate: { lv: trip.threat() } }}</small>
+      </span>
+    </div>
+    <div class="map" [class.wide]="wide()" [class.cave]="trip.area() === 1">
+      <img class="land" [src]="wide() ? 'room-atlas/riverlands.webp' : 'room-atlas/valley.webp'" alt="" />
+      <div class="mist"></div>
+      <svg class="net" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        @for (edge of edges(); track edge.from.id + '-' + edge.to.id) {
+          <g [attr.data-from]="edge.from.id" [attr.data-to]="edge.to.id" [attr.data-path]="edge.state">
+            <path class="outline" [attr.d]="edge.d" />
+            <path class="line" [attr.d]="edge.d" />
+            @if (edge.state !== 'known') { <path class="glint" [attr.d]="edge.d" /> }
+          </g>
         }
+      </svg>
+      @for (node of nodes(); track node.id) {
+        @let here = node.state === 'current';
+        @let fog = node.state === 'fog';
+        @let next = node.state === 'available';
+        <button class="point" type="button" [class.boss]="node.boss" [class.danger]="node.pursuit"
+          [attr.data-state]="node.state" [attr.data-node]="node.id" [attr.data-reward]="next ? node.reward : null"
+          [style.left.%]="node.x" [style.top.%]="node.y" [disabled]="!next" [attr.aria-current]="here ? 'location' : null"
+          [attr.aria-pressed]="next ? chosen?.id === node.id : null"
+          [attr.aria-label]="fog ? '?' : ((here ? 'battle.rooms.you' : node.title) | translate)"
+          (click)="selected.set(node.id)">
+          <span class="medal">
+            @if (fog) { ? }
+            @else if (here && portrait()) { <img class="portrait" alt="" [src]="portrait()" /> }
+            @else if (node.boss) {
+              <svg viewBox="0 0 36 32" fill="currentColor" aria-hidden="true">
+                <path d="M4 10l8 6L18 5l6 11 8-6-3 14H7zM7 26h22v3H7z"/><circle cx="4" cy="8" r="2.6"/><circle cx="32" cy="4" r="2.6"/><circle cx="18" cy="4" r="2.8"/>
+              </svg>
+            } @else if (node.icon) {
+              <img [src]="icons()[node.icon]" [alt]="node.title | translate" />
+            } @else { <span class="typeword">{{ node.title | translate }}</span> }
+          </span>
+          @if (node.pursuit) {
+            <span data-pursuit>!</span><span class="caption">{{ 'battle.rooms.pursuers' | translate }}</span>
+          } @else if (here || node.boss || (next && node.icon)) {
+            <span class="caption">{{ (here ? 'battle.rooms.you' : node.title) | translate }}</span>
+          } @else if (node.state === 'visited') { <span class="check">✓</span> }
+        </button>
       }
-      @if (node.pursuit) {
-        <span class="enemy" data-pursuit aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
-            <path d="m1 2 5 3 4-2 4 2 5-3-2 11-7 6-7-6ZM4 8l1 4 4-1Zm12 0-5 3 4 1Z" fill-rule="evenodd"/>
-          </svg>
-        </span>
+    </div>
+    <div class="key">
+      @for (id of legend; track id) {
+        <span><img [src]="icons()[id]" alt="" />{{ titleKey(id)! | translate }}</span>
       }
-    </button>
-  }
-</div>
-<div class="status">
-  <span class="danger">{{ 'battle.rooms.gap' | translate: { n: trip.distance() } }} · {{ 'battle.rooms.threat' | translate: { lv: trip.threat() } }}</span>
-</div>
-<p>{{ (open ? trip.exitReady() ? 'battle.rooms.mapSelect' : 'battle.rooms.approach' : 'battle.rooms.mapHint') | translate }}</p>
+    </div>
+    <div class="tray">
+      @if (chosen) {
+        @if (chosen.icon) { <img class="preview" [src]="icons()[chosen.icon]" alt="" /> }
+        <div class="note">
+          <b>{{ chosen.title | translate }}</b>
+          @if (chosen.lane === 2) {
+            <span>{{ (chosen.reward === 'shop' ? 'battle.rooms.shopPrice' : 'battle.rooms.chestPrice') | translate }}</span>
+          }
+          <p [class.warning-text]="chosen.lane === 2 && trip.distance() === 1">{{ hint(chosen) | translate }}</p>
+        </div>
+      }
+      <div class="actions">
+        <button roButton data-close-map type="button" (click)="trip.mapOpen.set(false)">{{ 'battle.rooms.close' | translate }}</button>
+        @if (chosen) {
+          <button roButton variant="primary" type="button" data-route-go [disabled]="!open" (click)="approach.emit(chosen.index)">
+            {{ (open && !trip.exitReady() ? 'battle.rooms.mapCollect' : 'battle.rooms.mapGo') | translate }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</ro-window>

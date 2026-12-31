@@ -57,8 +57,8 @@ export class RoomOverlayComponent {
     freeze: resolveRunItemIconUrl('e_area'),
   };
   protected readonly routeIcons = computed(() => ({
-    shop: this.icon('shop'), chest: this.icon('chest'),
-    skill: this.icon('skill'), boost: this.icon('boost'), gear: this.icon('gear'), material: this.icon('material'),
+    shop: 'hd/skills/v1/mc_vending.webp', chest: this.icon('chest'),
+    skill: 'hd/skills/v1/mg_firebolt.webp', boost: 'hd/skills/v1/mg_energycoat.webp', gear: this.icon('gear'), material: this.icon('material'),
   }));
   protected readonly products = computed<readonly MarketProduct[]>(() => {
     const trip = this.run();
@@ -74,6 +74,12 @@ export class RoomOverlayComponent {
   });
   protected readonly areaName = computed(() => this.run().area() ? 'battle.rooms.cave' : 'battle.rooms.field');
   protected readonly room = computed(() => this.state().roomCombat);
+  protected readonly nearbyPlate = computed(() => {
+    const { roomCombat, player } = this.state();
+    const plate = roomCombat?.plate;
+    if (!plate || plate.used || Math.hypot(player.x - plate.x, player.y - plate.y) > plate.radius * 4) return;
+    return plate;
+  });
   protected readonly hp = computed(() => Math.ceil(Math.max(0, this.state().player.hp)));
   protected readonly roomPicker = computed<PickerView | null>(() => {
     const trip = this.run();

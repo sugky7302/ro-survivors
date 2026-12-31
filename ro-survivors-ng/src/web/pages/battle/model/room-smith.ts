@@ -53,7 +53,7 @@ function singleItem(gear: GearInstance, materials: Record<number, number>, kafra
 /** 管理遠征鐵匠的本區交易。跨區前先套用到未結算的戰利品，成功結算後才可重設。 */
 export class RoomSmith {
   private bankedGear: readonly GearInstance[] = [];
-  private bankedMaterials: Readonly<Record<number, number>> = {};
+  private bankedMaterials: Record<number, number> = {};
   private readonly stock = signal<RoomSmithStock | null>(null);
   private readonly updated = signal<ReadonlyMap<string, GearInstance>>(new Map());
   private readonly spent = signal<Readonly<Record<number, number>>>({});
@@ -95,10 +95,14 @@ export class RoomSmith {
     return this.stock()?.wallet() ?? 0;
   }
 
-  /** 只在原野成功入帳後呼叫，傳入倉庫新編號的裝備與這趟獲得的材料，不接受歷史庫存。 */
+  /** 每層成功入帳後，在重設交易前呼叫一次。以本層精煉結果更新前層庫存，再加入有新編號的獎勵。 */
   captureBanked(gear: readonly GearInstance[], materials: Readonly<Record<number, number>>): void {
-    this.bankedGear = [...gear];
-    this.bankedMaterials = remainingOre(materials, {});
+    const previous = this.apply(this.bankedGear, this.bankedMaterials);
+    this.bankedGear = [...previous.gear, ...gear];
+    this.bankedMaterials = previous.materials;
+    for (const [id, count] of Object.entries(remainingOre(materials, {}))) {
+      this.bankedMaterials[+id] = (this.bankedMaterials[+id] ?? 0) + count;
+    }
   }
 
   /** 每次進店只需提供本區的原始戰利品。前區已結算的物品會一起顯示。 */

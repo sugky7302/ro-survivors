@@ -3,19 +3,12 @@ import { NPC_INTERACTION_DISTANCE, PLAZA_NPCS, PLAZA_START, TRAINING_GROUND_NPC_
 import { plazaRoToWorld, TownEngine } from './town-movement';
 
 describe('npc-registry', () => {
-  it('註冊 11 個 NPC（含訓練場波利）', () => {
-    expect(PLAZA_NPCS).toHaveLength(11);
+  it('廣場保留訓練場波利，不提供武器商人', () => {
+    expect(PLAZA_NPCS).toHaveLength(10);
     expect(plazaNpc('jeweler')).toBeUndefined();
     expect(plazaNpc('special')).toBeUndefined();
     expect(plazaNpc('festival')).toBeUndefined();
-    expect(plazaNpc('armory')).toMatchObject({
-      spriteId: 'npc_weapons',
-      nameKey: 'npc.names.armory',
-      actionKey: 'npc.interact.armory',
-      roX: 362,
-      roZ: 720,
-      direction: 3,
-    });
+    expect(plazaNpc('armory')).toBeUndefined();
     expect(plazaNpc('kafra')).toMatchObject({
       spriteId: 'npc_kafra',
       nameKey: 'npc.names.kafra',

@@ -4,6 +4,7 @@ import { roomFloor, type DungeonLayout } from './room-floor';
 import { roomGateModels } from './room-gates';
 import { roomWarp } from './room-warp';
 import { roomMarket } from './room-market';
+import { healingPlate } from './room-healing-plate';
 import { roomTrees } from './room-trees';
 import { cliffHeight, roomCliffs } from './room-cliffs';
 
@@ -101,6 +102,11 @@ function assemble(layout: DungeonLayout): Parts {
       }
     }
   }
+  // 大房沿整圈山脊均勻取樣，避免樹冠三角形數隨外牆長度增加。
+  if (p.trees.length > 16) {
+    const stride = p.trees.length / 16;
+    p.trees = Array.from({ length: 16 }, (_, i) => p.trees[Math.floor(i * stride)]!);
+  }
   return p;
 }
 
@@ -111,6 +117,7 @@ export class RoomDungeon {
   private open = false;
   private gates?: ReturnType<typeof roomGateModels>;
   private warp?: ReturnType<typeof roomWarp>;
+  private plate?: ReturnType<typeof healingPlate>;
   private openedAt = 0;
 
   /** 掛載房間並借用地圖圖集。生命週期由 BattleViewport 管理，離場不釋放原地圖貼圖。 */
@@ -149,11 +156,16 @@ export class RoomDungeon {
       this.group.add(ground, roomCliffs(room.layout, this.atlas));
       this.mount(assemble(room.layout));
       if (room.shop) this.group.add(roomMarket(room));
+      if (room.plate) {
+        this.plate = healingPlate(room.plate.x - room.centerX, room.plate.y - room.centerY);
+        this.group.add(...this.plate.meshes);
+      }
       this.gates = roomGateModels(room.layout);
       this.warp = roomWarp(room.layout);
       this.group.add(this.gates.frame, this.gates.doors, this.warp);
       this.open = false;
     }
+    if (room.plate) this.plate?.update(room.plate);
     const open = room.cleared && room.kind !== 'boss';
     if (open && !this.open) this.openedAt = visualTimeMs;
     this.open = open;
@@ -177,6 +189,7 @@ export class RoomDungeon {
   private clear(): void {
     this.gates = undefined;
     this.warp = undefined;
+    this.plate = undefined;
     for (const mesh of this.group.children.slice()) {
       if (!(mesh instanceof THREE.Mesh)) continue;
       if (mesh instanceof THREE.InstancedMesh) mesh.dispose();

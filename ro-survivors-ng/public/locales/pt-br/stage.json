@@ -1,5 +1,10 @@
 {
   "rooms": {
+    "closed": "Indisponível",
+    "prerequisite": "Conclua o campo de Prontera para liberar",
+    "floor": "Andar inicial",
+    "setup": "Dificuldade e habilidades",
+    "scaling": "O nível acompanha seu personagem",
     "points": "Pontos de teste {n} / 78",
     "shared": "Os espaços são compartilhados. Cada herói salva sua lista. Alterações gratuitas, sem gastar pontos de conquistas reais.",
     "designated": "Priorizar",

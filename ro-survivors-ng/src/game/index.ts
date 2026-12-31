@@ -56,4 +56,4 @@ export { weaponTiming } from './combat/attack-speed';
 export { expeditionTiming } from './skills/skill-executor';
 export { MageTraining } from './runtime/mage-training';
 
-export type { RoomTrackSkill } from './runtime/room-tracks';
+export { ROOM_MAX_SP, roomSkillSpCost, type RoomTrackSkill } from './runtime/room-tracks';

@@ -6,7 +6,6 @@
 @let cave = trip.area() === 1;
 @let boss = fight?.kind === 'boss';
 @let current = trip.route().length;
-@let canCross = !cave && trip.history()[0]?.victory;
 <header class="hud" [class.covered]="screen === 'summary' || !!roomPicker()">
   <div class="vitals">
     <div class="hud-portrait ro-player-portrait">
@@ -17,10 +16,21 @@
       }
       <span class="hud-lv" data-testid="hud-level">Lv {{ view.player.level }}</span>
     </div>
-    <div><b>{{ view.player.name }}</b><span>{{ areaName() | translate }} · {{ current }}/{{ routeLength }}</span></div>
+    <div class="location">
+      <b>{{ view.player.name }}</b>
+      <span>{{ areaName() | translate }}</span>
+      <span>@if (cave) { · {{ trip.floor() }}F } · {{ current }}/{{ routeLength }}</span>
+    </div>
     <div class="meter health"><i [style.width.%]="100 * view.player.hp / view.player.maxHp"></i>
       <b>{{ hp() }} / {{ view.player.maxHp }} @if (view.player.shield > 0) { +{{ view.player.shield }} }</b>
     </div>
+    @if (view.player.maxSp; as maxSp) {
+      @let sp = view.player.sp ?? 0;
+      <div class="meter mana" role="meter" [attr.aria-label]="'battle.rooms.spLabel' | translate" [attr.aria-valuenow]="sp" [attr.aria-valuemax]="maxSp">
+        <i [style.width.%]="100 * sp / maxSp"></i>
+        <b>{{ 'battle.rooms.spLabel' | translate }} {{ sp }} / {{ maxSp }}</b>
+      </div>
+    }
     <div class="stats"><b>{{ trip.wallet() }} z</b>
       <b class="base-exp">EXP +{{ fight?.baseExpGained ?? 0 }}</b>
       <span [class.urgent]="trip.distance() < 2">{{ 'battle.rooms.gap' | translate: { n: trip.distance() } }}</span>
@@ -61,11 +71,21 @@
     <div class="advice" [class.cave]="cave">
       {{ (cave ? point.inside ? 'battle.rooms.hold' : (boss ? 'battle.rooms.counterSeal' : 'battle.rooms.seal') : (boss ? 'battle.rooms.counterJump' : 'battle.rooms.jump')) | translate }}
     </div>
-  } @else if (view.wave.elapsedMs < 4700 && !cave) {
+  } @else if (view.wave.elapsedMs < 4700 && !cave && !nearbyPlate()) {
     <div class="advice hint">{{ 'battle.rooms.move' | translate }}</div>
   }
 }
 @if ((screen === 'combat' || screen === 'doors') && !trip.smithOpen() && !trip.replacing() && !trip.mapOpen() && view.phase === 'running') {
+  @if (nearbyPlate(); as plate) {
+    @if (!marker()) {
+      <div class="advice healing">
+        {{ (plate.available ? 'battle.rooms.plateHeal' : 'battle.rooms.plateFull') | translate }}
+        @if (plate.available) {
+          <progress [value]="plate.holdMs" [max]="plate.requiredMs" [attr.aria-label]="'battle.rooms.plateHeal' | translate"></progress>
+        }
+      </div>
+    }
+  }
   <section class="supplies" aria-labelledby="room-items-title">
     <strong id="room-items-title">{{ 'battle.rooms.items' | translate }}</strong>
     @for (item of trip.items(); track $index) {
@@ -95,14 +115,8 @@
   </div>
 } @else if (trip.mapOpen()) {
   <div class="shade map-shade">
-    <section class="panel route" role="dialog" aria-modal="true" aria-labelledby="route-title">
-      <h2 id="route-title">
-        {{ 'battle.rooms.map' | translate }} · {{ areaName() | translate }} · {{ current }}/{{ routeLength }}
-        <button type="button" class="close-route" (click)="trip.mapOpen.set(false)" [attr.aria-label]="'battle.rooms.close' | translate">×</button>
-      </h2>
-      <app-room-route-map [run]="trip" [icons]="routeIcons()" (approach)="approach.emit($event)" />
-      <button roButton variant="primary" type="button" data-close-map (click)="trip.mapOpen.set(false)">{{ 'battle.rooms.close' | translate }}</button>
-    </section>
+    <app-room-route-map [run]="trip" [portrait]="portraitUrl()" [icons]="routeIcons()" (approach)="approach.emit($event)"
+      role="dialog" aria-modal="true" [attr.aria-label]="'battle.rooms.map' | translate" />
   </div>
 } @else if (view.phase === 'paused') {
   <div class="shade"><section class="panel short">
@@ -127,7 +141,7 @@
       }
     </ng-container>
   </level-up-picker>
-} @else if (screen !== 'combat' && screen !== 'leaving') {
+} @else if (screen !== 'combat' && screen !== 'leaving' && screen !== 'summary') {
   <div class="shade">
     <section class="panel" [attr.data-room-screen]="screen">
       @switch (trip.replacing() ? 'choose' : screen) {
@@ -181,27 +195,8 @@
         @case ('checkpoint') {
           <h2>{{ 'battle.rooms.areaClear' | translate }}</h2>
           <div class="body">
-            <p>{{ (cave ? 'battle.rooms.final' : 'battle.rooms.bank') | translate }}</p>
+            <p>{{ (cave && trip.floor() === 5 ? 'battle.rooms.final' : 'battle.rooms.bank') | translate }}</p>
             <button roButton variant="primary" type="button" data-settle (click)="finish.emit()">{{ 'battle.rooms.settle' | translate }}</button>
-          </div>
-        }
-        @case ('summary') {
-          <h2>{{ (canCross ? 'battle.rooms.areaClear' : view.summary?.victory ? 'battle.rooms.complete' : 'battle.rooms.fallen') | translate }}</h2>
-          <div class="body results">
-            @for (row of trip.history(); track row.stage) {
-              <div class="ledger">
-                <strong>{{ (row.stage === 'prontera' ? 'battle.rooms.field' : 'battle.rooms.cave') | translate }}</strong>
-                <b>{{ (row.victory ? 'battle.rooms.saved' : 'battle.rooms.kept') | translate }}</b>
-                <span>EXP +{{ row.exp }}</span><span>+{{ row.gold }} z</span>
-                <span>{{ 'battle.rooms.kills' | translate: {n: row.kills} }}</span>
-                <span>{{ 'battle.rooms.loot' | translate: {g: row.gear, c: row.cards} }}</span>
-                @if (row.shards) { <span>{{ 'battle.rooms.shards' | translate: {n: row.shards} }}</span> }
-              </div>
-            }
-            @if (!view.summary?.victory) { <p>{{ 'battle.rooms.loss' | translate }}</p> }
-            <button roButton variant="primary" type="button" data-room-return (click)="finish.emit()">
-              {{ (canCross ? 'battle.rooms.toCave' : 'battle.returnToTown') | translate }}
-            </button>
           </div>
         }
       }

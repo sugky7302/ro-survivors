@@ -68,6 +68,7 @@ export class RoomTracksComponent {
   readonly changed = output<void>();
   protected readonly fusionAllowed = computed(() => this.canFuse() && this.tracks().canFuse());
   protected readonly cells = computed(() => this.rows().map(trackCells));
+  protected readonly reserves = [0, 25, 50, 75];
   protected readonly slots = [1, 2, 3, 4, 5, 6];
   protected readonly open = signal(false);
   protected readonly selected = signal<number[]>([]);
@@ -92,7 +93,7 @@ export class RoomTracksComponent {
           result.set(card.uid, live ? roomSkillTooltip(live, row, index, (key, args) => this.i18n.t(key, args)) : fallback);
           return;
         }
-        const { bonus, cooldown } = roomBoostEffect(card);
+        const { bonus, cooldown, sp } = roomBoostEffect(card);
         result.set(card.uid, {
           id: 'room-boost:' + card.id, nameKey: card.name, level: card.level, icon,
           categoryKey: inactive ?? 'skill.tooltip.history',
@@ -100,6 +101,7 @@ export class RoomTracksComponent {
           rows: [
             ...(bonus ? [{ label: card.name, value: '+' + bonus + (card.id === 'giant' ? '%' : '') }] : []),
             ...(cooldown ? [{ label: 'battle.ui.cooldown', value: (cooldown > 0 ? '+' : '') + cooldown + '%' }] : []),
+            ...(sp ? [{ label: 'skill.roomTracks.costSp', value: '+' + sp + ' SP' }] : []),
           ],
         });
       });
@@ -332,6 +334,11 @@ export class RoomTracksComponent {
     else if (this.fusionAllowed() && card.kind === 'boost' && card.id === first?.id && first.level === card.level &&
       card.level < 5 && ids.length < 3) this.selected.set([...ids, card.uid]);
     else this.selected.set([card.uid]);
+  }
+
+  /** 只有軌道保留量實際改變時才同步戰鬥，保留目前選卡。 */
+  protected setReserve(row: number, percent: number): void {
+    if (this.tracks().setReserve(row, percent)) this.changed.emit();
   }
 
   /** 再次驗證三張卡仍存在，避免選取後配置已改變。 */

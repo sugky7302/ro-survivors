@@ -86,3 +86,23 @@ it('跨角色共用試玩格數，免費調整保留指定順序，已指定的�
   expect(fixture.componentInstance.character().expedition).toMatchObject({ designated: ['firebolt'], banished: ['lightning'] });
   expect(values.get(ACHIEVEMENT_STORAGE_KEY)).toBe(balance);
 });
+
+it('斐揚需先通關原野，未開放地點即使有紀錄也不能出發', () => {
+  const { fixture, root, click, show, initial } = captain();
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  click('[data-location=payon_cave]');
+  click('[data-action=confirm]');
+  expect(launch).not.toHaveBeenCalled();
+  show({ ...initial, stagesCleared: ['prontera', 'sewer'] });
+  expect(root.querySelectorAll('[data-floor]')).toHaveLength(5);
+  click('[data-floor="5"]');
+  click('[data-action=confirm]');
+  expect(launch).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'payon_cave', roomFloor: 5 }));
+  click('[data-location=sewer]');
+  click('[data-action=confirm]');
+  expect(launch).toHaveBeenCalledTimes(1);
+  click('[data-location=prontera_field]');
+  click('[data-action=confirm]');
+  expect(launch).toHaveBeenLastCalledWith(expect.objectContaining({ stageId: 'prontera', roomFloor: 1 }));
+});

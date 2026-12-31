@@ -2,7 +2,7 @@ import { computed, signal } from '@angular/core';
 import { rollFieldGear, type BattleState, type BattleSummary } from '@game/stages';
 import type { GearInstance } from '@game/inventory';
 import { getEquipmentById } from '@game/equipment';
-import { ROOM_ROUTES, ROUTE_LENGTH, routeDoors, type RouteReward } from './room-route';
+import { ROOM_ROUTES, ROUTE_LENGTH, floorNodes, routeDoors, type RouteNode, type RouteReward } from './room-route';
 import type { Character } from '@game/characters';
 import { RoomSmith } from './room-smith';
 import { nearbyChest, portalTargets } from './room-portals';
@@ -31,8 +31,9 @@ export interface RoomEncounter {
   readonly index: number;
   readonly threat: number;
 }
-/** 只供房間制結算顯示，不保存戰場實例。 */
+/** 只供房間制逐層結算顯示，不保存戰場實例。 */
 export interface RoomResult {
+  readonly floor: number;
   readonly stage: string;
   readonly victory: boolean;
   readonly exp: number;
@@ -75,20 +76,26 @@ export function roomSettlement(source: BattleSummary, balance: number, prizes: r
   };
 }
 
-/** 記錄同一趟兩關的選路與軌道。換地圖時只重置本區計數，離開戰鬥頁後釋放。 */
+/** 記錄同一趟遠征的選路與軌道。換地圖時只重置本區計數，離開戰鬥頁後釋放。 */
 export class RoomExpedition {
   readonly screen = signal<RoomScreen>('combat');
   readonly mapOpen = signal(false);
   readonly threat = signal(1);
   readonly distance = signal(2);
   readonly area = signal<0 | 1>(0);
+  readonly floor = signal(1);
   readonly cleared = signal(0);
   readonly chestVisible = signal(false);
   readonly exitReady = signal(false);
   readonly shopping = signal(false);
   readonly smith = new RoomSmith();
   readonly smithOpen = signal(false);
-  private readonly shopBranch = signal(0);
+  private readonly branch = signal(false);
+  private readonly seed = signal(0);
+  readonly routeSeed = this.seed.asReadonly();
+  readonly nodes = computed(() => floorNodes(this.area(), this.routeSeed()));
+  private readonly historyIds = signal<readonly number[]>([1]);
+  readonly pathHistory = this.historyIds.asReadonly();
   private landingAt = 0;
   private exits: ReturnType<typeof portalTargets> = [];
   readonly items = signal<readonly (RoomItem | null)[]>(['heal', 'freeze']);
@@ -97,7 +104,18 @@ export class RoomExpedition {
   readonly choices = signal<readonly RoomChoice[]>([]);
   readonly history = signal<readonly RoomResult[]>([]);
   readonly route = signal<readonly number[]>([ROOM_ROUTES[0][0].id]);
-  readonly doors = computed(() => routeDoors(this.area(), this.route().at(-1)!, this.treasures[this.area()], this.shopBranch()));
+  readonly doors = computed(() => this.knownDoors(this.route().at(-1)!));
+
+  /** 還原已走訪節點的出口。支路只能接回進入前的兩個免費選項。 */
+  knownDoors(id: number): readonly RouteNode[] {
+    const path = this.pathHistory();
+    const index = path.indexOf(id);
+    if (index < 0) return [];
+    const side = this.nodes().find(node => node.id === id)?.lane === 2;
+    const doors = routeDoors(this.nodes(), side ? path[index - 1] : id, this.routeSeed());
+    return side ? doors.slice(0, 2) : doors;
+  }
+
   readonly full = signal(false);
   // 怪物掉落已由戰鬥結算入帳，只記錄商店和寶箱支出，避免重複入帳。
   readonly balance = signal(0);
@@ -110,13 +128,22 @@ export class RoomExpedition {
   readonly prizes: RoomChoice[] = [];
 
   private pendingPursuit = false;
-  private readonly treasures: readonly number[];
+  /** 只在開始新樓層時重抽路線，保留跨層的追兵距離與威脅。 */
+  private rollFloor(): void {
+    this.seed.set(this.random());
+    this.historyIds.set([1]);
+    this.branch.set(false);
+  }
 
-  /** 每區隨機一處付費寶箱門，保證兩張地圖都能遇到商人與寶箱。 */
+  /** 從指定樓層建立路線，未指定時從原野起步。 */
   constructor(pool: readonly string[], loadout: { designated: readonly string[]; banished: readonly string[] },
-    private readonly random: () => number = Math.random) {
+    private readonly random: () => number = Math.random, start?: { area: 0 | 1; floor: number }) {
+    if (start) {
+      this.area.set(start.area);
+      this.floor.set(start.area && Number.isInteger(start.floor) && start.floor >= 1 && start.floor <= 5 ? start.floor : 1);
+    }
     this.tracks = new RoomTracks(pool, loadout, this.shopping);
-    this.treasures = [1 + Math.floor(random() * (ROUTE_LENGTH - 2)), 1 + Math.floor(random() * (ROUTE_LENGTH - 2))];
+    this.rollFloor();
   }
 
   /** 變更主要畫面時離開地圖，避免舊路線覆蓋新房間。 */
@@ -164,7 +191,7 @@ export class RoomExpedition {
     this.drops.set(state.loot.zeny);
     const room = state.roomCombat;
     if (!room?.cleared || state.summary) return;
-    if (this.screen() === 'doors' && room.kind === 'fight' && room.index + 1 === this.cleared()) {
+    if (this.screen() === 'doors' && room.kind === 'fight' && room.index + (this.branch() ? 0 : 1) === this.cleared()) {
       return this.approach(state);
     }
     if (this.screen() !== 'combat') return;
@@ -181,7 +208,8 @@ export class RoomExpedition {
       this.afterBoss();
       return;
     }
-    this.cleared.set(room.index + 1);
+    if (!!room.shop !== (this.reward() === 'shop')) return;
+    if (!this.branch()) this.cleared.set(room.index + 1);
     this.exits = portalTargets(room);
     if (room.shop) {
       this.shopping.set(true);
@@ -211,8 +239,10 @@ export class RoomExpedition {
     this.shopping.set(false);
     this.purchased.set(new Set());
     this.smith.close();
-    if (reward === 'shop') this.shopBranch.set(this.random());
-    this.route.update(path => [...path, door.id]);
+    // 支線暫佔同一深度。合流時替換暫存的節點，主線進度只計算一次。
+    this.route.update(path => [...(this.branch() ? path.slice(0, -1) : path), door.id]);
+    this.historyIds.update(path => [...path, door.id]);
+    this.branch.set(reward === 'shop' || reward === 'chest');
     this.exitReady.set(false);
     this.exits = [];
     this.choices.set([]);
@@ -266,7 +296,7 @@ export class RoomExpedition {
     } else if (reward === 'gear') {
       // 依區域裝備池給出三件可辨識的實物。選取後直到本關結算才入庫。
       choices = (this.area() ? [2305, 2404, 2502] : [2102, 2262, 2301]).filter(id => getEquipmentById(id)).map(id => ({
-        equipment: rollFieldGear(`room-${this.area()}-${this.cleared()}-${id}`, id, this.area() ? 2 : 1, 1, 1, 0, this.random), cost: 0,
+        equipment: rollFieldGear(`room-${this.area()}-${this.floor()}-${this.cleared()}-${id}`, id, this.area() ? 2 : 1, 1, 1, 0, this.random), cost: 0,
       }));
     } else if (reward === 'material') {
       choices = (['str', 'dex', 'int'] as const).map(material => ({ material, cost: 0 }));
@@ -350,11 +380,12 @@ export class RoomExpedition {
     if (apply(item)) this.items.update(items => items.map((it, i) => i === slot ? null : it));
   }
 
-  /** 正式結算成功後追加紀錄。第一區勝利只保留至下一區，不提供中途回城。 */
+  /** 正式結算成功後追加紀錄。同一樓層不能重複入帳。 */
   settle(summary: BattleSummary): void {
-    if (this.history().some(r => r.stage === summary.stageId)) return;
+    if (this.screen() === 'leaving' || (summary.victory && this.screen() !== 'checkpoint')) return;
+    if (this.history().some(r => r.stage === summary.stageId && r.floor === this.floor())) return;
     this.history.update(rows => [...rows, {
-      stage: summary.stageId, victory: summary.victory, exp: summary.baseExpGained, gold: summary.zenyEarned,
+      stage: summary.stageId, floor: this.floor(), victory: summary.victory, exp: summary.baseExpGained, gold: summary.zenyEarned,
       shards: Object.values(summary.fieldRewards?.affixShards ?? {}).reduce((a, b) => a + b, 0),
       gear: summary.lootGear.length, cards: summary.lootCards.length, kills: summary.kills,
     }]);
@@ -362,15 +393,23 @@ export class RoomExpedition {
     this.transition('summary');
   }
 
-  /** 只允許成功結算原野後前往斐揚。跨關不清除軌道、兩格補給和追兵距離。 */
+  /** 擊敗本層頭目並成功寫入獎勵後，才可前往下一個已開放樓層。 */
+  canCross(): boolean {
+    return this.screen() === 'summary' && !!this.history().at(-1)?.victory && (!this.area() || this.floor() < 5);
+  }
+
+  /** 原野接斐揚一樓，洞穴依序下樓。軌道、道具及追兵狀態沿用，當層獎勵重新累計。 */
   cross(): boolean {
-    if (this.area() || this.screen() !== 'summary' || !this.history()[0]?.victory) return false;
+    if (!this.canCross()) return false;
+    this.floor.set(this.area() ? this.floor()+1 : 1);
     this.smith.reset();
     this.shopping.set(false);
     this.purchased.set(new Set());
     this.area.set(1);
+    this.rollFloor();
     this.transition('leaving');
     this.cleared.set(0);
+    this.pendingPursuit = false;
     this.balance.set(0);
     this.drops.set(0);
     this.reward.set(ROOM_REWARDS[0]);

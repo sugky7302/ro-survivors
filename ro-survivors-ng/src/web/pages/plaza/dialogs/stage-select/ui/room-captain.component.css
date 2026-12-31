@@ -41,7 +41,7 @@ article { display: grid; grid-template-rows: 1fr auto; gap: 7px; padding: 8px; }
 article b { display: flex; align-items: center; gap: 8px; min-height: 29px; overflow-wrap: anywhere; }
 article img { width: 29px; height: 29px; object-fit: contain; image-rendering: pixelated; }
 button { min-height: 44px; }
-.captain-layout button {
+.captain-layout button, .switches button {
   background: var(--ro-panel);
   color: var(--ro-text);
   border: 1px solid var(--ro-line);
@@ -84,4 +84,23 @@ footer button { min-width: 110px; }
 }
 @media (max-width: 435px) {
   .skill-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.captain-layout[hidden] { display: none; }
+.switches, .destination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+nav { margin-bottom: 8px; }
+nav button { flex: 1; }
+.destination { margin: 8px 0; min-height: 44px; }
+.destination b { color: var(--ro-muted); }
+.destination .switches { margin-inline-start: auto; }
+.destination button { min-width: 40px; }
+ro-world-map { height: clamp(300px, calc(100dvh / var(--ui) - 285px), 540px); }
+@media (max-width: 530px) {
+  ro-world-map { height: auto; --compact-map-height: clamp(175px, 55vw, 240px); }
+  footer button { min-width: 0; flex: 1; }
+  .destination .switches { margin-inline-start: 0; }
 }

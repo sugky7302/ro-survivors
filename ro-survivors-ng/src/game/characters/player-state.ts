@@ -64,6 +64,9 @@ export interface BattlePlayerState {
   readonly radius: number;
   readonly hp: number;
   readonly maxHp: number;
+  /** 房間制各軌道可共用的整數 SP。一般模式不提供此欄。 */
+  readonly sp?: number;
+  readonly maxSp?: number;
   readonly shield: number;
   /** 盾值中由鐵壁提供的部分。一般護盾的球罩不呈現這部分。 */
   readonly ironwallShield?: number;

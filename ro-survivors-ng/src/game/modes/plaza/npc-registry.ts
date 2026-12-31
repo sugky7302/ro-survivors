@@ -39,7 +39,6 @@ export const PLAZA_NPCS: readonly PlazaNpc[] = [
   { id: 'librarian', spriteId: 'npc_librarian', nameKey: 'npc.names.librarian', actionKey: 'npc.interact.librarian', roX: -211, roZ: 910, direction: 0 },
   { id: 'chronicle', spriteId: 'npc_minister', nameKey: 'npc.names.chronicle', actionKey: 'npc.interact.chronicle', roX: -153, roZ: 384, direction: 6 },
   { id: 'tower', spriteId: 'npc_tower', nameKey: 'npc.names.tower', actionKey: 'npc.interact.tower', roX: -652, roZ: 408, direction: 7 },
-  { id: 'armory', spriteId: 'npc_weapons', nameKey: 'npc.names.armory', actionKey: 'npc.interact.armory', roX: 362, roZ: 720, direction: 3 },
   { id: 'kafra', spriteId: 'npc_kafra', nameKey: 'npc.names.kafra', actionKey: 'npc.interact.kafra', roX: -362, roZ: 720, direction: 5 },
   { id: TRAINING_GROUND_NPC_ID, spriteId: 'poring', nameKey: 'npc.names.trainingGround', actionKey: 'npc.interact.trainingGround', roX: -48, roZ: 164, direction: 0 },
 ];

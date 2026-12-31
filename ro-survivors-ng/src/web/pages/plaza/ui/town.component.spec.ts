@@ -192,7 +192,7 @@ describe('TownComponent', () => {
     fixture.componentRef.setInput('southGate', true);
     expect(town['stash']().kafra).toBe(700);
     for (const [id, window] of [
-      ['captain', 'stages'], ['armory', 'armory'], ['vendor', 'shop'], ['smith', 'smith'],
+      ['captain', 'stages'], ['vendor', 'shop'], ['smith', 'smith'],
       ['petkeeper', 'petkeeper'], ['stylist', 'cosmetics'],
       ['librarian', 'wiki'], ['chronicle', 'achievements'], ['kafra', 'presets'],
     ]) {
@@ -200,6 +200,8 @@ describe('TownComponent', () => {
       expect(town['activeWindow']()).toBe(window);
       town['closeWindow']();
     }
+    town['interactNpc']('armory');
+    expect(town['activeWindow']()).toBeNull();
     town['interactNpc']('jeweler');
     expect(town['activeWindow']()).toBeNull();
     town['interactNpc']('tower');

@@ -143,7 +143,7 @@ describe('ArmoryDialogComponent 與廣場接線', () => {
     expect(buyBtn.disabled).toBe(true);
   });
 
-  it('TownComponent 互動 armory 開啟武器商視窗，購買後寫入倉庫並播放音效', () => {
+  it('城鎮不再提供武器商人，殘留互動不能開窗、扣款或播放購買音效', () => {
     const hero = makeChar({ id: 'town-armory', job: 'swordsman' });
     const storage = createBrowserStorage(() => sessionStorage);
     storage.write(CHARACTER_STORAGE_KEY, JSON.stringify([hero]));
@@ -164,16 +164,10 @@ describe('ArmoryDialogComponent 與廣場接線', () => {
     const fixture = TestBed.createComponent(TownComponent);
     const town = fixture.componentInstance;
     town['interactNpc']('armory');
-    expect(town['activeWindow']()).toBe('armory');
-
-    const res = buyArmoryStarterWeapon(town['stash'](), town['activeCharacter']()!, 1101, 'bought-1');
-    expect(res.ok).toBe(true);
-    if (!res.ok) return;
-    town['onArmoryPurchased'](res.stash);
-
-    expect(playUi).toHaveBeenCalled();
+    expect(town['activeWindow']()).toBeNull();
+    expect(playUi).not.toHaveBeenCalled();
     const persisted = readAccountStash(storage, [hero]);
-    expect(persisted.kafra).toBe(60);
-    expect(persisted.inventory.some((g) => g.uid === 'bought-1' && g.itemId === 1101 && g.owner === hero.id && g.isNew)).toBe(true);
+    expect(persisted.kafra).toBe(120);
+    expect(persisted.inventory).toHaveLength(0);
   });
 });

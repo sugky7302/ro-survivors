@@ -1,6 +1,7 @@
+import { advanceRoomPlate } from './room-plate';
 import { roomPractices } from './room-practice';
 import { advanceRoom, checkRoomClear } from './room-combat';
-import { interruptRoomCasts, tickRoomTracks } from './room-tracks';
+import { interruptRoomCasts, regenerateRoomSp, tickRoomTracks } from './room-tracks';
 import { demonstrateKnightTalent } from './battle-knight-trial';
 import { advanceWizardTalent } from './battle-wizard-talents';
 import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
@@ -34,7 +35,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStep = AssassinBattleHost & Pick<BattleSimulationContext,
-  | 'roomCombat' | 'zones' | 'skillDash' | 'vendingMachines' | 'moving' | 'playerVx' | 'playerVy'
+  | 'roomCombat' | 'hp' | 'seed' | 'zones' | 'skillDash' | 'vendingMachines' | 'moving' | 'playerVx' | 'playerVy'
   | 'canTargetMonster' | 'findEnemiesInRadius' | 'findSkillEnemyById' | 'dealSkillDamage'
   | 'training' | 'monstersById' | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
   | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
@@ -43,7 +44,7 @@ type BattleStep = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'runItemSlots' | 'combo' | 'config' | 'countBossMinions' | 'dead' | 'deathTimerMs' | 'derived' | 'difficulty'
   | 'dueActions' | 'mirrorImage' | 'elapsedMs' | 'emitShake' | 'endless' | 'events' | 'expandedContent' | 'facingX'
   | 'facingY' | 'findBossMinion' | 'finishBattle' | 'flushScheduledActions' | 'getBuffSnapshot'
-  | 'getChestCost' | 'getPlayerStatusModifiers' | 'getState' | 'hitFlashMs' | 'hurtPlayer' | 'invulnMs'
+  | 'getChestCost' | 'getPlayerStatusModifiers' | 'getState' | 'healPlayer' | 'hitFlashMs' | 'hurtPlayer' | 'invulnMs'
   | 'killMonster' | 'mapBounds' | 'monsterNavigation' | 'monsters' | 'nextEntityId' | 'openBankedPicker'
   | 'overflowRules' | 'phase' | 'pickups' | 'playerX' | 'playerY' | 'projectiles' | 'recomputeStats'
   | 'removeDeadMonsters' | 'resolveAutomaticPicker' | 'resolvePlayerPosition' | 'rng' | 'scheduled'
@@ -102,6 +103,8 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     store.view.shop = practice.view;
     return;
   }
+
+  if (this.roomCombat) regenerateRoomSp(this.skills, clampedDtMs);
 
   // 2. 推進場內計時與排程動作
   this.coldBoltIceHitEmitted = false;
@@ -163,9 +166,10 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     this.recomputeStats(false);
   }
 
-  // 清房後可依點地路徑走向門前。時鐘與冷卻照常推進，不觸發戰鬥、補給或第二次結算。
+  // 清房後可依點地路徑走向門前。時鐘與冷卻照常推進，可啟動石板，不觸發戰鬥或第二次結算。
   if (clearedRoom) {
     this.updatePlayerMovement(clampedDtSec, input, buffSnap);
+    if (store?.view.plate) advanceRoomPlate(this, store.view, clampedDtMs);
     const skillHost = this.buildSkillHost(buffSnap);
     tickRoomTracks(this.skills, clampedDtMs, skillHost, 'silenced', () => false);
     if (this.battlePet) {
@@ -190,6 +194,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
 
   // 5. 再生（持續再生、靜止／移動再生、每 5 秒 regen5）
   this.updatePlayerRegen(clampedDtSec, buffSnap, playerStatusMods);
+  if (store?.view.plate) advanceRoomPlate(this, store.view, clampedDtMs);
 
   // 6. 連擊倒數
 

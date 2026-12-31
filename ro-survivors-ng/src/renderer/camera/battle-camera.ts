@@ -333,14 +333,19 @@ export class BattleCamera {
       const across = Math.abs(dz) * halfX + Math.abs(dx) * halfZ;
       const along = Math.abs(dx) * halfX + Math.abs(dz) * halfZ;
       const slope = Math.tan(fov * Math.PI / 360);
-      const span = across * height / (width * 0.93);
+      // 大地圖維持原本 17×19 格的近景尺度。縮小時逐漸納入實際房寬，避免整趟角色過小。
+      const close = rows[0]!.length >= 32 ? THREE.MathUtils.smoothstep(zoom, 0, ROOM_DEFAULT_ZOOM) : 0;
+      const horizontalSpan = THREE.MathUtils.lerp(across, 8.5 * tileSize, close);
+      const depthSpan = THREE.MathUtils.lerp(along, 9.5 * tileSize, close);
+      const span = horizontalSpan * height / (width * 0.93);
       const travel = Math.max(0, along - span * 0.69 / Math.sin(pitch));
       // 最靠近鏡頭的牆頂會因透視放大。計入最大捲動距離及門楣高度後才套用手動縮放。
-      const clearance = (along + travel) * Math.cos(pitch) + 2.25 * tileSize * Math.sin(pitch);
+      const nearTravel = Math.max(0, depthSpan - span * 0.69 / Math.sin(pitch));
+      const clearance = (depthSpan + nearTravel) * Math.cos(pitch) + 2.25 * tileSize * Math.sin(pitch);
       orbit = (span / slope + clearance) / Math.pow(2.6, zoom);
       const playerDepth = (targetX - room.centerX) * dx + (targetZ - room.centerY) * dz;
       let pan = Math.max(-travel, Math.min(travel, playerDepth));
-      let follow = Math.min(1, 2 * zoom);
+      let follow = Math.min(1, Math.max(2 * zoom, .9 * close));
       if (doors && playerDepth < 0) {
         // 距離寶箱四格內才漸漸回到房間中線。保留玩家的縮放目標，走離後自動恢復。
         const tilesToChest = (playerDepth + halfZ) / tileSize - 1.5;

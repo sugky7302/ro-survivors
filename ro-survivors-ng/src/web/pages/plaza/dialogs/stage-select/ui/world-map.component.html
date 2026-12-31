@@ -22,6 +22,7 @@
           <span class="pin-details" aria-hidden="true">
             @if (!target.status.canEnter) {
               <i></i>
+              @if (closedLabel()) { {{ state }} }
             } @else if (target.status.cleared) { ✓ }
             {{ target.levels }}
             @if (badges().get(entry.entryId); as badge) { <small class="goal-badge">{{ badge }}</small> }

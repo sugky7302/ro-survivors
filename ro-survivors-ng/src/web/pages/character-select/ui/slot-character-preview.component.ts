@@ -39,6 +39,7 @@ import {
       display: block;
       max-width: var(--slot-preview-max-width, 100%);
       max-height: 100%;
+      aspect-ratio: 90 / 105;
       width: auto;
       height: var(--slot-preview-size, auto);
       object-fit: contain;

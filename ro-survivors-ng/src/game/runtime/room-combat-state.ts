@@ -28,6 +28,18 @@ export interface RoomShopState {
   readonly dps: number;
 }
 
+/** 側室補給石板的世界位置與站定進度。啟動後保留已使用狀態到離房。 */
+export interface RoomPlateState {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly holdMs: number;
+  readonly requiredMs: number;
+  readonly used: boolean;
+  /** 只在角色受傷且補給尚未領取時點亮。 */
+  readonly available: boolean;
+}
+
 /** 提供房間 HUD 的世界座標與戰況。剩餘數量包含尚未登場的波次。 */
 export interface RoomCombatState {
   kind: 'fight' | 'pursuit' | 'boss';
@@ -41,6 +53,7 @@ export interface RoomCombatState {
   remaining: number;
   /** 商店為已開門的一般房，沒有正式魔物或清房獎勵。 */
   shop?: RoomShopState;
+  plate?: RoomPlateState;
   /** 自進入本區起已擊殺取得的角色 Base EXP。未扣除死亡損失，與局內等級經驗分開。 */
   readonly baseExpGained?: number;
   bossId?: string;

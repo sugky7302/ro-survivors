@@ -67,7 +67,7 @@ button { font: inherit; cursor: pointer; }
 }
 
 @container (max-width: 440px) {
-  .viewport { flex: none; height: clamp(122px, 35vw, 154px); }
+  .viewport { flex: none; height: var(--compact-map-height, clamp(122px, 35vw, 154px)); }
   .pin { width: 22px; height: 22px; min-height: 0; min-width: 0; border-radius: 50%; padding: 0; }
   .pin-index { display: block; }
   .pin-label, .pin-details { display: none; }
