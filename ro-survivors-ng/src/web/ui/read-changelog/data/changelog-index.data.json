@@ -1,8 +1,9 @@
 {
   "$schema": "./changelog-index.schema.json",
   "$source": "NG：重寫分支的Git歷史及docs/versioning/PLAN.md。",
-  "revision": "ng-0.6.0",
+  "revision": "ng-0.7.0",
   "ng": [
+    "v0p7p0",
     "v0p6p0",
     "v0p5p0",
     "v0p4p0",

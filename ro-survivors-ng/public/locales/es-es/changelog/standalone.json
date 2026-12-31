@@ -1,6 +1,26 @@
 {
   "heading": "Novedades de la versión",
   "ngReleases": {
+    "v0p7p0": {
+      "version": "0.7.0",
+      "date": "31 de diciembre de 2026",
+      "changes": {
+        "1": "[Nuevo] La prueba de expediciones por salas empieza en el Campo de Prontera. Complétalo para elegir uno de los cinco pisos de la Cueva de Payon. Los enemigos se ajustan a tu nivel. El progreso de prueba se guarda por separado.",
+        "2": "[Nuevo] Cada piso tiene cuatro salas de combate y un jefe. Pulsa M o toca el mapa para ver las rutas aleatorias, los premios cercanos y el jefe. Los círculos rojos marcan a los perseguidores. Lucharás contra ellos cada dos desvíos.",
+        "3": "[Cambio] Las salas básicas miden 24×24 casillas. Hay salas amplias, puentes, trampas y placas curativas. Cada combate normal tiene 50 enemigos en oleadas crecientes de hasta nueve. Suele durar un minuto. Si terminas antes, puedes avanzar.",
+        "4": "[Nuevo] Prioriza hasta tres habilidades y descarta hasta cinco. Deben quedar al menos cinco. El primer cofre siempre ofrece habilidades. Acércate al cofre para elegir una de tres recompensas. Las puertas indican el premio de la próxima sala.",
+        "5": "[Nuevo] Las habilidades y mejoras comparten espacios. Mantén pulsado y arrastra para intercambiar cartas. Las mejoras afectan a las habilidades de la derecha. Derrota al jefe para elegir una de tres ampliaciones y despertar habilidades de nivel 5.",
+        "6": "[Nuevo] Las pistas comparten 100 SP y recuperan 6 SP por segundo. Puedes reservar SP por pista. La ficha muestra el coste total con mejoras. Las casillas muestran la cuenta atrás y parpadean al estar listas. Puedes usar dos consumibles manualmente.",
+        "7": "[Nuevo] Compra varios productos por tienda, una vez cada uno. Refina el equipo de la expedición, prueba ataques en un muñeco o fusiona tres mejoras iguales del mismo rango. Entrar en una sala rara cuesta 10 z. Gana y elige una de tres mejoras poco comunes.",
+        "8": "[Cambio] Cada baja suma EXP base al instante. Los enemigos comunes tienen un 15% de probabilidad de soltar Zeny. Los élites y jefes siempre lo sueltan. Ya no hay Zeny fijo por sala. El resumen muestra equipo, cartas y estadísticas. Morir no afecta a pisos ya liquidados.",
+        "9": "[Cambio] Elige Normal, Difícil, Pesadilla o Infierno. Infierno conserva el antiguo nivel 6 y sus pactos. Todo refinado de armadura usa Elunium. Busca el hongo linterna en el Bosque de Payon.",
+        "10": "[Mejora] Renovamos la portada, la selección de personaje, las partidas guardadas y el capitán de expedición. La ciudad ofrece accesos al personaje y la enciclopedia. Actualizamos mascotas, logros, la tienda de minerales y la Torre Infinita. Repón materiales en la forja y ajusta la velocidad de las repeticiones.",
+        "11": "[Mejora] Consulta el efecto de asignar puntos y el aporte de LUK a las recompensas. Ajustamos el límite de hallazgo de equipo, los talentos de clase, las configuraciones y la simulación de la enciclopedia. Corregimos la curación de Kaahi tras recibir daño.",
+        "12": "[Mejora] Renovamos el arte de personajes y los iconos de equipo, habilidades, talentos y objetos. Actualizamos los efectos de Golpe de escudo, Perforar, Golpe de pólvora, Asesino y Mago. El sonido coincide con el impacto. El botín aparece cuando cae el enemigo.",
+        "13": "[Mejora] Reorganizamos los controles, el mapa y las cartas en móviles. La cabecera ocupa menos espacio en tabletas. Mejoramos las barras de vida y las cifras de daño. Pulsa Esc para pausar en PC. En las salas puedes ajustar imagen y sonido desde la pausa.",
+        "14": "[Arreglo] Consultar una zona bloqueada ya no impide salir desde Dificultad y habilidades. Corregimos el arrastre táctil, el espacio vacío en Apariencia, la creación de personajes en red local, los bloqueos al recibir botín y la pérdida de sonido al pulsar M o regresar al juego."
+      }
+    },
     "v0p6p0": {
       "version": "0.6.0",
       "date": "25 de diciembre de 2026",
