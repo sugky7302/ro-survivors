@@ -77,18 +77,24 @@ export class RoomOverlayComponent {
   });
   protected readonly areaName = computed(() => this.run().area() ? 'battle.rooms.cave' : 'battle.rooms.field');
   protected readonly room = computed(() => this.state().roomCombat);
-  /** 沿用戰鬥列的名稱與圖示。倒數直接取本幀快照，暫停、續期及提前解除都不依賴網頁時鐘。 */
-  protected readonly debuffs = computed(() => {
+  /** 從目前戰鬥快照讀取限時狀態。清房只清除異常，仍有效的增益會跟著玩家過門。 */
+  protected readonly timedStatuses = computed(() => {
     const player = this.state().player;
-    if (player.dead || this.room()?.cleared) return [];
-    return this.hudStatuses()?.flatMap(status => {
-      if (status.isBuff) return [];
-      const active = status.id === 'slow'
-        ? player.buffs?.find(buff => buff.id === 'slow' && buff.value > 0)
+    const entries = this.hudStatuses();
+    if (player.dead || !entries?.length) return [];
+    const seen = new Set<string>();
+    return entries.flatMap(status => {
+      if (seen.has(status.id)) return [];
+      const fromBuffs = status.isBuff || status.id === 'slow';
+      const active = fromBuffs
+        ? player.buffs?.find(buff => buff.id === status.id && (status.id !== 'slow' || buff.value > 0))
         : player.statuses?.find(effect => effect.id === status.id);
-      if (!active || active.remainingMs <= 0) return [];
+      // HUD 可能尚未更新。只使用本幀剩餘時間，排除無時限層數、已失效及已清除的狀態。
+      if (!active || active.remainingMs <= 0 || active.remainingMs >= Number.MAX_SAFE_INTEGER / 2 ||
+        active.durationMs <= 0 || active.stacks <= 0 || (!status.isBuff && this.room()?.cleared)) return [];
+      seen.add(status.id);
       return [{ status, seconds: Math.ceil(active.remainingMs / 100) / 10 }];
-    }) ?? [];
+    });
   });
   protected readonly nearbyPlate = computed(() => {
     const { roomCombat, player } = this.state();

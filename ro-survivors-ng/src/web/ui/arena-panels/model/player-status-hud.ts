@@ -31,7 +31,7 @@ const BUFF_EFFECTS: Readonly<Record<string, readonly [label: string, format: 'pe
   slow: ['slow', 'percent', 'al_decagi'],
   regen: ['regen', 'number', 'al_heal'],
   pickup: ['pickup', 'percent', 'mc_cartrevolution'],
-  agiDex: ['agiDex', 'number', 'ac_concentration'],
+  agiDex: ['agiDex', 'percent', 'ac_concentration'],
   kaizel: ['kaizel', 'flag', 'sl_kaizel'],
   kaupe: ['kaupe', 'charges', 'sl_kaupe'],
   autoguard: ['guard', 'percent', 'cr_autoguard'],
@@ -127,13 +127,13 @@ function buffView(
   const effect = BUFF_EFFECTS[buff.id.slice(buff.id.indexOf('.') + 1)];
   if (!effect || buff.remainingMs <= 0 || buff.stacks <= 0) return undefined;
   const [key, format, icon] = effect;
-  const labelKey = 'hud.runTooltip.effect.' + key;
-  const effectLabel = t(labelKey);
+  const effectKey = 'hud.runTooltip.effect.' + key;
+  const labelKey = buff.id === 'agiDex' ? 'skill.concentration.name' : effectKey;
   const value = buff.value;
   const rows = statusRows(buff.remainingMs, buff.stacks, t, format === 'charges');
   if (format === 'number' || format === 'percent') {
     rows.unshift({
-      label: effectLabel,
+      label: t(effectKey),
       value: format === 'percent' ? Math.round(value * 1000) / 10 + '%' : String(Math.round(value * 10) / 10),
     });
   }
@@ -152,7 +152,7 @@ function buffView(
     stacks: buff.stacks > 1 || format === 'charges' ? buff.stacks : undefined,
     isBuff: buff.id !== 'slow',
     tooltip: {
-      title: effectLabel,
+      title: t(labelKey),
       body: {
         subtitle: t(buff.id === 'slow' ? 'hud.runTooltip.status' : 'hud.runTooltip.buff'),
         rows,

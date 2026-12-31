@@ -251,16 +251,54 @@ it('詛咒圖示跟隨負面狀態，暫停不扣時，刷新不重複，消失�
     fixture.detectChanges();
   };
   update(5940);
-  expect(root.querySelectorAll('.debuffs [data-status]')).toHaveLength(1);
+  expect(root.querySelectorAll('.timed-statuses [data-status]')).toHaveLength(1);
   expect(root.querySelector('[data-status=curse] img')?.getAttribute('src')).toContain('curse_breathless.png');
   expect(root.querySelector('[data-status=curse]')?.textContent).toContain('詛咒');
-  expect(root.querySelector('.debuffs time')?.textContent).toBe('6 秒');
+  expect(root.querySelector('.timed-statuses time')?.textContent).toBe('6 秒');
   update(2100);
   update(2100, 'paused');
-  expect(root.querySelector('.debuffs time')?.textContent).toBe('2.1 秒');
+  expect(root.querySelector('.timed-statuses time')?.textContent).toBe('2.1 秒');
   update(5940);
   expect(root.querySelectorAll('[data-status=curse]')).toHaveLength(1);
-  expect(root.querySelector('.debuffs time')?.textContent).toBe('6 秒');
+  expect(root.querySelector('.timed-statuses time')?.textContent).toBe('6 秒');
   update(0);
-  expect(root.querySelector('.debuffs')).toBeNull();
+  expect(root.querySelector('.timed-statuses')).toBeNull();
+});
+
+
+it('心神凝聚與詛咒並列，刷新、暫停、過門和到期均依戰鬥快照更新', async () => {
+  const { fixture, root, state } = await combatOverlay();
+  await TestBed.inject(TranslateService).preloadDomains(['hud']);
+  const focus = { id: 'agiDex', isBuff: true, labelKey: 'skill.concentration.name', iconUrl: 'assets/icons/ac_concentration.png' };
+  fixture.componentRef.setInput('hudStatuses', [
+    focus, { ...focus }, { id: 'curse', labelKey: 'hud.status.curse', iconUrl: 'assets/icons/curse_breathless.png' },
+    { ...focus, id: 'speed', labelKey: 'hud.runTooltip.effect.speed' }, { ...focus, id: 'charges' },
+  ]);
+  /** 模擬 HUD 尚未取到新資料時，角色增益的續期與清房狀態。 */
+  const update = (remainingMs: number, phase = 'running', cleared = false) => {
+    const buff = { id: 'agiDex', remainingMs, durationMs: 10000, stacks: 1, value: .12 };
+    fixture.componentRef.setInput('state', {
+      ...state, phase, roomCombat: { ...state.roomCombat, cleared },
+      player: { ...state.player, statuses: cleared ? [] : [{ id: 'curse', remainingMs: 2200 }],
+        buffs: [buff, { ...buff, id: 'speed', remainingMs: 0 }, { ...buff, id: 'charges', remainingMs: Number.MAX_SAFE_INTEGER }] },
+    });
+    fixture.detectChanges();
+  };
+  update(4210);
+  expect(root.querySelectorAll('.timed-statuses [data-status]')).toHaveLength(2);
+  expect(root.querySelector('.debuff b')?.textContent).toBe('詛咒');
+  const icon = root.querySelector('.buff[data-status="agiDex"]')!;
+  expect(icon.querySelector('b')?.textContent).toBe('心神凝聚');
+  expect(icon.querySelector('img')?.getAttribute('src')).toContain('ac_concentration.png');
+  expect(icon.querySelector('time')?.textContent).toBe('4.3 秒');
+  update(4210, 'paused');
+  expect(icon.querySelector('time')?.textContent).toBe('4.3 秒');
+  update(9999);
+  expect(root.querySelectorAll('.buff')).toHaveLength(1);
+  expect(icon.querySelector('time')?.textContent).toBe('10 秒');
+  update(1, 'running', true);
+  expect(root.querySelector('.debuff')).toBeNull();
+  expect(icon.querySelector('time')?.textContent).toBe('0.1 秒');
+  update(0, 'running', true);
+  expect(root.querySelector('.timed-statuses')).toBeNull();
 });

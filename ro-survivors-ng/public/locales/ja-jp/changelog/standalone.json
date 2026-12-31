@@ -23,7 +23,7 @@
         "16": "[Fix] Double Strafe with Burst keeps each hit visible. The yellow total now counts every arrow that hits the same target in one volley and resets for the next volley.",
         "17": "[New] Improve Concentration draws golden sparks inward and shows a reticle at your feet while active. Blue tags identify compatible skill types on upgrade offers, in shops and on tracks.",
         "18": "[Fix] Characters no longer jitter when standing still in shops. Basic arrows have a brighter shaft and a short light trail for better visibility in caves.",
-        "19": "[Improvement] Room battles show debuffs and remaining time in the upper left. A visual cue on your character indicates when a curse slows movement."
+        "19": "[Improvement] Room battles show buffs such as Improve Concentration, debuffs and their remaining time in the upper left. A visual cue on your character indicates when a curse slows movement."
       }
     },
     "v0p6p0": {
