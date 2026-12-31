@@ -6,7 +6,7 @@
     "banished": "Banir",
     "unlock": "Abrir · {n} pts",
     "full": "Máx.",
-    "limit": "Mantenha pelo menos 6 habilidades. Esta classe pode banir até {n}.",
+    "limit": "Mantenha pelo menos 5 habilidades. Esta classe pode banir até {n}.",
     "skills": "Habilidades de expedição",
     "hint": "Abra espaços e escolha em ordem. Cada sala oferece uma habilidade prioritária por vez e omite as banidas. Toque de novo para cancelar ou parta sem escolher."
   },

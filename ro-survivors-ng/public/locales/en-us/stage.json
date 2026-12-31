@@ -6,7 +6,7 @@
     "banished": "Banish",
     "unlock": "Unlock · {n} pts",
     "full": "Max",
-    "limit": "Keep at least 6 skills. This class can banish up to {n}.",
+    "limit": "Keep at least 5 skills. This class can banish up to {n}.",
     "skills": "Expedition skills",
     "hint": "Unlock slots and pick in order. Each skill room offers one priority skill in turn. Banished skills stay out. Tap again to undo or depart with no picks."
   },

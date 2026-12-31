@@ -712,7 +712,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const sim = this.simulator;
     if (!sim?.enterRoom) return;
     this.arena()?.clearMovement();
-    this.state = sim.enterRoom(next.kind, next.index, next.threat);
+    this.state = sim.enterRoom(next.kind, next.index, next.threat, this.journey()?.doorCount(next.kind));
     this.syncTracks();
   }
 

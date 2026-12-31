@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { applyOrbitWheelZoom, applyOrbitZoomFactor, orbitYawDrag, stepOrbitCamera, ORBIT_CAMERA } from '@engine';
-import type { BattleEvent, StoryCamera } from '@game/presentation';
+import type { BattleEvent, BattleState, StoryCamera } from '@game/presentation';
 import { criticalMonsterHitTier } from '../effects/battle-hit-feedback';
+
+/** 房間取景與換房判斷只使用模擬器交付的房間身分和移動範圍。 */
+type RoomBounds = Pick<NonNullable<BattleState['roomCombat']>,
+  'kind' | 'index' | 'centerX' | 'centerY' | 'layout' | 'cleared'>;
 
 /** 由場景提供的畫面與裝置震動偏好。未指定的選項保留上一次設定。 */
 export interface ShakeSettings {
@@ -53,6 +57,7 @@ export class BattleCamera {
   // 原作 `Vt.zoom` 由廣場沿用：大廳建構子 `ut.targetZoom=Math.max(ut.targetZoom,.3)`
   // （main @847491），戰鬥不會重置，所以正常流程進入戰鬥時 zoom = 0.3、距離 ZH(0.3) ≈ 1603。
   private cameraZoom = 0.3;
+  private room?: RoomBounds;
   private numberLiftScale = 1;
   private targetZoom = 0.3;
   private viewportWidth = 1280;
@@ -126,7 +131,7 @@ export class BattleCamera {
     this.targetYaw += axis * dtSec * ORBIT_CAMERA.yawKeySpeed;
   }
 
-  /** 螢幕像素 → 地面世界點（原作 world3d.pickGround：射線交 y=0 平面）。 */
+  /** 將點擊射線與零高度平面相交，取得地下城地板或一般戰場的移動目標。 */
   pickGround(screenX: number, screenY: number): { x: number; y: number } | null {
     const cam = this.camera;
     const ndcX = (screenX / Math.max(1, this.viewportWidth)) * 2 - 1;
@@ -137,6 +142,21 @@ export class BattleCamera {
     const hit = new THREE.Vector3();
     if (!raycaster.ray.intersectPlane(ground, hit)) return null;
     return { x: hit.x, y: hit.z };
+  }
+
+  /** 將平面圓投影成螢幕橢圓。以鏡頭縱深取樣兩端，避免旋轉或縮放時警示區偏離判定。 */
+  projectGroundCircle(x: number, z: number, radius: number) {
+    const ground = this.groundHeight(x, z);
+    const dx = Math.sin(this.cameraYaw) * radius;
+    const dz = Math.cos(this.cameraYaw) * radius;
+    const center = this.projectHudAnchor(x, ground, z);
+    const far = this.projectHudAnchor(x - dx, ground, z - dz);
+    const near = this.projectHudAnchor(x + dx, ground, z + dz);
+    if (!center || !far || !near) return null;
+    return {
+      x: center.x, y: (near.y + far.y) / 2,
+      width: 2 * radius * center.scale, height: near.y - far.y,
+    };
   }
 
   /** 將世界座標投影到 HUD。保留未限制的比例以計算血條偏移。 */
@@ -224,7 +244,7 @@ export class BattleCamera {
     device.vibrate(CRITICAL_VIBRATION_MS);
   }
 
-  /** 套用一般戰鬥的鏡頭姿勢及地形高度下限。 */
+  /** 進房時立即顯示全景。放大後跟隨玩家，其他戰鬥沿用原本的鏡頭距離。 */
   applyBattleCamera(
     targetX: number,
     targetZ: number,
@@ -232,7 +252,20 @@ export class BattleCamera {
     shakeX: number,
     shakeY: number,
     dtSec: number,
+    room?: RoomBounds,
   ): void {
+    // 戰況每幀複製一次，不能以物件身分判定是否換房。
+    if (room?.kind !== this.room?.kind || room?.index !== this.room?.index ||
+        room?.centerX !== this.room?.centerX || room?.centerY !== this.room?.centerY) {
+      this.cameraZoom = this.targetZoom = room ? 0 : 0.3;
+      this.room = room;
+    }
+    const doors = room?.cleared && room.kind !== 'boss';
+    if (doors) {
+      // 選門期間可停止模擬。直接定位，避免按鈕投影取到先前的放大、旋轉或震動。
+      this.targetYaw = this.cameraYaw = this.targetZoom = this.cameraZoom = 0;
+      shakeX = shakeY = 0;
+    }
     // 原作 XY：每幀以 1 - exp(-dt * 6) 趨近目標值。
     const smoothed = stepOrbitCamera(
       { yaw: this.cameraYaw, targetYaw: this.targetYaw, zoom: this.cameraZoom, targetZoom: this.targetZoom },
@@ -241,27 +274,65 @@ export class BattleCamera {
     this.cameraYaw = smoothed.yaw;
     this.cameraZoom = smoothed.zoom;
     const zoom = smoothed.zoom;
-    const farDist = 1250;
-    const nearDist = 300;
-    const farPitch = (58 * Math.PI) / 180;
-    const nearPitch = (14 * Math.PI) / 180;
-    const fovMin = 10;
-    const fovMax = 45;
-    const pitch = farPitch + (nearPitch - farPitch) * Math.pow(zoom, 1.4);
-    // 原作 spriteLift 取預定俯角。地形抬高鏡頭時仍使用同一換算。
-    this.numberLiftScale = 1 / Math.max(0.5, Math.cos(pitch));
-    const t = Math.min(1, zoom / 0.7);
-    const fov = fovMin + (fovMax - fovMin) * t * t * (3 - 2 * t);
-    const baseDist = farDist * Math.pow(nearDist / farDist, zoom);
     const width = this.viewportWidth;
     const height = this.viewportHeight;
-    const portrait = height > width ? Math.pow(height / width, 0.75) : 1;
-    const aspectScale = 1 + (portrait - 1) * (1 - zoom);
-    const orbit =
-      baseDist *
-      (Math.tan((fovMax * Math.PI) / 360) / Math.tan((fov * Math.PI) / 360)) *
-      aspectScale;
-    const focusY = groundY + (0.4 + 0.9 * (1 - pitch / (Math.PI / 2))) * 60;
+    let pitch: number;
+    let fov: number;
+    let orbit: number;
+    let focusY: number;
+    if (room) {
+      pitch = (49 - 14 * zoom) * Math.PI / 180;
+      fov = 10;
+      const { rows, tileSize } = room.layout;
+      const halfX = rows[0]!.length * tileSize / 2;
+      const halfZ = rows.length * tileSize / 2;
+      const dx = Math.sin(this.cameraYaw);
+      const dz = Math.cos(this.cameraYaw);
+      // 旋轉後，以含外牆的矩形四角算出畫面橫軸與縱深的最大跨度。
+      const across = Math.abs(dz) * halfX + Math.abs(dx) * halfZ;
+      const along = Math.abs(dx) * halfX + Math.abs(dz) * halfZ;
+      const slope = Math.tan(fov * Math.PI / 360);
+      const span = across * height / (width * 0.93);
+      const travel = Math.max(0, along - span * 0.69 / Math.sin(pitch));
+      // 最靠近鏡頭的牆頂會因透視放大。計入最大捲動距離及門楣高度後才套用手動縮放。
+      const clearance = (along + travel) * Math.cos(pitch) + 2.25 * tileSize * Math.sin(pitch);
+      orbit = (span / slope + clearance) / Math.pow(2.6, zoom);
+      const playerDepth = (targetX - room.centerX) * dx + (targetZ - room.centerY) * dz;
+      let pan = Math.max(-travel, Math.min(travel, playerDepth));
+      if (doors) {
+        // 反推第一列門洞的地面中心，使門頂避開狀態列。極矮畫面最多移至畫面中線。
+        const scale = height / (2 * slope * orbit);
+        const row = Math.min(height * 0.5, Math.max(0.30 * height, 108 + 146 * scale));
+        const offset = (2 * row / height - 1) * slope;
+        pan = -halfZ + tileSize / 2 - orbit * offset / (Math.sin(pitch) + offset * Math.cos(pitch));
+      }
+      const follow = Math.min(1, 2 * zoom);
+      const x = room.centerX + pan * dx;
+      const z = room.centerY + pan * dz;
+      targetX = x + (targetX - x) * follow;
+      targetZ = z + (targetZ - z) * follow;
+      focusY = 50 * follow;
+    } else {
+      const farDist = 1250;
+      const nearDist = 300;
+      const farPitch = (58 * Math.PI) / 180;
+      const nearPitch = (14 * Math.PI) / 180;
+      const fovMin = 10;
+      const fovMax = 45;
+      pitch = farPitch + (nearPitch - farPitch) * Math.pow(zoom, 1.4);
+      const t = Math.min(1, zoom / 0.7);
+      fov = fovMin + (fovMax - fovMin) * t * t * (3 - 2 * t);
+      const baseDist = farDist * Math.pow(nearDist / farDist, zoom);
+      const portrait = height > width ? Math.pow(height / width, 0.75) : 1;
+      const aspectScale = 1 + (portrait - 1) * (1 - zoom);
+      orbit =
+        baseDist *
+        (Math.tan((fovMax * Math.PI) / 360) / Math.tan((fov * Math.PI) / 360)) *
+        aspectScale;
+      focusY = groundY + (0.4 + 0.9 * (1 - pitch / (Math.PI / 2))) * 60;
+    }
+    // 原作 spriteLift 取預定俯角。地形抬高鏡頭時仍使用同一換算。
+    this.numberLiftScale = 1 / Math.max(0.5, Math.cos(pitch));
     const horizontal = Math.cos(pitch) * orbit;
     const eyeX = targetX + Math.sin(this.cameraYaw) * horizontal;
     const eyeZ = targetZ + Math.cos(this.cameraYaw) * horizontal;
@@ -272,7 +343,7 @@ export class BattleCamera {
     cam.aspect = width / height;
     cam.fov = fov;
     cam.near = Math.max(4, (orbit - 1500) * 0.3);
-    cam.far = 30000;
+    cam.far = room ? Math.max(30000, orbit + 2000) : 30000;
     cam.updateProjectionMatrix();
     cam.position.set(eyeX + shakeX, eyeY + shakeY, eyeZ);
     cam.up.set(0, 1, 0);

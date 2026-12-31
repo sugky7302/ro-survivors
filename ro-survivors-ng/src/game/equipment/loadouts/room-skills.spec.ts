@@ -18,11 +18,21 @@ describe('遠征隊長的職業技能', () => {
     });
   });
 
-  it('保留舊核心，只從有效且不重複的 9 招中放逐 3 招', () => {
+  it('保留舊核心，只從有效且不重複的 9 招中放逐 4 招', () => {
     const pool = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'a'];
     expect(resolveRoomSkills(pool, { core: 'b', banished: ['x', 'a', 'b', 'a', 'c', 'd', 'e'] }))
-      .toEqual({ designated: ['b'], banished: ['a', 'c', 'd'] });
-    expect(resolveRoomSkills(pool.slice(0, 6), { core: null, banished: ['a'] }).banished).toEqual([]);
+      .toEqual({ designated: ['b'], banished: ['a', 'c', 'd', 'e'] });
     expect(resolveRoomSkills(pool)).toEqual({ designated: [], banished: [] });
   });
+
+  it.each([[4, 0], [5, 0], [6, 1], [9, 4], [10, 5], [12, 5]])(
+    '有 %i 招時最多放逐 %i 招，指定技能不占放逐名額',
+    (size, limit) => {
+      const pool = Array.from({ length: size }, (_, i) => String(i));
+      const saved = { core: '0', designated: ['0', '1'], banished: pool };
+      expect(resolveRoomSkills(pool, saved)).toEqual({
+        designated: ['0', '1'], banished: pool.slice(2, 2 + limit),
+      });
+    },
+  );
 });

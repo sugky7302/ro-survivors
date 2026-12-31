@@ -2,6 +2,40 @@ import { expect, it, vi } from 'vitest';
 import { CumulativeHitPitch } from './cumulative-hit-pitch';
 import { playBattleAudio } from './play-battle-audio';
 
+it('房間試玩每批手杖光球只播一次出手聲，未命中也能聽見', () => {
+  const playSfx = vi.fn(async () => {});
+  const cast = { type: 'skill_cast', skillId: 'atk_rod', x: 0, y: 0, dirX: 1, dirY: 0, castAction: 'attack' } as const;
+  const frame = {
+    player: { playSfx, muted: false }, manifest: { sounds: { ef_soulstrike: 'sounds/ef_soulstrike.wav' } },
+    pitch: new CumulativeHitPitch(), pitchEnabled: true, playerImpact: false, critical: false,
+  };
+  playBattleAudio([cast], frame);
+  playBattleAudio([cast], { ...frame, roomTrial: true, player: { playSfx, muted: true } });
+  playBattleAudio([cast], { ...frame, roomTrial: true, manifest: null });
+  expect(playSfx).not.toHaveBeenCalled();
+
+  playBattleAudio([cast, cast], { ...frame, roomTrial: true });
+  expect(playSfx).toHaveBeenCalledExactlyOnceWith('assets/sounds/ef_soulstrike.wav',
+    expect.objectContaining({ voiceKey: 'room-rod-cast', limit: 1 }));
+});
+
+it('手杖命中、冰箭與火箭沿用各自的音效，不再追加光球聲', () => {
+  const playSfx = vi.fn(async () => {});
+  const sounds = { ef_soulstrike: 'rod.wav', ef_hit2: 'hit.wav', ef_icearrow1: 'ice.wav', ef_firearrow: 'fire.wav' };
+  const cast = { type: 'skill_cast', x: 0, y: 0, dirX: 1, dirY: 0, castAction: 'cast' } as const;
+  playBattleAudio([
+    { type: 'sfx', sound: 'ef_hit2', volume: 0.3 },
+    { ...cast, skillId: 'coldbolt' }, { type: 'sfx', sound: 'ef_icearrow1' },
+    { ...cast, skillId: 'firebolt' }, { type: 'sfx', sound: 'ef_firearrow' },
+  ], {
+    player: { playSfx, muted: false }, manifest: { sounds }, pitch: new CumulativeHitPitch(), pitchEnabled: true,
+    playerImpact: false, critical: false, roomTrial: true,
+  });
+  expect(playSfx.mock.calls).toEqual([
+    ['assets/hit.wav', { volume: 0.3 }], ['assets/ice.wav', { volume: 1 }], ['assets/fire.wav', { volume: 1 }],
+  ]);
+});
+
 it('暴擊使用注入的音效亂數。音檔載入失敗不會中止同批其他音效', () => {
   const random = vi.fn(() => 0.8);
   const playSfx = vi.fn(async () => { throw new Error('音效不可用'); });

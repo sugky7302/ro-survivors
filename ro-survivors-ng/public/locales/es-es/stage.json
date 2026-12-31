@@ -6,7 +6,7 @@
     "banished": "Excluir",
     "unlock": "Abrir · {n} pts",
     "full": "Máx.",
-    "limit": "Deja al menos 6 habilidades. Esta clase puede excluir hasta {n}.",
+    "limit": "Deja al menos 5 habilidades. Esta clase puede excluir hasta {n}.",
     "skills": "Habilidades de expedición",
     "hint": "Abre ranuras y elige en orden. Cada sala ofrece una habilidad prioritaria por turno y omite las excluidas. Toca de nuevo para cancelar o parte sin elegir."
   },

@@ -1,3 +1,4 @@
+import { hasWalkableLine } from '@engine';
 import { MonsterTier } from '../monsters/monster.constants';
 import { compareTargetPriority, pickRandomTargets } from '../combat/target-priority';
 import type { SkillTargetRef } from '../skills/skill-executor';
@@ -7,8 +8,15 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 /** 本模組需要的單局狀態與回呼。 */
 type BattleTargeting = Pick<BattleSimulationContext,
   | 'bossAttacks' | 'canTargetMonster' | 'elapsedMs' | 'findSkillCandidates' | 'incomingBoltDamage'
-  | 'monsters' | 'playerX' | 'playerY' | 'rng' | 'toSkillTargetRef'
+  | 'roomCombat' | 'mapBounds' | 'monsters' | 'playerX' | 'playerY' | 'rng' | 'toSkillTargetRef'
 >;
+
+/** 房間制只鎖定看得見的敵人。已命中的持續傷害不因玩家繞到牆後失效。 */
+function visibleTarget(host: BattleTargeting, monster: RuntimeMonster, x = host.playerX, y = host.playerY): boolean {
+  return host.canTargetMonster(monster) && (!host.roomCombat || hasWalkableLine(
+    host.mapBounds.isWalkable, x, y, monster.x, monster.y, host.mapBounds.walkCells,
+  ));
+}
 
 /** 將執行期怪物轉成技能選取目標需要的資料。 */
 export function toSkillTargetRef(this: BattleTargeting, m: RuntimeMonster): SkillTargetRef {
@@ -34,7 +42,7 @@ export function findNearestEnemy(this: BattleTargeting, maxRange: number): Skill
   let bestDistanceSq = rangeSq;
   for (const monster of this.monsters) {
     const distanceSq = (monster.x - this.playerX) ** 2 + (monster.y - this.playerY) ** 2;
-    if (distanceSq > rangeSq || !this.canTargetMonster(monster)) continue;
+    if (distanceSq > rangeSq || !visibleTarget(this, monster)) continue;
     if (best && (compareTargetPriority(monster, best) || distanceSq - bestDistanceSq) >= 0) continue;
     best = monster;
     bestDistanceSq = distanceSq;
@@ -50,7 +58,7 @@ export function findNearestEnemies(this: BattleTargeting, count: number, maxRang
     const distances: number[] = [];
     for (const m of this.monsters) {
       const distance = (m.x - this.playerX) ** 2 + (m.y - this.playerY) ** 2;
-      if (distance > rangeSq || !this.canTargetMonster(m)) continue;
+      if (distance > rangeSq || !visibleTarget(this, m)) continue;
       let index = top.length;
       while (index > 0 && (compareTargetPriority(m, top[index - 1]!) || distance - distances[index - 1]!) < 0) {
         index--;
@@ -75,7 +83,7 @@ export function findSkillCandidates(this: BattleTargeting, maxRange: number): Ar
   const rangeSq = maxRange ** 2;
   const candidates: Array<{ monster: RuntimeMonster; distanceSq: number }> = [];
   for (const monster of this.monsters) {
-    if (!this.canTargetMonster(monster)) continue;
+    if (!visibleTarget(this, monster)) continue;
     const distanceSq = (monster.x - this.playerX) ** 2 + (monster.y - this.playerY) ** 2;
     if (distanceSq <= rangeSq) candidates.push({ monster, distanceSq });
   }
@@ -89,7 +97,7 @@ export function findEnemiesInRadius(this: BattleTargeting, x: number, y: number,
     const reach = radius + m.radius;
     const dx = m.x - x;
     const dy = m.y - y;
-    if (dx * dx + dy * dy <= reach * reach && this.canTargetMonster(m)) {
+    if (dx * dx + dy * dy <= reach * reach && visibleTarget(this, m, x, y)) {
       out.push(this.toSkillTargetRef(m));
     }
   }

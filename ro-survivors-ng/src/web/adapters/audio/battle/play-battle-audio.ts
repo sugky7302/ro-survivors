@@ -1,7 +1,7 @@
 import { GEM_PICKUP_SFX, ZENY_PICKUP_SFX, type BattleEvent } from '@game';
 import { resolveManifestSoundUrl, type AssetManifest } from '../../assets';
 import type { GameAudio } from '../game-audio';
-import { CRITICAL_HIT_SFX, criticalHitSoundUrls, TALENT_IMPACT_SFX } from './battle-audio';
+import { CRITICAL_HIT_SFX, criticalHitSoundUrls, ROOM_ROD_CAST_SFX, TALENT_IMPACT_SFX } from './battle-audio';
 import type { CumulativeHitPitch } from './cumulative-hit-pitch';
 
 /** 一次呈現所需的播放能力。輸入事件保留物件身分，供連擊依施放群組配對。 */
@@ -12,6 +12,7 @@ interface BattleAudioFrame {
   readonly pitchEnabled: boolean;
   readonly playerImpact: boolean;
   readonly critical: boolean;
+  readonly roomTrial?: boolean;
   readonly random?: () => number;
   readonly audibleAtMs?: number;
   readonly impactAtMs?: number;
@@ -25,7 +26,7 @@ function audioRandom(): number {
   return globalThis.crypto.getRandomValues(new Uint32Array(1))[0]! / 0x100000000;
 }
 
-/** 每幀只發出一次玩家受擊和一次暴擊。按原順序播放其他事件，拾取上限按批次重設。 */
+/** 每批只播放一次玩家受擊、暴擊與試玩手杖出手聲。其餘音效依事件順序播放。 */
 export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAudioFrame): void {
   const { player, manifest, pitch, pitchEnabled, playerImpact, critical, random = audioRandom } = frame;
   // 靜音時仍累計連擊段數，恢復播放後沿用當局音高。
@@ -38,6 +39,11 @@ export function playBattleAudio(events: readonly BattleEvent[], frame: BattleAud
   if (critical) {
     const urls = criticalHitSoundUrls(manifest);
     void player.playSfx(urls[Math.floor(random() * urls.length)], { ...CRITICAL_HIT_SFX.options, ...timing }).catch(() => undefined);
+  }
+  // 光球可能在命中前失去目標。依施放事件播放出手聲，命中時仍由遊戲送出撞擊聲。
+  if (frame.roomTrial && manifest && events.some(event => event.type === 'skill_cast' && event.skillId === 'atk_rod')) {
+    const url = resolveManifestSoundUrl(manifest, ROOM_ROD_CAST_SFX.sound);
+    if (url) void player.playSfx(url, ROOM_ROD_CAST_SFX.options).catch(() => undefined);
   }
   const contactSounds = timing ? new Set<string>() : undefined;
   let gems = 0;

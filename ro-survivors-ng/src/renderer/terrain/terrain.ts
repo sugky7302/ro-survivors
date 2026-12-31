@@ -163,6 +163,7 @@ export class TerrainRenderer {
   private waterFrameInterval = 1 / 3;
   private waterSpec: WaterSpec | undefined;
   private floorChunks: FloorChunk[] = [];
+  private resumeTerrain?: () => void;
   private floorMaterial: THREE.ShaderMaterial | null = null;
   private readonly themedMeshes = new Map<string, THREE.Mesh[]>();
   private readonly themeCellsCache = new Map<string, Float32Array>();
@@ -211,7 +212,7 @@ export class TerrainRenderer {
 
   /** 列出目前地圖的火焰位置，未配置時回傳空陣列。 */
   get firePoints(): readonly TerrainFirePoint[] {
-    return this.metadata?.fires ?? [];
+    return this.resumeTerrain ? [] : this.metadata?.fires ?? [];
   }
 
   /** 回報已套用的地面主題，未使用主題時回傳空值。 */
@@ -268,8 +269,18 @@ export class TerrainRenderer {
     return !this.disposed && revision === this.themeRevision;
   }
 
-  /** 世界座標的地面高度（負值向下）。 */
+  /** 地下城使用獨立地板。地圖就緒後才切換，保留原本的網格與主題供離房時恢復。 */
+  setDungeonActive(active: boolean): void {
+    if (active && !this.resumeTerrain) this.resumeTerrain = this.resources.suspend();
+    if (!active && this.resumeTerrain) {
+      this.resumeTerrain();
+      this.resumeTerrain = undefined;
+    }
+  }
+
+  /** 地下城地板固定在零高度。一般關卡按地形取樣，負值向下。 */
   heightAt(x: number, y: number): number {
+    if (this.resumeTerrain) return 0;
     const map = this.metadata;
     const heights = this.heights;
     if (!map || !heights) return 0;
@@ -285,6 +296,7 @@ export class TerrainRenderer {
 
   /** 取可見地板在矩形內的最高點。檢查裁切後三角形的角及對角線與矩形的交點。 */
   surfaceCeiling(minX: number, minZ: number, maxX: number, maxZ: number): number {
+    if (this.resumeTerrain) return 0;
     const map = this.metadata, heights = this.heights;
     if (!map || !heights) return this.heightAt(minX, minZ);
     const left = (minX - this.mapOffsetX) / CELL_SIZE, right = (maxX - this.mapOffsetX) / CELL_SIZE;
@@ -356,6 +368,7 @@ export class TerrainRenderer {
     this.themeRevision++;
     this.resources.dispose();
     this.themedMeshes.clear();
+    this.resumeTerrain = undefined;
     this.themeCellsCache.clear();
     this.themedWaterCache.clear();
     this.waterFrames = [];

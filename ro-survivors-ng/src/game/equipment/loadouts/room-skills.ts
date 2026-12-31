@@ -14,12 +14,17 @@ export function roomSkillPool(character: Character): string[] {
   });
 }
 
-/** 依保存順序過濾本職技能。舊角色先沿用核心，指定優先，放逐至少留六招。 */
+/** 依不重複的本職技能數計算房間放逐上限，最多放逐五招，至少保留五招。 */
+export function roomBanishLimit(size: number): number {
+  return Math.max(0, Math.min(5, size - 5));
+}
+
+/** 依保存順序過濾本職技能。舊角色沿用核心，指定技能優先於放逐。 */
 export function resolveRoomSkills(pool: readonly string[], selection?: ExpeditionSelection) {
   const valid = new Set(pool);
   const saved = selection?.designated ?? (selection?.core ? [selection.core] : []);
   const designated = [...new Set(saved)].filter(id => valid.has(id)).slice(0, 3);
-  const limit = Math.max(0, Math.min(5, valid.size - 6));
+  const limit = roomBanishLimit(valid.size);
   const banished = [...new Set(selection?.banished)].filter(id =>
     valid.has(id) && !designated.includes(id)).slice(0, limit);
   return { designated, banished };

@@ -6,10 +6,13 @@ import { resolveManifestItemIconUrl, resolveAssetUrl, resolveManifestIconUrl, ty
 import { TranslatePipe } from '@web/adapters/locale';
 import { RoButtonDirective } from '@web/ui/controls';
 import { RoomExpedition, type RoomChoice, type RoomEncounter } from '../model/room-expedition';
+import { ROUTE_LENGTH } from '../model/room-route';
+import { RoomPortalsComponent } from './room-portals.component';
+import { RoomRouteMapComponent } from './room-route-map.component';
 import { RoomTracksComponent } from './room-tracks';
 
 const iconIds: Record<string, string> = {
-  gear: 'bs_weaponresearch', material: 'bs_steel', skill: 'mg_firebolt', boost: 'mg_energycoat', shop: 'mc_vending', chest: 'mc_discount',
+  skill: 'mg_firebolt', boost: 'mg_energycoat', shop: 'mc_vending',
   heal: 'al_heal', speed: 'al_incagi', freeze: 'mg_frostdiver', expand: 'cr_autoguard', awaken: 'mg_sight',
   giant: 'mg_firewall', spread: 'mg_coldbolt', burst: 'sm_bash', quick: 'al_incagi',
 };
@@ -17,8 +20,10 @@ const iconIds: Record<string, string> = {
 /** 只在兩區試玩顯示房間狀態與選路。投影沿用場景鏡頭，選卡與補給由宿主套用到當前場次。 */
 @Component({
   selector: 'app-room-overlay',
+  // 戰場會攔截 Enter 作為確認鍵。保留按鈕的原生鍵盤啟用行為。
+  host: { '(keydown.enter)': '$event.stopPropagation()' },
   standalone: true,
-  imports: [TranslatePipe, RoButtonDirective, RoomTracksComponent],
+  imports: [TranslatePipe, RoButtonDirective, RoomTracksComponent, RoomRouteMapComponent, RoomPortalsComponent],
   templateUrl: './room-overlay.component.html',
   styleUrl: './room-overlay.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,32 +38,31 @@ export class RoomOverlayComponent {
   readonly tracksChanged = output<void>();
   readonly pause = output<void>();
   readonly finish = output<void>();
-  protected readonly paths = computed(() => {
-    const step = this.run().cleared();
-    if (step === 2) return ['skill', 'boost', 'gear'] as const;
-    if (step === 3) return ['skill', 'boost', 'material'] as const;
-    return ['skill', 'boost'] as const;
-  });
-  protected readonly depths = [1, 2, 3, 4];
+  protected readonly routeLength = ROUTE_LENGTH;
+  protected readonly routeIcons = computed(() => ({
+    shop: this.icon('shop'), chest: this.icon('chest'),
+    skill: this.icon('skill'), boost: this.icon('boost'), gear: this.icon('gear'), material: this.icon('material'),
+  }));
   protected readonly areaName = computed(() => this.run().area() ? 'battle.rooms.cave' : 'battle.rooms.field');
   protected readonly room = computed(() => this.state().roomCombat);
   protected readonly hp = computed(() => Math.ceil(Math.max(0, this.state().player.hp)));
   protected readonly marker = computed(() => {
     const warning = this.room()?.warning;
     if (!warning) return;
-    const scene = this.scene();
-    const center = scene?.projectPlayerFeet(warning.x, warning.y);
-    if (!center) return;
-    const edge = scene?.projectPlayerFeet(warning.x + warning.radius, warning.y);
-    const radius = edge ? Math.hypot(edge.x - center.x, edge.y - center.y) : warning.radius * center.scale;
+    const circle = this.scene()?.projectGroundCircle(warning.x, warning.y, warning.radius);
+    if (!circle) return;
     return {
-      x: center.x, y: center.y, width: Math.max(48, 2 * radius), ratio: 1 - warning.remainingMs / warning.durationMs,
+      ...circle, ratio: 1 - warning.remainingMs / warning.durationMs,
       inside: Math.hypot(this.state().player.x - warning.x, this.state().player.y - warning.y) <= warning.radius,
     };
   });
 
   /** 技能沿用素材索引，消耗品與房間使用遊戲已有的像素圖示。 */
   protected icon(id: string, original?: string): string {
+    // 裝備與材料取自實際獎勵池，寶箱直接使用單格銀箱圖。
+    if (!original && id === 'gear') return resolveAssetUrl(this.run().area() ? 'items/2404.png' : 'items/2102.png');
+    if (!original && id === 'material') return resolveAssetUrl('items/985.png');
+    if (!original && id === 'chest') return resolveAssetUrl('sprites/chest_silver.png');
     const manifest = this.manifest();
     const resolved = original && manifest && resolveManifestIconUrl(manifest, original);
     return resolved || resolveAssetUrl('icons/' + (iconIds[id] ?? 'mg_sight') + '.png');
@@ -94,11 +98,5 @@ export class RoomOverlayComponent {
   protected next(): void {
     const next = this.run().proceed();
     if (next) this.nextRoom.emit(next);
-  }
-
-  /** 以清房深度判斷路線圖上的當前位置，王房在迷霧中仍可見。 */
-  protected currentDepth(): number {
-    const run = this.run();
-    return Math.min(4, run.cleared() + (run.screen() === 'combat' && this.room()?.kind !== 'pursuit' ? 1 : 0));
   }
 }

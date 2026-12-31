@@ -11,6 +11,12 @@ import { resolveManifestSoundUrl, type AssetManifest } from '../../assets';
 
 export { GEM_PICKUP_SFX, MONSTER_FUSE_SOUNDS, ZENY_PICKUP_SFX } from '@game';
 
+// 縮短光球的出手聲，另設聲部，避免普攻占用聖靈召喚的播放名額。
+export const ROOM_ROD_CAST_SFX = {
+  sound: 'ef_soulstrike',
+  options: { volume: 0.26, playbackRate: 1.6, voiceKey: 'room-rod-cast', limit: 1 },
+} as const;
+
 // 各樣板以一個獨立聲部播放撞擊與尾段，避免和原招或怪物傷害共用播放上限。
 export const TALENT_IMPACT_SFX = {
   talentTridentImpact: 'battle/talent-trident-impact.wav',
