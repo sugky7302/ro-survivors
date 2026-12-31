@@ -91,7 +91,6 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
     .st-head:has(.st-sp) > div { flex: 1 1 3em; min-width: 0; overflow-wrap: anywhere; }
     .st-sp {
       flex: none;
-      align-self: flex-start;
       margin-inline-start: auto;
       padding: 2px 7px;
       border: 1px solid #c4edff;
