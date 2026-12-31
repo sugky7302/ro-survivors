@@ -142,6 +142,7 @@ describe('房間獎勵沿用升級選單', () => {
     const { root } = await openReward('shop', [{ item: 'heal', cost: 5 }]);
     expect(root.querySelector('level-up-picker')).toBeNull();
     expect(root.querySelector('[data-choice="heal"]')?.textContent).toContain('5 z');
+    expect(root.querySelector<HTMLButtonElement>('[data-choice="heal"]')?.disabled).toBe(true);
     expect(root.querySelector('[data-room-next]')).toBeTruthy();
   });
 });

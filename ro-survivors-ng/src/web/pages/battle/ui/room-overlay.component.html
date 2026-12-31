@@ -22,6 +22,7 @@
       <b>{{ hp() }} / {{ view.player.maxHp }} @if (view.player.shield > 0) { +{{ view.player.shield }} }</b>
     </div>
     <div class="stats"><b>{{ trip.wallet() }} z</b>
+      <b class="base-exp">EXP +{{ fight?.baseExpGained ?? 0 }}</b>
       <span [class.urgent]="trip.distance() < 2">{{ 'battle.rooms.gap' | translate: { n: trip.distance() } }}</span>
     </div>
   </div>

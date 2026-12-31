@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { isWalkableCell, pathTo } from '@engine';
+import { deathPickups, pickupEventSource } from '../events/loot-presentation';
 import { buildRoomLayout, roomBounds } from './room-layout';
 import { computeBattleClickPath, resolveBattleMoveInput } from './battle-click-move';
 import { prepareExpedition } from '../modes/expedition/entry';
@@ -339,6 +340,86 @@ it('天井阻擋玩家、鎖定及飛箭，敵人可繞過天井接近玩家', (
     if (Math.hypot(enemy.x - sim.playerX, enemy.y - sim.playerY) < 60) break;
   }
   expect(Math.hypot(enemy.x - sim.playerX, enemy.y - sim.playerY)).toBeLessThan(60);
+});
+
+it('擊殺當下只發放一次角色經驗與金幣，留下可拾取的局內經驗寶石', () => {
+  const sim = trial();
+  sim.rng = () => 0.149;
+  sim.charTrackBaseLevel = 99;
+  const enemy = sim.monsters[0]!;
+  expect(sim.getState().roomCombat?.baseExpGained).toBe(0);
+  sim.drainEvents();
+  sim.killMonster(enemy);
+  sim.killMonster(enemy);
+  const state = sim.getState();
+  expect(state.roomCombat?.baseExpGained).toBe(enemy.exp);
+  expect(state.player.exp).toBe(0);
+  expect(state.loot.zeny).toBe(2);
+  expect(state.pickups.some(p => p.kind === 'zeny')).toBe(false);
+  expect(state.pickups.some(p => p.kind === 'gem')).toBe(true);
+  const events = sim.drainEvents();
+  const death = events.find(e => e.type === 'monster_die')!;
+  const coins = events.filter(e => e.type === 'pickup' && e.kind === 'zeny');
+  expect(coins).toHaveLength(1);
+  expect(deathPickups.get(death)?.find(p => p.kind === 'zeny')?.id).toBe(pickupEventSource.get(coins[0]!));
+  sim.rng = () => 0.99;
+  defeatWaves(sim);
+  expect(sim.zeny).toBe(2);
+  expect(sim.getState().roomCombat?.baseExpGained).toBe(6);
+  expect(sim.level).toBeGreaterThan(1);
+  const next = sim.enterRoom('pursuit', 1, 2);
+  expect(next.loot.zeny).toBe(2);
+  const elite = sim.monsters.find(m => m.elite)!;
+  sim.killMonster(elite);
+  expect(sim.getState().roomCombat?.baseExpGained).toBe(6 + elite.exp);
+  expect(sim.zeny).toBe(2 + 15 + elite.exp * 3);
+});
+
+it('一般模式仍按關卡倍率發放角色與職業經驗，金幣在地上等待拾取', () => {
+  const sim = trial({ stageId: 'payon_cave' });
+  const enemy = sim.monsters[0]!;
+  sim.init({ ...sim.config, roomTrial: undefined });
+  sim.rng = () => 0.17;
+  sim.killMonster(enemy);
+  expect(sim.charBaseExpGained).toBeCloseTo(enemy.exp * 0.02);
+  expect(sim.charJobExpGained).toBeGreaterThan(0);
+  expect(sim.zeny).toBe(0);
+  expect(sim.pickups.some(p => p.kind === 'zeny')).toBe(true);
+});
+
+it('死亡前已入帳的洞穴擊殺經驗與金幣完整交給本區結算，不先折半', () => {
+  const sim = trial({ stageId: 'payon_cave' });
+  sim.rng = () => 0.1;
+  const [first, other] = sim.monsters;
+  sim.killMonster(first);
+  const state = sim.getState();
+  expect(state.roomCombat?.baseExpGained).toBe(first.exp);
+  expect(state.loot.zeny).toBe(1 + Math.ceil(first.exp / 2));
+  sim.hurtPlayer(1_000, other, true);
+  waitForClear(sim, 2);
+  expect(sim.getState().summary).toMatchObject({
+    victory: false, baseExpGained: first.exp, zenyEarned: state.loot.zeny, jobExpGained: 0,
+  });
+});
+
+it.each([
+  { stageId: 'prontera', base: 69 + 700, bossCoins: 420 },
+  { stageId: 'payon_cave', base: 23 * (15 + 15 + 18) + 1400, bossCoins: 840 },
+])('普通七房與王房以怪物原值結算 $stageId，不套用角色等差或關卡倍率', ({ stageId, base, bossCoins }) => {
+  const sim = trial({ stageId });
+  // 避開普通怪金幣擲骰，確認七房沒有固定金幣，只有頭目保證掉落。
+  sim.rng = () => 0.99;
+  for (let index = 0; index <= 7; index++) {
+    if (index) sim.enterRoom(index === 7 ? 'boss' : 'fight', index, 1);
+    defeatWaves(sim);
+    if (index < 7) expect(sim.zeny).toBe(0);
+  }
+  expect(sim.getState().roomCombat?.baseExpGained).toBe(base);
+  // 新手角色也有初始幸運值，頭目金幣仍受這筆原有加成影響。
+  const coins = Math.round(bossCoins * (sim.stats.zenyMult + sim.stats.luckGoldBonus));
+  expect(sim.finishRooms().summary).toMatchObject({
+    kills: 70, baseExpGained: base, jobExpGained: 0, zenyEarned: coins,
+  });
 });
 
 it('清房時收取遠處的卡片與金幣，換房後不重複收取', () => {

@@ -37,7 +37,7 @@
   }
 }
 <div class="guidance" role="status">
-  <strong>{{ 'battle.rooms.clear' | translate: {n: trip.cleared()} }} · +10 z</strong>
+  <strong>{{ 'battle.rooms.clear' | translate: {n: trip.cleared()} }}</strong>
   <span>{{ (ready ? bossAhead ? 'battle.rooms.nextBoss' : 'battle.rooms.select'
     : trip.chestVisible() ? 'battle.rooms.collect' : 'battle.rooms.approach') | translate }}</span>
 </div>

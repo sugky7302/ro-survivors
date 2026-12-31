@@ -32,6 +32,7 @@ img { image-rendering: pixelated; display:block; }
 .vitals > div:not(.hud-portrait) { display:flex; align-items:center; justify-content:space-between; gap:6px; }
 .vitals b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .vitals span { flex-shrink:0; font-size:13px; color:var(--soft); }
+.stats .base-exp { color:#315c99; }
 .stats { font-size:13px; color:#966010; font-variant-numeric:tabular-nums; }
 .hud button { width:48px; height:48px; display:grid; place-items:center; position:relative; color:#32589b; flex:none; }
 kbd { position:absolute; right:-1px; bottom:-4px; border-radius:5px; background:#345698; color:white; font-size:11px; padding:0 4px; }
@@ -105,7 +106,8 @@ small { display:block; font-size:13px; color:var(--soft); line-height:1.45; }
 @media (max-width:560px), (max-height:570px) {
   .hud-portrait { --ro-player-portrait-size:43px; }
   .hud-portrait .hud-lv { font-size:10px; padding-inline:5px; }
-  .vitals span { font-size:11px; }
+  .vitals span, .stats { font-size:11px; }
+  .vitals > div.stats { gap:4px; flex-wrap:wrap; }
   .vitals > div:not(.hud-portrait) { min-width:0; }
   .vitals > div:not(.hud-portrait) span { flex-shrink:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }

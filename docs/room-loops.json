@@ -2,148 +2,534 @@
   "format": 1,
   "title": "房間制遠征",
   "kind": "game",
-  "pitch": "兩區各闖七間一般房。選免費獎勵，或花金幣換取商店商品與寶箱，承擔追兵逼近的風險。",
-  "players": { "who": "第一次玩與回鍋的玩家", "minors": true },
-  "session": "一次模擬場次代表一區。兩區依序為普隆德拉原野、斐揚洞穴。假設每場戰鬥獲勝，只計保底收入。",
-  "drives": { "accomplishment": 8, "creativity": 7, "unpredictability": 6 },
+  "pitch": "兩區各闖七間一般房與一間王房。付費門取代免費獎勵，進門即使沒買也會引來追兵。",
+  "players": {"who": "第一次玩與回鍋的玩家", "minors": true},
+  "session": "一次模擬場次代表一區。普通難度，金幣倍率 1，每隻普通怪獨立擲 15%。預設全勝，追兵威脅跨區累加至 5，王戰成功阻止召喚。",
+  "drives": {"accomplishment": 8, "creativity": 7, "unpredictability": 6},
   "resources": [
-    { "id": "zeny", "name": "本區可用金幣", "kind": "spend", "resets": true },
-    { "id": "banked", "name": "已結算金幣總額", "kind": "progress" },
-    { "id": "claim", "name": "本房可開箱次數", "kind": "spend", "cap": 1, "resets": true },
-    { "id": "opened", "name": "本區已開箱數", "kind": "progress", "cap": 7, "resets": true },
-    { "id": "choices", "name": "免費獎勵總數", "kind": "progress" },
-    { "id": "supplies", "name": "付費獎勵總數", "kind": "progress" },
-    { "id": "distance", "name": "追兵距離", "kind": "spend", "start": 2, "cap": 2 },
-    { "id": "detours", "name": "追兵上次退回後的付費次數", "kind": "spend", "cap": 2 },
-    { "id": "fights", "name": "追兵戰總數", "kind": "progress" },
-    { "id": "bosses", "name": "已通關區域", "kind": "progress", "cap": 2 }
+    {"id": "zeny", "name": "本區可用金幣", "kind": "spend", "resets": true},
+    {"id": "banked", "name": "已入帳金幣", "kind": "progress"},
+    {"id": "exp", "name": "本區累計 Base EXP", "kind": "progress", "resets": true},
+    {"id": "credited", "name": "已入帳 Base EXP", "kind": "progress"},
+    {"id": "remaining", "name": "本戰存活魔物", "kind": "spend", "resets": true, "cap": 16},
+    {"id": "claim", "name": "本房領獎資格", "kind": "spend", "cap": 1, "resets": true},
+    {"id": "opened", "name": "本區已處理的房間獎勵", "kind": "progress", "cap": 7, "resets": true},
+    {"id": "main", "name": "免費門資格", "kind": "spend", "start": 1, "cap": 1, "resets": true},
+    {"id": "paid-slot", "name": "已選付費門", "kind": "spend", "cap": 1, "resets": true},
+    {"id": "entries", "name": "付費門總次數", "kind": "progress"},
+    {"id": "choices", "name": "免費獎勵總數", "kind": "progress"},
+    {"id": "supplies", "name": "購買總次數", "kind": "progress"},
+    {"id": "passed", "name": "付費房未購買次數", "kind": "progress"},
+    {"id": "distance", "name": "追兵距離", "kind": "spend", "start": 2, "cap": 2},
+    {"id": "detours", "name": "尚未抵銷的付費門次數", "kind": "spend", "cap": 2},
+    {"id": "fights", "name": "追兵戰總數", "kind": "progress"},
+    {"id": "wave", "name": "本次追兵編組", "kind": "spend", "cap": 1},
+    {"id": "bosses", "name": "已通關區域", "kind": "progress", "cap": 2},
+    {"id": "danger", "name": "洞穴首次遇險", "kind": "spend", "cap": 1},
+    {"id": "deaths", "name": "死亡次數", "kind": "progress", "cap": 1}
   ],
   "actions": [
     {
+      "id": "fieldmob",
+      "name": "擊殺波利、瘋兔或綠棉蟲",
+      "does": "立即累加原始 Base EXP，獨立判定本次金幣掉落。",
+      "gains": {"exp": 1, "zeny": {"amount": 2, "chance": 0.15}},
+      "feedback": "擊殺時增加經驗，掉落的金幣立即進入本區錢包。",
+      "costs": {"remaining": 1},
+      "choice": "判斷要先擊倒哪一隻。"
+    },
+    {
+      "id": "flanker",
+      "name": "擊殺原野追兵側翼",
+      "does": "立即累加原始 Base EXP，獨立判定本次金幣掉落。",
+      "gains": {"exp": 2, "zeny": {"amount": 2, "chance": 0.15}},
+      "feedback": "擊殺時增加經驗，掉落的金幣立即進入本區錢包。",
+      "costs": {"remaining": 1},
+      "choice": "判斷要先擊倒哪一隻。"
+    },
+    {
+      "id": "undead",
+      "name": "擊殺 zombie 或 skeleton",
+      "does": "立即累加原始 Base EXP，獨立判定本次金幣掉落。",
+      "gains": {"exp": 15, "zeny": {"amount": 9, "chance": 0.15}},
+      "feedback": "擊殺時增加經驗，掉落的金幣立即進入本區錢包。",
+      "costs": {"remaining": 1},
+      "choice": "判斷要先擊倒哪一隻。"
+    },
+    {
+      "id": "munak",
+      "name": "擊殺殭屍 munak",
+      "does": "立即累加原始 Base EXP，獨立判定本次金幣掉落。",
+      "gains": {"exp": 18, "zeny": {"amount": 10, "chance": 0.15}},
+      "feedback": "擊殺時增加經驗，掉落的金幣立即進入本區錢包。",
+      "costs": {"remaining": 1},
+      "choice": "判斷要先擊倒哪一隻。"
+    },
+    {
+      "id": "archer",
+      "name": "擊殺骷髏弓箭手",
+      "does": "立即累加原始 Base EXP，獨立判定本次金幣掉落。",
+      "gains": {"exp": 16, "zeny": {"amount": 9, "chance": 0.15}},
+      "feedback": "擊殺時增加經驗，掉落的金幣立即進入本區錢包。",
+      "costs": {"remaining": 1},
+      "choice": "判斷要先擊倒哪一隻。"
+    },
+    {
+      "id": "fieldelite",
+      "name": "擊殺原野菁英",
+      "does": "本次掉落固定，經驗採怪物原始值。",
+      "gains": {"exp": 1, "zeny": 18},
+      "costs": {"remaining": 1},
+      "choice": "判斷要先擊倒哪一隻。",
+      "feedback": "擊殺時增加經驗，掉落的金幣立即進入本區錢包。"
+    },
+    {
+      "id": "caveelite",
+      "name": "擊殺洞穴菁英",
+      "does": "本次掉落固定，經驗採怪物原始值。",
+      "gains": {"exp": 15, "zeny": 60},
+      "costs": {"remaining": 1},
+      "choice": "判斷要先擊倒哪一隻。",
+      "feedback": "擊殺時增加經驗，掉落的金幣立即進入本區錢包。"
+    },
+    {
       "id": "clear",
       "name": "清理一般房",
-      "does": "打倒房內魔物，取得 10 Zeny。",
-      "needs": { "distance": 1 },
-      "gains": { "zeny": 10, "claim": 1 },
+      "does": "清完本房後取得一次領獎資格，清房本身不發金幣。",
+      "needs": {"distance": 1},
+      "gains": {"claim": 1},
       "choice": "依機關預警選擇走位。",
-      "feedback": "清房後可自由走到北門前領取一個寶箱。",
+      "feedback": "走到北門前拾取本房寶箱。",
       "cards": ["hidden-map"]
+    },
+    {
+      "id": "paid",
+      "name": "進付費門",
+      "does": "進入商店或稀有寶箱房，放棄該房免費獎勵。",
+      "costs": {"distance": 1, "main": 1},
+      "gains": {"paid-slot": 1, "entries": 1, "detours": 1},
+      "choice": "進門前衡量追兵距離與現金。",
+      "feedback": "追兵逼近一房，趕上時先戰鬥。"
     },
     {
       "id": "free",
       "name": "領免費寶箱",
-      "does": "首房領技能。其餘房間從兩種免費獎勵中選一種。",
-      "costs": { "claim": 1 },
-      "gains": { "choices": 1, "opened": 1 },
-      "choice": "依技能軌道需要選擇獎勵。",
-      "feedback": "領取後本房其他選項關閉，追兵距離不變。"
+      "does": "首房固定領技能。其餘免費房依先前選擇的門領獎。",
+      "costs": {"claim": 1},
+      "gains": {"choices": 1, "opened": 1},
+      "choice": "按技能軌道選擇合適獎勵。",
+      "feedback": "領獎後可前進。",
+      "needs": {"main": 1}
     },
     {
       "id": "shop",
-      "name": "領付費寶箱",
-      "does": "選擇商店或付費寶箱，取代本房的免費獎勵。",
-      "costs": { "claim": 1, "distance": 1, "zeny": 10 },
-      "gains": { "supplies": 1, "opened": 1, "detours": 1 },
-      "choice": "權衡付費獎勵、價格與追兵逼近的風險。",
-      "feedback": "扣除金幣，顯示剩餘距離。追兵趕上時先戰鬥再前進。"
+      "name": "購買付費獎勵",
+      "does": "清理付費房後，用金幣換一次商店商品或稀有寶箱。",
+      "costs": {"claim": 1, "paid-slot": 1, "zeny": 10},
+      "gains": {"supplies": 1, "opened": 1, "main": 1},
+      "choice": "決定是否購買。",
+      "feedback": "扣款並關閉本房獎勵。"
+    },
+    {
+      "id": "pass",
+      "name": "跳過交易",
+      "does": "不購買或餘額不足時直接離開，不能改領免費獎勵。",
+      "costs": {"claim": 1, "paid-slot": 1},
+      "gains": {"passed": 1, "opened": 1, "main": 1},
+      "feedback": "保留金幣，不退回追兵距離。"
     },
     {
       "id": "pursuit",
-      "name": "擊退追兵",
-      "does": "自上次擊退追兵起選了兩次付費房，就在進入下一房前迎戰。",
-      "costs": { "detours": 2 },
-      "gains": { "distance": 2, "fights": 1 },
-      "feedback": "追兵退回兩房，這場戰鬥不再給開箱次數或保底金幣。"
+      "name": "迎戰追兵",
+      "does": "每兩次付費選門，在進入下一房前擊退兩波追兵。",
+      "costs": {"detours": 2},
+      "gains": {"distance": 2, "fights": 1, "wave": 1},
+      "choice": "選擇走位迎戰。",
+      "feedback": "擊退後追兵退回兩房，只有擊殺收益。"
+    },
+    {
+      "id": "rank1",
+      "name": "遭遇威脅 1 的追兵",
+      "does": "使用本次追兵戰符合的最高威脅等級。",
+      "costs": {"wave": 1},
+      "needs": {"fights": 1},
+      "gains": {"remaining": 8},
+      "feedback": "兩波共出現 8 隻追兵。"
+    },
+    {
+      "id": "rank2",
+      "name": "遭遇威脅 2 的追兵",
+      "does": "使用本次追兵戰符合的最高威脅等級。",
+      "costs": {"wave": 1},
+      "needs": {"fights": 2},
+      "gains": {"remaining": 10},
+      "feedback": "兩波共出現 10 隻追兵。"
+    },
+    {
+      "id": "rank3",
+      "name": "遭遇威脅 3 的追兵",
+      "does": "使用本次追兵戰符合的最高威脅等級。",
+      "costs": {"wave": 1},
+      "needs": {"fights": 3},
+      "gains": {"remaining": 12},
+      "feedback": "兩波共出現 12 隻追兵。"
+    },
+    {
+      "id": "rank4",
+      "name": "遭遇威脅 4 的追兵",
+      "does": "使用本次追兵戰符合的最高威脅等級。",
+      "costs": {"wave": 1},
+      "needs": {"fights": 4},
+      "gains": {"remaining": 14},
+      "feedback": "兩波共出現 14 隻追兵。"
+    },
+    {
+      "id": "rank5",
+      "name": "遭遇威脅 5 的追兵",
+      "does": "使用本次追兵戰符合的最高威脅等級。",
+      "costs": {"wave": 1},
+      "needs": {"fights": 5},
+      "gains": {"remaining": 16},
+      "feedback": "兩波共出現 16 隻追兵。"
+    },
+    {
+      "id": "fieldboss",
+      "name": "擊殺波利大王",
+      "does": "第七房領獎後直接進入王房。",
+      "needs": {"opened": 7, "distance": 1},
+      "gains": {"exp": 700, "zeny": 420, "danger": 1},
+      "feedback": "固定掉落王的金幣。"
+    },
+    {
+      "id": "caveboss",
+      "name": "擊殺月夜貓",
+      "does": "第七房領獎後直接進入王房。",
+      "needs": {"opened": 7, "distance": 1},
+      "gains": {"exp": 1400, "zeny": 840},
+      "choice": "踩中符印阻止召喚。",
+      "feedback": "固定掉落王的金幣。"
     },
     {
       "id": "chief",
-      "name": "擊敗區域王",
-      "does": "本區七次開箱都已完成且追兵仍在後方時，進入王房挑戰區域王。",
-      "needs": { "opened": 7, "distance": 1 },
-      "gains": { "bosses": 1, "banked": { "amount": 1, "per": "zeny" } },
-      "choice": "選擇新增軌道或增加一格。",
-      "feedback": "本區餘額計入結算，下一區從零金幣開始。"
+      "name": "完成區域結算",
+      "does": "王的掉落也計入本區結算。",
+      "needs": {"opened": 7, "distance": 1},
+      "gains": {"bosses": 1, "banked": {"amount": 1, "per": "zeny"}, "credited": {"amount": 1, "per": "exp"}},
+      "choice": "選擇強化技能或擴充軌道。",
+      "feedback": "本區金幣餘額與累計經驗值全額入帳。"
+    },
+    {
+      "id": "enter",
+      "name": "進入斐揚洞穴",
+      "does": "原野通關才可開啟第二區。",
+      "needs": {"bosses": 1},
+      "feedback": "本區經驗值、金幣從零起算。"
+    },
+    {
+      "id": "survive",
+      "name": "通過洞穴首次遇險",
+      "does": "模擬在洞穴擊殺前兩隻魔物後存活。",
+      "costs": {"danger": 1},
+      "choice": "走位避開攻擊。",
+      "feedback": "繼續清理洞穴第一房。"
+    },
+    {
+      "id": "defeat",
+      "name": "洞穴首次遇險時死亡",
+      "does": "死亡案例僅使用當區餘額與經驗皆為偶數的固定樣本。",
+      "costs": {"danger": 1},
+      "gains": {"deaths": 1, "banked": {"amount": 0.5, "per": "zeny"}, "credited": {"amount": 0.5, "per": "exp"}},
+      "feedback": "保留原野的入帳值，當區折半後結束。"
+    },
+    {
+      "id": "pack6",
+      "name": "遭遇 6 隻魔物",
+      "does": "以普通難度計入一般房的三波魔物。",
+      "gains": {"remaining": 6},
+      "feedback": "畫面顯示房內剩餘魔物數。"
+    },
+    {
+      "id": "pack9",
+      "name": "遭遇 9 隻魔物",
+      "does": "以普通難度計入一般房的三波魔物。",
+      "gains": {"remaining": 9},
+      "feedback": "畫面顯示房內剩餘魔物數。"
+    },
+    {
+      "id": "pack12",
+      "name": "遭遇 12 隻魔物",
+      "does": "以普通難度計入一般房的三波魔物。",
+      "gains": {"remaining": 12},
+      "feedback": "畫面顯示房內剩餘魔物數。"
     }
   ],
   "loops": [
     {
-      "id": "room",
-      "name": "第二至第七房",
+      "id": "fieldrank1",
+      "name": "原野追兵威脅 1",
       "scale": "moment",
-      "steps": ["clear", "shop?", "free?", "pursuit?"],
-      "repeat": 6
+      "steps": ["rank1", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob"]
+    },
+    {
+      "id": "fieldrank2",
+      "name": "原野追兵威脅 2",
+      "scale": "moment",
+      "steps": ["rank2", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldelite", "fieldelite"]
+    },
+    {
+      "id": "fieldrank3",
+      "name": "原野追兵威脅 3",
+      "scale": "moment",
+      "steps": ["rank3", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldelite", "fieldelite", "flanker", "flanker"]
+    },
+    {
+      "id": "caverank1",
+      "name": "洞穴追兵威脅 1",
+      "scale": "moment",
+      "steps": ["rank1", "undead", "undead", "undead", "undead", "undead", "undead", "munak", "munak"]
+    },
+    {
+      "id": "caverank2",
+      "name": "洞穴追兵威脅 2",
+      "scale": "moment",
+      "steps": ["rank2", "undead", "undead", "undead", "undead", "undead", "munak", "munak", "munak", "caveelite", "caveelite"]
+    },
+    {
+      "id": "caverank3",
+      "name": "洞穴追兵威脅 3",
+      "scale": "moment",
+      "steps": ["rank3", "undead", "undead", "undead", "undead", "undead", "munak", "munak", "munak", "caveelite", "caveelite", "archer", "archer"]
+    },
+    {
+      "id": "caverank4",
+      "name": "洞穴追兵威脅 4",
+      "scale": "moment",
+      "steps": ["rank4", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "munak", "munak", "munak", "caveelite", "caveelite", "archer", "archer"]
+    },
+    {
+      "id": "caverank5",
+      "name": "洞穴追兵威脅 5",
+      "scale": "moment",
+      "steps": ["rank5", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "munak", "munak", "munak", "munak", "caveelite", "caveelite", "archer", "archer"]
+    },
+    {
+      "id": "fieldchase",
+      "name": "原野追兵戰",
+      "scale": "moment",
+      "steps": ["pursuit", "fieldrank3?", "fieldrank2?", "fieldrank1?"]
+    },
+    {
+      "id": "fieldgroup3",
+      "name": "原野第二至四房",
+      "scale": "moment",
+      "steps": ["paid?", "fieldchase?", "pack9", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear", "shop?", "pass?", "free?"],
+      "repeat": 3
+    },
+    {
+      "id": "fieldgroup4",
+      "name": "原野第五至七房",
+      "scale": "moment",
+      "steps": ["paid?", "fieldchase?", "pack12", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear", "shop?", "pass?", "free?"],
+      "repeat": 3
+    },
+    {
+      "id": "cavechase",
+      "name": "洞穴追兵戰",
+      "scale": "moment",
+      "steps": ["pursuit", "caverank5?", "caverank4?", "caverank3?", "caverank2?", "caverank1?"]
+    },
+    {
+      "id": "cavegroup3",
+      "name": "洞穴第二至四房",
+      "scale": "moment",
+      "steps": ["paid?", "cavechase?", "pack9", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "clear", "shop?", "pass?", "free?"],
+      "repeat": 3
+    },
+    {
+      "id": "cavegroup4",
+      "name": "洞穴第五至七房",
+      "scale": "moment",
+      "steps": ["paid?", "cavechase?", "pack12", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "clear", "shop?", "pass?", "free?"],
+      "repeat": 3
+    },
+    {
+      "id": "plain",
+      "name": "普隆德拉原野",
+      "scale": "moment",
+      "steps": ["pack6", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear", "free", "fieldgroup3", "fieldgroup4", "fieldboss", "chief"]
+    },
+    {
+      "id": "cavern",
+      "name": "斐揚洞穴",
+      "scale": "moment",
+      "steps": ["enter", "pack6", "undead", "undead", "survive?", "defeat?", "munak", "undead", "undead", "munak", "clear", "free", "cavegroup3", "cavegroup4", "caveboss", "chief"]
     },
     {
       "id": "expedition",
       "name": "通過一區",
       "scale": "session",
-      "steps": ["clear", "free", "room", "chief"],
+      "steps": ["cavern?", "plain"],
       "prompt": "從遠征隊長出發，或從原野結算畫面前往洞穴。"
     }
   ],
   "rules": [
-    { "id": "start", "type": "setup", "text": "第一區從零 {zeny} 開始，{distance} 為 2。換區時 {zeny} 歸零，保留 {distance}。" },
-    { "id": "first", "type": "turn", "text": "每區第一房 {clear} 後，走到門前用 {claim} 領取免費技能寶箱。" },
-    { "id": "doors", "type": "turn", "text": "第二至第七房每次 {clear} 後，有兩個 {free} 選項與一個 {shop} 選項。全房共用一次 {claim}，只可領取一個。" },
-    { "id": "chase", "type": "limit", "text": "每次 {shop} 讓 {distance} 減 1。降至 0 時，必須先 {pursuit}，不得帶追兵進入王房。" },
-    { "id": "settle", "type": "score", "text": "每區 {opened} 達到 7 後才能 {chief}。將當區剩餘的 {zeny} 計入 {banked}。" },
-    { "id": "finish", "type": "win", "text": "完成兩次 {chief} 後，{bosses} 達到 2，遠征結束。", "when": { "bosses": 2 } }
+    {"id": "start", "type": "setup", "text": "每區的 {zeny}、{exp} 從零開始。遠征開始時 {distance} 為 2，跨區延續。"},
+    {"id": "drops", "type": "turn", "text": "每次擊殺立即增加原始 {exp}。普通怪有 15% 機率掉落 {zeny}，菁英與王固定掉落。"},
+    {"id": "first", "type": "turn", "text": "首房 {clear} 後用一次 {claim} 領取技能寶箱。"},
+    {"id": "doors", "type": "turn", "text": "第二至第七房可選 {free} 或 {paid}。付費房會在 {clear} 後 {shop} 或 {pass}，兩者均消耗 {claim}。"},
+    {"id": "chase", "type": "limit", "text": "每選兩次 {paid} 就必須 {pursuit}，與是否付款無關。第七房後只有王門。"},
+    {"id": "settle", "type": "score", "text": "各區 {opened} 達到 7 後才能擊殺區域王。{chief} 將本區 {zeny} 和 {exp} 分別加入 {banked} 及 {credited}。"},
+    {"id": "loss", "type": "lose", "text": "{defeat} 時只將本區 {zeny} 和 {exp} 折半向下取整，前區入帳不變。", "when": {"deaths": 1}},
+    {"id": "finish", "type": "win", "text": "{bosses} 達到 2 後結束遠征。", "when": {"bosses": 2}}
   ],
-  "journey": {
-    "discovery": { "goal": "辨識門前寶箱的獎勵和價格。" },
-    "onboarding": { "goal": "首房得到第一個主動技能。", "cards": ["first-win"] },
-    "scaffolding": { "goal": "判斷第二次付費引來的追兵是否值得迎戰。" },
-    "endgame": { "goal": "完成兩區遠征，帶回已結算的獎勵。" }
-  },
+  "journey": {"discovery": {"goal": "辨識門前寶箱的獎勵和價格。"}, "onboarding": {"goal": "首房得到第一個主動技能。", "cards": ["first-win"]}, "scaffolding": {"goal": "判斷第二次付費引來的追兵是否值得迎戰。"}, "endgame": {"goal": "完成兩區遠征，帶回已結算的獎勵。"}},
   "lasts": 2,
   "tests": [
     {
       "id": "detour",
-      "name": "每次都選付費房",
+      "name": "兩區優先選付費門，餘額不足就跳過",
       "sessions": 2,
       "expect": [
-        { "of": "finish", "share": [1, 1], "first": [2, 2] },
-        { "of": "clear", "perSession": [7, 7] },
-        { "of": "shop", "perSession": [6, 6] },
-        { "of": "pursuit", "perSession": [3, 3] },
-        { "of": "choices", "amount": [2, 2] },
-        { "of": "supplies", "amount": [12, 12] },
-        { "of": "fights", "amount": [6, 6] },
-        { "of": "distance", "amount": [2, 2] },
-        { "of": "zeny", "at": 1, "amount": [10, 10] },
-        { "of": "zeny", "amount": [10, 10] },
-        { "of": "banked", "amount": [20, 20] },
-        { "of": "claim", "amount": [0, 0] }
+        {"of": "finish", "share": [1, 1], "first": [2, 2]},
+        {"of": "clear", "perSession": [7, 7]},
+        {"of": "opened", "amount": [7, 7]},
+        {"of": "claim", "amount": [0, 0]},
+        {"of": "paid-slot", "amount": [0, 0]},
+        {"of": "distance", "amount": [2, 2]},
+        {"of": "entries", "amount": [12, 12]},
+        {"of": "choices", "amount": [2, 2]},
+        {"of": "fights", "amount": [6, 6]},
+        {"of": "pursuit", "perSession": [3, 3]},
+        {"of": "credited", "amount": [801, 801], "at": 1},
+        {"of": "credited", "amount": [4034, 4034]},
+        {"of": "remaining", "amount": [0, 0]}
       ]
     },
     {
       "id": "direct",
-      "name": "只領免費獎勵",
+      "name": "兩區只走免費門",
       "sessions": 2,
-      "player": { "avoids": ["shop"] },
+      "player": {"avoids": ["paid"]},
       "expect": [
-        { "of": "finish", "share": [1, 1] },
-        { "of": "free", "perSession": [7, 7] },
-        { "of": "choices", "amount": [14, 14] },
-        { "of": "shop", "share": [0, 0] },
-        { "of": "pursuit", "share": [0, 0] },
-        { "of": "distance", "amount": [2, 2] },
-        { "of": "zeny", "amount": [70, 70] },
-        { "of": "banked", "amount": [140, 140] }
+        {"of": "finish", "share": [1, 1], "first": [2, 2]},
+        {"of": "clear", "perSession": [7, 7]},
+        {"of": "opened", "amount": [7, 7]},
+        {"of": "claim", "amount": [0, 0]},
+        {"of": "paid-slot", "amount": [0, 0]},
+        {"of": "distance", "amount": [2, 2]},
+        {"of": "entries", "amount": [0, 0]},
+        {"of": "choices", "amount": [14, 14]},
+        {"of": "fights", "amount": [0, 0]},
+        {"of": "supplies", "amount": [0, 0]},
+        {"of": "passed", "amount": [0, 0]},
+        {"of": "credited", "amount": [769, 769], "at": 1},
+        {"of": "credited", "amount": [3273, 3273]},
+        {"of": "remaining", "amount": [0, 0]}
       ]
     },
     {
-      "id": "price-pressure",
-      "name": "假設單價上調到 12 Zeny，餘額不足時改領免費寶箱",
+      "id": "dry",
+      "name": "普通怪全部未掉幣，只領免費獎勵",
       "sessions": 2,
-      "change": { "shop.costs.zeny": 12 },
+      "player": {"avoids": ["paid"]},
+      "change": {"fieldmob.gains.zeny.chance": 0, "flanker.gains.zeny.chance": 0, "undead.gains.zeny.chance": 0, "munak.gains.zeny.chance": 0, "archer.gains.zeny.chance": 0},
       "expect": [
-        { "of": "finish", "share": [1, 1] },
-        { "of": "supplies", "amount": [10, 10] },
-        { "of": "choices", "amount": [4, 4] },
-        { "of": "fights", "amount": [5, 5] },
-        { "of": "banked", "amount": [20, 20] }
+        {"of": "finish", "share": [1, 1], "first": [2, 2]},
+        {"of": "clear", "perSession": [7, 7]},
+        {"of": "opened", "amount": [7, 7]},
+        {"of": "claim", "amount": [0, 0]},
+        {"of": "paid-slot", "amount": [0, 0]},
+        {"of": "distance", "amount": [2, 2]},
+        {"of": "entries", "amount": [0, 0]},
+        {"of": "choices", "amount": [14, 14]},
+        {"of": "fights", "amount": [0, 0]},
+        {"of": "supplies", "amount": [0, 0]},
+        {"of": "passed", "amount": [0, 0]},
+        {"of": "credited", "amount": [769, 769], "at": 1},
+        {"of": "credited", "amount": [3273, 3273]},
+        {"of": "banked", "amount": [420, 420], "at": 1},
+        {"of": "banked", "amount": [1260, 1260]},
+        {"of": "remaining", "amount": [0, 0]}
+      ]
+    },
+    {
+      "id": "short",
+      "name": "普通怪全部未掉幣，付費門單價固定 10",
+      "sessions": 2,
+      "change": {"fieldmob.gains.zeny.chance": 0, "flanker.gains.zeny.chance": 0, "undead.gains.zeny.chance": 0, "munak.gains.zeny.chance": 0, "archer.gains.zeny.chance": 0, "shop.costs.zeny": 10},
+      "expect": [
+        {"of": "finish", "share": [1, 1], "first": [2, 2]},
+        {"of": "clear", "perSession": [7, 7]},
+        {"of": "opened", "amount": [7, 7]},
+        {"of": "claim", "amount": [0, 0]},
+        {"of": "paid-slot", "amount": [0, 0]},
+        {"of": "distance", "amount": [2, 2]},
+        {"of": "entries", "amount": [12, 12]},
+        {"of": "choices", "amount": [2, 2]},
+        {"of": "fights", "amount": [6, 6]},
+        {"of": "pursuit", "perSession": [3, 3]},
+        {"of": "credited", "amount": [801, 801], "at": 1},
+        {"of": "credited", "amount": [4034, 4034]},
+        {"of": "supplies", "amount": [8, 8]},
+        {"of": "passed", "amount": [4, 4]},
+        {"of": "banked", "amount": [462, 462], "at": 1},
+        {"of": "banked", "amount": [1612, 1612]},
+        {"of": "remaining", "amount": [0, 0]}
+      ]
+    },
+    {
+      "id": "decline",
+      "name": "進入付費門且全部放棄交易",
+      "sessions": 2,
+      "player": {"avoids": ["shop"]},
+      "expect": [
+        {"of": "finish", "share": [1, 1], "first": [2, 2]},
+        {"of": "clear", "perSession": [7, 7]},
+        {"of": "opened", "amount": [7, 7]},
+        {"of": "claim", "amount": [0, 0]},
+        {"of": "paid-slot", "amount": [0, 0]},
+        {"of": "distance", "amount": [2, 2]},
+        {"of": "entries", "amount": [12, 12]},
+        {"of": "choices", "amount": [2, 2]},
+        {"of": "fights", "amount": [6, 6]},
+        {"of": "pursuit", "perSession": [3, 3]},
+        {"of": "credited", "amount": [801, 801], "at": 1},
+        {"of": "credited", "amount": [4034, 4034]},
+        {"of": "supplies", "amount": [0, 0]},
+        {"of": "passed", "amount": [12, 12]},
+        {"of": "remaining", "amount": [0, 0]}
+      ]
+    },
+    {
+      "id": "death",
+      "name": "普通怪全掉幣，全程免費，洞穴第二隻怪後死亡",
+      "sessions": 2,
+      "player": {"avoids": ["paid", "survive"]},
+      "change": {"fieldmob.gains.zeny.chance": 1, "flanker.gains.zeny.chance": 1, "undead.gains.zeny.chance": 1, "munak.gains.zeny.chance": 1, "archer.gains.zeny.chance": 1},
+      "expect": [
+        {"of": "loss", "share": [1, 1], "first": [2, 2]},
+        {"of": "bosses", "amount": [1, 1]},
+        {"of": "banked", "amount": [558, 558], "at": 1},
+        {"of": "banked", "amount": [567, 567]},
+        {"of": "credited", "amount": [769, 769], "at": 1},
+        {"of": "credited", "amount": [784, 784]}
+      ]
+    },
+    {
+      "id": "cave-only",
+      "name": "原野只選免費，進入洞穴後才開始付費選門",
+      "sessions": 2,
+      "change": {"paid.needs.bosses": 1},
+      "expect": [
+        {"of": "finish", "share": [1, 1]},
+        {"of": "entries", "amount": [6, 6]},
+        {"of": "choices", "amount": [8, 8]},
+        {"of": "fights", "amount": [3, 3]},
+        {"of": "credited", "amount": [3749, 3749]}
       ]
     }
+  ],
+  "accept": [
+    {"check": "out-of-reach", "on": "defeat", "because": "預設流程假設存活，以便比較兩區經濟。death 測試另行強制在洞穴第二次擊殺後死亡，核對前區保留與當區折半。"}
   ]
 }
