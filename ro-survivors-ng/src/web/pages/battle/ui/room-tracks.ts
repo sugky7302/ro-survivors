@@ -3,10 +3,12 @@ import { ACTIVE_SKILL_SPECS, skillPrimaryCount } from '@game/skills';
 import type { BattleState, RoomTrackSkill } from '@game';
 import { resolveManifestIconUrl, type AssetManifest } from '@web/adapters/assets';
 import { TranslatePipe } from '@web/adapters/locale';
+import type { SkillCooldownView } from '@web/ui/battle-hud';
+import { SkillTooltipDirective, type SkillTooltipData } from '@web/ui/skill';
 import { RoomCooldownComponent } from './room-cooldown.component';
 import { RoItemIconDirective, RoWindowComponent } from '@web/ui/controls';
 import {
-  acceptsBoost, linkSource, previewMove, roomBoostIcon, targetCard, type RoomCard, type RoomTrack, type RoomTracks,
+  acceptsBoost, linkSource, previewMove, roomBoostEffect, roomBoostIcon, targetCard, type RoomCard, type RoomTrack, type RoomTracks,
 } from '../model/room-tracks';
 
 /** 保留起手的指標與卡片，預覽期間不改寫戰鬥中的技能配置。 */
@@ -39,22 +41,26 @@ interface Destination {
 @Component({
   selector: 'app-room-tracks',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, RoItemIconDirective, RoWindowComponent, RoomCooldownComponent],
+  imports: [SkillTooltipDirective, TranslatePipe, RoItemIconDirective, RoWindowComponent, RoomCooldownComponent],
   templateUrl: './room-tracks.html',
   styleUrl: './room-tracks.css',
   host: {
+    'data-ro-tooltip-region': '',
     '[class.editing]': 'open()',
     '(pointermove)': 'move($event)',
     '(pointerup)': 'end($event)',
     '(pointercancel)': 'cancel($event)',
     '(lostpointercapture)': 'cancel($event)',
     '(window:blur)': 'cancel()',
+    '(window:resize)': 'dismissTooltip()',
+    '(document:pointerdown)': 'dismissTooltip($event)',
     '(contextmenu)': '$event.preventDefault()',
     '(keydown.escape)': 'escape($event)',
   },
 })
 export class RoomTracksComponent {
   readonly tracks = input.required<RoomTracks>();
+  readonly hudSkills = input<readonly SkillCooldownView[]>([]);
   readonly manifest = input<AssetManifest | null>();
   readonly skills = input<BattleState['player']['skills']>();
   readonly changed = output<void>();
@@ -67,6 +73,34 @@ export class RoomTracksComponent {
   protected readonly destination = signal<Destination | null>(null);
   protected readonly landed = signal<number | null>(null);
   protected readonly rows = computed(() => this.tracks().rows());
+  protected readonly tooltips = computed(() => {
+    const result = new Map<number, SkillTooltipData>();
+    if (this.lifted() || this.placing()) return result;
+    const skills = this.hudSkills();
+    for (const row of this.rows()) {
+      row.cards.forEach((card, index) => {
+        const inactive = this.reason(row, card, index);
+        const icon = this.icon(card) ?? undefined;
+        if (card.kind === 'skill') {
+          // 備用欄沒有可施放的技能槽。只讀目錄說明，不沿用移動前的戰鬥數值。
+          const live = !inactive && skills.find(skill => skill.id === card.id)?.tooltip;
+          result.set(card.uid, live || { id: card.id, nameKey: card.name, level: card.level, icon, categoryKey: inactive });
+          return;
+        }
+        const { bonus, cooldown } = roomBoostEffect(card);
+        result.set(card.uid, {
+          id: 'room-boost:' + card.id, nameKey: card.name, level: card.level, icon,
+          categoryKey: inactive ?? 'skill.tooltip.history',
+          descriptionKey: 'skill.roomTracks.' + card.id + 'Info',
+          rows: [
+            ...(bonus ? [{ label: card.name, value: '+' + bonus + (card.id === 'giant' ? '%' : '') }] : []),
+            ...(cooldown ? [{ label: 'battle.ui.cooldown', value: (cooldown > 0 ? '+' : '') + cooldown + '%' }] : []),
+          ],
+        });
+      });
+    }
+    return result;
+  });
   protected readonly selectedCard = computed(() => this.tracks().rows()
     .flatMap(row => row.cards).find(card => card.uid === this.selected()[0]));
   protected readonly current = computed(() => this.tracks().active().find(skill => skill.id === this.selectedCard()?.id));
@@ -96,9 +130,43 @@ export class RoomTracksComponent {
       cooldown: this.cooldown(skill.id), rate: Math.round(skill.cooldownFactor * 100) };
   }
 
-  /** 離開戰鬥或切換場次時撤銷尚未啟動的長按。 */
+  /** 隔離拖曳後瀏覽器合成的點擊，避免原格換卡後提示又開啟。離開戰鬥時撤銷長按和監聽。 */
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.cancel());
+    const element: HTMLElement = this.host.nativeElement;
+    const listener = new AbortController();
+    const capture = { capture: true, signal: listener.signal };
+    // 收起一張技能會讓常駐列橫移。瀏覽器可能對靜止游標補送進入事件，
+    // 要等指標實際移動後才恢復懸停。觸控直接交給短按，避免長按途中閃出提示。
+    let settling = false;
+    element.addEventListener('pointerup', () => {
+      if (!this.lifted()) return;
+      settling = true;
+      element.ownerDocument.addEventListener('pointermove', () => { settling = false; }, { ...capture, once: true });
+    }, capture);
+    element.addEventListener('pointerenter', event => {
+      if ((settling || event.pointerType === 'touch') && event.target instanceof Element &&
+          event.target.matches('.cell, .shortcut')) event.stopPropagation();
+    }, capture);
+    element.addEventListener('click', event => {
+      if (this.suppressClick && event.detail && event.target instanceof Element && event.target.closest('.cell')) {
+        event.stopImmediatePropagation();
+        this.dismissTooltip();
+      }
+    }, capture);
+    inject(DestroyRef).onDestroy(() => {
+      listener.abort();
+      this.cancel();
+    });
+  }
+
+  /** 觸控裝置未必產生失焦事件。點到卡片與提示以外或裝置轉向時，關閉目前軌道的提示。 */
+  protected dismissTooltip(event?: Event): void {
+    const element: HTMLElement = this.host.nativeElement;
+    const anchor = element.querySelector('[aria-describedby*="ro-skill-tooltip-"]');
+    if (!anchor) return;
+    const target = event?.target;
+    if (target instanceof Element && (anchor.contains(target) || target.closest('ro-skill-tooltip'))) return;
+    element.ownerDocument.defaultView?.dispatchEvent(new Event('ro-close-tooltips'));
   }
 
   /** 使用與既有技能列相同的圖示。未載入時由格子顯示文字。 */
@@ -169,6 +237,31 @@ export class RoomTracksComponent {
     this.lifted.set({ card: drag.card, left: left - bounds.left, top: (top < 4 ? y + 24 : top) - bounds.top });
   }
 
+  /** 拖放時容許超出格子各邊三像素。先命中實格，只有落在間隙時才比較相鄰格心。 */
+  private dropCell(x: number, y: number): HTMLElement | undefined {
+    const root: HTMLElement = this.host.nativeElement;
+    const hit = root.ownerDocument.elementFromPoint(x, y);
+    if (!hit || !root.contains(hit)) return;
+    const direct = hit.closest<HTMLElement>('[data-track-row]');
+    if (direct) return direct;
+    const section = hit.closest('section');
+    if (!section || hit.closest('button, footer')) return;
+    let nearest: HTMLElement | undefined;
+    let best = Infinity;
+    for (const cell of section.querySelectorAll<HTMLElement>('[data-track-row]')) {
+      const rect = cell.getBoundingClientRect();
+      const dx = x - (rect.left + rect.width / 2);
+      const dy = y - (rect.top + rect.height / 2);
+      if (!rect.width || !rect.height || Math.abs(dx) > rect.width / 2 + 3 || Math.abs(dy) > rect.height / 2 + 3) continue;
+      const distance = dx * dx + dy * dy;
+      if (distance < best) {
+        best = distance;
+        nearest = cell;
+      }
+    }
+    return nearest;
+  }
+
   /** 只高亮預定位置。保持既有卡片和空格不動，避免手指越過相鄰格時整列跳動。 */
   protected move(event: PointerEvent): void {
     const drag = this.drag;
@@ -188,11 +281,10 @@ export class RoomTracksComponent {
       return;
     }
     this.follow(drag, x, y);
-    const root: HTMLElement = this.host.nativeElement;
-    const cell = root.ownerDocument.elementFromPoint(x, y)?.closest<HTMLElement>('[data-track-row]');
+    const cell = this.dropCell(x, y);
     if (cell === drag.hover) return;
     drag.hover = cell;
-    if (!cell || !root.contains(cell) || cell === drag.source) {
+    if (!cell || cell === drag.source) {
       this.destination.set(null);
       return;
     }

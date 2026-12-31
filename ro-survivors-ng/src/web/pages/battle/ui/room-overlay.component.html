@@ -196,5 +196,5 @@
   </div>
 }
 @if (!trip.mapOpen() && (!roomPicker() || trip.full()) && (screen === 'combat' || screen === 'choose' || screen === 'doors') && view.phase === 'running') {
-  <app-room-tracks [tracks]="trip.tracks" [skills]="view.player.skills" [manifest]="manifest()" (changed)="tracksChanged.emit()" />
+  <app-room-tracks [hudSkills]="hudSkills()" [tracks]="trip.tracks" [skills]="view.player.skills" [manifest]="manifest()" (changed)="tracksChanged.emit()" />
 }

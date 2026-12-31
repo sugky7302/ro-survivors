@@ -14,6 +14,8 @@ export interface SkillTooltipRow {
 export interface SkillTooltipData {
   readonly id: string;
   readonly nameKey?: string;
+  /** 來源已知的卡片分類或狀態。未指定時沿用技能目錄的種類。 */
+  readonly categoryKey?: string;
   readonly quality?: number;
   readonly icon?: string;
   readonly level?: number;

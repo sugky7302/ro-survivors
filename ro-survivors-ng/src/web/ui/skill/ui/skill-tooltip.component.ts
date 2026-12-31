@@ -146,7 +146,7 @@ export class SkillTooltipComponent {
     const skill = this.skill();
     const type = SKILL_TYPE_WIKI_META.find((row) => row.type === (data.type ?? skill?.type))?.labelKey;
     const category = data.id.startsWith('atk_') ? 'skill.tooltip.basicAttack' : skill?.kind === SkillKind.Passive ? 'skill.picker.passive' : type ?? 'skill.picker.active';
-    return [this.label(category),
+    return [this.label(data.categoryKey ?? category),
       data.id.startsWith('atk_') && type ? this.label(type) : '',
       this.label('skill.picker.level', { n: data.level ?? 1 })].filter(Boolean).join(' · ');
   });

@@ -39,6 +39,20 @@ export interface RoomTrackOffer {
 const prefix = 'skill.roomTracks.';
 const spread = [1, 2, 4, 7, 10];
 const burst = [1, 2, 3, 5, 8];
+const giant = [30, 50, 80, 120, 160];
+const quick = [20, 30, 40, 50, 60];
+
+/** 供施放與提示共用單張強化的原始加成。範圍與冷卻單位是百分點，尚未合併或套用上限。 */
+export function roomBoostEffect(card: RoomCard & { kind: 'boost' }) {
+  const tier = card.level - 1;
+  switch (card.id) {
+    case 'spread': return { bonus: spread[tier], cooldown: 10 };
+    case 'burst': return { bonus: burst[tier], cooldown: 15 };
+    case 'giant': return { bonus: giant[tier], cooldown: 10 };
+    case 'quick': return { bonus: 0, cooldown: -quick[tier] };
+    case 'onHit': return { bonus: 0, cooldown: -tier * 10 };
+  }
+}
 
 /** 只允許有對應數值或可安全重播的技能接受強化。 */
 export function acceptsBoost(id: string, boost: RoomBoost): boolean {
@@ -85,18 +99,14 @@ export function resolveTrackSkill(
   let afterHit: string | undefined;
   for (const card of cards) {
     if (card.kind !== 'boost' || !acceptsBoost(skill.id, card.id)) continue;
-    const tier = card.level - 1;
+    if (card.id === 'onHit' && !source) continue;
+    const { bonus, cooldown } = roomBoostEffect(card);
+    cost += cooldown;
     switch (card.id) {
-      case 'spread': directions += spread[tier]; cost += 10; break;
-      case 'burst': shots += burst[tier]; cost += 15; break;
-      case 'giant': area += [30, 50, 80, 120, 160][tier]; cost += 10; break;
-      case 'onHit':
-        if (source) {
-          afterHit = source;
-          cost -= tier * 10;
-        }
-        break;
-      case 'quick': cost -= [20, 30, 40, 50, 60][tier]; break;
+      case 'spread': directions += bonus; break;
+      case 'burst': shots += bonus; break;
+      case 'giant': area += bonus; break;
+      case 'onHit': afterHit = source; break;
     }
   }
   const extra = Math.max(0, Math.min(30, directions) - baseCount);

@@ -1,19 +1,20 @@
 import * as THREE from 'three';
 import type { BattleState } from '@game/presentation';
 import { roomFloor, type DungeonLayout } from './room-floor';
+import { roomGateModels } from './room-gates';
+import { roomWarp } from './room-warp';
+import { roomTrees } from './room-trees';
 import { cliffHeight, roomCliffs } from './room-cliffs';
 
 /** 房間只依地圖與清場狀態組裝，移動與剩餘敵人數不會重建幾何。 */
 type Room = NonNullable<BattleState['roomCombat']>;
 /** 同一種幾何的各個擺放位置、方向與顏色，集中成一次繪圖呼叫。 */
 type Piece = readonly [matrix: THREE.Matrix4, color: THREE.Color];
-/** 以幾何及材質分類門框、散岩、葉冠、晶簇與光暈。 */
+/** 以幾何及材質分類散岩、樹木、晶簇與光暈。 */
 interface Parts {
-  stone: Piece[];
   rock: Piece[];
-  pine: Piece[];
+  trees: { x: number; y: number; z: number; seed: number }[];
   crystal: Piece[];
-  light: Piece[];
   glow: Piece[];
 }
 
@@ -64,13 +65,7 @@ function outcrop(p: Parts, x: number, y: number, z: number, cave: boolean, seed:
     }
     put(p.glow, 0x298fc4, x, y + 24, z + 17, 97, 92, 1);
   } else if (seed % 3 === 0 || pillar && seed % 2 === 0) {
-    const size = .66 + (seed % 37) * .011;
-    put(p.rock, 0x624530, x, y + 7, z, 14, 55, 16, angle);
-    const leaves = [0x24533a, 0x3d7240, 0x639340, 0x97b64d];
-    leaves.forEach((color, i) => {
-      const w = (65 - i * 11) * size;
-      put(p.pine, color, x + lean * i, y + (21 + i * 16) * size, z, w, (43 - 2 * i) * size, w, angle + i, -.06 * lean);
-    });
+    p.trees.push({ x, y, z, seed });
   } else {
     for (let i = 0; i < 5; i++) {
       const a = angle + i * 2.2;
@@ -83,42 +78,10 @@ function outcrop(p: Parts, x: number, y: number, z: number, cave: boolean, seed:
   }
 }
 
-/** 各門洞保留深色內壁。清房後同時點亮門楣、兩側銘文和前方石階。 */
-function portal(p: Parts, x: number, z: number, open: boolean, cave: boolean): void {
-  const tint = open ? 0x41ceff : 0x626888;
-  const edge = open ? 0xd5faff : 0xae9e82;
-  const frame = cave ? 0x676b91 : 0xb6a38a;
-  put(p.stone, 0x232a47, x, 55, z, 101, 116, 39);
-  put(p.light, open ? 0x153897 : 0x2f3550, x, 55, z + 21, 79, 108, 3);
-  if (!open) {
-    for (let i = -3; i <= 3; i++) put(p.stone, 0x544649, x + i * 11, 50, z + 24, 8, 101, 5);
-    for (const y of [22, 73]) put(p.stone, 0x353943, x, y, z + 28, 78, 7, 6);
-  }
-  for (const sign of [-1, 1]) {
-    const side = x + 47 * sign;
-    for (let i = 0; i < 5; i++) put(p.stone, frame, side, 11 + 22 * i, z + 4, 22, 21, 48);
-    for (const y of [5, 98, 108]) put(p.stone, 0x50516a, side, y, z + 4, 29, 8, 52);
-    put(p.light, tint, x + sign * 37, 54, z + 31, 8, 108, 6);
-    put(p.light, edge, x + sign * 35, 54, z + 34, 2.5, 108, 2);
-    put(p.crystal, edge, side, 123, z + 5, 15, 32, 15);
-    if (open) put(p.glow, tint, x + sign * 35, 57, z + 40, 92, 187, 1);
-  }
-  put(p.stone, frame, x, 115, z + 4, 116, 13, 53);
-  put(p.stone, 0x373b5c, x, 124, z + 4, 124, 6, 57);
-  put(p.light, tint, x, 107, z + 31, 79, 9, 7);
-  put(p.light, edge, x, 103, z + 35, 72, 3, 2);
-  put(p.light, edge, x, 120, z + 34, 15, 15, 6, 0, Math.PI * .25);
-  put(p.stone, frame, x, 1, z + 22, 115, 5, 33);
-  if (open) {
-    put(p.light, tint, x, 5, z + 19, 77, 3, 37);
-    put(p.glow, 0x46d8ff, x, 42, z + 52, 155, 138, 1);
-  }
-}
-
-/** 靜態景物與會開合的出口分批組裝。兩者都用玩法格心對齊地面。 */
-function assemble(layout: DungeonLayout, exits?: { open: boolean }): Parts {
+/** 只為岩壁和石柱安排景物。兩側門柱留出空間，不用植被覆蓋入口。 */
+function assemble(layout: DungeonLayout): Parts {
   const { rows, tileSize } = layout;
-  const p: Parts = { stone: [], rock: [], crystal: [], pine: [], light: [], glow: [] };
+  const p: Parts = { rock: [], crystal: [], trees: [], glow: [] };
   const cave = layout.theme === 'cave';
   const height = rows.length;
   const width = rows[0]!.length;
@@ -128,15 +91,8 @@ function assemble(layout: DungeonLayout, exits?: { open: boolean }): Parts {
       const x = (i - (width - 1) / 2) * tileSize;
       const z = (j - (height - 1) / 2) * tileSize;
       const seed = (i * 71 + j * 37 + i * j * 13) % 101;
-      if (exits) {
-        if (ch === 'D') portal(p, x, z, exits.open, cave);
-      } else if (ch === 'E') {
-        const steps = cave ? [0x96a1bd, 0x727e98, 0x646e88, 0x4e576e] : [0xc4bca6, 0xac9a83, 0x897d69, 0x6c6254];
-        steps.forEach((color, n) => {
-          put(p.stone, color, x, -4 * n - 3, z + n * 17 - 24, 74 - n * 2, 8, 18);
-        });
-      } else if (ch === '#' || ch === 'O') {
-        if (rows[j]![i - 1] === 'D' || rows[j]![i + 1] === 'D') continue;
+      if (ch === '#' || ch === 'O') {
+        if (/[DE]/.test(rows[j]!.slice(Math.max(0, i - 1), i + 2))) continue;
         if (ch === '#' && (seed % 3 === 0 || j === height - 1)) continue;
         const u = i + Math.sin(seed * 1.44) * .17, v = j + Math.cos(seed * 3.81) * .15;
         outcrop(p, x + (u - i) * tileSize, cliffHeight(layout, u, v) - 4,
@@ -152,7 +108,9 @@ export class RoomDungeon {
   private readonly group = new THREE.Group();
   private layout?: DungeonLayout;
   private open = false;
-  private staticCount = 0;
+  private gates?: ReturnType<typeof roomGateModels>;
+  private warp?: ReturnType<typeof roomWarp>;
+  private openedAt = 0;
 
   /** 掛載房間並借用地圖圖集。生命週期由 BattleViewport 管理，離場不釋放原地圖貼圖。 */
   constructor(scene: THREE.Scene, private readonly atlas?: THREE.Texture) {
@@ -174,9 +132,9 @@ export class RoomDungeon {
     this.group.add(mesh);
   }
 
-  /** 只在換房時重建地表與山壁。清房僅替換出口，避免重新取樣整張地圖。 */
-  update(room: Room): void {
-    if (!room.layout || (this.layout === room.layout && this.open === room.cleared)) return;
+  /** 換房才重建網格。傳送光使用畫面時鐘，暫停與減少動態時不自行計時。 */
+  update(room: Room, visualTimeMs = 0, reducedMotion = false): void {
+    if (!room.layout) return;
     if (this.layout !== room.layout) {
       this.clear();
       this.layout = room.layout;
@@ -189,29 +147,35 @@ export class RoomDungeon {
       ground.rotation.x = -Math.PI / 2;
       this.group.add(ground, roomCliffs(room.layout, this.atlas));
       this.mount(assemble(room.layout));
-      this.staticCount = this.group.children.length;
-    } else {
-      this.clear(this.staticCount);
+      this.gates = roomGateModels(room.layout);
+      this.warp = roomWarp(room.layout);
+      this.group.add(this.gates.frame, this.gates.doors, this.warp);
+      this.open = false;
     }
-    this.open = room.cleared;
-    this.mount(assemble(room.layout, { open: room.cleared && room.kind !== 'boss' }));
+    const open = room.cleared && room.kind !== 'boss';
+    if (open && !this.open) this.openedAt = visualTimeMs;
+    this.open = open;
+    this.gates!.doors.visible = !open;
+    const uniforms = this.warp!.material.uniforms;
+    uniforms['seconds']!.value = reducedMotion ? 0 : (visualTimeMs / 1000) % 3600;
+    uniforms['unlocked']!.value = open ? (reducedMotion ? 1 : Math.min(1, (visualTimeMs - this.openedAt) / 260)) : 0;
   }
 
   /** 同材質的零件共用幾何與一次繪製。 */
   private mount(parts: Parts): void {
-    this.batch(parts.stone, new THREE.BoxGeometry(), new THREE.MeshLambertMaterial());
     this.batch(parts.rock, new THREE.IcosahedronGeometry(.5, 0), new THREE.MeshLambertMaterial({ flatShading: true }));
-    this.batch(parts.pine, new THREE.ConeGeometry(.5, 1, 7), new THREE.MeshLambertMaterial({ flatShading: true }));
+    if (parts.trees.length) this.group.add(roomTrees(parts.trees));
     this.batch(parts.crystal, new THREE.OctahedronGeometry(.5), new THREE.MeshLambertMaterial({ flatShading: true, emissive: 0x103952 }));
-    this.batch(parts.light, new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
     if (parts.glow.length) this.batch(parts.glow, new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({
       map: lightMap(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
     }));
   }
 
   /** 釋放指定範圍內各批次自有的幾何、材質及光暈，保留山壁借用的地圖圖集。 */
-  private clear(start = 0): void {
-    for (const mesh of this.group.children.slice(start)) {
+  private clear(): void {
+    this.gates = undefined;
+    this.warp = undefined;
+    for (const mesh of this.group.children.slice()) {
       if (!(mesh instanceof THREE.Mesh)) continue;
       if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
       mesh.geometry.dispose();
