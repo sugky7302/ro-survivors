@@ -91,7 +91,7 @@
     "damage": "{tag} 傷害 +{percent}%"
   },
   "984": {
-    "description": "武器精煉至 +8～+10 使用。",
+    "description": "精煉武器 +8 至 +10",
     "name": "神之金屬",
     "assetName": "神之金屬"
   },
@@ -101,12 +101,12 @@
     "assetName": "鋁"
   },
   "1010": {
-    "description": "武器精煉至 +1～+4 使用。",
+    "description": "精煉武器 +1 至 +4",
     "name": "強化武器金屬-級數一",
     "assetName": "強化武器金屬-級數一"
   },
   "1011": {
-    "description": "武器精煉至 +5～+7 使用。",
+    "description": "精煉武器 +5 至 +7",
     "name": "強化武器金屬-級數二",
     "assetName": "強化武器金屬-級數二"
   },
@@ -2038,7 +2038,7 @@
     "assetName": "濃縮鋁"
   },
   "7620": {
-    "description": "武器精煉至 +11～+15 使用。",
+    "description": "精煉武器 +11 至 +15",
     "name": "濃縮神之金屬",
     "assetName": "濃縮神之金屬"
   },
