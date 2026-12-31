@@ -28,7 +28,7 @@ button:focus-visible { outline:2px solid white; outline-offset:3px; }
 .ware img { width:var(--size); height:var(--size); object-fit:contain; filter:drop-shadow(0 2px 3px #23172d); image-rendering:pixelated; }
 .price { position:absolute; bottom:calc(50% + var(--size)/2 + 2px); left:50%; transform:translateX(-50%); color:#9affac; border-color:#fbce6c; }
 .expensive .price { color:#ff9284; }
-.sold .price { text-decoration:line-through; color:#c5cce3; }
+.sold .price { color:#dce6ff; border-color:#8090b8; }
 .sold img { opacity:.55; }
 .ware[aria-expanded=true] img { filter:drop-shadow(0 0 5px #ffe482) drop-shadow(0 0 2px #fff); }
 .practice { transform:translate(-50%,-100%); }

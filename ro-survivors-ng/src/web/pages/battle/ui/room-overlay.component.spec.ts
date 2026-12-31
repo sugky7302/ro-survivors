@@ -104,7 +104,7 @@ it('戰場、商店與替換選單共用局內道具插圖，高清圖失敗時�
   expect(icons('[data-supply] img')).toEqual([speed, freeze]);
 });
 
-it('進入商品房直接顯示五個價格，預覽不扣錢，購買後只扣一次並且可選門', async () => {
+it('一間店可買多件，每件只扣一次，替換取消後不會標成售完', async () => {
   const { fixture, root, run, state } = await combatOverlay();
   const spot = { x: 300, y: 200 };
   const shop = { merchant: spot, smith: spot, dummy: spot, damage: 0, elapsedMs: 0, dps: 0, active: false, radius: 80 };
@@ -146,6 +146,26 @@ it('進入商品房直接顯示五個價格，預覽不扣錢，購買後只扣�
   expect(run.wallet()).toBe(15);
   expect(run.items()).toEqual(['speed', null]);
   expect(root.querySelector('[data-buy]')).toBeNull();
+  expect(root.querySelectorAll('.ware.sold')).toHaveLength(1);
+  stock[4].click();
+  fixture.detectChanges();
+  root.querySelector<HTMLButtonElement>('[data-buy]')!.click();
+  fixture.detectChanges();
+  expect(run.items()).toEqual(['speed', 'freeze']);
+  expect(run.wallet()).toBe(10);
+  expect(root.querySelectorAll('.ware.sold')).toHaveLength(2);
+  stock[2].click();
+  fixture.detectChanges();
+  root.querySelector<HTMLButtonElement>('[data-buy]')!.click();
+  fixture.detectChanges();
+  expect(run.replacing()?.item).toBe('heal');
+  expect(run.wallet()).toBe(10);
+  run.replacing.set(null);
+  fixture.detectChanges();
+  expect(root.querySelectorAll('.ware.sold')).toHaveLength(2);
+  run.take(run.choices()[3]);
+  expect(run.wallet()).toBe(10);
   expect(run.chooseDoor('skill')?.kind).toBe('fight');
   expect(run.shopping()).toBe(false);
+  expect(run.purchased().size).toBe(0);
 });

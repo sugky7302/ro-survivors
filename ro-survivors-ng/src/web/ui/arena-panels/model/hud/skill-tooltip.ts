@@ -50,11 +50,18 @@ function buildSkillTooltipRows(context: BattleViewContext, id: string): SkillToo
   if (dealsDamage) rows.push({ label: 'battle.damage.skillDamageBonus', value: signedPct(info.damageBonus) });
   if (dealsDamage && info.upgradeDamage) rows.push({ label: 'battle.damage.upgradeCardBonus', value: signedPct(info.upgradeDamage) });
   const cdReduction = info.baseCooldownMs > 0 ? info.cooldownMs / info.baseCooldownMs - 1 : 0;
+  const before = info.beforeTrack;
+  /** 只有軌道改變時間時才並列兩個值，不把固定動作當作可加速的冷卻。 */
+  const timing = (old: number, current: number) =>
+    seconds(old) === seconds(current) ? seconds(current) : seconds(old) + ' → ' + seconds(current);
   rows.push({
     label: 'battle.ui.cooldown',
-    value: seconds(info.cooldownMs / 1000) + (cdReduction < -0.005 ? ' (' + signedPct(cdReduction) + ')' : ''),
+    value: before ? timing(before.cooldownMs / 1000, info.cooldownMs / 1000)
+      : seconds(info.cooldownMs / 1000) + (cdReduction < -0.005 ? ' (' + signedPct(cdReduction) + ')' : ''),
   });
-  if (info.castSeconds > 0) rows.push({ label: 'battle.ui.cast', value: seconds(info.castSeconds) });
+  if (info.castSeconds > 0) rows.push({
+    label: 'battle.ui.cast', value: before ? timing(before.castSeconds, info.castSeconds) : seconds(info.castSeconds),
+  });
   rows.push(...formatSkillTooltipStats(info.detail, context.translate.locale(),
     (key, args) => context.label(key, args)));
   const metadata = getSkill(id);

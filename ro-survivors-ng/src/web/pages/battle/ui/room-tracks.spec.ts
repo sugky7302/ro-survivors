@@ -45,7 +45,14 @@ describe('房間技能拖曳', () => {
     root.querySelector<HTMLButtonElement>('.ro-window-close')!.click();
     fixture.detectChanges();
     expect(root.querySelector('.editor')).toBeNull();
-    root.querySelector<HTMLButtonElement>('[data-equipped="fire_wall"]')!.click();
+    const shortcut = root.querySelector<HTMLButtonElement>('[data-equipped="fire_wall"]')!;
+    shortcut.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.editor')).toBeNull();
+    expect(shortcut.getAttribute('aria-describedby')).toBe(document.querySelector('ro-skill-tooltip')!.id);
+    root.querySelector<HTMLButtonElement>('.toggle')!.click();
+    fixture.detectChanges();
+    shortcut.click();
     fixture.detectChanges();
     expect(root.querySelector('[data-track-index="3"][aria-pressed="true"]')).toBeTruthy();
   });
@@ -257,12 +264,24 @@ describe('房間技能拖曳', () => {
     }
   });
 
-  it('不用拖曳也可將技能移入備用欄，取消丟棄不影響現有卡片', () => {
+  it('技能資訊只在提示框顯示，點選移動與丟棄時保留操作提示', async () => {
     const { model, fixture, root, change, cells } = panel();
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['skill', 'battle']);
+    fixture.detectChanges();
+    expect(root.querySelector('.editor section')?.lastElementChild?.classList.contains('spare')).toBe(true);
     cells[0].click();
     fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('ro-skill-tooltip')).toBeTruthy();
+    const footer = root.querySelector('footer')!;
+    expect(footer.children).toHaveLength(1);
+    expect(footer.firstElementChild?.classList.contains('actions')).toBe(true);
+    expect([...footer.querySelectorAll('button')].map(b => b.textContent?.trim())).toEqual(['移動', '丟棄', '取消']);
     root.querySelector<HTMLButtonElement>('.actions button')!.click();
     fixture.detectChanges();
+    expect(footer.textContent).toContain('點選要移入的格子');
     cells[6].click();
     fixture.detectChanges();
     expect(model.active()).toEqual([]);
@@ -271,6 +290,7 @@ describe('房間技能拖曳', () => {
     root.querySelectorAll<HTMLButtonElement>('.actions button')[1].click();
     fixture.detectChanges();
     expect(root.querySelector('.danger')).toBeTruthy();
+    expect(root.querySelector('footer')?.textContent).toContain('確定丟棄此卡？');
     root.querySelector<HTMLButtonElement>('.actions button:last-child')!.click();
     expect(change).toHaveBeenCalledTimes(1);
     expect(model.rows()[2].cards).toHaveLength(1);
@@ -344,7 +364,7 @@ describe('軌道沿用戰鬥技能提示', () => {
   });
 
   it('點強化卡顯示目前階級效果，備用卡標示暫停，點空白處關閉', async () => {
-    const { fixture, model, cells } = panel();
+    const { fixture, model, cells, root } = panel();
     const i18n = TestBed.inject(TranslateService);
     await i18n.setLocale('zh-TW');
     await i18n.preloadDomains(['skill', 'battle']);
@@ -360,6 +380,10 @@ describe('軌道沿用戰鬥技能提示', () => {
     expect(tip.textContent).toContain('+3');
     expect(tip.textContent).toContain('+15%');
     expect(tip.textContent).not.toContain('主動');
+    const footer = root.querySelector('footer')!;
+    expect(footer.textContent).toContain('僅能在商品房合成');
+    expect(footer.textContent).not.toContain('連發');
+    expect(footer.textContent).not.toContain(i18n.t('skill.roomTracks.burstInfo'));
     model.move(model.rows()[0].cards[1].uid, 2, 0);
     fixture.detectChanges();
     cells[6].click();
@@ -402,6 +426,7 @@ it('商品房外只能選一張強化卡，離店後立即清除合成選取', a
   expect(root.querySelectorAll('[aria-pressed=true]')).toHaveLength(3);
   const fuse = root.querySelector<HTMLButtonElement>('.actions button')!;
   expect(fuse.textContent).toContain('合成');
+  expect(root.querySelector('footer')?.textContent).toContain('已選 3/3');
   inShop = false;
   fixture.componentRef.setInput('canFuse', false);
   fixture.detectChanges();

@@ -217,10 +217,12 @@ export class RoomTracks {
       const options: RoomTrackOffer[] = [];
       lanes.forEach(({ capacity }, i) => {
         if (capacity < 6) options.push({ kind, id: String(i), name: prefix + 'expand',
-          description: prefix + 'capacity', params: { row: i + 1, slots: capacity + 1 } });
+          icon: `icons/room-tracks/extend-${i + 1}.svg`, description: prefix + 'extendHint',
+          params: { row: i + 1, before: capacity, slots: capacity + 1 } });
       });
       if (lanes.length < 3) options.push({ kind, id: 'new', name: prefix + 'new',
-        description: prefix + 'capacity', params: { row: 3, slots: 2 } });
+        icon: 'icons/room-tracks/new.svg', description: prefix + 'newHint',
+        params: { row: 3, before: 0, slots: 2 } });
       return options;
     }
     if (kind === 'boost') {

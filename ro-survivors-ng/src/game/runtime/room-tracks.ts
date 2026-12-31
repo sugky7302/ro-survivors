@@ -75,6 +75,24 @@ export function setRoomTracks(
   this.skills.splice(0, this.skills.length, ...active);
 }
 
+/**
+ * 預覽本輪完整的軌道冷卻。固定動作不受加速，連發與回響會延長最短間隔。
+ * 二連矢沒有獨立冷卻時，倍率改用於下一次詠唱。
+ */
+export function roomTrackTiming(skill: RoomTrackSkill, timing: { actionMs: number; cooldownMs: number; castMs: number }) {
+  const { actionMs, cooldownMs, castMs } = timing;
+  const spec = getActiveSkillSpec(skill.id)!;
+  const gap = skill.id === 'soul_strike' ? (spec.burstGap ?? .15) * 1000 : 100;
+  // 原生元素箭對其他目標的起手可能延後 200 ms。
+  const volley = (skill.burst - 1) * gap + (spec.isBolt ? 200 : 0);
+  const echoDelay = skill.awakening === 'echo' ? volley + 300 : 0;
+  return {
+    echoDelay,
+    intervalMs: Math.max(250, volley + echoDelay + 100, actionMs + Math.round(cooldownMs * skill.cooldownFactor)),
+    castMs: skill.id === 'double_strafe' && !cooldownMs ? Math.round(castMs * skill.cooldownFactor) : castMs,
+  };
+}
+
 /** 只在第一發成功出手時套用冷卻代價，不縮減固定動作，也不讓兩輪連發重疊。 */
 function applyTrackCast(
   slot: RuntimeSkillSlot, skill: RoomTrackSkill, host: SkillExecutionHost, canRelease: () => boolean, cast = slot,
@@ -82,24 +100,16 @@ function applyTrackCast(
   const clock = slot.phases;
   const action = clock?.actionMs ?? 0;
   const cooldown = Math.max(0, slot.maxCooldownMs - action);
-  const echo = skill.awakening === 'echo';
   const spec = getActiveSkillSpec(skill.id)!;
-  // 原生元素箭會讓其他目標延後最多 200 ms 起手。回響本身的連發也要在下一輪開始前結束。
-  const gap = skill.id === 'soul_strike' ? (spec.burstGap ?? .15) * 1000 : 100;
-  const volley = (skill.burst - 1) * gap + (spec.isBolt ? 200 : 0);
-  const echoDelay = volley + 300;
-  const duration = volley + (echo ? echoDelay : 0);
+  const timing = roomTrackTiming(skill, { actionMs: action, cooldownMs: cooldown, castMs: clock?.castMs ?? 0 });
   if (clock && skill.id === 'double_strafe' && !cooldown) {
-    // 二連矢只有詠唱和固定動作，將冷卻加成套用到下一次詠唱，保留固定動作。
-    clock.castMs = slot.castingTotalMs = Math.round(clock.castMs * skill.cooldownFactor);
+    clock.castMs = slot.castingTotalMs = timing.castMs;
   }
-  slot.cooldownMs = slot.maxCooldownMs = Math.max(
-    250, duration + 100, action + Math.round(cooldown * skill.cooldownFactor),
-  );
+  slot.cooldownMs = slot.maxCooldownMs = timing.intervalMs;
   if (clock) clock.cooldownMs = slot.cooldownMs - action;
   // 元素箭與聖靈由原生施放器自行排入連發。其他傷害技只補出手，不再進入冷卻或抽取回音。
   const repeats = spec.isBolt || skill.id === 'soul_strike' ? 0 : skill.extraBurst;
-  if (!repeats && !echo) return;
+  if (!repeats && !timing.echoDelay) return;
   const frozen = { ...cast, mods: { ...cast.mods } };
   const hitContext = { ...host.skillHitContext, copy: true, extraEcho: true, suppressEquipmentProcs: true } as const;
   const source: SkillExecutionHost = {
@@ -113,7 +123,7 @@ function applyTrackCast(
     if (canRelease()) executeActiveSkill(frozen, source);
   }
   for (let i = 1; i <= repeats; ++i) host.scheduleAction(i * 100, repeat);
-  if (echo) host.scheduleAction(echoDelay, repeat);
+  if (timing.echoDelay) host.scheduleAction(timing.echoDelay, repeat);
 }
 
 const linkToken = Symbol('roomHit');
