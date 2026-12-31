@@ -7,6 +7,8 @@
     "threat": "Ameaça Nv.{lv}",
     "room": "Sala {n}",
     "you": "Aqui",
+    "side": "Desvio",
+    "mapSelect": "Toque em uma sala da rota dourada para entrar. O azul indica sua posição.",
     "mapHint": "Explore para dissipar a névoa. Cada desvio aproxima os perseguidores em uma sala.",
     "close": "Voltar",
     "moon": "Flor do Luar",

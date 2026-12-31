@@ -1,12 +1,14 @@
 import * as THREE from 'three';
-import type { PresentationFrame } from '@game/presentation';
+import type { BattleState, PresentationFrame } from '@game/presentation';
 import { BattleCamera } from '../camera/battle-camera';
 import { BattleSpriteBatches } from '../sprites/battle-sprite-batches';
+import { RoomDungeon } from '../terrain/room-dungeon';
 import { TerrainRenderer, type TerrainOptions } from '../terrain/terrain';
 import { WorldRenderer, type WorldRendererOptions } from './world-renderer';
 
 /** 本幀的真實時間與呈現時間。倍速只套用於視覺效果，地形與相機使用原始幀間隔。 */
 export interface ViewportFrame extends PresentationFrame {
+  readonly scene: PresentationFrame['scene'] & Pick<BattleState, 'roomCombat'>;
   readonly timestamp: number;
   readonly visualTimeMs: number;
   readonly visualDeltaMs: number;
@@ -26,9 +28,13 @@ export class BattleViewport {
   private readonly ambient = new THREE.AmbientLight(0xffffff, 0.85);
   private readonly sun = new THREE.DirectionalLight(0xffffff, 0.6);
   private disposed = false;
+  private dungeon?: RoomDungeon;
+  private previousBackground: THREE.Scene['background'] = null;
+  private roomResize?: ResizeObserver;
+  private pendingSize?: DOMRectReadOnly;
 
   /** 建立獨立的圖形資源。地圖載入完成前可透過 ready 等待。 */
-  constructor(canvas: HTMLCanvasElement, terrain: TerrainOptions, options?: WorldRendererOptions) {
+  constructor(private readonly canvas: HTMLCanvasElement, terrain: TerrainOptions, options?: WorldRendererOptions) {
     this.world = new WorldRenderer(canvas, options);
     const scene = this.world.sceneRef;
     this.terrain = new TerrainRenderer(scene, terrain);
@@ -51,27 +57,68 @@ export class BattleViewport {
     this.world.resize(this.camera.width, this.camera.height);
   }
 
+  /** 只追蹤房間的可見畫布。延至繪製時才更新尺寸，避免暫停中清掉最後一幀。 */
+  private syncRoomSize(): void {
+    if (!this.roomResize && typeof ResizeObserver !== 'undefined') {
+      this.roomResize = new ResizeObserver(([entry]) => {
+        if (entry && entry.contentRect.width > 0 && entry.contentRect.height > 0) this.pendingSize = entry.contentRect;
+      });
+      this.roomResize.observe(this.canvas);
+    }
+    const size = this.pendingSize;
+    if (!size) return;
+    this.pendingSize = undefined;
+    if (size.width !== this.camera.width || size.height !== this.camera.height) this.resize(size.width, size.height);
+  }
+
+  /** 釋放房間與尺寸監看。還原原始場景的可見地形及背景，避免覆蓋下一場。 */
+  private leaveDungeon(): void {
+    if (!this.dungeon) return;
+    this.dungeon.dispose();
+    this.dungeon = undefined;
+    this.world.sceneRef.background = this.previousBackground;
+    this.previousBackground = null;
+    this.terrain.setDungeonActive(false);
+    this.roomResize?.disconnect();
+    this.roomResize = undefined;
+    this.pendingSize = undefined;
+  }
+
   /** 使用已插值的位置定位相機。圖層同步更新後才排序透明精靈並提交畫面。 */
   render(frame: ViewportFrame, drawLayers?: (ground: number) => void): void {
     if (this.disposed) return;
     const { scene, story, events, timestamp, visualTimeMs, visualDeltaMs, reducedMotion, hidden } = frame;
     const dt = frame.renderDeltaMs / 1000;
-    this.terrain.update(dt);
+    const room = scene.roomCombat;
+    if (room) {
+      this.syncRoomSize();
+      if (!this.dungeon) {
+        this.terrain.setDungeonActive(true);
+        this.previousBackground = this.world.sceneRef.background;
+        this.world.sceneRef.background = new THREE.Color(0x12141d);
+        this.dungeon = new RoomDungeon(this.world.sceneRef);
+      }
+      this.dungeon.update(room);
+    } else {
+      this.leaveDungeon();
+      this.terrain.update(dt);
+    }
     const player = story?.player ?? scene.player;
     const ground = this.terrain.heightAt(player.x, player.y);
     const shake = this.camera.sampleShake(events, timestamp, visualTimeMs, visualDeltaMs, reducedMotion, hidden);
     if (story?.camera) this.camera.applyStoryCamera(story.camera, shake);
-    else this.camera.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y, dt);
+    else this.camera.applyBattleCamera(player.x, player.y, ground, shake.x, shake.y, dt, room);
     drawLayers?.(ground);
     if (this.disposed) return;
     this.sprites.prepare(this.world.cameraRef);
     this.world.render();
   }
 
-  /** 先歸還場景資源再拆除監聽。同畫布換場時保留 WebGL context。 */
+  /** 解除尺寸監看並歸還場景資源。同畫布換場時保留 WebGL context。 */
   dispose(options?: { readonly releaseContext?: boolean }): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.leaveDungeon();
     this.sprites.dispose();
     this.terrain.dispose();
     this.ambient.removeFromParent();

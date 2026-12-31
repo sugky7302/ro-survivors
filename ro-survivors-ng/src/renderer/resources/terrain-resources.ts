@@ -19,6 +19,15 @@ export class TerrainResources {
     for (const mesh of this.meshes) mesh.visible = false;
   }
 
+  /** 切入地下城時隱藏可見的地形網格。離房後呼叫回傳函數，只恢復原先顯示的主題。 */
+  suspend(): () => void {
+    const visible = this.meshes.filter(mesh => mesh.visible);
+    for (const mesh of visible) mesh.visible = false;
+    return () => {
+      for (const mesh of visible) mesh.visible = true;
+    };
+  }
+
   /** 借出地形貼圖。材質不得個別釋放或改用其他色彩空間。 */
   texture(image: HTMLImageElement): THREE.Texture {
     const existing = this.textures.get(image);

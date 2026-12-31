@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { isWalkableCell } from '@engine';
+import { isWalkableCell, pathTo } from '@engine';
+import { buildRoomLayout, roomBounds } from './room-layout';
 import { prepareExpedition } from '../modes/expedition/entry';
 import { initialStats } from '../characters/character-growth.rules';
 import { createStarterGear } from '../equipment/loadouts/job-equipment';
@@ -121,7 +122,7 @@ it.each(['normal', 'hard', 'nightmare', 'hell6'] as const)('難度 %s 只套用�
 it('跳躍鎖定預警位置，凍結延後落地，離開圈外不受傷，牆外無法走入', () => {
   const sim = trial();
   defeatWaves(sim);
-  const { centerX, radius } = sim.enterRoom('boss', 3, 1).roomCombat!;
+  const { centerX } = sim.enterRoom('boss', 3, 1).roomCombat!;
   const hp = sim.hp;
   for (let i = 0; i < 40; i++) sim.stepIntermediate(50, idle);
   const warning = sim.getState().roomCombat!.warning!;
@@ -131,7 +132,9 @@ it('跳躍鎖定預警位置，凍結延後落地，離開圈外不受傷，牆�
   expect(sim.useRoomItem('freeze')).toBe(false);
   expect(sim.useRoomItem('speed')).toBe(true);
   for (let i = 0; i < 60; i++) sim.stepIntermediate(50, { moveX: 1, moveY: 0 });
-  expect(sim.playerX).toBeCloseTo(centerX + radius);
+  expect(sim.playerX).toBeGreaterThan(centerX + 400);
+  expect(sim.mapBounds.isWalkable!(sim.playerX, sim.playerY)).toBe(true);
+  expect(sim.mapBounds.isWalkable!(sim.playerX + 16, sim.playerY)).toBe(false);
   expect(sim.getState().roomCombat?.warning).toEqual(warning);
   for (let i = 0; i < 10; i++) sim.stepIntermediate(50, idle);
   expect(sim.hp).toBe(hp);
@@ -200,6 +203,9 @@ function respondToWarnings(sim: DefaultBattleSimulator): void {
       }
     }
     sim.stepIntermediate(1000 / 60, input);
+    const walkable = sim.mapBounds.isWalkable!;
+    if (!walkable(sim.playerX, sim.playerY) || sim.monsters.some(m => !walkable(m.x, m.y)) ||
+      (room.warning && !walkable(room.warning.x, room.warning.y))) throw new Error('角色、怪物或警示穿牆');
   }
 }
 
@@ -227,40 +233,94 @@ it('魔法師以 75/81 HP 與二級冰箭閃避連跳，不需其他技能或補
   expect(sim.finishRooms().summary?.victory).toBe(true);
 });
 
-it('依含偏移與障礙的行走格分配四處開闊地，換房時清除舊速度', () => {
-  const mask = new Uint8Array(160 * 160).fill(1);
-  const grid = { width: 160, height: 160, cellSize: 32, originX: 80, originY: 40, mask };
-  for (let i = 0; i < 160; i++) mask[80 * 160 + i] = 0;
-  const sim = trial({ mapBounds: {
-    width: 5300, height: 5300, spawnX: 1000, spawnY: 1500, walkGrid: grid, walkCells: grid,
-    isWalkable: (x, y) => isWalkableCell(grid, x, y),
-  } });
-  const centers = new Set<string>();
-  for (let index = 0; index < 4; index++) {
-    const state = !index ? sim.getState() : sim.enterRoom(index === 3 ? 'boss' : 'fight', index, 1);
-    const { centerX, centerY, radius } = state.roomCombat!;
-    centers.add([centerX, centerY].join(','));
-    expect(state.player).toMatchObject({ x: centerX, y: centerY, vx: 0, vy: 0, moving: false });
-    expect(state.monsters.every(m => isWalkableCell(grid, m.x, m.y))).toBe(true);
-    for (let dx = -radius; dx <= radius; dx += 16) {
-      for (let dy = -radius; dy <= radius; dy += 16) {
-        if (!isWalkableCell(grid, centerX + dx, centerY + dy)) throw new Error('戰鬥範圍含牆面');
+it.each(['field', 'cave'] as const)('逐格核對 %s 所有房型的走道、柱體、牆壁及門前通路', theme => {
+  const shapes = new Set<string>();
+  for (let i = 0; i < 9; i++) {
+    const kind = i === 8 ? 'boss' : i === 7 ? 'pursuit' : 'fight';
+    const layout = buildRoomLayout(theme, kind, i, 1);
+    const { rows, tileSize } = layout;
+    const { spawnX, spawnY, walkGrid } = roomBounds(layout);
+    const grid = walkGrid!;
+    const width = rows[0]!.length;
+    expect(width).toBeGreaterThanOrEqual(13);
+    expect(width).toBeLessThanOrEqual(17);
+    expect(rows.length).toBeGreaterThanOrEqual(13);
+    expect(rows.length).toBeLessThanOrEqual(21);
+    expect(rows.at(-1)!.match(/E/g)).toHaveLength(1);
+    expect(isWalkableCell(grid, spawnX, spawnY)).toBe(true);
+    shapes.add(rows.join(''));
+    for (const [y, row] of rows.entries()) {
+      expect(row.length).toBe(width);
+      for (const [x, tile] of [...row].entries()) {
+        const px = spawnX + (x - (width - 1) / 2) * tileSize;
+        const py = spawnY + (y - (rows.length - 1) / 2) * tileSize;
+        const open = tile === '.' || tile === 'P';
+        if (isWalkableCell(grid, px, py) !== open) throw new Error(`碰撞與地板不符：${i} / ${x},${y}`);
+        if (open && !pathTo(grid, spawnX, spawnY, px, py)) throw new Error(`無法到達地板：${i} / ${x},${y}`);
       }
     }
+    for (const count of [1, 2, 3, 4]) {
+      const wall = buildRoomLayout(theme, kind, i, count).rows[0]!;
+      const gates = [...wall.matchAll(/D/g)].map(match => match.index);
+      expect(gates).toHaveLength(count);
+      for (const x of gates) {
+        expect(wall.slice(x - 1, x + 2)).toBe('#D#');
+        expect(wall[width - 1 - x]).toBe('D');
+        const px = spawnX + (x - (width - 1) / 2) * tileSize;
+        const py = spawnY - (rows.length - 1) * tileSize / 2;
+        expect(pathTo(grid, spawnX, spawnY, px, py + tileSize)).not.toBeNull();
+      }
+    }
+  }
+  expect(shapes.size).toBe(9);
+});
+
+it('換房重建遮罩及追擊流場，重設速度，所有房間都不受舊地圖限制', () => {
+  const sim = trial({ mapBounds: {
+    width: 256, height: 256, spawnX: 89, spawnY: 171, isWalkable: () => false,
+  } });
+  for (let index = 0; index < 8; index++) {
+    const previous = sim.monsterNavigation;
+    const doors = 1 + index % 4;
+    const state = index ? sim.enterRoom(index === 7 ? 'boss' : 'fight', index, 1, doors) : sim.getState();
+    const { layout } = state.roomCombat!;
+    expect(layout.rows[0]!.match(/D/g)).toHaveLength(index === 0 ? 3 : index === 7 ? 1 : doors);
+    if (index) expect(sim.monsterNavigation).not.toBe(previous);
+    expect(state.player).toMatchObject({ x: 2048, y: 2048, vx: 0, vy: 0, moving: false });
+    expect(state.monsters.every(m => state.mapBounds.isWalkable!(m.x, m.y))).toBe(true);
     sim.step(50, { moveX: 0, moveY: 1 });
     defeatWaves(sim);
   }
-  expect(centers.size).toBe(4);
 });
 
-it('沒有完整空地時保留可行走的出生點', () => {
-  const mask = new Uint8Array(8 * 8).fill(1);
-  const grid = { width: 8, height: 8, cellSize: 32, mask };
-  const sim = trial({ mapBounds: {
-    width: 256, height: 256, spawnX: 89, spawnY: 171, walkGrid: grid,
-    isWalkable: (x, y) => isWalkableCell(grid, x, y),
-  } });
-  expect(sim.roomCombat?.view).toMatchObject({ centerX: 89, centerY: 171 });
+it('天井阻擋玩家、鎖定及飛箭，敵人可繞過天井接近玩家', () => {
+  const sim = trial();
+  defeatWaves(sim);
+  sim.enterRoom('fight', 1, 1);
+  const { centerX, centerY } = sim.roomCombat!.view;
+  const enemy = sim.monsters[0]!;
+  enemy.x = centerX;
+  enemy.y = centerY - 6 * 64;
+  enemy.hp = enemy.maxHp = 100_000;
+  const grid = sim.mapBounds.walkGrid!;
+  expect(pathTo(grid, centerX, centerY, enemy.x, enemy.y)!.length).toBeGreaterThan(1);
+  expect(sim.findSkillCandidates(600).some(s => s.monster.id === enemy.id)).toBe(false);
+  sim.resolvePlayerPosition(enemy.x, enemy.y, false);
+  expect(sim.playerY).toBeGreaterThan(centerY - 3 * 64);
+  sim.projectiles.push({
+    id: sim.nextEntityId++, owner: 'player', skillId: 'atk_bow', isBasic: true, fx: '',
+    ttlMs: 5000, maxTtlMs: 5000, x: centerX, y: centerY, vx: 0, vy: -10_000, rawDamage: 900,
+    element: 'neutral', radius: 4, pierceLeft: 1, hitIds: new Set(),
+  });
+  sim.updateProjectiles(0.05, 50, sim.nextEntityId);
+  expect(sim.projectiles).toHaveLength(0);
+  expect(enemy.hp).toBe(enemy.maxHp);
+  for (let i = 0; i < 300; i++) {
+    sim.stepIntermediate(50, idle);
+    if (!isWalkableCell(grid, enemy.x, enemy.y)) throw new Error('敵人穿牆');
+    if (Math.hypot(enemy.x - sim.playerX, enemy.y - sim.playerY) < 60) break;
+  }
+  expect(Math.hypot(enemy.x - sim.playerX, enemy.y - sim.playerY)).toBeLessThan(60);
 });
 
 it('清房時收取遠處的卡片與金幣，換房後不重複收取', () => {
@@ -281,19 +341,19 @@ it('清房時收取遠處的卡片與金幣，換房後不重複收取', () => {
   expect(sim.lootCards).toEqual(cards);
 });
 
-it.each(['prontera', 'payon_cave'])('普通難度一級劍士可用技能與走位通過三房和頭目 %s', stageId => {
+it.each(['prontera', 'payon_cave'])('普通難度一級劍士可用技能與走位通過七房和頭目 %s', stageId => {
   const sim = trial({ stageId }, 'swordsman', true);
-  for (let i = 0; i <= 3; i++) {
-    if (i > 0) sim.enterRoom(i === 3 ? 'boss' : 'fight', i, 1);
+  for (let i = 0; i <= 7; i++) {
+    if (i > 0) sim.enterRoom(i === 7 ? 'boss' : 'fight', i, 1);
     const skills = ['bash', 'magnum'].slice(0, stageId === 'payon_cave' ? 2 : i);
     sim.setRoomTracks(skills.map(id => ({
-      id, level: stageId === 'payon_cave' ? 3 : i === 3 && id === 'bash' ? 2 : 1,
+      id, level: stageId === 'payon_cave' ? 3 : i === 7 && id === 'bash' ? 2 : 1,
       extraCount: 0, extraTargets: 0, extraBurst: 0, burst: 1, area: 0, cooldownFactor: 1,
     })));
     const start = sim.elapsedMs;
     respondToWarnings(sim);
-    expect(sim.elapsedMs - start).toBeLessThan(i === 3 ? 36_000 : 23_000);
-    expect(sim.elapsedMs - start).toBeGreaterThan(i === 3 ? 17_000 : 11_000);
+    expect(sim.elapsedMs - start).toBeLessThan(i === 7 ? 36_000 : 23_000);
+    expect(sim.elapsedMs - start).toBeGreaterThan(i === 7 ? 17_000 : 11_000);
     expect(sim.roomCombat?.view.cleared).toBe(true);
   }
   expect(sim.finishRooms().summary?.victory).toBe(true);

@@ -7,6 +7,8 @@
     "threat": "Amenaza Nv.{lv}",
     "room": "Sala {n}",
     "you": "Aquí",
+    "side": "Desvío",
+    "mapSelect": "Toca una sala de la ruta dorada para elegirla. El azul indica tu posición.",
     "mapHint": "Explora para despejar la niebla. Cada desvío acerca a los perseguidores una sala.",
     "close": "Volver",
     "moon": "Flor Lunar",

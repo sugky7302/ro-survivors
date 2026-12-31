@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import type { Character } from '@game/characters';
-import { resolveRoomSkills, roomSkillPool } from '@game/equipment';
+import { resolveRoomSkills, roomBanishLimit, roomSkillPool } from '@game/equipment';
 import {
   ACHIEVEMENT_STORAGE_KEY, buyRoomSlot, normalizeAchievements, roomSlotAccess,
   type AchievementProgress, type RoomSlots,
@@ -50,7 +50,7 @@ export class RoomCaptainComponent {
     progressRevision();
     return roomSlotAccess(this.readProgress(), 'trial');
   });
-  protected readonly banishLimit = computed(() => Math.max(0, Math.min(5, this.pool().length - 6)));
+  protected readonly banishLimit = computed(() => roomBanishLimit(this.pool().length));
   protected readonly plan = computed(() => {
     const saved = resolveRoomSkills(this.pool(), this.character().expedition);
     return {

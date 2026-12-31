@@ -1,3 +1,8 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
 .filters {
   display: flex;
   align-items: center;
@@ -16,13 +21,20 @@
 }
 .cos-layout {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(180px, 1fr) minmax(125px, 176px);
   gap: 9px;
+}
+.cos-layout > :first-child {
+  /* 由頁籤剩餘空間與預覽決定高度，避免收藏數量撐開整個頁籤。 */
+  contain: size;
+  min-height: 145px;
 }
 .cos-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
-  max-height: 245px;
+  align-content: start;
+  height: 100%;
   overflow: auto;
   gap: 4px;
   align-content: start;
@@ -80,9 +92,6 @@
 @media (max-width: 520px) {
   .cos-layout {
     grid-template-columns: 1fr;
-  }
-  .cos-grid {
-    max-height: 145px;
   }
 }
 .cos-mark {

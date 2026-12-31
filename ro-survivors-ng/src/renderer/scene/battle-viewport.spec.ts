@@ -214,3 +214,53 @@ it('據點換裝、離場及晚到的 NPC 素材只回收各自的資源', async
   expect(backend.dispose).toHaveBeenCalledTimes(2);
   expect(backend.forceContextLoss).toHaveBeenCalledOnce();
 });
+
+it('只在房間監看畫布，下一幀依新尺寸取景並隨退場解除監看', async () => {
+  const observe = vi.fn();
+  const disconnect = vi.fn();
+  let notify!: ResizeObserverCallback;
+  /** 允許測試在兩次繪製之間送出畫布旋轉通知。 */
+  class CanvasObserver {
+    readonly observe = observe;
+    readonly disconnect = disconnect;
+    /** 記錄這個場景的尺寸通知接收者。 */
+    constructor(callback: ResizeObserverCallback) { notify = callback; }
+  }
+  vi.stubGlobal('ResizeObserver', CanvasObserver);
+  const { mount, canvas, assets } = fixture();
+  assets.set('heights.bin', new Float32Array(4).fill(32).buffer);
+  const { viewport } = mount();
+  await viewport.ready;
+  const originalFloor = viewport.terrain.heightAt(32, 32);
+  expect(originalFloor).not.toBe(0);
+  viewport.resize(820, 1180);
+  viewport.render(frame);
+  expect(observe).not.toHaveBeenCalled();
+  const roomCombat = {
+    kind: 'fight', index: 0, centerX: 32, centerY: 32, radius: 30, remaining: 1, cleared: false,
+    layout: { theme: 'field', tileSize: 64, rows: ['##D##', '#.P.#', '#.P.#', '#.P.#', '##E##'] },
+  } as const;
+  const roomFrame = { ...frame, scene: { ...frame.scene, roomCombat } };
+  const props = viewport.world.sceneRef.children.filter(child =>
+    child instanceof THREE.Mesh && child.material instanceof THREE.MeshLambertMaterial);
+  expect(props).toHaveLength(2);
+  viewport.render(roomFrame);
+  expect(props.every(prop => !prop.visible)).toBe(true);
+  expect(viewport.terrain.heightAt(32, 32)).toBe(0);
+  expect(viewport.terrain.surfaceCeiling(0, 0, 64, 64)).toBe(0);
+  expect(observe).toHaveBeenCalledWith(canvas);
+  notify([{ contentRect: { width: 1180, height: 820 } } as ResizeObserverEntry], {} as ResizeObserver);
+  expect(viewport.camera.width).toBe(820);
+  viewport.render(roomFrame);
+  expect(viewport.camera.width).toBe(1180);
+  expect(viewport.camera.height).toBe(820);
+  expect(observe).toHaveBeenCalledTimes(1);
+  viewport.render(frame);
+  expect(props.every(prop => prop.visible)).toBe(true);
+  expect(viewport.terrain.heightAt(32, 32)).toBe(originalFloor);
+  expect(viewport.world.sceneRef.background).toBeNull();
+  expect(disconnect).toHaveBeenCalledTimes(1);
+  viewport.render(roomFrame);
+  viewport.dispose();
+  expect(disconnect).toHaveBeenCalledTimes(2);
+});

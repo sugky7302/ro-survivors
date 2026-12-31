@@ -503,6 +503,11 @@ export function bindBattleScene(services: BattleRenderServices,
       return this.disposed ? null : this.camera.pickGround(screenX, screenY);
     }
 
+    /** 回傳地面技能範圍的畫面位置與尺寸，不套用角色血條的高度偏移或比例上限。 */
+    projectGroundCircle(x: number, y: number, radius: number) {
+      return this.disposed ? null : this.camera.projectGroundCircle(x, y, radius);
+    }
+
     /** 已載入的可行走格（委派 terrain，含 origin 偏移）。 */
     walkGrid(): WalkGrid | null {
       return this.terrain.walkGrid();

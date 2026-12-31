@@ -2,6 +2,7 @@ import { computed, signal } from '@angular/core';
 import { rollFieldGear, type BattleState, type BattleSummary } from '@game/stages';
 import type { GearInstance } from '@game/inventory';
 import { getEquipmentById } from '@game/equipment';
+import { ROOM_ROUTES, ROUTE_LENGTH, routeDoors, type RouteReward } from './room-route';
 import { RoomTracks, type RoomTrackOffer } from './room-tracks';
 
 const ROOM_REWARDS = ['skill', 'boost', 'shop', 'chest', 'gear', 'material', 'expand', 'awaken'] as const;
@@ -83,7 +84,8 @@ export class RoomExpedition {
   readonly reward = signal<RoomReward>('skill');
   readonly choices = signal<readonly RoomChoice[]>([]);
   readonly history = signal<readonly RoomResult[]>([]);
-  readonly visited = signal<readonly RoomReward[]>([]);
+  readonly route = signal<readonly number[]>([ROOM_ROUTES[0][0].id]);
+  readonly doors = computed(() => routeDoors(this.area(), this.route().at(-1)!));
   readonly full = signal(false);
   // 怪物掉落由戰鬥結算入帳，另記清房獎勵與消費差額，避免把掉落算兩次。
   readonly balance = signal(0);
@@ -100,7 +102,7 @@ export class RoomExpedition {
   constructor(pool: readonly string[], loadout: { designated: readonly string[]; banished: readonly string[] },
     private readonly random: () => number = Math.random) {
     this.tracks = new RoomTracks(pool, loadout);
-    this.treasures = [1 + Math.floor(random() * 3), 1 + Math.floor(random() * 3)];
+    this.treasures = [1 + Math.floor(random() * (ROUTE_LENGTH - 1)), 1 + Math.floor(random() * (ROUTE_LENGTH - 1))];
   }
 
   /** 變更主要畫面時離開地圖，避免舊路線覆蓋新房間。 */
@@ -114,6 +116,12 @@ export class RoomExpedition {
     if (this.screen() === 'leaving') this.transition('combat');
   }
 
+  /** 新一般房預留支線，追兵戰已消耗支線。王房不開放下一區的選門。 */
+  doorCount(kind: RoomEncounter['kind']): number {
+    if (kind === 'boss') return 0;
+    return this.doors().length + (kind === 'fight' ? 1 : 0);
+  }
+
   /** 地圖只揭露已抵達岔路的支線類型。 */
   sideAt(depth: number): 'shop' | 'chest' {
     return this.treasures[this.area()] === depth ? 'chest' : 'shop';
@@ -124,13 +132,16 @@ export class RoomExpedition {
     this.drops.set(state.loot.zeny);
     const room = state.roomCombat;
     if (!room?.cleared || state.summary || this.screen() !== 'combat') return;
+    // 模擬器切換戰場前仍可能交付前一房的畫面。只接受本次請求的進度與房型。
+    const expected = this.pendingPursuit ? 'pursuit' : this.route().length === ROUTE_LENGTH ? 'boss' : 'fight';
+    if (room.kind !== expected || room.index !== this.cleared()) return;
     if (room.kind === 'pursuit') {
       this.distance.set(2);
       this.threat.update(v => Math.min(5, v + 1));
       this.pendingPursuit = false;
       this.open(this.branch);
     } else if (room.kind === 'boss') {
-      this.cleared.set(4);
+      this.cleared.set(ROUTE_LENGTH);
       this.afterBoss();
     } else {
       this.cleared.set(room.index + 1);
@@ -154,10 +165,10 @@ export class RoomExpedition {
     return;
   }
 
-  /** 開啟主線獎勵，進入追兵戰或已選擇時不可重抽。 */
-  chooseDoor(kind: 'skill' | 'boost' | 'gear' | 'material'): void {
-    if ((kind === 'gear' && this.cleared() !== 2) || (kind === 'material' && this.cleared() !== 3)) return;
-    if (this.screen() === 'doors' && !this.pendingPursuit) this.open(kind);
+  /** 只接受當前相鄰門的獎勵。追兵尚未擊退或已選擇時不可重抽。 */
+  chooseDoor(kind: RouteReward): void {
+    if (this.screen() !== 'doors' || this.pendingPursuit || !this.doors().some(door => door.reward === kind)) return;
+    this.open(kind);
   }
 
   /** 建立一次性選項。每房花費上限為清房保底收入，空錢包也能走主線。 */
@@ -178,7 +189,7 @@ export class RoomExpedition {
     } else if (reward === 'gear') {
       // 依區域魔物的裝備池給出兩件可辨識的實物。選取後直到本關結算才入庫。
       choices = (this.area() ? [2305, 2404] : [2102, 2262]).filter(id => getEquipmentById(id)).map(id => ({
-        equipment: rollFieldGear('room-' + id, id, this.area() ? 2 : 1, 1, 1, 0, this.random), cost: 0,
+        equipment: rollFieldGear(`room-${this.area()}-${this.cleared()}-${id}`, id, this.area() ? 2 : 1, 1, 1, 0, this.random), cost: 0,
       }));
     } else if (reward === 'material') {
       choices = (['str', 'dex', 'int'] as const).map(material => ({ material, cost: 0 }));
@@ -244,8 +255,10 @@ export class RoomExpedition {
     if (reward === 'expand') { this.awaken(); return; }
     if (reward === 'awaken') { this.transition('checkpoint'); return; }
     if (!this.picked() && this.choices().length && !this.full()) return;
-    this.visited.update(path => [...path, reward]);
-    return this.fight(this.cleared() === 3 ? 'boss' : 'fight');
+    const door = this.doors().find(node => node.reward === reward);
+    if (!door) return;
+    this.route.update(path => [...path, door.id]);
+    return this.fight(door.boss ? 'boss' : 'fight');
   }
 
   /** 產生同一張地圖的開戰請求，主線索引與追兵強度分開計算。 */
@@ -282,7 +295,7 @@ export class RoomExpedition {
     this.balance.set(0);
     this.drops.set(0);
     this.detour.set(false);
-    this.visited.set([]);
+    this.route.set([ROOM_ROUTES[1][0].id]);
     this.prizes.length = 0;
     return true;
   }

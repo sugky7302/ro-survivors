@@ -27,7 +27,8 @@ import { ORBIT_CAMERA, type Point as Point2 } from '@engine';
 import type { TranslateService, Translator } from '@web/adapters/locale';
 import type { WalkGrid } from '@engine';
 import {
-  ASSASSIN_IMPACT_SFX, isAssassinImpactSound, CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS, playBattleAudio, resolveBattleBgmTrack, TALENT_IMPACT_SFX,
+  ASSASSIN_IMPACT_SFX, isAssassinImpactSound, CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS,
+  playBattleAudio, resolveBattleBgmTrack, ROOM_ROD_CAST_SFX, TALENT_IMPACT_SFX,
 } from '@web/adapters/audio/battle';
 import { createBattleScene, type BattleScene } from './lib/battle-visuals';
 import type { BattleSceneDamageNumberOptions, MeleeContactPose } from '@renderer';
@@ -253,6 +254,10 @@ export class BattleArenaSession {
       ? [WIZARD_VISUAL_SOUNDS.needleIce, WIZARD_VISUAL_SOUNDS.needleThunder]
       : config.wizardTalentsTrial === 'doublePageChant' ? [WIZARD_VISUAL_SOUNDS.pageFlip, WIZARD_VISUAL_SOUNDS.pageCast] : [];
     for (const sound of wizardSounds) this.battleSfx.prepareTrialImpact(sound);
+    if (config.roomTrial && job === 'mage') {
+      const url = resolveManifestSoundUrl(manifest, ROOM_ROD_CAST_SFX.sound);
+      if (url) this.battleSfx.prepareTrialImpact(url);
+    }
     for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
     const battleSounds = new Set([
       'hit_sword', 'ef_hit2', 'attack_dagger',
@@ -377,7 +382,7 @@ export class BattleArenaSession {
     });
   }
 
-  /** 原作戰鬥 `moveTo`：state 不是 playing 或死亡時忽略；夾邊界 → nearestWalkable → pathTo。 */
+  /** 存活且允許移動時，使用當前房間的行走格尋路。一般關卡沿用場景地形與劇情傳送點。 */
   private moveTo(x: number, y: number): void {
     if (!this.state) return;
     if (!canBattleClickMove(
@@ -387,18 +392,20 @@ export class BattleArenaSession {
       this.hooks.readOverlays().dropReveal,
       this.story?.dialogue !== undefined,
     )) return;
-    const bounds = this.clickBounds;
+    const roomMap = this.state.roomCombat && this.state.mapBounds;
+    const bounds = roomMap ? { x0: 0, y0: 0, x1: roomMap.width, y1: roomMap.height } : this.clickBounds;
+    const grid = roomMap ? roomMap.walkGrid ?? null : this.walkGrid;
     if (!bounds) return;
     const target = { x, y };
     const player = this.state.player;
     this.clickAfterWarp = undefined;
-    this.clickPath = computeBattleClickPath(this.walkGrid, bounds, player, target);
-    if (this.clickPath || !this.walkGrid) return;
+    this.clickPath = computeBattleClickPath(grid, bounds, player, target);
+    if (this.clickPath || !grid) return;
     const warps = this.story?.navigationWarps;
     if (!warps?.length) return;
-    const portal = findClickWarp(this.walkGrid, player, target, warps);
+    const portal = findClickWarp(grid, player, target, warps);
     if (!portal) return;
-    this.clickPath = computeBattleClickPath(this.walkGrid, bounds, player, portal.from);
+    this.clickPath = computeBattleClickPath(grid, bounds, player, portal.from);
     if (this.clickPath) this.clickAfterWarp = target;
   }
 
@@ -491,7 +498,8 @@ export class BattleArenaSession {
       this.clickPath = resolved.clickPath;
       if (intent.move.x !== 0 || intent.move.y !== 0) this.clickAfterWarp = undefined;
       // 塔的重播存檔只記方向輸入，點地路徑上限交由一般地圖使用。
-      const waypoint = this.stageId !== 'endless' && this.walkGrid && resolved.clickPath?.[0];
+      const grid = before.roomCombat ? before.mapBounds.walkGrid : this.walkGrid;
+      const waypoint = this.stageId !== 'endless' && grid && resolved.clickPath?.[0];
       const battleInput: BattleInput = {
         moveX: resolved.moveX,
         moveY: resolved.moveY,
@@ -727,7 +735,7 @@ export class BattleArenaSession {
         !(needle && event.sound === 'ef_lightbolt' && event.volume === .66)));
     if (immediateAudio.length) {
       playBattleAudio(immediateAudio, {
-        ...sound, playerImpact,
+        ...sound, playerImpact, roomTrial: this.options.config.roomTrial,
         critical: frame.events.some(event => !legacyMeleeFeedback.has(event) && criticalMonsterHitTier(event)),
       });
     }

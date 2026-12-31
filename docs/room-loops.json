@@ -7,7 +7,7 @@
     "who": "第一次玩與回鍋的玩家",
     "minors": true
   },
-  "session": "兩個區域各三間戰鬥房及一間王房。假設每間戰鬥都獲勝，只驗證路線與支出。",
+  "session": "兩個區域各七間戰鬥房及一間王房。假設每間戰鬥都獲勝，只驗證路線與支出。",
   "drives": {
     "accomplishment": 8,
     "creativity": 7,
@@ -50,7 +50,7 @@
       "id": "clear",
       "name": "清房選門",
       "does": "避開機關，打倒房間內魔物。",
-      "choice": "上方技能或右方強化，依目前的軌道選擇。",
+      "choice": "看北牆門上的獎勵，依技能軌道需求選擇相鄰房間。",
       "gains": {
         "zeny": 10,
         "choices": 1
@@ -77,7 +77,7 @@
     {
       "id": "chief",
       "name": "過王房",
-      "does": "擊退追兵後挑戰區域王。",
+      "does": "在追兵無法進入的王房打倒區域王。",
       "gains": {
         "bosses": 1
       },
@@ -104,7 +104,7 @@
         "shop?",
         "pursuit?"
       ],
-      "repeat": 3
+      "repeat": 7
     },
     {
       "id": "expedition",
@@ -127,7 +127,7 @@
     {
       "id": "doors",
       "type": "turn",
-      "text": "每次 {clear} 後可選擇 {shop}。完成三間戰鬥房之後 {chief}。"
+      "text": "每次 {clear} 後可選擇 {shop}。完成七間戰鬥房之後 {chief}。"
     },
     {
       "id": "finish",
@@ -172,22 +172,22 @@
         {
           "of": "shop",
           "perSession": [
-            6,
-            6
+            14,
+            14
           ]
         },
         {
           "of": "choices",
           "amount": [
-            6,
-            6
+            14,
+            14
           ]
         },
         {
           "of": "pursuit",
           "perSession": [
-            3,
-            3
+            7,
+            7
           ]
         }
       ]

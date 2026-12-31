@@ -1,11 +1,23 @@
 import type { RuntimeMonster } from '../spawning/runtime-monster';
 
+/**
+ * 房間佈局以中心格對齊世界座標。地面與石路分別用 . 和 P，牆與柱用 # 和 O。
+ * 空白是場外空洞。D 是北面的出口，E 是南面的入口，作戰時都不可穿越。
+ */
+export interface RoomLayout {
+  readonly theme: 'field' | 'cave';
+  readonly rows: readonly string[];
+  readonly tileSize: number;
+}
+
 /** 提供房間 HUD 的世界座標與戰況。剩餘數量包含尚未登場的波次。 */
 export interface RoomCombatState {
   kind: 'fight' | 'pursuit' | 'boss';
   index: number;
+  readonly layout: RoomLayout;
   centerX: number;
   centerY: number;
+  /** 供視野估算的外接半徑，碰撞一律依佈局行走格。 */
   radius: number;
   cleared: boolean;
   remaining: number;

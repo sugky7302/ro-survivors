@@ -1,3 +1,4 @@
+import { sweepGroundMotion } from '@engine';
 import { ProjectileGrid, useProjectileGrid } from './projectile-grid';
 import { MonsterTier } from '../monsters/monster.constants';
 import { PLAYER_COLLISION_RADIUS } from '../combat/battle-constants';
@@ -11,7 +12,7 @@ type BattleProjectiles = Pick<BattleSimulationContext,
   | 'buildSkillHost' | 'canTargetMonster' | 'damageMonsterWithPipeline' | 'dead' | 'elapsedMs'
   | 'emitShake' | 'emitShieldEnd' | 'events' | 'getBuffSnapshot' | 'hurtPlayer' | 'monsters'
   | 'playerX' | 'playerY' | 'projectiles' | 'stats' | 'updateProjectileCarry'
-  | 'skills' | 'config' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'nextEntityId'
+  | 'skills' | 'config' | 'mapBounds' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'nextEntityId'
 >;
 
 /** 玩家投射物在發射後下一個模擬步才開始移動及碰撞。 */
@@ -33,7 +34,16 @@ export function updateProjectiles(
     p.x += p.vx * travelSec;
     p.y += p.vy * travelSec;
 
-    if (p.ttlMs <= 0 && !p.carry) {
+    if (this.config?.roomTrial) {
+      // 避免高速箭矢與拖曳技能跨過牆面，撞牆當步仍結算沿途碰撞。
+      const stop = sweepGroundMotion(this.mapBounds, { x: oldX, y: oldY }, p, false);
+      if (Math.hypot(stop.x - p.x, stop.y - p.y) > 1e-5) {
+        p.x = stop.x;
+        p.y = stop.y;
+        p.ttlMs = 0;
+      }
+    }
+    if (p.ttlMs <= 0 && !p.carry && (!this.config?.roomTrial || p.owner === 'monster')) {
       if (p.shakeOnShieldEnd) this.emitShieldEnd(p);
       this.projectiles.splice(i, 1);
       continue;
@@ -200,8 +210,10 @@ export function updateProjectileCarry(this: BattleProjectiles, projectile: Runti
       offset.x += (-dirY * side + dirX * front - offset.x) * 0.2;
       offset.y += (dirX * side + dirY * front - offset.y) * 0.2;
     }
-    monster.x = x + offset.x;
-    monster.y = y + offset.y;
+    const target = { x: x + offset.x, y: y + offset.y };
+    const position = this.config?.roomTrial ? sweepGroundMotion(this.mapBounds, monster, target, true) : target;
+    monster.x = position.x;
+    monster.y = position.y;
     monster.kx = monster.ky = 0;
     monster.statuses.stunMs = Math.max(monster.statuses.stunMs, 150);
     index += 1;

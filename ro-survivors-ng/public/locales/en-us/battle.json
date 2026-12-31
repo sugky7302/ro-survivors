@@ -7,6 +7,8 @@
     "threat": "Threat Lv.{lv}",
     "room": "Room {n}",
     "you": "Here",
+    "side": "Detour",
+    "mapSelect": "Tap a room on a gold path to choose it. Blue marks your position.",
     "mapHint": "Explore to lift the fog. Each detour brings pursuers one room closer.",
     "close": "Back",
     "moon": "Moonlight Flower",

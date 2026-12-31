@@ -5,11 +5,11 @@
 @let reward = trip.reward();
 @let cave = trip.area() === 1;
 @let boss = fight?.kind === 'boss';
-@let current = currentDepth();
+@let current = trip.route().length;
 @let canCross = !cave && trip.history()[0]?.victory;
 <header class="hud" [class.covered]="screen === 'summary'">
   <div class="vitals">
-    <div><b>{{ view.player.name }}</b><span>{{ areaName() | translate }} · {{ current }}/4</span></div>
+    <div><b>{{ view.player.name }}</b><span>{{ areaName() | translate }} · {{ current }}/{{ routeLength }}</span></div>
     <div class="meter health"><i [style.width.%]="100 * view.player.hp / view.player.maxHp"></i>
       <b>{{ hp() }} / {{ view.player.maxHp }} @if (view.player.shield > 0) { +{{ view.player.shield }} }</b>
     </div>
@@ -17,7 +17,7 @@
       <span [class.urgent]="trip.distance() < 2">{{ 'battle.rooms.gap' | translate: { n: trip.distance() } }}</span>
     </div>
   </div>
-  <button type="button" class="map-toggle" data-room-map (click)="trip.mapOpen.set(!trip.mapOpen())"
+  <button type="button" class="map-toggle" data-room-map [attr.data-door-map]="screen === 'doors' ? '' : null" (click)="trip.mapOpen.set(!trip.mapOpen())"
     [attr.aria-label]="'battle.rooms.map' | translate" [attr.aria-expanded]="trip.mapOpen()">
     <svg width="26" height="25" viewBox="0 0 26 25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
       <path d="M2 5 9 2l8 3 7-3v18l-7 3-8-3-7 3ZM9 2v18m8-15v18"/><path d="m5 13 4-4 6 6 6-7" stroke-dasharray="2 2"/>
@@ -46,7 +46,7 @@
   </div>
   @if (marker(); as point) {
     <div class="warn" [class.seal]="cave" [class.sealed]="cave && point.inside"
-      [style.width.px]="point.width" [style.left.px]="point.x" [style.top.px]="point.y">
+      [style.width.px]="point.width" [style.height.px]="point.height" [style.left.px]="point.x" [style.top.px]="point.y">
       <i [style.transform]="'scale(' + point.ratio + ')'"></i>
     </div>
     <div class="advice" [class.cave]="cave">
@@ -68,31 +68,13 @@
 }
 @if (trip.mapOpen()) {
   <div class="shade map-shade">
-    <section class="panel route" role="dialog" aria-modal="true">
-      <h2>{{ 'battle.rooms.map' | translate }} · {{ areaName() | translate }}</h2>
-      <div class="body">
-        <div class="ribbon">{{ 'battle.rooms.gap' | translate: { n: trip.distance() } }} · {{ 'battle.rooms.threat' | translate: { lv: trip.threat() } }}</div>
-        <div class="graph">
-          @for (d of depths; track d) {
-            @let revealed = d <= current + 1;
-            <div class="node" [class.here]="d === current" [class.fog]="!revealed && d !== 4" [class.done]="d < current">
-              <div class="sign">
-                <b>{{ d }}</b>
-                @if (d === 4) { {{ (cave ? 'battle.rooms.moon' : 'battle.rooms.poring') | translate }} }
-                @else if (revealed) { {{ 'battle.rooms.room' | translate: {n:d} }} }
-                @else { ？ }
-                @if (d === current) { <small>◆ {{ 'battle.rooms.you' | translate }}</small> }
-              </div>
-              @if (d < 4 && d <= current) {
-                @let side = trip.sideAt(d);
-                <span class="branch"><img [src]="icon(side)" alt=""/>{{ ('battle.rooms.' + side) | translate }}</span>
-              }
-            </div>
-          }
-        </div>
-        <p>{{ 'battle.rooms.mapHint' | translate }}</p>
-        <button roButton variant="primary" type="button" data-close-map (click)="trip.mapOpen.set(false)">{{ 'battle.rooms.close' | translate }}</button>
-      </div>
+    <section class="panel route" role="dialog" aria-modal="true" aria-labelledby="route-title">
+      <h2 id="route-title">
+        {{ 'battle.rooms.map' | translate }} · {{ areaName() | translate }} · {{ current }}/{{ routeLength }}
+        <button type="button" class="close-route" (click)="trip.mapOpen.set(false)" [attr.aria-label]="'battle.rooms.close' | translate">×</button>
+      </h2>
+      <app-room-route-map [run]="trip" [icons]="routeIcons()" (visitSide)="visit()" />
+      <button roButton variant="primary" type="button" data-close-map (click)="trip.mapOpen.set(false)">{{ 'battle.rooms.close' | translate }}</button>
     </section>
   </div>
 } @else if (view.phase === 'paused') {
@@ -100,35 +82,13 @@
     <h2>{{ 'battle.pause.title' | translate }}</h2>
     <div class="body"><button roButton variant="primary" type="button" data-room-resume (click)="pause.emit()">{{ 'battle.pause.resume' | translate }}</button></div>
   </section></div>
+} @else if (screen === 'doors' && fight) {
+  <app-room-portals data-room-screen="doors" [run]="trip" [room]="fight" [scene]="scene()"
+    [icons]="routeIcons()" (visitSide)="visit()" />
 } @else if (screen !== 'combat' && screen !== 'leaving') {
   <div class="shade">
     <section class="panel" [attr.data-room-screen]="screen">
       @switch (screen) {
-        @case ('doors') {
-          @let side = trip.sideAt(current);
-          <h2>{{ areaName() | translate }} · {{ 'battle.rooms.clear' | translate: { n: current } }}</h2>
-          <div class="body">
-            <p>{{ (current === 3 ? 'battle.rooms.nextBoss' : 'battle.rooms.select') | translate }}</p>
-            <div class="doors">
-              @for (path of paths(); track path) {
-                <button type="button" class="door" [attr.data-door]="path" (click)="trip.chooseDoor(path)">
-                  <span class="arch" [class.purple]="path === 'boost'"><img [src]="icon(path)" alt=""/></span>
-                  <strong>{{ ('battle.rooms.' + path) | translate }}</strong>
-                  <small>{{ ('battle.rooms.' + path + 'Hint') | translate }}</small>
-                </button>
-              }
-              @if (!trip.detour()) {
-                <button type="button" class="door side" [attr.data-door]="side" (click)="visit()">
-                  <span class="arch gold"><img [src]="icon(side)" alt=""/></span>
-                  <strong>{{ ('battle.rooms.' + side) | translate }}</strong>
-                  <small>{{ (side === 'shop' ? 'battle.rooms.shopPrice' : 'battle.rooms.chestPrice') | translate }}</small>
-                  <b [class.urgent]="trip.distance() === 1">{{ (trip.distance() === 1 ? 'battle.rooms.caught' : 'battle.rooms.detour') | translate }}</b>
-                </button>
-              }
-            </div>
-            <p class="footnote">{{ 'battle.rooms.safe' | translate }}</p>
-          </div>
-        }
         @case ('choose') {
           <h2>{{ ('battle.rooms.' + reward) | translate }}
             @if (reward === 'shop' || reward === 'chest') { · {{ trip.wallet() }} z }

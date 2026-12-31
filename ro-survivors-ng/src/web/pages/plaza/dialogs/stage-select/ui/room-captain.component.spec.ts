@@ -51,6 +51,21 @@ it('可不指定技能直接出發，只有普隆德拉入口和四種難度', (
   expect(huntLevel(launch.mock.calls[0][0].difficulty)).toBe('hell6');
 });
 
+it('法師解鎖五格後可以放逐五招並出發，第六招維持停用', () => {
+  const { fixture, root, click } = captain();
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  const banned = ['firebolt', 'lightning', 'soul_strike', 'napalm', 'fire_wall'];
+  for (const id of banned) {
+    click('[data-unlock=banished]');
+    click(`[data-skill=${id}] [data-kind=banished]`);
+  }
+  expect(fixture.componentInstance.character().expedition?.banished).toEqual(banned);
+  expect(root.querySelector<HTMLButtonElement>('[data-skill=coldbolt] [data-kind=banished]')!.disabled).toBe(true);
+  click('[data-action=confirm]');
+  expect(launch).toHaveBeenCalledOnce();
+});
+
 it('跨角色共用試玩格數，免費調整保留指定順序，已指定的技能不能再放逐', () => {
   const { fixture, root, click, show, initial, values } = captain();
   click('[data-unlock=designated]');

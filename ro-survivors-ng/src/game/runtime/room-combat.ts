@@ -1,4 +1,6 @@
-import { cellCenter, isWalkableCell, nearestWalkableCell, sweepGroundMotion } from '@engine';
+import { hasWalkableLine, sweepGroundMotion } from '@engine';
+import { MonsterChaseNavigation } from '../spawning/monster-chase-navigation';
+import { buildRoomLayout, roomBounds } from './room-layout';
 import { createRuntimeMonster, type RuntimeMonster } from '../spawning/wave-spawner';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import type { BattleState } from './battle-state';
@@ -8,53 +10,12 @@ export type { RoomCombatState } from './room-combat-state';
 
 /** 進房及分批增援共用的戰場操作，沿用原本的怪物索引與事件。 */
 type RoomHost = Pick<BattleSimulationContext,
-  | 'roomCombat' | 'battlePet' | 'mapBounds' | 'playerX' | 'playerY' | 'playerVx' | 'playerVy' | 'moving'
+  | 'roomCombat' | 'battlePet' | 'mapBounds' | 'monsterNavigation' | 'playerX' | 'playerY' | 'playerVx' | 'playerVy' | 'moving'
   | 'waveState' | 'difficulty' | 'elapsedMs' | 'nextEntityId' | 'addMonster' | 'events' | 'monsters'
 >;
 
-const ROOM_RADIUS = 390;
-const CLEARANCE = 48;
-const FIGHT_CENTERS = [[0.5, 0.5], [0.25, 0.75], [0.75, 0.75], [0.25, 0.25], [0.75, 0.25]] as const;
-
-/** 在目標區域附近找能容納整房與頭目碰撞半徑的空地。沒有完整空地時沿用安全出生點。 */
-function roomCenter(host: RoomHost, kind: RoomCombatState['kind'], index: number) {
-  const { spawnX: x, spawnY: y, walkGrid: grid, isWalkable } = host.mapBounds;
-  if (!grid) return { x, y };
-  const [u, v] = kind === 'boss' ? [0.5, 0.25] : kind === 'pursuit' ? [0.2, 0.45]
-    : FIGHT_CENTERS[index] ?? FIGHT_CENTERS[0];
-  const { width, height, cellSize, mask } = grid;
-  const margin = Math.ceil((ROOM_RADIUS + CLEARANCE) / cellSize);
-  const size = margin * 2 + 1;
-  const row = new Uint16Array(width + 1);
-  let best = -1;
-  let closest = Infinity;
-  // 每格記錄以它為右下角的最大連續可走正方形。只保留一列與前一列的左上角。
-  for (let j = 0; j < height; j++) {
-    let diagonal = 0;
-    for (let i = 0; i < width; i++) {
-      const above = row[i + 1]!;
-      const side = mask[j * width + i] ? Math.min(above, row[i]!, diagonal) + 1 : 0;
-      row[i + 1] = side;
-      diagonal = above;
-      if (side < size) continue;
-      const dx = i - margin - u * width;
-      const dy = j - margin - v * height;
-      const distance = dx * dx + dy * dy;
-      if (distance >= closest) continue;
-      best = (j - margin) * width + i - margin;
-      closest = distance;
-    }
-  }
-  if (best >= 0) {
-    const point = cellCenter(grid, best);
-    if (!isWalkable || isWalkable(point.x, point.y)) return point;
-  }
-  return isWalkableCell(grid, x, y) ? { x, y } : nearestWalkableCell(grid, x, y);
-}
-
 /** 優先在玩家能直線到達的位置生成。狹窄地形採用最遠的可達點。 */
-function nearby(host: RoomHost, room: RoomCombat, angle: number, distance: number) {
-  const { centerX, centerY, radius } = room.view;
+function nearby(host: RoomHost, angle: number, distance: number) {
   const origin = { x: host.playerX, y: host.playerY };
   const bounds = host.mapBounds;
   let best = origin;
@@ -62,10 +23,9 @@ function nearby(host: RoomHost, room: RoomCombat, angle: number, distance: numbe
   for (let i = 0; i < 12; i++) {
     const a = angle + i * Math.PI / 6;
     const to = { x: origin.x + Math.cos(a) * distance, y: origin.y + Math.sin(a) * distance };
-    if (Math.hypot(to.x - centerX, to.y - centerY) > radius ||
-        to.x < 24 || to.y < 24 || to.x > bounds.width - 24 || to.y > bounds.height - 24) continue;
     const point = sweepGroundMotion(bounds, origin, to, false);
-    const reached = Math.hypot(point.x - origin.x, point.y - origin.y);
+    const crowded = host.monsters.some(m => !m.dead && Math.hypot(point.x - m.x, point.y - m.y) < m.radius + 20);
+    const reached = Math.hypot(point.x - origin.x, point.y - origin.y) - (crowded ? 28 : 0);
     if (reached >= distance - 1) return point;
     if (reached > farthest) {
       farthest = reached;
@@ -73,6 +33,11 @@ function nearby(host: RoomHost, room: RoomCombat, angle: number, distance: numbe
     }
   }
   return best;
+}
+
+/** 七間一般房分成入口與兩段三房。生命與數量只在進入下一段時增加。 */
+function roomGrowth(index: number): number {
+  return Math.min(2, Math.ceil(index / 3));
 }
 
 /** 沿用區域怪物的屬性、掉落與經驗。短房間以房序取代整場生存時間的強度曲線。 */
@@ -87,12 +52,12 @@ function spawnEnemy(
     id: host.nextEntityId++, defId, ...point, difficulty: host.difficulty,
     elapsedSec: host.elapsedMs / 1000, stageTier, gemExpMult, elite,
   })!;
-  const growth = Math.min(view.index, 5);
+  const growth = roomGrowth(view.index);
   const pursuit = view.kind === 'pursuit' ? room.threat : 0;
   const regularHp = (cave ? 21 + growth * 2 : 12 + growth * 6) + pursuit * 4;
-  const rawHp = boss ? (cave ? 2450 : 2300) : regularHp * (elite ? 2 : 1);
+  const rawHp = boss ? (cave ? 2800 : 2300) : regularHp * (elite ? 2 : 1);
   const hp = Math.round(rawHp * host.difficulty.hp);
-  const rawDamage = boss ? (cave ? 5 : 8) : 2 + (elite ? 2 : 0) + Math.floor(growth / 3);
+  const rawDamage = boss ? (cave ? 5 : 8) : elite ? 4 : 2;
   const damage = Math.round(rawDamage * host.difficulty.damage);
   const monster: RuntimeMonster = {
     ...base, hp, maxHp: hp, damage, baseDamage: damage,
@@ -121,7 +86,7 @@ function spawnPack(host: RoomHost, room: RoomCombat): void {
   for (let i = 0; i < packSize; i++) {
     const angle = pursuit ? Math.PI + (i / packSize - 0.5) * 1.6
       : view.index + 0.9 * room.packsLeft + i * 2 * Math.PI / packSize;
-    const point = nearby(host, room, angle, 150 + (i % 3) * 28);
+    const point = nearby(host, angle, 150 + (i % 3) * 28);
     const flanker = pursuit && threat >= 3 && i === 1;
     const defId = flanker ? (cave ? 'skel_archer' : 'chonchon')
       : opening ? 'poring' : pool[(i + room.packsLeft) % pool.length]!;
@@ -131,8 +96,15 @@ function spawnPack(host: RoomHost, room: RoomCombat): void {
 }
 
 /** 由初始化或已驗證的過門請求建立房間。保留角色、軌道、傷勢與累計戰利品。 */
-export function startRoom(host: RoomHost, kind: RoomCombatState['kind'], index: number, threat: number): void {
-  const { x: centerX, y: centerY } = roomCenter(host, kind, index);
+export function startRoom(
+  host: RoomHost, kind: RoomCombatState['kind'], index: number, threat: number, doorCount = 3,
+): void {
+  const cave = host.waveState.script.stageId === 'payon_cave';
+  const layout = buildRoomLayout(cave ? 'cave' : 'field', kind, index, kind === 'boss' ? 1 : doorCount);
+  host.mapBounds = roomBounds(layout);
+  // 流場和視線快取都以舊房的遮罩為準。重建後，上一房的繞路不會影響新怪物。
+  host.monsterNavigation = new MonsterChaseNavigation(host.mapBounds);
+  const { spawnX: centerX, spawnY: centerY } = host.mapBounds;
   host.playerX = centerX;
   host.playerY = centerY;
   host.playerVx = host.playerVy = 0;
@@ -142,12 +114,12 @@ export function startRoom(host: RoomHost, kind: RoomCombatState['kind'], index: 
     host.battlePet.y = centerY;
     host.battlePet.moving = false;
   }
-  const cave = host.waveState.script.stageId === 'payon_cave';
-  const count = kind === 'pursuit' ? 3 + threat : 2 + Math.min(index, 3);
+  const count = kind === 'pursuit' ? 3 + threat : 2 + roomGrowth(index);
   const packSize = Math.round(count * host.difficulty.count);
   const packsLeft = kind === 'boss' ? 0 : kind === 'pursuit' ? 2 : 3;
   const view: RoomCombatState = {
-    kind, index, centerX, centerY, radius: ROOM_RADIUS, cleared: false, remaining: packsLeft * packSize || 1,
+    kind, index, centerX, centerY, layout, cleared: false, remaining: packsLeft * packSize || 1,
+    radius: Math.max(layout.rows.length, layout.rows[0]!.length) * layout.tileSize / 2,
   };
   const room: RoomCombat = {
     view, cave, threat, packSize, packsLeft, nextPackMs: 0, nextWarningMs: 1250,
@@ -156,7 +128,7 @@ export function startRoom(host: RoomHost, kind: RoomCombatState['kind'], index: 
   host.roomCombat = room;
   if (kind === 'boss') {
     view.bossId = cave ? 'moonlight' : 'mastering';
-    room.boss = spawnEnemy(host, room, view.bossId, nearby(host, room, 0, 185));
+    room.boss = spawnEnemy(host, room, view.bossId, nearby(host, 0, 185));
     view.bossHp = view.bossMaxHp = room.boss.maxHp;
   } else {
     spawnPack(host, room);
@@ -166,11 +138,11 @@ export function startRoom(host: RoomHost, kind: RoomCombatState['kind'], index: 
 /** 僅容許清房後切換一次。追兵的觸發與返回路線由選門流程決定。 */
 export function enterRoom(
   this: RoomHost & Pick<BattleSimulationContext, 'getState' | 'dead' | 'summary'>,
-  kind: RoomCombatState['kind'], index: number, threat: number,
+  kind: RoomCombatState['kind'], index: number, threat: number, doorCount?: number,
 ): BattleState {
   const view = this.roomCombat?.view;
   if (view?.cleared && view.kind !== 'boss' && !this.dead && !this.summary) {
-    startRoom(this, kind, index, threat);
+    startRoom(this, kind, index, threat, doorCount);
   }
   return this.getState();
 }
@@ -213,8 +185,14 @@ export function advanceRoom(
       room.elevation = 0;
       room.jumping = boss ?? host.monsters.find(m => !m.dead && m.defId === 'poring');
       if (!room.jumping) return;
+      // 未取得直達玩家的路線時仍須讓怪物沿流場追擊，不能隔牆跳進另一個房段。
+      const { isWalkable, walkCells } = host.mapBounds;
+      if (!hasWalkableLine(isWalkable, room.jumping.x, room.jumping.y, host.playerX, host.playerY, walkCells)) {
+        room.jumping = undefined;
+        return;
+      }
     }
-    const point = cave ? nearby(host, room, room.warnings * 2.4, 112) : { x: host.playerX, y: host.playerY };
+    const point = cave ? nearby(host, room.warnings * 2.4, 112) : { x: host.playerX, y: host.playerY };
     const durationMs = cave ? 2050 : boss ? 1150 : 1350;
     view.warning = { ...point, radius: cave ? 64 : boss ? 90 : 64, durationMs, remainingMs: durationMs };
     return;
@@ -225,8 +203,11 @@ export function advanceRoom(
     if (room.jumping && remainingMs - dtMs < 740) {
       const t = 1 - (remainingMs - dtMs) / 740;
       const step = 1 - (remainingMs - dtMs) / Math.min(740, remainingMs);
-      room.jumping.x += step * (x - room.jumping.x);
-      room.jumping.y += step * (y - room.jumping.y);
+      const next = sweepGroundMotion(host.mapBounds, room.jumping, {
+        x: room.jumping.x + step * (x - room.jumping.x), y: room.jumping.y + step * (y - room.jumping.y),
+      }, false);
+      room.jumping.x = next.x;
+      room.jumping.y = next.y;
       room.elevation = 4 * t * (1 - t) * (boss ? 132 : 76);
     }
     view.warning = { ...view.warning, remainingMs: remainingMs - dtMs };
@@ -234,7 +215,8 @@ export function advanceRoom(
   }
   view.warning = undefined;
   room.warnings++;
-  const inside = Math.hypot(host.playerX - x, host.playerY - y) <= radius;
+  const inside = Math.hypot(host.playerX - x, host.playerY - y) <= radius &&
+    hasWalkableLine(host.mapBounds.isWalkable, x, y, host.playerX, host.playerY, host.mapBounds.walkCells);
   if (cave) {
     // 符印熄滅時站在圈內即可封印。本房召喚額度有限，避免只剩亡者仍不停召喚。
     room.sealsLeft--;
@@ -248,6 +230,8 @@ export function advanceRoom(
   room.jumping = undefined;
   room.nextWarningMs = boss ? (room.warnings % 2 ? 650 : 4600) : 2700;
   if (!attacker || attacker.dead) return;
+  // 其他怪物的分離推力可能改變起跳點。被牆角擋下時不可直接瞬移到預警區。
+  if (!hasWalkableLine(host.mapBounds.isWalkable, attacker.x, attacker.y, x, y, host.mapBounds.walkCells)) return;
   attacker.x = x;
   attacker.y = y;
   attacker.meleeAnimLeftMs = 420;
