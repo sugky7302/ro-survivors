@@ -43,6 +43,7 @@ interface Destination {
   templateUrl: './room-tracks.html',
   styleUrl: './room-tracks.css',
   host: {
+    '[class.editing]': 'open()',
     '(pointermove)': 'move($event)',
     '(pointerup)': 'end($event)',
     '(pointercancel)': 'cancel($event)',

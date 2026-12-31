@@ -176,3 +176,6 @@ small { display:block; font-size:13px; color:var(--soft); line-height:1.45; }
 level-up-picker { position:absolute; inset:0; z-index:52; pointer-events:auto; background:#0007; }
 .full-track { display:flex; align-items:center; gap:10px; padding:5px 12px; color:#982617; background:white; border-radius:12px; margin-bottom:64px; }
 .full-track button { flex:none; }
+
+/* 展開軌道會佔用選路提示的位置，收合後再顯示提示。 */
+app-room-portals:has(~ app-room-tracks.editing) { --room-guidance: none; }

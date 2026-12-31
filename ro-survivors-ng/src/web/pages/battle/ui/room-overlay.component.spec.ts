@@ -82,6 +82,11 @@ it('戰場、商店與替換選單共用局內道具插圖，高清圖失敗時�
 
   // 保留兩個已裝備的道具，讓新買的加速藥水進入替換流程。
   run.reward.set('shop');
+  run.screen.set('doors');
+  fixture.detectChanges();
+  // 同一個道具格切換至選門時沿用已載入的小圖，不重試失敗的高清資源。
+  expect(icons('[data-supply] img')).toEqual(['assets/runitems/p_hp.png', freeze]);
+  expect(root.querySelectorAll('[data-supply]:disabled')).toHaveLength(2);
   run.screen.set('choose');
   run.balance.set(10);
   run.choices.set([{ item: 'heal', cost: 5 }, { item: 'speed', cost: 5 }, { item: 'freeze', cost: 5 }]);

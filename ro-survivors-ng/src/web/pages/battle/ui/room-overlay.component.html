@@ -64,12 +64,14 @@
   } @else if (view.wave.elapsedMs < 4700 && !cave) {
     <div class="advice hint">{{ 'battle.rooms.move' | translate }}</div>
   }
+}
+@if ((screen === 'combat' || screen === 'doors') && !trip.mapOpen() && view.phase === 'running') {
   <section class="supplies" aria-labelledby="room-items-title">
     <strong id="room-items-title">{{ 'battle.rooms.items' | translate }}</strong>
     @for (item of trip.items(); track $index) {
       @let name = ('battle.rooms.' + (item || 'empty')) | translate;
       <div class="supply">
-        <button type="button" [disabled]="!item" [attr.data-supply]="item || 'empty'"
+        <button type="button" [disabled]="!item || screen !== 'combat'" [attr.data-supply]="item || 'empty'"
           [attr.aria-label]="name" [title]="name" (click)="useItem.emit($index)">
           @if (item) {
             <img alt="" draggable="false" [roItemIcon]="itemIcons[item]" />
