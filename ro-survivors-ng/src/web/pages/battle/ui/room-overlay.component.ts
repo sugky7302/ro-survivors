@@ -10,8 +10,11 @@ import { TranslatePipe } from '@web/adapters/locale';
 import { LevelUpPickerComponent, PICKER_SKILL_COPY, type PickerView } from '@web/ui/level-up-picker';
 import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 import { RoomExpedition, type RoomChoice, type RoomEncounter, type RoomItem } from '../model/room-expedition';
+import { affixShardEffect } from '../model/loot/field-reward-info';
 import { roomBoostIcon } from '../model/room-tracks';
 import { ROUTE_LENGTH } from '../model/room-route';
+import { RoomSmithComponent } from './room-smith.component';
+import { RoomMarketComponent, type MarketProduct } from './room-market.component';
 import { RoomPortalsComponent } from './room-portals.component';
 import { RoomRouteMapComponent } from './room-route-map.component';
 import { RoomTracksComponent } from './room-tracks';
@@ -27,7 +30,7 @@ const iconIds: Record<string, string> = {
   // 戰場會攔截 Enter 作為確認鍵。保留按鈕的原生鍵盤啟用行為。
   host: { '(keydown.enter)': '$event.stopPropagation()' },
   standalone: true,
-  imports: [TranslatePipe, RoButtonDirective, RoItemIconDirective, LevelUpPickerComponent, RoomTracksComponent, RoomRouteMapComponent, RoomPortalsComponent],
+  imports: [RoomMarketComponent, RoomSmithComponent, TranslatePipe, RoButtonDirective, RoItemIconDirective, LevelUpPickerComponent, RoomTracksComponent, RoomRouteMapComponent, RoomPortalsComponent],
   templateUrl: './room-overlay.component.html',
   styleUrl: './room-overlay.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +44,7 @@ export class RoomOverlayComponent {
   readonly scene = input<BattleScene | null>();
   readonly nextRoom = output<RoomEncounter>();
   readonly approach = output<number>();
+  readonly shopAction = output<'smith' | 'dummy' | 'reset'>();
   readonly useItem = output<number>();
   readonly tracksChanged = output<void>();
   readonly pause = output<void>();
@@ -56,6 +60,18 @@ export class RoomOverlayComponent {
     shop: this.icon('shop'), chest: this.icon('chest'),
     skill: this.icon('skill'), boost: this.icon('boost'), gear: this.icon('gear'), material: this.icon('material'),
   }));
+  protected readonly products = computed<readonly MarketProduct[]>(() => {
+    const trip = this.run();
+    if (!trip.shopping()) return [];
+    return trip.choices().map(choice => {
+      const offer = choice.offer;
+      const skill = offer?.kind === 'skill' ? PICKER_SKILL_COPY[offer.id] : undefined;
+      return {
+        choice, icon: this.choiceIcon(choice), name: this.choiceName(choice),
+        description: skill?.descriptionKey ?? offer?.description ?? 'battle.rooms.' + choice.item + 'Hint',
+      };
+    });
+  });
   protected readonly areaName = computed(() => this.run().area() ? 'battle.rooms.cave' : 'battle.rooms.field');
   protected readonly room = computed(() => this.state().roomCombat);
   protected readonly hp = computed(() => Math.ceil(Math.max(0, this.state().player.hp)));
@@ -69,15 +85,16 @@ export class RoomOverlayComponent {
       rerollsLeft: 0, banishesLeft: 0, focusesLeft: 0,
       choices: trip.choices().map(choice => {
         const offer = choice.offer;
+        const shard = choice.material && affixShardEffect(choice.material);
         const skill = offer?.kind === 'skill' ? PICKER_SKILL_COPY[offer.id] : undefined;
         return {
           id: String(offer?.id ?? choice.equipment?.itemId ?? choice.material),
           titleKey: this.choiceName(choice),
           icon: this.choiceIcon(choice),
           rarity: choice.equipment?.quality,
-          descriptionKey: skill?.descriptionKey ?? offer?.description ?? 'battle.rooms.' + reward + 'Hint',
-          descriptionArgs: offer?.params,
-          subKey: skill ? offer?.description : undefined,
+          descriptionKey: shard?.key ?? skill?.descriptionKey ?? offer?.description ?? 'battle.rooms.' + reward + 'Hint',
+          descriptionArgs: shard?.args ?? offer?.params,
+          subKey: shard ? 'battle.rooms.materialHint' : skill ? offer?.description : undefined,
           badgeKey: skill?.typeKey,
           freshKey: offer?.kind === 'skill' && offer.params['level'] === 1 ? 'skill.picker.newSkill' : undefined,
         };
@@ -108,6 +125,7 @@ export class RoomOverlayComponent {
 
   /** 顯示實際將入庫的裝備圖示，尚未載入時使用獎勵類型圖。 */
   protected choiceIcon(choice: RoomChoice): string {
+    if (choice.item) return this.itemIcons[choice.item];
     const manifest = this.manifest();
     if (choice.offer?.kind === 'boost') {
       const icon = roomBoostIcon(choice.offer.id);

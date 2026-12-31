@@ -133,6 +133,21 @@ export function buildRoomLayout(
   return { theme, tileSize: TILE_SIZE, rows: cells.map(row => row.join('')) };
 }
 
+/** 商店的南入口、中央通道與兩側攤位共用小房格圖，北門與一般房同列對齊。 */
+export function shopLayout(theme: RoomLayout['theme'], doorCount: number): RoomLayout {
+  const north = [...'#############'];
+  const exits = doorCount === 1 ? [6] : doorCount === 2 ? [3, 9] : [2, 6, 10];
+  for (const col of exits) north[col] = 'D';
+  return {
+    theme, tileSize: TILE_SIZE,
+    rows: [
+      north.join(''), '#.PPPPPPPPP.#', '#.....P.....#', '#.....P.....#', '#.....P.....#',
+      '#.PPPPP.....#', '#.....PPPPP.#', '#.....P.....#', '#.....P.....#', '#.....P.....#',
+      '######E######',
+    ],
+  };
+}
+
 /** 把地板細分為 16 單位的行走格，保留一格碰撞半徑，供玩家、怪物與點地尋路共用。 */
 export function roomBounds(layout: RoomLayout): BattleMapBounds {
   const { rows, tileSize } = layout;

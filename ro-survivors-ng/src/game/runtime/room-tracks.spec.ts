@@ -277,3 +277,115 @@ it('普通難度穿新手裝取得兩招和一張連接卡，可在九十秒內�
   expect(follower.casts).toBeGreaterThan(casts);
   expect(sim.elapsedMs).toBeLessThan(90000);
 });
+
+describe('房間空場等待', () => {
+  const idle = { moveX: 0, moveY: 0 };
+  const shield = { ...cold, id: 'psi_mantle', burst: 1, extraBurst: 0, extraCount: 0, cooldownFactor: 1 };
+
+  /** 以實際擊殺進入波次間隙，保留已排程的後續技能。 */
+  function betweenPacks(sim: DefaultBattleSimulator, waitMs: number): void {
+    for (const monster of [...sim.monsters]) sim.killMonster(monster);
+    sim.roomCombat!.nextPackMs = waitMs;
+    sim.drainEvents();
+  }
+
+  it('空場一秒不先施放自身增益、瞬發攻擊或詠唱，登場步後才起手', () => {
+    const sim = start(true);
+    sim.setRoomTracks([shield, { ...shield, id: 'magnum' }, cold]);
+    betweenPacks(sim, 1000);
+    for (let step = 0; step < 20; step++) sim.stepIntermediate(50, idle);
+    expect(sim.monsters.length).toBeGreaterThan(0);
+    expect(sim.skills.slice(-3).map(slot => slot.casts)).toEqual([0, 0, 0]);
+    expect(sim.getState().player.skills.slice(-3).map(slot => slot.cooldownMs)).toEqual([0, 0, 0]);
+    expect(sim.skills.some(slot => slot.castingMs > 0)).toBe(false);
+    expect(sim.drainEvents().some(event => event.type === 'skill_cast')).toBe(false);
+    sim.stepIntermediate(50, idle);
+    expect(sim.skills.at(-3)?.casts).toBe(1);
+    expect(sim.skills.at(-1)?.castingMs).toBeGreaterThan(0);
+  });
+
+  it('失去末隻怪物時撤銷未完成的詠唱，下一波重新讀滿才出手', () => {
+    const sim = start(true);
+    sim.setRoomTracks([cold]);
+    const skill = sim.skills.at(-1)!;
+    for (let step = 0; step < 6; step++) sim.stepIntermediate(50, idle);
+    expect(skill.castingMs).toBeGreaterThan(0);
+    const duration = skill.castingTotalMs;
+    betweenPacks(sim, 1000);
+    for (let step = 0; step < 20; step++) sim.stepIntermediate(50, idle);
+    expect(skill.casts).toBe(0);
+    expect(skill.cooldownMs).toBe(0);
+    expect(skill.castingMs).toBe(0);
+    expect(skill.groundCast).toBeUndefined();
+    sim.stepIntermediate(50, idle);
+    expect(skill.castingMs).toBeCloseTo(duration - 50);
+    expect(skill.casts).toBe(0);
+  });
+
+  it('已出手的冷卻照走，未執行的回響不可跨波次偷放', () => {
+    const sim = start(true);
+    sim.setRoomTracks([{ ...shield, awakening: 'echo' }]);
+    const skill = sim.skills.at(-1)!;
+    sim.stepIntermediate(50, idle);
+    expect(skill.casts).toBe(1);
+    const before = skill.cooldownMs;
+    betweenPacks(sim, 100);
+    for (let step = 0; step < 8; step++) sim.stepIntermediate(50, idle);
+    expect(skill.cooldownMs).toBeCloseTo(before - 400);
+    expect(sim.drainEvents().some(event => event.type === 'skill_cast' && event.skillId === shield.id)).toBe(false);
+  });
+  it('尚未登場的不可攻擊目標不提早觸發自身增益，原倒數仍可走完', () => {
+    const sim = start(true);
+    for (const monster of sim.monsters) monster.phaseGuardUntilMs = sim.elapsedMs + 1000;
+    sim.setRoomTracks([shield, cold]);
+    const skill = sim.skills.at(-1)!;
+    skill.readyOnLearn = false;
+    skill.phases = { id: skill.id, castMs: 800, actionMs: 100, cooldownMs: 400 };
+    skill.castingTotalMs = 800;
+    skill.cooldownMs = 500;
+    for (let tick = 0; tick < 19; tick++) sim.stepIntermediate(50, idle);
+    expect(sim.skills.at(-2)?.casts).toBe(0);
+    expect(skill.cooldownMs).toBe(0);
+    expect(skill.castingMs).toBe(0);
+    expect(skill.phases.castMs).toBe(800);
+    sim.stepIntermediate(50, idle);
+    expect(sim.skills.at(-2)?.casts).toBe(1);
+    expect(skill.castingMs).toBe(750);
+  });
+
+  it('命中建立的連接在下一步失去敵人時不能空放增益或進冷卻', () => {
+    const sim = start(true);
+    for (const monster of sim.monsters) {
+      monster.hp = 100000;
+      monster.x = sim.playerX + 34;
+      monster.y = sim.playerY;
+    }
+    sim.setRoomTracks([{ ...shield, id: 'bash' }, { ...shield, afterHit: 'bash' }]);
+    sim.stepIntermediate(50, idle);
+    const [lead, follow] = sim.skills.slice(-2);
+    expect(lead.casts).toBe(1);
+    expect(follow.casts).toBe(0);
+    betweenPacks(sim, 1000);
+    sim.stepIntermediate(50, idle);
+    expect(follow.casts).toBe(0);
+    expect(follow.cooldownMs).toBe(0);
+  });
+
+  it('清房後收起的技能換房再裝回，不能接續舊房未讀完的詠唱', () => {
+    const sim = start(true);
+    sim.setRoomTracks([cold]);
+    sim.stepIntermediate(50, idle);
+    const skill = sim.skills.at(-1)!;
+    expect(skill.castingMs).toBeGreaterThan(0);
+    sim.setRoomTracks([]);
+    sim.roomCombat!.packsLeft = 0;
+    betweenPacks(sim, 1000);
+    sim.stepIntermediate(50, idle);
+    expect(sim.roomCombat?.view.cleared).toBe(true);
+    sim.enterRoom('fight', 1, 1);
+    sim.setRoomTracks([cold]);
+    sim.stepIntermediate(50, idle);
+    expect(skill.castingMs).toBeCloseTo(skill.castingTotalMs - 50);
+  });
+
+});

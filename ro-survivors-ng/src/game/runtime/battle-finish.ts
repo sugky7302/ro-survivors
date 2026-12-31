@@ -83,6 +83,7 @@ export function finishBattle(this: BattleFinish, victory: boolean, aborted: bool
     gear: this.lootGear, victory: victory && !aborted, mvps: this.mvpsDefeated,
     firstShard: this.waveState.fieldRoute?.shardEarned,
     auto: this.config.difficulty.autoSalvage === 1,
+    protectedUids: this.config.roomTrial ? this.config.roomSmithAttempts : undefined,
     materials: this.stats.luckDiscoveryBonus + elixirBonus(this.runItemSlots, 'greed'),
     exalted: elixirBonus(this.runItemSlots, 'exalted'),
   }) : undefined;

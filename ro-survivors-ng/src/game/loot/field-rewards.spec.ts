@@ -80,6 +80,9 @@ it('勾選後分解稀有以下與低 FP 史詩，保護特殊物品與已鑲嵌
   const gear = [rare, epic];
   expect(settleField({ ...field, victory: false, gear })?.gear).toEqual(gear);
   const result = settleField({ ...field, kills: 0, victory: false, gear, auto: true })!;
+  const kept = settleField({ ...field, kills: 0, victory: false, gear, auto: true, protectedUids: new Set([rare.uid]) })!;
+  expect(kept.gear).toEqual([rare]);
+  expect(kept.zeny).toBe(10);
   expect(result.zeny).toBe(20);
   expect(result.gear).toEqual([]);
   expect(Object.values(result.rewards.affixShards).reduce((a, b) => a + b, 0)).toBe(6);

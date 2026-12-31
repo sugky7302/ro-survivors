@@ -2,9 +2,9 @@
   "format": 1,
   "title": "房間制遠征",
   "kind": "game",
-  "pitch": "兩區各闖七間一般房與一間王房。付費門取代免費獎勵，進門即使沒買也會引來追兵。",
+  "pitch": "兩區各走七間房再挑戰區域王。付費門取代免費獎勵，進門即使沒買也會引來追兵。",
   "players": {"who": "第一次玩與回鍋的玩家", "minors": true},
-  "session": "一次模擬場次代表一區。普通難度，金幣倍率 1，每隻普通怪獨立擲 15%。預設全勝，追兵威脅跨區累加至 5，王戰成功阻止召喚。",
+  "session": "一次模擬場次代表一區。普通難度，金幣倍率 1，每隻普通怪獨立擲 15%。每區從第二至第七房均勻抽出一個付費寶箱位置，其餘五個付費入口是無怪商店。預設全勝，追兵威脅跨區累加至 5，王戰成功阻止召喚。",
   "drives": {"accomplishment": 8, "creativity": 7, "unpredictability": 6},
   "resources": [
     {"id": "zeny", "name": "本區可用金幣", "kind": "spend", "resets": true},
@@ -14,7 +14,10 @@
     {"id": "remaining", "name": "本戰存活魔物", "kind": "spend", "resets": true, "cap": 16},
     {"id": "claim", "name": "本房領獎資格", "kind": "spend", "cap": 1, "resets": true},
     {"id": "opened", "name": "本區已處理的房間獎勵", "kind": "progress", "cap": 7, "resets": true},
-    {"id": "main", "name": "免費門資格", "kind": "spend", "start": 1, "cap": 1, "resets": true},
+    {"id": "until", "name": "距稀有寶箱門的岔路數", "kind": "spend", "cap": 6, "resets": true},
+    {"id": "check-paid", "name": "待核對的付費入口", "kind": "spend", "cap": 1, "resets": true},
+    {"id": "paid-box", "name": "稀有寶箱房資格", "kind": "spend", "cap": 1, "resets": true},
+    {"id": "main", "name": "本房需戰鬥", "kind": "spend", "start": 1, "cap": 1, "resets": true},
     {"id": "paid-slot", "name": "已選付費門", "kind": "spend", "cap": 1, "resets": true},
     {"id": "entries", "name": "付費門總次數", "kind": "progress"},
     {"id": "choices", "name": "免費獎勵總數", "kind": "progress"},
@@ -99,7 +102,7 @@
       "needs": {"distance": 1},
       "gains": {"claim": 1},
       "choice": "依機關預警選擇走位。",
-      "feedback": "走到北門前拾取本房寶箱。",
+      "feedback": "清怪後寶箱直接落在角色旁。",
       "cards": ["hidden-map"]
     },
     {
@@ -122,9 +125,59 @@
       "needs": {"main": 1}
     },
     {
+      "id": "countdown",
+      "name": "經過一處岔路",
+      "does": "無論選哪一扇門都讓倒數減一。只有選付費門才核對房型。",
+      "costs": {"until": 1},
+      "gains": {"check-paid": {"amount": 1, "per": "paid-slot"}},
+      "feedback": "門上預告下一房的獎勵。"
+    },
+    {
+      "id": "before",
+      "name": "尚未到達寶箱岔路",
+      "does": "倒數仍大於零時，這個付費入口只通往商店。",
+      "needs": {"until": 1},
+      "costs": {"check-paid": 1},
+      "feedback": "顯示商店圖示。"
+    },
+    {
+      "id": "rare",
+      "name": "進入稀有寶箱房",
+      "does": "本次倒數剛好歸零且選付費門，必須先擊殺房內魔物。",
+      "costs": {"check-paid": 1, "paid-slot": 1},
+      "gains": {"main": 1, "paid-box": 1},
+      "feedback": "清完魔物後可花 10 Zeny 開箱或直接離開。"
+    },
+    {
+      "id": "market",
+      "name": "走進小商店",
+      "does": "商店沒有魔物，可直接離開。可合成強化卡，精煉由玩家決定，假人不給金幣或經驗。",
+      "needs": {"paid-slot": 1, "distance": 1},
+      "gains": {"claim": 1},
+      "choice": "比較價格、試打假人或直接繼續選路。",
+      "feedback": "本房可買一件商品。"
+    },
+    {
+      "id": "unlock",
+      "name": "開啟稀有寶箱",
+      "does": "清房後花固定 10 Zeny 取得一份稀有獎勵。",
+      "costs": {"claim": 1, "paid-box": 1, "zeny": 10},
+      "gains": {"supplies": 1, "opened": 1},
+      "choice": "衡量是否留下金幣供之後使用。",
+      "feedback": "扣款一次，不再提供本房免費寶箱。"
+    },
+    {
+      "id": "skip-box",
+      "name": "放棄開箱",
+      "does": "不開箱或餘額不足時離開，不能再領免費獎勵。",
+      "costs": {"claim": 1, "paid-box": 1},
+      "gains": {"passed": 1, "opened": 1},
+      "feedback": "保留金幣與已累積的追兵壓力。"
+    },
+    {
       "id": "shop",
-      "name": "購買付費獎勵",
-      "does": "清理付費房後，用金幣換一次商店商品或稀有寶箱。",
+      "name": "購買商店商品",
+      "does": "在小商店最多購買一件商品，不必精煉就能離開。",
       "costs": {"claim": 1, "paid-slot": 1, "zeny": 10},
       "gains": {"supplies": 1, "opened": 1, "main": 1},
       "choice": "決定是否購買。",
@@ -132,7 +185,7 @@
     },
     {
       "id": "pass",
-      "name": "跳過交易",
+      "name": "離開商店不購買",
       "does": "不購買或餘額不足時直接離開，不能改領免費獎勵。",
       "costs": {"claim": 1, "paid-slot": 1},
       "gains": {"passed": 1, "opened": 1, "main": 1},
@@ -245,13 +298,14 @@
       "id": "pack6",
       "name": "遭遇 6 隻魔物",
       "does": "以普通難度計入一般房的三波魔物。",
-      "gains": {"remaining": 6},
+      "gains": {"remaining": 6, "until": [1, 6]},
       "feedback": "畫面顯示房內剩餘魔物數。"
     },
     {
       "id": "pack9",
       "name": "遭遇 9 隻魔物",
       "does": "以普通難度計入一般房的三波魔物。",
+      "needs": {"main": 1},
       "gains": {"remaining": 9},
       "feedback": "畫面顯示房內剩餘魔物數。"
     },
@@ -259,6 +313,7 @@
       "id": "pack12",
       "name": "遭遇 12 隻魔物",
       "does": "以普通難度計入一般房的三波魔物。",
+      "needs": {"main": 1},
       "gains": {"remaining": 12},
       "feedback": "畫面顯示房內剩餘魔物數。"
     }
@@ -319,17 +374,29 @@
       "steps": ["pursuit", "fieldrank3?", "fieldrank2?", "fieldrank1?"]
     },
     {
+      "id": "fieldbattle3",
+      "name": "原野第二至四房的戰鬥",
+      "scale": "moment",
+      "steps": ["pack9", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear"]
+    },
+    {
       "id": "fieldgroup3",
       "name": "原野第二至四房",
       "scale": "moment",
-      "steps": ["paid?", "fieldchase?", "pack9", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear", "shop?", "pass?", "free?"],
+      "steps": ["paid?", "fieldchase?", "countdown?", "before?", "rare?", "market?", "fieldbattle3?", "unlock?", "skip-box?", "shop?", "pass?", "free?"],
       "repeat": 3
+    },
+    {
+      "id": "fieldbattle4",
+      "name": "原野第五至七房的戰鬥",
+      "scale": "moment",
+      "steps": ["pack12", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear"]
     },
     {
       "id": "fieldgroup4",
       "name": "原野第五至七房",
       "scale": "moment",
-      "steps": ["paid?", "fieldchase?", "pack12", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear", "shop?", "pass?", "free?"],
+      "steps": ["paid?", "fieldchase?", "countdown?", "before?", "rare?", "market?", "fieldbattle4?", "unlock?", "skip-box?", "shop?", "pass?", "free?"],
       "repeat": 3
     },
     {
@@ -339,17 +406,29 @@
       "steps": ["pursuit", "caverank5?", "caverank4?", "caverank3?", "caverank2?", "caverank1?"]
     },
     {
+      "id": "cavebattle3",
+      "name": "洞穴第二至四房的戰鬥",
+      "scale": "moment",
+      "steps": ["pack9", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "clear"]
+    },
+    {
       "id": "cavegroup3",
       "name": "洞穴第二至四房",
       "scale": "moment",
-      "steps": ["paid?", "cavechase?", "pack9", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "clear", "shop?", "pass?", "free?"],
+      "steps": ["paid?", "cavechase?", "countdown?", "before?", "rare?", "market?", "cavebattle3?", "unlock?", "skip-box?", "shop?", "pass?", "free?"],
       "repeat": 3
+    },
+    {
+      "id": "cavebattle4",
+      "name": "洞穴第五至七房的戰鬥",
+      "scale": "moment",
+      "steps": ["pack12", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "clear"]
     },
     {
       "id": "cavegroup4",
       "name": "洞穴第五至七房",
       "scale": "moment",
-      "steps": ["paid?", "cavechase?", "pack12", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "clear", "shop?", "pass?", "free?"],
+      "steps": ["paid?", "cavechase?", "countdown?", "before?", "rare?", "market?", "cavebattle4?", "unlock?", "skip-box?", "shop?", "pass?", "free?"],
       "repeat": 3
     },
     {
@@ -376,13 +455,14 @@
     {"id": "start", "type": "setup", "text": "每區的 {zeny}、{exp} 從零開始。遠征開始時 {distance} 為 2，跨區延續。"},
     {"id": "drops", "type": "turn", "text": "每次擊殺立即增加原始 {exp}。普通怪有 15% 機率掉落 {zeny}，菁英與王固定掉落。"},
     {"id": "first", "type": "turn", "text": "首房 {clear} 後用一次 {claim} 領取技能寶箱。"},
-    {"id": "doors", "type": "turn", "text": "第二至第七房可選 {free} 或 {paid}。付費房會在 {clear} 後 {shop} 或 {pass}，兩者均消耗 {claim}。"},
+    {"id": "doors", "type": "turn", "text": "每區首房抽出 1 至 6 作為 {until}，第二至第七房每次選門都推進 {countdown}。選 {paid} 取代 {free}，只有倒數剛歸零的那次是 {rare}，其餘為 {market}。"},
+    {"id": "trading", "type": "limit", "text": "{market} 沒有戰鬥，可 {shop} 或 {pass}。{rare} 要先 {clear}，再 {unlock} 或 {skip-box}。每房只用一次 {claim}，未購買也能前進。"},
     {"id": "chase", "type": "limit", "text": "每選兩次 {paid} 就必須 {pursuit}，與是否付款無關。第七房後只有王門。"},
     {"id": "settle", "type": "score", "text": "各區 {opened} 達到 7 後才能擊殺區域王。{chief} 將本區 {zeny} 和 {exp} 分別加入 {banked} 及 {credited}。"},
     {"id": "loss", "type": "lose", "text": "{defeat} 時只將本區 {zeny} 和 {exp} 折半向下取整，前區入帳不變。", "when": {"deaths": 1}},
     {"id": "finish", "type": "win", "text": "{bosses} 達到 2 後結束遠征。", "when": {"bosses": 2}}
   ],
-  "journey": {"discovery": {"goal": "辨識門前寶箱的獎勵和價格。"}, "onboarding": {"goal": "首房得到第一個主動技能。", "cards": ["first-win"]}, "scaffolding": {"goal": "判斷第二次付費引來的追兵是否值得迎戰。"}, "endgame": {"goal": "完成兩區遠征，帶回已結算的獎勵。"}},
+  "journey": {"discovery": {"goal": "辨識下一房的圖示、獎勵和價格。"}, "onboarding": {"goal": "首房得到第一個主動技能。", "cards": ["first-win"]}, "scaffolding": {"goal": "判斷第二次付費引來的追兵是否值得迎戰。"}, "endgame": {"goal": "完成兩區遠征，帶回已結算的獎勵。"}},
   "lasts": 2,
   "tests": [
     {
@@ -391,7 +471,11 @@
       "sessions": 2,
       "expect": [
         {"of": "finish", "share": [1, 1], "first": [2, 2]},
-        {"of": "clear", "perSession": [7, 7]},
+        {"of": "clear", "perSession": [2, 2]},
+        {"of": "market", "perSession": [5, 5]},
+        {"of": "rare", "perSession": [1, 1]},
+        {"of": "paid-box", "amount": [0, 0]},
+        {"of": "until", "amount": [0, 0]},
         {"of": "opened", "amount": [7, 7]},
         {"of": "claim", "amount": [0, 0]},
         {"of": "paid-slot", "amount": [0, 0]},
@@ -400,8 +484,8 @@
         {"of": "choices", "amount": [2, 2]},
         {"of": "fights", "amount": [6, 6]},
         {"of": "pursuit", "perSession": [3, 3]},
-        {"of": "credited", "amount": [801, 801], "at": 1},
-        {"of": "credited", "amount": [4034, 4034]},
+        {"of": "credited", "amount": [747, 750], "at": 1},
+        {"of": "credited", "amount": [3116, 3167]},
         {"of": "remaining", "amount": [0, 0]}
       ]
     },
@@ -454,12 +538,16 @@
     },
     {
       "id": "short",
-      "name": "普通怪全部未掉幣，付費門單價固定 10",
+      "name": "第七房為稀有寶箱，普通怪全部未掉幣，商店單價固定 10",
       "sessions": 2,
-      "change": {"fieldmob.gains.zeny.chance": 0, "flanker.gains.zeny.chance": 0, "undead.gains.zeny.chance": 0, "munak.gains.zeny.chance": 0, "archer.gains.zeny.chance": 0, "shop.costs.zeny": 10},
+      "change": {"fieldmob.gains.zeny.chance": 0, "flanker.gains.zeny.chance": 0, "undead.gains.zeny.chance": 0, "munak.gains.zeny.chance": 0, "archer.gains.zeny.chance": 0, "shop.costs.zeny": 10, "pack6.gains.until": 6},
       "expect": [
         {"of": "finish", "share": [1, 1], "first": [2, 2]},
-        {"of": "clear", "perSession": [7, 7]},
+        {"of": "clear", "perSession": [2, 2]},
+        {"of": "market", "perSession": [5, 5]},
+        {"of": "rare", "perSession": [1, 1]},
+        {"of": "paid-box", "amount": [0, 0]},
+        {"of": "until", "amount": [0, 0]},
         {"of": "opened", "amount": [7, 7]},
         {"of": "claim", "amount": [0, 0]},
         {"of": "paid-slot", "amount": [0, 0]},
@@ -468,8 +556,8 @@
         {"of": "choices", "amount": [2, 2]},
         {"of": "fights", "amount": [6, 6]},
         {"of": "pursuit", "perSession": [3, 3]},
-        {"of": "credited", "amount": [801, 801], "at": 1},
-        {"of": "credited", "amount": [4034, 4034]},
+        {"of": "credited", "amount": [750, 750], "at": 1},
+        {"of": "credited", "amount": [3167, 3167]},
         {"of": "supplies", "amount": [8, 8]},
         {"of": "passed", "amount": [4, 4]},
         {"of": "banked", "amount": [462, 462], "at": 1},
@@ -479,12 +567,17 @@
     },
     {
       "id": "decline",
-      "name": "進入付費門且全部放棄交易",
+      "name": "第二房為稀有寶箱，進入付費門且全部放棄交易",
       "sessions": 2,
-      "player": {"avoids": ["shop"]},
+      "player": {"avoids": ["shop", "unlock"]},
+      "change": {"pack6.gains.until": 1},
       "expect": [
         {"of": "finish", "share": [1, 1], "first": [2, 2]},
-        {"of": "clear", "perSession": [7, 7]},
+        {"of": "clear", "perSession": [2, 2]},
+        {"of": "market", "perSession": [5, 5]},
+        {"of": "rare", "perSession": [1, 1]},
+        {"of": "paid-box", "amount": [0, 0]},
+        {"of": "until", "amount": [0, 0]},
         {"of": "opened", "amount": [7, 7]},
         {"of": "claim", "amount": [0, 0]},
         {"of": "paid-slot", "amount": [0, 0]},
@@ -493,8 +586,8 @@
         {"of": "choices", "amount": [2, 2]},
         {"of": "fights", "amount": [6, 6]},
         {"of": "pursuit", "perSession": [3, 3]},
-        {"of": "credited", "amount": [801, 801], "at": 1},
-        {"of": "credited", "amount": [4034, 4034]},
+        {"of": "credited", "amount": [747, 747], "at": 1},
+        {"of": "credited", "amount": [3116, 3116]},
         {"of": "supplies", "amount": [0, 0]},
         {"of": "passed", "amount": [12, 12]},
         {"of": "remaining", "amount": [0, 0]}
@@ -516,16 +609,40 @@
       ]
     },
     {
+      "id": "skip-first",
+      "name": "兩區的付費寶箱都在第二房，先走免費門，之後每次都進商店",
+      "sessions": 2,
+      "change": {"pack6.gains.until": 1, "paid.needs.opened": 2},
+      "expect": [
+        {"of": "finish", "share": [1, 1], "first": [2, 2]},
+        {"of": "clear", "perSession": [2, 2]},
+        {"of": "rare", "perSession": [0, 0]},
+        {"of": "market", "perSession": [5, 5]},
+        {"of": "entries", "amount": [10, 10]},
+        {"of": "choices", "amount": [4, 4]},
+        {"of": "distance", "amount": [1, 1], "at": 1},
+        {"of": "distance", "amount": [2, 2]},
+        {"of": "fights", "amount": [5, 5]},
+        {"of": "credited", "amount": [733, 733], "at": 1},
+        {"of": "credited", "amount": [3039, 3039]},
+        {"of": "check-paid", "amount": [0, 0]},
+        {"of": "paid-box", "amount": [0, 0]},
+        {"of": "paid-slot", "amount": [0, 0]},
+        {"of": "claim", "amount": [0, 0]},
+        {"of": "remaining", "amount": [0, 0]}
+      ]
+    },
+    {
       "id": "cave-only",
       "name": "原野只選免費，進入洞穴後才開始付費選門",
       "sessions": 2,
-      "change": {"paid.needs.bosses": 1},
+      "change": {"paid.needs.bosses": 1, "pack6.gains.until": 1},
       "expect": [
         {"of": "finish", "share": [1, 1]},
         {"of": "entries", "amount": [6, 6]},
         {"of": "choices", "amount": [8, 8]},
         {"of": "fights", "amount": [3, 3]},
-        {"of": "credited", "amount": [3749, 3749]}
+        {"of": "credited", "amount": [2885, 2885]}
       ]
     }
   ],

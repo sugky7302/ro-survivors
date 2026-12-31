@@ -21,8 +21,11 @@ export interface BattleSimulator {
   applyCheat(command: BattleDebugCommand): string | null;
   /** 初始化新的一場戰鬥。 */
   init(config: BattleInitConfig): BattleState;
-  /** 僅在試玩清房後進入所選房間。房序從零起算。門數預設三扇，王房保留一扇。 */
-  enterRoom?(kind: 'fight' | 'pursuit' | 'boss', index: number, threat: number, doorCount?: number): BattleState;
+  /** 清房後進入所選房間。只有一般房可指定商店，商店進場即開放北門。 */
+  enterRoom?(kind: 'fight' | 'pursuit' | 'boss', index: number, threat: number, doorCount?: number,
+    options?: { readonly shop?: boolean }): BattleState;
+  /** 清除當次練習與未到期的測試命中。離開商店後呼叫不影響戰鬥。 */
+  resetRoomDummy?(): BattleState;
   /** 確認王房獎勵後結算本關，重複呼叫不重複發獎。 */
   finishRooms?(): BattleState;
   /** 試玩戰鬥中使用消耗品。只有生效時才回傳 true 供介面扣除數量。 */

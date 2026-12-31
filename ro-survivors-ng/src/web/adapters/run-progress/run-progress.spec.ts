@@ -442,3 +442,72 @@ describe('續玩資料的讀取狀態', () => {
     expect(storage.read(`ro-survivors.run.v1.${character.id}`)).toBeNull();
   });
 });
+
+describe('遠征前區已入帳的精煉差異', () => {
+  const first = {
+    stage: 'prontera', settleId: 'field-once', win: true, time: 110, level: 3, kills: 5, baseExp: 0, jobExp: 0,
+    gear: [{ uid: 'raw', itemId: 2102, refine: 4, cards: [4001] }], cards: [], eggs: [],
+    fieldRewards: { materials: { 985: 2 }, baseStones: {}, affixShards: {}, salvaged: 0 },
+  };
+  const next = {
+    ...first, stage: 'payon_cave', settleId: 'cave-once', win: false, gear: [{ uid: 'new', itemId: 2502, refine: 0, cards: [] }],
+  };
+
+  it('洞穴敗北時一併保存原野裝備保底與耗材，寫入失敗重試及重新載入都不重發', () => {
+    const { run, storage } = setup();
+    run.settle(character.id, first);
+    const before = readAccountStash(storage).inventory[0]!;
+    expect(before.uid).not.toBe('raw');
+    const after = { ...before, refinement: { version: 1 as const, legacyAffixLevel: 4, failures: 1 } };
+    const edits = { gear: [{ before, after }], materials: { 985: 1 } };
+    const saved = readProgressEntries(storage);
+    const write = storage.write.bind(storage);
+    let failed = false;
+    // 只拒絕第一次寫入，讓同一筆交易仍可回復角色及裝備。
+    const spy = vi.spyOn(storage, 'write').mockImplementation((key, value) => {
+      if (key === ACCOUNT_STASH_STORAGE_KEY && !failed) {
+        failed = true;
+        throw new Error('儲存空間不足');
+      }
+      write(key, value);
+    });
+    expect(() => run.settle(character.id, next, false, edits)).toThrow();
+    spy.mockRestore();
+    expect(readProgressEntries(storage)).toEqual(saved);
+    run.settle(character.id, next, false, edits);
+    const result = readAccountStash(storage);
+    expect(result.inventory).toHaveLength(2);
+    expect(result.inventory[0]).toEqual(after);
+    expect(result.materials).toEqual({ 985: 3 });
+    expect(result.settledRunIds).toEqual(['field-once', 'cave-once']);
+    const reopened = TestBed.runInInjectionContext(() => new RunProgress());
+    reopened.settle(character.id, next, false, edits);
+    expect(readAccountStash(storage)).toEqual(result);
+  });
+
+  it('倉庫缺件、裝備衝突、重複編號或舊材料不足時，整筆結算不寫入', () => {
+    const { run, storage } = setup();
+    run.settle(character.id, first);
+    const before = readAccountStash(storage).inventory[0]!;
+    const after = { ...before, refine: 5 };
+    const saved = readProgressEntries(storage);
+    const changed = { ...before, uid: 'missing' };
+    for (const gear of [
+      [{ before: changed, after: { ...changed, refine: 5 } }],
+      [{ before, after: { ...after, uid: 'other' } }],
+      [{ before, after: { ...after, itemId: 2502 } }],
+      [{ before: { ...before, refine: 3 }, after }],
+      [{ before, after }, { before, after }],
+    ]) {
+      expect(() => run.settle(character.id, next, false, { gear, materials: { 985: 1 } })).toThrow();
+      expect(readProgressEntries(storage)).toEqual(saved);
+    }
+    // 本區另有兩枚鋁，不能用它們替前區已不存在的第三枚鋁墊付。
+    expect(() => run.settle(character.id, next, false, { gear: [], materials: { 985: 3 } })).toThrow();
+    expect(readProgressEntries(storage)).toEqual(saved);
+    run.settle(character.id, next, false, { gear: [{ before, after }], materials: { 985: 2 } });
+    const settled = readAccountStash(storage);
+    expect(settled.inventory[0]).toEqual(after);
+    expect(settled.materials).toEqual({ 985: 2 });
+  });
+});

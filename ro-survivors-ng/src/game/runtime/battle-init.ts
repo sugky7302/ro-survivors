@@ -60,6 +60,8 @@ export interface BattleTestMonsterSpec {
 export interface BattleInitConfig {
   /** 房間制試玩由選門推進，停用原關卡的計時波次與選卡。 */
   readonly roomTrial?: true;
+  /** 結算時查詢本區曾嘗試精煉的實例，失敗但累積保底的裝備也要保留。 */
+  readonly roomSmithAttempts?: ReadonlySet<string>;
   /** 新版普隆德拉一般遠征使用 15 分鐘腳本，續玩以存檔為準。 */
   readonly firstExpedition?: boolean;
   /** 首張遠征與狩獵掉裝採計裝備尋寶的版本。續玩缺省表示原規則。 */

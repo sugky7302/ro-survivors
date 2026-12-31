@@ -103,3 +103,49 @@ it('戰場、商店與替換選單共用局內道具插圖，高清圖失敗時�
   fixture.detectChanges();
   expect(icons('[data-supply] img')).toEqual([speed, freeze]);
 });
+
+it('進入商品房直接顯示五個價格，預覽不扣錢，購買後只扣一次並且可選門', async () => {
+  const { fixture, root, run, state } = await combatOverlay();
+  const spot = { x: 300, y: 200 };
+  const shop = { merchant: spot, smith: spot, dummy: spot, damage: 0, elapsedMs: 0, dps: 0, active: false, radius: 80 };
+  run.screen.set('doors');
+  run.shopping.set(true);
+  run.reward.set('shop');
+  run.exitReady.set(true);
+  run.balance.set(20);
+  run.items.set([null, null]);
+  const deal = run.tracks.offers('skill', { market: true })[0];
+  const boost = run.tracks.offers('boost')[0];
+  run.choices.set([
+    { offer: deal, cost: 10 }, { offer: boost, cost: 8 },
+    { item: 'heal', cost: 5 }, { item: 'speed', cost: 5 }, { item: 'freeze', cost: 5 },
+  ]);
+  fixture.componentRef.setInput('state', { ...state, roomCombat: {
+    ...state.roomCombat, cleared: true, centerX: 300, centerY: 200, shop,
+    layout: { rows: ['#D#D#D#', '#.....#', '###E###'], tileSize: 64, theme: 'field' },
+  } });
+  fixture.componentRef.setInput('scene', { projectPlayerFeet: (x: number, y: number) => ({ x, y, scale: 1 }) });
+  fixture.detectChanges();
+  fixture.detectChanges();
+  const prices = [...root.querySelectorAll('.ware .price')].map(el => el.textContent!.trim());
+  expect(prices).toEqual(['10 z', '8 z', '5 z', '5 z', '5 z']);
+  expect(root.querySelector('[data-room-chest]')).toBeNull();
+  expect(root.querySelectorAll('[data-door]')).toHaveLength(3);
+  const stock = root.querySelectorAll<HTMLButtonElement>('[data-product]');
+  stock[2].dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  fixture.detectChanges();
+  expect(root.querySelector('[data-offer]')?.textContent).toContain('40%');
+  stock[3].click();
+  fixture.detectChanges();
+  expect(root.querySelector('[data-offer]')?.textContent).toContain('加速');
+  expect(run.wallet()).toBe(20);
+  const buy = root.querySelector<HTMLButtonElement>('[data-buy]')!;
+  buy.click();
+  buy.click();
+  fixture.detectChanges();
+  expect(run.wallet()).toBe(15);
+  expect(run.items()).toEqual(['speed', null]);
+  expect(root.querySelector('[data-buy]')).toBeNull();
+  expect(run.chooseDoor('skill')?.kind).toBe('fight');
+  expect(run.shopping()).toBe(false);
+});

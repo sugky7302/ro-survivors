@@ -24,6 +24,7 @@ export class RoomPortalsComponent {
   readonly icons = input.required<Record<RouteReward | 'shop' | 'chest', string>>();
   readonly approach = output<number>();
   protected readonly chestIcon = resolveAssetUrl('sprites/chest_silver.png');
+  protected readonly chest = signal<PortalAnchor | null>(null);
   protected readonly anchors = signal<readonly PortalAnchor[]>([]);
   protected readonly spacing = computed(() => {
     const points = this.anchors();
@@ -40,6 +41,13 @@ export class RoomPortalsComponent {
       const align = () => {
         const scene = this.scene();
         const next = scene ? projectPortals(this.room(), (x, y) => scene.projectPlayerFeet(x, y)) : [];
+        const trip = this.run();
+        const marker = trip.chestVisible() && scene ? scene.projectPlayerFeet(trip.chest.x, trip.chest.y) : null;
+        const scale = next[0]?.scale ?? marker?.scale ?? 1;
+        const priorChest = this.chest();
+        if (marker && (marker.x !== priorChest?.x || marker.y - 8 * scale !== priorChest.y || scale !== priorChest.scale)) {
+          this.chest.set({ x: marker.x, y: marker.y - 8 * scale, scale });
+        } else if (!marker && priorChest) this.chest.set(null);
         const previous = this.anchors();
         if (previous.length !== next.length || next.some((p, i) =>
           p.x !== previous[i].x || p.y !== previous[i].y || p.scale !== previous[i].scale)) {

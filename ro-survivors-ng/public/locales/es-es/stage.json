@@ -294,5 +294,29 @@
     "name": "Prisión subterránea de Glast Heim 2F",
     "place": "Bloque de celdas",
     "description": "Sal del cono antes del latigazo de Zealotus y colócate entre las cadenas que lanza a su alrededor."
+  },
+  "lootInfo": {
+    "shard": {
+      "name": "Fragmento de {stat}",
+      "purpose": "Gasta **1** FP y **1** fragmento en la [[herrería]] de la ciudad para añadir, mejorar o volver a tirar el afijo «{stat}».",
+      "damage": "Daño de {tag}",
+      "resist": "Resistencia a {tag}",
+      "shape": "Daño de {tag}",
+      "summon": "Daño de invocaciones",
+      "healing": "Curación",
+      "attackRate": "Velocidad de ataque",
+      "echoRate": "Lanzamiento múltiple",
+      "effects": {
+        "str": "Al equipar una pieza con el afijo T1 ganas +{0}–{1} FUE (STR) y más ataque físico cuerpo a cuerpo.",
+        "dex": "Al equipar el afijo T1 ganas +{0}–{1} DES (DEX). Aumenta el ataque físico a distancia y acorta la conjuración variable.",
+        "int": "Al equipar el afijo T1 ganas +{0}–{1} INT. Aumentan el ataque y la defensa mágicos y se acorta la conjuración variable.",
+        "agi": "Al equipar el afijo T1 ganas +{0}–{1} AGI, más velocidad de ataque básico y más evasión.",
+        "vit": "Al equipar el afijo T1 ganas +{0}–{1} VIT, más PS máximos y más curación con pociones.",
+        "luk": "Al equipar el afijo T1 ganas +{0}–{1} LUK. Mejora el crítico y aumenta el Zeny y la probabilidad de hallar objetos.",
+        "other": "Al equipar el afijo T1 obtienes +{0}–{1}{unit} de {stat}."
+      }
+    },
+    "craft": "Se usa para {use}.",
+    "useAffix": "la forja de afijos"
   }
 }

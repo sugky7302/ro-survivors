@@ -179,3 +179,5 @@ level-up-picker { position:absolute; inset:0; z-index:52; pointer-events:auto; b
 
 /* 展開軌道會佔用選路提示的位置，收合後再顯示提示。 */
 app-room-portals:has(~ app-room-tracks.editing) { --room-guidance: none; }
+
+.shop-smith { padding-bottom:12px; }

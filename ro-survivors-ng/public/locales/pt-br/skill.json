@@ -19,6 +19,7 @@
     "cancel": "Cancelar",
     "move": "Mover",
     "stats": "Quantidade {count} × {shots} golpes · Recarga {rate}% · Restam {cooldown} s",
+    "fuseShopOnly": "Combine cartas somente na loja.",
     "fuseHint": "Escolha cartas iguais do mesmo nível · {n}/3",
     "fuse": "Fundir no nível {level} · Libera 2 espaços",
     "learn": "Aprender nível {level} · Ocupa um espaço",

@@ -18,7 +18,9 @@
     @let available = node.state === 'available';
     @let current = node.state === 'current';
     @let fog = node.state === 'fog';
-    @let label = node.boss ? king : node.reward ? (('battle.rooms.' + node.reward) | translate) : '';
+    @let plain = node.reward === 'skill' || node.reward === 'gear' || node.reward === 'shop';
+    @let label = node.boss ? king : node.reward ? (('battle.rooms.' +
+      (node.reward === 'skill' ? 'skillRoom' : node.reward === 'gear' ? 'gearRoom' : node.reward)) | translate) : '';
     <button type="button" class="point" [class.boss]="node.boss"
       [attr.data-state]="node.state" [attr.data-node]="node.id"
       [attr.data-reward]="available ? node.reward : null"
@@ -36,12 +38,14 @@
           <path d="m16 2 11 26-11-6-11 6Z" stroke="white" stroke-linejoin="round" stroke-width="2" fill="#cefaff"/>
           <path d="m16 5 8 20-8-5Z" fill="#7bbaff"/>
         </svg>
+      } @else if (plain) {
+        <span class="room-name">{{ label }}</span>
       } @else if (node.reward) {
         <img [src]="icons()[node.reward]" alt=""/>
       } @else { ✓ }
       @if (!fog) {
         <span class="number">#{{ node.id }}</span>
-        @if (current || node.boss || available) {
+        @if (current || node.boss || (available && !plain)) {
           <span class="label">{{ current ? ('battle.rooms.you' | translate) : label }}</span>
         }
       }

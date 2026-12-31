@@ -61,7 +61,7 @@ type BattleMonsterDamage = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'playerX' | 'playerY' | 'facingX' | 'facingY' | 'scheduled' | 'secondJobSkillRules'
   | 'spendBuff' | 'stats' | 'stillTimeSec' | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers' | 'skillAtomsRules' | 'skills'
   | 'damageMonsterWithPipeline' | 'dealSkillDamage' | 'toHitHookTarget' | 'tryInflictMonsterExpandedStatuses'
-  | 'zeroDamageSkillRules' | 'waveState' | 'monstersById'
+  | 'zeroDamageSkillRules' | 'waveState' | 'monstersById' | 'roomCombat'
 >;
 
 /**
@@ -631,9 +631,11 @@ export function applyRawDamageToMonster(
     amount = limitBossDamage(monster, amount, this.elapsedMs, stageId, stageTier);
     if (amount <= 0) return;
   }
-  const clampedDamage = Math.min(monster.hp, amount);
+  const practice = this.roomCombat?.practiceTarget === monster;
+  const clampedDamage = practice ? amount : Math.min(monster.hp, amount);
   if (amount > 0) monster.statuses.sleepMs = 0;
-  monster.hp -= amount;
+  // 固定靶保留血量差供命中連接判定，傷害照原數值統計，測試副本每步回滿。
+  monster.hp = practice ? Math.max(1, monster.hp - amount) : monster.hp - amount;
 
   const killed = monster.hp <= 0;
   this.recordSkillDamage(skillId, part ?? status ?? 'Golpe', clampedDamage, amount, killed);

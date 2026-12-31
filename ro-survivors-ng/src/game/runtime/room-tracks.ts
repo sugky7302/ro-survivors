@@ -20,12 +20,20 @@ export interface RoomTrackSkill {
 
 /** 以本局普攻槽區分場次。收起的技能保留原物件，移回時沿用詠唱與冷卻。 */
 interface TrackState {
+  /** 首次遇敵時建立，空場後舊的延遲出手與命中資格同步失效。 */
+  canRelease?: () => boolean;
   readonly slots: Map<string, RuntimeSkillSlot>;
   readonly loadout: Map<RuntimeSkillSlot, RoomTrackSkill>;
   readonly next: Map<RuntimeSkillSlot, RuntimeSkillSlot>;
 }
 
 const sessions = new WeakMap<RuntimeSkillSlot, TrackState>();
+
+/** 借出本次軌道配置供商店複製技能，保留計時與命中鏈的所有權給原本的戰鬥。 */
+export function roomTrackLoadout(slots: readonly RuntimeSkillSlot[]): ReadonlyMap<RuntimeSkillSlot, RoomTrackSkill> | undefined {
+  const basic = slots.find(slot => slot.isBasic);
+  return basic && sessions.get(basic)?.loadout;
+}
 
 /** 以軌道順序替換房間試玩的主動技能。保留開局能力，每招最多保留一份計時狀態。 */
 export function setRoomTracks(
@@ -69,7 +77,7 @@ export function setRoomTracks(
 
 /** 只在第一發成功出手時套用冷卻代價，不縮減固定動作，也不讓兩輪連發重疊。 */
 function applyTrackCast(
-  slot: RuntimeSkillSlot, skill: RoomTrackSkill, host: SkillExecutionHost, cast = slot,
+  slot: RuntimeSkillSlot, skill: RoomTrackSkill, host: SkillExecutionHost, canRelease: () => boolean, cast = slot,
 ): void {
   const clock = slot.phases;
   const action = clock?.actionMs ?? 0;
@@ -100,10 +108,12 @@ function applyTrackCast(
     spawnProjectile: shot => host.spawnProjectile({ ...shot, hitContext: { ...shot.hitContext, ...hitContext } }),
     spawnZone: zone => host.spawnZone({ ...zone, hitContext: { ...zone.hitContext, ...hitContext } }),
   };
-  for (let i = 1; i <= repeats; ++i) {
-    host.scheduleAction(i * 100, () => executeActiveSkill(frozen, source));
+  /** 延遲出手當下仍須有敵人，前一波沒放完的連發不能留給下一波。 */
+  function repeat(): void {
+    if (canRelease()) executeActiveSkill(frozen, source);
   }
-  if (echo) host.scheduleAction(echoDelay, () => executeActiveSkill(frozen, source));
+  for (let i = 1; i <= repeats; ++i) host.scheduleAction(i * 100, repeat);
+  if (echo) host.scheduleAction(echoDelay, repeat);
 }
 
 const linkToken = Symbol('roomHit');
@@ -114,6 +124,7 @@ interface HitLink {
   readonly slot: RuntimeSkillSlot;
   readonly skill: RoomTrackSkill;
   readonly mods: RuntimeSkillSlot['mods'];
+  readonly canRelease: () => boolean;
   readonly next?: HitLink;
   used: boolean;
 }
@@ -124,8 +135,9 @@ type LinkedHit = SkillHitContext & { [linkToken]: HitLink };
 /** 起手時凍結後續格與強化。冷卻仍讀取當前的同一個技能槽。 */
 function captureLink(state: TrackState, source: RuntimeSkillSlot): HitLink | undefined {
   const slot = state.next.get(source);
-  if (!slot) return;
+  if (!slot || !state.canRelease) return;
   return {
+    canRelease: state.canRelease,
     from: source.id, slot, skill: state.loadout.get(slot)!, mods: slot.mods, used: false,
     next: captureLink(state, slot),
   };
@@ -168,11 +180,12 @@ export function triggerRoomTrackHit(
   id: string, context: SkillHitContext, readHost: () => SkillExecutionHost | undefined,
 ): void {
   const link = (context as Partial<LinkedHit>)[linkToken];
-  if (!link || link.used || link.from !== id || context.triggerOrigin || link.slot.cooldownMs > 0) return;
+  if (!link || link.used || link.from !== id || context.triggerOrigin || link.slot.cooldownMs > 0 || !link.canRelease()) return;
   const host = readHost();
   if (!host) return;
   link.used = true;
   host.scheduleAction(0, () => {
+    if (!link.canRelease()) return;
     const { slot, skill } = link;
     const current = readHost();
     if (!current || slot.cooldownMs > 0) return;
@@ -188,17 +201,69 @@ export function triggerRoomTrackHit(
     slot.phases = current.expeditionAgi === undefined ? undefined : { id: slot.id, ...timing };
     slot.castingTotalMs = timing.castMs;
     slot.maxCooldownMs = timing.actionMs + timing.cooldownMs;
-    applyTrackCast(slot, skill, source, frozen);
+    applyTrackCast(slot, skill, source, link.canRelease, frozen);
   });
 }
 
-/** 逐格推進原生技能，連發與覺醒只由成功的自然出手啟動。備用欄不參與施放與命中。 */
+/** 空場時丟棄尚未施放的進度，保留上次成功出手的固定動作與獨立冷卻。 */
+function interruptCast(slot: RuntimeSkillSlot): void {
+  if (slot.phases) {
+    slot.phases.castMs = slot.castingTotalMs;
+    slot.phases.retryMs = 0;
+  }
+  if (slot.retrying) slot.cooldownMs = 0;
+  slot.retrying = false;
+  slot.castingMs = 0;
+  slot.groundCast = undefined;
+  slot.echoes = undefined;
+  slot.echoGroundCast = undefined;
+  slot.echoDelayMs = 0;
+}
+
+/** 撤銷本波次尚未出手的詠唱與連接。備用欄保留的技能也不能帶著詠唱進下一波。 */
+export function interruptRoomCasts(slots: readonly RuntimeSkillSlot[]): void {
+  const basic = slots.find(slot => slot.isBasic);
+  const state = basic && sessions.get(basic);
+  if (state) {
+    state.canRelease = undefined;
+    for (const slot of state.slots.values()) {
+      if (!state.loadout.has(slot)) interruptCast(slot);
+    }
+  }
+  for (const slot of slots) interruptCast(slot);
+}
+
+/** 空場等待不啟動普攻，也不把新學技能的暫存初值當作已出手的冷卻。 */
+function waitForEnemy(slot: RuntimeSkillSlot, dtMs: number, host: SkillExecutionHost): void {
+  if (slot.isBasic) {
+    slot.cooldownMs = Math.max(0, slot.cooldownMs - dtMs);
+    if (slot.phases) slot.phases.actionMs = slot.cooldownMs;
+  } else if (slot.phases || host.expeditionAgi === undefined) {
+    tickSkillSlot(slot, dtMs, host, 'silenced');
+  } else if (slot.readyOnLearn) {
+    slot.cooldownMs = 0;
+  } else {
+    slot.cooldownMs = Math.max(0, slot.cooldownMs - dtMs);
+  }
+}
+
+/** 逐槽重新檢查敵人，避免前一招擊殺最後一隻後，後續增益或瞬發技仍空放。 */
 export function tickRoomTracks(
   slots: readonly RuntimeSkillSlot[], dtMs: number, host: SkillExecutionHost, mode: 'normal' | 'silenced',
+  hasEnemy: () => boolean,
 ): void {
   const basic = slots.find(slot => slot.isBasic);
   const state = basic && sessions.get(basic);
+  if (state && !state.canRelease && hasEnemy()) {
+    /** 以閉包身分排除已結束的波次，避免舊的延遲攻擊誤認下一波為原目標。 */
+    const allowed = (): boolean => state.canRelease === allowed && hasEnemy();
+    state.canRelease = allowed;
+  }
   for (const slot of slots) {
+    if (!hasEnemy()) {
+      waitForEnemy(slot, dtMs, host);
+      continue;
+    }
     const config = state?.loadout.get(slot);
     if (config?.afterHit) {
       // 借用沉默時的計時規則，讓後續技能只走冷卻，永遠不自行詠唱出手。
@@ -209,6 +274,6 @@ export function tickRoomTracks(
     const source = state && config && slot.cooldownMs <= dtMs && slot.castingMs <= dtMs
       ? linkedHost(host, captureLink(state, slot)) : host;
     tickSkillSlot(slot, dtMs, source, mode);
-    if (config && slot.casts !== before) applyTrackCast(slot, config, source);
+    if (config && state?.canRelease && slot.casts !== before) applyTrackCast(slot, config, source, state.canRelease);
   }
 }

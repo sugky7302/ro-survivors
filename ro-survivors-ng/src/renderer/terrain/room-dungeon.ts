@@ -3,6 +3,7 @@ import type { BattleState } from '@game/presentation';
 import { roomFloor, type DungeonLayout } from './room-floor';
 import { roomGateModels } from './room-gates';
 import { roomWarp } from './room-warp';
+import { roomMarket } from './room-market';
 import { roomTrees } from './room-trees';
 import { cliffHeight, roomCliffs } from './room-cliffs';
 
@@ -147,6 +148,7 @@ export class RoomDungeon {
       ground.rotation.x = -Math.PI / 2;
       this.group.add(ground, roomCliffs(room.layout, this.atlas));
       this.mount(assemble(room.layout));
+      if (room.shop) this.group.add(roomMarket(room));
       this.gates = roomGateModels(room.layout);
       this.warp = roomWarp(room.layout);
       this.group.add(this.gates.frame, this.gates.doors, this.warp);

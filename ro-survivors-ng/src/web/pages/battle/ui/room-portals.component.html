@@ -3,18 +3,19 @@
 @let king = (trip.area() ? 'battle.rooms.moon' : 'battle.rooms.poring') | translate;
 @let bossAhead = trip.doors().at(0)?.boss;
 @let caught = trip.distance() === 1;
-<div class="doors" role="group" [attr.aria-label]="'battle.rooms.select' | translate">
+<div class="doors" [class.market]="trip.shopping()" role="group" [attr.aria-label]="'battle.rooms.select' | translate">
   @for (point of anchors(); track $index) {
     @if (trip.doors().at($index); as node) {
       @let reward = node.reward;
       @let paid = reward === 'shop' || reward === 'chest';
-      @let name = node.boss ? king : (('battle.rooms.' + reward) | translate);
+      @let plain = reward === 'skill' || reward === 'gear' || reward === 'shop';
+      @let name = node.boss ? king : (('battle.rooms.' + (reward === 'skill' ? 'skillRoom' : reward === 'gear' ? 'gearRoom' : reward)) | translate);
       <button type="button" class="door" [class.side]="paid"
         [attr.data-door]="reward || 'boss'" [attr.data-node]="node.id" [attr.data-reward]="reward"
         [style.left.px]="point.x" [style.top.px]="point.y" [style.width.px]="spacing()"
         [style.--unit]="point.scale + 'px'" (click)="approach.emit($index)">
         <span class="emblem">
-          @if (reward) { <img alt="" [src]="icons()[reward]" /> }
+          @if (reward && !plain) { <img alt="" [src]="icons()[reward]" /> }
         </span>
         <span class="tag">
           <strong>{{ name }}</strong>
@@ -28,16 +29,18 @@
   }
 </div>
 @if (trip.chestVisible()) {
-  @if (anchors().at(anchors().length === 1 ? 0 : 1); as center) {
+  @if (chest(); as center) {
     <button class="treasure" data-room-chest type="button" [style.left.px]="center.x"
-      [style.top.px]="center.chestY" [style.--unit]="center.scale + 'px'" (click)="approach.emit(0)">
+      [style.top.px]="center.y" [style.--unit]="center.scale + 'px'" (click)="approach.emit(0)">
       <img [src]="chestIcon" alt="" />
       <strong>{{ ('battle.rooms.' + trip.reward()) | translate }}</strong>
     </button>
   }
 }
-<div class="guidance" role="status">
-  <strong>{{ 'battle.rooms.clear' | translate: {n: trip.cleared()} }}</strong>
-  <span>{{ (ready ? bossAhead ? 'battle.rooms.nextBoss' : 'battle.rooms.select'
-    : trip.chestVisible() ? 'battle.rooms.collect' : 'battle.rooms.approach') | translate }}</span>
-</div>
+@if (!trip.shopping()) {
+  <div class="guidance" role="status">
+    <strong>{{ 'battle.rooms.clear' | translate: {n: trip.cleared()} }}</strong>
+    <span>{{ (ready ? bossAhead ? 'battle.rooms.nextBoss' : 'battle.rooms.select'
+      : 'battle.rooms.collect') | translate }}</span>
+  </div>
+}

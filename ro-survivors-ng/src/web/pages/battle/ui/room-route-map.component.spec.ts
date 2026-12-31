@@ -23,6 +23,8 @@ describe('房間路線圖', () => {
     expect(root.querySelectorAll('[data-path]')).toHaveLength(3);
     const skill = root.querySelector<HTMLButtonElement>('[data-reward=skill]')!;
     expect(skill.disabled).toBe(true);
+    expect(skill.querySelector('img')).toBeNull();
+    expect(skill.textContent).toContain('battle.rooms.skillRoom');
     run.observe({ roomCombat: { kind: 'fight', index: 0, cleared: true, radius: 320, remaining: 0, centerX: 500, centerY: 400,
       layout: { theme: 'field', tileSize: 64, rows: ['#D#D#D#', '#.....#', '#.....#', '#.....#', '###E###'] } }, loot: { zeny: 0 } } as unknown as BattleState);
     run.mapOpen.set(true);

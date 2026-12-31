@@ -26,20 +26,37 @@ function firstFrame(): BattleState {
 
 const initial = firstFrame();
 const center = { x: 640, y: 640 };
-const chest = { x: 640, y: 320 };
+const chest = { x: 704, y: 640 };
 
-/** 模擬十五列的房間。北牆位於 y=192，門檻與寶箱分別位於下方第一與第二格。 */
+/** 模擬十五列的房間。北牆位於 y=192，門檻在其下第一格，寶箱靠近角色。 */
 function frame(index: number, elapsedMs = 0, player = center, kind: 'fight' | 'pursuit' | 'boss' = 'fight'): BattleState {
   const north = index === 6 ? '#####D#####' : '#D###D###D#';
   return {
     ...initial, monsters: [],
+    // 測試房間位於 (640,640)，與正式模擬器原先的地圖中心不同。
+    mapBounds: { ...initial.mapBounds, isWalkable: (x, y) => x >= 352 && x <= 928 && y >= 240 && y <= 1040 },
     roomCombat: { kind, index, cleared: true, remaining: 0, radius: 480, centerX: center.x, centerY: center.y,
       layout: { tileSize: 64, theme: 'field', rows: [north, ...Array<string>(13).fill('#.........#'), '#####E#####'] } },
     player: { ...initial.player, ...player }, wave: { ...initial.wave, elapsedMs }, loot: { ...initial.loot, zeny: 3 },
   };
 }
 
-/** 清房後移動到中央寶箱，等落地再檢查當房選項。 */
+/** 商品房一進場即可看價格或選擇出口，不會另行發放當房寶箱。 */
+function visitShop(run: RoomExpedition, index: number, zeny: number): void {
+  const base = frame(index);
+  const shop = { merchant: center, smith: center, dummy: center, radius: 80, damage: 0, elapsedMs: 0, dps: 0, active: false };
+  const state = { ...base, roomCombat: { ...base.roomCombat!, shop }, loot: { ...base.loot, zeny } };
+  run.observe(state);
+  const stock = run.choices();
+  run.observe(state);
+  expect(run.choices()).toBe(stock);
+  expect(run.shopping()).toBe(true);
+  expect(run.screen()).toBe('doors');
+  expect(run.chestVisible()).toBe(false);
+  expect(run.exitReady()).toBe(true);
+}
+
+/** 清房後移動到身旁的寶箱，等落地再檢查當房選項。 */
 function openChest(run: RoomExpedition, index: number, zeny = 3): void {
   /** 提供戰鬥已累計的擊殺金額，選單開關不會產生新的金幣。 */
   const observe = (elapsedMs: number, player = center) => {
@@ -49,9 +66,9 @@ function openChest(run: RoomExpedition, index: number, zeny = 3): void {
   observe(0);
   expect(run.screen()).toBe('doors');
   expect(run.destination(0)).toEqual(chest);
-  observe(1000, chest);
+  observe(300, chest);
   expect(run.chestVisible()).toBe(true);
-  observe(1360, chest);
+  observe(360, chest);
   expect(run.screen()).toBe('choose');
   expect(run.chestVisible()).toBe(false);
 }
@@ -126,28 +143,23 @@ describe('兩關房間制遠征', () => {
     expect(run.tracks.offers('skill')).toEqual([]);
   });
 
-  it('清房與點擊都不直接開箱。走進門廳只落一箱，落地滿 360 毫秒且在範圍內才拾取', () => {
+  it('清房即在身旁落箱，移動後寶箱留在原位，落地滿 360 毫秒且靠近才拾取', () => {
     const run = expedition();
     run.observe(frame(0));
-    run.observe(frame(0, 8000));
     expect(run.wallet()).toBe(3);
-    expect(run.chestVisible()).toBe(false);
+    expect(run.chestVisible()).toBe(true);
     expect(run.choices()).toEqual([]);
     expect(run.doorCount('fight')).toBe(3);
     expect([0, 1, 2].map(i => run.destination(i))).toEqual([chest, chest, chest]);
     expect(run.destination(3)).toBeUndefined();
     expect(run.chooseDoor('boost')).toBeUndefined();
     expect(run.route()).toEqual([1]);
+    run.observe(frame(0, 359, chest));
     expect(run.screen()).toBe('doors');
-    run.observe(frame(0, 9000, { x: 640, y: 400 }));
+    run.observe(frame(0, 360, { x: 640, y: 256 }));
     expect(run.chestVisible()).toBe(true);
     expect(run.destination(2)).toEqual(chest);
-    run.observe(frame(0, 9359, chest));
-    expect(run.screen()).toBe('doors');
-    run.observe(frame(0, 9360, { x: 640, y: 256 }));
-    expect(run.screen()).toBe('doors');
-    expect(run.chestVisible()).toBe(true);
-    run.observe(frame(0, 9361, chest));
+    run.observe(frame(0, 361, chest));
     expect(run.chestVisible()).toBe(false);
     expect(run.screen()).toBe('choose');
     expect(run.reward()).toBe('skill');
@@ -178,9 +190,9 @@ describe('兩關房間制遠征', () => {
     run.observe(frame(0));
     run.mapOpen.set(true);
     run.observe(frame(0, 1000, chest));
-    expect(run.chestVisible()).toBe(false);
+    expect(run.chestVisible()).toBe(true);
     run.mapOpen.set(false);
-    const near = frame(0, 1200, chest);
+    const near = frame(0, 1200, center);
     run.observe(near);
     expect(run.chestVisible()).toBe(true);
     const landed = frame(0, 1560, chest);
@@ -245,7 +257,7 @@ describe('兩關房間制遠征', () => {
     expect(run.wallet()).toBe(coins);
     expect(run.route()).toEqual(path);
     expect(run.choices()).toEqual([]);
-    openChest(run, 2, 23);
+    visitShop(run, 2, 23);
     expect(run.reward()).toBe('shop');
     expect(run.choices().every(choice => choice.cost > 0 && choice.cost <= 10)).toBe(true);
     const speed = run.choices().find(choice => choice.item === 'speed')!;
@@ -324,7 +336,8 @@ describe('兩關房間制遠征', () => {
         expect(run.chooseDoor(null)).toBeUndefined();
         expect(run.observe(frame(i, 0, center, 'pursuit'))).toEqual({ kind: 'fight', index: i, threat: 1 + i / 2 });
       }
-      openChest(run, i, i * 10);
+      if (reward === 'shop') visitShop(run, i, i * 10);
+      else openChest(run, i, i * 10);
       expect(run.reward()).toBe(reward);
       run.take(run.choices().find(c => c.cost === 10)!);
       if (reward === 'chest') run.take(run.choices()[0]);
@@ -354,7 +367,7 @@ describe('兩關房間制遠征', () => {
     run.use(0, () => true);
     reach(run, 5);
     expect(run.chooseDoor('shop')).toMatchObject({ kind: 'fight', index: 6 });
-    openChest(run, 6);
+    visitShop(run, 6, 3);
     expect(run.proceed()).toBeUndefined();
     expect(run.chooseDoor(null)).toMatchObject({ kind: 'boss', index: 7 });
     run.observe(frame(7, 0, center, 'boss'));

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, output, signal } from '@angular/core';
 import { ACTIVE_SKILL_SPECS, skillPrimaryCount } from '@game/skills';
 import type { BattleState, RoomTrackSkill } from '@game';
 import { resolveManifestIconUrl, type AssetManifest } from '@web/adapters/assets';
@@ -8,7 +8,7 @@ import { SkillTooltipDirective, type SkillTooltipData } from '@web/ui/skill';
 import { RoomCooldownComponent } from './room-cooldown.component';
 import { RoItemIconDirective, RoWindowComponent } from '@web/ui/controls';
 import {
-  acceptsBoost, linkSource, previewMove, roomBoostEffect, roomBoostIcon, targetCard, type RoomCard, type RoomTrack, type RoomTracks,
+  acceptsBoost, linkSource, previewMove, roomBoostEffect, roomBoostIcon, targetCard, trackCells, type RoomCard, type RoomTrack, type RoomTracks,
 } from '../model/room-tracks';
 
 /** 保留起手的指標與卡片，預覽期間不改寫戰鬥中的技能配置。 */
@@ -31,7 +31,7 @@ interface LiftedCard {
   readonly top: number;
 }
 
-/** 連續排列後真正會落下的格子，可能比手指指向的空格更靠左。 */
+/** 手指或游標所指的實際格位，包含已擴充的空格。 */
 interface Destination {
   readonly row: number;
   readonly index: number;
@@ -63,7 +63,10 @@ export class RoomTracksComponent {
   readonly hudSkills = input<readonly SkillCooldownView[]>([]);
   readonly manifest = input<AssetManifest | null>();
   readonly skills = input<BattleState['player']['skills']>();
+  readonly canFuse = input(false);
   readonly changed = output<void>();
+  protected readonly fusionAllowed = computed(() => this.canFuse() && this.tracks().canFuse());
+  protected readonly cells = computed(() => this.rows().map(trackCells));
   protected readonly slots = [1, 2, 3, 4, 5, 6];
   protected readonly open = signal(false);
   protected readonly selected = signal<number[]>([]);
@@ -132,6 +135,10 @@ export class RoomTracksComponent {
 
   /** 隔離拖曳後瀏覽器合成的點擊，避免原格換卡後提示又開啟。離開戰鬥時撤銷長按和監聽。 */
   constructor() {
+    // 權限變更時清除舊的選取，離開後不能延用上次挑好的合成素材。
+    effect(() => {
+      if (!this.fusionAllowed()) this.reset();
+    });
     const element: HTMLElement = this.host.nativeElement;
     const listener = new AbortController();
     const capture = { capture: true, signal: listener.signal };
@@ -292,9 +299,7 @@ export class RoomTracksComponent {
     const index = Number(cell.dataset['trackIndex']);
     const rows = this.rows();
     const next = previewMove(rows, drag.card.uid, row, index);
-    const actual = next?.[row].cards.findIndex(card => card.uid === drag.card.uid) ?? -1;
-    this.destination.set(actual < 0 || rows[row].cards[actual]?.uid === drag.card.uid
-      ? null : { row, index: actual });
+    this.destination.set(next ? { row, index } : null);
   }
 
   /** 放手時重新檢查落點。長按未移動或在原格放手，都不產生點擊或重複同步。 */
@@ -343,19 +348,19 @@ export class RoomTracksComponent {
       if (this.tracks().move(ids[0], row, index)) this.commit();
       return;
     }
-    const card = this.tracks().rows()[row].cards[index];
+    const card = this.cells()[row][index];
     const first = this.selectedCard();
     this.confirm.set(false);
     if (!card) this.selected.set([]);
     else if (ids.includes(card.uid)) this.selected.set(ids.filter(uid => uid !== card.uid));
-    else if (card.kind === 'boost' && card.id === first?.id && first.level === card.level &&
+    else if (this.fusionAllowed() && card.kind === 'boost' && card.id === first?.id && first.level === card.level &&
       card.level < 5 && ids.length < 3) this.selected.set([...ids, card.uid]);
     else this.selected.set([card.uid]);
   }
 
   /** 再次驗證三張卡仍存在，避免選取後配置已改變。 */
   protected fuse(): void {
-    if (this.tracks().fuse(this.selected())) this.commit();
+    if (this.fusionAllowed() && this.tracks().fuse(this.selected())) this.commit();
   }
 
   /** 僅在確認畫面移除一張卡片。 */

@@ -189,3 +189,51 @@ it('放大並旋轉後，落地警示圈的邊緣仍對應地面判定半徑', (
   const right = camera.pickGround(marker.x + marker.width / 2, foot.y)!;
   expect(right.y).toBeCloseTo(center - radius);
 });
+
+it('商店不隨角色移動或手勢漂移，南側樓梯和北側門楣都避開操作區', () => {
+  const camera = new BattleCamera(new PerspectiveCamera(), () => 0);
+  for (const [width, height] of devices) {
+    camera.resize(width, height);
+    const shop = {
+      merchant: { x: center - 243.2, y: center },
+      smith: { x: center + 243.2, y: center + 96 },
+      dummy: { x: center + 256, y: center - 112 },
+      radius: 80, active: false, damage: 0, elapsedMs: 0, dps: 0,
+    };
+    const room = { ...roomWithSize(13, 11, [-4, 0, 4]), shop, cleared: true };
+    camera.applyBattleCamera(center, center + 166.4, 0, 0, 0, 0, room);
+    const points = [shop.merchant, shop.smith, shop.dummy];
+    const anchors = points.map(p => camera.projectHudAnchor(p.x, 0, p.y)!);
+    camera.rotateBy(1.7);
+    camera.zoomBy(1);
+    camera.applyBattleCamera(shop.dummy.x, shop.dummy.y, 0, 8, 8, 3, { ...room, shop: { ...shop, active: true } });
+    expect(camera.yaw).toBe(0);
+    expect(points.map(p => camera.projectHudAnchor(p.x, 0, p.y)!)).toEqual(anchors);
+    for (const [index, anchor] of anchors.entries()) {
+      const projected = camera.pickGround(anchor.x, anchor.y)!;
+      expect(projected.x).toBeCloseTo(points[index]!.x);
+      expect(projected.y).toBeCloseTo(points[index]!.y);
+    }
+    for (const x of [center - 416, center + 416]) {
+      for (const z of [center - 352, center + 352]) {
+        expect(camera.projectHudAnchor(x, 144, z)!.x).toBeGreaterThan(10);
+        expect(camera.projectHudAnchor(x, 144, z)!.x).toBeLessThan(width - 10);
+      }
+    }
+    // 橫向手機的兩側是狀態欄，中間的南北通道可使用整段可見高度。
+    const short = height === 390;
+    expect(camera.projectHudAnchor(center, 144, center - 352)!.y).toBeGreaterThan(short ? 16 : 96);
+    expect(camera.projectHudAnchor(center, -24, center + 352)!.y).toBeLessThan(height - (short ? 16 : 96));
+    if (short) {
+      expect(camera.projectHudAnchor(center - 320, 138, center - 320)!.x).toBeGreaterThan(275);
+      expect(camera.projectHudAnchor(center + 320, 138, center - 320)!.x).toBeLessThan(width - 116);
+      expect(camera.projectHudAnchor(center - 64, 0, center + 352)!.x).toBeGreaterThan(280);
+      expect(camera.projectHudAnchor(center + 64, 0, center + 352)!.x).toBeLessThan(width - 160);
+    }
+    camera.applyBattleCamera(center, center, 0, 0, 0, 0, roomWithSize(17, 19));
+    const fresh = new BattleCamera(new PerspectiveCamera(), () => 0);
+    fresh.resize(width, height);
+    fresh.applyBattleCamera(center, center, 0, 0, 0, 0, roomWithSize(17, 19));
+    expect(camera.projectHudAnchor(center, 0, center)).toEqual(fresh.projectHudAnchor(center, 0, center));
+  }
+});

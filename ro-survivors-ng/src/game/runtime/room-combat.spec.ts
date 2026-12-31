@@ -535,3 +535,109 @@ it('末隻魔物死亡當步即可擋下致命殘箭，長時間等待只推進�
   expect(sim.skills.every(slot => slot.cooldownMs === 0)).toBe(true);
   expect(sim.finishRooms().summary?.victory).toBe(true);
 });
+
+it.each([1, 3])('商店提供 %i 扇北門，互動點可由南側出生點直接步行抵達', count => {
+  const sim = trial();
+  expect(sim.enterRoom('fight', 1, 1, count, { shop: true }).roomCombat?.shop).toBeUndefined();
+  defeatWaves(sim);
+  const state = sim.enterRoom('fight', 1, 1, count, { shop: true });
+  const { layout, shop, centerX, centerY } = state.roomCombat!;
+  expect(layout.rows).toHaveLength(11);
+  expect(layout.rows.every(row => row.length === 13)).toBe(true);
+  expect(layout.rows[0]!.split('D').length - 1).toBe(count);
+  expect(layout.rows[10]![6]).toBe('E');
+  expect(state.player).toMatchObject({ x: centerX, y: centerY + 2.6 * layout.tileSize });
+  expect(state.monsters).toEqual([]);
+  expect(shop).toMatchObject({
+    merchant: { x: centerX - 3.8 * 64, y: centerY },
+    smith: { x: centerX + 3.8 * 64, y: centerY + 1.5 * 64 },
+    dummy: { x: centerX + 4 * 64, y: centerY - 1.75 * 64 },
+    active: false, damage: 0, elapsedMs: 0, dps: 0,
+  });
+  const grid = state.mapBounds.walkGrid!;
+  const exits = [...layout.rows[0]!].flatMap((tile, x) => tile === 'D'
+    ? [{ x: centerX + (x - 6) * 64, y: centerY - 4 * 64 }] : []);
+  for (const point of [shop!.merchant, shop!.smith, shop!.dummy, ...exits]) {
+    expect(isWalkableCell(grid, point.x, point.y)).toBe(true);
+    expect(pathTo(grid, state.player.x, state.player.y, point.x, point.y)).not.toBeNull();
+  }
+  const moved = sim.step(50, { moveX: 1, moveY: 0 });
+  expect(moved.player.x).toBeGreaterThan(centerX);
+  expect(moved.roomCombat!.shop!.elapsedMs).toBe(0);
+  const next = sim.enterRoom(count === 1 ? 'boss' : 'fight', 2, 1);
+  expect(next.roomCombat?.shop).toBeUndefined();
+  expect(next.monsters.length).toBeGreaterThan(0);
+  expect(sim.resetRoomDummy().roomCombat?.shop).toBeUndefined();
+});
+
+it.each(['swordsman', 'mage', 'archer', 'acolyte', 'thief', 'merchant', 'taekwon', 'ninja', 'gunslinger'] as const)(
+  '%s 只在練習範圍內自動出手，暫停、離開及重設不改正式戰績、生命或技能冷卻', job => {
+    const sim = trial({}, job, true);
+    defeatWaves(sim);
+    sim.hp = 7;
+    sim.skills[0]!.cooldownMs = 724;
+    const initial = sim.enterRoom('fight', 1, 1, 3, { shop: true });
+    sim.drainEvents();
+    const { dummy, radius } = initial.roomCombat!.shop!;
+    const stats = { kills: sim.kills, charBaseExpGained: sim.charBaseExpGained, elapsedMs: sim.elapsedMs, combo: { ...sim.combo } };
+    sim.playerX = dummy.x - radius - 1;
+    sim.playerY = dummy.y;
+    for (let i = 0; i < 30; i++) sim.stepIntermediate(50, idle);
+    expect(sim.drainEvents()).toEqual([]);
+    expect(sim.getState().roomCombat!.shop!.damage).toBe(0);
+    sim.playerX = dummy.x - 32;
+    for (let i = 0; i < 80; i++) sim.stepIntermediate(50, idle);
+    const shop = sim.getState().roomCombat!.shop!;
+    const hits = sim.drainEvents();
+    expect(shop.active).toBe(true);
+    expect(shop.damage).toBeGreaterThan(0);
+    expect(shop.elapsedMs).toBe(4000);
+    expect(shop.dps).toBe(Math.round(shop.damage / 4));
+    expect(hits.some(event => event.type === 'skill_cast')).toBe(true);
+    expect(hits.some(event => event.type === 'damage' && !event.isPlayerTarget &&
+      event.x === dummy.x && event.y === dummy.y)).toBe(true);
+    expect(hits.some(event => event.type === 'monster_die' || event.type === 'char_exp')).toBe(false);
+    expect(initial.roomCombat!.shop!.damage).toBe(0);
+    sim.setPaused(true);
+    expect(sim.step(50, idle).roomCombat!.shop).toEqual(shop);
+    sim.setPaused(false);
+    sim.playerX = dummy.x - radius - 8;
+    for (let i = 0; i < 30; i++) sim.stepIntermediate(50, idle);
+    expect(sim.getState().roomCombat!.shop).toEqual({ ...shop, active: false });
+    sim.playerX = dummy.x - 32;
+    sim.stepIntermediate(50, idle);
+    expect(sim.resetRoomDummy().roomCombat!.shop).toMatchObject({ damage: 0, elapsedMs: 0, dps: 0 });
+    expect(sim.useRoomItem('heal')).toBe(false);
+    const next = sim.enterRoom('fight', 2, 1);
+    expect(next.player.hp).toBe(7);
+    expect(next.player.skills).toEqual(initial.player.skills);
+    expect(next.loot).toEqual(initial.loot);
+    expect(next.damageLog).toEqual(initial.damageLog);
+    expect(next.pickups).toHaveLength(0);
+    expect(next.zones).toHaveLength(0);
+    expect(next.projectiles).toHaveLength(0);
+    expect(sim).toMatchObject(stats);
+  },
+);
+
+it('靶區切換技能軌道後用原施放器發射冰箭，重設會捨棄尚未到達的投射物', () => {
+  const sim = trial({}, 'mage', true);
+  defeatWaves(sim);
+  const { dummy } = sim.enterRoom('fight', 1, 1, 3, { shop: true }).roomCombat!.shop!;
+  sim.playerX = dummy.x - 72;
+  sim.playerY = dummy.y;
+  sim.stepIntermediate(50, idle);
+  sim.drainEvents();
+  sim.setRoomTracks([{ id: 'coldbolt', level: 3, extraCount: 0, extraTargets: 0,
+    extraBurst: 0, burst: 1, area: 0, cooldownFactor: 1 }]);
+  let projectile = false;
+  for (let i = 0; i < 100; i++) {
+    const state = sim.step(50, idle);
+    if (state.projectiles.some(shot => shot.skillId === 'atk_rod')) projectile = true;
+  }
+  const events = sim.drainEvents();
+  expect(projectile).toBe(true);
+  expect(events.some(event => event.type === 'damage' && event.skillId === 'coldbolt')).toBe(true);
+  expect(sim.resetRoomDummy().projectiles).toEqual([]);
+  expect(sim.skills.find(slot => slot.id === 'coldbolt')!.casts).toBe(0);
+});

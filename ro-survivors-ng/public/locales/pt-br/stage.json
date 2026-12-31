@@ -294,5 +294,29 @@
     "name": "Prisão Subterrânea de Glast Heim 2F",
     "place": "Bloco de Celas",
     "description": "Saia do cone antes da chicotada de Zealotus e fique entre as correntes lançadas ao redor."
+  },
+  "lootInfo": {
+    "shard": {
+      "name": "Fragmento de {stat}",
+      "purpose": "Use **1** FP e **1** fragmento no [[ferreiro]] da cidade para adicionar, melhorar ou sortear de novo o afixo «{stat}».",
+      "damage": "Dano de {tag}",
+      "resist": "Resistência a {tag}",
+      "shape": "Dano de {tag}",
+      "summon": "Dano de invocações",
+      "healing": "Cura",
+      "attackRate": "Velocidade de ataque",
+      "echoRate": "Conjuração múltipla",
+      "effects": {
+        "str": "Ao equipar a peça com o afixo T1, você ganha +{0}–{1} FOR (STR) e aumenta o ataque físico corpo a corpo.",
+        "dex": "Ao equipar o afixo T1, você ganha +{0}–{1} DES (DEX), aumenta o ataque físico à distância e reduz o tempo de conjuração variável.",
+        "int": "Ao equipar o afixo T1, você ganha +{0}–{1} INT, aumenta o ataque e a defesa mágicos e reduz o tempo de conjuração variável.",
+        "agi": "Ao equipar o afixo T1, você ganha +{0}–{1} AGI, aumenta a velocidade de ataque básico e melhora a esquiva.",
+        "vit": "Ao equipar o afixo T1, você ganha +{0}–{1} VIT, aumenta o HP máximo e melhora a cura das poções.",
+        "luk": "Ao equipar o afixo T1, você ganha +{0}–{1} LUK e melhora a chance de crítico, o ganho de Zeny e a descoberta de itens.",
+        "other": "Ao equipar o afixo T1, você ganha +{0}–{1}{unit} de {stat}."
+      }
+    },
+    "craft": "Usado para {use}.",
+    "useAffix": "forjar afixos"
   }
 }
