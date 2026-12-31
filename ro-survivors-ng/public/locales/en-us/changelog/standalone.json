@@ -1,6 +1,27 @@
 {
   "heading": "Version highlights",
   "ngReleases": {
+    "v0p7p0": {
+      "version": "0.7.0",
+      "date": "December 31, 2026",
+      "changes": {
+        "1": "[New] The room expedition trial starts in Prontera Field. Clear it to start on any of Payon Cave’s five floors. Enemies scale with your character. Trial progress is separate from regular saves.",
+        "2": "[New] Each floor has four combat rooms and a boss. Press M or tap the map during a run to see randomized routes, nearby rewards and the boss room. Red rings mark pursuers. Fight them after every two detours.",
+        "3": "[Change] Explore wider halls, winding passages, forks and bridges. Look for traps and healing plates. Each standard fight has 50 enemies in growing waves of up to nine on Normal. A typical clear takes about a minute. Finish early to move on.",
+        "4": "[New] Prioritize up to three skills and banish up to five, leaving at least five available. The first chest always offers skills. Walk to your chest to pick one of three rewards. Doors preview the next room.",
+        "5": "[New] Skills and upgrades share track slots. Hold and drag to swap cards. Upgrades affect skills to their right. Beat a boss to choose one of three track expansions and awaken eligible Lv.5 skills.",
+        "6": "[New] Tracks share 100 SP and recover 6 SP per second. Set reserves per track. Tooltips show total SP costs with upgrades. Slots show radial cooldowns and flash when ready. Use two supplies manually.",
+        "7": "[New] Buy multiple products per shop, once each. Refine gear from this run, test attacks on a dummy or fuse three identical upgrades of the same rank. Rare rooms cost 10 z on entry and offer a choice of three uncommon upgrades after combat.",
+        "8": "[Change] Kills immediately add Base EXP. Regular enemies have a 15% chance to drop Zeny. Elites and bosses always do. Room clears no longer grant fixed Zeny. Results show gear, cards and combat stats. Death leaves settled floors intact.",
+        "9": "[Change] Choose Normal, Hard, Nightmare or Hell. Hell retains the former level 6 difficulty and oaths. Armor refinement uses Elunium at every level. Look for the Moss Lantern Mushroom in Payon Forest.",
+        "10": "[Improvement] Updated the title screen, character selection, save manager and expedition captain. Town offers character and wiki shortcuts. Revised pets, achievements, ore merchant and Endless Tower screens. Restock at the forge and adjust tower replay speed.",
+        "11": "[Improvement] Preview stat changes before allocating points. Expedition earnings now show LUK bonuses. Adjusted the gear discovery cap, job talent pools, loadouts and wiki previews. Fixed Kaahi healing after hits.",
+        "12": "[Improvement] Updated character art and gear, skill, talent and item icons. Revised Shield Bash, Pierce, Gunpowder Bash, Assassin and Wizard effects. Melee sounds match impacts. Loot appears after monsters fall.",
+        "13": "[Improvement] Reorganized mobile combat controls, maps and card choices. Tablet character headers are more compact. Health colors and damage numbers are clearer. Press Esc on desktop to pause. Room battles now offer graphics and sound settings while paused.",
+        "14": "[Fix] Previewing a locked location no longer blocks departure from Difficulty and Skills. Fixed touch dragging, unused appearance space, local network character creation, combat freezes on drops and silence after pressing M or returning to play.",
+        "15": "[Improvement] Basic bow attacks now fire arrows that point along their flight path. Jump warnings and cave seals appear on the ground beneath characters. Removed round shrubs from the field cliffs."
+      }
+    },
     "v0p6p0": {
       "version": "0.6.0",
       "date": "December 25, 2026",

@@ -14,11 +14,13 @@ describe('新聞日誌', () => {
       loadNews('pt-BR'),
     ]);
     for (const notes of [es, en, zh]) {
-      expect(notes.map(({ tab }) => tab)).toEqual(['0.6.0', '0.5.0', '0.4.0', '0.3.0', '0.2.0', '0.1.0']);
+      expect(notes.map(({ tab }) => tab)).toEqual(['0.7.0', '0.6.0', '0.5.0', '0.4.0', '0.3.0', '0.2.0', '0.1.0']);
     }
-    expect(es[0].title).toBe('0.6.0 — 25 de diciembre de 2026');
-    expect(en[0].title).toContain('December 25, 2026');
-    expect(zh[0].title).toContain('2026 年 12 月 25 日');
+    expect(es[0].title).toBe('0.7.0 — 31 de diciembre de 2026');
+    expect(en[0].title).toContain('December 31, 2026');
+    expect(zh[0].title).toContain('2026 年 12 月 31 日');
+    expect(zh[0].html).toContain('每房 50 隻');
+    expect(zh[0].html).toContain('稀有房入場收 10 z');
     expect(ja).toEqual(en);
     expect(pt).toEqual(en);
   });
@@ -32,7 +34,7 @@ describe('新聞日誌', () => {
   });
 
   it('以公告版本記錄已讀，跨語系共用', () => {
-    const data = new Map([['ro-survivors.news-seen', 'ng-0.5.0-original-1.3.0']]);
+    const data = new Map([['ro-survivors.news-seen', 'ng-0.6.0']]);
     const storage = {
       keys: () => [...data.keys()],
       read: (key: string) => data.get(key) ?? null,
@@ -45,7 +47,7 @@ describe('新聞日誌', () => {
     };
     expect(hasUnreadNews(storage)).toBe(true);
     markNewsRead(storage);
-    expect(data.get('ro-survivors.news-seen')).toBe('ng-0.6.0');
+    expect(data.get('ro-survivors.news-seen')).toBe('ng-0.7.0');
     expect(hasUnreadNews(storage)).toBe(false);
     data.set('ro-survivors.news-seen', 'ng-0.12.2');
     expect(hasUnreadNews(storage)).toBe(true);

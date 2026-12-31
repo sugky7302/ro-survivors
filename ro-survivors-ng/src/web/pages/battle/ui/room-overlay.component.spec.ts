@@ -220,3 +220,12 @@ it('暫停後封鎖戰鬥列，選項只開啟設定，按繼續才要求恢復�
   root.querySelector<HTMLButtonElement>('[data-room-resume]')!.click();
   expect(events).toEqual(['options', 'pause']);
 });
+
+it('預警保留操作提示，畫面不再以網頁圓形覆蓋角色', async () => {
+  const { fixture, root, state } = await combatOverlay();
+  const warning = { x: 2000, y: 2180, radius: 64, durationMs: 1350, remainingMs: 800 };
+  fixture.componentRef.setInput('state', { ...state, roomCombat: { ...state.roomCombat, warning } });
+  fixture.detectChanges();
+  expect(root.querySelector('.warn')).toBeNull();
+  expect(root.querySelector('.advice')?.textContent?.trim()).toBe(TestBed.inject(TranslateService).translate('battle.rooms.jump'));
+});

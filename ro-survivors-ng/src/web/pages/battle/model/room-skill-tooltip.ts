@@ -17,7 +17,8 @@ function signed(value: number): string {
 }
 
 /**
- * 補上本輪生效的強化來源。既有戰鬥列已計入裝備、範圍遞減、投射物、目標與元素箭發數，
+ * 顯示本輪生效的強化與施放總消耗。軌道保留比例只在軌道設定中顯示。
+ * 既有戰鬥列已計入裝備、範圍遞減、投射物、目標與元素箭發數，
  * 不能再把卡片面額加回去。只有非原生連發與命中連接需要另列最終效果。
  */
 export function roomSkillTooltip(
@@ -42,7 +43,7 @@ export function roomSkillTooltip(
     groups.set(boost.id, group);
   }
 
-  const skill = resolveTrackSkill(card, boosts, { source, reservePercent: row.reservePercent });
+  const skill = resolveTrackSkill(card, boosts, { source });
   const rows: SkillTooltipRow[] = [...live.rows ?? []];
   const upgrades = [...live.upgrades ?? []];
   const nativeBurst = spec.isBolt || card.id === 'soul_strike';
@@ -81,6 +82,5 @@ export function roomSkillTooltip(
     upgrades.push(parts.join(' · '));
   }
   if (card.awakening) upgrades.push(label('skill.roomTracks.' + card.awakening));
-  rows.push({ label: 'skill.roomTracks.keptSp', value: (skill.reservePercent ?? 0) + '%' });
   return { ...live, spCostText: roomSkillSpCost(skill) + ' SP', rows, ...(upgrades.length && { upgrades }) };
 }

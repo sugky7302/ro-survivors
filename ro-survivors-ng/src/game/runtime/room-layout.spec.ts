@@ -27,15 +27,19 @@ it('兩區各層短路線都能抽到寬房和長橋，岔路、石板與各出�
       const sizes = new Set<string>();
       for (let seed = 0; seed < 32; seed++) {
         let plates = 0;
-        for (const index of [0, 1, 2]) {
+        for (const index of [0, 1, 2, 3]) {
           const doors = seed % 4 + 1;
           const layout = buildRoomLayout(theme, 'fight', index, doors, seed, floor);
           const { rows, tileSize } = layout;
           const width = rows[0]!.length;
-          if (width !== 43 && rows.length !== 49) expect([width, rows.length]).toEqual([24, 24]);
+          if (width < 35) {
+            expect(width).toBeGreaterThan(rows.length);
+            expect(rows.join('').match(/[.P]/g)!.length).toBeGreaterThan(400);
+            if (index === 0 && floor === 1) expect(rows.join('').match(/[.P]/g)!.length).toBeGreaterThan(480);
+          }
           expect(rows.every(row => row.length === width && !/[.PO]/.test(row[0]! + row.at(-1)!))).toBe(true);
           expect(rows[0]! + rows.at(-1)!).not.toMatch(/[.PO]/);
-          if (index < 2) sizes.add(`${width}x${rows.length}`);
+          sizes.add(`${width}x${rows.length}`);
           const { walkGrid, isWalkable } = roomBounds(layout);
           expect(connected(walkGrid!), [theme, floor, seed, index].join('/')).toBe(true);
           const exits = [...rows[0]!.matchAll(/D/g)];
@@ -54,7 +58,7 @@ it('兩區各層短路線都能抽到寬房和長橋，岔路、石板與各出�
         }
         expect(plates).toBe(1);
       }
-      expect(sizes.has('43x39') && sizes.has('35x49'), theme + floor).toBe(true);
+      expect([...sizes], theme + floor).toEqual(expect.arrayContaining(['31x22', '29x26', '27x26', '31x26', '43x39', '35x49']));
     }
   }
 });

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { BattleState } from '@game/presentation';
+import { BossWarningMaterial } from '../effects/encounters/boss-warning-material';
 import { roomFloor, type DungeonLayout } from './room-floor';
 import { roomGateModels } from './room-gates';
 import { roomWarp } from './room-warp';
@@ -44,40 +45,27 @@ function put(parts: Piece[], color: number, x: number, y: number, z: number,
   ), new THREE.Color(color)]);
 }
 
-/** 在山脊配置不等高的碎岩、低矮植被與礦脈，不改變可走區。 */
-function outcrop(p: Parts, x: number, y: number, z: number, cave: boolean, seed: number, pillar: boolean): void {
-  const basalt = cave ? [0x616986, 0x7a86ab, 0x4f576c] : [0x77796c, 0x918c79, 0x898775];
+/** 在洞穴岩脊配置碎岩與礦脈，石柱固定帶有水晶。 */
+function caveOutcrop(p: Parts, x: number, y: number, z: number, seed: number, pillar: boolean): void {
+  const basalt = [0x616986, 0x7a86ab, 0x4f576c];
   const angle = seed * 2.39996;
   const lean = Math.sin(angle);
   for (let k = 0; k < 2 + seed % 3; k++) {
     const a = angle + k * 2.54;
     const w = 16 + (seed + k * 11) % 21;
-    const h = cave ? w * (1.58 + .35 * lean) : w * .83;
+    const h = w * (1.58 + .35 * lean);
     put(p.rock, basalt[k % 3]!, x + Math.sin(a) * 14, y - 9, z + Math.cos(a) * 13,
       w, h, .88 * w, a, lean * .32);
   }
   if (!pillar && seed % 5 > 1) return;
-  if (cave) {
-    const colors = [0x3d80aa, 0x65d2ef, 0x5195dd, 0xa8f9fa];
-    for (let i = 0; i < 3 + seed % 3; i++) {
-      const h = (i ? 20 : 47) + (seed * (i + 1)) % 19;
-      const a = angle + i * 1.76;
-      put(p.crystal, colors[(i + seed) % 4]!, x + Math.sin(a) * 13, y + h * .25, z + Math.cos(a) * 11,
-        14 + i, h, 13 + i, a, .13 + .14 * i);
-    }
-    put(p.glow, 0x298fc4, x, y + 24, z + 17, 97, 92, 1);
-  } else if (seed % 3 === 0 || pillar && seed % 2 === 0) {
-    p.trees.push({ x, y, z, seed });
-  } else {
-    for (let i = 0; i < 5; i++) {
-      const a = angle + i * 2.2;
-      const w = 21 + (seed * (i + 1)) % 19;
-      put(p.rock, [0x517732, 0x397447, 0x75a844][i % 3]!,
-        x + Math.sin(a) * 14, y + 7, z + Math.cos(a) * 12, w, w * .83, w, a, .2);
-      if (i % 2 === 0) put(p.rock, i ? 0xffdf81 : 0xffadd5,
-        x + Math.sin(a) * 15, y + w * .44 + 6, z + Math.cos(a) * 16, 7, 7, 8, a);
-    }
+  const colors = [0x3d80aa, 0x65d2ef, 0x5195dd, 0xa8f9fa];
+  for (let i = 0; i < 3 + seed % 3; i++) {
+    const h = (i ? 20 : 47) + (seed * (i + 1)) % 19;
+    const a = angle + i * 1.76;
+    put(p.crystal, colors[(i + seed) % 4]!, x + Math.sin(a) * 13, y + h * .25, z + Math.cos(a) * 11,
+      14 + i, h, 13 + i, a, .13 + .14 * i);
   }
+  put(p.glow, 0x298fc4, x, y + 24, z + 17, 97, 92, 1);
 }
 
 /** 只為岩壁和石柱安排景物。兩側門柱留出空間，不用植被覆蓋入口。 */
@@ -96,9 +84,14 @@ function assemble(layout: DungeonLayout): Parts {
       if (ch === '#' || ch === 'O') {
         if (/[DE]/.test(rows[j]!.slice(Math.max(0, i - 1), i + 2))) continue;
         if (ch === '#' && (seed % 3 === 0 || j === height - 1)) continue;
+        // 原野的岩面與草皮由山壁貼圖呈現，僅保留原有的樹木位置。
+        const pillar = ch === 'O';
+        if (!cave && !pillar) continue;
+        if (!cave && seed % 3 !== 0 && seed % 2 !== 0) continue;
         const u = i + Math.sin(seed * 1.44) * .17, v = j + Math.cos(seed * 3.81) * .15;
-        outcrop(p, x + (u - i) * tileSize, cliffHeight(layout, u, v) - 4,
-          z + (v - j) * tileSize, cave, seed, ch === 'O');
+        const px = x + (u - i) * tileSize, py = cliffHeight(layout, u, v) - 4, pz = z + (v - j) * tileSize;
+        if (cave) caveOutcrop(p, px, py, pz, seed, pillar);
+        else p.trees.push({ x: px, y: py, z: pz, seed });
       }
     }
   }
@@ -119,6 +112,9 @@ export class RoomDungeon {
   private warp?: ReturnType<typeof roomWarp>;
   private plate?: ReturnType<typeof healingPlate>;
   private openedAt = 0;
+  private warning?: THREE.Mesh<THREE.CircleGeometry, BossWarningMaterial>;
+  // 材質依局部座標判斷圓邊，網格和著色器共用基準半徑。世界半徑只縮放網格。
+  private readonly circle = { id: 0, kind: 'circle' as const, fx: 'room', x: 0, y: 0, radius: 64, totalMs: 0, remainingMs: 0 };
 
   /** 掛載房間並借用地圖圖集。生命週期由 BattleViewport 管理，離場不釋放原地圖貼圖。 */
   constructor(scene: THREE.Scene, private readonly atlas?: THREE.Texture) {
@@ -140,8 +136,8 @@ export class RoomDungeon {
     this.group.add(mesh);
   }
 
-  /** 換房才重建網格。傳送光使用畫面時鐘，暫停與減少動態時不自行計時。 */
-  update(room: Room, visualTimeMs = 0, reducedMotion = false): void {
+  /** 換房才重建地形。傳送光使用畫面時鐘，符印依玩家位置變色並使用戰鬥倒數。 */
+  update(room: Room, visualTimeMs = 0, reducedMotion = false, player?: Pick<BattleState['player'], 'x' | 'y'>): void {
     if (!room.layout) return;
     if (this.layout !== room.layout) {
       this.clear();
@@ -165,6 +161,7 @@ export class RoomDungeon {
       this.group.add(this.gates.frame, this.gates.doors, this.warp);
       this.open = false;
     }
+    this.syncWarning(room, player);
     if (room.plate) this.plate?.update(room.plate);
     const open = room.cleared && room.kind !== 'boss';
     if (open && !this.open) this.openedAt = visualTimeMs;
@@ -175,9 +172,40 @@ export class RoomDungeon {
     uniforms['unlocked']!.value = open ? (reducedMotion ? 1 : Math.min(1, (visualTimeMs - this.openedAt) / 260)) : 0;
   }
 
+  /** 同房共用一個貼地圓。預警結束時隱藏，換房或離場時隨地形釋放。 */
+  private syncWarning(room: Room, player?: Pick<BattleState['player'], 'x' | 'y'>): void {
+    const area = room.warning;
+    if (!area || area.remainingMs <= 0 || room.cleared) {
+      if (this.warning) this.warning.visible = false;
+      return;
+    }
+    if (!this.warning) {
+      const mesh = new THREE.Mesh(new THREE.CircleGeometry(this.circle.radius, 64), new BossWarningMaterial());
+      mesh.name = 'room-warning';
+      mesh.rotation.x = -Math.PI / 2;
+      // 先繪製地板，再繪製預警，最後由第 2 層以上的怪物與角色精靈遮擋。
+      mesh.renderOrder = 1;
+      mesh.material.depthTest = true;
+      mesh.material.forceSinglePass = true;
+      this.group.add(mesh);
+      this.warning = mesh;
+    }
+    const mesh = this.warning;
+    mesh.visible = true;
+    mesh.position.set(area.x - room.centerX, 1.5, area.y - room.centerY);
+    mesh.scale.setScalar(area.radius / this.circle.radius);
+    this.circle.totalMs = area.durationMs;
+    this.circle.remainingMs = area.remainingMs;
+    mesh.material.update(this.circle);
+    if (room.layout.theme === 'cave') {
+      const inside = player && Math.hypot(player.x - area.x, player.y - area.y) <= area.radius;
+      mesh.material.color.setHex(inside ? 0x5ff391 : 0x3aabff);
+    }
+  }
+
   /** 同材質的零件共用幾何與一次繪製。 */
   private mount(parts: Parts): void {
-    this.batch(parts.rock, new THREE.IcosahedronGeometry(.5, 0), new THREE.MeshLambertMaterial({ flatShading: true }));
+    if (parts.rock.length) this.batch(parts.rock, new THREE.IcosahedronGeometry(.5, 0), new THREE.MeshLambertMaterial({ flatShading: true }));
     if (parts.trees.length) this.group.add(roomTrees(parts.trees));
     this.batch(parts.crystal, new THREE.OctahedronGeometry(.5), new THREE.MeshLambertMaterial({ flatShading: true, emissive: 0x103952 }));
     if (parts.glow.length) this.batch(parts.glow, new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({
@@ -190,6 +218,7 @@ export class RoomDungeon {
     this.gates = undefined;
     this.warp = undefined;
     this.plate = undefined;
+    this.warning = undefined;
     for (const mesh of this.group.children.slice()) {
       if (!(mesh instanceof THREE.Mesh)) continue;
       if (mesh instanceof THREE.InstancedMesh) mesh.dispose();

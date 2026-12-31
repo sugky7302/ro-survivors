@@ -238,8 +238,8 @@ it('商店不隨角色移動或手勢漂移，南側樓梯和北側門楣都避�
   }
 });
 
-it('大房預設鏡頭跟隨側室，玩家身旁一格的落點可正確拾取，縮回全寬可見外牆', () => {
-  for (const [cols, rows] of [[35, 35], [43, 39], [35, 49], [39, 39]] as const) {
+it('不同房型的預設鏡頭跟隨側室，玩家身旁一格的落點可正確拾取，縮回全寬可見外牆', () => {
+  for (const [cols, rows] of [[29, 24], [27, 22], [31, 22], [29, 26], [27, 26], [31, 26], [35, 35], [43, 39], [35, 49], [39, 39]] as const) {
     const room = roomWithSize(cols, rows);
     for (const [width, height] of devices) {
       const camera = new BattleCamera(new PerspectiveCamera(), () => 0);
