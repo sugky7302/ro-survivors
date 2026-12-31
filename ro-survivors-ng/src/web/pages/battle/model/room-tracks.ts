@@ -18,10 +18,45 @@ export type RoomCard = { uid: number; level: number; name: string; icon?: string
   { kind: 'skill'; id: string; awakening?: 'rapid' | 'echo' } | { kind: 'boost'; id: RoomBoost }
 );
 
-/** 格子從左往右緊密排列。最後一列永遠是備用欄。 */
+/** 卡片依左右順序計算連接與強化。中間可留空格，最後一列永遠是備用欄。 */
 export interface RoomTrack {
   capacity: number;
   cards: RoomCard[];
+  /** 逐張記錄零基欄位。靠左連續排列時可省略。 */
+  columns?: readonly number[];
+}
+
+/** 依照實際格位展開卡片，空格只影響擺放，不改變強化的尋找順序。 */
+export function trackCells(row: RoomTrack): (RoomCard | undefined)[] {
+  const cells = Array<RoomCard | undefined>(row.capacity).fill(undefined);
+  row.cards.forEach((card, i) => { cells[row.columns?.[i] ?? i] = card; });
+  return cells;
+}
+
+/** 同步可見格位與施放順序，不修改原軌道或卡片。 */
+function withCells(cells: readonly (RoomCard | undefined)[]): RoomTrack {
+  const cards: RoomCard[] = [];
+  const columns: number[] = [];
+  cells.forEach((card, index) => {
+    if (!card) return;
+    cards.push(card);
+    columns.push(index);
+  });
+  return { capacity: cells.length, cards, columns };
+}
+
+/** 優先填補空位。自動裝配強化時插在目標前，盡量保留玩家排定的技能位置。 */
+function addCard(row: RoomTrack, card: RoomCard, before?: RoomCard): void {
+  const cells = trackCells(row);
+  if (before) {
+    const index = cells.indexOf(before);
+    cells.splice(index, 0, card);
+    const left = cells.lastIndexOf(undefined, index);
+    cells.splice(left >= 0 ? left : cells.indexOf(undefined), 1);
+  } else {
+    cells[cells.indexOf(undefined)] = card;
+  }
+  Object.assign(row, withCells(cells));
 }
 
 /** 每次領獎只提交一項。名稱與說明均使用語系鍵，參數不含待翻譯文字。 */
@@ -120,19 +155,19 @@ export function resolveTrackSkill(
   };
 }
 
-/** 將指定卡插到目標位置。跨列且目標已滿時交換兩張卡，無效位置不更動原配置。 */
+/** 將卡片與指定格交換。空格也保留位置，其他卡片與原設定不受預覽影響。 */
 export function previewMove(
   rows: readonly RoomTrack[], uid: number, row: number, index: number,
 ): RoomTrack[] | undefined {
   const source = rows.findIndex(track => track.cards.some(card => card.uid === uid));
   if (source < 0 || !rows[row] || !Number.isInteger(index) || index < 0 || index >= rows[row].capacity) return;
-  const next = rows.map(track => ({ ...track, cards: [...track.cards] }));
-  const from = next[source].cards;
-  const to = next[row].cards;
-  const origin = from.findIndex(card => card.uid === uid);
-  const [moving] = from.splice(origin, 1);
-  if (to.length === next[row].capacity) from.splice(origin, 0, ...to.splice(index, 1));
-  to.splice(index, 0, moving);
+  const next = [...rows];
+  const from = trackCells(rows[source]);
+  const to = source === row ? from : trackCells(rows[row]);
+  const origin = from.findIndex(card => card?.uid === uid);
+  [from[origin], to[index]] = [to[index], from[origin]];
+  next[source] = withCells(from);
+  if (row !== source) next[row] = withCells(to);
   return next;
 }
 
@@ -145,8 +180,9 @@ export class RoomTracks {
   private readonly designated: string[];
   private serial = 0;
 
-  /** 只接受當前職業的候選，先排除放逐技能再依指定順序保底。 */
-  constructor(pool: readonly string[], loadout: { designated: readonly string[]; banished: readonly string[] }) {
+  /** 依職業套用放逐與指定。合成權限在操作當下重新讀取，未提供時禁止合成。 */
+  constructor(pool: readonly string[], loadout: { designated: readonly string[]; banished: readonly string[] },
+    readonly canFuse: () => boolean = () => false) {
     this.pool = [...new Set(pool)].filter(id => !!getSkill(id) && !!ACTIVE_SKILL_SPECS[id]
       && !ACTIVE_SKILL_SPECS[id].tags.includes('basic') && !loadout.banished.includes(id));
     this.designated = loadout.designated.filter(id => this.pool.includes(id));
@@ -238,7 +274,7 @@ export class RoomTracks {
         target = index;
         break;
       }
-      row.cards.splice(target, 0, { uid: ++this.serial, kind, id: boost, name: prefix + id, level });
+      addCard(row, { uid: ++this.serial, kind, id: boost, name: prefix + id, level }, row.cards[target]);
     } else if (this.pool.includes(id) && (kind === 'skill' || kind === 'awaken')) {
       const owner = rows.find(row => row.cards.some(card => card.kind === 'skill' && card.id === id));
       const row = owner ?? rows.find(track => track.cards.length < track.capacity);
@@ -250,7 +286,7 @@ export class RoomTracks {
         row.cards[index] = { ...card, awakening: offer.awakening };
       } else if (!card) {
         const def = getSkill(id)!;
-        row.cards.push({ uid: ++this.serial, kind, id, level: 1, name: def.name, icon: def.icon });
+        addCard(row, { uid: ++this.serial, kind, id, level: 1, name: def.name, icon: def.icon });
       } else if (card.level < 5) row.cards[index] = { ...card, level: card.level + 1 };
       else return false;
     } else return false;
@@ -258,7 +294,7 @@ export class RoomTracks {
     return true;
   }
 
-  /** 放手後才套用預覽。放在空格時自動靠左補齊。 */
+  /** 放手或點選目的格後才套用預覽，保留玩家選定的空格位置。 */
   move(uid: number, row: number, index: number): boolean {
     const next = previewMove(this.rows(), uid, row, index);
     if (!next) return false;
@@ -266,23 +302,24 @@ export class RoomTracks {
     return true;
   }
 
-  /** 只有三張不同且同名同階的強化卡可以合成，成品沿用第一張的位置。 */
+  /** 只有在商品房才能合成三張不同且同名同階的強化卡，成品沿用第一張的位置。 */
   fuse(ids: readonly number[]): boolean {
+    if (!this.canFuse()) return false;
     const all = this.rows().flatMap(row => row.cards);
     const cards = ids.map(id => all.find(card => card.uid === id));
     const first = cards[0];
     if (ids.length !== 3 || new Set(ids).size !== 3 || !first || first.level >= 5 ||
       !cards.every(card => card?.kind === 'boost' && card.id === first.id && card.level === first.level)) return false;
-    this.rows.update(rows => rows.map(row => ({
-      ...row, cards: row.cards.filter(card => !ids.slice(1).includes(card.uid))
-        .map(card => card === first ? { ...card, level: first.level + 1 } : card),
-    })));
+    this.rows.update(rows => rows.map(row => withCells(trackCells(row).map(card => {
+      if (card === first) return { ...first, level: first.level + 1 };
+      return card && ids.includes(card.uid) ? undefined : card;
+    }))));
     return true;
   }
 
   /** 確認丟棄後只移除選中的一張。 */
   discard(uid: number): void {
-    this.rows.update(rows => rows.map(row => ({ ...row, cards: row.cards.filter(card => card.uid !== uid) })));
+    this.rows.update(rows => rows.map(row => withCells(trackCells(row).map(card => card?.uid === uid ? undefined : card))));
   }
 }
 

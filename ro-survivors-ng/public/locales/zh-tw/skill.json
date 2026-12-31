@@ -19,6 +19,7 @@
     "cancel": "取消",
     "move": "移動",
     "stats": "數量 {count} × {shots} 發 · 冷卻 {rate}% · 剩 {cooldown} 秒",
+    "fuseShopOnly": "僅能在商品房合成",
     "fuseHint": "點選同名同階卡合成 · 已選 {n}/3",
     "fuse": "合成至 {level} 階 · 空出 2 格",
     "learn": "學習 Lv.{level} · 自動裝入空格",

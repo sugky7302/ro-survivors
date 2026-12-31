@@ -1,0 +1,63 @@
+@let forge = smith();
+@let quote = forge.quote();
+<section aria-labelledby="room-smith-title" data-room-smith>
+  <header>
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor">
+      <path d="M2 6h6V4h14v5l-4 2h-2v3l4 3v2H6v-2l4-3v-3C6 11 3 9 2 6Z"/>
+    </svg>
+    <h3 id="room-smith-title">{{ 'battle.rooms.smith' | translate }}</h3>
+    <b class="wallet">{{ forge.wallet() }} z</b>
+  </header>
+  @if (quote) {
+    <div class="gear" role="group" [attr.aria-label]="'battle.rooms.smithSelect' | translate">
+      @for (gear of forge.items(); track gear.uid) {
+        @let name = ('equipment.' + gear.itemId + '.name') | translate;
+        <button type="button" [attr.data-smith-gear]="gear.uid" [attr.aria-pressed]="gear.uid === quote.gear.uid"
+          [title]="name" (click)="forge.select(gear.uid)">
+          <img [roItemIcon]="icon(gear.itemId)" alt="" width="32" height="32" />
+          <span>{{ name }}</span>
+          <b>+{{ gear.refine ?? 0 }}</b>
+        </button>
+      }
+    </div>
+    <div class="target">
+      <strong>{{ ('equipment.' + quote.gear.itemId + '.name') | translate }}</strong>
+      <b>+{{ quote.currentLevel }}
+        @if (quote.currentLevel < quote.maxLevel) { <span>→</span> +{{ quote.nextLevel }} }
+      </b>
+    </div>
+    @if (quote.currentLevel < quote.maxLevel) {
+      <div class="costs">
+        <div class="ore" [class.short]="quote.oreOwned < quote.oreCount" [attr.data-smith-ore]="quote.ore">
+          <img [roItemIcon]="icon(quote.ore)" width="28" height="28" alt="" />
+          <b>{{ ('equipment.' + quote.ore + '.name') | translate }} ×{{ quote.oreCount }}</b>
+          <small>{{ 'battle.rooms.smithOwned' | translate: { count: quote.oreOwned } }}</small>
+        </div>
+        <div [class.short]="forge.wallet() < quote.cost">
+          <small>{{ 'battle.rooms.smithCost' | translate }}</small>
+          <b>{{ quote.cost }} z</b>
+        </div>
+        <div>
+          <small>{{ 'battle.rooms.smithChance' | translate }}</small>
+          <b>{{ quote.successRate }}%</b>
+        </div>
+      </div>
+    }
+    <div class="feedback" role="status">
+      @if (forge.result(); as result) {
+        <b [class.failure]="!result.success" data-smith-result>
+          {{ (result.success ? 'battle.rooms.smithSuccess' : 'battle.rooms.smithFail') | translate: { level: result.level } }}
+        </b>
+      }
+      @if (quote.blocked) {
+        <span [class.short]="quote.blocked !== 'smithCap'">{{ ('battle.rooms.' + quote.blocked) | translate }}</span>
+      } @else if (quote.successRate < 100 && !forge.result()) {
+        <span>{{ 'battle.rooms.smithRisk' | translate }}</span>
+      }
+    </div>
+    <button type="button" roButton variant="primary" data-room-refine [disabled]="!!quote.blocked"
+      (click)="forge.attempt(quote)">{{ 'battle.rooms.smithRefine' | translate }}</button>
+  } @else {
+    <p>{{ 'battle.rooms.smithEmpty' | translate }}</p>
+  }
+</section>

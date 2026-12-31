@@ -1,0 +1,85 @@
+:host,.market { position:absolute; inset:0; pointer-events:none; }
+button { color:inherit; cursor:pointer; font:inherit; padding:0; background:none; border:0; pointer-events:auto; touch-action:manipulation; }
+button:focus-visible { outline:2px solid white; outline-offset:3px; }
+.npc,.practice,.ware { position:absolute; transform:translate(-50%,-50%); color:white; text-align:center; }
+.npc {
+  width:clamp(44px,calc(78 * var(--unit)),94px);
+  height:clamp(55px,calc(100 * var(--unit)),130px);
+  transform:translate(-50%,-100%);
+}
+.figure {
+  position:absolute; bottom:0; left:50%; transform-origin:bottom center; image-rendering:pixelated;
+  transform:translateX(-50%) scale(var(--sprite-scale,1)); background-repeat:no-repeat;
+  filter:drop-shadow(0 4px 3px #140e2399); pointer-events:none;
+}
+.merchant .figure { width:56px; height:97px; background-position:-400px 0; }
+.smith .figure { width:72px; height:115px; }
+.npc b,.target b,.target span,.price,.score {
+  display:block; padding:4px 8px; width:max-content; line-height:1.15; background:#10233ceb;
+  border:1px solid #afcaf7; border-radius:8px; font-size:13px; font-weight:800;
+  box-shadow:0 2px 5px #07142659; text-shadow:0 1px 2px #101b34;
+}
+.npc b { position:absolute; top:100%; left:50%; transform:translateX(-50%); }
+.npc:hover b,.npc:focus-visible b { border-color:#fff5ba; color:#ffdf7c; }
+.ware {
+  --size:clamp(25px,calc(45 * var(--unit)),54px);
+  border-radius:8px; min-width:44px; min-height:44px; z-index:2; display:grid; place-items:center;
+}
+.ware img { width:var(--size); height:var(--size); object-fit:contain; filter:drop-shadow(0 2px 3px #23172d); image-rendering:pixelated; }
+.price { position:absolute; bottom:calc(50% + var(--size)/2 + 2px); left:50%; transform:translateX(-50%); color:#9affac; border-color:#fbce6c; }
+.expensive .price { color:#ff9284; }
+.sold .price { text-decoration:line-through; color:#c5cce3; }
+.sold img { opacity:.55; }
+.ware[aria-expanded=true] img { filter:drop-shadow(0 0 5px #ffe482) drop-shadow(0 0 2px #fff); }
+.practice { transform:translate(-50%,-100%); }
+.target { display:grid; justify-items:center; align-content:start; height:clamp(53px,calc(100 * var(--unit)),126px); min-width:44px; }
+.target b { color:#ffc58c; }
+.target span { font-variant-numeric:tabular-nums; font-size:12px; }
+.score {
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  right:max(10px,env(safe-area-inset-right));
+  max-width:14vw;
+  white-space:normal;
+  min-height:44px;
+  color:white;
+  font-variant-numeric:tabular-nums;
+}
+.score strong { display:block; color:#98f0ff; margin-top:4px; }
+.offer {
+  position:absolute; z-index:4; top:max(8px,calc(var(--py) - 55px)); left:clamp(147px,var(--px),calc(100% - 147px));
+  transform:translate(-50%,-100%); width:min(278px,calc(100vw - 16px)); padding:0 12px 11px; box-sizing:border-box;
+  background:var(--paper); color:#253c65; font:700 14px/1.4 system-ui,sans-serif;
+  border:1px solid #91ace4; border-radius:14px; box-shadow:0 5px 22px #07133277;
+  pointer-events:auto; max-height:calc(var(--py) - 70px); overflow:auto; cursor:default;
+}
+header { display:flex; align-items:center; gap:9px; margin:0 -12px 9px; padding:6px 8px 6px 12px; color:white; background:var(--ro-title); }
+header div { flex:1; display:grid; }
+header img { object-fit:contain; image-rendering:pixelated; }
+header b { color:#fff3aa; }
+.close { min-width:38px; min-height:38px; font-size:23px; }
+.offer p { margin:6px 0; }
+.offer small { display:block; color:#51678c; margin-bottom:6px; }
+.offer [data-buy] { display:block; width:100%; min-height:40px; }
+.receipt { color:#19774f; }
+@media (max-width:640px), (max-height:550px) {
+  .price,.target b,.target span,.score,.npc b { font-size:11px; padding:3px 5px; }
+  .score { max-width:95px; white-space:normal; }
+  .npc b { max-width:76px; }
+  .offer { font-size:13px; }
+}
+@media (max-height:600px) {
+  .offer { top:50%; left:10px; transform:translateY(-50%); width:min(255px,31vw); max-height:calc(100dvh - 90px); }
+}
+
+@media (max-width:600px), (max-height:550px) {
+  .ware { --size:clamp(23px,calc(46 * var(--unit)),34px); }
+  .price { font-size:10px; padding:2px 4px; bottom:calc(50% + var(--size)/2); }
+  .target span { font-size:10px; }
+  .score { font-size:11px; }
+}
+
+@media (orientation:portrait), (min-aspect-ratio:1/1) and (max-aspect-ratio:6/5) {
+  .score { top:auto; bottom:calc(115px + env(safe-area-inset-bottom)); right:12px; max-width:42vw; transform:none; }
+}

@@ -10,6 +10,24 @@ export interface RoomLayout {
   readonly tileSize: number;
 }
 
+/** 商店人物與練習靶一律使用和角色移動相同的世界座標。 */
+interface ShopPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** 商店房的唯讀投影。只有玩家位於靶區時累計測試秒數與傷害，不影響遠征結算。 */
+export interface RoomShopState {
+  readonly merchant: ShopPoint;
+  readonly smith: ShopPoint;
+  readonly dummy: ShopPoint;
+  readonly radius: number;
+  readonly active: boolean;
+  readonly damage: number;
+  readonly elapsedMs: number;
+  readonly dps: number;
+}
+
 /** 提供房間 HUD 的世界座標與戰況。剩餘數量包含尚未登場的波次。 */
 export interface RoomCombatState {
   kind: 'fight' | 'pursuit' | 'boss';
@@ -21,6 +39,8 @@ export interface RoomCombatState {
   radius: number;
   cleared: boolean;
   remaining: number;
+  /** 商店為已開門的一般房，沒有正式魔物或清房獎勵。 */
+  shop?: RoomShopState;
   /** 自進入本區起已擊殺取得的角色 Base EXP。未扣除死亡損失，與局內等級經驗分開。 */
   readonly baseExpGained?: number;
   bossId?: string;
@@ -47,6 +67,8 @@ export interface RoomCombat {
   warnings: number;
   sealsLeft: number;
   freezeMs: number;
+  /** 僅演練副本持有固定靶，主場不加入假怪物。 */
+  practiceTarget?: RuntimeMonster;
   boss?: RuntimeMonster;
   jumping?: RuntimeMonster;
   elevation?: number;

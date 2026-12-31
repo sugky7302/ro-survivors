@@ -8,11 +8,11 @@ import { RoomTracksComponent } from './room-tracks';
 useLocaleFixtures();
 
 /** 以單張技能開啟面板，確認組件操作不會重建遠征模型。 */
-function panel() {
+function panel(canFuse?: () => boolean) {
   TestBed.configureTestingModule({
     imports: [RoomTracksComponent],
   });
-  const model = new RoomTracks(['coldbolt'], { designated: [], banished: [] });
+  const model = new RoomTracks(['coldbolt'], { designated: [], banished: [] }, canFuse);
   model.take(model.offers('skill')[0]);
   const fixture = TestBed.createComponent(RoomTracksComponent);
   fixture.componentRef.setInput('tracks', model);
@@ -48,6 +48,82 @@ describe('房間技能拖曳', () => {
     root.querySelector<HTMLButtonElement>('[data-equipped="fire_wall"]')!.click();
     fixture.detectChanges();
     expect(root.querySelector('[data-track-index="3"][aria-pressed="true"]')).toBeTruthy();
+  });
+
+  it.each(['0', 'new'])('點選移動可把單張技能放進擴充的 %s 最後一格', kind => {
+    const { model, fixture, root, cells, change } = panel();
+    model.take(model.offers('expand').find(offer => offer.id === kind)!);
+    fixture.detectChanges();
+    const selector = kind === '0' ? '[data-track-row="0"][data-track-index="3"]' : '[data-track-row="2"][data-track-index="1"]';
+    const target = root.querySelector<HTMLButtonElement>(selector)!;
+    cells[0].click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.actions button')!.click();
+    fixture.detectChanges();
+    target.click();
+    fixture.detectChanges();
+    expect(target.classList.contains('free')).toBe(false);
+    expect(cells[0].classList.contains('free')).toBe(true);
+    expect(change).toHaveBeenCalledTimes(1);
+    target.click();
+    fixture.detectChanges();
+    expect(target.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it.each(['0', 'new'])('從第一格拖進擴充的 %s 末格，放手前後指向同一位置', kind => {
+    const { model, fixture, root, cells, change } = panel();
+    model.take(model.offers('expand').find(offer => offer.id === kind)!);
+    fixture.detectChanges();
+    const selector = kind === '0' ? '[data-track-row="0"][data-track-index="3"]' : '[data-track-row="2"][data-track-index="1"]';
+    const target = root.querySelector<HTMLButtonElement>(selector)!;
+    const original = Object.getOwnPropertyDescriptor(document, 'elementFromPoint');
+    try {
+      Object.defineProperty(document, 'elementFromPoint', { value: () => target, configurable: true });
+      const event = { pointerId: 1, pointerType: 'mouse', bubbles: true };
+      cells[0].setPointerCapture = vi.fn();
+      cells[0].dispatchEvent(new PointerEvent('pointerdown', event));
+      cells[0].dispatchEvent(new PointerEvent('pointermove', { ...event, clientX: 90 }));
+      fixture.detectChanges();
+      expect(root.querySelector('.drop-target') === target).toBe(true);
+      cells[0].dispatchEvent(new PointerEvent('pointerup', { ...event, clientX: 90 }));
+      fixture.detectChanges();
+      expect(target.classList.contains('free')).toBe(false);
+      expect(change).toHaveBeenCalledTimes(1);
+    } finally {
+      if (original) Object.defineProperty(document, 'elementFromPoint', original);
+      else Reflect.deleteProperty(document, 'elementFromPoint');
+    }
+  });
+
+  it('點選和拖曳已佔用格都只交換兩張，其他位置不動', () => {
+    const { model, fixture, root, cells, change } = panel();
+    const offer = { kind: 'boost', id: 'quick', name: 'skill.roomTracks.quick', description: 'skill.roomTracks.quickInfo', params: {} } as const;
+    for (let i = 0; i < 3; i++) model.take(offer);
+    fixture.detectChanges();
+    cells[2].click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.actions button')!.click();
+    fixture.detectChanges();
+    cells[3].click();
+    fixture.detectChanges();
+    expect(model.rows()[0].cards.map(card => card.uid)).toEqual([2, 3, 4]);
+    expect(model.rows()[1].cards.map(card => card.uid)).toEqual([1]);
+    const original = Object.getOwnPropertyDescriptor(document, 'elementFromPoint');
+    try {
+      Object.defineProperty(document, 'elementFromPoint', { value: () => cells[3], configurable: true });
+      cells[0].setPointerCapture = vi.fn();
+      const event = { pointerId: 1, pointerType: 'mouse', bubbles: true };
+      cells[0].dispatchEvent(new PointerEvent('pointerdown', event));
+      cells[0].dispatchEvent(new PointerEvent('pointerup', { ...event, clientX: 90 }));
+      fixture.detectChanges();
+      expect(model.rows()[0].cards.map(card => card.uid)).toEqual([1, 3, 4]);
+      expect(model.rows()[1].cards.map(card => card.uid)).toEqual([2]);
+      expect(model.rows()[2].cards).toHaveLength(0);
+      expect(change).toHaveBeenCalledTimes(2);
+    } finally {
+      if (original) Object.defineProperty(document, 'elementFromPoint', original);
+      else Reflect.deleteProperty(document, 'elementFromPoint');
+    }
   });
 
   it('觸控長按時可持續更新冷卻，預覽不改規則，取消不送出，放手只送一次', () => {
@@ -116,7 +192,7 @@ describe('房間技能拖曳', () => {
     }
   });
 
-  it('拖過空格只標出靠左收攏後的落點。指標移出面板才放開時不提交', () => {
+  it('拖過空格標出指標所在的實際格位。指標移出面板才放開時不提交', () => {
     const { model, fixture, root, change, cells } = panel();
     const doc = root.ownerDocument;
     const original = Object.getOwnPropertyDescriptor(doc, 'elementFromPoint');
@@ -129,7 +205,7 @@ describe('房間技能拖曳', () => {
       cells[0].dispatchEvent(new PointerEvent('pointermove', { ...event, clientY: 120 }));
       fixture.detectChanges();
       const lifted = root.querySelector<HTMLElement>('.dragging')!;
-      expect(root.querySelector('.drop-target')).toBe(cells[3]);
+      expect(root.querySelector('.drop-target')).toBe(cells[5]);
       const before = lifted.style.transform;
       cells[0].dispatchEvent(new PointerEvent('pointermove', { ...event, clientY: 130 }));
       fixture.detectChanges();
@@ -295,4 +371,49 @@ describe('軌道沿用戰鬥技能提示', () => {
     cells[7].click();
     expect(document.querySelector('ro-skill-tooltip')).toBeNull();
   });
+});
+
+
+it('商品房外只能選一張強化卡，離店後立即清除合成選取', async () => {
+  let inShop = false;
+  const { model, fixture, root, cells, change } = panel(() => inShop);
+  const i18n = TestBed.inject(TranslateService);
+  await i18n.setLocale('zh-TW');
+  await i18n.preloadDomains(['skill', 'battle']);
+  const offer = { kind: 'boost', id: 'quick', name: 'skill.roomTracks.quick', description: 'skill.roomTracks.quickInfo', params: {} } as const;
+  for (let i = 0; i < 3; i++) expect(model.take(offer)).toBe(true);
+  fixture.detectChanges();
+  /** 選取三張同階強化。第一軌最後一格仍是原有技能。 */
+  const selectBoosts = () => {
+    for (const index of [0, 1, 3]) {
+      cells[index].click();
+      fixture.detectChanges();
+    }
+  };
+  selectBoosts();
+  expect(root.querySelectorAll('[aria-pressed=true]')).toHaveLength(1);
+  expect(root.querySelector('footer')?.textContent).toContain('僅能在商品房合成');
+  expect(root.querySelectorAll('.actions button')).toHaveLength(3);
+  cells[3].click();
+  inShop = true;
+  fixture.componentRef.setInput('canFuse', true);
+  fixture.detectChanges();
+  selectBoosts();
+  expect(root.querySelectorAll('[aria-pressed=true]')).toHaveLength(3);
+  const fuse = root.querySelector<HTMLButtonElement>('.actions button')!;
+  expect(fuse.textContent).toContain('合成');
+  inShop = false;
+  fixture.componentRef.setInput('canFuse', false);
+  fixture.detectChanges();
+  expect(root.querySelectorAll('[aria-pressed=true]')).toHaveLength(0);
+  fuse.click();
+  expect(change).not.toHaveBeenCalled();
+  inShop = true;
+  fixture.componentRef.setInput('canFuse', true);
+  fixture.detectChanges();
+  selectBoosts();
+  root.querySelector<HTMLButtonElement>('.actions button')!.click();
+  fixture.detectChanges();
+  expect(change).toHaveBeenCalledTimes(1);
+  expect(model.rows()[0].cards[0].level).toBe(2);
 });

@@ -1,6 +1,7 @@
 import { hasWalkableLine, sweepGroundMotion } from '@engine';
 import { MonsterChaseNavigation } from '../spawning/monster-chase-navigation';
-import { buildRoomLayout, roomBounds } from './room-layout';
+import { buildRoomLayout, roomBounds, shopLayout } from './room-layout';
+import { RoomPractice, roomPractices } from './room-practice';
 import { createRuntimeMonster, type RuntimeMonster } from '../spawning/wave-spawner';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import type { BattleState } from './battle-state';
@@ -98,20 +99,22 @@ function spawnPack(host: RoomHost, room: RoomCombat): void {
 /** 由初始化或已驗證的過門請求建立房間。保留角色、軌道、傷勢與累計戰利品。 */
 export function startRoom(
   host: RoomHost, kind: RoomCombatState['kind'], index: number, threat: number, doorCount = 3,
+  practice?: () => BattleSimulationContext,
 ): void {
   const cave = host.waveState.script.stageId === 'payon_cave';
-  const layout = buildRoomLayout(cave ? 'cave' : 'field', kind, index, kind === 'boss' ? 1 : doorCount);
+  const theme = cave ? 'cave' : 'field';
+  const layout = practice ? shopLayout(theme, doorCount) : buildRoomLayout(theme, kind, index, kind === 'boss' ? 1 : doorCount);
   host.mapBounds = roomBounds(layout);
   // 流場和視線快取都以舊房的遮罩為準。重建後，上一房的繞路不會影響新怪物。
   host.monsterNavigation = new MonsterChaseNavigation(host.mapBounds);
   const { spawnX: centerX, spawnY: centerY } = host.mapBounds;
   host.playerX = centerX;
-  host.playerY = centerY;
+  host.playerY = centerY + (practice ? layout.tileSize * 2.6 : 0);
   host.playerVx = host.playerVy = 0;
   host.moving = false;
   if (host.battlePet) {
     host.battlePet.x = centerX;
-    host.battlePet.y = centerY;
+    host.battlePet.y = host.playerY;
     host.battlePet.moving = false;
   }
   const count = kind === 'pursuit' ? 3 + threat : 2 + roomGrowth(index);
@@ -126,6 +129,14 @@ export function startRoom(
     warnings: 0, sealsLeft: kind === 'boss' ? 10 : 2, freezeMs: 0,
   };
   host.roomCombat = room;
+  if (practice) {
+    view.cleared = true;
+    view.remaining = room.packsLeft = 0;
+    const practiceSession = new RoomPractice(view, practice);
+    roomPractices.set(room, practiceSession);
+    view.shop = practiceSession.view;
+    return;
+  }
   if (kind === 'boss') {
     view.bossId = cave ? 'moonlight' : 'mastering';
     room.boss = spawnEnemy(host, room, view.bossId, nearby(host, 0, 185));
@@ -139,10 +150,22 @@ export function startRoom(
 export function enterRoom(
   this: RoomHost & Pick<BattleSimulationContext, 'getState' | 'dead' | 'summary'>,
   kind: RoomCombatState['kind'], index: number, threat: number, doorCount?: number,
+  practice?: () => BattleSimulationContext,
 ): BattleState {
   const view = this.roomCombat?.view;
   if (view?.cleared && view.kind !== 'boss' && !this.dead && !this.summary) {
-    startRoom(this, kind, index, threat, doorCount);
+    startRoom(this, kind, index, threat, doorCount, kind === 'fight' ? practice : undefined);
+  }
+  return this.getState();
+}
+
+/** 重設當前商店的測試數字，未進入商店時不改動正式戰況。 */
+export function resetRoomDummy(this: Pick<BattleSimulationContext, 'roomCombat' | 'getState'>): BattleState {
+  const room = this.roomCombat;
+  const practice = room && roomPractices.get(room);
+  if (room && practice) {
+    practice.reset();
+    room.view.shop = practice.view;
   }
   return this.getState();
 }

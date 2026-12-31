@@ -128,3 +128,17 @@
   .guidance { bottom:calc(105px + env(safe-area-inset-bottom)); left:10px; max-width:33%; transform:none; padding:4px 6px; }
   .guidance strong { display:none; }
 }
+
+.market .tag {
+  position:absolute;
+  bottom:calc(100% + max(4px, 16 * var(--unit)));
+  padding:3px 6px;
+  width:max-content;
+  font-size:12px;
+}
+.market .door { min-height:44px; }
+.market .side small { font-size:11px; }
+@media(max-height:550px) {
+  .market .tag { bottom:100%; padding:2px 4px; font-size:11px; }
+  .market .tag small { display:none; }
+}

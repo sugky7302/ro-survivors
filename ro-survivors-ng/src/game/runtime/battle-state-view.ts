@@ -22,6 +22,7 @@ import { GUNPOWDER_BASH_TRIAL_MS } from '../talents/gunpowder-bash';
 import { VENDING_LANDING_MS } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
 import type { BattleState } from './battle-state';
+import { roomPractices } from './room-practice';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStateView = Pick<BattleSimulationContext,
@@ -54,6 +55,9 @@ export function getState(this: BattleStateView): BattleState {
 
   const ironwallShield = (this.config.knightTalentTrial === 'ironwall' || hasOfficialTalent(this.config.expeditionPlan, IRONWALL_BASH.id))
     ? this.config.expeditionPlan?.ironwall?.capacity : undefined;
+  // 打靶時只借用練習副本的外觀、技能計時與特效，正式血量及所有戰績仍來自遠征。
+  const practice = this.roomCombat?.view.shop && roomPractices.get(this.roomCombat);
+  const display = practice?.preview ?? this;
   const player: BattlePlayerState = {
     characterId: this.config.character.id,
     name: this.config.character.name,
@@ -70,8 +74,8 @@ export function getState(this: BattleStateView): BattleState {
     y: this.playerY,
     vx: this.playerVx,
     vy: this.playerVy,
-    facingX: this.facingX,
-    facingY: this.facingY,
+    facingX: display.facingX,
+    facingY: display.facingY,
     radius: PLAYER_COLLISION_RADIUS,
     hp: Math.max(0, Math.round(this.hp)),
     maxHp: this.stats.maxHp,
@@ -86,17 +90,17 @@ export function getState(this: BattleStateView): BattleState {
     bankMode: this.isBankMode(),
     invulnMs: Math.round(this.invulnMs),
     hitFlashMs: Math.round(this.hitFlashMs),
-    attackAnimMs: Math.round(this.attackAnimMs),
-    castAnimMs: Math.round(this.castAnimMs),
-    castElement: this.castElement,
+    attackAnimMs: Math.round(display.attackAnimMs),
+    castAnimMs: Math.round(display.castAnimMs),
+    castElement: display.castElement,
     moving: this.moving,
     dead: this.dead,
     revivesLeft: Math.max(0, this.stats.revives - this.revivesUsed),
     revivesUsed: this.revivesUsed,
     stats: this.stats,
-    skills: this.skills.map((slot) => {
+    skills: display.skills.map((slot) => {
       const gearLevel = this.derived.skillLevelSources?.[slot.id]
-        ? sharedSkillUpgrades(slot, this.skills, this.derived).gearLevel : undefined;
+        ? sharedSkillUpgrades(slot, display.skills, this.derived).gearLevel : undefined;
       const skill = toPublicSkillSlot(slot, gearLevel);
       if (!this.roomCombat || slot.isBasic) return skill;
       // 三段計時在首次步進才建立。新學技能會直接進入詠唱，不能把建槽的暫存值顯示為冷卻。
@@ -216,7 +220,7 @@ export function getState(this: BattleStateView): BattleState {
       const attack = this.bossAttacks.view(monster, this.elapsedMs);
       return attack ? { ...state, ...attack } : state;
     }),
-    projectiles: this.projectiles.map(
+    projectiles: display.projectiles.map(
       (p): BattleProjectileState => ({
         id: p.id,
         skillId: p.skillId,
@@ -235,7 +239,7 @@ export function getState(this: BattleStateView): BattleState {
         returning: p.returning,
       }),
     ),
-    zones: this.zones.map(
+    zones: display.zones.map(
       (z): BattleZoneState => ({
         id: z.id,
         skillId: z.skillId,

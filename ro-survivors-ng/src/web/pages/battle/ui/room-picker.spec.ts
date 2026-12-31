@@ -13,16 +13,16 @@ async function openReward(reward: RoomReward, choices?: readonly RoomChoice[]) {
   TestBed.configureTestingModule({ imports: [RoomOverlayComponent] });
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('zh-TW');
-  await i18n.preloadDomains(['skill', 'equipment', 'battle', 'hud', 'talent']);
+  await i18n.preloadDomains(['skill', 'equipment', 'battle', 'hud', 'talent', 'stage']);
   const run = new RoomExpedition(['coldbolt', 'firebolt', 'fire_wall'], { designated: ['coldbolt'], banished: [] });
   const roomCombat = {
     kind: 'fight', index: 0, centerX: 320, centerY: 320, cleared: true, remaining: 0, radius: 256,
     layout: { theme: 'field', tileSize: 64, rows: ['#D#D#D#', '#.....#', '#.....#', '#.....#', '###E###'] },
   } as const;
-  // 靠近門廳時落箱。等落地後由遠征自動開箱。
+  // 依實際落點移動，等本房寶箱落地後再拾取。
   for (const elapsedMs of [0, 400]) {
     run.observe({
-      roomCombat, phase: 'running', player: { x: 320, y: 320 }, loot: { zeny: 0 }, wave: { elapsedMs },
+      roomCombat, phase: 'running', player: elapsedMs ? run.chest : { x: 320, y: 320 }, loot: { zeny: 0 }, wave: { elapsedMs },
     } as unknown as BattleState);
   }
   expect(run.screen()).toBe('choose');
@@ -91,6 +91,14 @@ describe('房間獎勵沿用升級選單', () => {
     const { root, fixture, run, next } = await openReward('material', choices);
     vi.advanceTimersByTime(500);
     fixture.detectChanges();
+    for (const [id, effect] of [['str', '近戰物理攻擊'], ['dex', '遠程物理攻擊'], ['int', '魔法攻擊']]) {
+      const card = root.querySelector<HTMLElement>(`.pk-card[data-choice="${id}"]`)!;
+      expect(card.querySelector('.pk-sub')?.textContent).toContain('取得 2 個詞綴碎片與 2 個鋁');
+      const details = card.querySelector('.pk-details')!.textContent;
+      expect(details).toContain('鑄造 T1 詞綴並穿戴後');
+      expect(details).toContain(id.toUpperCase() + ' +1～2');
+      expect(details).toContain(effect);
+    }
     root.querySelector<HTMLButtonElement>('.pk-card[data-choice="dex"]')!.click();
     expect(run.prizes).toEqual([choices[1]]);
     expect(next).not.toHaveBeenCalled();

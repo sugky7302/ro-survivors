@@ -46,7 +46,7 @@ function buildRoute(area: 0 | 1): readonly RouteNode[] {
 export const ROOM_ROUTES = [buildRoute(0), buildRoute(1)] as const;
 
 /** 一般路線可走向相鄰兩房或付費房。付費房下一層可接回主線。王房只留單一門。 */
-export function routeDoors(area: 0 | 1, id: number, chestDepth?: number): readonly RouteNode[] {
+export function routeDoors(area: 0 | 1, id: number, chestDepth?: number, shopRoll = 0): readonly RouteNode[] {
   const map = ROOM_ROUTES[area];
   const from = map.find(node => node.id === id);
   if (!from || from.boss) return [];
@@ -55,7 +55,10 @@ export function routeDoors(area: 0 | 1, id: number, chestDepth?: number): readon
   const main = layer.filter(node => node.reward !== 'shop').sort((a, b) => a.lane - b.lane);
   const paid = layer.find(node => node.reward === 'shop')!;
   // 由中線出發時偏向輪流開放的兩側，讓每一條免費路線都可達。
-  const preferLeft = from.lane === 0 ? from.depth % 2 === 0 : from.lane < 0;
+  const preferLeft = from.reward === 'shop' ? shopRoll >= .5 : from.lane === 0 ? from.depth % 2 === 0 : from.lane < 0;
   const options = preferLeft ? main.slice(0, 2) : main.slice(-2);
-  return [...options, paid.depth === chestDepth ? { ...paid, reward: 'chest' } : paid];
+  const doors: RouteNode[] = [...options, paid.depth === chestDepth ? { ...paid, reward: 'chest' } : paid];
+  // 進店時才抽一次，畫面更新和反覆開地圖都不會重新洗牌。
+  const shift = from.reward === 'shop' ? Math.floor(shopRoll * doors.length) : 0;
+  return [...doors.slice(shift), ...doors.slice(0, shift)];
 }

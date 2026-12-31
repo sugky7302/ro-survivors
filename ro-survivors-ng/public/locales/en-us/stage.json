@@ -319,7 +319,16 @@
       "summon": "Summon damage",
       "healing": "Healing",
       "attackRate": "Attack speed",
-      "echoRate": "Echo"
+      "echoRate": "Echo",
+      "effects": {
+        "str": "Craft a T1 affix and equip the gear for +{0}–{1} STR and higher melee physical attack.",
+        "dex": "A T1 affix grants +{0}–{1} DEX when equipped, increasing ranged physical attack and shortening variable cast time.",
+        "int": "A T1 affix grants +{0}–{1} INT when equipped, raising magic attack and defense and shortening variable cast time.",
+        "agi": "A T1 affix grants +{0}–{1} AGI when equipped, raising basic attack speed and evasion.",
+        "vit": "A T1 affix grants +{0}–{1} VIT when equipped, increasing max HP and potion healing.",
+        "luk": "A T1 affix grants +{0}–{1} LUK when equipped, raising critical chance, Zeny gains and item discovery.",
+        "other": "Equipping gear with a T1 affix grants +{0}–{1}{unit} {stat}."
+      }
     },
     "craft": "Used for: {use}",
     "useRefine": "blacksmith refining",

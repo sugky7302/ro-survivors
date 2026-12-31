@@ -1,5 +1,6 @@
+import { roomPractices } from './room-practice';
 import { advanceRoom, checkRoomClear } from './room-combat';
-import { tickRoomTracks } from './room-tracks';
+import { interruptRoomCasts, tickRoomTracks } from './room-tracks';
 import { demonstrateKnightTalent } from './battle-knight-trial';
 import { advanceWizardTalent } from './battle-wizard-talents';
 import { FIELD_DEADLINE_MS } from '../stages/first-expedition';
@@ -34,7 +35,7 @@ import type { BattleSimulationContext } from './battle-simulation-context';
 /** 本模組需要的單局狀態與回呼。 */
 type BattleStep = AssassinBattleHost & Pick<BattleSimulationContext,
   | 'roomCombat' | 'zones' | 'skillDash' | 'vendingMachines' | 'moving' | 'playerVx' | 'playerVy'
-  | 'findEnemiesInRadius' | 'findSkillEnemyById' | 'dealSkillDamage'
+  | 'canTargetMonster' | 'findEnemiesInRadius' | 'findSkillEnemyById' | 'dealSkillDamage'
   | 'training' | 'monstersById' | 'addMonster' | 'addOrRefreshBuff' | 'applyBleedHeal' | 'applyPlayerExpandedStatus' | 'applyRawDamageToMonster'
   | 'atomHost' | 'attackAnimMs' | 'bankedChestCosts' | 'bankedLevels' | 'battlePet' | 'bossAttacks'
   | 'buffs' | 'buildSkillHost' | 'buildTalentHookHost' | 'canCollectMeat' | 'castAnimMs' | 'castElement'
@@ -87,6 +88,18 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     if (this.deathTimerMs <= 0) {
       this.finishBattle(false, false);
     }
+    return;
+  }
+
+  const store = this.roomCombat;
+  const practice = store?.view.shop && roomPractices.get(store);
+  if (store && practice) {
+    // 商店只允許行走與隔離練習。保留遠征的冷卻、增益、靜止時間及生命，不讓停留時間換取戰力。
+    const still = this.stillTimeSec;
+    this.updatePlayerMovement(clampedDtSec, input, this.getBuffSnapshot());
+    this.stillTimeSec = still;
+    practice.advance(this, clampedDtMs);
+    store.view.shop = practice.view;
     return;
   }
 
@@ -154,15 +167,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   if (clearedRoom) {
     this.updatePlayerMovement(clampedDtSec, input, buffSnap);
     const skillHost = this.buildSkillHost(buffSnap);
-    for (const slot of this.skills) {
-      // 沉默仍會普攻，因此普攻只扣除剩餘動作時間。
-      if (slot.isBasic) {
-        slot.cooldownMs = Math.max(0, slot.cooldownMs - clampedDtMs);
-        if (slot.phases) slot.phases.actionMs = slot.cooldownMs;
-      } else {
-        tickSkillSlot(slot, clampedDtMs, skillHost, 'silenced');
-      }
-    }
+    tickRoomTracks(this.skills, clampedDtMs, skillHost, 'silenced', () => false);
     if (this.battlePet) {
       updateBattlePet(this.battlePet, {
         x: this.playerX, y: this.playerY, facingX: this.facingX, facingY: this.facingY,
@@ -189,6 +194,8 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   // 6. 連擊倒數
 
   // 7. 推進全技能冷卻／詠唱／釋放（硬控中完全無法施放與普攻；沉默僅保留基本攻擊）
+  /** 本步和延遲觸發都讀取當前怪物，排除尚未離開陣列的死怪與暫時不可攻擊的目標。 */
+  const hasEnemy = () => this.monsters.some(monster => monster.hp > 0 && this.canTargetMonster(monster));
   runTickHooks(this.buildTalentHookHost(buffSnap), clampedDtSec);
   if (!playerStatusMods?.incapacitated) {
     const skillHost = this.buildSkillHost(buffSnap);
@@ -196,7 +203,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     if (this.assassinTrial) tickAssassinTrial(this, skillHost, !!playerStatusMods?.cannotCastSkills);
     const mode = playerStatusMods?.cannotCastSkills ? 'silenced' : 'normal';
     if (this.roomCombat) {
-      tickRoomTracks(this.skills, clampedDtMs, skillHost, mode);
+      tickRoomTracks(this.skills, clampedDtMs, skillHost, mode, hasEnemy);
     } else {
       for (const slot of this.skills) tickSkillSlot(slot, clampedDtMs, skillHost, mode);
     }
@@ -205,7 +212,9 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   // 8. 推進波次、頭目、精英、獸潮、MVP 狂暴與 Tier 3（無盡之塔由樓層系統接管）
   const encounter = stageRegistry.resolve(this.waveState.script.stageId)?.encounter;
   if (this.roomCombat) {
-    advanceRoom(this, this.roomCombat, clampedDtMs);
+    // 補怪可能在上一次出手的同一步發生，必須先取消尚未完成的起手。
+    if (!hasEnemy()) interruptRoomCasts(this.skills);
+    if (!this.roomCombat.practiceTarget) advanceRoom(this, this.roomCombat, clampedDtMs);
     if (this.dead) return;
   } else if (this.endless) {
     this.tickEndless(clampedDtMs, clampedDtSec);
@@ -321,7 +330,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   // 同步驟共用落點，但每隻怪仍須確認前一擊是否已擊破分身。
   const image = this.mirrorImage;
   const mirrorTarget = image && { x: image.x, y: image.y, speed: 1, mirror: image };
-  if (!this.training || this.training.activeCombat) updateMonstersMovementAndAttacks(this.monsters, {
+  if (!this.roomCombat?.practiceTarget && (!this.training || this.training.activeCombat)) updateMonstersMovementAndAttacks(this.monsters, {
     dtSec: clampedDtSec,
     dtMs: clampedDtMs,
     playerX: this.playerX,
@@ -464,7 +473,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   });
 
   // 10b. 卵孵化、自爆引信
-  if (!this.training || this.training.activeCombat) this.updateMonsterBehaviors();
+  if (!this.roomCombat?.practiceTarget && (!this.training || this.training.activeCombat)) this.updateMonsterBehaviors();
 
   // 11. 推進投射物與碰撞判定
   this.updateProjectiles(clampedDtSec, clampedDtMs, firstNewProjectileId);
@@ -507,6 +516,8 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
 
   // 15. 檢查勝利條件（排程頭目全數登場且場上無存活頭目 → 進入 15 秒拾取寬限 → victory）
   if (this.roomCombat) {
+    // 本步後半段的投射物或持續傷害也可能擊殺末隻魔物。
+    if (!this.monsters.length) interruptRoomCasts(this.skills);
     checkRoomClear(this, this.roomCombat);
     return;
   }

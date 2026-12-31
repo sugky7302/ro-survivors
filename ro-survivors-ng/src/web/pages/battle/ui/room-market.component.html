@@ -1,0 +1,70 @@
+@let trip = run();
+@let shop = room().shop;
+@let index = selected();
+@if (view(); as pos) {
+  @if (shop) {
+    <div class="market" [style.--sprite-scale]="spriteScale()" [style.--unit]="pos.scale + 'px'">
+      <button class="npc merchant" type="button" data-vendor [style.left.px]="pos.merchant.x" [style.top.px]="pos.merchant.y"
+        (click)="selected.set(0)">
+        <span class="figure" [style.background-image]="vendor"></span>
+        <b>{{ 'battle.rooms.vendor' | translate }}</b>
+      </button>
+      <button class="npc smith" type="button" data-smith [style.left.px]="pos.smith.x" [style.top.px]="pos.smith.y"
+        (click)="selected.set(null); action.emit('smith')">
+        <span class="figure" [style.background-image]="smith"></span>
+        <b>{{ 'battle.rooms.smith' | translate }}</b>
+      </button>
+      <div class="practice" [style.left.px]="pos.target.x" [style.top.px]="pos.target.y">
+        <button type="button" class="target" data-dummy [attr.aria-pressed]="shop.active"
+          (click)="selected.set(null); action.emit('dummy')">
+          <b>{{ (shop.active ? 'battle.rooms.stopPractice' : 'battle.rooms.dummy') | translate }}</b>
+          <span>DPS {{ shop.dps }}</span>
+        </button>
+      </div>
+      @if (shop.active || shop.damage) {
+        <button type="button" class="score" data-reset-dummy (click)="action.emit('reset')">
+            {{ 'battle.rooms.practiceDamage' | translate: { n: shop.damage } }} · {{ (shop.elapsedMs / 1000).toFixed(1) }} s
+            <strong>↻ {{ 'battle.rooms.resetScore' | translate }}</strong>
+        </button>
+      }
+      @for (product of products(); track product.choice; let i = $index) {
+        @let choice = product.choice;
+        @let point = pos.goods[i];
+        <button type="button" class="ware" [class.expensive]="trip.wallet() < choice.cost" [class.sold]="!!trip.picked()"
+          [style.left.px]="point.x" [style.top.px]="point.y" [attr.data-product]="i"
+          [attr.aria-label]="(product.name | translate) + ' ' + choice.cost + ' z'"
+          [attr.aria-expanded]="index === i" (pointerenter)="preview($event,i)" (focus)="selected.set(i)" (click)="selected.set(i)">
+          <b class="price">{{ choice.cost }} z</b>
+          <img [roItemIcon]="product.icon" alt="" draggable="false" />
+        </button>
+      }
+      @if (index !== null && products()[index]; as item) {
+        @let choice = item.choice;
+        <section class="offer" role="region" [attr.aria-label]="item.name | translate" data-offer
+          [style.--px]="pos.goods[index!].x + 'px'" [style.--py]="pos.goods[index!].y + 'px'">
+          <header>
+            <img [roItemIcon]="item.icon" alt="" width="34" height="34" />
+            <div><strong>{{ item.name | translate: choice.offer?.params }}</strong>
+              <b>{{ choice.cost }} z</b>
+            </div>
+            <button type="button" class="close" data-close-offer [attr.aria-label]="'battle.rooms.close' | translate"
+              (click)="selected.set(null)">×</button>
+          </header>
+          <p>{{ item.description | translate: choice.offer?.params }}</p>
+          @if (choice.offer?.kind === 'skill') {
+            <small>{{ choice.offer!.description | translate: choice.offer!.params }}</small>
+          }
+          @if (trip.picked()) {
+            <strong class="receipt">{{ (trip.picked() === choice ? 'battle.rooms.received' : 'battle.rooms.sold') | translate }}</strong>
+          } @else {
+            @if (trip.full()) { <p>{{ 'battle.rooms.full' | translate }}</p> }
+            <button roButton variant="primary" type="button" [disabled]="trip.wallet() < choice.cost"
+              data-buy (click)="buy.emit(choice)">
+              {{ (trip.wallet() < choice.cost ? 'battle.rooms.smithGold' : 'battle.rooms.buy') | translate }} · {{ choice.cost }} z
+            </button>
+          }
+        </section>
+      }
+    </div>
+  }
+}

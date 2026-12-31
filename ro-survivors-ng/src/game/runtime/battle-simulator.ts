@@ -2,7 +2,7 @@ import type { SkillAtomImpactHost } from '../skills/skill-atom-types';
 import type { BattleSimulator } from './simulator';
 import { BattleRuntimeState } from './battle-runtime-state';
 import type { BattleSimulationContext } from './battle-simulation-context';
-import { enterRoom, finishRooms, useRoomItem } from './room-combat';
+import { enterRoom, finishRooms, resetRoomDummy, useRoomItem } from './room-combat';
 import { setRoomTracks } from './room-tracks';
 import { init } from './battle-initialization';
 import { step, stepIntermediate, flushScheduledActions } from './battle-step';
@@ -204,7 +204,12 @@ export class DefaultBattleSimulator extends BattleRuntimeState implements Battle
     damageArea: (source, x, y, radius, options) => this.damageSkillAtomArea(source, x, y, radius, options),
   };
   init = init;
-  enterRoom = enterRoom;
+  /** 清房後才切換地圖。商店在進入練習區時另外建立場次，不能共用遠征的亂數和計時。 */
+  enterRoom(kind: 'fight' | 'pursuit' | 'boss', index: number, threat: number, doorCount?: number,
+    options?: { readonly shop?: boolean }) {
+    return enterRoom.call(this, kind, index, threat, doorCount, options?.shop ? () => new DefaultBattleSimulator() : undefined);
+  }
+  resetRoomDummy = resetRoomDummy;
   finishRooms = finishRooms;
   useRoomItem = useRoomItem;
   setRoomTracks = setRoomTracks;

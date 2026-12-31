@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { RoomTracks, previewMove, resolveTrackSkill, type RoomBoost, type RoomCard, type RoomTrackOffer } from './room-tracks';
+import { RoomExpedition } from './room-expedition';
+import { RoomTracks, trackCells, previewMove, resolveTrackSkill, type RoomBoost, type RoomCard, type RoomTrackOffer } from './room-tracks';
 
 /** 建立指定順序固定的法師技能池，保留一招放逐技能。 */
-function tracks(): RoomTracks {
+function tracks(canFuse?: () => boolean): RoomTracks {
   return new RoomTracks(['coldbolt', 'firebolt', 'lightning', 'fire_wall', 'napalm'], {
     designated: ['coldbolt', 'lightning'], banished: ['firebolt'],
-  });
+  }, canFuse);
 }
 
 /** 模擬已由商品房抽出的特定強化。 */
@@ -56,7 +57,7 @@ describe('房間技能軌道', () => {
   });
 
   it('三張同名同階才可合成，錯誤選取不消耗任何卡片', () => {
-    const model = tracks();
+    const model = tracks(() => true);
     for (let i = 0; i < 5; i++) model.take(boost('burst'));
     model.take(boost('quick'));
     expect(model.fuse([1, 2, 6])).toBe(false);
@@ -65,6 +66,69 @@ describe('房間技能軌道', () => {
     expect(model.fuse([1, 4, 5])).toBe(false);
     expect(model.rows().flatMap(row => row.cards.map(card => card.uid))).toEqual([1, 4, 5, 6]);
     expect(model.rows()[0].cards[0].level).toBe(2);
+  });
+
+  it('預設不開放合成，離店後直接呼叫模型也不得消耗三張卡片', () => {
+    let inside = true;
+    const model = tracks(() => inside);
+    const outside = tracks();
+    for (let i = 0; i < 3; i++) {
+      model.take(boost('quick'));
+      outside.take(boost('quick'));
+    }
+    expect(outside.fuse([1, 2, 3])).toBe(false);
+    inside = false;
+    expect(model.fuse([1, 2, 3])).toBe(false);
+    expect(model.rows()[0].cards).toHaveLength(3);
+  });
+
+  it.each(['0', 'new'])('跨區後擴充 %s 的最後一格保留原卡，升級和加入其他卡也不會收攏', id => {
+    const run = new RoomExpedition(['coldbolt', 'firebolt'], { designated: ['coldbolt'], banished: [] });
+    const model = run.tracks;
+    const first = model.offers('skill')[0];
+    model.take(first);
+    model.take(model.offers('expand').find(offer => offer.id === id)!);
+    const row = id === '0' ? 0 : 2;
+    const column = model.rows()[row].capacity - 1;
+    expect(model.move(1, row, column)).toBe(true);
+    expect(trackCells(model.rows()[row])[column]?.id).toBe('coldbolt');
+    expect(trackCells(model.rows()[0])[0]).toBeUndefined();
+    run.screen.set('summary');
+    run.history.set([{ stage: 'prontera', victory: true, exp: 0, gold: 0, gear: 0, cards: 0, kills: 0, shards: 0 }]);
+    expect(run.cross()).toBe(true);
+    run.ready();
+    model.take(first);
+    model.take(model.offers('skill').find(offer => offer.id === 'firebolt')!);
+    expect(trackCells(model.rows()[row])[column]).toMatchObject({ id: 'coldbolt', level: 2 });
+    expect(model.active().map(skill => skill.id)).toEqual(['firebolt', 'coldbolt']);
+  });
+
+  it('把技能移入同軌空格不會帶動其他卡。新增強化仍放在作用技能左側', () => {
+    const model = tracks();
+    model.take(model.offers('expand')[0]);
+    model.take(model.offers('skill')[0]);
+    model.take(model.offers('skill')[0]);
+    model.move(1, 0, 3);
+    expect(trackCells(model.rows()[0]).map(card => card?.uid)).toEqual([undefined, 2, undefined, 1]);
+    model.take(boost('quick'));
+    expect(trackCells(model.rows()[0]).map(card => card?.uid)).toEqual([3, 2, undefined, 1]);
+    expect(model.active()[0].cooldownFactor).toBe(0.8);
+    model.discard(3);
+    expect(trackCells(model.rows()[0]).map(card => card?.uid)).toEqual([undefined, 2, undefined, 1]);
+  });
+
+  it('同軌、跨軌與備用欄只交換指定的兩張卡，不推動中間格或溢出到下一列', () => {
+    const model = tracks();
+    for (let i = 0; i < 7; i++) model.take(boost('quick'));
+    /** 以卡片編號確認位置，不依賴同名卡片的圖示。 */
+    const positions = () => model.rows().map(row => trackCells(row).map(card => card?.uid ?? 0));
+    model.move(1, 0, 2);
+    expect(positions()).toEqual([[3, 2, 1], [4, 5, 6], [7, 0, 0, 0]]);
+    model.move(6, 2, 3);
+    model.move(3, 1, 0);
+    expect(positions()).toEqual([[4, 2, 1], [3, 5, 0], [7, 0, 0, 6]]);
+    model.move(2, 2, 0);
+    expect(positions()).toEqual([[4, 7, 1], [3, 5, 0], [2, 0, 0, 6]]);
   });
 
   it('跨軌滿格時交換卡片，容量已滿可先移除再取得新卡', () => {

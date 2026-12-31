@@ -21,6 +21,7 @@ import {
   BOSS_TREE_RULES, resolveRunReturnHub, type RunSnapshotV1,
 } from '@game';
 import { BattleStatWindowComponent, type BattleStatWindowView } from '@web/ui/battle-stat-window';
+import { readAccountStash } from '@web/adapters/account-stash';
 import { readProgressValue } from '@web/adapters/save-game';
 import { ChatLog } from '@web/adapters/chat-log';
 import { ChatLogComponent } from '@web/ui/chat-log';
@@ -357,8 +358,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;
     if (resume && snapshot?.runId) this.runSettleId = snapshot.runId;
+    const smith = this.journey()?.smith;
     const arena = this.host.createSession(this.canvasHost.elements(), {
-      config,
+      config: smith ? { ...config, roomSmithAttempts: smith.attemptedUids() } : config,
       ...(resume && snapshot && { snapshot }),
       ...(replay && { replay }),
       debugEvents: this.debugEvents,
@@ -503,6 +505,14 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (target?.tagName === 'INPUT' || target?.closest('[data-chat-panel]') || event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     const journey = this.journey();
     if (journey) {
+      if (journey.smithOpen() || journey.replacing()) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          journey.leaveSmith();
+          journey.replacing.set(null);
+        }
+        return;
+      }
       if ((event.key.toLowerCase() === 'm' || (event.key === 'Escape' && journey.mapOpen())) &&
         !this.state?.summary && this.phase() === BattlePhase.Running) {
         event.preventDefault();
@@ -696,11 +706,30 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.arena()?.moveTo(target.x, target.y);
   }
 
+  /** 處理商店裡的互動。走近靶區才會自動施放，離開或歸零皆不重置遠征進度。 */
+  protected shopAction(action: 'smith' | 'dummy' | 'reset'): void {
+    const trip = this.journey();
+    const state = this.state;
+    const shop = state?.roomCombat?.shop;
+    if (!trip?.shopping() || !shop || !state || this.roomOverlayActive() || state.phase !== BattlePhase.Running) return;
+    if (action === 'smith' && this.character) {
+      this.arena()?.clearMovement();
+      trip.visitSmith(this.character, state);
+    } else if (action === 'reset') {
+      this.state = this.simulator?.resetRoomDummy?.() ?? state;
+      this.syncState(true);
+    } else if (action === 'dummy') {
+      const point = shop.active ? { x: state.roomCombat!.centerX, y: state.roomCombat!.centerY + 120 }
+        : { x: shop.dummy.x - 45, y: shop.dummy.y + 27 };
+      this.arena()?.moveTo(point.x, point.y);
+    }
+  }
+
   /** 在選單、地圖與結算時停止固定步進。清房後仍能走向獎勵及出口。 */
   private roomOverlayActive(): boolean {
     if (!ROOM_TRIAL) return false;
     const journey = this.journey();
-    return !!journey && (journey.mapOpen() || (journey.screen() !== 'combat' && journey.screen() !== 'doors'));
+    return !!journey && (journey.mapOpen() || journey.smithOpen() || !!journey.replacing() || (journey.screen() !== 'combat' && journey.screen() !== 'doors'));
   }
 
   /** 將當前軌道套用至現有戰鬥，保留已開始的技能冷卻。 */
@@ -726,7 +755,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const sim = this.simulator;
     if (!sim?.enterRoom) return;
     this.arena()?.clearMovement();
-    this.state = sim.enterRoom(next.kind, next.index, next.threat, this.journey()?.doorCount(next.kind));
+    const trip = this.journey();
+    const shop = next.kind === 'fight' && trip?.reward() === 'shop';
+    this.state = sim.enterRoom(next.kind, next.index, next.threat, trip?.doorCount(next.kind), { shop });
     this.syncTracks();
   }
 
@@ -1259,7 +1290,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
   private commitResults(show = true): boolean {
     const raw = this.state?.summary;
     const journey = this.journey();
-    const summary = raw && journey ? roomSettlement(raw, journey.balance(), journey.prizes) : raw;
+    const summary = raw && journey ? roomSettlement(raw, journey.balance(), journey.prizes, journey.smith) : raw;
     if (!summary || !this.characterId || this.activeReplay()) return false;
     if (this.settled) return true;
     try {
@@ -1271,6 +1302,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const trackedGoal = entry && !summary.cheat ? this.goalRepo.readAll()[entry.entryId] : undefined;
       const goalBefore = trackedGoal ? this.goalRepo.account() : undefined;
       const achievementsBefore = summary.cheat ? [] : completedAchievements(savedAchievements());
+      // 結算會為裝備建立新 UID。只把本次原野實際入庫的裝備帶給下一區鐵匠。
+      const beforeBank = journey && !journey.area() && summary.victory && !summary.cheat
+        ? new Set(readAccountStash(this.storage, this.characters.read()).inventory.map(item => item.uid)) : undefined;
       const convertedKafra = this.runs.settle(this.characterId, {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
         settleId: this.runSettleId,
@@ -1282,7 +1316,11 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       }, shouldConsumeSnapshot(
         !!this.story, this.resumedStoryCheckpoint,
         this.resumedStoryCheckpoint ? this.runs.read(this.characterId) : undefined,
-      ));
+      ), journey?.smith.bankedChanges());
+      if (beforeBank && journey) {
+        const stock = readAccountStash(this.storage, this.characters.read());
+        journey.smith.captureBanked(stock.inventory.filter(item => !beforeBank.has(item.uid)), summary.fieldRewards?.materials ?? {});
+      }
       if (!summary.cheat) {
         for (const achievement of completedAchievements(savedAchievements())) {
           if (!achievementsBefore.some(row => row.id === achievement.id)) {

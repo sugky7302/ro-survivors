@@ -3,7 +3,9 @@ import { rollFieldGear, type BattleState, type BattleSummary } from '@game/stage
 import type { GearInstance } from '@game/inventory';
 import { getEquipmentById } from '@game/equipment';
 import { ROOM_ROUTES, ROUTE_LENGTH, routeDoors, type RouteReward } from './room-route';
-import { portalTargets } from './room-portals';
+import type { Character } from '@game/characters';
+import { RoomSmith } from './room-smith';
+import { nearbyChest, portalTargets } from './room-portals';
 import { RoomTracks, type RoomTrackOffer } from './room-tracks';
 
 const ROOM_REWARDS = ['skill', 'boost', 'shop', 'chest', 'gear', 'material', 'expand', 'awaken'] as const;
@@ -42,7 +44,7 @@ export interface RoomResult {
 }
 
 /** 模擬器生成的傷害與掉落先歸本區。已經結算的前一區不參與死亡扣減。 */
-export function roomSettlement(source: BattleSummary, balance: number, prizes: readonly RoomChoice[] = []): BattleSummary {
+export function roomSettlement(source: BattleSummary, balance: number, prizes: readonly RoomChoice[] = [], smith?: RoomSmith): BattleSummary {
   const rate = source.victory ? 1 : 0.5;
   /** 死亡折半後只發放完整的單位。 */
   const kept = (amount: number) => Math.floor(Math.max(0, amount) * rate);
@@ -60,12 +62,14 @@ export function roomSettlement(source: BattleSummary, balance: number, prizes: r
       materials[985] = (materials[985] ?? 0) + 2;
     }
   }
+  const gear = [...source.lootGear, ...extraGear];
+  const settled = smith?.settle(gear, materials) ?? { gear, materials };
   return {
     ...source, jobExpGained: 0, baseExpGained: kept(source.baseExpGained),
     zenyEarned: kept(source.zenyEarned + balance),
-    lootGear: [...source.lootGear, ...extraGear],
+    lootGear: settled.gear,
     fieldRewards: {
-      materials: reduce(materials), affixShards: reduce(shards),
+      materials: reduce(settled.materials), affixShards: reduce(shards),
       baseStones: reduce(rewards?.baseStones ?? {}), salvaged: rewards?.salvaged ?? 0,
     },
   };
@@ -81,6 +85,10 @@ export class RoomExpedition {
   readonly cleared = signal(0);
   readonly chestVisible = signal(false);
   readonly exitReady = signal(false);
+  readonly shopping = signal(false);
+  readonly smith = new RoomSmith();
+  readonly smithOpen = signal(false);
+  private readonly shopBranch = signal(0);
   private landingAt = 0;
   private exits: ReturnType<typeof portalTargets> = [];
   readonly items = signal<readonly (RoomItem | null)[]>(['heal', 'freeze']);
@@ -89,7 +97,7 @@ export class RoomExpedition {
   readonly choices = signal<readonly RoomChoice[]>([]);
   readonly history = signal<readonly RoomResult[]>([]);
   readonly route = signal<readonly number[]>([ROOM_ROUTES[0][0].id]);
-  readonly doors = computed(() => routeDoors(this.area(), this.route().at(-1)!, this.treasures[this.area()]));
+  readonly doors = computed(() => routeDoors(this.area(), this.route().at(-1)!, this.treasures[this.area()], this.shopBranch()));
   readonly full = signal(false);
   // 怪物掉落已由戰鬥結算入帳，只記錄商店和寶箱支出，避免重複入帳。
   readonly balance = signal(0);
@@ -105,7 +113,7 @@ export class RoomExpedition {
   /** 每區隨機一處付費寶箱門，保證兩張地圖都能遇到商人與寶箱。 */
   constructor(pool: readonly string[], loadout: { designated: readonly string[]; banished: readonly string[] },
     private readonly random: () => number = Math.random) {
-    this.tracks = new RoomTracks(pool, loadout);
+    this.tracks = new RoomTracks(pool, loadout, this.shopping);
     this.treasures = [1 + Math.floor(random() * (ROUTE_LENGTH - 2)), 1 + Math.floor(random() * (ROUTE_LENGTH - 2))];
   }
 
@@ -131,11 +139,11 @@ export class RoomExpedition {
     return this.exitReady() ? this.exits[index] : this.chest;
   }
 
-  private chest = { x: 0, y: 0 };
+  chest = { x: 0, y: 0 };
 
-  /** 只在玩家走到出口附近時落下一個當房寶箱。落地後先拾取，選路須再走近門檻。 */
+  /** 清房後先拾取身旁的寶箱。商品房可直接從出口離開。 */
   private approach(state: BattleState): RoomEncounter | undefined {
-    if (this.mapOpen() || state.phase !== 'running' || !this.exits.length || state.player.dead) return;
+    if (this.mapOpen() || this.smithOpen() || state.phase !== 'running' || !this.exits.length || state.player.dead) return;
     const { x, y } = state.player;
     const unit = state.roomCombat!.layout.tileSize;
     if (this.exitReady()) {
@@ -143,10 +151,6 @@ export class RoomExpedition {
       const door = this.doors()[index];
       if (door) return this.chooseDoor(door.reward);
       return;
-    }
-    if (!this.chestVisible() && y <= this.chest.y + unit * 1.5) {
-      this.landingAt = state.wave.elapsedMs + 360;
-      this.chestVisible.set(true);
     }
     if (this.chestVisible() && state.wave.elapsedMs >= this.landingAt &&
         Math.hypot(this.chest.x - x, this.chest.y - y) <= unit * .65) this.openRoomChest();
@@ -177,7 +181,15 @@ export class RoomExpedition {
     }
     this.cleared.set(room.index + 1);
     this.exits = portalTargets(room);
-    this.chest = { x: room.centerX, y: room.centerY - (room.layout.rows.length - 5) * room.layout.tileSize / 2 };
+    if (room.shop) {
+      this.shopping.set(true);
+      this.exitReady.set(true);
+      this.open('shop');
+    } else {
+      this.chest = nearbyChest(room, state.player ?? { x: room.centerX, y: room.centerY }, state.mapBounds?.isWalkable);
+      this.landingAt = (state.wave?.elapsedMs ?? 0) + 360;
+      this.chestVisible.set(true);
+    }
     this.transition('doors');
     return this.approach(state);
   }
@@ -191,9 +203,12 @@ export class RoomExpedition {
 
   /** 選門只記錄下一房的報酬，抵達並清房後才會抽選。王房不產生一般寶箱。 */
   chooseDoor(reward: RouteReward | 'shop' | 'chest' | null): RoomEncounter | undefined {
-    if (this.screen() !== 'doors' || !this.exitReady() || this.mapOpen()) return;
+    if (this.screen() !== 'doors' || !this.exitReady() || this.mapOpen() || this.smithOpen() || this.replacing()) return;
     const door = this.doors().find(node => node.reward === reward);
     if (!door) return;
+    this.shopping.set(false);
+    this.smith.close();
+    if (reward === 'shop') this.shopBranch.set(this.random());
     this.route.update(path => [...path, door.id]);
     this.exitReady.set(false);
     this.exits = [];
@@ -206,6 +221,28 @@ export class RoomExpedition {
       this.pendingPursuit = this.distance() === 0;
     }
     return this.fight(this.pendingPursuit ? 'pursuit' : 'fight');
+  }
+
+  /** 只允許本房鐵匠存取本趟戰利品。離開面板後不能用先前的報價付款。 */
+  visitSmith(character: Character, state: BattleState): void {
+    if (!this.shopping() || this.screen() !== 'doors' || this.replacing() || this.smithOpen() || !state.roomCombat?.shop) return;
+    this.smithOpen.set(true);
+    this.smith.open({
+      character, gear: [...state.loot.gear, ...this.prizes.flatMap(prize => prize.equipment ? [prize.equipment] : [])],
+      materials: { 985: this.prizes.filter(prize => prize.material).length * 2 },
+      wallet: this.wallet, active: () => this.shopping() && this.smithOpen(),
+      spend: amount => {
+        if (!this.shopping() || !this.smithOpen() || amount > this.wallet()) return false;
+        this.balance.update(value => value - amount);
+        return true;
+      },
+    });
+  }
+
+  /** 離開鐵匠後繼續本房的探索和傷害測試。 */
+  leaveSmith(): void {
+    this.smith.close();
+    this.smithOpen.set(false);
   }
 
   /** 建立一次性選項。付費房即使金幣不足，也能放棄獎勵離開。 */
@@ -236,7 +273,7 @@ export class RoomExpedition {
       choices = this.tracks.offers(reward).map(offer => ({ offer, cost: 0 }));
     }
     this.choices.set(choices);
-    this.transition('choose');
+    this.transition(this.shopping() ? 'doors' : 'choose');
   }
 
   /** 滿級招式及擴充選項分開處理，避免領取一項便失去另一項。 */
@@ -253,7 +290,8 @@ export class RoomExpedition {
 
   /** 只接受本房產生的選項。接收失敗時保留錢與選項，滿格的消耗品由玩家選擇替換。 */
   take(choice: RoomChoice, slot?: number): void {
-    if (this.screen() !== 'choose' || this.picked() || !this.choices().includes(choice)) return;
+    const market = this.shopping() && this.screen() === 'doors' && !this.smithOpen() && !this.mapOpen();
+    if ((!market && this.screen() !== 'choose') || this.picked() || !this.choices().includes(choice)) return;
     if (this.wallet() < choice.cost) return;
     if (this.reward() === 'chest' && !choice.offer) {
       const pool = this.tracks.offers('boost');
@@ -321,6 +359,8 @@ export class RoomExpedition {
   /** 只允許成功結算原野後前往斐揚。跨關不清除軌道、兩格補給和追兵距離。 */
   cross(): boolean {
     if (this.area() || this.screen() !== 'summary' || !this.history()[0]?.victory) return false;
+    this.smith.reset();
+    this.shopping.set(false);
     this.area.set(1);
     this.transition('leaving');
     this.cleared.set(0);

@@ -54,6 +54,7 @@ export function rollMvpRewards(table: number, bonus: number, rng: () => number) 
 
 /** 限已驗證的狩獵或首張遠征。獨立亂數讓續玩與重試取得相同結果。 */
 export function settleField(input: {
+  protectedUids?: ReadonlySet<string>;
   firstShard?: boolean; stage: string; hunt?: Hunt; seed: number; kills: number; gear: readonly GearInstance[];
   victory: boolean; mvps: readonly string[]; auto: boolean; materials: number; exalted: number;
 }) {
@@ -82,7 +83,7 @@ export function settleField(input: {
   const gear: GearInstance[] = [];
   let salvaged = 0;
   for (const item of input.gear) {
-    const shards = table >= 2 && input.auto && salvageableShards(item);
+    const shards = table >= 2 && input.auto && !input.protectedUids?.has(item.uid) && salvageableShards(item);
     if (!shards) gear.push(item);
     else {
       salvaged++;

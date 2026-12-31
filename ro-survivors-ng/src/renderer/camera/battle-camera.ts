@@ -5,7 +5,7 @@ import { criticalMonsterHitTier } from '../effects/battle-hit-feedback';
 
 /** 房間取景與換房判斷只使用模擬器交付的房間身分和移動範圍。 */
 type RoomBounds = Pick<NonNullable<BattleState['roomCombat']>,
-  'kind' | 'index' | 'centerX' | 'centerY' | 'layout' | 'cleared'>;
+  'kind' | 'index' | 'centerX' | 'centerY' | 'layout' | 'cleared' | 'shop'>;
 
 // 保留 0 作手動縮回全寬的下限，預設倍率相對全寬約為 2.6^0.22。
 const ROOM_DEFAULT_ZOOM = 0.22;
@@ -264,7 +264,7 @@ export class BattleCamera {
     device.vibrate(CRITICAL_VIBRATION_MS);
   }
 
-  /** 進房後以較近視角跟隨角色。手動縮回全寬時只跟隨縱深，走近出口時才為整排寶箱預留空間。 */
+  /** 戰鬥時跟隨角色，接近北牆時為整排寶箱留白。商店固定朝北，保持攤位與出入口可見。 */
   applyBattleCamera(
     targetX: number,
     targetZ: number,
@@ -275,14 +275,15 @@ export class BattleCamera {
     room?: RoomBounds,
   ): void {
     // 戰況每幀複製一次，不能以物件身分判定是否換房。
-    if (room?.kind !== this.room?.kind || room?.index !== this.room?.index ||
+    if (!!room?.shop !== !!this.room?.shop || room?.kind !== this.room?.kind || room?.index !== this.room?.index ||
         room?.centerX !== this.room?.centerX || room?.centerY !== this.room?.centerY) {
       this.cameraZoom = this.targetZoom = room ? ROOM_DEFAULT_ZOOM : 0.3;
       this.room = room;
     }
     const doors = room?.cleared && room.kind !== 'boss';
-    if (doors) {
-      // 清房後讓北牆維持在前進方向。角色仍可移動，鏡頭沿房間縱深跟隨。
+    if (doors || room?.shop) {
+      // 清房後讓北牆維持在前進方向。商店的點擊座標也不能隨震動偏移。
+      if (room?.shop) this.targetZoom = this.cameraZoom = 0;
       this.targetYaw = this.cameraYaw = 0;
       shakeX = shakeY = 0;
     }
@@ -300,7 +301,27 @@ export class BattleCamera {
     let fov: number;
     let orbit: number;
     let focusY: number;
-    if (room) {
+    if (room?.shop) {
+      // 商店不跟隨玩家。取整座建築的投影包圍範圍，保留北側狀態列和南側技能欄。
+      const { rows, tileSize } = room.layout;
+      const short = height <= 550 && width >= height * 1.7;
+      const narrow = width <= 600;
+      pitch = (narrow ? 60 : 49) * Math.PI / 180;
+      fov = 10;
+      focusY = 60;
+      // 橫向手機的狀態欄與道具欄分居左右。使用中間空間，將左門移出生命條下方。
+      targetX = room.centerX - (short ? 48 : 0);
+      targetZ = room.centerY;
+      const depth = rows.length * tileSize / 2 + 16;
+      const safeWidth = Math.max(1, width - (narrow ? 8 : 36));
+      const safeHeight = height - 2 * (short ? 16 : Math.min(106, height * .27));
+      // 中心高度 60，向上涵蓋門楣 144，向下涵蓋樓梯末端 -24。
+      const roomWidth = rows[0]!.length * tileSize + 32;
+      const roomHeight = 2 * (depth * Math.sin(pitch) + 84 * Math.cos(pitch));
+      const nearest = depth * Math.cos(pitch) + 84 * Math.sin(pitch);
+      const focal = height / (2 * Math.tan(fov * Math.PI / 360));
+      orbit = focal * Math.max(roomWidth / safeWidth, roomHeight / safeHeight) + nearest;
+    } else if (room) {
       pitch = (49 - 14 * zoom) * Math.PI / 180;
       fov = 10;
       const { rows, tileSize } = room.layout;

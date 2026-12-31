@@ -5,7 +5,7 @@ import type { DungeonLayout } from './room-floor';
 type Point = readonly [number, number, number];
 
 /** 將整排門的石材、木構與雕飾烘成同一份頂點色網格，不持有外部模型或材質。 */
-class Masonry {
+export class Masonry {
   private readonly vertices: number[] = [];
   private readonly colors: number[] = [];
   private readonly indices: number[] = [];

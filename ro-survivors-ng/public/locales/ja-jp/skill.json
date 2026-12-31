@@ -19,6 +19,7 @@
     "cancel": "キャンセル",
     "move": "移動",
     "stats": "数 {count} × {shots} 発 · 再使用 {rate}% · 残り {cooldown} 秒",
+    "fuseShopOnly": "合成はショップでのみ可能です。",
     "fuseHint": "同名・同ランクを選択 · {n}/3",
     "fuse": "ランク {level} に合成 · 2 枠解放",
     "learn": "Lv.{level} 習得 · 空き枠に追加",

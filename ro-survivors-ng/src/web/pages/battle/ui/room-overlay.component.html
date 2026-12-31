@@ -65,7 +65,7 @@
     <div class="advice hint">{{ 'battle.rooms.move' | translate }}</div>
   }
 }
-@if ((screen === 'combat' || screen === 'doors') && !trip.mapOpen() && view.phase === 'running') {
+@if ((screen === 'combat' || screen === 'doors') && !trip.smithOpen() && !trip.replacing() && !trip.mapOpen() && view.phase === 'running') {
   <section class="supplies" aria-labelledby="room-items-title">
     <strong id="room-items-title">{{ 'battle.rooms.items' | translate }}</strong>
     @for (item of trip.items(); track $index) {
@@ -84,7 +84,16 @@
     }
   </section>
 }
-@if (trip.mapOpen()) {
+@if (trip.smithOpen()) {
+  <div class="shade">
+    <section class="panel shop-smith" role="dialog" aria-modal="true" [attr.aria-label]="'battle.rooms.smith' | translate">
+      <app-room-smith [smith]="trip.smith" />
+      <button roButton variant="primary" type="button" data-close-smith (click)="trip.leaveSmith()">
+        {{ 'battle.rooms.close' | translate }}
+      </button>
+    </section>
+  </div>
+} @else if (trip.mapOpen()) {
   <div class="shade map-shade">
     <section class="panel route" role="dialog" aria-modal="true" aria-labelledby="route-title">
       <h2 id="route-title">
@@ -100,9 +109,13 @@
     <h2>{{ 'battle.pause.title' | translate }}</h2>
     <div class="body"><button roButton variant="primary" type="button" data-room-resume (click)="pause.emit()">{{ 'battle.pause.resume' | translate }}</button></div>
   </section></div>
-} @else if (screen === 'doors' && fight) {
+} @else if (screen === 'doors' && fight && !trip.replacing()) {
   <app-room-portals data-room-screen="doors" [run]="trip" [room]="fight" [scene]="scene()"
     [icons]="routeIcons()" (approach)="approach.emit($event)" />
+  @if (fight.shop && trip.shopping()) {
+    <app-room-market [room]="fight" [run]="trip" [scene]="scene()" [products]="products()"
+      (action)="shopAction.emit($event)" (buy)="choose($event)" />
+  }
 } @else if (roomPicker(); as picker) {
   <level-up-picker data-room-screen="choose" [picker]="picker" (choose)="pickRoomCard($event)">
     <ng-container pickerActions>
@@ -117,7 +130,7 @@
 } @else if (screen !== 'combat' && screen !== 'leaving') {
   <div class="shade">
     <section class="panel" [attr.data-room-screen]="screen">
-      @switch (screen) {
+      @switch (trip.replacing() ? 'choose' : screen) {
         @case ('choose') {
           <h2>{{ ('battle.rooms.' + reward) | translate }}
             @if (reward === 'shop' || reward === 'chest') { · {{ trip.wallet() }} z }
@@ -195,6 +208,6 @@
     </section>
   </div>
 }
-@if (!trip.mapOpen() && (!roomPicker() || trip.full()) && (screen === 'combat' || screen === 'choose' || screen === 'doors') && view.phase === 'running') {
-  <app-room-tracks [hudSkills]="hudSkills()" [tracks]="trip.tracks" [skills]="view.player.skills" [manifest]="manifest()" (changed)="tracksChanged.emit()" />
+@if (!trip.smithOpen() && !trip.replacing() && !trip.mapOpen() && (!roomPicker() || trip.full()) && (screen === 'combat' || screen === 'choose' || screen === 'doors') && view.phase === 'running') {
+  <app-room-tracks [canFuse]="trip.shopping()" [hudSkills]="hudSkills()" [tracks]="trip.tracks" [skills]="view.player.skills" [manifest]="manifest()" (changed)="tracksChanged.emit()" />
 }
