@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ShieldBashVisuals } from './shield-bash-visuals';
 import type { BattleProjectileState, BattleZoneState } from '@game/presentation';
 
 /** 視覺物件以模擬 ID 保存，並於同一 ID 結束時釋放。 */
@@ -14,20 +15,25 @@ interface SkillFieldAssets {
 
 /** 管理依模擬識別碼持續存在的技能投射物與區域。 */
 export class SkillFieldVisuals {
+  readonly shieldBash: ShieldBashVisuals;
   private readonly skillProjectiles = new Map<number, CombatFieldVisual<BattleProjectileState>>();
   private readonly skillZones = new Map<number, CombatFieldVisual<BattleZoneState>>();
 
   /** 使用技能場景的快取。在場景釋放快取前清理投射物與區域。 */
   constructor(
     private readonly group: THREE.Group,
-    private readonly camera: THREE.Camera,
+    camera: THREE.Camera,
     private readonly ground: (x: number, y: number) => number,
     private readonly assets: SkillFieldAssets,
-  ) {}
+    reduced: () => boolean,
+  ) {
+    this.shieldBash = new ShieldBashVisuals(group, camera, ground, reduced);
+  }
 
 
   /** 投射物的材質依技能選擇，位置沿既有的碰撞中心更新。 */
   syncSkillProjectiles(projectiles: readonly BattleProjectileState[], opacity: number): void {
+    this.shieldBash.track(projectiles);
     const visible = new Set<number>();
     for (const projectile of projectiles) {
       if (projectile.owner !== 'player') continue;
@@ -96,17 +102,7 @@ export class SkillFieldVisuals {
         dispose: () => this.assets.removeSprites([sprite]),
       };
     }
-    if (projectile.skillId === 'shield_bash') {
-      const shield = this.makeShieldVisual();
-      return {
-        frame: (p, opacity) => {
-          shield.mesh.position.set(p.x, this.ground(p.x, p.y) + 39, p.y);
-          this.orientShield(shield.mesh, p.angle);
-          shield.opacity(opacity);
-        },
-        dispose: shield.dispose,
-      };
-    }
+    if (projectile.skillId === 'shield_bash') return this.shieldBash.flight();
     if (projectile.skillId !== 'arrow_repel') return undefined;
     const trail = new THREE.CylinderGeometry(1, 20, 110, 16, 1, true);
     trail.rotateZ(-Math.PI / 2);
@@ -203,61 +199,12 @@ export class SkillFieldVisuals {
     };
   }
 
-  /** 建立有盾形輪廓的兩層模型。成形與飛行共用材質外觀。 */
-  /** 建立盾牌網格。呼叫端在該效果到期時釋放它。 */
-  makeShieldVisual() {
-    const shape = new THREE.Shape();
-    shape.moveTo(-22, 27);
-    shape.lineTo(22, 27);
-    shape.lineTo(22, 2);
-    shape.quadraticCurveTo(22, -14, 0, -28);
-    shape.quadraticCurveTo(-22, -14, -22, 2);
-    shape.closePath();
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: 4, steps: 1, bevelThickness: 1.3, bevelSize: 1.1, bevelSegments: 1, curveSegments: 8,
-    });
-    const faceGeometry = new THREE.ShapeGeometry(shape);
-    const rim = new THREE.MeshBasicMaterial({ color: 0xffce66, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-    const face = new THREE.MeshBasicMaterial({ color: 0xc26327, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-    const mesh = new THREE.Group();
-    const border = new THREE.Mesh(geometry, rim);
-    const center = new THREE.Mesh(faceGeometry, face);
-    center.scale.set(0.84, 0.86, 1);
-    center.position.z = 5.4;
-    mesh.add(border, center);
-    mesh.name = 'shield-bash-model';
-    this.group.add(mesh);
-    return {
-      mesh,
-      /** 將同一透明度套用在盾緣與盾面。 */
-      opacity(value: number): void {
-        rim.opacity = face.opacity = value;
-      },
-      /** 釋放兩層盾牌共用的形狀與各自材質。 */
-      dispose(): void {
-        mesh.removeFromParent();
-        geometry.dispose();
-        faceGeometry.dispose();
-        rim.dispose();
-        face.dispose();
-      },
-    };
-  }
-
-  /** 限制盾牌和相機的夾角，保留飛行方向的同時讓盾面清楚可見。 */
-  /** 依飛行角度與鏡頭位置調整盾牌面向。 */
-  orientShield(mesh: THREE.Group, angle: number): void {
-    const cameraYaw = Math.atan2(this.camera.position.x - mesh.position.x, this.camera.position.z - mesh.position.z);
-    const facing = Math.PI / 2 - angle;
-    const relative = THREE.MathUtils.euclideanModulo(facing - cameraYaw + Math.PI, 2 * Math.PI) - Math.PI;
-    mesh.rotation.y = cameraYaw + THREE.MathUtils.clamp(relative, -Math.PI / 3, Math.PI / 3);
-  }
-
   /** 釋放仍存活的投射物與區域。貼圖由技能場景持有。 */
   dispose(): void {
     for (const visual of this.skillProjectiles.values()) visual.dispose();
     for (const visual of this.skillZones.values()) visual.dispose();
     this.skillProjectiles.clear();
     this.skillZones.clear();
+    this.shieldBash.dispose();
   }
 }
