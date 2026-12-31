@@ -12,6 +12,7 @@ export interface MarketProduct {
   readonly icon: string;
   readonly name: string;
   readonly description: string;
+  readonly appliesToKeys?: readonly string[];
 }
 
 /** 房間物件以世界平面座標定位，投影結果採用 CSS 像素。 */

@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getSkillTags } from '@game/skills';
 import type { BattleState } from '@game';
 import { TranslateService } from '@web/adapters/locale';
 import { localeFixtureTranslator, useLocaleFixtures } from '@web/adapters/locale/testing';
 import { RoomExpedition, type RoomChoice, type RoomReward } from '../model/room-expedition';
+import { acceptsBoost, roomBoostTags } from '../model/room-tracks';
 import { RoomOverlayComponent } from './room-overlay.component';
 
 useLocaleFixtures();
@@ -69,6 +71,9 @@ describe('房間獎勵沿用升級選單', () => {
     expect(cards).toHaveLength(3);
     expect([...cards].map(card => card.closest('.pk-slot')?.getAttribute('data-quality'))).toEqual(['1', '1', '1']);
     expect(cards[1].textContent).toContain('優秀 · Lv.2');
+    expect([...cards].map(card => [...card.querySelectorAll('.pk-tag')].map(tag => tag.textContent))).toEqual([
+      ['所有技能'], ['傷害技能', '不含還擊踢'], ['範圍技能'],
+    ]);
     expect(root.querySelector('[data-choice=unlock]')).toBeNull();
     cards[1].click();
     expect(run.exitReady()).toBe(true);
@@ -145,6 +150,13 @@ describe('房間獎勵沿用升級選單', () => {
 
   it.each(['zh-TW', 'en', 'ja', 'es', 'pt-BR'] as const)('%s 顯示稀有房費用、卡片等級及擴充格數', locale => {
     const t = localeFixtureTranslator(locale);
+    for (const id of ['spread', 'burst', 'giant', 'quick', 'onHit']) {
+      for (const key of roomBoostTags(id)!) {
+        expect(t(key)).not.toContain('skill.roomTracks.');
+        expect(t(key)).not.toMatch(/\d|%|SP/);
+        if (locale !== 'zh-TW') expect(t(key)).not.toContain('技能');
+      }
+    }
     expect(t('battle.rooms.chestPrice', { n: 10 })).toContain('10 z');
     expect(t('battle.rooms.fine')).toContain('2');
     const params = { row: 2, before: 4, slots: 5 };
@@ -165,6 +177,8 @@ describe('房間獎勵沿用升級選單', () => {
     const first = root.querySelector<HTMLButtonElement>('.pk-card')!;
     expect(first.dataset['choice']).toBe('coldbolt');
     expect(first.textContent).toContain('Lv.1');
+    expect(first.querySelector('.pk-card-kind')?.textContent).toBe(TestBed.inject(TranslateService).t('skill.picker.types.multiTarget'));
+    expect(first.querySelector('.pk-tags')).toBeNull();
     expect(root.querySelector('#pk-bar')).toBeNull();
     first.click();
     expect(run.picked()).toBeNull();
@@ -186,6 +200,8 @@ describe('房間獎勵沿用升級選單', () => {
     vi.advanceTimersByTime(550);
     fixture.detectChanges();
     const face = root.querySelector<HTMLButtonElement>('.pk-card')!;
+    expect([...face.querySelectorAll('.pk-tag.ro-skill-tag')].map(tag => tag.textContent))
+      .toEqual(roomBoostTags(id)!.map(key => TestBed.inject(TranslateService).t(key)));
     const icon = face.querySelector<HTMLImageElement>('.pk-art img')!.getAttribute('src');
     expect(icon).toBe(`icons/room-boost/${id}.svg`);
     face.click();
@@ -262,4 +278,19 @@ describe('房間獎勵沿用升級選單', () => {
     expect(root.querySelector<HTMLButtonElement>('[data-choice="heal"]')?.disabled).toBe(true);
     expect(root.querySelector('[data-room-next]')).toBeTruthy();
   });
+});
+
+it('標籤區分適用的技能條件，不以投射物標籤代替方向與目標規則', () => {
+  expect(roomBoostTags('spread')!.map(key => localeFixtureTranslator('zh-TW')(key))).toEqual(['可增方向或目標']);
+  expect(getSkillTags('retreat')).toContain('projectile');
+  expect(acceptsBoost('retreat', 'spread')).toBe(false);
+  expect(acceptsBoost('bash', 'spread')).toBe(true);
+  expect(acceptsBoost('coldbolt', 'giant')).toBe(false);
+  expect(acceptsBoost('counter_kick', 'giant')).toBe(true);
+  expect(acceptsBoost('counter_kick', 'onHit')).toBe(false);
+  expect(acceptsBoost('counter_kick', 'burst')).toBe(false);
+  expect(acceptsBoost('blessing', 'burst')).toBe(false);
+  expect(acceptsBoost('blessing', 'onHit')).toBe(true);
+  expect(acceptsBoost('blessing', 'quick')).toBe(true);
+  expect(roomBoostTags('unknown')).toBeUndefined();
 });

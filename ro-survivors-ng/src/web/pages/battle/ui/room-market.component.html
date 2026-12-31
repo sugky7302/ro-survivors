@@ -50,6 +50,11 @@
             <button type="button" class="close" data-close-offer [attr.aria-label]="'battle.rooms.close' | translate"
               (click)="selected.set(null)">×</button>
           </header>
+          @if (item.appliesToKeys?.length) {
+            <div class="offer-tags" [attr.aria-label]="'skill.roomTracks.appliesTo.label' | translate">
+              @for (key of item.appliesToKeys; track key) { <span class="ro-skill-tag">{{ key | translate }}</span> }
+            </div>
+          }
           <p>{{ item.description | translate: choice.offer?.params }}</p>
           @if (choice.offer?.kind === 'skill') {
             <small>{{ choice.offer!.description | translate: choice.offer!.params }}</small>

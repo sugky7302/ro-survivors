@@ -1,5 +1,14 @@
 {
   "roomTracks": {
+    "appliesTo": {
+      "label": "適用類型",
+      "spread": "可增方向或目標",
+      "burst": "傷害技能",
+      "giant": "範圍技能",
+      "quick": "所有技能",
+      "onHit": "傷害技 → 技能",
+      "exceptCounter": "不含還擊踢"
+    },
     "onHit": "命中時施放",
     "onHitInfo": "置於兩招之間。左招造成傷害時，觸發右招一次。每升一階，右招冷卻 −10%。",
     "needAttack": "左側需要能造成傷害的技能。",

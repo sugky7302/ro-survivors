@@ -140,9 +140,9 @@
                   </span>
                 }
                 @if (card.appliesToKeys?.length) {
-                  <span class="pk-tags" [attr.aria-label]="'talent.pool.appliesTo' | translate">
+                  <span class="pk-tags" [attr.aria-label]="(picker().source === 'room' ? 'skill.roomTracks.appliesTo.label' : 'talent.pool.appliesTo') | translate">
                     @for (key of card.appliesToKeys; track key) {
-                      <span class="pk-tag">{{ key | translate }}</span>
+                      <span class="pk-tag" [class.ro-skill-tag]="picker().source === 'room'">{{ key | translate }}</span>
                     }
                   </span>
                 }

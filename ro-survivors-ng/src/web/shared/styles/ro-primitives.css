@@ -516,3 +516,15 @@ level-up-picker :is(.skill-slot, .run-slot) img {
     padding-bottom: 6px;
   }
 }
+
+/* 選卡、商品及戰鬥提示共用技能類型的藍色標籤。 */
+.ro-skill-tag {
+  padding: 1px 6px;
+  border: 1px solid var(--ro-line);
+  border-radius: 7px;
+  background: var(--ro-panel-2);
+  color: var(--ro-blue-2);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}

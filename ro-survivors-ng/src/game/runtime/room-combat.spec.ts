@@ -800,3 +800,31 @@ it('補給石板以遊戲步長計時，滿血不消耗，離開中斷，暫停�
   expect(sim.zeny).toBe(money);
   expect(sim.charBaseExpGained).toBe(exp);
 });
+
+it('月夜貓漏踩符印後，召喚的殭屍可造成詛咒與移速降低', () => {
+  const sim = trial({ stageId: 'payon_cave' });
+  defeatWaves(sim);
+  sim.enterRoom('boss', 4, 1);
+  for (let i = 0; i < 66; i++) sim.stepIntermediate(50, idle);
+  const minion = sim.monsters.find(m => m.defId === 'munak')!;
+  expect(minion).toBeDefined();
+  // 固定在詛咒機率內，讓王與普通怪使用相同的近戰命中流程。
+  sim.rng = () => .01;
+  sim.invulnMs = 0;
+  sim.hurtPlayer(12, sim.roomCombat!.boss, false, undefined, { melee: true });
+  expect(sim.getState().player.statuses).toBeUndefined();
+  sim.invulnMs = 0;
+  sim.hurtPlayer(12, minion, false, undefined, { melee: true });
+  expect(sim.getState().player.statuses).toEqual([{ id: 'curse', durationMs: 5940, remainingMs: 5940, stacks: 1 }]);
+  expect(sim.getPlayerStatusModifiers()).toMatchObject({ moveSpeedMult: .6, atkMult: .75, lukOverride: 0 });
+  sim.setPaused(true);
+  sim.step(50, idle);
+  expect(sim.getState().player.statuses?.[0].remainingMs).toBe(5940);
+  sim.setPaused(false);
+  // 避免測試期間再次受擊，確認原詛咒確實會到期。
+  sim.invulnMs = 7000;
+  for (let i = 0; i < 118; i++) sim.stepIntermediate(50, idle);
+  expect(sim.getState().player.statuses?.[0].remainingMs).toBe(40);
+  sim.stepIntermediate(50, idle);
+  expect(sim.getState().player.statuses).toBeUndefined();
+});

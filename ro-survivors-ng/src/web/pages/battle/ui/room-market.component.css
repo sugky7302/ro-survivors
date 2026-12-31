@@ -59,6 +59,7 @@ header div { flex:1; display:grid; }
 header img { object-fit:contain; image-rendering:pixelated; }
 header b { color:#fff3aa; }
 .close { min-width:38px; min-height:38px; font-size:23px; }
+.offer-tags { display:flex; flex-wrap:wrap; gap:3px; }
 .offer p { margin:6px 0; }
 .offer small { display:block; color:#51678c; margin-bottom:6px; }
 .offer [data-buy] { display:block; width:100%; min-height:40px; }

@@ -428,7 +428,7 @@ export class BattleArenaSession {
     if (this.story && this.simulator) this.events.captureStoryStep(this.simulator, this.story);
   }
 
-  /** 讀取一次實體輸入，並依本局速度推進相應數量的固定步。 */
+  /** 依本局速度推進固定步，保留同一房間內的相鄰位置供畫面插值。 */
   private step(): void {
     const simulator = this.simulator;
     const input = this.input;
@@ -518,7 +518,10 @@ export class BattleArenaSession {
       }
       this.state = simulator.step(STEP_MS, battleInput);
       position = this.state.player;
-      if (this.state.wave.elapsedMs !== before.wave.elapsedMs) this.previousBattleState = before;
+      // 商品房凍結遠征時鐘，但角色仍可行走。停下後也要更新前一幀，避免反覆插值到舊位置。
+      if (before.roomCombat?.shop || this.state.wave.elapsedMs !== before.wave.elapsedMs) {
+        this.previousBattleState = before;
+      }
       // 擊殺開啟對話或過場後，當幀剩餘的倍速步不能繼續推進戰鬥。
       if (this.story?.dialogue || this.story?.playingCutscene) return false;
       return !fullDropDisplay || !simulator.hasPendingDropReveal();
@@ -535,6 +538,10 @@ export class BattleArenaSession {
       }
     }
     this.hooks.onState();
+    // 過門可能在回報戰況時立即換房。每間房使用獨立的地形，第一幀直接呈現新出生點。
+    if (this.previousBattleState?.roomCombat?.layout !== this.state.roomCombat?.layout) {
+      this.previousBattleState = undefined;
+    }
     if (this.hooks.onBossArrive) this.captureBoss(simulator);
     // 尾聲對話會凍結模擬時鐘，立即保存首領結算，不必等待下一次定時存檔。
     const ending = this.story?.rescueRoute?.phase === 'throne';

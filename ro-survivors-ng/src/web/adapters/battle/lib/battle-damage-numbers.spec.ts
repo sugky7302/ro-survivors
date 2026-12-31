@@ -255,6 +255,21 @@ describe('暴擊浮字', () => {
     numbers.dispose();
   });
 
+  it('二連矢連發保留四筆單段傷害，黃字只留同一輪的最新總和', () => {
+    const { numbers, labels, update } = setup();
+    const hit = { ...HIT, skillId: 'double_strafe', sumHits: true as const,
+      numberSeries: { endsAtMs: 280 }, numberTargetId: 1 };
+    for (const [i, amount] of [22, 22, 23, 23].entries()) {
+      const elapsed = 130 + i * 50;
+      numbers.add({ ...hit, amount }, '#fff', elapsed, elapsed);
+      update(i ? 50 : 0, elapsed);
+      if (i === 1) expect(labels().sort()).toEqual(['22', '22', '44']);
+      if (i === 2) expect(labels().sort()).toEqual(['22', '22', '23', '67']);
+    }
+    expect(labels().sort()).toEqual(['22', '22', '23', '23', '90']);
+    numbers.dispose();
+  });
+
   it('累計黃字每打一段就更新，不等整組打完', () => {
     const { numbers, labels, update } = setup();
     const numberSeries = { endsAtMs: 300 };

@@ -61,7 +61,7 @@ export function executeArrowShower(
   return true;
 }
 
-/** 依原作 c8 逐發確認落點；目標離開發射時的落點超過 60 單位便落空。 */
+/** 逐發確認落點，偏離超過 60 單位便落空。同一輪連發只共用浮字群組，每箭獨立結算。 */
 export function executeDoubleStrafe(
   host: SkillExecutionHost, slot: RuntimeSkillSlot, spec: ActiveSkillSpec,
   eff: ReturnType<typeof computeEffectiveSkillMod>, reach: number, rawDamage: number,
@@ -76,7 +76,8 @@ export function executeDoubleStrafe(
   const counts = effectiveProjectileCounts(spec, host.stats, eff);
   const damage = rawDamage * (counts.native / counts.total);
   const series = counts.total > 1 ? createDamageNumberSeries(host, (counts.total - 1) * 50 + flightMs) : undefined;
-  const numberSeries = series && host.deadTargetMultiHitRules ? { ...series, echoesOnDeadTarget: true as const } : series;
+  const pair = series && host.deadTargetMultiHitRules ? { ...series, echoesOnDeadTarget: true as const } : series;
+  const numberSeries = pair && (host.doubleStrafeSeries?.(pair) ?? pair);
   const tracked = numberSeries?.echoesOnDeadTarget ? targets.map((target) => host.trackEnemy?.(target.id)) : [];
   for (let index = 0; index < counts.total; index++) {
     /** 在發射時更新落點與目標參照。 */

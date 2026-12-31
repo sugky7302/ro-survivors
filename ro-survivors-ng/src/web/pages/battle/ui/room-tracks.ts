@@ -8,7 +8,7 @@ import { roomSkillTooltip } from '../model/room-skill-tooltip';
 import { RoomCooldownComponent } from './room-cooldown.component';
 import { RoItemIconDirective, RoWindowComponent } from '@web/ui/controls';
 import {
-  acceptsBoost, linkSource, previewMove, roomBoostEffect, roomBoostIcon, targetCard, trackCells, type RoomCard, type RoomTrack, type RoomTracks,
+  acceptsBoost, linkSource, previewMove, roomBoostEffect, roomBoostIcon, roomBoostTags, targetCard, trackCells, type RoomCard, type RoomTrack, type RoomTracks,
 } from '../model/room-tracks';
 
 /** 保留起手的指標與卡片，預覽期間不改寫戰鬥中的技能配置。 */
@@ -97,6 +97,7 @@ export class RoomTracksComponent {
         const { bonus, cooldown, sp } = roomBoostEffect(card);
         result.set(card.uid, {
           id: 'room-boost:' + card.id, nameKey: card.name, level: card.level, icon,
+          appliesToKeys: roomBoostTags(card.id),
           categoryKey: inactive ?? 'skill.tooltip.history',
           descriptionKey: 'skill.roomTracks.' + card.id + 'Info',
           ...(sp && { spCostText: '+' + sp + ' SP' }),

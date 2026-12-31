@@ -5,7 +5,6 @@ export type CombatStr = readonly [id: string, scale: number, referenceRadius?: n
 
 /** 相同的原作動畫可由單次命中或地面脈衝觸發。 */
 export const COMBAT_STR: Readonly<Partial<Record<string, readonly CombatStr[]>>> = {
-  str_concentration: [['str_concentration', 1]],
   str_dust: [['str_dust', 0.7]],
   str_loud: [['str_loud', 1]],
   fx_armored_cart: [['str_guardstance', 0.9]],

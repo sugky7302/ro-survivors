@@ -91,6 +91,21 @@ export function roomBoostEffect(card: RoomCard & { kind: 'boost' }) {
   }
 }
 
+const appliesTo = prefix + 'appliesTo.';
+const boostTags: Readonly<Record<RoomBoost, readonly string[]>> = {
+  spread: [appliesTo + 'spread'],
+  burst: [appliesTo + 'burst', appliesTo + 'exceptCounter'],
+  giant: [appliesTo + 'giant'],
+  quick: [appliesTo + 'quick'],
+  onHit: [appliesTo + 'onHit', appliesTo + 'exceptCounter'],
+};
+
+/** 選卡、商品與軌道共用適用類型。階級只影響效果，命中連接須同時標明左右技能的條件。 */
+export function roomBoostTags(id: string): readonly string[] | undefined {
+  const boost = boosts.find(candidate => candidate === id);
+  return boost && boostTags[boost];
+}
+
 /** 只允許有對應數值或可安全重播的技能接受強化。 */
 export function acceptsBoost(id: string, boost: RoomBoost): boolean {
   const spec = ACTIVE_SKILL_SPECS[id];

@@ -21,6 +21,14 @@ button:not([roButton]) { background:var(--paper); border:1px solid var(--line); 
 button:not([roButton]):enabled:active { transform:translateY(1px); background:#dceaff; }
 img { image-rendering: pixelated; display:block; }
 .hud { position:absolute; z-index:46; top:max(12px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-left)); right:max(12px,env(safe-area-inset-right)); display:flex; align-items:flex-start; gap:8px; }
+.debuffs { position:absolute; top:calc(100% + 5px); left:0; display:flex; flex-wrap:wrap; gap:4px; max-width:100%; }
+.debuffs span {
+  display:flex; align-items:center; gap:5px; padding:2px 8px 2px 3px;
+  border:1px solid #ff9eb0; border-radius:9px; background:#3c123bf2; color:white;
+  font-size:13px; box-shadow:0 2px 4px #1f0a324d;
+}
+.debuffs img { border-radius:5px; background:#fff0fa; }
+.debuffs time { font-variant-numeric:tabular-nums; color:#ffd5e0; }
 .covered { visibility:hidden; }
 .vitals { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:12px; min-width:0; width:min(370px,100%); padding:7px 12px; border:1px solid var(--line); border-radius:14px; background:#fbfdfff5; box-shadow:var(--shadow); margin-right:auto; }
 .hud-portrait { position:relative; --ro-player-portrait-size:58px; grid-row:1 / span 4; align-self:center; }
@@ -144,6 +152,8 @@ small { display:block; font-size:13px; color:var(--soft); line-height:1.45; }
 .body [roButton] { min-width:min(180px,90%); padding-inline:20px; }
 @media(max-width:1030px) {
   .topline { top:calc(118px + env(safe-area-inset-top)); }
+  .hud:has(.debuffs) ~ .topline { top:calc(150px + env(safe-area-inset-top)); }
+  .hud:has(.debuffs) ~ .advice { top:max(26%,calc(218px + env(safe-area-inset-top))); }
 }
 @media(max-width:560px) {
   :host { font-size:14px; }
@@ -164,7 +174,8 @@ small { display:block; font-size:13px; color:var(--soft); line-height:1.45; }
   .shade { padding:12px 8px 56px; }
   .shade:not(.map-shade) { z-index:48; }
   .map-shade { padding:6px; }
-  .topline { top:10px; right:120px; left:auto; transform:none; }
+  .topline, .hud:has(.debuffs) ~ .topline { top:10px; right:120px; left:auto; transform:none; }
+  .hud:has(.debuffs) ~ .advice { top: max(26%, 84px); }
   .boss { width:226px; }
   .advice.healing { top:108px; font-size:12px; padding:4px 10px; }
   .vitals { max-width:265px; }

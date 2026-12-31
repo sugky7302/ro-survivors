@@ -321,6 +321,7 @@ describe('軌道沿用戰鬥技能提示', () => {
     expect(tip.textContent?.match(/4 SP/g)).toHaveLength(1);
     expect(tip.textContent).toContain('2.47 s');
     expect(tip.textContent).toContain('Lv 3');
+    expect(tip.querySelector('.st-tags span')).not.toBeNull();
     update('1.83 s');
     await fixture.whenStable();
     expect(tip.textContent).toContain('1.83 s');
@@ -379,6 +380,7 @@ describe('軌道沿用戰鬥技能提示', () => {
     const tip = document.querySelector('ro-skill-tooltip')!;
     expect(tip.textContent).toContain('連發');
     expect(tip.textContent).toContain('Lv 3');
+    expect([...tip.querySelectorAll('.st-tags span')].map(tag => tag.textContent)).toEqual(['傷害技能', '不含還擊踢']);
     expect(tip.textContent).toContain('+3');
     expect(tip.textContent).toContain('+15%');
     expect(tip.querySelector('header .st-sp')?.textContent).toBe('+1 SP');
@@ -387,12 +389,13 @@ describe('軌道沿用戰鬥技能提示', () => {
     expect(footer.textContent).toContain('僅能在商品房合成');
     expect(footer.textContent).not.toContain('連發');
     expect(footer.textContent).not.toContain(i18n.t('skill.roomTracks.burstInfo'));
-    model.move(model.rows()[0].cards[1].uid, 2, 0);
+    model.move(model.rows()[0].cards[0].uid, 2, 0);
     fixture.detectChanges();
     cells[6].click();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(document.querySelector('ro-skill-tooltip')?.textContent).toContain('備用欄內暫不生效');
+    expect(document.querySelector('ro-skill-tooltip .st-tags')?.textContent).toContain('傷害技能');
     document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     expect(document.querySelector('ro-skill-tooltip')).toBeNull();
     cells[7].click();
