@@ -18,9 +18,8 @@
     @let available = node.state === 'available';
     @let current = node.state === 'current';
     @let fog = node.state === 'fog';
-    @let plain = node.reward === 'skill' || node.reward === 'gear' || node.reward === 'shop';
-    @let label = node.boss ? king : node.reward ? (('battle.rooms.' +
-      (node.reward === 'skill' ? 'skillRoom' : node.reward === 'gear' ? 'gearRoom' : node.reward)) | translate) : '';
+    @let plain = roomTextKey(node.reward);
+    @let label = node.boss ? king : node.reward ? ((plain ?? 'battle.rooms.' + node.reward) | translate) : '';
     <button type="button" class="point" [class.boss]="node.boss"
       [attr.data-state]="node.state" [attr.data-node]="node.id"
       [attr.data-reward]="available ? node.reward : null"

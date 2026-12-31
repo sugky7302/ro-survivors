@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@web/adapters/locale';
 import type { RoomExpedition } from '../model/room-expedition';
-import { ROOM_ROUTES, ROUTE_LENGTH, type RouteReward } from '../model/room-route';
+import { ROOM_ROUTES, ROUTE_LENGTH, roomTextKey, type RouteReward } from '../model/room-route';
 
 /** 將試玩路線投影成橫向或直向的地圖。只提供已清房且尚未選取的出口。 */
 @Component({
@@ -14,6 +14,7 @@ import { ROOM_ROUTES, ROUTE_LENGTH, type RouteReward } from '../model/room-route
 })
 export class RoomRouteMapComponent {
   readonly run = input.required<RoomExpedition>();
+  protected readonly roomTextKey = roomTextKey;
   readonly icons = input.required<Record<RouteReward | 'shop' | 'chest', string>>();
   readonly approach = output<number>();
   protected readonly nodes = computed(() => {
