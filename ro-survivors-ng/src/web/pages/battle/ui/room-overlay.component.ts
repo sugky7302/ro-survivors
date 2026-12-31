@@ -98,7 +98,8 @@ export class RoomOverlayComponent {
           id: String(offer?.id ?? choice.equipment?.itemId ?? choice.material),
           titleKey: this.choiceName(choice),
           icon: this.choiceIcon(choice),
-          rarity: choice.equipment?.quality,
+          // 強化卡從一階開始，選卡畫面的品質索引則從零開始。
+          rarity: offer?.kind === 'boost' ? (offer.level ?? 1) - 1 : choice.equipment?.quality,
           descriptionKey: shard?.key ?? skill?.descriptionKey ?? offer?.description ?? 'battle.rooms.' + reward + 'Hint',
           descriptionArgs: shard?.args ?? offer?.params,
           subKey: reward === 'chest' ? 'battle.rooms.fine' : offer?.kind === 'expand' ? 'skill.roomTracks.capacity'

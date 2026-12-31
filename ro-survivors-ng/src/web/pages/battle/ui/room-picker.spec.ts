@@ -67,6 +67,7 @@ describe('房間獎勵沿用升級選單', () => {
     fixture.detectChanges();
     const cards = root.querySelectorAll<HTMLButtonElement>('.pk-card');
     expect(cards).toHaveLength(3);
+    expect([...cards].map(card => card.closest('.pk-slot')?.getAttribute('data-quality'))).toEqual(['1', '1', '1']);
     expect(cards[1].textContent).toContain('優秀 · Lv.2');
     expect(root.querySelector('[data-choice=unlock]')).toBeNull();
     cards[1].click();
