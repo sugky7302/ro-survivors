@@ -5,6 +5,8 @@
     "needAttack": "左側需要能造成傷害的技能。",
     "linked": "只在左招命中時施放。",
     "title": "技能軌道",
+    "short": "軌道",
+    "direction": "強化向右生效",
     "hint": "長按拖曳 · 強化往右生效",
     "reserve": "備用",
     "empty": "空格",

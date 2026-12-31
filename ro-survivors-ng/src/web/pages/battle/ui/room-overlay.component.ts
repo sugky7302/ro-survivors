@@ -2,11 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { getEquipmentById } from '@game/equipment';
 import type { BattleState } from '@game';
 import type { BattleScene } from '@web/adapters/battle';
-import { resolveManifestItemIconUrl, resolveAssetUrl, resolveManifestIconUrl, type AssetManifest } from '@web/adapters/assets';
+import {
+  resolveManifestItemIconUrl, resolveAssetUrl, resolveManifestIconUrl, resolveRunItemIconUrl, type AssetManifest,
+} from '@web/adapters/assets';
 import { TranslatePipe } from '@web/adapters/locale';
 import { LevelUpPickerComponent, PICKER_SKILL_COPY, type PickerView } from '@web/ui/level-up-picker';
-import { RoButtonDirective } from '@web/ui/controls';
-import { RoomExpedition, type RoomChoice, type RoomEncounter } from '../model/room-expedition';
+import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
+import { RoomExpedition, type RoomChoice, type RoomEncounter, type RoomItem } from '../model/room-expedition';
 import { roomBoostIcon } from '../model/room-tracks';
 import { ROUTE_LENGTH } from '../model/room-route';
 import { RoomPortalsComponent } from './room-portals.component';
@@ -15,7 +17,7 @@ import { RoomTracksComponent } from './room-tracks';
 
 const iconIds: Record<string, string> = {
   skill: 'mg_firebolt', boost: 'mg_energycoat', shop: 'mc_vending',
-  heal: 'al_heal', speed: 'al_incagi', freeze: 'mg_frostdiver', expand: 'cr_autoguard', awaken: 'mg_sight',
+  expand: 'cr_autoguard', awaken: 'mg_sight',
 };
 
 /** 只在兩區試玩顯示房間狀態與選路。投影沿用場景鏡頭，選卡與補給由宿主套用到當前場次。 */
@@ -24,7 +26,7 @@ const iconIds: Record<string, string> = {
   // 戰場會攔截 Enter 作為確認鍵。保留按鈕的原生鍵盤啟用行為。
   host: { '(keydown.enter)': '$event.stopPropagation()' },
   standalone: true,
-  imports: [TranslatePipe, RoButtonDirective, LevelUpPickerComponent, RoomTracksComponent, RoomRouteMapComponent, RoomPortalsComponent],
+  imports: [TranslatePipe, RoButtonDirective, RoItemIconDirective, LevelUpPickerComponent, RoomTracksComponent, RoomRouteMapComponent, RoomPortalsComponent],
   templateUrl: './room-overlay.component.html',
   styleUrl: './room-overlay.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +44,12 @@ export class RoomOverlayComponent {
   readonly pause = output<void>();
   readonly finish = output<void>();
   protected readonly routeLength = ROUTE_LENGTH;
+  // 三處共用同一組局內道具圖。高清圖載入失敗時，圖示指令會退回對應的藥瓶小圖。
+  protected readonly itemIcons: Record<RoomItem, string> = {
+    heal: resolveRunItemIconUrl('p_hp'),
+    speed: resolveRunItemIconUrl('p_speed'),
+    freeze: resolveRunItemIconUrl('e_area'),
+  };
   protected readonly routeIcons = computed(() => ({
     shop: this.icon('shop'), chest: this.icon('chest'),
     skill: this.icon('skill'), boost: this.icon('boost'), gear: this.icon('gear'), material: this.icon('material'),
@@ -85,7 +93,7 @@ export class RoomOverlayComponent {
     };
   });
 
-  /** 技能沿用素材索引，消耗品與房間使用遊戲已有的像素圖示。 */
+  /** 技能沿用素材索引，房間使用遊戲已有的像素圖示。 */
   protected icon(id: string, original?: string): string {
     // 裝備與材料取自實際獎勵池，寶箱直接使用單格銀箱圖。
     if (!original && id === 'gear') return resolveAssetUrl(this.run().area() ? 'items/2404.png' : 'items/2102.png');
@@ -105,7 +113,7 @@ export class RoomOverlayComponent {
     }
     const gear = choice.equipment;
     if (gear && manifest) return resolveManifestItemIconUrl(manifest, gear.itemId) || this.icon('gear');
-    return this.icon(choice.item ?? choice.offer?.id ?? this.run().reward(), choice.offer?.icon);
+    return this.icon(choice.offer?.id ?? this.run().reward(), choice.offer?.icon);
   }
 
   /** 裝備使用原生目錄的顯示鍵，材料則標明會取得的詞綴種類。 */

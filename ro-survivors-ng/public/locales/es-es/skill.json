@@ -5,6 +5,8 @@
     "needAttack": "Requiere un ataque a la izquierda.",
     "linked": "Solo se activa si impacta la habilidad anterior.",
     "title": "Carriles",
+    "short": "Pistas",
+    "direction": "Mejoras a la derecha",
     "hint": "Mantén y arrastra · Mejora a la derecha",
     "reserve": "Extra",
     "empty": "Espacio libre",

@@ -1,0 +1,100 @@
+import { TestBed } from '@angular/core/testing';
+import { expect, it } from 'vitest';
+import { TranslateService } from '@web/adapters/locale';
+import { useLocaleFixtures } from '@web/adapters/locale/testing';
+import { RoomExpedition } from '../model/room-expedition';
+import { RoomOverlayComponent } from './room-overlay.component';
+
+useLocaleFixtures();
+
+/** 模擬房間戰鬥畫面，由遠征模型判斷道具是否應消耗。 */
+async function combatOverlay() {
+  TestBed.configureTestingModule({ imports: [RoomOverlayComponent] });
+  const locale = TestBed.inject(TranslateService);
+  await locale.setLocale('zh-TW');
+  await locale.preloadDomains(['battle', 'skill']);
+  const run = new RoomExpedition(['coldbolt'], { designated: [], banished: [] });
+  const state = {
+    phase: 'running', wave: { elapsedMs: 5000 },
+    roomCombat: { kind: 'fight', index: 0, remaining: 2, cleared: false },
+    player: { name: '測試', level: 3, hp: 9, maxHp: 10, skills: [] },
+  };
+  const fixture = TestBed.createComponent(RoomOverlayComponent);
+  fixture.componentRef.setInput('run', run);
+  fixture.componentRef.setInput('state', state);
+  fixture.detectChanges();
+  const root: HTMLElement = fixture.nativeElement;
+  return { fixture, root, run, state };
+}
+
+it('道具區獨立於技能列，兩格正方形按鈕下方各顯示名稱', async () => {
+  const { root } = await combatOverlay();
+  const supplies = root.querySelector<HTMLElement>('.supplies')!;
+  expect(supplies.closest('app-room-tracks')).toBeNull();
+  expect(supplies.querySelector('strong')?.textContent).toBe('道具');
+  const buttons = [...supplies.querySelectorAll<HTMLButtonElement>('[data-supply]')];
+  expect(buttons.map(button => button.dataset['supply'])).toEqual(['heal', 'freeze']);
+  expect(buttons.map(button => button.nextElementSibling?.textContent)).toEqual(['回復', '冰凍']);
+  for (const button of buttons) {
+    expect(button.getAttribute('aria-label')).toBe(button.nextElementSibling?.textContent);
+    expect(button.querySelector('img')?.draggable).toBe(false);
+    expect(getComputedStyle(button).width).toBe('44px');
+    expect(getComputedStyle(button).height).toBe('44px');
+  }
+});
+
+it('保留原本的道具格編號，使用失敗不扣除，成功後空格無法再次觸發', async () => {
+  const { fixture, root, run, state } = await combatOverlay();
+  run.items.set(['speed', 'heal']);
+  const clicks: number[] = [];
+  fixture.componentInstance.useItem.subscribe(index => {
+    clicks.push(index);
+    run.use(index, item => item === 'speed');
+  });
+  fixture.detectChanges();
+  root.querySelector<HTMLButtonElement>('[data-supply="heal"]')!.click();
+  expect(run.items()).toEqual(['speed', 'heal']);
+  root.querySelector<HTMLButtonElement>('[data-supply="speed"]')!.click();
+  fixture.detectChanges();
+  expect(run.items()).toEqual([null, 'heal']);
+  const empty = root.querySelector<HTMLButtonElement>('[data-supply="empty"]')!;
+  expect(empty.disabled).toBe(true);
+  expect(empty.getAttribute('aria-label')).toBe('空格');
+  expect(empty.querySelector('img')).toBeNull();
+  empty.click();
+  expect(clicks).toEqual([1, 0]);
+  fixture.componentRef.setInput('state', { ...state, phase: 'paused' });
+  fixture.detectChanges();
+  expect(root.querySelector('.supplies')).toBeNull();
+});
+
+it('戰場、商店與替換選單共用局內道具插圖，高清圖失敗時保留同款小圖', async () => {
+  const { fixture, root, run } = await combatOverlay();
+  const heal = 'hd/runitems/v1/p_hp.webp';
+  const freeze = 'hd/runitems/v1/e_area.webp';
+  const speed = 'hd/runitems/v1/p_speed.webp';
+  /** 只取指令實際載入的相對路徑，避免測試依賴瀏覽器的網址。 */
+  const icons = (selector: string) => [...root.querySelectorAll(selector)].map(img => img.getAttribute('src'));
+  expect(icons('[data-supply] img')).toEqual([heal, freeze]);
+  root.querySelector('[data-supply="heal"] img')!.dispatchEvent(new Event('error'));
+  fixture.detectChanges();
+  expect(icons('[data-supply] img')).toEqual(['assets/runitems/p_hp.png', freeze]);
+
+  // 保留兩個已裝備的道具，讓新買的加速藥水進入替換流程。
+  run.reward.set('shop');
+  run.screen.set('choose');
+  run.balance.set(10);
+  run.choices.set([{ item: 'heal', cost: 5 }, { item: 'speed', cost: 5 }, { item: 'freeze', cost: 5 }]);
+  fixture.detectChanges();
+  expect(icons('[data-choice] img')).toEqual([heal, speed, freeze]);
+  root.querySelector<HTMLButtonElement>('[data-choice="speed"]')!.click();
+  fixture.detectChanges();
+  expect(icons('[data-replace] img')).toEqual([heal, freeze]);
+  root.querySelector<HTMLButtonElement>('[data-replace="0"]')!.click();
+  fixture.detectChanges();
+  expect(run.items()).toEqual(['speed', 'freeze']);
+  expect(run.wallet()).toBe(5);
+  run.screen.set('combat');
+  fixture.detectChanges();
+  expect(icons('[data-supply] img')).toEqual([speed, freeze]);
+});

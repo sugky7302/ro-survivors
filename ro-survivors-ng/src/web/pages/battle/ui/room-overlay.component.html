@@ -64,16 +64,23 @@
   } @else if (view.wave.elapsedMs < 4700 && !cave) {
     <div class="advice hint">{{ 'battle.rooms.move' | translate }}</div>
   }
-  <div class="supplies">
+  <section class="supplies" aria-labelledby="room-items-title">
+    <strong id="room-items-title">{{ 'battle.rooms.items' | translate }}</strong>
     @for (item of trip.items(); track $index) {
-      <button type="button" [disabled]="!item" [attr.data-supply]="item || 'empty'"
-        [attr.aria-label]="('battle.rooms.' + (item || 'empty')) | translate" (click)="useItem.emit($index)">
-        @if (item) {
-          <img alt="" [src]="icon(item)" /><span>{{ ('battle.rooms.' + item) | translate }}</span>
-        } @else { <span>—</span> }
-      </button>
+      @let name = ('battle.rooms.' + (item || 'empty')) | translate;
+      <div class="supply">
+        <button type="button" [disabled]="!item" [attr.data-supply]="item || 'empty'"
+          [attr.aria-label]="name" [title]="name" (click)="useItem.emit($index)">
+          @if (item) {
+            <img alt="" draggable="false" [roItemIcon]="itemIcons[item]" />
+          } @else {
+            <span aria-hidden="true">—</span>
+          }
+        </button>
+        <span aria-hidden="true">{{ name }}</span>
+      </div>
     }
-  </div>
+  </section>
 }
 @if (trip.mapOpen()) {
   <div class="shade map-shade">
@@ -119,7 +126,7 @@
               <div class="offers">
                 @for (item of trip.items(); track $index) {
                   <button class="offer" type="button" [attr.data-replace]="$index" (click)="choose(replacement, $index)">
-                    <img [src]="icon(item!)" alt=""/><strong>{{ ('battle.rooms.' + item) | translate }}</strong>
+                    <img [roItemIcon]="itemIcons[item!]" alt=""/><strong>{{ ('battle.rooms.' + item) | translate }}</strong>
                   </button>
                 }
               </div>
@@ -136,7 +143,11 @@
                   <button class="offer" type="button" [class.selected]="trip.picked() === choice"
                     [disabled]="!!trip.picked() || trip.wallet() < choice.cost"
                     [attr.data-choice]="offer?.id || choice.item || choice.material || choice.equipment?.itemId || 'unlock'" (click)="choose(choice)">
-                    <img [src]="choiceIcon(choice)" alt=""/>
+                    @if (choice.item; as item) {
+                      <img [roItemIcon]="itemIcons[item]" alt=""/>
+                    } @else {
+                      <img [src]="choiceIcon(choice)" alt=""/>
+                    }
                     <span><strong>{{ choiceName(choice) | translate: offer?.params }}</strong>
                     <small>@if (reward === 'chest' && offer) { {{ 'battle.rooms.fine' | translate }} · }{{ (offer?.description || 'battle.rooms.' + (choice.item || (choice.material || choice.equipment ? reward : 'unlock')) + 'Hint') | translate: offer?.params }}</small></span>
                     @if (choice.cost) { <b>{{ choice.cost }} z</b> }

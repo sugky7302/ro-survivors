@@ -3,7 +3,8 @@ import { ACTIVE_SKILL_SPECS, skillPrimaryCount } from '@game/skills';
 import type { BattleState, RoomTrackSkill } from '@game';
 import { resolveManifestIconUrl, type AssetManifest } from '@web/adapters/assets';
 import { TranslatePipe } from '@web/adapters/locale';
-import { RoItemIconDirective } from '@web/ui/controls';
+import { RoomCooldownComponent } from './room-cooldown.component';
+import { RoItemIconDirective, RoWindowComponent } from '@web/ui/controls';
 import {
   acceptsBoost, linkSource, previewMove, roomBoostIcon, targetCard, type RoomCard, type RoomTrack, type RoomTracks,
 } from '../model/room-tracks';
@@ -38,7 +39,7 @@ interface Destination {
 @Component({
   selector: 'app-room-tracks',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, RoItemIconDirective],
+  imports: [TranslatePipe, RoItemIconDirective, RoWindowComponent, RoomCooldownComponent],
   templateUrl: './room-tracks.html',
   styleUrl: './room-tracks.css',
   host: {
@@ -69,7 +70,15 @@ export class RoomTracksComponent {
     .flatMap(row => row.cards).find(card => card.uid === this.selected()[0]));
   protected readonly current = computed(() => this.tracks().active().find(skill => skill.id === this.selectedCard()?.id));
   protected readonly shortcuts = computed(() => this.tracks().rows().slice(0, -1)
-    .flatMap(row => row.cards).filter(card => card.kind === 'skill').slice(0, 3));
+    .flatMap(row => row.cards).filter(card => card.kind === 'skill'));
+  protected readonly featured = computed(() => {
+    const first = this.shortcuts()[0];
+    if (!first) return undefined;
+    const row = this.rows().find(track => track.cards.includes(first))!;
+    const boosts = row.cards.slice(0, row.cards.indexOf(first)).filter(card => !this.reason(row, card, row.cards.indexOf(card)));
+    return { card: first, boosts };
+  });
+  protected readonly expandedSlots = computed(() => Math.max(...this.rows().slice(0, -1).map(row => row.capacity)));
   protected readonly selectedReason = computed(() => {
     const card = this.selectedCard();
     const row = card && this.rows().find(item => item.cards.includes(card));
@@ -108,10 +117,22 @@ export class RoomTracksComponent {
     return acceptsBoost(target.id, card.id) ? undefined : 'skill.roomTracks.incompatible';
   }
 
+  /** 從常駐技能列開啟對應卡片的說明，不修改戰鬥中的卡片配置。 */
+  protected inspect(uid: number): void {
+    this.reset();
+    this.open.set(true);
+    this.selected.set([uid]);
+  }
+
+  /** 只有裝在有效軌道上的技能會取得冷卻計時，強化與備用卡不啟動動畫。 */
+  protected timing(id: string) {
+    return this.skills()?.find(skill => skill.id === id);
+  }
+
   /** 只為啟用中的技能顯示真實剩餘冷卻。 */
   protected cooldown(id: string): number {
-    const slot = this.skills()?.find(skill => skill.id === id);
-    return slot ? Math.ceil(slot.cooldownMs / 100) / 10 : 0;
+    const slot = this.timing(id);
+    return slot && !slot.retrying ? Math.ceil(slot.cooldownMs / 100) / 10 : 0;
   }
 
   /** 同一技能與其左側強化使用同一組邊框，依軌道內技能次序輪替。 */
@@ -142,7 +163,8 @@ export class RoomTracksComponent {
     const root: HTMLElement = this.host.nativeElement;
     const bounds = root.getBoundingClientRect();
     const left = Math.max(32, Math.min(x, root.ownerDocument.documentElement.clientWidth - 32));
-    const top = y - (drag.touch ? 94 : 86);
+    // 以浮卡中心為準，觸控比游標再多留四像素，避免手指完全蓋住卡面。
+    const top = y - 22 - (drag.touch ? 33 : 29);
     this.lifted.set({ card: drag.card, left: left - bounds.left, top: (top < 4 ? y + 24 : top) - bounds.top });
   }
 

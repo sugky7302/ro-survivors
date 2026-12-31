@@ -49,6 +49,8 @@ export interface BattleSkillSlotState {
   readonly level: number;
   readonly cooldownMs: number;
   readonly maxCooldownMs: number;
+  /** 房間制主動槽的累計成功出手次數。包含命中觸發，不另計連發與回音。 */
+  readonly casts?: number;
   readonly retrying?: boolean;
   /** 詠唱期間供畫面讀取的計時。 */
   readonly castingMs?: number;

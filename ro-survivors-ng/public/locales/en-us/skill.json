@@ -5,6 +5,8 @@
     "needAttack": "Requires a damaging skill on the left.",
     "linked": "Only casts on a hit from the left.",
     "title": "Skill tracks",
+    "short": "Tracks",
+    "direction": "Boosts apply right",
     "hint": "Hold & drag · Boosts apply right",
     "reserve": "Spare",
     "empty": "Empty slot",

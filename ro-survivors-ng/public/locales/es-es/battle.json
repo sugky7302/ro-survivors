@@ -21,6 +21,7 @@
     "seal": "Pisa el sello azul para evitar la invocación",
     "jump": "¡Sal del círculo rojo!",
     "move": "Arrastra para moverte. Atacas al acercarte.",
+    "items": "Objetos",
     "heal": "Curar",
     "speed": "Prisa",
     "freeze": "Hielo",

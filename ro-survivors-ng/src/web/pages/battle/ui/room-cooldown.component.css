@@ -1,0 +1,54 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+em {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(transparent 0 var(--elapsed), rgb(0 0 0 / 75%) var(--elapsed) 1turn);
+  color: #fff;
+  font: 800 16px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+
+.gcd {
+  position: absolute;
+  inset-inline: 0;
+  top: calc((100% - 2px) * var(--remaining));
+  height: 2px;
+  background: white;
+  box-shadow: 0 0 3px #143466;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(.ready-a)::after,
+  :host(.ready-b)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    --flash: inset 0 0 0 2px #fff, inset 0 0 12px 3px rgb(255 255 255 / 82%);
+  }
+
+  :host(.ready-a)::after { animation: ready-a 350ms ease-out; }
+  :host(.ready-b)::after { animation: ready-b 350ms ease-out; }
+}
+
+@keyframes ready-a {
+  from { box-shadow: var(--flash); }
+  to { box-shadow: none; }
+}
+
+@keyframes ready-b {
+  from { box-shadow: var(--flash); }
+  to { box-shadow: none; }
+}
