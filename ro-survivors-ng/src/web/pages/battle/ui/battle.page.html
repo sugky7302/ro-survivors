@@ -5,7 +5,7 @@
   }
   @if (journey(); as run) {
     @if (sceneVisible() && roomState(); as current) {
-      <app-room-overlay [portraitUrl]="hudView().portraitUrl" [run]="run" [state]="current" [manifest]="manifest" [scene]="scene"
+      <app-room-overlay [hudSkills]="hudView().skills" [portraitUrl]="hudView().portraitUrl" [run]="run" [state]="current" [manifest]="manifest" [scene]="scene"
         (approach)="approachPortal($event)" (nextRoom)="enterRoom($event)" (useItem)="useSupply($event)" (tracksChanged)="syncTracks()"
         (pause)="togglePause()" (finish)="finishArea()" />
     }

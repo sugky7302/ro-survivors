@@ -98,7 +98,7 @@ export class BattleViewport {
         this.world.sceneRef.background = new THREE.Color(0x12141d);
         this.dungeon = new RoomDungeon(this.world.sceneRef, this.terrain.roomAtlas);
       }
-      this.dungeon.update(room);
+      this.dungeon.update(room, visualTimeMs, reducedMotion);
     } else {
       this.leaveDungeon();
       this.terrain.update(dt);

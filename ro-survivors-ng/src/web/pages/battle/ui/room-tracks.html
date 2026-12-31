@@ -1,7 +1,7 @@
 @if (open()) {
   @let floating = lifted();
   @let drop = destination();
-  <ro-window class="editor" [windowTitle]="'skill.roomTracks.title' | translate"
+  <ro-window class="editor" data-ro-tooltip-avoid="buttons" [windowTitle]="'skill.roomTracks.title' | translate"
     [padded]="false" [closable]="true" (closed)="close()"
     [style.--capacity]="expandedSlots()">
     <span class="hint" roWindowHeaderExtra>{{ 'skill.roomTracks.direction' | translate }}</span>
@@ -14,6 +14,8 @@
             @let inactive = card && reason(row, card, i);
             @if (i && !spare) { <span class="arrow" aria-hidden="true">›</span> }
             <button type="button" class="cell" [class.boost]="card?.kind === 'boost'" [class.free]="!card" [attr.data-track-row]="r" [attr.data-track-index]="i"
+              [roSkillTooltip]="card ? tooltips().get(card.uid) ?? null : null"
+              [tooltipOpenOnClick]="true" tooltipPlacement="above"
               [attr.data-group]="card && !inactive ? group(row, i) : null"
               [class.off]="!!inactive" [class.origin]="card && floating?.card?.uid === card.uid"
               [class.drop-target]="drop && drop.row === r && drop.index === i"
@@ -104,6 +106,7 @@
     <div class="active-skills">
       @for (card of shortcuts(); track card.uid) {
         <button type="button" class="shortcut" [attr.data-equipped]="card.id"
+          [roSkillTooltip]="tooltips().get(card.uid) ?? null" [tooltipOpenOnClick]="true" tooltipPlacement="above"
           [attr.aria-label]="(card.name | translate) + ' ' + card.level" (click)="inspect(card.uid)">
           <span class="face">
             @if (icon(card); as url) { <img [roItemIcon]="url" alt="" draggable="false"> }

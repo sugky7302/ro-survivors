@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { getEquipmentById } from '@game/equipment';
+import type { SkillCooldownView } from '@web/ui/battle-hud';
 import type { BattleState } from '@game';
 import type { BattleScene } from '@web/adapters/battle';
 import {
@@ -35,6 +36,7 @@ export class RoomOverlayComponent {
   readonly state = input.required<BattleState>();
   readonly run = input.required<RoomExpedition>();
   readonly portraitUrl = input<string>();
+  readonly hudSkills = input<readonly SkillCooldownView[]>([]);
   readonly manifest = input<AssetManifest | null>();
   readonly scene = input<BattleScene | null>();
   readonly nextRoom = output<RoomEncounter>();

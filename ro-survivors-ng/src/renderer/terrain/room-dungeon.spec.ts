@@ -23,7 +23,7 @@ it('原野與洞穴的地板遮罩都保留外角空洞和中心石路', () => {
   }
 });
 
-it('換門狀態時只替換出口，換房才回收山壁，借用的圖集仍歸原地圖所有', () => {
+it('開門只切換木扉和光幕，換房才回收山壁，借用的圖集仍歸原地圖所有', () => {
   const scene = new THREE.Scene();
   const atlas = new THREE.Texture();
   const atlasDispose = vi.spyOn(atlas, 'dispose');
@@ -36,16 +36,28 @@ it('換門狀態時只替換出口，換房才回收山壁，借用的圖集仍�
   expect(cliff.material.uniforms['atlas']!.value).toBe(atlas);
   const texture = vi.spyOn(floor.material.map!, 'dispose');
   const terrain = vi.spyOn(cliff.geometry, 'dispose');
-  const gate = vi.spyOn(group.children.at(-1) as THREE.InstancedMesh, 'dispose');
+  const doors = group.getObjectByName('room-gate-doors') as THREE.Mesh;
+  const warp = group.getObjectByName('room-warp') as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  const gate = vi.spyOn(doors.geometry, 'dispose');
+  expect(doors.visible).toBe(true);
+  expect(warp.material.uniforms['unlocked']!.value).toBe(0);
   dungeon.update({ ...room, remaining: 1 });
   expect(gate).not.toHaveBeenCalled();
   dungeon.update({ ...room, cleared: true, remaining: 0 });
-  expect(gate).toHaveBeenCalledTimes(1);
+  expect(gate).not.toHaveBeenCalled();
+  expect(doors.visible).toBe(false);
+  dungeon.update({ ...room, cleared: true }, 320);
+  expect(warp.material.uniforms['unlocked']!.value).toBe(1);
+  dungeon.update({ ...room, cleared: true }, 640, true);
+  expect(warp.material.uniforms['seconds']!.value).toBe(0);
+  expect(warp.material.uniforms['unlocked']!.value).toBe(1);
   expect(group.children[0]).toBe(floor);
   expect(group.getObjectByName('room-cliffs')).toBe(cliff);
   expect(terrain).not.toHaveBeenCalled();
   dungeon.update({ ...room, layout: { ...layout, theme: 'cave' } });
   expect(terrain).toHaveBeenCalledTimes(1);
+  expect(gate).toHaveBeenCalledTimes(1);
+  expect(group.getObjectByName('room-gate-doors')?.visible).toBe(true);
   expect(texture).toHaveBeenCalledTimes(1);
   dungeon.dispose();
   dungeon.dispose();
@@ -71,4 +83,22 @@ it.each(['field', 'cave'] as const)('%s 山稜連續跨格，門洞與可走格�
   expect(ridge.geometry.index?.count).toBeGreaterThan(0);
   ridge.geometry.dispose();
   (ridge.material as THREE.Material).dispose();
+});
+
+it.each(['field','cave'] as const)('%s 的偏心入口、三扇門和光紋對齊格心，王房不開出口', theme => {
+  const scene = new THREE.Scene();
+  const dungeon = new RoomDungeon(scene);
+  const map = { ...layout, theme, rows: ['#D###D###D#', '#.........#', '#.........#', '###E#######'] };
+  dungeon.update({ ...room, layout: map, kind: 'boss', cleared: true }, 420);
+  const gates = scene.getObjectByName('room-gate-frames') as THREE.Mesh;
+  const warp = scene.getObjectByName('room-warp') as THREE.Mesh;
+  expect(scene.getObjectByName('room-gate-doors')?.visible).toBe(true);
+  expect([...gates.geometry.attributes['position']!.array].every(Number.isFinite)).toBe(true);
+  gates.geometry.computeBoundingBox();
+  expect(gates.geometry.boundingBox!.max.y).toBeLessThanOrEqual(144);
+  const points = warp.geometry.attributes['position']!;
+  expect(points.count).toBe(28);
+  // 每個出口兩片光面，最後一片是偏左兩格的南入口。
+  expect([0,8,16,24].map(i => (points.getX(i)+points.getX(i+1))/2)).toEqual([-256,0,256,-128]);
+  dungeon.dispose();
 });

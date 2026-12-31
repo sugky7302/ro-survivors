@@ -14,7 +14,7 @@
         [style.left.px]="point.x" [style.top.px]="point.y" [style.width.px]="spacing()"
         [style.--unit]="point.scale + 'px'" (click)="approach.emit($index)">
         <span class="emblem">
-          @if (reward) { <img alt="" [src]="icons()[reward]" /> } @else { ♛ }
+          @if (reward) { <img alt="" [src]="icons()[reward]" /> }
         </span>
         <span class="tag">
           <strong>{{ name }}</strong>

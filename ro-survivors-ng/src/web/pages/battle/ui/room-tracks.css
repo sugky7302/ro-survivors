@@ -1,4 +1,5 @@
 :host {
+  --ro-anchored-tooltip-zoom: var(--battle-ui-scale, 1);
   --square: 44px;
   --strip-limit: calc(100vw - 358px);
   --strip-height: 82px;

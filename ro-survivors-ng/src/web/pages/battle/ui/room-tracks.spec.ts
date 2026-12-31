@@ -1,14 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { TranslateService } from '@web/adapters/locale';
+import { useLocaleFixtures } from '@web/adapters/locale/testing';
 import { RoomTracks } from '../model/room-tracks';
 import { RoomTracksComponent } from './room-tracks';
+
+useLocaleFixtures();
 
 /** 以單張技能開啟面板，確認組件操作不會重建遠征模型。 */
 function panel() {
   TestBed.configureTestingModule({
     imports: [RoomTracksComponent],
-    providers: [{ provide: TranslateService, useValue: { t: (key: string) => key } }],
   });
   const model = new RoomTracks(['coldbolt'], { designated: [], banished: [] });
   model.take(model.offers('skill')[0]);
@@ -79,6 +81,36 @@ describe('房間技能拖曳', () => {
       expect(change).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
+      if (original) Object.defineProperty(doc, 'elementFromPoint', original);
+      else Reflect.deleteProperty(doc, 'elementFromPoint');
+    }
+  });
+
+  it('44 像素格的放下範圍是 50 像素，邊緣重疊時優先使用指標下的實格', () => {
+    const { root, cells, change } = panel();
+    const doc = root.ownerDocument;
+    const original = Object.getOwnPropertyDescriptor(doc, 'elementFromPoint');
+    const section = root.querySelector('section')!;
+    const event = { pointerId: 1, pointerType: 'mouse', bubbles: true };
+    const target = cells[3];
+    let hit: Element = section;
+    try {
+      Object.defineProperty(doc, 'elementFromPoint', { value: () => hit, configurable: true });
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 44, 44));
+      cells[0].setPointerCapture = vi.fn();
+      cells[0].dispatchEvent(new PointerEvent('pointerdown', event));
+      cells[0].dispatchEvent(new PointerEvent('pointerup', { ...event, clientX: 96, clientY: 122 }));
+      expect(change).not.toHaveBeenCalled();
+      hit = cells[0];
+      cells[0].dispatchEvent(new PointerEvent('pointerdown', event));
+      cells[0].dispatchEvent(new PointerEvent('pointerup', { ...event, clientX: 97, clientY: 122 }));
+      expect(change).not.toHaveBeenCalled();
+      hit = section;
+      cells[0].dispatchEvent(new PointerEvent('pointerdown', event));
+      cells[0].dispatchEvent(new PointerEvent('pointerup', { ...event, clientX: 97, clientY: 147 }));
+      expect(change).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.restoreAllMocks();
       if (original) Object.defineProperty(doc, 'elementFromPoint', original);
       else Reflect.deleteProperty(doc, 'elementFromPoint');
     }
@@ -166,5 +198,101 @@ describe('房間技能拖曳', () => {
     root.querySelector<HTMLButtonElement>('.actions button:last-child')!.click();
     expect(change).toHaveBeenCalledTimes(1);
     expect(model.rows()[2].cards).toHaveLength(1);
+  });
+});
+
+
+describe('軌道沿用戰鬥技能提示', () => {
+  it('常駐列和卡格讀取相同的實戰數值，更新提示後仍只有一個面板', async () => {
+    const { fixture, root, cells } = panel();
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['skill', 'battle']);
+    /** 只替換戰場取樣，驗證原有提示就地更新。 */
+    const update = (value: string) => {
+      fixture.componentRef.setInput('hudSkills', [{
+        id: 'coldbolt', tooltip: { id: 'coldbolt', level: 3, rows: [{ label: 'battle.ui.cooldown', value }] },
+      }]);
+      fixture.detectChanges();
+    };
+    update('2.47 s');
+    const shortcut = root.querySelector<HTMLButtonElement>('.shortcut')!;
+    shortcut.dispatchEvent(new Event('pointerenter'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const tip = document.querySelector('ro-skill-tooltip')!;
+    expect(tip.textContent).toContain('2.47 s');
+    expect(tip.textContent).toContain('Lv 3');
+    update('1.83 s');
+    await fixture.whenStable();
+    expect(tip.textContent).toContain('1.83 s');
+    cells[0].dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelectorAll('ro-skill-tooltip')).toHaveLength(1);
+    expect(document.querySelector('ro-skill-tooltip')?.textContent).toContain('1.83 s');
+    expect(cells[0].getAttribute('aria-describedby')).toBe(document.querySelector('ro-skill-tooltip')?.id);
+    expect(shortcut.hasAttribute('aria-describedby')).toBe(false);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(document.querySelector('ro-skill-tooltip')).toBeNull();
+  });
+
+  it('觸控長按期間不搶先開提示，放下時圖示移到靜止游標下也不重開', () => {
+    const { fixture, root, cells } = panel();
+    const shortcut = root.querySelector<HTMLButtonElement>('.shortcut')!;
+    const touch = { pointerId: 6, pointerType: 'touch', bubbles: true };
+    const mouse = { pointerId: 1, pointerType: 'mouse' };
+    const original = Object.getOwnPropertyDescriptor(document, 'elementFromPoint');
+    vi.useFakeTimers();
+    try {
+      Object.defineProperty(document, 'elementFromPoint', { value: () => cells[3], configurable: true });
+      cells[0].setPointerCapture = vi.fn();
+      cells[0].dispatchEvent(new PointerEvent('pointerenter', touch));
+      expect(document.querySelector('ro-skill-tooltip')).toBeNull();
+      cells[0].dispatchEvent(new PointerEvent('pointerdown', touch));
+      vi.advanceTimersByTime(300);
+      fixture.detectChanges();
+      expect(root.querySelector('.lifted-card')).toBeTruthy();
+      cells[0].dispatchEvent(new PointerEvent('pointerup', { ...touch, clientY: 55 }));
+      fixture.detectChanges();
+      shortcut.dispatchEvent(new PointerEvent('pointerenter', mouse));
+      expect(document.querySelector('ro-skill-tooltip')).toBeNull();
+      document.dispatchEvent(new PointerEvent('pointermove', mouse));
+      shortcut.dispatchEvent(new PointerEvent('pointerenter', mouse));
+      expect(document.querySelector('ro-skill-tooltip')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+      if (original) Object.defineProperty(document, 'elementFromPoint', original);
+      else Reflect.deleteProperty(document, 'elementFromPoint');
+    }
+  });
+
+  it('點強化卡顯示目前階級效果，備用卡標示暫停，點空白處關閉', async () => {
+    const { fixture, model, cells } = panel();
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['skill', 'battle']);
+    const offer = model.offers('boost')[0]!;
+    model.take({ ...offer, name: 'skill.roomTracks.burst', id: 'burst', level: 3 });
+    fixture.detectChanges();
+    cells[0].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const tip = document.querySelector('ro-skill-tooltip')!;
+    expect(tip.textContent).toContain('連發');
+    expect(tip.textContent).toContain('Lv 3');
+    expect(tip.textContent).toContain('+3');
+    expect(tip.textContent).toContain('+15%');
+    expect(tip.textContent).not.toContain('主動');
+    model.move(model.rows()[0].cards[1].uid, 2, 0);
+    fixture.detectChanges();
+    cells[6].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('ro-skill-tooltip')?.textContent).toContain('備用欄內暫不生效');
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expect(document.querySelector('ro-skill-tooltip')).toBeNull();
+    cells[7].click();
+    expect(document.querySelector('ro-skill-tooltip')).toBeNull();
   });
 });
