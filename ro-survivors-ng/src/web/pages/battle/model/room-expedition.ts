@@ -91,7 +91,7 @@ export class RoomExpedition {
   readonly route = signal<readonly number[]>([ROOM_ROUTES[0][0].id]);
   readonly doors = computed(() => routeDoors(this.area(), this.route().at(-1)!, this.treasures[this.area()]));
   readonly full = signal(false);
-  // 怪物掉落由戰鬥結算入帳，另記清房獎勵與消費差額，避免把掉落算兩次。
+  // 怪物掉落已由戰鬥結算入帳，只記錄商店和寶箱支出，避免重複入帳。
   readonly balance = signal(0);
   private readonly drops = signal(0);
   readonly wallet = computed(() => this.balance() + this.drops());
@@ -102,7 +102,7 @@ export class RoomExpedition {
   private pendingPursuit = false;
   private readonly treasures: readonly number[];
 
-  /** 每區隨機一處寶箱支線，保證兩張地圖都能遇到商人與寶箱。 */
+  /** 每區隨機一處付費寶箱門，保證兩張地圖都能遇到商人與寶箱。 */
   constructor(pool: readonly string[], loadout: { designated: readonly string[]; banished: readonly string[] },
     private readonly random: () => number = Math.random) {
     this.tracks = new RoomTracks(pool, loadout);
@@ -176,7 +176,6 @@ export class RoomExpedition {
       return;
     }
     this.cleared.set(room.index + 1);
-    this.balance.update(v => v + 10);
     this.exits = portalTargets(room);
     this.chest = { x: room.centerX, y: room.centerY - (room.layout.rows.length - 5) * room.layout.tileSize / 2 };
     this.transition('doors');
@@ -209,7 +208,7 @@ export class RoomExpedition {
     return this.fight(this.pendingPursuit ? 'pursuit' : 'fight');
   }
 
-  /** 建立一次性選項。每房花費上限為清房保底收入，空錢包也能走主線。 */
+  /** 建立一次性選項。付費房即使金幣不足，也能放棄獎勵離開。 */
   private open(reward: RoomReward): void {
     this.reward.set(reward);
     this.full.set(false);

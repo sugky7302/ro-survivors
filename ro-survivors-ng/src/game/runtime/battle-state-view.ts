@@ -39,7 +39,7 @@ type BattleStateView = Pick<BattleSimulationContext,
   | 'stageMixPoolRules' | 'nativeEncounterRules' | 'stageRampRules' | 'stats' | 'storyActor' | 'summary' | 'toItemKeyedRunItems'
   | 'gearEffectRules' | 'gearEffectIds' | 'gearEffectState' | 'gearTriggers'
   | 'toPublicRunItemSlots' | 'vendingMachines' | 'waveState' | 'yggdrasilBrewUsed' | 'zeny' | 'zeroDamageSkillRules'
-  | 'zones' | 'roomCombat'
+  | 'zones' | 'roomCombat' | 'charBaseExpGained'
 >;
 
 /** 提供頁面目前戰鬥及各局快捷設定的唯讀狀態。 */
@@ -152,7 +152,7 @@ export function getState(this: BattleStateView): BattleState {
 
   return {
     phase: this.phase,
-    ...(this.roomCombat && { roomCombat: { ...this.roomCombat.view } }),
+    ...(this.roomCombat && { roomCombat: { ...this.roomCombat.view, baseExpGained: this.charBaseExpGained } }),
     ...(this.cheat && { cheat: this.cheat }),
     ...(this.overflowRules && { overflowRules: true as const }),
     ...(this.config.skillPoolRules !== false && { skillPoolRules: true as const }),

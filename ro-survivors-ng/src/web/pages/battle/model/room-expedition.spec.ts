@@ -40,13 +40,18 @@ function frame(index: number, elapsedMs = 0, player = center, kind: 'fight' | 'p
 }
 
 /** 清房後移動到中央寶箱，等落地再檢查當房選項。 */
-function openChest(run: RoomExpedition, index: number): void {
-  run.observe(frame(index));
+function openChest(run: RoomExpedition, index: number, zeny = 3): void {
+  /** 提供戰鬥已累計的擊殺金額，選單開關不會產生新的金幣。 */
+  const observe = (elapsedMs: number, player = center) => {
+    const state = frame(index, elapsedMs, player);
+    run.observe({ ...state, loot: { ...state.loot, zeny } });
+  };
+  observe(0);
   expect(run.screen()).toBe('doors');
   expect(run.destination(0)).toEqual(chest);
-  run.observe(frame(index, 1000, chest));
+  observe(1000, chest);
   expect(run.chestVisible()).toBe(true);
-  run.observe(frame(index, 1360, chest));
+  observe(1360, chest);
   expect(run.screen()).toBe('choose');
   expect(run.chestVisible()).toBe(false);
 }
@@ -125,7 +130,7 @@ describe('兩關房間制遠征', () => {
     const run = expedition();
     run.observe(frame(0));
     run.observe(frame(0, 8000));
-    expect(run.wallet()).toBe(13);
+    expect(run.wallet()).toBe(3);
     expect(run.chestVisible()).toBe(false);
     expect(run.choices()).toEqual([]);
     expect(run.doorCount('fight')).toBe(3);
@@ -157,7 +162,7 @@ describe('兩關房間制遠征', () => {
     expect(run.proceed()).toBeUndefined();
     expect(run.screen()).toBe('doors');
     expect(run.cleared()).toBe(1);
-    expect(run.wallet()).toBe(13);
+    expect(run.wallet()).toBe(3);
     expect(run.destination(1)).toEqual({ x: 640, y: 256 });
     expect(run.observe(frame(0, 11000, chest))).toBeUndefined();
     expect(run.chestVisible()).toBe(false);
@@ -186,13 +191,29 @@ describe('兩關房間制遠征', () => {
     expect(run.screen()).toBe('choose');
   });
 
+  it('無金幣掉落時清房不發錢，付費寶箱可直接離開，不能再領一次免費獎勵', () => {
+    const run = expedition();
+    openChest(run, 0, 0);
+    run.take(run.choices()[0]);
+    run.proceed();
+    expect(run.wallet()).toBe(0);
+    run.chooseDoor('chest');
+    openChest(run, 1, 0);
+    run.take(run.choices()[0]);
+    expect(run.choices()).toEqual([{ cost: 10 }]);
+    expect(run.wallet()).toBe(0);
+    run.proceed();
+    expect(run.exitReady()).toBe(true);
+    expect(run.picked()).toBeNull();
+  });
+
   it('付費房取代免費獎勵，連選兩次先擊退追兵再進商店房，商品與寶箱都只扣款一次', () => {
     const run = expedition();
     claimFree(run, 0);
     expect(run.chooseDoor('chest')).toEqual({ kind: 'fight', index: 1, threat: 1 });
     expect(run.distance()).toBe(1);
     expect(run.choices()).toEqual([]);
-    openChest(run, 1);
+    openChest(run, 1, 23);
     expect(run.reward()).toBe('chest');
     expect(run.choices()).toEqual([{ cost: 10 }]);
     const purchase = run.choices()[0];
@@ -211,10 +232,12 @@ describe('兩關房間制遠征', () => {
     expect(run.doorCount('pursuit')).toBe(0);
     const coins = run.wallet();
     const path = run.route();
-    run.observe(frame(2));
+    const stale = frame(2);
+    run.observe({ ...stale, loot: { ...stale.loot, zeny: 23 } });
     expect(run.cleared()).toBe(2);
     expect(run.screen()).toBe('combat');
-    const chase = frame(2, 3000, center, 'pursuit');
+    const incoming = frame(2, 3000, center, 'pursuit');
+    const chase = { ...incoming, loot: { ...incoming.loot, zeny: 23 } };
     expect(run.observe(chase)).toEqual({ kind: 'fight', index: 2, threat: 2 });
     expect(run.observe(chase)).toBeUndefined();
     expect(run.distance()).toBe(2);
@@ -222,17 +245,17 @@ describe('兩關房間制遠征', () => {
     expect(run.wallet()).toBe(coins);
     expect(run.route()).toEqual(path);
     expect(run.choices()).toEqual([]);
-    openChest(run, 2);
+    openChest(run, 2, 23);
     expect(run.reward()).toBe('shop');
     expect(run.choices().every(choice => choice.cost > 0 && choice.cost <= 10)).toBe(true);
     const speed = run.choices().find(choice => choice.item === 'speed')!;
     run.take(speed);
     expect(run.replacing()).toBe(speed);
-    expect(run.wallet()).toBe(coins + 10);
+    expect(run.wallet()).toBe(coins);
     run.take(speed, 0);
     run.take(speed, 0);
     expect(run.items()).toEqual(['speed', 'freeze']);
-    expect(run.wallet()).toBe(coins + 5);
+    expect(run.wallet()).toBe(coins - 5);
     expect(run.proceed()).toBeUndefined();
     expect(run.chooseDoor('skill')).toEqual({ kind: 'fight', index: 3, threat: 2 });
     openChest(run, 3);
@@ -280,7 +303,7 @@ describe('兩關房間制遠征', () => {
     claimFree(run, 0);
     run.chooseDoor('boost');
     run.observe(frame(0));
-    expect(run.wallet()).toBe(13);
+    expect(run.wallet()).toBe(3);
     expect(run.route()).toEqual([1, 3]);
     claimFree(run, 1);
     expect(run.chooseDoor('gear')).toBeUndefined();
@@ -301,12 +324,13 @@ describe('兩關房間制遠征', () => {
         expect(run.chooseDoor(null)).toBeUndefined();
         expect(run.observe(frame(i, 0, center, 'pursuit'))).toEqual({ kind: 'fight', index: i, threat: 1 + i / 2 });
       }
-      openChest(run, i);
+      openChest(run, i, i * 10);
       expect(run.reward()).toBe(reward);
       run.take(run.choices().find(c => c.cost === 10)!);
       if (reward === 'chest') run.take(run.choices()[0]);
       expect(run.proceed()).toBeUndefined();
-      expect(run.balance()).toBe(10);
+      expect(run.balance()).toBe(-10 * i);
+      expect(run.wallet()).toBe(0);
     }
     expect(run.doorCount('fight')).toBe(1);
     expect(run.doors().map(door => door.reward)).toEqual([null]);
@@ -319,7 +343,7 @@ describe('兩關房間制遠征', () => {
     run.observe(frame(7, 0, center, 'boss'));
     expect(run.reward()).toBe('expand');
     expect(run.chestVisible()).toBe(false);
-    expect(run.balance()).toBe(10);
+    expect(run.balance()).toBe(-60);
   });
 
   it('王房必給擴充。跨區保留軌道、道具與追兵距離，原野獎勵不能被洞穴死亡回扣或重領', () => {

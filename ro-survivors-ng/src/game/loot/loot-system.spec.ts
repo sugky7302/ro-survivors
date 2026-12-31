@@ -100,6 +100,26 @@ function rolls(overrides: Partial<Parameters<typeof rollMonsterDeathDrops>[0]> =
   });
 }
 
+it('房間制普通怪金幣機率為 15%，一般遠征仍為 22%，兩種模式維持同一面額', () => {
+  const mob = monster('poring', 'normal');
+  const trial = { monster: mob, roomTrial: true } as const;
+  expect(rolls({ ...trial, rng: () => 0.14999 }).pickups)
+    .toContainEqual(expect.objectContaining({ kind: 'zeny', value: 51 }));
+  expect(rolls({ ...trial, rng: () => 0.15 }).pickups.some(p => p.kind === 'zeny')).toBe(false);
+  expect(rolls({ monster: mob, rng: () => 0.21999 }).pickups)
+    .toContainEqual(expect.objectContaining({ kind: 'zeny', value: 51 }));
+  expect(rolls({ monster: mob, rng: () => 0.22 }).pickups.some(p => p.kind === 'zeny')).toBe(false);
+});
+
+it('房間制的菁英、頭目都保證掉落金幣，保留金額加成與菁英的局內經驗倍率', () => {
+  const input = { roomTrial: true, zenyMult: 2, rng: () => 0.99 } as const;
+  const elite = rolls({ ...input, monster: { ...monster('zombie', 'normal'), elite: true } });
+  expect(elite.pickups).toContainEqual(expect.objectContaining({ kind: 'zeny', value: 630 }));
+  expect(elite.pickups).toContainEqual(expect.objectContaining({ kind: 'gem', value: 500 }));
+  const boss = rolls({ ...input, monster: monster('mastering', 'mvp') });
+  expect(boss.pickups).toContainEqual(expect.objectContaining({ kind: 'zeny', value: 120 }));
+});
+
 it('卡崙蛋僅由雪夜祭卡崙掉落，已取得的蛋不再掉落', () => {
   const input = { stageId: 'snow_festival', isSeason: true, monster: monster('garm', 'mvp'), rng: () => 0 };
   expect(rolls(input).pickups).toEqual(expect.arrayContaining([

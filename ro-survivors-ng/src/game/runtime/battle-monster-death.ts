@@ -29,7 +29,7 @@ import type { FrostCoffinBurst } from './battle-runtime-state';
 
 /** 本模組需要的單局狀態與回呼。 */
 type BattleMonsterDeath = Pick<BattleSimulationContext,
-  | 'altarCurses' | 'advanceCharacterJob' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
+  | 'collectPickup' | 'altarCurses' | 'advanceCharacterJob' | 'bossAttacks' | 'bossKills' | 'bossLootRules'
   | 'buildTalentHookHost' | 'charBaseExpGained' | 'charJobExpGained' | 'charJobLimit' | 'charJobProgress'
   | 'charJobDecay' | 'charJobStageCap' | 'charTrackBaseLevel' | 'cheat' | 'combo' | 'config' | 'dead'
   | 'derived' | 'difficulty' | 'elapsedMs' | 'emitPetSpeech' | 'endless' | 'events' | 'expandedContent' | 'getBuffSnapshot'
@@ -210,7 +210,8 @@ export function killMonster(
   if (!this.dead) {
     const script = this.waveState.script;
     const mobExp = monster.exp * (monster.elite ? 5 : 1);
-    const baseGain =
+    // 房間制按怪物面板原值累計角色經驗。菁英倍率仍適用於局內經驗寶石。
+    const baseGain = this.config.roomTrial ? monster.exp :
       mobExp * (1 + (this.derived.ext['killExpBonus'] ?? 0) +
         (this.derived.ext['undeadExp'] && getMonsterAttributes(monster.defId)?.race === MonsterRace.Undead
           ? this.derived.ext['undeadExp'] : 0)) *
@@ -250,6 +251,7 @@ export function killMonster(
   const elapsedSec = this.elapsedMs / 1000;
   const firstDropIndex = this.pickups.length;
   const dropRes = rollMonsterDeathDrops({
+    roomTrial: this.config.roomTrial,
     hunt: huntWithAltarBonus(this.config.hunt, altarBonus),
     // 沒有狩獵獎勵表的模式，祭壇加成直接乘在掉落倍率上。
     lootBonus: hunterInstinctLootBonus(this.gearEffectState) + (this.config.hunt ? 0 : altarBonus),
@@ -311,6 +313,16 @@ export function killMonster(
     deathPickups.set(death, this.pickups.slice(firstDropIndex).map(toPublicPickupState));
   }
   this.events.push(atMeleeContact(death, melee));
+  if (this.config.roomTrial) {
+    // 先保留掉落演出的資料，再從地面移除本次金幣。沿用拾取流程處理加成及音效，
+    // 確保寵物、接近拾取和清房回收都不會再次入帳。
+    for (let index = this.pickups.length - 1; index >= firstDropIndex; index--) {
+      const pickup = this.pickups[index]!;
+      if (pickup.kind !== BattlePickupKind.Zeny) continue;
+      this.pickups.splice(index, 1);
+      this.collectPickup(pickup);
+    }
+  }
   // 沿用本次擊殺的座標。事件留給呈現端，只有通過死亡防重檢查的這一步能推進劇情。
   if (this.config.isStory) this.config.storyController?.defeated(death.defId, death);
 }

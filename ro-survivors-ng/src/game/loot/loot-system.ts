@@ -50,6 +50,8 @@ import { getMonsterGearDrops } from './monster-drops.rules';
 import { connectedWalkablePoints, hasWalkableLine, nearestWalkablePoint } from '@engine';
 import type { RuntimeMonster } from '../spawning/wave-spawner';
 
+const ROOM_MOB_ZENY_DROP_CHANCE = 0.15;
+
 /** 場上可變拾取物實體 */
 export interface RuntimePickup {
   readonly id: number;
@@ -375,6 +377,8 @@ export function rollDroppedGearInstance(params: {
 
 /** 計算一次擊殺的掉落物所需的關卡、怪物與玩家狀態。 */
 export interface MonsterDropInput {
+  /** 房間制只調整普通怪金幣機率。菁英與頭目仍保證掉落。 */
+  readonly roomTrial?: true;
   readonly hunt?: Hunt;
   readonly stageId?: string;
   readonly monster: RuntimeMonster;
@@ -639,7 +643,8 @@ export function rollMonsterDeathDrops(input: MonsterDropInput): MonsterDropResul
       const eliteZeny = Math.max(1, Math.round((15 + monster.exp * 3) * input.zenyMult));
       pushPickup('zeny', 16, -8, eliteZeny);
     } else {
-      if (rng() < MOB_ZENY_DROP_CHANCE) {
+      const zenyChance = input.roomTrial ? ROOM_MOB_ZENY_DROP_CHANCE : MOB_ZENY_DROP_CHANCE;
+      if (rng() < zenyChance) {
         const mobZeny = Math.max(1, Math.round((1 + Math.ceil(monster.exp / 2)) * input.zenyMult));
         pushPickup('zeny', -8, 4, mobZeny);
       }

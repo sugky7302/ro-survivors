@@ -21,6 +21,8 @@ export interface RoomCombatState {
   radius: number;
   cleared: boolean;
   remaining: number;
+  /** 自進入本區起已擊殺取得的角色 Base EXP。未扣除死亡損失，與局內等級經驗分開。 */
+  readonly baseExpGained?: number;
   bossId?: string;
   bossHp?: number;
   bossMaxHp?: number;
