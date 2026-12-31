@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { createCharacter, DEFAULT_CHARACTER_LOOK, initialStats, jobExperienceToNext } from '@game/characters';
 import { getJob } from '@game/jobs';
-import type { BattleDebugCommand as CheatCommand } from '@game';
+import type { BattleDebugCommand as CheatCommand, BattleEvent } from '@game';
 import { TranslateService } from '@web/adapters/locale';
 import { useLocaleFixtures } from '@web/adapters/locale/testing';
 import { BattleHudComponent, type BattleHudView } from '@web/ui/battle-hud';
@@ -357,5 +357,23 @@ describe('戰鬥頁結算職業經驗', () => {
       newJobLevel: after.jobLevel, jobLevelsGained: gained, talentPointsGained: gained, jobExpRatio: ratio,
     });
     expect(page.toSummaryView(result).jobExpNotice).toEqual(notice);
+  });
+});
+
+describe('掉落展示與房間輸入', () => {
+  it.each([true, false])('關閉簡易掉落偏好後，只有掛載掉落視窗的場次能等待確認，房間制為 %s', room => {
+    const showCompactDrop = vi.fn();
+    const enqueueDropReveals = vi.fn();
+    const page = Object.assign(Object.create(BattlePage.prototype) as {
+      presentBattleEvents(state: BattleState, events: readonly BattleEvent[]): void;
+    }, {
+      arena: () => null, activeReplay: () => false, compactDrops: () => false,
+      translate: { locale: () => 'zh-TW' }, label: (key: string) => key,
+      announceGoalPickup: vi.fn(), showCompactDrop, enqueueDropReveals,
+    });
+    const state = { roomCombat: room ? { kind: 'fight' } : undefined } as BattleState;
+    page.presentBattleEvents(state, [{ type: 'drop_reveal', id: 'card_1', kind: 'card', itemId: 4001, quality: 2 }]);
+    expect(showCompactDrop).toHaveBeenCalledTimes(room ? 1 : 0);
+    expect(enqueueDropReveals).toHaveBeenCalledTimes(room ? 0 : 1);
   });
 });
