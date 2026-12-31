@@ -50,8 +50,8 @@ test("an outdated database stops the release and names the files in apply order"
     assert.doesNotMatch(error.message,/game-security/);
     return true;
   });
-  assert.deepEqual(outdatedFiles(expected,{...expected,[rejections]:0}),[rejections,deletion]);
-  assert.deepEqual(outdatedFiles(expected,{...expected,[deletion]:0}),[deletion]);
+  assert.deepEqual(outdatedFiles(expected,{...expected,[rejections]:0}),DATABASE_FILES.slice(1));
+  assert.deepEqual(outdatedFiles(expected,{...expected,[deletion]:0}),DATABASE_FILES.slice(2));
 });
 
 test("an unreadable database stops the release without blaming a file",async()=>{
@@ -94,24 +94,25 @@ test("the database reports applied versions to the public key and nothing else",
     started=true;
     psql("-f","tests/fixtures/guild-auth.sql");
     for(const name of ["cloud-save","player-profiles","friends","cloud-save-protection","cloud-handoff"])apply(`${name}.sql`);
-    const [security,rejections,deletion]=DATABASE_FILES;
+    const [security,rejections]=DATABASE_FILES;
     apply(security);
-    assert.deepEqual(outdatedFiles(expected,live()),[rejections,deletion]);
+    assert.deepEqual(outdatedFiles(expected,live()),DATABASE_FILES.slice(1));
     apply(rejections);
-    assert.deepEqual(outdatedFiles(expected,live()),[deletion]);
-    apply(deletion);
+    assert.deepEqual(outdatedFiles(expected,live()),DATABASE_FILES.slice(2));
+    for(const file of DATABASE_FILES.slice(2))apply(file);
     assert.deepEqual(live(),expected);
     apply(rejections);
     assert.deepEqual(live(),expected);
     // Applying the first file again undoes part of the second.
     apply(security);
-    assert.deepEqual(outdatedFiles(expected,live()),[rejections,deletion]);
+    assert.deepEqual(outdatedFiles(expected,live()),DATABASE_FILES.slice(1));
     apply(rejections);
-    apply(deletion);
+    for(const file of DATABASE_FILES.slice(2))apply(file);
     for(const role of ["anon","authenticated"]){
       assert.throws(()=>psql("-c",`set role ${role}; select * from ro_guard.schema_versions`),/permission denied/);
     }
-    for(const file of ["save-rejections.sql","game-security.sql"])psql("-f",`tests/${file}`);
+    for(const file of ["save-rejections","game-security","cloud-warehouse","cloud-bag","cloud-bag-run-sync",
+      "cloud-gear-rollout","cloud-capacity","cloud-full-bag"])psql("-f",`tests/${file}.sql`);
   }finally{
     if(started)run("pg_ctl",["-D",`${folder}/pg`,"-m","fast","stop"]);
     rmSync(folder,{recursive:true,force:true});

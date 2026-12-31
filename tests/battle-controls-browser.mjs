@@ -138,6 +138,28 @@ try {
     return w.fxLayer.visible && w.fxRoom();
   }));
   assert.deepEqual(await graphics(), desktop);
+  await page.waitForFunction(() => { const { img } = window.__battleTest.hud().minimap; return img.complete && img.naturalWidth > 0; });
+  const magnet = await page.evaluate(() => {
+    const t = window.__battleTest, w = t.world(), map = t.hud().minimap, { pickups, enemies } = w;
+    const at = { x: w.player.x + 300, y: w.player.y, dead: false, quality: 1 };
+    const draw = (kinds, foes = []) => {
+      w.pickups = kinds.map(kind => ({ ...at, kind }));
+      w.enemies = foes;
+      map.update(0);
+      return map.ctx.getImageData(0, 0, map.size, map.size).data;
+    };
+    // Edges blend with whatever lies below, so allow some difference: the boss red is 49 away.
+    const red = (data, i) => Math.abs(data[i] - 255) + Math.abs(data[i + 1] - 59) + Math.abs(data[i + 2] - 74) <= 30;
+    try {
+      const alone = draw(["magnet"]), pixels = [];
+      for (let i = 0; i < alone.length; i += 4) if (red(alone, i)) pixels.push(i);
+      const shown = data => pixels.filter(i => red(data, i)).length;
+      return { size: pixels.length, none: shown(draw([])), drops: shown(draw(["magnet", "chest", "loot", "card", "egg"])),
+        boss: shown(draw(["magnet"], [{ ...at, def: { boss: "mvp" } }])) };
+    } finally { w.pickups = pickups; w.enemies = enemies; map.update(0); }
+  });
+  assert.ok(magnet.size > 0, "The minimap marks magnets");
+  assert.deepEqual(magnet, { size: magnet.size, none: 0, drops: magnet.size, boss: magnet.size }, "Drops and bosses never cover a magnet");
   const minimapToggle = page.locator("#minimap-toggle");
   const mapCanvas = page.locator("#minimap canvas");
   assert.equal(await minimapToggle.getAttribute("aria-label"), "關閉小地圖");

@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { BAG_LIMIT } from "../ro-survivors-frontend-2026-12-02/kafra-storage.js";
 
 const repo = new URL("../", import.meta.url);
 const results = new URL("test-results/inventory-skills/", repo);
@@ -105,7 +106,7 @@ window.skillServices = {
   changeBalance(kafra) { Yo({...Pt(),kafra}); },
   changePiece() {
     const stash = Pt();
-    const piece = stash.inventory[0];
+    const piece = editGear(stash.inventory,stash.inventory[0],"protect");
     piece.safe=!piece.safe;
     Yo(stash);
   },
@@ -237,10 +238,12 @@ try {
     await shot("picker");
     await field.press("Escape");
     await page.locator("#cp-back").click();
-    await page.evaluate(()=>window.testInventory(1363));
+    const full = await page.evaluate(()=>window.testInventory(1363));
+    assert.equal(full.count,BAG_LIMIT + 1,"full bag plus the hero's armor");
     await tab.click();
     const total=await pager.locator("option").count();
-    assert.ok(total>20);
+    // Each of the five large skill groups starts on a fresh page, with a partial fifth page.
+    assert.equal(total,25,"only the active inventory appears in skill groups");
     assert.ok((await cellIds()).length<=48);
     await pager.selectOption({index:total-1});
     assert.equal((await groupIds()).at(-1),"");
