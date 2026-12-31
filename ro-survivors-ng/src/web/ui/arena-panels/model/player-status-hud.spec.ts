@@ -42,6 +42,18 @@ it('增益與異常依有效套用時間排序，只為有效期及實際層數�
   expect(statuses.find(({ id }) => id === 'damage')?.stacks).toBeUndefined();
 });
 
+it('心神凝聚的狀態列以技能命名，詳細內容保留 AGI 與 DEX 的實際百分比', () => {
+  const [entry] = buildPlayerStatusHud({
+    ...player(),
+    buffs: [{ id: 'agiDex', value: .12, durationMs: 10000, remainingMs: 4630, stacks: 1 }],
+  }, translate);
+  expect(entry).toMatchObject({
+    id: 'agiDex', isBuff: true, iconUrl: 'assets/icons/ac_concentration.png',
+    labelKey: 'skill.concentration.name', countdown: { ratio: .463, expiring: false },
+  });
+  expect(entry.tooltip?.body?.rows).toContainEqual({ label: 'hud.runTooltip.effect.agiDex', value: '12%' });
+});
+
 it('同一素質的重疊增益保留各自倒數，並標示實際生效值', () => {
   const statuses = buildPlayerStatusHud({
     ...player(),
