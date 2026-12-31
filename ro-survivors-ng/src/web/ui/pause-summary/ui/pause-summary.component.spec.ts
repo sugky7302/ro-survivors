@@ -477,3 +477,58 @@ it('暫停和結算分開列出持有的料理，高清圖載入失敗才改用�
   fixture.detectChanges();
   expect(root.querySelector('.run-bag img')?.getAttribute('src')).toBe('hd/runitems/v1/d_dragon_stew.webp');
 });
+
+describe('房間遠征共用戰鬥結算', () => {
+  it.each([
+    ['原野勝利', 1, true, '前往斐揚洞穴 1F'],
+    ['洞穴勝利', 2, true, '返回普隆德拉'],
+    ['原野死亡', 1, false, '返回普隆德拉'],
+    ['洞穴死亡', 2, false, '返回普隆德拉'],
+  ] as const)('%s 顯示已保存的分區收益、當區掉落與傷害，僅提供一個出口', async (_, areas, victory, action) => {
+    TestBed.configureTestingModule({ imports: [PauseSummaryComponent] });
+    const i18n = TestBed.inject(TranslateService);
+    await i18n.setLocale('zh-TW');
+    await i18n.preloadDomains(['battle', 'equipment', 'skill']);
+    const fixture = TestBed.createComponent(PauseSummaryComponent);
+    const view = summary({
+      victory, outcome: victory ? 'victory' : 'death',
+      jobExpGained: 0, jobLevelsGained: 0,
+      lootItems: [{ title: '鐵盾', quality: 1, details: ['DEF +3'] }],
+      lootCards: [{ title: '波利卡片', quality: 3, details: ['LUK +2'] }],
+      dps: [{ name: 'battle.rooms.counterDamage', damage: 800, ratio: 1, dps: 12 }],
+      incomingDamage: victory ? undefined : {
+        partial: false, total: 30, rows: [], fatal: { label: '波利', damage: 30 },
+      },
+    });
+    const history = ['prontera', 'payon_cave'].slice(0, areas).map((stage, index) => ({
+      stage, victory: index < areas - 1 || victory, kills: 12, gear: 1, cards: 1, shards: 2,
+      exp: index ? 61 : 100, gold: index ? 21 : 51,
+    }));
+    fixture.componentRef.setInput('phase', view.outcome);
+    fixture.componentRef.setInput('summary', view);
+    fixture.componentRef.setInput('roomHistory', history);
+    let confirmations = 0;
+    fixture.componentInstance.confirm.subscribe(() => confirmations++);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('[data-room-history] .ledger')).toHaveLength(areas);
+    expect(root.querySelector('[data-room-history]')?.textContent).toContain('EXP +100');
+    if (areas > 1) expect(root.querySelector('[data-room-history]')?.textContent).toContain('+21 z');
+    expect(root.querySelector('.go-chips')?.textContent).toContain('1:05');
+    expect(root.querySelector('.go-chips')?.textContent).toContain('12');
+    expect(root.querySelector('.go-dps')?.textContent).toContain('機關反擊');
+    expect(root.querySelector('.bar.job')).toBeNull();
+    expect(!!root.querySelector('.loss')).toBe(!victory);
+    expect(!!root.querySelector('.incoming-fatal')).toBe(!victory);
+    for (const [selector, detail] of [['.go-items button', 'DEF +3'], ['.go-cards button', 'LUK +2']]) {
+      root.querySelector<HTMLButtonElement>(selector)!.click();
+      fixture.detectChanges();
+      expect(root.querySelector('[role="tooltip"]')?.textContent).toContain(detail);
+    }
+    const exit = root.querySelector<HTMLButtonElement>('[data-room-return]')!;
+    expect(root.querySelectorAll('.btn-row button')).toHaveLength(1);
+    expect(exit.textContent?.trim().replace(/\s+/g, ' ')).toBe(action);
+    exit.click();
+    expect(confirmations).toBe(1);
+  });
+});

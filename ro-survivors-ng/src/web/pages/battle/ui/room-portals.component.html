@@ -8,9 +8,10 @@
     @if (trip.doors().at($index); as node) {
       @let reward = node.reward;
       @let paid = reward === 'shop' || reward === 'chest';
+      @let short = reward === 'chest' && !trip.canEnterRare();
       @let plain = roomTextKey(reward);
       @let name = node.boss ? king : ((plain ?? 'battle.rooms.' + reward) | translate);
-      <button type="button" class="door" [class.side]="paid"
+      <button type="button" class="door" [class.side]="paid" [disabled]="ready && short"
         [attr.data-door]="reward || 'boss'" [attr.data-node]="node.id" [attr.data-reward]="reward"
         [style.left.px]="point.x" [style.top.px]="point.y" [style.width.px]="spacing()"
         [style.--unit]="point.scale + 'px'" (click)="approach.emit($index)">
@@ -20,7 +21,8 @@
         <span class="tag">
           <strong>{{ name }}</strong>
           @if (paid) {
-            <small>{{ (reward === 'shop' ? 'battle.rooms.shopPrice' : 'battle.rooms.chestPrice') | translate }}</small>
+            <small>{{ (reward === 'shop' ? 'battle.rooms.shopPrice' : 'battle.rooms.chestPrice') | translate: { n: trip.rareEntryCost } }}</small>
+            @if (short) { <small class="caught">{{ 'battle.rooms.smithGold' | translate }}</small> }
             <small [class.caught]="caught">{{ (caught ? 'battle.rooms.caught' : 'battle.rooms.detour') | translate }}</small>
           }
         </span>

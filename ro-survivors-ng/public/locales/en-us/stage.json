@@ -1,5 +1,10 @@
 {
   "rooms": {
+    "closed": "Unavailable",
+    "prerequisite": "Clear Prontera Field to unlock",
+    "floor": "Starting floor",
+    "setup": "Difficulty & skills",
+    "scaling": "Level scales with your character",
     "points": "Trial points {n} / 78",
     "shared": "Slots are shared. Each hero saves a separate list. Changes are free and use no real achievement points.",
     "designated": "Priority",

@@ -237,3 +237,32 @@ it('商店不隨角色移動或手勢漂移，南側樓梯和北側門楣都避�
     expect(camera.projectHudAnchor(center, 0, center)).toEqual(fresh.projectHudAnchor(center, 0, center));
   }
 });
+
+it('大房預設鏡頭跟隨側室，玩家身旁一格的落點可正確拾取，縮回全寬可見外牆', () => {
+  for (const [cols, rows] of [[35, 35], [43, 39], [35, 49], [39, 39]] as const) {
+    const room = roomWithSize(cols, rows);
+    for (const [width, height] of devices) {
+      const camera = new BattleCamera(new PerspectiveCamera(), () => 0);
+      camera.resize(width, height);
+      for (const side of [-1, 1]) {
+        const x = center + side * (cols / 2 - 3.5) * tileSize;
+        const z = center - side * 10 * tileSize;
+        camera.applyBattleCamera(x, z, 0, 0, 0, 1, room);
+        for (const offset of [-tileSize, tileSize]) {
+          const point = camera.projectHudAnchor(x + offset, 0, z + offset)!;
+          expect(Math.abs(point.x / width - .5)).toBeLessThan(.38);
+          expect(Math.abs(point.y / height - .5)).toBeLessThan(.38);
+          const picked = camera.pickGround(point.x, point.y)!;
+          expect(picked.x).toBeCloseTo(x + offset);
+          expect(picked.y).toBeCloseTo(z + offset);
+        }
+      }
+      camera.zoomBy(-1);
+      camera.applyBattleCamera(center, center, 0, 0, 0, 3, room);
+      for (const side of [-1, 1]) {
+        const edge = camera.projectHudAnchor(center + side * cols * tileSize / 2, 144, center + rows * tileSize / 2)!;
+        expect(Math.abs(edge.x / width - .5)).toBeLessThan(.49);
+      }
+    }
+  }
+});

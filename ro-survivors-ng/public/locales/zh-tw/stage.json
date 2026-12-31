@@ -1,5 +1,10 @@
 {
   "rooms": {
+    "closed": "未開放",
+    "prerequisite": "通關普隆德拉原野後解鎖",
+    "floor": "起始樓層",
+    "setup": "難度與技能",
+    "scaling": "等級隨角色調整",
     "points": "試玩點數 {n} / 78",
     "shared": "試玩帳號共享格數，角色各自保存。更換免費，不扣正式成就點數。",
     "designated": "指定",

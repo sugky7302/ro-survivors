@@ -32,7 +32,12 @@ export class WorldMapComponent {
   private moved = false;
   private pending?: MapView;
   protected readonly zoom = linkedSignal(() => this.navigation.views.get(this.key())?.zoom ?? 1);
-  protected readonly stateKey = entryStateKey;
+  readonly closedLabel = input<string>();
+
+  /** 房間地圖可區分尚未開放的地點與已關閉的劇情。 */
+  protected stateKey(status: Destination['status']): string {
+    return status.closed ? this.closedLabel() ?? entryStateKey(status) : entryStateKey(status);
+  }
   protected readonly stageText = stageTranslationKey;
   protected readonly legendRows = computed(() => Math.ceil(this.places().length / 2));
   protected readonly preview = computed(() => this.hovered() ?? this.current());

@@ -13,6 +13,10 @@ export interface RoomTrackSkill {
   readonly burst: number;
   readonly area: number;
   readonly cooldownFactor: number;
+  /** 本軌出手後必須保留的共用 SP 百分比。其他軌道依自己的設定判定。 */
+  readonly reservePercent?: number;
+  /** 本次所有適用強化的合計附加費，不按投射物或連發次數計費。 */
+  readonly extraSpCost?: number;
   /** 同列正左方技能的識別碼。只有緊鄰的前一招可啟動此技能。 */
   readonly afterHit?: string;
   readonly awakening?: 'echo' | 'rapid';
@@ -20,6 +24,8 @@ export interface RoomTrackSkill {
 
 /** 以本局普攻槽區分場次。收起的技能保留原物件，移回時沿用詠唱與冷卻。 */
 interface TrackState {
+  /** 保留分數以支援不同步長，只有顯示和花費時取整。 */
+  sp: number;
   /** 首次遇敵時建立，空場後舊的延遲出手與命中資格同步失效。 */
   canRelease?: () => boolean;
   readonly slots: Map<string, RuntimeSkillSlot>;
@@ -28,6 +34,61 @@ interface TrackState {
 }
 
 const sessions = new WeakMap<RuntimeSkillSlot, TrackState>();
+
+export const ROOM_MAX_SP = 100;
+const SP_PER_SECOND = 6;
+const BASE_SP_COST = 4;
+
+/** 所有軌道共用同一池。換房、換軌和卸下卡片都保留餘額，新場次使用新的普攻槽。 */
+function session(basic: RuntimeSkillSlot): TrackState {
+  let state = sessions.get(basic);
+  if (!state) {
+    state = { sp: ROOM_MAX_SP, slots: new Map(), loadout: new Map(), next: new Map() };
+    sessions.set(basic, state);
+  }
+  return state;
+}
+
+/** 計算一輪有效主動技能的 SP 費用。普攻由施放器獨立處理，無須付費。 */
+export function roomSkillSpCost(skill?: Pick<RoomTrackSkill, 'extraSpCost'>): number {
+  const extra = skill?.extraSpCost ?? 0;
+  return BASE_SP_COST + (Number.isSafeInteger(extra) && extra > 0 ? extra : 0);
+}
+
+/** 只接受開放的四個軌道設定，沒有設定時可用完整 SP。 */
+export function roomReservePercent(skill?: Pick<RoomTrackSkill, 'reservePercent'>): number {
+  const value = skill?.reservePercent;
+  return value === 25 || value === 50 || value === 75 ? value : 0;
+}
+
+/** 以可支付的整數 SP 顯示餘額，消除 60 Hz 累加時的浮點捨入誤差。 */
+function availableSp(state: TrackState): number {
+  return Math.floor(state.sp + 1e-8);
+}
+
+/** HUD 讀取目前場次的共享池。尚未開始施放的角色從滿額開始。 */
+export function roomSp(slots: readonly RuntimeSkillSlot[]): number {
+  const basic = slots.find(slot => slot.isBasic);
+  const state = basic && sessions.get(basic);
+  return state ? availableSp(state) : ROOM_MAX_SP;
+}
+
+/** 只按正式戰鬥和清房移動的有效步長回復。商店訓練由獨立場次計時。 */
+export function regenerateRoomSp(slots: readonly RuntimeSkillSlot[], dtMs: number): void {
+  const basic = slots.find(slot => slot.isBasic);
+  const state = basic && sessions.get(basic);
+  if (state) state.sp = Math.min(ROOM_MAX_SP, state.sp + SP_PER_SECOND * dtMs / 1000);
+}
+
+/** 只檢查這次出手所屬的軌道。其他軌道的保留量不會鎖住共享池。 */
+function canSpend(state: TrackState, skill?: RoomTrackSkill): boolean {
+  return availableSp(state) - roomSkillSpCost(skill) >= ROOM_MAX_SP * roomReservePercent(skill) / 100;
+}
+
+/** 只在成功出手後扣一次，額外投射、連發、回響均屬於原出手。 */
+function spend(state: TrackState, skill?: RoomTrackSkill): void {
+  state.sp = Math.max(0, state.sp - roomSkillSpCost(skill));
+}
 
 /** 借出本次軌道配置供商店複製技能，保留計時與命中鏈的所有權給原本的戰鬥。 */
 export function roomTrackLoadout(slots: readonly RuntimeSkillSlot[]): ReadonlyMap<RuntimeSkillSlot, RoomTrackSkill> | undefined {
@@ -41,8 +102,7 @@ export function setRoomTracks(
 ): void {
   const basic = this.skills.find(slot => slot.isBasic);
   if (!this.config.roomTrial || !basic) return;
-  const state: TrackState = sessions.get(basic) ?? { slots: new Map(), loadout: new Map(), next: new Map() };
-  sessions.set(basic, state);
+  const state = session(basic);
   const initial = this.skills.filter(slot => !state.loadout.has(slot));
   const active = [...initial];
   state.loadout.clear();
@@ -130,6 +190,7 @@ const linkToken = Symbol('roomHit');
 
 /** 一輪只有一條向右的路徑。所有投射物、連發及區域傷害共用同一段的一次性資格。 */
 interface HitLink {
+  readonly state: TrackState;
   readonly from: string;
   readonly slot: RuntimeSkillSlot;
   readonly skill: RoomTrackSkill;
@@ -147,7 +208,7 @@ function captureLink(state: TrackState, source: RuntimeSkillSlot): HitLink | und
   const slot = state.next.get(source);
   if (!slot || !state.canRelease) return;
   return {
-    canRelease: state.canRelease,
+    state, canRelease: state.canRelease,
     from: source.id, slot, skill: state.loadout.get(slot)!, mods: slot.mods, used: false,
     next: captureLink(state, slot),
   };
@@ -192,16 +253,18 @@ export function triggerRoomTrackHit(
   const link = (context as Partial<LinkedHit>)[linkToken];
   if (!link || link.used || link.from !== id || context.triggerOrigin || link.slot.cooldownMs > 0 || !link.canRelease()) return;
   const host = readHost();
-  if (!host) return;
+  if (!host || !canSpend(link.state, link.skill)) return;
   link.used = true;
   host.scheduleAction(0, () => {
     if (!link.canRelease()) return;
     const { slot, skill } = link;
     const current = readHost();
-    if (!current || slot.cooldownMs > 0) return;
+    // 前導技能與同一步的其他技能可能已花掉 SP，延遲出手前再檢查一次。
+    if (!current || slot.cooldownMs > 0 || !canSpend(link.state, skill)) return;
     const source = linkedHost(current, link.next);
     const frozen = { ...slot, level: skill.level, mods: link.mods };
     if (!executeActiveSkill(frozen, source)) return;
+    spend(link.state, skill);
     const timing = activeSkillTiming(frozen, current)!;
     slot.casts++;
     slot.readyOnLearn = false;
@@ -263,7 +326,7 @@ export function tickRoomTracks(
   hasEnemy: () => boolean,
 ): void {
   const basic = slots.find(slot => slot.isBasic);
-  const state = basic && sessions.get(basic);
+  const state = basic && session(basic);
   if (state && !state.canRelease && hasEnemy()) {
     /** 以閉包身分排除已結束的波次，避免舊的延遲攻擊誤認下一波為原目標。 */
     const allowed = (): boolean => state.canRelease === allowed && hasEnemy();
@@ -280,10 +343,20 @@ export function tickRoomTracks(
       tickSkillSlot(slot, dtMs, host, 'silenced');
       continue;
     }
+    if (!slot.isBasic && state && !canSpend(state, config)) {
+      // 詠唱中另一軌可能先出手。餘額不足時撤銷未完成的詠唱，不預扣或借用 SP。
+      if (slot.castingMs > 0) interruptCast(slot);
+      waitForEnemy(slot, dtMs, host);
+      continue;
+    }
     const before = slot.casts;
-    const source = state && config && slot.cooldownMs <= dtMs && slot.castingMs <= dtMs
+    // 即學即放的第一步會略過建槽的暫存冷卻。此時也必須記住命中連接與後續費用。
+    const source = state && config && (slot.readyOnLearn || slot.cooldownMs <= dtMs) && slot.castingMs <= dtMs
       ? linkedHost(host, captureLink(state, slot)) : host;
     tickSkillSlot(slot, dtMs, source, mode);
-    if (config && state?.canRelease && slot.casts !== before) applyTrackCast(slot, config, source, state.canRelease);
+    if (!slot.isBasic && state && slot.casts !== before) {
+      spend(state, config);
+      if (config && state.canRelease) applyTrackCast(slot, config, source, state.canRelease);
+    }
   }
 }

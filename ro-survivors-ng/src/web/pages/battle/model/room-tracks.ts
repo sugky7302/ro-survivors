@@ -24,6 +24,8 @@ export interface RoomTrack {
   cards: RoomCard[];
   /** 逐張記錄零基欄位。靠左連續排列時可省略。 */
   columns?: readonly number[];
+  /** 本軌技能每次出手後須剩下的共享 SP 百分比。移動卡片不轉移保留設定。 */
+  reservePercent?: number;
 }
 
 /** 依照實際格位展開卡片，空格只影響擺放，不改變強化的尋找順序。 */
@@ -34,7 +36,7 @@ export function trackCells(row: RoomTrack): (RoomCard | undefined)[] {
 }
 
 /** 同步可見格位與施放順序，不修改原軌道或卡片。 */
-function withCells(cells: readonly (RoomCard | undefined)[]): RoomTrack {
+function withCells(row: RoomTrack, cells: readonly (RoomCard | undefined)[]): RoomTrack {
   const cards: RoomCard[] = [];
   const columns: number[] = [];
   cells.forEach((card, index) => {
@@ -42,7 +44,7 @@ function withCells(cells: readonly (RoomCard | undefined)[]): RoomTrack {
     cards.push(card);
     columns.push(index);
   });
-  return { capacity: cells.length, cards, columns };
+  return { ...row, cards, columns };
 }
 
 /** 優先填補空位。自動裝配強化時插在目標前，盡量保留玩家排定的技能位置。 */
@@ -56,7 +58,7 @@ function addCard(row: RoomTrack, card: RoomCard, before?: RoomCard): void {
   } else {
     cells[cells.indexOf(undefined)] = card;
   }
-  Object.assign(row, withCells(cells));
+  Object.assign(row, withCells(row, cells));
 }
 
 /** 每次領獎只提交一項。名稱與說明均使用語系鍵，參數不含待翻譯文字。 */
@@ -81,11 +83,11 @@ const quick = [20, 30, 40, 50, 60];
 export function roomBoostEffect(card: RoomCard & { kind: 'boost' }) {
   const tier = card.level - 1;
   switch (card.id) {
-    case 'spread': return { bonus: spread[tier], cooldown: 10 };
-    case 'burst': return { bonus: burst[tier], cooldown: 15 };
-    case 'giant': return { bonus: giant[tier], cooldown: 10 };
-    case 'quick': return { bonus: 0, cooldown: -quick[tier] };
-    case 'onHit': return { bonus: 0, cooldown: -tier * 10 };
+    case 'spread': return { sp: 1, bonus: spread[tier], cooldown: 10 };
+    case 'burst': return { sp: 1, bonus: burst[tier], cooldown: 15 };
+    case 'giant': return { sp: 1, bonus: giant[tier], cooldown: 10 };
+    case 'quick': return { sp: 0, bonus: 0, cooldown: -quick[tier] };
+    case 'onHit': return { sp: 0, bonus: 0, cooldown: -tier * 10 };
   }
 }
 
@@ -121,7 +123,8 @@ export function targetCard(row: RoomTrack, index: number): RoomCard | undefined 
 
 /** 將同組強化合併成一次出手的設定。多重投射依原技能增加方向或可鎖定的敵人。 */
 export function resolveTrackSkill(
-  skill: RoomCard & { kind: 'skill' }, cards: readonly RoomCard[], source?: string,
+  skill: RoomCard & { kind: 'skill' }, cards: readonly RoomCard[],
+  { source, reservePercent = 0 }: { source?: string; reservePercent?: number } = {},
 ): RoomTrackSkill {
   const spec = ACTIVE_SKILL_SPECS[skill.id];
   const baseCount = skillPrimaryCount(spec);
@@ -131,11 +134,13 @@ export function resolveTrackSkill(
   let shots = spec.isBolt ? skillBurstCount(spec, skill.level - 1) : baseBurst;
   let area = 0;
   let cost = 0;
+  let extraSpCost = 0;
   let afterHit: string | undefined;
   for (const card of cards) {
     if (card.kind !== 'boost' || !acceptsBoost(skill.id, card.id)) continue;
     if (card.id === 'onHit' && !source) continue;
-    const { bonus, cooldown } = roomBoostEffect(card);
+    const { bonus, cooldown, sp } = roomBoostEffect(card);
+    extraSpCost += sp;
     cost += cooldown;
     switch (card.id) {
       case 'spread': directions += bonus; break;
@@ -148,7 +153,7 @@ export function resolveTrackSkill(
   const targets = !spec.aspects.includes('count');
   const rapid = skill.awakening === 'rapid';
   return {
-    id: skill.id, level: skill.level, awakening: skill.awakening, afterHit,
+    id: skill.id, level: skill.level, awakening: skill.awakening, afterHit, extraSpCost, reservePercent,
     extraCount: targets ? 0 : extra, extraTargets: targets ? extra : 0,
     extraBurst: Math.max(0, Math.min(20, shots) - baseBurst), burst: Math.min(20, shots),
     area: Math.min(200, area) / 100, cooldownFactor: Math.max(.2, 1 + cost / 100) * (rapid ? .55 : 1),
@@ -166,8 +171,8 @@ export function previewMove(
   const to = source === row ? from : trackCells(rows[row]);
   const origin = from.findIndex(card => card?.uid === uid);
   [from[origin], to[index]] = [to[index], from[origin]];
-  next[source] = withCells(from);
-  if (row !== source) next[row] = withCells(to);
+  next[source] = withCells(rows[source], from);
+  if (row !== source) next[row] = withCells(rows[row], to);
   return next;
 }
 
@@ -188,6 +193,21 @@ export class RoomTracks {
     this.designated = loadout.designated.filter(id => this.pool.includes(id));
   }
 
+  /** 讀取從零起算的軌道設定。備用欄和不存在的軌道不保留 SP。 */
+  reserve(row: number): number {
+    const rows = this.rows();
+    return row < rows.length - 1 ? rows[row]?.reservePercent ?? 0 : 0;
+  }
+
+  /** 只允許已開啟的主動軌道變更保留量。回傳 true 時，宿主須同步目前戰鬥設定。 */
+  setReserve(row: number, percent: number): boolean {
+    const rows = this.rows();
+    if (!Number.isInteger(row) || row < 0 || row >= rows.length - 1 ||
+        ![0, 25, 50, 75].includes(percent) || this.reserve(row) === percent) return false;
+    this.rows.set(rows.map((track, index) => index === row ? { ...track, reservePercent: percent } : track));
+    return true;
+  }
+
   /** 依軌道與格子順序輸出戰鬥設定。備用欄與列尾的強化不生效。 */
   active(): RoomTrackSkill[] {
     const skills: RoomTrackSkill[] = [];
@@ -195,7 +215,9 @@ export class RoomTracks {
       let start = 0;
       row.cards.forEach((card, i) => {
         if (card.kind !== 'skill') return;
-        skills.push(resolveTrackSkill(card, row.cards.slice(start, i), linkSource(row, i)));
+        skills.push(resolveTrackSkill(card, row.cards.slice(start, i), {
+          source: linkSource(row, i), reservePercent: row.reservePercent,
+        }));
         start = i + 1;
       });
     }
@@ -312,7 +334,7 @@ export class RoomTracks {
     const first = cards[0];
     if (ids.length !== 3 || new Set(ids).size !== 3 || !first || first.level >= 5 ||
       !cards.every(card => card?.kind === 'boost' && card.id === first.id && card.level === first.level)) return false;
-    this.rows.update(rows => rows.map(row => withCells(trackCells(row).map(card => {
+    this.rows.update(rows => rows.map(row => withCells(row, trackCells(row).map(card => {
       if (card === first) return { ...first, level: first.level + 1 };
       return card && ids.includes(card.uid) ? undefined : card;
     }))));
@@ -321,7 +343,7 @@ export class RoomTracks {
 
   /** 確認丟棄後只移除選中的一張。 */
   discard(uid: number): void {
-    this.rows.update(rows => rows.map(row => withCells(trackCells(row).map(card => card?.uid === uid ? undefined : card))));
+    this.rows.update(rows => rows.map(row => withCells(row, trackCells(row).map(card => card?.uid === uid ? undefined : card))));
   }
 }
 

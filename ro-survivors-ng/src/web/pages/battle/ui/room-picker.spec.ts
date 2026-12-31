@@ -21,10 +21,10 @@ async function openReward(reward: RoomReward, choices?: readonly RoomChoice[], s
   } as const;
   if (reward === 'expand') {
     // 交給遠征的王房流程判斷先擴充、直接覺醒，或已無合法獎勵。
-    run.route.set([1, 2, 5, 9, 13, 17, 21, 24]);
-    run.cleared.set(7);
+    run.route.set([1, 2, 5, 9, 13]);
+    run.cleared.set(4);
     setupBoss?.(run);
-    run.observe({ roomCombat: { ...roomCombat, kind: 'boss', index: 7 }, loot: { zeny: 0 } } as unknown as BattleState);
+    run.observe({ roomCombat: { ...roomCombat, kind: 'boss', index: 4 }, loot: { zeny: 0 } } as unknown as BattleState);
   } else {
     // 依實際落點移動，等本房寶箱落地後再拾取。
     for (const elapsedMs of [0, 400]) {
@@ -55,6 +55,25 @@ describe('房間獎勵沿用升級選單', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('稀有房直接顯示三張優秀強化卡，點選即解鎖出口', async () => {
+    const choices = ['quick', 'burst', 'giant'].map(id => ({
+      offer: { kind: 'boost' as const, id, level: 2, name: 'skill.roomTracks.' + id,
+        description: 'skill.roomTracks.' + id + 'Info', params: {} }, cost: 0,
+    }));
+    const { root, run, fixture } = await openReward('chest', choices);
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    const cards = root.querySelectorAll<HTMLButtonElement>('.pk-card');
+    expect(cards).toHaveLength(3);
+    expect([...cards].map(card => card.closest('.pk-slot')?.getAttribute('data-quality'))).toEqual(['1', '1', '1']);
+    expect(cards[1].textContent).toContain('優秀 · Lv.2');
+    expect(root.querySelector('[data-choice=unlock]')).toBeNull();
+    cards[1].click();
+    expect(run.exitReady()).toBe(true);
+    expect(run.picked()).toBe(choices[1]);
+    expect(run.wallet()).toBe(0);
   });
 
   it.each([
@@ -124,8 +143,10 @@ describe('房間獎勵沿用升級選單', () => {
     expect(run.screen()).toBe('checkpoint');
   });
 
-  it.each(['zh-TW', 'en', 'ja', 'es', 'pt-BR'] as const)('%s 擴充與新軌顯示實際格數', locale => {
+  it.each(['zh-TW', 'en', 'ja', 'es', 'pt-BR'] as const)('%s 顯示稀有房費用、卡片等級及擴充格數', locale => {
     const t = localeFixtureTranslator(locale);
+    expect(t('battle.rooms.chestPrice', { n: 10 })).toContain('10 z');
+    expect(t('battle.rooms.fine')).toContain('2');
     const params = { row: 2, before: 4, slots: 5 };
     expect(t('skill.roomTracks.expand', params)).toContain('2');
     expect(t('skill.roomTracks.new')).toContain('3');

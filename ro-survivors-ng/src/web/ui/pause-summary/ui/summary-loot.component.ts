@@ -112,6 +112,11 @@ let nextTooltipId = 0;
     :host([data-mode='grid']) .go-cards { grid-template-columns: repeat(auto-fill, 96px); }
     :host([data-mode='grid']) .go-items img { width: 44px; height: 44px; }
     :host([data-mode='grid']) .go-cards img { width: 96px; height: 128px; }
+    /* 房間結算由外層負責捲動，讓每排物品或卡片維持完整高度。 */
+    :host(.fit-loot[data-mode='grid']) :is(.go-loot, .go-box, .go-items, .go-cards) {
+      flex: none;
+      overflow: visible;
+    }
   `,
 })
 export class SummaryLootComponent {

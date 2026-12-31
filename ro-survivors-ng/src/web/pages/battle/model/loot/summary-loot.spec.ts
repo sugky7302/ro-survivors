@@ -105,3 +105,11 @@ describe('戰利品與傷害結算', () => {
     expect(dps[1]).toEqual({ name: 'skill.magnum.name', damage: 400, dps: 400 / 10, ratio: 0.4 });
   });
 });
+
+it('王房機關反擊使用正式語系名稱且只計一次總傷害', () => {
+  const result = buildSummaryDps([
+    { skillId: 'roomCounter', totalDamage: 230, hits: 1, kills: 0, maxHit: 230, sinceSec: 1, byPart: {} },
+  ], 10_000);
+  expect(result.totalDamage).toBe(230);
+  expect(result.dps).toEqual([{ name: 'battle.rooms.counterDamage', damage: 230, dps: 23, ratio: 1 }]);
+});

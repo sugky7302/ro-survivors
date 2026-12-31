@@ -102,3 +102,26 @@ it.each(['field','cave'] as const)('%s 的偏心入口、三扇門和光紋對�
   expect([0,8,16,24].map(i => (points.getX(i)+points.getX(i+1))/2)).toEqual([-256,0,256,-128]);
   dungeon.dispose();
 });
+
+it('石板顯示站定進度，使用後十字暗下，換房時釋放網格', () => {
+  const scene = new THREE.Scene();
+  const dungeon = new RoomDungeon(scene);
+  const plate = { x: 2112, y: 1984, radius: 35, holdMs: 0, requiredMs: 700, used: false, available: true };
+  dungeon.update({ ...room, plate });
+  const cross = scene.getObjectByName('room-healing-cross') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  const bar = scene.getObjectByName('room-healing-progress')!;
+  expect(cross.position.toArray()).toEqual([64, 0, -64]);
+  expect(bar.visible).toBe(false);
+  const bright = cross.material.color.g;
+  dungeon.update({ ...room, plate: { ...plate, holdMs: 350 } });
+  expect(bar.visible).toBe(true);
+  expect(bar.scale.x).toBe(.5);
+  dungeon.update({ ...room, plate: { ...plate, holdMs: 700, used: true, available: false } });
+  expect(bar.visible).toBe(false);
+  expect(cross.material.color.g).toBeLessThan(bright);
+  const dispose = vi.spyOn(cross.geometry, 'dispose');
+  dungeon.update({ ...room, layout: { ...layout } });
+  expect(dispose).toHaveBeenCalledOnce();
+  expect(scene.getObjectByName('room-healing-cross')).toBeUndefined();
+  dungeon.dispose();
+});

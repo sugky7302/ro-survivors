@@ -75,6 +75,27 @@ describe('GameAudio 失焦靜音', () => {
     expect(el.play).toHaveBeenCalledTimes(1);
   });
 
+  it('遺漏焦點通知後，下次前景手勢恢復音量，但不得解除手動靜音', () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, music: 0.4 });
+    audio.playBgm('field');
+    const bgm = audioInstances[0];
+    window.dispatchEvent(new Event('blur'));
+    hidden.mockReturnValue(true);
+    document.dispatchEvent(new Event('touchend'));
+    expect(bgm.muted).toBe(true);
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('touchend'));
+    expect(bgm.muted).toBe(false);
+    expect(bgm.volume).toBeCloseTo(0.4);
+    audio.setConfig({ ...DEFAULT_AUDIO_CONFIG, muted: true });
+    window.dispatchEvent(new Event('blur'));
+    document.dispatchEvent(new Event('click'));
+    expect(audio.muted).toBe(true);
+    expect(bgm.muted).toBe(true);
+  });
+
   it('失焦靜音關閉時，分頁切到背景不靜音 BGM', () => {
     audio = new GameAudio({ ...DEFAULT_AUDIO_CONFIG, muteHidden: false });
     audio.playBgm('prontera');

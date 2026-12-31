@@ -22,6 +22,7 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
           <b [class.quality-badge]="data().quality != null" [attr.data-quality]="data().quality">{{ name() }} @if (originalName(); as original) { <span>({{ original }})</span> }</b>
           <small>{{ subtitle() }}</small>
         </div>
+        @if (data().spCostText; as cost) { <strong class="st-sp">{{ cost }}</strong> }
       </header>
       @if (tags().length) {
         <div class="st-tags">
@@ -86,6 +87,24 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
       border-bottom: 1px solid #2f4a8a; box-shadow: inset 0 1px rgba(255, 255, 255, 0.55); }
     .st-head img { width: 24px; height: 24px; box-sizing: content-box; padding: 3px; image-rendering: pixelated; background: var(--ro-panel); border: 1px solid var(--ro-border); border-radius: 7px; }
     .st-head b, .st-head small { display: block; }
+    .st-head:has(.st-sp) { flex-wrap: wrap; row-gap: 4px; }
+    .st-head:has(.st-sp) > div { flex: 1 1 3em; min-width: 0; overflow-wrap: anywhere; }
+    .st-sp {
+      flex: none;
+      margin-inline-start: auto;
+      padding: 2px 7px;
+      border: 1px solid #c4edff;
+      border-radius: 6px;
+      background: linear-gradient(#244c88, #163466);
+      box-shadow: inset 0 1px 0 #ffffff30, 0 1px 2px #10295766;
+      color: #fff;
+      text-shadow: none;
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
     .st-head b span { font-weight: normal; }
     .st-tags { display: flex; flex-wrap: wrap; gap: 3px; padding: 6px 10px 0; }
     .st-tags span { font-weight: 800; font-size: var(--fs-xs); padding: 1px 6px; border-radius: 7px; color: var(--ro-blue-2); background: var(--ro-panel-2); border: 1px solid var(--ro-line); }

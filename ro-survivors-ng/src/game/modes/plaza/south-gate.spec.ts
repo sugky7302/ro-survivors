@@ -7,6 +7,7 @@ import { TownEngine } from './town-movement';
 describe('南門據點', () => {
   it('沿用廣場服務，並把塔樓與訓練場入口留在中心廣場', () => {
     for (const map of [PLAZA_NPCS, SOUTH_GATE_NPCS]) {
+      expect(map.some(npc => npc.id === 'armory')).toBe(false);
       expect(map.filter(npc => npc.id === 'smith')).toHaveLength(1);
       expect(map.some(npc => npc.id === 'jeweler')).toBe(false);
     }

@@ -2,7 +2,7 @@ import {
   ACHIEVEMENT_STORAGE_KEY, normalizeAchievements, type AchievementProgress, COSMETICS_STORAGE_KEY,
   parseCosmeticCollection, wornCosmetics, PET_STORAGE_KEY, parsePetCollection,
 } from '@game/inventory';
-import { ROOM_TRIAL } from '@web/shared/room-trial';
+import { ROOM_TRIAL, canStartRoom } from '@web/shared/room-trial';
 import { readAccountStash } from '@web/adapters/account-stash';
 import { normalizeCharacter, type CharacterV1 } from '@game/characters';
 import type { DifficultyConfig } from '@game/stages';
@@ -17,7 +17,7 @@ export { battleRewards } from '@game/stages';
 export function battleConfig(
   storage: StoragePort, roster: readonly CharacterV1[], saved: CharacterV1,
   stageId: string, difficulty: DifficultyConfig, useIncense: boolean, resuming: boolean,
-  towerStartFloor?: number, mode: RunMode = RunMode.Expedition, options: { talentTrial?: boolean } = {},
+  towerStartFloor?: number, mode: RunMode = RunMode.Expedition, options: { talentTrial?: boolean; roomFloor?: number } = {},
 ): BattleInitConfig | null {
   // 重播可讀取舊倉庫和資格。遷移資料只留在這次入場，不寫回帳號。
   const source: StoragePort = mode !== RunMode.Expedition ? {
@@ -27,9 +27,11 @@ export function battleConfig(
   const stash = readAccountStash(source, roster);
   const protectedRoster = preserveStageGearAccess(source, roster, stash);
   const character = normalizeCharacter(protectedRoster.find(({ id }) => id === saved.id) ?? saved);
-  return prepareExpedition({
+  const roomFloor = options.roomFloor ?? 1;
+  if (ROOM_TRIAL && !canStartRoom(stageId, roomFloor, character.stagesCleared)) return null;
+  const config = prepareExpedition({
     character, stash, stageId, difficulty, useIncense, resuming, towerStartFloor, talentTrial: options.talentTrial,
-    roomTrial: ROOM_TRIAL && (stageId === 'prontera' || stageId === 'payon_cave') ? true : undefined,
+    roomTrial: ROOM_TRIAL || undefined,
     gearScore: computeCharacterGearScore(character, stash),
     expandedContent: readExpandedContentSetting(source),
     achievements: normalizeAchievements(
@@ -39,4 +41,5 @@ export function battleConfig(
     pets: parsePetCollection(readProgressValue(source, PET_STORAGE_KEY)),
     wornCosmetics: wornCosmetics(parseCosmeticCollection(readProgressValue(source, COSMETICS_STORAGE_KEY)), saved.id),
   });
+  return config && ROOM_TRIAL ? { ...config, roomFloor } : config;
 }

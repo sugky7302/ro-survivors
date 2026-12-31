@@ -68,6 +68,28 @@
           </div>
         </footer>
       }
+      <details class="reserves">
+        <summary>
+          <span>{{ 'battle.rooms.spReserve' | translate }}</span>
+          @for (row of rows(); track $index; let spare = $last) {
+            @if (!spare) {
+              <span><b>{{ $index + 1 }}</b> {{ tracks().reserve($index) }}%</span>
+            }
+          }
+        </summary>
+        <p id="sp-rule">{{ 'battle.rooms.spRule' | translate }}</p>
+        @for (row of rows(); track $index; let r = $index; let spare = $last) {
+          @if (!spare) {
+            <div role="group" [attr.aria-label]="'battle.rooms.spTrack' | translate: { n: r + 1 }" aria-describedby="sp-rule">
+              <b>{{ r + 1 }}</b>
+              @for (percent of reserves; track percent) {
+                <button type="button" [attr.aria-pressed]="tracks().reserve(r) === percent"
+                  (click)="setReserve(r, percent)">{{ percent }}%</button>
+              }
+            </div>
+          }
+        }
+      </details>
     </section>
   </ro-window>
   @if (floating) {

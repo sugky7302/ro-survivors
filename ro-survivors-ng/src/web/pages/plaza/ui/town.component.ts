@@ -1,3 +1,4 @@
+import { canStartRoom } from '@web/shared/room-trial';
 import { ROOM_TRIAL_TOWN } from '../model/room-trial';
 import { battlePortraitUrl } from '@web/adapters/battle';
 import { bindTownMouse } from './town-mouse';
@@ -67,7 +68,6 @@ import { resolvePlazaShortcut } from '../model/plaza-shortcuts';
 import { advanceClickPath, MOUSE_FOLLOW_INTERVAL, stepMouseFollow, isWalkableCell, type WalkGrid } from '@engine';
 import { PlazaScene, directionFromMove } from '@web/adapters/plaza';
 import { PlazaHudComponent } from './plaza-hud.component';
-import { ArmoryDialogComponent } from './armory-dialog.component';
 import { BlacksmithDialogComponent } from '../dialogs/blacksmith';
 import { hasUnreadMail, MailboxDialogComponent } from '../dialogs/mailbox';
 import { WIKI_TRANSLATION_DOMAINS, WikiDialogComponent, type WikiJobKey, type WikiVisit } from '@web/ui/wiki';
@@ -92,7 +92,6 @@ const TownWindow = {
   Petkeeper: 'petkeeper',
   Cosmetics: 'cosmetics',
   Achievements: 'achievements',
-  Armory: 'armory',
   Presets: 'presets',
   Character: 'character',
   Options: 'options',
@@ -107,7 +106,7 @@ type TownWindow = (typeof TownWindow)[keyof typeof TownWindow];
 const NPC_WINDOWS = {
   smith: TownWindow.Smith, librarian: TownWindow.Wiki,
   captain: TownWindow.Stages, tower: TownWindow.Tower, vendor: TownWindow.Shop, petkeeper: TownWindow.Petkeeper,
-  stylist: TownWindow.Cosmetics, chronicle: TownWindow.Achievements, armory: TownWindow.Armory, kafra: TownWindow.Presets,
+  stylist: TownWindow.Cosmetics, chronicle: TownWindow.Achievements, kafra: TownWindow.Presets,
   postman: TownWindow.Mailbox,
 } as const;
 
@@ -129,7 +128,6 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
   selector: 'app-town',
   imports: [
     ChatLogComponent, PlazaHudComponent,
-    ArmoryDialogComponent,
     BlacksmithDialogComponent,
     MailboxDialogComponent,
     WikiDialogComponent,
@@ -179,10 +177,6 @@ const LOAD_FAILED_KEY = 'plaza.town.loadFailed';
               [character]="character" [stash]="stash()" [otherCharacters]="otherCharacters()"
               (refined)="saveChange($event)" (stashChanged)="saveChange($event)"
               (reloadRequested)="reloadWorkshopState()" (closed)="closeWindow()" />
-          }
-          @case ('armory') {
-            <ro-armory-dialog [character]="character" [stash]="stash()"
-              (purchased)="onArmoryPurchased($event.stash)" (closed)="closeWindow()" />
           }
           @case ('wiki') {
             <ro-wiki-dialog [initialVisit]="wikiVisit()" [canOpenCharacter]="!roomTrial"
@@ -863,11 +857,6 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  protected onArmoryPurchased(stash: AccountStash): void {
-    this.audio.playUi();
-    this.saveChange({ stash });
-  }
-
   /** 返回工坊時重讀角色與倉庫，即使玩家沒有在商店成交也適用。 */
   protected reloadWorkshopState(): void {
     this.workshopRevision.update((value) => value + 1);
@@ -934,7 +923,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
   /** 確認遠征後交給既有續玩與入場保護，重試時清除舊提示。 */
   protected launchStage(event: StageLaunchEvent): void {
     this.expeditionLaunchNotice.set(null);
-    this.launch(event.stageId, event.isStory, event.useIncense);
+    this.launch(event.stageId, event.isStory, event.useIncense, event.roomFloor);
   }
 
   /** 從塔守護者前往角色的職業頁，保留正常二轉流程。 */
@@ -994,9 +983,14 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  /** 試玩只接受原野一般入口，其餘場次沿用正式角色的關卡判定。 */
-  protected launch(stageId: string, story = false, incense = false): void {
-    if (!this.characterId || (this.roomTrial && (stageId !== 'prontera' || story))) return;
+  /** 試玩只接受已解鎖的地點與有效樓層，其餘場次沿用正式角色的關卡判定。 */
+  protected launch(stageId: string, story = false, incense = false, roomFloor = 1): void {
+    if (!this.characterId) return;
+    if (this.roomTrial) {
+      if (story || incense || !canStartRoom(stageId, roomFloor, this.activeCharacter()?.stagesCleared)) return;
+      this.offerRunOrEnter(stageId, { roomFloor });
+      return;
+    }
     const extra = { ...(story && { story: 1 }), ...(incense && { incense: 1 }) };
     this.offerRunOrEnter(stageId, extra);
   }
@@ -1137,7 +1131,7 @@ export class TownComponent implements AfterViewInit, OnDestroy {
     this.closeWindow();
     const returnHub = this.southGate() ? resolveRunReturnHub(stageId, RunReturnHub.SouthGate) : undefined;
     void this.router.navigate(['/battle'], {
-      queryParams: { stageId, characterId: this.characterId, ...queryExtra, ...(returnHub && { returnHub }) },
+      queryParams: { stageId, characterId: this.characterId, ...queryExtra, ...(this.roomTrial && { trial: 'rooms' }), ...(returnHub && { returnHub }) },
     });
   }
 

@@ -70,6 +70,7 @@ interface StageRequirement {
 
 /** 遠征確認後交給廣場的開局選擇。 */
 export interface StageLaunchEvent {
+  readonly roomFloor?: number;
   readonly useIncense?: boolean;
   readonly stageId: string;
   readonly isStory: boolean;

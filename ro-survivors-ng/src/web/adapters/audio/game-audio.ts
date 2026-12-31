@@ -40,14 +40,16 @@ export class GameAudio {
     view.addEventListener('pageshow', visibility, options);
     view.addEventListener('blur', () => this.setHidden(true), options);
     view.addEventListener('focus', visibility, options);
-    /** 只在瀏覽器尚未允許播放時再次利用使用者手勢解鎖。 */
-    const unlock = () => {
-      if (view.document.hidden || view.navigator.userActivation?.isActive === false) return;
+    /** 前景操作可補回遺漏的焦點事件。手動靜音與各聲道音量仍由玩家設定決定。 */
+    const unlock = (event: Event) => {
+      if (view.document.hidden) return;
+      if (this.hidden && (event.isTrusted || view.document.hasFocus())) this.setHidden(false);
+      if (view.navigator.userActivation?.isActive === false) return;
       if (!this.ctx || this.isStalled() || this.bgm?.paused) this.unlock();
     };
     const capture = { ...options, capture: true, passive: true };
     view.document.addEventListener('pointerdown', (event) => {
-      if (event.pointerType === 'mouse') unlock();
+      if (event.pointerType === 'mouse') unlock(event);
     }, capture);
     // 觸控放開時才有使用者啟用。先於場景切換或吞掉事件的操作元件處理。
     for (const type of ['touchend', 'click', 'keydown']) {

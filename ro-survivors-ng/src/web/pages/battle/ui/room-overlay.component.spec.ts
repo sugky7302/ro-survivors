@@ -169,3 +169,54 @@ it('一間店可買多件，每件只扣一次，替換取消後不會標成售�
   expect(run.shopping()).toBe(false);
   expect(run.purchased().size).toBe(0);
 });
+
+it('空 SP 仍顯示數字，石板只在附近顯示站定進度，滿血與使用後不再讀條', async () => {
+  const { fixture, root, state } = await combatOverlay();
+  /** 重送戰鬥快照模擬玩家靠近與離開石板。 */
+  const update = (x: number, available: boolean, used: boolean) => {
+    fixture.componentRef.setInput('state', {
+      ...state, player: { ...state.player, x, y: 0, sp: 0, maxSp: 100 },
+      roomCombat: { ...state.roomCombat, plate: { x: 0, y: 0, radius: 35, holdMs: 350, requiredMs: 700, used, available } },
+    });
+    fixture.detectChanges();
+  };
+  update(200, true, false);
+  expect(root.querySelector('.mana b')?.textContent).toContain('SP 0 / 100');
+  expect(root.querySelector('.healing')).toBeNull();
+  update(20, true, false);
+  expect(root.querySelector('progress')?.position).toBe(.5);
+  update(0, false, false);
+  expect(root.querySelector('.healing')?.textContent).toContain('HP 已滿');
+  expect(root.querySelector('progress')).toBeNull();
+  update(0, false, true);
+  expect(root.querySelector('.healing')).toBeNull();
+});
+
+it('洞穴標題顯示層數，只有第五層使用最終結算提示', async () => {
+  const { fixture, root, run } = await combatOverlay();
+  run.area.set(1);
+  run.screen.set('checkpoint');
+  for (const floor of [1, 4, 5]) {
+    run.floor.set(floor);
+    fixture.detectChanges();
+    expect(root.querySelector('.location')?.textContent).toContain(floor + 'F');
+    expect(root.querySelector('[data-room-screen] p')?.textContent?.includes('月夜貓')).toBe(floor === 5);
+  }
+});
+
+it('暫停後封鎖戰鬥列，選項只開啟設定，按繼續才要求恢復戰鬥', async () => {
+  const { fixture, root, state } = await combatOverlay();
+  const events: string[] = [];
+  fixture.componentInstance.pause.subscribe(() => events.push('pause'));
+  fixture.componentInstance.openOptions.subscribe(() => events.push('options'));
+  expect(root.querySelector('[data-room-options]')).toBeNull();
+  fixture.componentRef.setInput('state', { ...state, phase: 'paused' });
+  fixture.detectChanges();
+  expect(root.querySelector<HTMLElement>('.hud')!.inert).toBe(true);
+  const options = root.querySelector<HTMLButtonElement>('[data-room-options]')!;
+  expect(options.textContent?.trim()).toBe('選項');
+  options.click();
+  expect(events).toEqual(['options']);
+  root.querySelector<HTMLButtonElement>('[data-room-resume]')!.click();
+  expect(events).toEqual(['options', 'pause']);
+});

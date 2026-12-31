@@ -270,7 +270,7 @@ describe('房間技能拖曳', () => {
     await i18n.setLocale('zh-TW');
     await i18n.preloadDomains(['skill', 'battle']);
     fixture.detectChanges();
-    expect(root.querySelector('.editor section')?.lastElementChild?.classList.contains('spare')).toBe(true);
+    expect(root.querySelector('.editor .lane:last-of-type')?.classList.contains('spare')).toBe(true);
     cells[0].click();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -317,6 +317,8 @@ describe('軌道沿用戰鬥技能提示', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const tip = document.querySelector('ro-skill-tooltip')!;
+    expect(tip.querySelector('header .st-sp')?.textContent).toBe('4 SP');
+    expect(tip.textContent?.match(/4 SP/g)).toHaveLength(1);
     expect(tip.textContent).toContain('2.47 s');
     expect(tip.textContent).toContain('Lv 3');
     update('1.83 s');
@@ -379,6 +381,7 @@ describe('軌道沿用戰鬥技能提示', () => {
     expect(tip.textContent).toContain('Lv 3');
     expect(tip.textContent).toContain('+3');
     expect(tip.textContent).toContain('+15%');
+    expect(tip.querySelector('header .st-sp')?.textContent).toBe('+1 SP');
     expect(tip.textContent).not.toContain('主動');
     const footer = root.querySelector('footer')!;
     expect(footer.textContent).toContain('僅能在商品房合成');
@@ -415,7 +418,7 @@ it('商品房外只能選一張強化卡，離店後立即清除合成選取', a
     }
   };
   selectBoosts();
-  expect(root.querySelectorAll('[aria-pressed=true]')).toHaveLength(1);
+  expect(root.querySelectorAll('.cell[aria-pressed=true]')).toHaveLength(1);
   expect(root.querySelector('footer')?.textContent).toContain('僅能在商品房合成');
   expect(root.querySelectorAll('.actions button')).toHaveLength(3);
   cells[3].click();
@@ -423,14 +426,14 @@ it('商品房外只能選一張強化卡，離店後立即清除合成選取', a
   fixture.componentRef.setInput('canFuse', true);
   fixture.detectChanges();
   selectBoosts();
-  expect(root.querySelectorAll('[aria-pressed=true]')).toHaveLength(3);
+  expect(root.querySelectorAll('.cell[aria-pressed=true]')).toHaveLength(3);
   const fuse = root.querySelector<HTMLButtonElement>('.actions button')!;
   expect(fuse.textContent).toContain('合成');
   expect(root.querySelector('footer')?.textContent).toContain('已選 3/3');
   inShop = false;
   fixture.componentRef.setInput('canFuse', false);
   fixture.detectChanges();
-  expect(root.querySelectorAll('[aria-pressed=true]')).toHaveLength(0);
+  expect(root.querySelectorAll('.cell[aria-pressed=true]')).toHaveLength(0);
   fuse.click();
   expect(change).not.toHaveBeenCalled();
   inShop = true;
@@ -441,4 +444,23 @@ it('商品房外只能選一張強化卡，離店後立即清除合成選取', a
   fixture.detectChanges();
   expect(change).toHaveBeenCalledTimes(1);
   expect(model.rows()[0].cards[0].level).toBe(2);
+});
+
+it('只有使用中的軌道能設定保留量，重選同一比例不重送，擴充格保持原樣', () => {
+  const { model, fixture, root, change } = panel();
+  model.take(model.offers('expand')[0]);
+  fixture.detectChanges();
+  const groups = root.querySelectorAll('.reserves [role="group"]');
+  expect(groups.length).toBe(2);
+  const controls = groups[0].querySelectorAll('button');
+  expect([...controls].map(b => b.textContent)).toEqual(['0%', '25%', '50%', '75%']);
+  controls[3].click();
+  controls[3].click();
+  fixture.detectChanges();
+  expect(change).toHaveBeenCalledTimes(1);
+  expect(model.reserve(0)).toBe(75);
+  expect(model.reserve(1)).toBe(0);
+  expect(root.querySelectorAll('[data-track-row="0"]')).toHaveLength(4);
+  expect(controls[3].getAttribute('aria-pressed')).toBe('true');
+  expect(root.querySelector('.reserves summary')!.textContent).toContain('75%');
 });

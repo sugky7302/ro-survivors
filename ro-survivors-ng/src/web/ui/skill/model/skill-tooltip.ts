@@ -19,6 +19,8 @@ export interface SkillTooltipData {
   readonly quality?: number;
   readonly icon?: string;
   readonly level?: number;
+  /** 戰鬥標題顯示技能總消耗或強化卡的帶符號增量，未提供時不占位。 */
+  readonly spCostText?: string;
   readonly type?: SkillType;
   readonly tags?: readonly SkillTag[];
   readonly descriptionKey?: string;

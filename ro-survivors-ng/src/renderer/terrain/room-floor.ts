@@ -17,8 +17,11 @@ function noise(x: number, y: number): number {
 export function roomFloor(layout: DungeonLayout): THREE.DataTexture {
   const { rows, theme } = layout;
   const cave = theme === 'cave';
-  const w = rows[0]!.length * PIXELS;
-  const h = rows.length * PIXELS;
+  // 大房將單邊限制在 1200 像素內。材質仍用每格 40 單位的原始紋理座標。
+  const density = rows.length >= 32 ? 24 : PIXELS;
+  const step = PIXELS / density;
+  const w = rows[0]!.length * density;
+  const h = rows.length * density;
   const pixels = new Uint8Array(w * h * 4);
   /** 超出房型的格子保留透明，天井與走廊都跟隨同一輪廓。 */
   const tile = (x: number, y: number) => rows[y]?.[x] ?? ' ';
@@ -39,13 +42,15 @@ export function roomFloor(layout: DungeonLayout): THREE.DataTexture {
     return points;
   }));
   const stride = 25;
-  for (let y = 0; y < h; y++) {
+  for (let py = 0; py < h; py++) {
+    const y = py * step;
     const row = Math.floor(y / PIXELS);
     const nearby = path.filter(point => Math.abs(point[1] - y) < 42);
-    for (let x = 0; x < w; x++) {
+    for (let px = 0; px < w; px++) {
+      const x = px * step;
       const col = Math.floor(x / PIXELS);
       const cell = tile(col, row);
-      const i = 4 * ((h - 1 - y) * w + x);
+      const i = 4 * ((h - 1 - py) * w + px);
       // 南口下行的石階低於地板平面，保留底下的空間以免截斷階面。
       if (cell === ' ' || cell === 'E') continue;
       // 地板只需延伸至岩壁內側的牆腳，避免方格的外角穿出不規則山脊。

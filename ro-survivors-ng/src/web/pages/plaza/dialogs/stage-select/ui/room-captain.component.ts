@@ -1,3 +1,7 @@
+import { stageTranslationKey } from '@web/ui/stage';
+import { canStartRoom, roomFloors } from '@web/shared/room-trial';
+import { groupLandmarks, type Destination } from '../model/world-navigation';
+import { WorldMapComponent } from './world-map.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import type { Character } from '@game/characters';
 import { resolveRoomSkills, roomBanishLimit, roomSkillPool } from '@game/equipment';
@@ -6,7 +10,7 @@ import {
   type AchievementProgress, type RoomSlots,
 } from '@game/inventory';
 import { ACTIVE_SKILL_SPECS } from '@game/skills';
-import { HUNT_LEVELS, applyHuntLevel, clearTier3Modifiers, huntLevel } from '@game/stages';
+import { listWorldEntries, HUNT_LEVELS, applyHuntLevel, clearTier3Modifiers, huntLevel } from '@game/stages';
 import { AssetManifestService, resolveManifestIconUrl, resolveStageBannerUrl } from '@web/adapters/assets';
 import { DifficultyRepository } from '@web/adapters/difficulty';
 import { TranslatePipe, TranslateService } from '@web/adapters/locale';
@@ -15,11 +19,11 @@ import { LOCAL_STORAGE_PORT } from '@web/adapters/storage';
 import { RoButtonDirective, RoItemIconDirective, RoWindowComponent } from '@web/ui/controls';
 import type { StageLaunchEvent } from './stage-select-dialog.component';
 
-/** 試玩隊長只從普隆德拉原野出發。試玩點數由隔離帳號共用，選擇即時回存角色。 */
+/** 試玩隊長依角色通關紀錄開放遠征地點。試玩點數由隔離帳號共用，選擇即時回存角色。 */
 @Component({
   selector: 'ro-room-captain',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, RoButtonDirective, RoItemIconDirective, RoWindowComponent],
+  imports: [WorldMapComponent, TranslatePipe, RoButtonDirective, RoItemIconDirective, RoWindowComponent],
   templateUrl: './room-captain.component.html',
   styleUrl: './room-captain.component.css',
 })
@@ -32,7 +36,57 @@ export class RoomCaptainComponent {
   private readonly storage = inject(LOCAL_STORAGE_PORT);
   private readonly repository = inject(DifficultyRepository);
   private readonly assets = inject(AssetManifestService);
-  protected readonly banner = computed(() => resolveStageBannerUrl('prontera', this.assets.base()));
+  protected readonly setup = signal(false);
+  private lastPlayable = { stage: 'prontera', floor: 1 };
+  protected readonly stage = signal('prontera');
+  protected readonly floor = signal(1);
+  protected readonly floors = computed(() => roomFloors(this.stage()));
+  protected readonly stageName = computed(() => stageTranslationKey(this.stage()));
+  protected readonly banner = computed(() => resolveStageBannerUrl(this.stage(), this.assets.base()));
+  protected readonly destinations = computed(() => {
+    const cleared = this.character().stagesCleared ?? [];
+    // 房間以地點為單位，各樓層共用地標，不沿用正式模式的劇情與副本分支。
+    const entries = listWorldEntries(true);
+    return entries.map((entry): Destination => {
+      const canEnter = canStartRoom(entry.stageId, 1, cleared);
+      return { entry, status: {
+        needMvpStage: null, mvpOk: canEnter, gsOk: true, jobOk: true, storyOk: true,
+        unlocked: canEnter, canEnter, missing: [], cleared: cleared.includes(entry.stageId),
+        closed: !roomFloors(entry.stageId).length,
+      } };
+    });
+  });
+  protected readonly current = computed(() => this.destinations().find(item => item.entry.stageId === this.stage())!);
+  protected readonly places = computed(() => groupLandmarks(this.destinations(), this.current().entry)
+    .map(({ selected }) => ({ selected, floors: [selected] })));
+
+  /** 鎖定地點只供地圖預覽。只有改選可出發的地點才重設起始樓層。 */
+  protected select(target: Destination): void {
+    const stage = target.entry.stageId;
+    if (stage === this.stage()) return;
+    if (this.current().status.canEnter) this.lastPlayable = { stage: this.stage(), floor: this.floor() };
+    this.stage.set(stage);
+    this.floor.set(stage === this.lastPlayable.stage ? this.lastPlayable.floor : 1);
+  }
+
+  /** 切回出發地所在的世界時恢復原選擇，其他世界則預覽第一個地點。 */
+  protected switchWorld(world: string): void {
+    if (this.current().entry.worldId === world) return;
+    const places = this.destinations().filter(item => item.entry.worldId === world);
+    const target = places.find(item => item.entry.stageId === this.lastPlayable.stage) ?? places[0];
+    if (target) this.select(target);
+  }
+
+  /** 離開地圖時結束預覽，讓設定頁顯示本次實際出發的地點與樓層。 */
+  protected openSetup(): void {
+    if (!this.current().status.canEnter) {
+      const { stage, floor } = this.lastPlayable;
+      const valid = canStartRoom(stage, floor, this.character().stagesCleared);
+      this.stage.set(valid ? stage : 'prontera');
+      this.floor.set(valid ? floor : 1);
+    }
+    this.setup.set(true);
+  }
   protected readonly levels = HUNT_LEVELS;
   protected readonly config = signal(clearTier3Modifiers(this.repository.load(true)));
   protected readonly level = computed(() => huntLevel(this.config()));
@@ -107,9 +161,10 @@ export class RoomCaptainComponent {
 
   /** 送入既有出發流程，保留城鎮的裝備與未完場次檢查。 */
   protected depart(): void {
+    if (!canStartRoom(this.stage(), this.floor(), this.character().stagesCleared)) return;
     try {
       const difficulty = this.repository.save(this.config(), true);
-      this.launched.emit({ stageId: 'prontera', difficulty, isStory: false });
+      this.launched.emit({ stageId: this.stage(), roomFloor: this.floor(), difficulty, isStory: false });
     } catch {
       this.error.set(true);
     }

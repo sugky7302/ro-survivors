@@ -1,3 +1,4 @@
+import { roomSkillSpCost } from '@game';
 import { ACTIVE_SKILL_SPECS, SkillType, getSkill } from '@game/skills';
 import type { Translator } from '@web/adapters/locale';
 import type { SkillTooltipData, SkillTooltipRow } from '@web/ui/skill';
@@ -40,9 +41,8 @@ export function roomSkillTooltip(
     group.cooldown += effect.cooldown;
     groups.set(boost.id, group);
   }
-  if (!groups.size && !card.awakening) return live;
 
-  const skill = resolveTrackSkill(card, boosts, source);
+  const skill = resolveTrackSkill(card, boosts, { source, reservePercent: row.reservePercent });
   const rows: SkillTooltipRow[] = [...live.rows ?? []];
   const upgrades = [...live.upgrades ?? []];
   const nativeBurst = spec.isBolt || card.id === 'soul_strike';
@@ -81,5 +81,6 @@ export function roomSkillTooltip(
     upgrades.push(parts.join(' · '));
   }
   if (card.awakening) upgrades.push(label('skill.roomTracks.' + card.awakening));
-  return { ...live, rows, upgrades };
+  rows.push({ label: 'skill.roomTracks.keptSp', value: (skill.reservePercent ?? 0) + '%' });
+  return { ...live, spCostText: roomSkillSpCost(skill) + ' SP', rows, ...(upgrades.length && { upgrades }) };
 }

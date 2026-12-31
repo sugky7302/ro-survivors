@@ -45,6 +45,7 @@ it('可不指定技能直接出發，只有普隆德拉入口和四種難度', (
   const launch = vi.fn();
   fixture.componentInstance.launched.subscribe(launch);
   expect(root.querySelectorAll('[data-level]')).toHaveLength(4);
+  click('[data-action=setup]');
   click('[data-level=hell6]');
   click('[data-action=confirm]');
   expect(launch).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'prontera', isStory: false }));
@@ -56,6 +57,7 @@ it('法師解鎖五格後可以放逐五招並出發，第六招維持停用', (
   const launch = vi.fn();
   fixture.componentInstance.launched.subscribe(launch);
   const banned = ['firebolt', 'lightning', 'soul_strike', 'napalm', 'fire_wall'];
+  click('[data-action=setup]');
   for (const id of banned) {
     click('[data-unlock=banished]');
     click(`[data-skill=${id}] [data-kind=banished]`);
@@ -68,6 +70,7 @@ it('法師解鎖五格後可以放逐五招並出發，第六招維持停用', (
 
 it('跨角色共用試玩格數，免費調整保留指定順序，已指定的技能不能再放逐', () => {
   const { fixture, root, click, show, initial, values } = captain();
+  click('[data-action=setup]');
   click('[data-unlock=designated]');
   click('[data-unlock=designated]');
   click('[data-unlock=banished]');
@@ -85,4 +88,60 @@ it('跨角色共用試玩格數，免費調整保留指定順序，已指定的�
   click('[data-skill=coldbolt] [data-kind=designated]');
   expect(fixture.componentInstance.character().expedition).toMatchObject({ designated: ['firebolt'], banished: ['lightning'] });
   expect(values.get(ACHIEVEMENT_STORAGE_KEY)).toBe(balance);
+});
+
+it('預覽國際或尚未解鎖的斐揚後，難度與技能仍可從原野出發', () => {
+  const { fixture, root, click } = captain();
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  const button = root.querySelector<HTMLButtonElement>('[data-action=confirm]')!;
+  for (const preview of ['nav button:nth-child(2)', '[data-location=payon_cave]']) {
+    click('nav button:first-child');
+    click(preview);
+    expect(button.disabled).toBe(true);
+    click('[data-action=setup]');
+    expect(button.disabled).toBe(false);
+    expect(root.querySelector('[data-floor="1"][aria-pressed=true]')).toBeTruthy();
+    click('[data-action=confirm]');
+    expect(launch).toHaveBeenLastCalledWith(expect.objectContaining({ stageId: 'prontera', roomFloor: 1 }));
+  }
+  expect(launch).toHaveBeenCalledTimes(2);
+});
+
+it('預覽未開放地點不會覆蓋斐揚的起始樓層，返回世界地圖也保留選擇', () => {
+  const { fixture, root, click, show, initial } = captain();
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  show({ ...initial, stagesCleared: ['prontera'] });
+  click('[data-location=payon_cave]');
+  click('[data-floor="5"]');
+  click('[data-location=sewer]');
+  click('[data-action=confirm]');
+  expect(launch).not.toHaveBeenCalled();
+  click('[data-action=setup]');
+  expect(root.querySelector('[data-floor="5"][aria-pressed=true]')).toBeTruthy();
+  click('[data-action=confirm]');
+  expect(launch).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'payon_cave', roomFloor: 5 }));
+  click('nav button:first-child');
+  expect(root.querySelector('[data-location=payon_cave][aria-pressed=true]')).toBeTruthy();
+});
+
+it('斐揚需先通關原野，未開放地點即使有紀錄也不能出發', () => {
+  const { fixture, root, click, show, initial } = captain();
+  const launch = vi.fn();
+  fixture.componentInstance.launched.subscribe(launch);
+  click('[data-location=payon_cave]');
+  click('[data-action=confirm]');
+  expect(launch).not.toHaveBeenCalled();
+  show({ ...initial, stagesCleared: ['prontera', 'sewer'] });
+  expect(root.querySelectorAll('[data-floor]')).toHaveLength(5);
+  click('[data-floor="5"]');
+  click('[data-action=confirm]');
+  expect(launch).toHaveBeenCalledWith(expect.objectContaining({ stageId: 'payon_cave', roomFloor: 5 }));
+  click('[data-location=sewer]');
+  click('[data-action=confirm]');
+  expect(launch).toHaveBeenCalledTimes(1);
+  click('[data-location=prontera_field]');
+  click('[data-action=confirm]');
+  expect(launch).toHaveBeenLastCalledWith(expect.objectContaining({ stageId: 'prontera', roomFloor: 1 }));
 });

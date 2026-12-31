@@ -53,6 +53,10 @@ export interface BattleSkillSlotState {
   readonly maxCooldownMs: number;
   /** 房間制主動槽的累計成功出手次數。包含命中觸發，不另計連發與回音。 */
   readonly casts?: number;
+  /** 房間制單次施放的完整費用。普攻為零，回響與連發不重扣。 */
+  readonly spCost?: number;
+  /** 施放後須保留的共享 SP 百分比，按本技能所在軌道判定。 */
+  readonly reservePercent?: number;
   readonly retrying?: boolean;
   /** 詠唱期間供畫面讀取的計時。 */
   readonly castingMs?: number;

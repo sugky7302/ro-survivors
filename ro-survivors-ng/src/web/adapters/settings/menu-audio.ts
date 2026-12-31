@@ -47,7 +47,9 @@ export class MenuAudio {
     document.addEventListener('keydown', (event) => {
       unlock();
       const target = event.target;
+      // 路線圖在 window 處理 M 鍵，比此處晚收到事件。不能只靠 defaultPrevented 排除。
       if (event.code !== 'KeyM' || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+          event.defaultPrevented || event.isComposing || document.querySelector('[data-room-map]') ||
           (target instanceof Element && target.closest('input, textarea, select, [contenteditable]'))) return;
       repository.patch({ muted: !repository.preferences().muted });
     }, options);

@@ -54,3 +54,15 @@ it('快速冷卻合計最多減少八成，二連矢顯示詠唱加成', () => {
   expect(info.rows?.[0].label).toBe('skill.roomTracks.castChange');
   expect(info.rows?.[0].value).toContain('−80%');
 });
+
+it('沒有強化也顯示基礎消耗。有效強化逐張增加一次 SP，保留比例顯示所在軌道的設定', () => {
+  const base = tooltip('coldbolt', []);
+  expect(base.spCostText).toBe('4 SP');
+  expect(base.rows).toContainEqual({ label: 'skill.roomTracks.keptSp', value: '0%' });
+  const cards = [boost('burst'), boost('burst'), boost('giant'), boost('quick'), skill('coldbolt')];
+  const info = roomSkillTooltip({ id: 'coldbolt' }, { capacity: 5, cards, reservePercent: 75 }, 4, label);
+  expect(info.spCostText).toBe('6 SP');
+  expect(info.rows?.map(row => row.label)).not.toContain('skill.roomTracks.costSp');
+  expect(info.rows).toContainEqual({ label: 'skill.roomTracks.keptSp', value: '75%' });
+  expect(info.upgrades?.join(' ')).not.toContain('SP');
+});

@@ -1,4 +1,4 @@
-import { ROOM_TRIAL } from '@web/shared/room-trial';
+import { ROOM_TRIAL, canStartRoom } from '@web/shared/room-trial';
 import { roomSkillPool, resolveRoomSkills } from '@game/equipment';
 import { RoomExpedition, roomSettlement, type RoomEncounter } from '../model/room-expedition';
 import { RoomOverlayComponent } from './room-overlay.component';
@@ -298,10 +298,19 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       void this.router.navigate(['/characters']);
       return;
     }
+    const stageId = query.get('stageId') ?? 'prontera';
+    const roomFloor = Number(query.get('roomFloor') ?? 1);
+    const previous = this.journey();
+    // 只有同一角色已完成結算的跨樓操作可以保留軌道、補給和鐵匠庫存。
+    if (previous && (character.id !== this.characterId || previous.screen() !== 'leaving' ||
+      previous.floor() !== roomFloor || stageId !== (previous.area() ? 'payon_cave' : 'prontera'))) {
+      this.journey.set(null);
+    }
     this.characterId = character.id;
-    const requested = query.get('stageId') ?? 'prontera';
-    // 洞穴入口只接受原野結算後同一趟遠征的轉場，不接受網址直接跳關。
-    const stageId = ROOM_TRIAL ? (this.journey()?.area() === 1 ? 'payon_cave' : 'prontera') : requested;
+    if (ROOM_TRIAL && !canStartRoom(stageId, roomFloor, character.stagesCleared)) {
+      this.backToTownWithResumeFailure(null);
+      return;
+    }
     // 除錯模式：把每殺經驗寫進 window.__charExpLog 供 QA 讀取。
     this.debugEvents = query.get('debug') === 'events';
     this.stageId = stageId;
@@ -332,7 +341,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     const baseConfig = battleConfig(
       this.storage, roster, character, stageId,
       talentTrial ? this.difficulty.loadTrial() : this.difficulty.load(), query.get('incense') === '1', resume,
-      requestedFloor, replay ? RunMode.Replay : RunMode.Expedition, { talentTrial },
+      requestedFloor, replay ? RunMode.Replay : RunMode.Expedition, { talentTrial, roomFloor },
     );
     if (!baseConfig) {
       this.backToTownWithResumeFailure(wantsResume ? 'blocked' : null);
@@ -353,7 +362,9 @@ export class BattlePage implements AfterViewInit, OnDestroy {
 
     if (ROOM_TRIAL && !this.journey()) {
       const pool = roomSkillPool(config.character);
-      this.journey.set(new RoomExpedition(pool, resolveRoomSkills(pool, config.character.expedition)));
+      this.journey.set(new RoomExpedition(pool, resolveRoomSkills(pool, config.character.expedition), Math.random, {
+        area: stageId === 'prontera' ? 0 : 1, floor: roomFloor,
+      }));
     }
     this.character = config.character;
     if (resume && config.isStory) this.resumedStoryCheckpoint = snapshot;
@@ -672,7 +683,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         this.enterRoom(next);
         return;
       }
-      if (previous !== journey.screen() && journey.screen() === 'choose') this.arena()?.clearMovement();
+      if (previous !== journey.screen() && journey.screen() === 'choose') {
+        this.arena()?.clearMovement();
+        // 王房的掉裝提示會遮住擴充標題。結算仍保留每件裝備及明細。
+        if (state.roomCombat.kind === 'boss') {
+          for (const id of this.lootToastIds.splice(0)) this.overlay.dismissToast(id);
+        }
+      }
       this.roomState.set(state);
     }
     const readyToPresent = (painted || immediate) && !this.arena()?.hasPendingLootPresentation && !this.hasActiveDropReveal();
@@ -761,7 +778,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.syncTracks();
   }
 
-  /** 王房完成後先結算一次。原野只提供前往洞穴的出口，死亡或最終通關才回城。 */
+  /** 王房完成後先結算一次。跨樓時更新網址以重建場景，保留同一趟遠征的進度。 */
   protected finishArea(): void {
     const run = this.journey();
     if (!run || !this.simulator) return;
@@ -773,7 +790,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (run.screen() !== 'summary' || !this.settled) return;
     if (run.cross()) {
       void this.router.navigate(['/battle'], { replaceUrl: true, queryParams: {
-        characterId: this.characterId, stageId: 'payon_cave', trial: 'rooms',
+        characterId: this.characterId, stageId: 'payon_cave', roomFloor: run.floor(), trial: 'rooms',
       } });
     } else {
       this.backToTown();
@@ -833,6 +850,7 @@ export class BattlePage implements AfterViewInit, OnDestroy {
         );
         this.announceGoalPickup(event);
         // 房間制不掛載一般掉落視窗，排入確認佇列會永久攔截輸入與結算。
+        if (state.roomCombat?.kind === 'boss' && state.roomCombat.cleared) continue;
         if (state.roomCombat || (!story && !state.endless && this.compactDrops())) this.showCompactDrop(item);
         else pendingReveals.push(item);
       }
@@ -1302,11 +1320,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const trackedGoal = entry && !summary.cheat ? this.goalRepo.readAll()[entry.entryId] : undefined;
       const goalBefore = trackedGoal ? this.goalRepo.account() : undefined;
       const achievementsBefore = summary.cheat ? [] : completedAchievements(savedAchievements());
-      // 結算會為裝備建立新 UID。只把本次原野實際入庫的裝備帶給下一區鐵匠。
-      const beforeBank = journey && !journey.area() && summary.victory && !summary.cheat
+      // 結算會為裝備建立新 UID。每層只傳入本次新增的裝備，避免前層物品重複入帳。
+      const beforeBank = journey && summary.victory && !summary.cheat
         ? new Set(readAccountStash(this.storage, this.characters.read()).inventory.map(item => item.uid)) : undefined;
       const convertedKafra = this.runs.settle(this.characterId, {
         ...battleRewards(summary, this.story?.finished ? summary.stageId : undefined),
+        // 中間層仍結算王擊殺與戰利品。只有地點最終層才交給角色通關判定。
+        ...(journey && (!summary.victory || (journey.area() === 1 && journey.floor() < 5)) && { stage: undefined }),
         settleId: this.runSettleId,
         ...(this.state?.affixPoolRules && { affixPoolRules: this.state.affixPoolRules }),
         ...(this.state?.affixTierRules && { affixTierRules: 1 as const }),
@@ -1344,7 +1364,8 @@ export class BattlePage implements AfterViewInit, OnDestroy {
       const goalChange = entry && trackedGoal && goalBefore
         ? goalRunChange(entry, trackedGoal, true, goalBefore, this.goalRepo.account()) : undefined;
       this.savedSummary = this.toSummaryView(summary, convertedKafra, goalChange);
-      if (show) this.showSavedSummary();
+      // 房間試玩沒有一般場次的掉落確認佇列。存檔成功後直接呈現已扣除損失的結果。
+      if (show || journey) this.showSavedSummary();
       return true;
     } catch {
       this.failedSettlement.set(true);

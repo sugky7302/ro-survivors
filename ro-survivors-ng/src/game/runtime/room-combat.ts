@@ -1,6 +1,7 @@
 import { hasWalkableLine, sweepGroundMotion } from '@engine';
 import { MonsterChaseNavigation } from '../spawning/monster-chase-navigation';
 import { buildRoomLayout, roomBounds, shopLayout } from './room-layout';
+import { roomPlate } from './room-plate';
 import { RoomPractice, roomPractices } from './room-practice';
 import { createRuntimeMonster, type RuntimeMonster } from '../spawning/wave-spawner';
 import type { BattleSimulationContext } from './battle-simulation-context';
@@ -12,7 +13,7 @@ export type { RoomCombatState } from './room-combat-state';
 /** 進房及分批增援共用的戰場操作，沿用原本的怪物索引與事件。 */
 type RoomHost = Pick<BattleSimulationContext,
   | 'roomCombat' | 'battlePet' | 'mapBounds' | 'monsterNavigation' | 'playerX' | 'playerY' | 'playerVx' | 'playerVy' | 'moving'
-  | 'waveState' | 'difficulty' | 'elapsedMs' | 'nextEntityId' | 'addMonster' | 'events' | 'monsters'
+  | 'config' | 'seed' | 'waveState' | 'difficulty' | 'elapsedMs' | 'nextEntityId' | 'addMonster' | 'events' | 'monsters'
 >;
 
 /** 優先在玩家能直線到達的位置生成。狹窄地形採用最遠的可達點。 */
@@ -36,12 +37,33 @@ function nearby(host: RoomHost, angle: number, distance: number) {
   return best;
 }
 
-/** 七間一般房分成入口與兩段三房。生命與數量只在進入下一段時增加。 */
+/** 進入第二房和第五房時提高怪物生命。 */
 function roomGrowth(index: number): number {
   return Math.min(2, Math.ceil(index / 3));
 }
 
-/** 沿用區域怪物的屬性、掉落與經驗。短房間以房序取代整場生存時間的強度曲線。 */
+// 普通配裝以約一分鐘清房為目標。提高難度會讓更多怪物同時進場，不增加整房總數。
+const EMPTY_ROOM_DELAY_MS = 2000;
+// 正確處理機關可削減首領生命，洞穴召喚數也受同一上限約束。
+const BOSS_COUNTERS = 40;
+
+/** 一般房固定五十隻。依難度與房序縮短暖身，讓末段的群體技能有更多目標。 */
+function fightPacks(index: number, count: number): readonly number[] {
+  if (count >= 3.5) return index ? [11, 12, 13, 14] : [7, 8, 10, 12, 13];
+  if (count >= 1.5) return index ? [5, 6, 6, 7, 8, 9, 9] : [3, 5, 5, 6, 7, 7, 8, 9];
+  if (count >= 1.25 && index) return [4, 5, 5, 6, 6, 7, 8, 9];
+  if (count >= 1.25 || index) return [3, 4, 4, 5, 5, 6, 7, 7, 9];
+  return [2, 3, 3, 4, 4, 5, 6, 7, 8, 8];
+}
+
+/** 只計未生成的波次。訓練木樁會直接取消剩餘增援。 */
+function pendingEnemies(sizes: readonly number[], packsLeft: number): number {
+  let total = 0;
+  for (let i = sizes.length - packsLeft; i < sizes.length; i++) total += sizes[i]!;
+  return total;
+}
+
+/** 依房型與進度套用強度。一般房以持續作戰調整生命與起手時間，保留原始擊殺獎勵。 */
 function spawnEnemy(
   host: RoomHost, room: RoomCombat, defId: string,
   point: { x: number; y: number }, elite = false,
@@ -55,17 +77,22 @@ function spawnEnemy(
   })!;
   const growth = roomGrowth(view.index);
   const pursuit = view.kind === 'pursuit' ? room.threat : 0;
-  const regularHp = (cave ? 21 + growth * 2 : 12 + growth * 6) + pursuit * 4;
-  const rawHp = boss ? (cave ? 2800 : 2300) : regularHp * (elite ? 2 : 1);
-  const hp = Math.round(rawHp * host.difficulty.hp);
-  const rawDamage = boss ? (cave ? 5 : 8) : elite ? 4 : 2;
-  const damage = Math.round(rawDamage * host.difficulty.damage);
+  // 同一角色可從任意地點出發。每過一房增加一級，換樓或重選地點不額外疊加。
+  const level = host.config.character.level + view.index;
+  const regularHp = view.kind === 'fight' ? 9 + growth * 2 : 12 + growth * 6 + pursuit * 4;
+  const rawHp = boss ? 24000 : regularHp * (elite ? 2 : 1);
+  // 怪物也會取得等級防禦。生命採平方根成長，避免高等角色換回初始裝備後無法清房。
+  const hp = Math.round(rawHp * (1 + Math.sqrt(level - 1) / (boss ? 10 : 16)) * host.difficulty.hp);
+  const rawDamage = view.kind === 'fight' ? 1 : boss ? 3 : elite ? 4 : 2;
+  const damage = Math.round(rawDamage * (1 + (level - 1) * 0.025) * host.difficulty.damage);
   const monster: RuntimeMonster = {
     ...base, hp, maxHp: hp, damage, baseDamage: damage,
+    // 近身起手前留出普攻時間，讓短武器能在第一輪包圍合攏前打出第一擊。
+    attackCooldownMs: view.kind === 'fight' ? 2700 : base.attackCooldownMs,
     scale: defId === 'mastering' ? 2.2 : base.scale,
     // 月夜貓以有出手時間的短程攻擊搭配符印，不啟用原關卡整套首領招式。
     def: {
-      ...base.def,
+      ...base.def, level,
       ...(defId === 'mastering' && { sprite: 'poring' }),
       ...(defId === 'moonlight' && { bossMelee: {
         reach: 24, intervalMs: 2100, multiplier: 1, animationMs: 650, impact: 0.6,
@@ -79,21 +106,23 @@ function spawnEnemy(
 
 /** 追兵從同側包抄，威脅增加時加入菁英與區域特有兵種。 */
 function spawnPack(host: RoomHost, room: RoomCombat): void {
-  const { view, cave, threat, packSize } = room;
+  const { view, cave, threat } = room;
   const pursuit = view.kind === 'pursuit';
   const pool = cave ? ['zombie', 'skeleton', 'munak'] : ['poring', 'lunatic', 'fabre'];
   const opening = !cave && !pursuit && view.index === 0;
+  const packSize = room.packSizes[room.packSizes.length - room.packsLeft]!;
   room.packsLeft--;
   for (let i = 0; i < packSize; i++) {
     const angle = pursuit ? Math.PI + (i / packSize - 0.5) * 1.6
       : view.index + 0.9 * room.packsLeft + i * 2 * Math.PI / packSize;
-    const point = nearby(host, angle, 150 + (i % 3) * 28);
+    const point = nearby(host, angle, pursuit ? 150 + (i % 3) * 28 : (view.index ? 345 : 195) + (i % 3) * 40);
     const flanker = pursuit && threat >= 3 && i === 1;
     const defId = flanker ? (cave ? 'skel_archer' : 'chonchon')
       : opening ? 'poring' : pool[(i + room.packsLeft) % pool.length]!;
     spawnEnemy(host, room, defId, point, pursuit && threat >= 2 && i === 0);
   }
-  room.nextPackMs = pursuit ? 3700 : 5650;
+  // 後續房的包圍圈較遠，延後殘敵尚存時的增援。全滅仍沿用短間隔。
+  room.nextPackMs = pursuit ? 3700 : view.index ? 7400 : 5650;
 }
 
 /** 由初始化或已驗證的過門請求建立房間。保留角色、軌道、傷勢與累計戰利品。 */
@@ -103,7 +132,7 @@ export function startRoom(
 ): void {
   const cave = host.waveState.script.stageId === 'payon_cave';
   const theme = cave ? 'cave' : 'field';
-  const layout = practice ? shopLayout(theme, doorCount) : buildRoomLayout(theme, kind, index, kind === 'boss' ? 1 : doorCount);
+  const layout = practice ? shopLayout(theme, doorCount) : buildRoomLayout(theme, kind, index, kind === 'boss' ? 1 : doorCount, host.seed, host.config.roomFloor);
   host.mapBounds = roomBounds(layout);
   // 流場和視線快取都以舊房的遮罩為準。重建後，上一房的繞路不會影響新怪物。
   host.monsterNavigation = new MonsterChaseNavigation(host.mapBounds);
@@ -117,18 +146,19 @@ export function startRoom(
     host.battlePet.y = host.playerY;
     host.battlePet.moving = false;
   }
-  const count = kind === 'pursuit' ? 3 + threat : 2 + roomGrowth(index);
-  const packSize = Math.round(count * host.difficulty.count);
-  const packsLeft = kind === 'boss' ? 0 : kind === 'pursuit' ? 2 : 3;
+  const pursuitSize = Math.round((3 + threat) * host.difficulty.count);
+  const packSizes = kind === 'boss' ? [] : kind === 'pursuit' ? [pursuitSize, pursuitSize] : fightPacks(index, host.difficulty.count);
+  const packsLeft = packSizes.length;
   const view: RoomCombatState = {
-    kind, index, centerX, centerY, layout, cleared: false, remaining: packsLeft * packSize || 1,
+    kind, index, centerX, centerY, layout, cleared: false, remaining: kind === 'boss' ? 1 : pendingEnemies(packSizes, packsLeft),
     radius: Math.max(layout.rows.length, layout.rows[0]!.length) * layout.tileSize / 2,
   };
   const room: RoomCombat = {
-    view, cave, threat, packSize, packsLeft, nextPackMs: 0, nextWarningMs: 1250,
-    warnings: 0, sealsLeft: kind === 'boss' ? 10 : 2, freezeMs: 0,
+    view, cave, threat, packSizes, packsLeft, nextPackMs: 0, nextWarningMs: 1250,
+    warnings: 0, sealsLeft: kind === 'boss' ? BOSS_COUNTERS : 2, freezeMs: 0,
   };
   host.roomCombat = room;
+  if (!practice) view.plate = roomPlate(view, host.seed, host.config.roomFloor);
   if (practice) {
     view.cleared = true;
     view.remaining = room.packsLeft = 0;
@@ -179,9 +209,9 @@ export function finishRooms(
   return this.getState();
 }
 
-/** 成功應對一次頭目機關即反傷一成。沿用命中、傷害數字、擊殺與掉落紀錄。 */
+/** 成功應對頭目機關時依最大生命反傷。沿用命中、傷害數字、擊殺與掉落紀錄。 */
 function counterBoss(host: Pick<BattleSimulationContext, 'applyRawDamageToMonster' | 'events'>, boss: RuntimeMonster): void {
-  const damage = Math.ceil(boss.maxHp / 10);
+  const damage = Math.ceil(boss.maxHp / BOSS_COUNTERS);
   host.applyRawDamageToMonster(boss, damage, false, 'roomCounter', 'neutral');
   host.events.push({ type: 'fx', fx: 'fx_arrow_repel_hit', x: boss.x, y: boss.y, radius: 82, durationMs: 360 });
 }
@@ -195,7 +225,15 @@ export function advanceRoom(
     return;
   }
   const { view, cave, boss } = room;
-  if (room.packsLeft && (room.nextPackMs -= dtMs) <= 0) spawnPack(host, room);
+  if (room.packsLeft) {
+    // 清完本波後只留短暫喘息。上一波還有多人時暫緩增援，首房必須全滅才推進。
+    const alive = host.monsters.reduce((count, monster) => count + Number(!monster.dead), 0);
+    if (view.kind === 'fight' && !alive) room.nextPackMs = Math.min(room.nextPackMs, EMPTY_ROOM_DELAY_MS);
+    room.nextPackMs -= dtMs;
+    if (room.nextPackMs <= 1e-6 && (view.kind === 'pursuit' || alive <= (view.index === 0 ? 0 : 1))) {
+      spawnPack(host, room);
+    }
+  }
   if (room.jumping?.dead || boss?.dead || !host.monsters.some(m => !m.dead) || (cave && !room.sealsLeft)) {
     room.jumping = undefined;
     view.warning = undefined;
@@ -272,7 +310,7 @@ export function checkRoomClear(
     | 'battlePet' | 'vending' | 'vendingMachines'>, room: RoomCombat,
 ): void {
   const { view } = room;
-  view.remaining = host.monsters.length + room.packsLeft * room.packSize;
+  view.remaining = host.monsters.length + pendingEnemies(room.packSizes, room.packsLeft);
   if (room.boss) view.bossHp = Math.max(0, room.boss.hp);
   if (host.dead || view.remaining || view.cleared) return;
   view.cleared = true;

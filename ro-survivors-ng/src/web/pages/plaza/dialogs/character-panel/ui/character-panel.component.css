@@ -143,7 +143,7 @@ ro-character-panel {
 
   @media (max-width: 880px) {
     .panel-window.cp-job .ro-title { padding-inline-end: 10px; }
-    .panel-window.cp-job .ro-title-text { flex-basis:100%; padding-inline-end:38px; }
+    .panel-window.cp-job .ro-title-text { flex-basis:max-content; padding-inline-end:38px; }
   }
   @media (max-width: 600px) {
     .panel-window.cp-job { width:calc(100% - 16px); --job-inset:10px; }

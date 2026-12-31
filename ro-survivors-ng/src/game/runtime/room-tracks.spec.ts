@@ -245,7 +245,7 @@ describe('命中時施放', () => {
   });
 });
 
-it('普通難度穿新手裝取得兩招和一張連接卡，可在九十秒內於王房觸發', () => {
+it('普通難度通過三間多波房後，兩招與連接卡可在進王房二十秒內觸發', () => {
   const { first, setup } = legacyExpedition();
   const inventory = characterJob(first.job)!.starterItemIds.map(id => createStarterGear(String(id), id, first.id));
   const equipped = Object.fromEntries(inventory.map(item => [getEquipmentById(item.itemId)!.slot, item.uid]));
@@ -262,7 +262,7 @@ it('普通難度穿新手裝取得兩招和一張連接卡，可在九十秒內�
   const input = { moveX: 0, moveY: 0 };
   for (let i = 0; i < 3; i++) {
     sim.setRoomTracks([bash, magnum].slice(0, i));
-    for (let tick = 0; tick < 1800 && !sim.roomCombat?.view.cleared && !sim.summary; tick++) {
+    for (let tick = 0; tick < 180 * 60 && !sim.roomCombat?.view.cleared && !sim.summary; tick++) {
       sim.stepIntermediate(1000 / 60, input);
     }
     expect(sim.roomCombat?.view.cleared).toBe(true);
@@ -270,12 +270,13 @@ it('普通難度穿新手裝取得兩招和一張連接卡，可在九十秒內�
   }
   sim.setRoomTracks([bash, { ...magnum, afterHit: bash.id }]);
   const follower = sim.skills.at(-1)!;
+  const entered = sim.elapsedMs;
   const casts = follower.casts;
   for (let tick = 0; tick < 1200 && !sim.summary && follower.casts === casts; tick++) {
     sim.stepIntermediate(1000 / 60, input);
   }
   expect(follower.casts).toBeGreaterThan(casts);
-  expect(sim.elapsedMs).toBeLessThan(90000);
+  expect(sim.elapsedMs - entered).toBeLessThan(20_000);
 });
 
 describe('房間空場等待', () => {
