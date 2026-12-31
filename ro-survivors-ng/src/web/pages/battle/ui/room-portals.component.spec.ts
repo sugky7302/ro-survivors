@@ -34,7 +34,9 @@ describe('北牆選門', () => {
     expect([...doors].map(button => button.dataset['door'])).toEqual(['skill', 'boost', 'chest']);
     expect(doors[0].querySelector('img')).toBeNull();
     expect(doors[0].textContent).toContain('battle.rooms.skillRoom');
-    expect(doors[1].querySelector('img')).toBeTruthy();
+    expect(doors[1].querySelector('img')).toBeNull();
+    expect(doors[1].textContent).toContain('battle.rooms.boost');
+    expect(doors[2].querySelector('img')).toBeTruthy();
     doors[2].click();
     expect(targets).toEqual([2]);
     expect(run.reward()).toBe('skill');

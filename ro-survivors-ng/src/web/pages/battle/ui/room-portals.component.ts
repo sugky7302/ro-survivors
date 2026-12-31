@@ -7,7 +7,7 @@ import type { BattleScene } from '@web/adapters/battle';
 import { TranslatePipe } from '@web/adapters/locale';
 import type { RoomExpedition } from '../model/room-expedition';
 import { projectPortals, type PortalAnchor } from '../model/room-portals';
-import type { RouteReward } from '../model/room-route';
+import { roomTextKey, type RouteReward } from '../model/room-route';
 
 /** 清房時將可操作的獎勵圖示貼在北牆傳送門。選路或離開場景時同步終止投影。 */
 @Component({
@@ -19,6 +19,7 @@ import type { RouteReward } from '../model/room-route';
 })
 export class RoomPortalsComponent {
   readonly run = input.required<RoomExpedition>();
+  protected readonly roomTextKey = roomTextKey;
   readonly room = input.required<NonNullable<BattleState['roomCombat']>>();
   readonly scene = input.required<BattleScene | null | undefined>();
   readonly icons = input.required<Record<RouteReward | 'shop' | 'chest', string>>();

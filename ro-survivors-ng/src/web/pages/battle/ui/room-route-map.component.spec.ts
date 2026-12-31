@@ -23,6 +23,9 @@ describe('房間路線圖', () => {
     expect(root.querySelectorAll('[data-path]')).toHaveLength(3);
     const skill = root.querySelector<HTMLButtonElement>('[data-reward=skill]')!;
     expect(skill.disabled).toBe(true);
+    const boost = root.querySelector('[data-reward="boost"]')!;
+    expect(boost.querySelector('img')).toBeNull();
+    expect(boost.textContent).toContain('battle.rooms.boost');
     expect(skill.querySelector('img')).toBeNull();
     expect(skill.textContent).toContain('battle.rooms.skillRoom');
     run.observe({ roomCombat: { kind: 'fight', index: 0, cleared: true, radius: 320, remaining: 0, centerX: 500, centerY: 400,
