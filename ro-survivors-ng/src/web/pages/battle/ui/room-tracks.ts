@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, output, signal } from '@angular/core';
-import { ACTIVE_SKILL_SPECS, skillPrimaryCount } from '@game/skills';
-import type { BattleState, RoomTrackSkill } from '@game';
+import type { BattleState } from '@game';
 import { resolveManifestIconUrl, type AssetManifest } from '@web/adapters/assets';
-import { TranslatePipe } from '@web/adapters/locale';
+import { TranslatePipe, TranslateService } from '@web/adapters/locale';
 import type { SkillCooldownView } from '@web/ui/battle-hud';
 import { SkillTooltipDirective, type SkillTooltipData } from '@web/ui/skill';
+import { roomSkillTooltip } from '../model/room-skill-tooltip';
 import { RoomCooldownComponent } from './room-cooldown.component';
 import { RoItemIconDirective, RoWindowComponent } from '@web/ui/controls';
 import {
@@ -59,6 +59,7 @@ interface Destination {
   },
 })
 export class RoomTracksComponent {
+  private readonly i18n = inject(TranslateService);
   readonly tracks = input.required<RoomTracks>();
   readonly hudSkills = input<readonly SkillCooldownView[]>([]);
   readonly manifest = input<AssetManifest | null>();
@@ -87,7 +88,8 @@ export class RoomTracksComponent {
         if (card.kind === 'skill') {
           // 備用欄沒有可施放的技能槽。只讀目錄說明，不沿用移動前的戰鬥數值。
           const live = !inactive && skills.find(skill => skill.id === card.id)?.tooltip;
-          result.set(card.uid, live || { id: card.id, nameKey: card.name, level: card.level, icon, categoryKey: inactive });
+          const fallback = { id: card.id, nameKey: card.name, level: card.level, icon, categoryKey: inactive };
+          result.set(card.uid, live ? roomSkillTooltip(live, row, index, (key, args) => this.i18n.t(key, args)) : fallback);
           return;
         }
         const { bonus, cooldown } = roomBoostEffect(card);
@@ -106,32 +108,12 @@ export class RoomTracksComponent {
   });
   protected readonly selectedCard = computed(() => this.tracks().rows()
     .flatMap(row => row.cards).find(card => card.uid === this.selected()[0]));
-  protected readonly current = computed(() => this.tracks().active().find(skill => skill.id === this.selectedCard()?.id));
   protected readonly shortcuts = computed(() => this.tracks().rows().slice(0, -1)
     .flatMap(row => row.cards).filter(card => card.kind === 'skill'));
-  protected readonly featured = computed(() => {
-    const first = this.shortcuts()[0];
-    if (!first) return undefined;
-    const row = this.rows().find(track => track.cards.includes(first))!;
-    const boosts = row.cards.slice(0, row.cards.indexOf(first)).filter(card => !this.reason(row, card, row.cards.indexOf(card)));
-    return { card: first, boosts };
-  });
   protected readonly expandedSlots = computed(() => Math.max(...this.rows().slice(0, -1).map(row => row.capacity)));
-  protected readonly selectedReason = computed(() => {
-    const card = this.selectedCard();
-    const row = card && this.rows().find(item => item.cards.includes(card));
-    return row && this.reason(row, card!, row.cards.indexOf(card!));
-  });
   private readonly host = inject(ElementRef<HTMLElement>);
   private drag?: Drag;
   private suppressClick = false;
-
-  /** 顯示原生數量、軌道加成與目前冷卻秒數。 */
-  protected summary(skill: RoomTrackSkill): Record<string, number> {
-    const base = skillPrimaryCount(ACTIVE_SKILL_SPECS[skill.id]);
-    return { count: base + skill.extraCount + skill.extraTargets, shots: skill.burst,
-      cooldown: this.cooldown(skill.id), rate: Math.round(skill.cooldownFactor * 100) };
-  }
 
   /** 隔離拖曳後瀏覽器合成的點擊，避免原格換卡後提示又開啟。離開戰鬥時撤銷長按和監聽。 */
   constructor() {
@@ -193,22 +175,16 @@ export class RoomTracksComponent {
     return acceptsBoost(target.id, card.id) ? undefined : 'skill.roomTracks.incompatible';
   }
 
-  /** 從常駐技能列開啟對應卡片的說明，不修改戰鬥中的卡片配置。 */
+  /** 收合時點技能只開啟原版提示。軌道展開時也同步定位對應的卡格。 */
   protected inspect(uid: number): void {
+    if (!this.open()) return;
     this.reset();
-    this.open.set(true);
     this.selected.set([uid]);
   }
 
   /** 只有裝在有效軌道上的技能會取得冷卻計時，強化與備用卡不啟動動畫。 */
   protected timing(id: string) {
     return this.skills()?.find(skill => skill.id === id);
-  }
-
-  /** 只為啟用中的技能顯示真實剩餘冷卻。 */
-  protected cooldown(id: string): number {
-    const slot = this.timing(id);
-    return slot && !slot.retrying ? Math.ceil(slot.cooldownMs / 100) / 10 : 0;
   }
 
   /** 同一技能與其左側強化使用同一組邊框，依軌道內技能次序輪替。 */

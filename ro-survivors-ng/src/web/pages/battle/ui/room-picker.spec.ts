@@ -2,14 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BattleState } from '@game';
 import { TranslateService } from '@web/adapters/locale';
-import { useLocaleFixtures } from '@web/adapters/locale/testing';
+import { localeFixtureTranslator, useLocaleFixtures } from '@web/adapters/locale/testing';
 import { RoomExpedition, type RoomChoice, type RoomReward } from '../model/room-expedition';
 import { RoomOverlayComponent } from './room-overlay.component';
 
 useLocaleFixtures();
 
 /** 直接開啟房間獎勵以驗證按鈕和鍵盤。領獎後回到原地選門，不啟動場景。 */
-async function openReward(reward: RoomReward, choices?: readonly RoomChoice[]) {
+async function openReward(reward: RoomReward, choices?: readonly RoomChoice[], setupBoss?: (run: RoomExpedition) => void) {
   TestBed.configureTestingModule({ imports: [RoomOverlayComponent] });
   const i18n = TestBed.inject(TranslateService);
   await i18n.setLocale('zh-TW');
@@ -19,13 +19,21 @@ async function openReward(reward: RoomReward, choices?: readonly RoomChoice[]) {
     kind: 'fight', index: 0, centerX: 320, centerY: 320, cleared: true, remaining: 0, radius: 256,
     layout: { theme: 'field', tileSize: 64, rows: ['#D#D#D#', '#.....#', '#.....#', '#.....#', '###E###'] },
   } as const;
-  // 依實際落點移動，等本房寶箱落地後再拾取。
-  for (const elapsedMs of [0, 400]) {
-    run.observe({
-      roomCombat, phase: 'running', player: elapsedMs ? run.chest : { x: 320, y: 320 }, loot: { zeny: 0 }, wave: { elapsedMs },
-    } as unknown as BattleState);
+  if (reward === 'expand') {
+    // 交給遠征的王房流程判斷先擴充、直接覺醒，或已無合法獎勵。
+    run.route.set([1, 2, 5, 9, 13, 17, 21, 24]);
+    run.cleared.set(7);
+    setupBoss?.(run);
+    run.observe({ roomCombat: { ...roomCombat, kind: 'boss', index: 7 }, loot: { zeny: 0 } } as unknown as BattleState);
+  } else {
+    // 依實際落點移動，等本房寶箱落地後再拾取。
+    for (const elapsedMs of [0, 400]) {
+      run.observe({
+        roomCombat, phase: 'running', player: elapsedMs ? run.chest : { x: 320, y: 320 }, loot: { zeny: 0 }, wave: { elapsedMs },
+      } as unknown as BattleState);
+    }
+    expect(run.screen()).toBe('choose');
   }
-  expect(run.screen()).toBe('choose');
   // 第一房固定為技能。其他房型只替換獎勵，沿用同一套領取及回到選門的流程。
   if (choices) {
     run.reward.set(reward);
@@ -47,6 +55,86 @@ describe('房間獎勵沿用升級選單', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['1', [4, 3, 4]], ['2', [3, 4, 4]], ['3', [3, 3, 2, 4]],
+  ] as const)('擴充面板可按 %s 選卡一次，動畫期間保持原格數', async (key, expected) => {
+    const { root, fixture, run, proceed } = await openReward('expand');
+    const cards = [...root.querySelectorAll<HTMLButtonElement>('#pk-cards .pk-card')];
+    expect(cards.map(card => card.querySelector('.pk-name')?.textContent)).toEqual(['擴充第 1 軌', '擴充第 2 軌', '新增第 3 軌']);
+    expect(cards.map(card => card.querySelector('.pk-sub')?.textContent)).toEqual(['3 格 → 4 格', '3 格 → 4 格', '0 格 → 2 格']);
+    expect(cards.map(card => card.querySelector('img')?.getAttribute('src'))).toEqual([
+      'icons/room-tracks/extend-1.svg', 'icons/room-tracks/extend-2.svg', 'icons/room-tracks/new.svg',
+    ]);
+    expect(root.querySelector('#pk-title')?.textContent).toContain('擴充軌道');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    expect(run.screen()).toBe('choose');
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    fixture.detectChanges();
+    expect(run.tracks.rows().map(row => row.capacity)).toEqual(expected);
+    expect(proceed).toHaveBeenCalledTimes(1);
+    expect(run.screen()).toBe('checkpoint');
+    expect(root.querySelector('[data-settle]')).toBeTruthy();
+  });
+
+  it.each([[6, 4, 3], [6, 6, 4], [6, 6, 6]])('滿軌會略過，保留未滿軌的編號與格數 %i/%i/%i', async (a, b, c) => {
+    const { root, fixture, run } = await openReward('expand', undefined, current => {
+      current.tracks.rows.set([a, b, c, 4].map(capacity => ({ capacity, cards: [] })));
+    });
+    const cards = root.querySelectorAll<HTMLButtonElement>('#pk-cards .pk-card');
+    expect(cards).toHaveLength([a, b, c].filter(n => n < 6).length);
+    if (!cards.length) {
+      expect(run.screen()).toBe('checkpoint');
+      return;
+    }
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '3' }));
+    expect(run.screen()).toBe('choose');
+    const last = cards[cards.length - 1]!;
+    expect(last.querySelector('.pk-name')?.textContent).toBe('擴充第 3 軌');
+    expect(last.querySelector('.pk-sub')?.textContent).toBe(`${c} 格 → ${c + 1} 格`);
+    last.click();
+    fixture.detectChanges();
+    expect(run.tracks.rows().map(row => row.capacity)).toEqual([a, b, c + 1, 4]);
+    expect(run.screen()).toBe('checkpoint');
+  });
+
+  it('滿級技能在擴充後仍可覺醒，完成後才進入區域結算', async () => {
+    const { root, fixture, run } = await openReward('expand', undefined, current => {
+      const cold = current.tracks.offers('skill')[0];
+      for (let level = 1; level <= 5; level++) current.tracks.take(cold);
+    });
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.pk-card[data-choice="new"]')!.click();
+    fixture.detectChanges();
+    expect(run.reward()).toBe('awaken');
+    expect(run.choices().map(choice => choice.offer?.awakening)).toEqual(['echo', 'rapid']);
+    expect(root.querySelector('level-up-picker')).toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-choice="coldbolt"]')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[data-room-next]')!.click();
+    fixture.detectChanges();
+    expect(run.tracks.active()[0].awakening).toBe('echo');
+    expect(run.screen()).toBe('checkpoint');
+  });
+
+  it.each(['zh-TW', 'en', 'ja', 'es', 'pt-BR'] as const)('%s 擴充與新軌顯示實際格數', locale => {
+    const t = localeFixtureTranslator(locale);
+    const params = { row: 2, before: 4, slots: 5 };
+    expect(t('skill.roomTracks.expand', params)).toContain('2');
+    expect(t('skill.roomTracks.new')).toContain('3');
+    expect(t('skill.roomTracks.capacity', params)).toMatch(/4.*→.*5/u);
+    for (const key of ['extendHint', 'newHint']) {
+      const text = t('skill.roomTracks.' + key);
+      expect(text).not.toContain('skill.roomTracks.');
+      if (locale !== 'zh-TW') expect(text).not.toContain('軌道');
+    }
   });
 
   it('先顯示指定技能，動畫期間不接受誤觸，數字鍵只領一次並回到選門', async () => {

@@ -27,6 +27,7 @@ import { TALENT_CATALOG } from '../talents/talents.catalog';
 import { ACTIVE_SKILL_SPECS } from '../skills/skill-specs.catalog';
 import { commonTalents, talentBranchFits } from '../progression/talent-cards';
 import { talentCardText } from '../talents/talent-text-keys';
+import { roomTrackLoadout, roomTrackTiming } from './room-tracks';
 import type { BattleSimulationContext } from './battle-simulation-context';
 
 /** 本模組需要的單局狀態與回呼。 */
@@ -54,7 +55,19 @@ export function getSkillTooltipStats(this: BattleStatProjection, id: string): Re
     { expeditionAgi: this.config.phasedSkills ? stats.agi : undefined, overflowRules: this.overflowRules, multiTargetRules: this.multiTargetRules,
       combatBalanceRules: this.config.combatBalanceRules },
   );
-  return info && id === 'psi_mantle' ? withPsiMantleShield(info, this.stats) : info;
+  const current = info && id === 'psi_mantle' ? withPsiMantleShield(info, this.stats) : info;
+  if (!current || !slot || !this.config.roomTrial) return current;
+  const track = roomTrackLoadout(this.skills)?.get(slot);
+  if (!track) return current;
+  // 投射數、目標數、範圍和元素箭發數已在 slot.mods，只有出手後才套用的計時需要補算。
+  const raw = activeSkillTiming(slot, this.buildSkillHost(this.getBuffSnapshot()));
+  if (!raw) return current;
+  const adjusted = roomTrackTiming(track, raw);
+  return {
+    ...current, cooldownMs: adjusted.intervalMs,
+    castSeconds: track.afterHit ? 0 : adjusted.castMs / 1000,
+    beforeTrack: { cooldownMs: raw.actionMs + raw.cooldownMs, castSeconds: raw.castMs / 1000 },
+  };
 }
 
 /** 能量外套的「持續時間成長」實際放大的是護盾量，持續時間本身固定；改列實際數值，不顯示百分比加成。 */

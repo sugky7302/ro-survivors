@@ -21,7 +21,7 @@ import { RoomTracksComponent } from './room-tracks';
 
 const iconIds: Record<string, string> = {
   skill: 'mg_firebolt', boost: 'mg_energycoat', shop: 'mc_vending',
-  expand: 'cr_autoguard', awaken: 'mg_sight',
+  awaken: 'mg_sight',
 };
 
 /** 只在兩區試玩顯示房間狀態與選路。投影沿用場景鏡頭，選卡與補給由宿主套用到當前場次。 */
@@ -79,7 +79,7 @@ export class RoomOverlayComponent {
     const trip = this.run();
     const reward = trip.reward();
     if (trip.screen() !== 'choose' || !trip.choices().length ||
-        (reward !== 'skill' && reward !== 'boost' && reward !== 'gear' && reward !== 'material')) return null;
+        (reward !== 'skill' && reward !== 'boost' && reward !== 'gear' && reward !== 'material' && reward !== 'expand')) return null;
     return {
       source: 'room', roomTitleKey: 'battle.rooms.' + reward,
       rerollsLeft: 0, banishesLeft: 0, focusesLeft: 0,
@@ -94,7 +94,8 @@ export class RoomOverlayComponent {
           rarity: choice.equipment?.quality,
           descriptionKey: shard?.key ?? skill?.descriptionKey ?? offer?.description ?? 'battle.rooms.' + reward + 'Hint',
           descriptionArgs: shard?.args ?? offer?.params,
-          subKey: shard ? 'battle.rooms.materialHint' : skill ? offer?.description : undefined,
+          subKey: offer?.kind === 'expand' ? 'skill.roomTracks.capacity'
+            : shard ? 'battle.rooms.materialHint' : skill ? offer?.description : undefined,
           badgeKey: skill?.typeKey,
           freshKey: offer?.kind === 'skill' && offer.params['level'] === 1 ? 'skill.picker.newSkill' : undefined,
         };
@@ -126,6 +127,7 @@ export class RoomOverlayComponent {
   /** 顯示實際將入庫的裝備圖示，尚未載入時使用獎勵類型圖。 */
   protected choiceIcon(choice: RoomChoice): string {
     if (choice.item) return this.itemIcons[choice.item];
+    if (choice.offer?.kind === 'expand' && choice.offer.icon) return choice.offer.icon;
     const manifest = this.manifest();
     if (choice.offer?.kind === 'boost') {
       const icon = roomBoostIcon(choice.offer.id);
@@ -142,7 +144,7 @@ export class RoomOverlayComponent {
     return choice.offer?.name ?? 'battle.rooms.' + (choice.material ?? choice.item ?? 'unlock');
   }
 
-  /** 本房領獎成功便回到選門。滿格時保留本次選項，讓玩家整理軌道或略過。 */
+  /** 領獎後回到選門，擴充後接覺醒或區域結算。滿格時保留本次選項，讓玩家整理軌道或略過。 */
   protected pickRoomCard(index: number): void {
     const trip = this.run();
     const choice = trip.choices()[index];
@@ -153,8 +155,10 @@ export class RoomOverlayComponent {
 
   /** 有效領取後通知戰鬥同步，重新選擇要替換的補給不會先扣款。 */
   protected choose(choice: RoomChoice, index?: number): void {
-    this.run().take(choice, index);
-    if (this.run().picked()) this.tracksChanged.emit();
+    const trip = this.run();
+    const before = trip.picked();
+    trip.take(choice, index);
+    if (before !== trip.picked() && trip.picked() === choice) this.tracksChanged.emit();
   }
 
   /** 結束當前選項。只有遠征要求開戰時才通知宿主換房。 */

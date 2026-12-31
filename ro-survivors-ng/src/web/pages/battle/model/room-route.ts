@@ -12,13 +12,15 @@ export interface RouteNode {
   readonly boss: boolean;
 }
 
-/** 只用文字標示的房型共用同一個翻譯鍵。其他門仍可顯示實物預告或王名。 */
+/** 各房門沿用房型名稱。王房另行顯示頭目名稱。 */
 export function roomTextKey(reward: RouteNode['reward']): string | undefined {
   switch (reward) {
     case 'skill': return 'battle.rooms.skillRoom';
     case 'gear': return 'battle.rooms.gearRoom';
     case 'boost': return 'battle.rooms.boost';
     case 'shop': return 'battle.rooms.shop';
+    case 'material': return 'battle.rooms.material';
+    case 'chest': return 'battle.rooms.chest';
     default: return undefined;
   }
 }

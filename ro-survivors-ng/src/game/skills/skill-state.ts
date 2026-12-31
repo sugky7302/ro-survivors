@@ -22,6 +22,8 @@ export interface BattleSkillTooltipStats {
   readonly effectiveCardDamage?: number;
   readonly cooldownMs: number;
   readonly baseCooldownMs: number;
+  /** 房間軌道加成前的固定動作與冷卻總長、詠唱秒數，供提示比較配置前後。 */
+  readonly beforeTrack?: { readonly cooldownMs: number; readonly castSeconds: number };
   readonly castSeconds: number;
   readonly detail: readonly SkillTooltipStat[];
   readonly effects: readonly { key: string; value: number }[];

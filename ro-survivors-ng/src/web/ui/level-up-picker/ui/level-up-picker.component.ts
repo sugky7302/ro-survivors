@@ -221,7 +221,7 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
 
   /** 解析選項顯示使用的圖示位置。 */
   protected iconUrl(icon: string): string {
-    if (icon.startsWith('icons/room-boost/')) return icon;
+    if (icon.startsWith('icons/room-boost/') || icon.startsWith('icons/room-tracks/')) return icon;
     if (icon.startsWith('/') || icon.startsWith('assets/') || icon.startsWith('talent-icons/')) return icon;
     if (icon.startsWith('icons/') || icon.startsWith('items/') || icon.startsWith('runitems/')) return 'assets/' + icon;
     if (/^\d+$/.test(icon)) return 'assets/items/' + icon + '.png';
@@ -281,7 +281,8 @@ export class LevelUpPickerComponent implements OnInit, OnDestroy {
       (kind === 'new' || kind === 'passive' || choice.freshKey === 'skill.picker.newSkill');
     const skill = isNewSkill && skillId ? getSkill(skillId) : undefined;
     const source = isNewSkill && skillId ? PICKER_SKILL_COPY[skillId] : undefined;
-    const title = this.label(choice.titleKey);
+    // 房間擴充卡的標題與格數說明共用同一份報價參數，避免滿軌過濾後編號錯位。
+    const title = this.label(choice.titleKey, this.picker().source === 'room' ? choice.descriptionArgs : undefined);
     const sourceName = skill ? this.i18n.t(skill.originalNameKey) : '';
     const originalName = sourceName && sourceName !== title ? '(' + sourceName + ')' : '';
     const typeKey = source?.typeKey ?? choice.subKey;

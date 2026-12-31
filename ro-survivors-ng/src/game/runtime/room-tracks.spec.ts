@@ -389,3 +389,33 @@ describe('房間空場等待', () => {
   });
 
 });
+
+describe('房間軌道的技能提示', () => {
+  it('冰箭術沿用原生發數與目標，只有獨立冷卻套用強化代價，讀取不改計時', () => {
+    const sim = start(true);
+    sim.setRoomTracks([cold]);
+    const slot = sim.skills.at(-1)!;
+    const before = slot.cooldownMs;
+    const info = sim.getSkillTooltipStats(cold.id)!;
+    expect(info.detail).toContainEqual(expect.objectContaining({ labelKey: 'skill.tooltip.targets', value: 3 }));
+    expect(info.detail).toContainEqual(expect.objectContaining({ labelKey: 'skill.tooltip.hitsPerTarget', value: 4 }));
+    expect(info.beforeTrack?.cooldownMs).toBe(2500);
+    expect(info.cooldownMs).toBe(3050);
+    expect(slot.cooldownMs).toBe(before);
+    expect(slot.phases).toBeUndefined();
+  });
+
+  it('二連矢只縮減詠唱，命中連接不需詠唱，回響要預留整段連發時間', () => {
+    const sim = start(true);
+    sim.setRoomTracks([{ ...cold, id: 'double_strafe', burst: 1, extraBurst: 0, cooldownFactor: 0.5 }]);
+    const arrow = sim.getSkillTooltipStats('double_strafe')!;
+    expect(arrow.castSeconds).toBe(Math.round(arrow.beforeTrack!.castSeconds * 500) / 1000);
+    expect(arrow.cooldownMs).toBe(1000);
+    sim.setRoomTracks([{ ...cold, id: 'bash' }, {
+      ...cold, burst: 20, extraBurst: 18, cooldownFactor: 0.2, afterHit: 'bash', awakening: 'echo',
+    }]);
+    const linked = sim.getSkillTooltipStats(cold.id)!;
+    expect(linked.castSeconds).toBe(0);
+    expect(linked.cooldownMs).toBe(4600);
+  });
+});

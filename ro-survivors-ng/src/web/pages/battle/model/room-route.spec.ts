@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ROOM_ROUTES, ROUTE_LENGTH, routeDoors } from './room-route';
+import { ROOM_ROUTES, ROUTE_LENGTH, roomTextKey, routeDoors } from './room-route';
 
 describe('遠征路線', () => {
+  it('材料房與稀有房都有對應的文字標示', () => {
+    expect(roomTextKey('material')).toBe('battle.rooms.material');
+    expect(roomTextKey('chest')).toBe('battle.rooms.chest');
+  });
   for (const area of [0, 1] as const) {
     it(`區域 ${area + 1} 的 24 個節點都能抵達，七間一般房只通往同一王房`, () => {
       const nodes = ROOM_ROUTES[area];

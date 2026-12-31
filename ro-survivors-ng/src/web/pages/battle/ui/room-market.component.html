@@ -30,11 +30,11 @@
       @for (product of products(); track product.choice; let i = $index) {
         @let choice = product.choice;
         @let point = pos.goods[i];
-        <button type="button" class="ware" [class.expensive]="trip.wallet() < choice.cost" [class.sold]="!!trip.picked()"
+        <button type="button" class="ware" [class.expensive]="trip.wallet() < choice.cost" [class.sold]="trip.purchased().has(choice)"
           [style.left.px]="point.x" [style.top.px]="point.y" [attr.data-product]="i"
           [attr.aria-label]="(product.name | translate) + ' ' + choice.cost + ' z'"
           [attr.aria-expanded]="index === i" (pointerenter)="preview($event,i)" (focus)="selected.set(i)" (click)="selected.set(i)">
-          <b class="price">{{ choice.cost }} z</b>
+          <b class="price">@if (trip.purchased().has(choice)) { {{ 'battle.rooms.sold' | translate }} } @else { {{ choice.cost }} z }</b>
           <img [roItemIcon]="product.icon" alt="" draggable="false" />
         </button>
       }
@@ -54,8 +54,8 @@
           @if (choice.offer?.kind === 'skill') {
             <small>{{ choice.offer!.description | translate: choice.offer!.params }}</small>
           }
-          @if (trip.picked()) {
-            <strong class="receipt">{{ (trip.picked() === choice ? 'battle.rooms.received' : 'battle.rooms.sold') | translate }}</strong>
+          @if (trip.purchased().has(choice)) {
+            <strong class="receipt">{{ 'battle.rooms.sold' | translate }}</strong>
           } @else {
             @if (trip.full()) { <p>{{ 'battle.rooms.full' | translate }}</p> }
             <button roButton variant="primary" type="button" [disabled]="trip.wallet() < choice.cost"

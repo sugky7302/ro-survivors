@@ -42,25 +42,16 @@
       }
       @if (selectedCard(); as card) {
         <footer>
-          <div class="info">
-            <b>{{ card.name | translate }} · {{ card.level }}</b>
-            @if (placing()) { {{ 'skill.roomTracks.place' | translate }} }
-            @else if (confirm()) { {{ 'skill.roomTracks.remove' | translate }} }
-            @else if (selectedReason(); as why) { {{ why | translate }} }
-            @else if (current(); as skill) {
-              {{ 'skill.roomTracks.stats' | translate: summary(skill) }}
-              @if (skill.afterHit) { {{ 'skill.roomTracks.linked' | translate }} }
-              @if (skill.awakening) { {{ 'skill.roomTracks.' + skill.awakening | translate }} }
-            } @else {
-              {{ 'skill.roomTracks.' + card.id + 'Info' | translate }}
-            }
-          </div>
-          @if (!placing() && !confirm() && card.kind === 'boost' && card.level < 5) {
+          @if (placing()) {
+            <span>{{ 'skill.roomTracks.place' | translate }}</span>
+          } @else if (confirm()) {
+            <span>{{ 'skill.roomTracks.remove' | translate }}</span>
+          } @else if (card.kind === 'boost' && card.level < 5) {
             @if (fusionAllowed()) {
-            <span>{{ 'skill.roomTracks.fuseHint' | translate: { n: selected().length } }}</span>
-          } @else {
-            <span>{{ 'skill.roomTracks.fuseShopOnly' | translate }}</span>
-          }
+              <span>{{ 'skill.roomTracks.fuseHint' | translate: { n: selected().length } }}</span>
+            } @else {
+              <span>{{ 'skill.roomTracks.fuseShopOnly' | translate }}</span>
+            }
           }
           <div class="actions">
             @if (confirm()) {
@@ -76,13 +67,6 @@
             <button type="button" (click)="reset()">{{ 'skill.roomTracks.cancel' | translate }}</button>
           </div>
         </footer>
-      } @else if (featured(); as info) {
-        <div class="summary">
-          <b>{{ info.card.name | translate }}</b> Lv.{{ info.card.level }}
-          @for (boost of info.boosts; track boost.uid) { · {{ boost.name | translate }} }
-        </div>
-      } @else {
-        <div class="summary">{{ 'skill.roomTracks.hint' | translate }}</div>
       }
     </section>
   </ro-window>

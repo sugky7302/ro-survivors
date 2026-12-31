@@ -104,6 +104,8 @@ export class RoomExpedition {
   private readonly drops = signal(0);
   readonly wallet = computed(() => this.balance() + this.drops());
   readonly picked = signal<RoomChoice | null>(null);
+  // 每次進店都會重建商品。以本次報價物件記錄成交，避免連點或上次到店的選項重複扣款。
+  readonly purchased = signal<ReadonlySet<RoomChoice>>(new Set());
   readonly tracks: RoomTracks;
   readonly prizes: RoomChoice[] = [];
 
@@ -207,6 +209,7 @@ export class RoomExpedition {
     const door = this.doors().find(node => node.reward === reward);
     if (!door) return;
     this.shopping.set(false);
+    this.purchased.set(new Set());
     this.smith.close();
     if (reward === 'shop') this.shopBranch.set(this.random());
     this.route.update(path => [...path, door.id]);
@@ -291,7 +294,9 @@ export class RoomExpedition {
   /** 只接受本房產生的選項。接收失敗時保留錢與選項，滿格的消耗品由玩家選擇替換。 */
   take(choice: RoomChoice, slot?: number): void {
     const market = this.shopping() && this.screen() === 'doors' && !this.smithOpen() && !this.mapOpen();
-    if ((!market && this.screen() !== 'choose') || this.picked() || !this.choices().includes(choice)) return;
+    if (!this.choices().includes(choice) || this.purchased().has(choice)) return;
+    if (!market && (this.screen() !== 'choose' || this.picked())) return;
+    if (this.replacing() && this.replacing() !== choice) return;
     if (this.wallet() < choice.cost) return;
     if (this.reward() === 'chest' && !choice.offer) {
       const pool = this.tracks.offers('boost');
@@ -315,6 +320,7 @@ export class RoomExpedition {
     this.balance.update(gold => gold - choice.cost);
     this.replacing.set(null);
     this.full.set(false);
+    if (market) this.purchased.update(items => new Set(items).add(choice));
     this.picked.set(choice);
   }
 
@@ -361,6 +367,7 @@ export class RoomExpedition {
     if (this.area() || this.screen() !== 'summary' || !this.history()[0]?.victory) return false;
     this.smith.reset();
     this.shopping.set(false);
+    this.purchased.set(new Set());
     this.area.set(1);
     this.transition('leaving');
     this.cleared.set(0);
