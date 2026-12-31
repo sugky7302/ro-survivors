@@ -44,6 +44,49 @@ describe('widgets/blacksmith 精煉純規則', () => {
     expect(getBlacksmithRefinePreview(gear, { ...stash, kafra: 14, materials: { 1011: 1 } })?.canRefine).toBe(true);
   });
 
+  it.each([2357, 2104, 2502, 2404, 2207])('防具 %i 從 +1 至 +15 的預覽與實際扣款只使用鋁', itemId => {
+    const character = makeChar();
+    const gear = { uid: 'armor', itemId, refine: 0, cards: [] };
+    const others = { 1010: 30, 1011: 30, 984: 30, 7619: 30, 7620: 30 };
+    const empty = normalizeAccountStash({ inventory: [gear], materials: others, kafra: 5000 });
+    expect(performLocalRefine(character, empty, gear.uid).stash).toBe(empty);
+    let stash = normalizeAccountStash({ inventory: [gear], materials: { ...others, 985: 25 }, kafra: 5000 });
+    const counts = [1, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 2, 2, 3, 4];
+    for (const [index, count] of counts.entries()) {
+      const owned = stash.materials[985]!;
+      const preview = getBlacksmithRefinePreview(stash.inventory[0]!, stash)!;
+      expect(preview).toMatchObject({ nextLevel: index + 1, ore: 985, oreCount: count, oreOwned: owned, canRefine: true });
+      const result = performLocalRefine(character, stash, gear.uid, [], () => 0);
+      expect(result).toMatchObject({ attempted: true, success: true, newRefine: index + 1 });
+      expect(result.stash.kafra).toBe(stash.kafra - preview.kafra);
+      expect(result.stash.materials).toEqual({ ...others, ...(owned > count && { 985: owned - count }) });
+      stash = result.stash;
+    }
+    expect(stash.materials).toEqual(others);
+  });
+
+  it('防具失敗消耗鋁，缺少鋁時不以強化武器金屬或濃縮鋁替代', () => {
+    const character = makeChar();
+    const gear = { uid: 'coat', itemId: 2357, refine: 6, cards: [] };
+    const stash = normalizeAccountStash({
+      inventory: [gear], kafra: 5000, materials: { 985: 3, 1011: 5, 7619: 5 },
+    });
+    const result = performLocalRefine(character, stash, gear.uid, [], () => 0.99);
+    expect(result).toMatchObject({ attempted: true, success: false, newRefine: 6 });
+    expect(result.stash.materials).toEqual({ 985: 1, 1011: 5, 7619: 5 });
+    expect(getBlacksmithRefinePreview(result.stash.inventory[0]!, result.stash)).toMatchObject({
+      ore: 985, oreOwned: 1, oreCount: 2, canRefine: false, failures: 1,
+    });
+    expect(performLocalRefine(character, result.stash, gear.uid).stash).toBe(result.stash);
+  });
+
+  it('武器仍按目標等級選擇兩級強化武器金屬、神之金屬和濃縮神之金屬', () => {
+    const stash = normalizeAccountStash({});
+    const ores = Array.from({ length: 15 }, (_, refine) =>
+      getBlacksmithRefinePreview({ uid: 'sword', itemId: 1104, cards: [], refine }, stash)?.ore);
+    expect(ores).toEqual([1010, 1010, 1010, 1010, 1011, 1011, 1011, 984, 984, 984, 7620, 7620, 7620, 7620, 7620]);
+  });
+
   it('一般裝備沿用方案 C。失敗保留穿戴與插卡，成功只提升基礎攻擊', () => {
     const char = { ...makeChar(), equipped: { weapon: 'w1' } };
     const gear = { uid: 'w1', itemId: 1104, refine: 4, quality: 2, cards: [4001], affixes: [{ stat: 'str', value: 10 }] };
@@ -93,7 +136,7 @@ describe('方案 C 鐵匠結算', () => {
       },
     };
     const char = { ...makeChar(), equipped: { shield: gear.uid } };
-    let stash = normalizeAccountStash({ inventory: [gear], materials: { 7619: 40 }, kafra: 5000 });
+    let stash = normalizeAccountStash({ inventory: [gear], materials: { 985: 40 }, kafra: 5000 });
     const poor = { ...stash, kafra: 499 };
     expect(performLocalRefine(char, poor, gear.uid, [], () => 0).stash).toBe(poor);
     for (let attempt = 0; attempt < 7; attempt++) {
@@ -102,7 +145,7 @@ describe('方案 C 鐵匠結算', () => {
       expect(result).toMatchObject({ attempted: true, success: false, destroyed: false, character: char });
       expect(result.stash.inventory[0]).toMatchObject({ refine: 14, cards: gear.cards, jewels: gear.jewels });
       expect(readForgeState(result.stash.inventory[0]!)?.failures).toBe(attempt + 1);
-      expect(result.stash.materials[7619]).toBe(40 - (attempt + 1) * 4);
+      expect(result.stash.materials[985]).toBe(40 - (attempt + 1) * 4);
       expect(result.stash.kafra).toBe(5000 - (attempt + 1) * 500);
       stash = result.stash;
     }
@@ -114,7 +157,7 @@ describe('方案 C 鐵匠結算', () => {
     expect(preview.forge?.state.pending).toBeUndefined();
     expect(reopened.inventory[0]).toMatchObject({ cards: gear.cards, jewels: gear.jewels, quality: ForgeQuality.Artifact });
     expect(reopened.kafra).toBe(1000);
-    expect(reopened.materials).toEqual({ 7619: 8 });
+    expect(reopened.materials).toEqual({ 985: 8 });
     expect(settleForgeAffix(reopened, gear.uid, 15, 1)).toBeUndefined();
   });
 

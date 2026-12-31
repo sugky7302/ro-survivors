@@ -91,22 +91,22 @@
     "damage": "{tag} dano +{percent}%"
   },
   "984": {
-    "description": "精煉武器從 +8 至 +10",
+    "description": "Refina armas para os níveis de +8 a +10.",
     "name": "Oridecon",
     "assetName": "Oridecon"
   },
   "985": {
-    "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
+    "description": "Armaduras, escudos, capas, calçados e equipamentos de cabeça superiores usam Elunium em todos os níveis de refino disponíveis.",
     "name": "Elunium",
     "assetName": "Elunium"
   },
   "1010": {
-    "description": "精煉任何裝備從 +1 至 +4",
+    "description": "Refina armas para os níveis de +1 a +4.",
     "name": "Phracon",
     "assetName": "Fracon"
   },
   "1011": {
-    "description": "精煉任何裝備從 +5 至 +7",
+    "description": "Refina armas para os níveis de +5 a +7.",
     "name": "Emveretarcon",
     "assetName": "Emveretarcon"
   },
@@ -2033,12 +2033,12 @@
     "assetName": "Costume Imperial Feather"
   },
   "7619": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "As armaduras sempre usam Elunium comum. As armas usam Oridecon enriquecido de +11 a +15.",
     "name": "Elunium enriquecido",
     "assetName": "Elunium Enriquecido"
   },
   "7620": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "Refina armas para os níveis de +11 a +15.",
     "name": "Oridecon enriquecido",
     "assetName": "Oridecon Enriquecido"
   },

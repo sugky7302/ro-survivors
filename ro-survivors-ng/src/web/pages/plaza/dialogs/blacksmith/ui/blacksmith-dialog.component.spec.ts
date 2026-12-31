@@ -112,6 +112,24 @@ describe('ro-blacksmith-dialog 原作版面', () => {
     expect(fixture.componentInstance.selectedGear()?.refine).toBe(3);
   });
 
+  it('防具缺鋁時顯示鋁的缺額與補購入口，強化武器金屬不能抵用', async () => {
+    const { fixture, stash } = await setup();
+    fixture.componentRef.setInput('stash', { ...stash, kafra: 1000 });
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('.cand[data-uid="a1"]')!.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.preview()).toMatchObject({ nextLevel: 1, ore: 985, oreOwned: 0, canRefine: false });
+    expect(root.querySelector('.wk-row.short')?.textContent).toContain('Elunium ×1');
+    expect(root.querySelector<HTMLButtonElement>('[data-refine]')!.disabled).toBe(true);
+    const buy = root.querySelector<HTMLButtonElement>('[data-supply-ore]')!;
+    expect(buy.textContent).toContain('Elunium');
+    buy.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(root.querySelector('ro-npc-shop [data-buy-ore="985"]')).not.toBeNull();
+  });
+
   it('職業限制只標示不能穿戴的裝備，仍可選取加工', async () => {
     const { fixture, stash } = await setup();
     fixture.componentRef.setInput('stash', {
@@ -460,7 +478,7 @@ describe('鐵匠工作頁籤', () => {
     const { fixture } = await setup();
     const gear = rollForgePilot({ uid: 'kafra-short', itemId: 2104, quality: ForgeQuality.Rare, cards: [] }, () => 0.3)!;
     fixture.componentRef.setInput('stash', normalizeAccountStash({
-      inventory: [gear], materials: { 1010: 1 }, kafra: 3,
+      inventory: [gear], materials: { 985: 1 }, kafra: 3,
     }));
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
@@ -529,7 +547,7 @@ describe('鐵匠工作頁籤', () => {
           rolls: ['str', 'agi'].map((stat) => ({ stat, tierRoll: 0.9, valueRoll: 0.4 })),
         },
       }],
-      materials: { 1010: 2 },
+      materials: { 985: 2 },
       kafra: 10,
     });
     fixture.componentRef.setInput('character', { ...character, id: 'milestone-tabs' });
@@ -765,6 +783,24 @@ describe('ro-blacksmith-dialog 連續精煉與篩選', () => {
     expect(component.batchReport().ores).toEqual({ [REFINE_ORE_IDS.phracon]: 5 });
     expect(fixture.nativeElement.querySelectorAll('[data-batch-report] li')).toHaveLength(4);
     expect(component.target()).toBeNull();
+  });
+
+  it('防具連續精煉至 +4 的庫存與總花費都只扣五個鋁', async () => {
+    const { fixture, stash } = await setup();
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('stash', { ...stash, kafra: 1000, materials: { 985: 5, 1010: 5 } });
+    component.refined.subscribe(event => fixture.componentRef.setInput('stash', event.stash));
+    fixture.detectChanges();
+    component.selectGear('a1');
+    fixture.detectChanges();
+    vi.useFakeTimers();
+    component.startBatch();
+    fixture.detectChanges();
+    for (let i = 0; i < 5; i++) await tick(fixture);
+    expect(component.selectedGear()?.refine).toBe(4);
+    expect(component.stash().materials).toEqual({ 1010: 5 });
+    expect(component.batchReport().ores).toEqual({ 985: 5 });
+    expect(component.batch()).toBeNull();
   });
 
   it('礦石不足時停止', async () => {

@@ -154,22 +154,22 @@
     "assetName": "Horseshoe"
   },
   "984": {
-    "description": "精煉武器從 +8 至 +10",
+    "description": "Refina armas a niveles de +8 a +10.",
     "name": "Oridecon",
     "assetName": "Oridecon"
   },
   "985": {
-    "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
+    "description": "Las armaduras, los escudos, las capas, el calzado y los accesorios superiores de cabeza usan Elunium en todos los niveles de refinamiento disponibles.",
     "name": "Elunium",
     "assetName": "Elunium"
   },
   "1010": {
-    "description": "精煉任何裝備從 +1 至 +4",
+    "description": "Refina armas a niveles de +1 a +4.",
     "name": "Phracon",
     "assetName": "Phracon"
   },
   "1011": {
-    "description": "精煉任何裝備從 +5 至 +7",
+    "description": "Refina armas a niveles de +5 a +7.",
     "name": "Emveretarcon",
     "assetName": "Emveretarcon"
   },
@@ -2156,12 +2156,12 @@
     "assetName": "Green Incense"
   },
   "7619": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "Las armaduras siempre usan Elunium normal. Las armas usan Oridecon enriquecido de +11 a +15.",
     "name": "Elunium enriquecido",
     "assetName": "Enriched Elunium"
   },
   "7620": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "Refina armas a niveles de +11 a +15.",
     "name": "Oridecon enriquecido",
     "assetName": "Enriched Oridecon"
   },

@@ -350,7 +350,10 @@ it('材料格提供名稱、持有數量、說明與用途的提示', async () =
   expect(ore.title).toBe('強化武器金屬-級數一');
   expect(ore.body?.subtitle).toBe('礦石');
   expect(ore.body?.quantity).toBe(3);
-  expect(ore.body?.lines).toContain('精煉任何裝備從 **+1** 至 **+4**');
+  expect(ore.body?.lines).toContain('精煉武器 **+1** 至 **+4**');
+  const armor = fixture.componentInstance.materialTooltip(985, 1);
+  expect(armor.title).toBe('鋁');
+  expect(armor.body?.lines?.join('')).toContain('所有可精煉等級都使用鋁');
   expect(ore.body?.lines?.length).toBe(2);
   const fragment = fixture.componentInstance.materialTooltip(6481, 2);
   expect(fragment.body?.lines?.at(-1)).toContain('燈籠節');

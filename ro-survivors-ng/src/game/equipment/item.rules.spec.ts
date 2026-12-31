@@ -6,7 +6,7 @@ import {
   attemptRefine, calculateItemGearScore, canEquipInSlot, canRefineInstance, computeRawBaseStats,
   computeRefinedBaseStats, defToDamageReduction, getAffixStatEffects, getBaseAffixSlotCount,
   getCardSlotCount, getEquipmentById, getGearStatEffects, getOffensiveAffixPool,
-  getRareImplicitEffects, getRefineKind, getRefineMultiplier, getRefineOreId, getRefineSellRefund,
+  getRareImplicitEffects, getRefineKind, getRefineMultiplier, getRefineOreId, getRefineOrePrice, getRefineSellRefund,
   getRefineSuccessRate, getSafeRefineLevel, isRelicItem, isTwoHandedWeapon, isValidGearInstance,
   rollRarityIndex, scoreItemIntrinsic, scoreItemTierAndQuality,
 } from './index';
@@ -149,9 +149,9 @@ describe('裝備精煉與基礎數值規則', () => {
 
   it('依目標等級與武器／防具選擇正確礦石與成功率', () => {
     expect(getRefineOreId('weapon', 1)).toBe(REFINE_ORE_IDS.phracon);
-    expect(getRefineOreId('armor', 4)).toBe(REFINE_ORE_IDS.phracon);
+    expect(getRefineOreId('armor', 4)).toBe(REFINE_ORE_IDS.elunium);
     expect(getRefineOreId('weapon', 5)).toBe(REFINE_ORE_IDS.emveretarcon);
-    expect(getRefineOreId('armor', 7)).toBe(REFINE_ORE_IDS.emveretarcon);
+    expect(getRefineOreId('armor', 7)).toBe(REFINE_ORE_IDS.elunium);
     expect(getRefineOreId('weapon', 8)).toBe(REFINE_ORE_IDS.oridecon);
     expect(getRefineOreId('armor', 10)).toBe(REFINE_ORE_IDS.elunium);
     expect(getRefineSuccessRate(1)).toBe(100);
@@ -167,6 +167,7 @@ describe('裝備精煉與基礎數值規則', () => {
     expect(getRefineMultiplier(10)).toBeCloseTo(1.7, 6);
     // +1..+4: 4 * floor(15/2) = 28; +5: floor(40/2) = 20 -> 48
     expect(getRefineSellRefund('weapon', 5)).toBe(48);
+    expect(getRefineSellRefund('armor', 5)).toBe(5 * Math.floor(getRefineOrePrice(985) / 2));
   });
 
   it('精煉嘗試為不可變純函式，失敗爆裝銷毀，滿級不可再精煉', () => {

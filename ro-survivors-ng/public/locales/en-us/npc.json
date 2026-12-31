@@ -254,12 +254,12 @@
     "empty": "You have nothing that can be refined.",
     "equipped": "Equipped",
     "ore": {
-      "1010": "強化武器金屬-級數一",
-      "1011": "強化武器金屬-級數二",
-      "7619": "濃縮鋁",
-      "7620": "濃縮神之金屬",
-      "984": "神之金屬",
-      "985": "鋁"
+      "1010": "Phracon",
+      "1011": "Emveretarcon",
+      "7619": "Enriched Elunium",
+      "7620": "Enriched Oridecon",
+      "984": "Oridecon",
+      "985": "Elunium"
     },
     "refine": "Refine",
     "refineFailure": "The refine failed: {what} broke.",
@@ -375,10 +375,10 @@
     "equipment": "Equipment",
     "inventoryChanged": "The inventory has changed.",
     "ore": {
-      "1010": "Refines any item from +1 to +4",
-      "1011": "Refines any item from +5 to +7",
-      "984": "Refines weapons from +8 to +10",
-      "985": "Refines armor, shields, garments, footgear and headgear from +8 to +10"
+      "1010": "Refines weapons to +1 through +4.",
+      "1011": "Refines weapons to +5 through +7.",
+      "984": "Refines weapons to +8 through +10.",
+      "985": "Armor, shields, garments, footgear and upper headgear use Elunium at every available refine level."
     },
     "oreHint": "Ores to refine your equipment. To refine, talk to Hollgrehenn the blacksmith in the square.",
     "protected": "Protected. Remove the protection in the inventory to sell it.",

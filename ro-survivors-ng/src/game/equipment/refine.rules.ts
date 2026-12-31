@@ -62,16 +62,12 @@ export function canRefineInstance(instance: Pick<GearInstance, 'itemId' | 'refin
   return getRefineKind(def) !== null && refine < (instance.baseProgress ? BASE_LIMITS[instance.baseProgress.tier].refine : MAX_REFINE_LEVEL);
 }
 
-/**
- * 取得目標精煉等級（1..10）所需礦石 ID（對應 bundle pb）。
- * +1..+4: 強化武器金屬-級數一 (1010)
- * +5..+7: 強化武器金屬-級數二 (1011)
- * +8..+10: 武器用神之金屬 (984)，防具用鋁 (985)
- */
+/** 舊制精煉與售價估算沿用武器分級，防具一律使用鋁。 */
 export function getRefineOreId(kind: RefineKind, targetLevel: number): RefineOreId {
+  if (kind === 'armor') return REFINE_ORE_IDS.elunium;
   if (targetLevel <= 4) return REFINE_ORE_IDS.phracon;
   if (targetLevel <= 7) return REFINE_ORE_IDS.emveretarcon;
-  return kind === 'weapon' ? REFINE_ORE_IDS.oridecon : REFINE_ORE_IDS.elunium;
+  return REFINE_ORE_IDS.oridecon;
 }
 
 /** 取得礦石商店單價（無販售者回傳 0） */

@@ -4,7 +4,7 @@ import {
   ACHIEVEMENT_CATALOG, ACHIEVEMENT_CATEGORIES, COSMETIC_KILL_GOAL, PET_CATALOG, PET_INTIMACY_TIERS,
 } from '@game/inventory';
 import { baseExperienceToNext } from '@game/characters';
-import { getRefineMultiplier, getRefineSuccessRate, rarityProbabilities } from '@game/equipment';
+import { FORGE_STEPS, rarityProbabilities } from '@game/equipment';
 import { getCardById, chestCost } from '@game/items';
 import { getJob } from '@game/jobs';
 import { SKILL_TYPE_WIKI_META } from '@game/skills';
@@ -277,10 +277,17 @@ it('裝備章顯示階級說明與各級精煉礦石、成功率與強度', asyn
   expect(paragraphs[0].textContent).toContain('你所有的角色共用');
   expect(paragraphs[0].textContent).toContain('關卡中，怪物掉落的東西會落在地上');
   expect(paragraphs[0].textContent).not.toMatch(/每局最多掉落|\{[012]\}/u);
-  expect([...chapter.querySelectorAll('table')].map((table) => table.tBodies[0].rows.length)).toEqual([6, 10]);
-  const last = wiki.page.querySelector<HTMLTableRowElement>('#wk-refine tbody tr:last-child')!;
-  expect(last.cells[2].textContent?.trim()).toBe(getRefineSuccessRate(10) + '%');
-  expect(last.cells[3].textContent?.trim()).toBe('×' + Number(getRefineMultiplier(10).toFixed(2)));
+  expect([...chapter.querySelectorAll('table')].map((table) => table.tBodies[0].rows.length)).toEqual([6, 15]);
+  const rows = wiki.page.querySelectorAll<HTMLTableRowElement>('#wk-refine tbody tr');
+  for (const [index, row] of rows.entries()) {
+    const step = FORGE_STEPS[index]!;
+    const weapon = index < 4 ? '強化武器金屬-級數一' : index < 7 ? '強化武器金屬-級數二'
+      : index < 10 ? '神之金屬' : '濃縮神之金屬';
+    expect(row.cells[1].textContent?.trim()).toBe(`${weapon} ×${step.count}`);
+    expect(row.cells[2].textContent?.trim()).toBe(`鋁 ×${step.count}`);
+    expect(row.cells[3].textContent?.trim()).toBe(step.chance + '%');
+    expect(row.cells[4].textContent?.trim()).toBe('×' + Number(step.multiplier.toFixed(2)));
+  }
   expect(wiki.page.textContent).not.toContain('伺服器');
 });
 
