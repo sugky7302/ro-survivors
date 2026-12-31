@@ -13,6 +13,7 @@ import type { MonsterHpSample, bindMonsterHpOverlay } from '../sprites/monster-h
 import type { bindStagePresentation } from '../stages/registry';
 import type { StagePresentation as StageModule, StageView } from '../stages/stage-view';
 import { deepTideAreaVisuals } from '../stages/deep_tide_rift/deep-tide-attacks';
+import { createBowProjectileTexture } from '../effects/skills/bow-projectile';
 import { createRodProjectileTexture } from '../effects/skills/rod-projectile';
 import type { EffectMesh, bindBattleBossVisuals } from '../effects/encounters/battle-boss-visuals';
 import { IronwallBashVisuals } from '../effects/skills/ironwall-bash-visuals';
@@ -141,6 +142,7 @@ export function bindBattleScene(services: BattleRenderServices,
     private readonly mapTorches?: InstanceType<typeof MapTorchVisuals>;
     private readonly castBars: BattleCastBars;
     private readonly castVisuals: InstanceType<typeof BattleCastVisuals>;
+    private bowTexture?: THREE.DataTexture;
     private rodTexture?: THREE.DataTexture;
     private readonly pierceVisuals: PierceVisuals;
     private ironwallVisuals?: IronwallBashVisuals;
@@ -170,6 +172,7 @@ export function bindBattleScene(services: BattleRenderServices,
     translator: Translator = formatTranslation;
     private readonly storyMarkers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
     private readonly projVec = new THREE.Vector3();
+    private readonly shotDirection = new THREE.Vector3();
     private readonly camFwd = new THREE.Vector3();
     private lastTime: number | null = null;
     private visualTimeMs?: number;
@@ -571,6 +574,7 @@ export function bindBattleScene(services: BattleRenderServices,
       this.castBars.dispose();
       this.castVisuals.dispose();
       this.rodTexture?.dispose();
+      this.bowTexture?.dispose();
       this.hitFeedback.clear();
       this.hitSparks.dispose();
       for (const marker of this.storyMarkers) {
@@ -666,43 +670,52 @@ export function bindBattleScene(services: BattleRenderServices,
       const seen = new Set<number>();
       for (const projectile of state.projectiles) {
         if (this.mageVisuals.hasSkillProjectile(projectile.id)) continue;
+        const bow = projectile.skillId === 'atk_bow' && projectile.owner === 'player';
         const rod = projectile.skillId === 'atk_rod' && projectile.owner === 'player';
         // 半透明光球必須與其他特效一起按深度排序。單枚光球沿用原網格即可。
-        if (!rod && this.fxOpacity === 1 && state.projectiles.length > 1) {
+        if (!bow && !rod && this.fxOpacity === 1 && state.projectiles.length > 1) {
           this.batchPoints.push(projectile);
           continue;
         }
         seen.add(projectile.id);
         let mesh = this.projectileMeshes.get(projectile.id);
         // 倒轉重播可能重用相同編號，但換成另一種外觀。
-        if (mesh && (mesh.name === 'rod-projectile') !== rod) {
+        const name = bow ? 'bow-projectile' : rod ? 'rod-projectile' : '';
+        if (mesh && mesh.name !== name) {
           this.effectLayer.removeEffect(mesh);
           mesh = undefined;
         }
         if (!mesh) {
-          const geometry = rod ? new THREE.PlaneGeometry(12, 12) : new THREE.SphereGeometry(6, 8, 8);
-          const material = rod
-            ? new THREE.MeshBasicMaterial({
-              map: this.rodTexture ??= createRodProjectileTexture(),
+          if (bow || rod) {
+            const geometry = bow ? new THREE.PlaneGeometry(54, 16.5) : new THREE.PlaneGeometry(12, 12);
+            const material = new THREE.MeshBasicMaterial({
+              map: bow ? (this.bowTexture ??= createBowProjectileTexture()) : (this.rodTexture ??= createRodProjectileTexture()),
               transparent: true, depthWrite: false, depthTest: false,
-              blending: THREE.AdditiveBlending, toneMapped: false,
-            })
-            : new THREE.MeshBasicMaterial({ color: 0xffdd88 });
-          mesh = new THREE.Mesh(geometry, material);
-          if (rod) {
-            mesh.name = 'rod-projectile';
+              blending: bow ? THREE.NormalBlending : THREE.AdditiveBlending, toneMapped: false,
+            });
+            mesh = new THREE.Mesh(geometry, material);
+            mesh.name = name;
             mesh.renderOrder = 12;
+          } else {
+            mesh = new THREE.Mesh(new THREE.SphereGeometry(6, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffdd88 }));
           }
           this.projectileMeshes.set(projectile.id, mesh);
           this.effectLayer.addEffect(mesh, this.visualTimeMs ?? 0);
         }
-        if (rod) {
+        if (bow || rod) {
           const camera = this.world.cameraRef;
           camera.getWorldDirection(this.camFwd);
           const tilt = Math.max(0.5, Math.hypot(this.camFwd.x, this.camFwd.z));
           const ground = this.terrain.heightAt(projectile.x, projectile.y);
           mesh.position.set(projectile.x, ground + 35 / tilt, projectile.y);
           mesh.quaternion.copy(camera.quaternion);
+          if (bow) {
+            // 俯視會壓縮地面縱軸。先把速度轉到鏡頭座標，再讓箭頭沿螢幕上的飛行方向旋轉。
+            const direction = this.shotDirection.set(projectile.vx, 0, projectile.vy);
+            if (!direction.lengthSq()) direction.set(Math.cos(projectile.angle), 0, Math.sin(projectile.angle));
+            direction.transformDirection(camera.matrixWorldInverse);
+            mesh.rotateZ(Math.atan2(direction.y, direction.x));
+          }
         } else {
           mesh.position.set(projectile.x, 0, projectile.y);
         }

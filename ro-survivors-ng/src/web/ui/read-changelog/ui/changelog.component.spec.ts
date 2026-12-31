@@ -59,7 +59,9 @@ it('B6 新聞視窗預設開啟最新版本、清除紅點，可切至移植版�
       expect(root.querySelector('.news-body[lang="zh-TW"] h2')?.textContent).toContain('0.7.0');
     });
 
-    const ported = tabs[tabs.length - 1]!;
+    // 切換語系會重建分頁，需從目前畫面重新找到移植版本。
+    const ported = Array.from(root.querySelectorAll<HTMLButtonElement>('#news-tabs button[role="tab"]'))
+      .find(tab => tab.textContent?.trim() === '0.1.0')!;
     ported.click();
     fixture.detectChanges();
     const link = root.querySelector<HTMLAnchorElement>('.news-body a')!;

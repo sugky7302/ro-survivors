@@ -125,3 +125,60 @@ it('石板顯示站定進度，使用後十字暗下，換房時釋放網格', (
   expect(scene.getObjectByName('room-healing-cross')).toBeUndefined();
   dungeon.dispose();
 });
+
+it('地面預警置於角色下方，半徑跟隨判定區並只按戰鬥倒數更新', () => {
+  const scene = new THREE.Scene();
+  const dungeon = new RoomDungeon(scene);
+  const warning = { x: 2000, y: 2180, radius: 90, durationMs: 1150, remainingMs: 1080 };
+  dungeon.update({ ...room, warning });
+  const mesh = scene.getObjectByName('room-warning') as THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
+  expect(mesh.getWorldPosition(new THREE.Vector3()).toArray()).toEqual([2000, 1.5, 2180]);
+  expect(mesh.geometry.parameters.radius * mesh.scale.x).toBe(90);
+  expect(mesh.rotation.x).toBe(-Math.PI / 2);
+  expect(mesh.renderOrder).toBe(1);
+  expect(mesh.material.depthWrite).toBe(false);
+  expect(mesh.material.color.getHex()).toBe(0xff2e1a);
+  expect(mesh.material.opacity).toBe(.5);
+  dungeon.update({ ...room, warning }, 3000);
+  expect(mesh.material.opacity).toBe(.5);
+  dungeon.update({ ...room, warning: { ...warning, remainingMs: 1 } });
+  expect(mesh.material.opacity).toBe(1);
+  dungeon.update(room);
+  expect(mesh.visible).toBe(false);
+  dungeon.update({ ...room, warning: { ...warning, radius: 64 } });
+  expect(scene.getObjectByName('room-warning')).toBe(mesh);
+  expect(mesh.visible).toBe(true);
+  expect(mesh.geometry.parameters.radius * mesh.scale.x).toBe(64);
+  const geometry = vi.spyOn(mesh.geometry, 'dispose');
+  const material = vi.spyOn(mesh.material, 'dispose');
+  const cave = { ...room, layout: { ...layout, theme: 'cave' as const }, warning: { ...warning, radius: 64 } };
+  dungeon.update(cave, 0, false, { x: 2065, y: 2180 });
+  const seal = scene.getObjectByName('room-warning') as THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
+  expect(seal.material.color.getHex()).toBe(0x3aabff);
+  dungeon.update(cave, 0, false, { x: 2064, y: 2180 });
+  expect(seal.material.color.getHex()).toBe(0x5ff391);
+  dungeon.update({ ...cave, cleared: true });
+  expect(seal.visible).toBe(false);
+  dungeon.dispose();
+  expect(geometry).toHaveBeenCalledTimes(1);
+  expect(material).toHaveBeenCalledTimes(1);
+  expect(scene.children).toHaveLength(0);
+});
+
+it('原野中島只保留貼圖山壁和原有樹木，洞穴仍有礦石', () => {
+  const scene = new THREE.Scene();
+  const dungeon = new RoomDungeon(scene);
+  // 格圖 y = 2 的島壁與石柱分別命中灌木和樹木的位置。
+  const rows = ['####D####', '#.......#', '##O###..#', '#.......#', '####E####'];
+  dungeon.update({ ...room, layout: { ...layout, rows } });
+  const group = scene.children[0]!;
+  expect(group.getObjectByName('room-cliffs')).toBeDefined();
+  expect(group.getObjectByName('room-trees')).toBeDefined();
+  expect(group.children.some(child => child instanceof THREE.InstancedMesh &&
+    child.geometry instanceof THREE.IcosahedronGeometry)).toBe(false);
+  dungeon.update({ ...room, layout: { ...layout, rows, theme: 'cave' } });
+  expect(group.getObjectByName('room-trees')).toBeUndefined();
+  expect(group.children.some(child => child instanceof THREE.InstancedMesh &&
+    child.geometry instanceof THREE.IcosahedronGeometry)).toBe(true);
+  dungeon.dispose();
+});

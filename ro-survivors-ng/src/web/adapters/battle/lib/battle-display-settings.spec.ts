@@ -200,6 +200,43 @@ describe('BattleScene 畫面設定', () => {
     }
   });
 
+  it('弓系普攻在混合批次仍保留箭身，箭頭沿畫面中的飛行方向旋轉', async () => {
+    const scene = await createScene();
+    const shot = {
+      id: 1, skillId: 'atk_bow', owner: 'player', x: 190, y: 110,
+      vx: 700, vy: 0, radius: 10, angle: 0, pierceLeft: 0, ttlMs: 900, maxTtlMs: 1100, fx: 'fx_atk_bow',
+    } as const;
+    const other = { ...shot, id: 2, owner: 'monster' } as const;
+    try {
+      for (const [vx, vy] of [[700, 0], [-420, 560], [0, -700], [-700, 0]]) {
+        scene.render({ ...emptyState, projectiles: [{ ...shot, vx, vy }, other] }, []);
+        const mesh = scene['projectileMeshes'].get(1);
+        expect(mesh?.name).toBe('bow-projectile');
+        expect(mesh!.position.x).toBe(shot.x);
+        expect(mesh!.position.z).toBe(shot.y);
+        expect(mesh!.position.y).toBeGreaterThan(0);
+        const camera = scene['world'].cameraRef;
+        const velocity = new Vector3(vx, 0, vy).applyQuaternion(camera.quaternion.clone().invert());
+        velocity.z = 0;
+        const tip = new Vector3(1, 0, 0).applyQuaternion(mesh!.quaternion).applyQuaternion(camera.quaternion.clone().invert());
+        expect(tip.dot(velocity.normalize())).toBeCloseTo(1, 5);
+        expect(scene['world'].sceneRef.getObjectByName('battle-projectile-batch')).toMatchObject({ count: 1 });
+      }
+      scene.applyDisplaySettings({ screenShake: false, fxOpacity: 0.4 });
+      scene.render({ ...emptyState, projectiles: [shot] }, []);
+      const arrow = scene['projectileMeshes'].get(1)!;
+      expect(arrow.material.opacity).toBeCloseTo(0.4);
+      expect(arrow.material.map).not.toBeNull();
+      expect(arrow.geometry.type).toBe('PlaneGeometry');
+      scene.render({ ...emptyState, projectiles: [{ ...shot, skillId: 'atk_rod' }] }, []);
+      expect(scene['projectileMeshes'].get(1)?.name).toBe('rod-projectile');
+      scene.render(emptyState, []);
+      expect(scene['projectileMeshes'].size).toBe(0);
+    } finally {
+      scene.dispose();
+    }
+  });
+
   it('法杖光球使用原作雙色紋理與離地高度，保持原有投射物的位置', async () => {
     const scene = await createScene();
     const projectile = {

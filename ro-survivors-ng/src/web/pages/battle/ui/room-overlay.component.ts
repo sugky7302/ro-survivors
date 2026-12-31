@@ -110,15 +110,11 @@ export class RoomOverlayComponent {
       }),
     };
   });
-  protected readonly marker = computed(() => {
+  /** 洞穴提示跟隨角色所在位置，圈的投影與倒數由場景繪製。 */
+  protected readonly insideSeal = computed(() => {
     const warning = this.room()?.warning;
-    if (!warning) return;
-    const circle = this.scene()?.projectGroundCircle(warning.x, warning.y, warning.radius);
-    if (!circle) return;
-    return {
-      ...circle, ratio: 1 - warning.remainingMs / warning.durationMs,
-      inside: Math.hypot(this.state().player.x - warning.x, this.state().player.y - warning.y) <= warning.radius,
-    };
+    const player = this.state().player;
+    return !!warning && Math.hypot(player.x - warning.x, player.y - warning.y) <= warning.radius;
   });
 
   /** 技能沿用素材索引，房間使用遊戲已有的像素圖示。 */

@@ -63,13 +63,9 @@
       </div>
     }
   </div>
-  @if (marker(); as point) {
-    <div class="warn" [class.seal]="cave" [class.sealed]="cave && point.inside"
-      [style.width.px]="point.width" [style.height.px]="point.height" [style.left.px]="point.x" [style.top.px]="point.y">
-      <i [style.transform]="'scale(' + point.ratio + ')'"></i>
-    </div>
+  @if (fight.warning) {
     <div class="advice" [class.cave]="cave">
-      {{ (cave ? point.inside ? 'battle.rooms.hold' : (boss ? 'battle.rooms.counterSeal' : 'battle.rooms.seal') : (boss ? 'battle.rooms.counterJump' : 'battle.rooms.jump')) | translate }}
+      {{ (cave ? insideSeal() ? 'battle.rooms.hold' : (boss ? 'battle.rooms.counterSeal' : 'battle.rooms.seal') : (boss ? 'battle.rooms.counterJump' : 'battle.rooms.jump')) | translate }}
     </div>
   } @else if (view.wave.elapsedMs < 4700 && !cave && !nearbyPlate()) {
     <div class="advice hint">{{ 'battle.rooms.move' | translate }}</div>
@@ -77,7 +73,7 @@
 }
 @if ((screen === 'combat' || screen === 'doors') && !trip.smithOpen() && !trip.replacing() && !trip.mapOpen() && view.phase === 'running') {
   @if (nearbyPlate(); as plate) {
-    @if (!marker()) {
+    @if (!fight?.warning) {
       <div class="advice healing">
         {{ (plate.available ? 'battle.rooms.plateHeal' : 'battle.rooms.plateFull') | translate }}
         @if (plate.available) {

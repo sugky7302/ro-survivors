@@ -48,6 +48,18 @@ function waitForClear(sim: DefaultBattleSimulator, seconds = 60): void {
   }
 }
 
+it('原野首房弓箭手穿新手裝普攻時，場景收到有飛行方向的弓箭', () => {
+  const sim = trial({}, 'archer', true);
+  for (let i = 0; i < 200; i++) {
+    const shot = sim.step(50, idle).projectiles.find(projectile => projectile.owner === 'player');
+    if (!shot) continue;
+    expect(shot.skillId).toBe('atk_bow');
+    expect(Math.hypot(shot.vx, shot.vy)).toBeGreaterThan(0);
+    return;
+  }
+  throw new Error('原野首房十秒內未出現弓箭普攻。');
+});
+
 it.each(['swordsman', 'mage', 'archer', 'acolyte', 'thief', 'merchant', 'taekwon', 'ninja', 'gunslinger'] as const)(
   '普通難度的 %s 使用新手裝與普攻即可通過原野首房', job => {
     const sim = trial({}, job, true);
@@ -351,8 +363,9 @@ it.each(['field', 'cave'] as const)('逐格核對 %s 所有房型的走道、柱
     const { spawnX, spawnY, walkGrid } = roomBounds(layout);
     const grid = walkGrid!;
     const width = rows[0]!.length;
-    expect(['24x24', '43x39', '35x49', '39x39']).toContain(`${width}x${rows.length}`);
-    if (i === 0 || kind === 'pursuit') expect([width, rows.length]).toEqual([24, 24]);
+    expect(['29x24', '27x22', '31x22', '29x26', '27x26', '31x26', '43x39', '35x49', '39x39']).toContain(`${width}x${rows.length}`);
+    if (i === 0) expect([width, rows.length]).toEqual([29, 24]);
+    if (kind === 'pursuit') expect([width, rows.length]).toEqual([27, 22]);
     if (width === 43) {
       expect(rows[(rows.length - 1) / 2]!).toMatch(/^#[.P]{41}#$/);
     }
