@@ -41,7 +41,7 @@
       "name": "本戰存活魔物",
       "kind": "spend",
       "resets": true,
-      "cap": 120
+      "cap": 50
     },
     {
       "id": "claim",
@@ -73,7 +73,7 @@
     },
     {
       "id": "paid-box",
-      "name": "稀有寶箱房資格",
+      "name": "稀有房入場資格",
       "kind": "spend",
       "cap": 1,
       "resets": true
@@ -95,7 +95,7 @@
     },
     {
       "id": "entries",
-      "name": "付費門總次數",
+      "name": "支路總次數",
       "kind": "progress"
     },
     {
@@ -110,7 +110,7 @@
     },
     {
       "id": "passed",
-      "name": "付費房未購買次數",
+      "name": "逛店後未購買次數",
       "kind": "progress"
     },
     {
@@ -161,6 +161,14 @@
       "kind": "spend",
       "start": 1,
       "cap": 1
+    },
+    {
+      "id": "shop-door",
+      "name": "可選商品房",
+      "kind": "spend",
+      "cap": 1,
+      "start": 1,
+      "resets": true
     }
   ],
   "actions": [
@@ -264,8 +272,8 @@
     },
     {
       "id": "paid",
-      "name": "進付費門",
-      "does": "支線清完後仍須走主線。",
+      "name": "選商品房",
+      "does": "進入商品房，購買與否由玩家決定。",
       "costs": {
         "distance": 1,
         "main": 1
@@ -276,7 +284,10 @@
         "detours": 1
       },
       "choice": "進門前衡量追兵距離與現金。",
-      "feedback": "追兵逼近一房，趕上時先戰鬥。"
+      "feedback": "追兵逼近一房，趕上時先戰鬥。",
+      "needs": {
+        "shop-door": 1
+      }
     },
     {
       "id": "free",
@@ -298,15 +309,13 @@
     {
       "id": "countdown",
       "name": "經過一處岔路",
-      "does": "無論選哪一扇門都讓倒數減一。只有選付費門才核對房型。",
+      "does": "稀有房出現前，每個岔口都先確認支路種類。",
       "costs": {
-        "until": 1
+        "until": 1,
+        "shop-door": 1
       },
       "gains": {
-        "check-paid": {
-          "amount": 1,
-          "per": "paid-slot"
-        }
+        "check-paid": 1
       },
       "feedback": "門上預告下一房的獎勵。"
     },
@@ -320,21 +329,47 @@
       "costs": {
         "check-paid": 1
       },
-      "feedback": "顯示商店圖示。"
+      "feedback": "顯示商店圖示。",
+      "gains": {
+        "shop-door": 1
+      }
+    },
+    {
+      "id": "choose-rare",
+      "name": "選稀有房",
+      "does": "餘額至少 10 z 才能選擇。遇到追兵時，先迎戰，再進房。",
+      "needs": {
+        "zeny": 10
+      },
+      "costs": {
+        "distance": 1,
+        "main": 1,
+        "check-paid": 1
+      },
+      "gains": {
+        "paid-box": 1,
+        "entries": 1,
+        "detours": 1
+      },
+      "choice": "比較稀有獎勵與保留金幣的價值。",
+      "feedback": "顯示入場費，尚未扣款。"
     },
     {
       "id": "rare",
-      "name": "進入稀有寶箱房",
-      "does": "本次倒數剛好歸零且選付費門，必須先擊殺房內魔物。",
+      "name": "進入稀有房",
+      "does": "抵達稀有房時支付一次入場費。",
       "costs": {
-        "check-paid": 1,
-        "paid-slot": 1
+        "zeny": 10
       },
       "gains": {
         "main": 1,
-        "paid-box": 1
+        "shop-door": 1
       },
-      "feedback": "清完魔物後可花 10 Zeny 開箱或直接離開。"
+      "feedback": "扣除 10 z，開始戰鬥。",
+      "needs": {
+        "paid-box": 1,
+        "distance": 1
+      }
     },
     {
       "id": "market",
@@ -348,40 +383,38 @@
         "claim": 1
       },
       "choice": "比較價格、試打假人或直接繼續選路。",
-      "feedback": "本房可買一件商品。"
+      "feedback": "試算以每房購買一件商品為例。"
     },
     {
       "id": "unlock",
-      "name": "開啟稀有寶箱",
-      "does": "清房後花固定 10 Zeny 取得一份稀有獎勵。",
-      "costs": {
-        "claim": 1,
-        "paid-box": 1,
-        "zeny": 10
-      },
-      "gains": {
-        "supplies": 1
-      },
-      "choice": "衡量是否留下金幣供之後使用。",
-      "feedback": "扣款一次，不再提供本房免費寶箱。"
-    },
-    {
-      "id": "skip-box",
-      "name": "放棄開箱",
-      "does": "不開箱或餘額不足時離開，不能再領免費獎勵。",
+      "name": "走近稀有寶箱",
+      "does": "清房後自動開啟已付費的稀有寶箱。",
       "costs": {
         "claim": 1,
         "paid-box": 1
       },
       "gains": {
-        "passed": 1
+        "supplies": 1
       },
-      "feedback": "保留金幣與已累積的追兵壓力。"
+      "choice": "從三項獎勵中選一項。",
+      "feedback": "領取一份獎勵，不再扣款。"
+    },
+    {
+      "id": "skip-box",
+      "name": "略過稀有房",
+      "does": "金幣不足或決定略過時，改走免費主線。",
+      "costs": {
+        "check-paid": 1
+      },
+      "gains": {
+        "shop-door": 1
+      },
+      "feedback": "未入房，不扣金幣，追兵不前進。"
     },
     {
       "id": "shop",
       "name": "購買商店商品",
-      "does": "在小商店最多購買一件商品，不必精煉就能離開。",
+      "does": "花 10 z 買一件商品，模型不重複購買。",
       "costs": {
         "claim": 1,
         "paid-slot": 1,
@@ -592,9 +625,9 @@
     {
       "id": "startroom",
       "name": "進入首房",
-      "does": "分三十波擊殺房內魔物。",
+      "does": "按波次擊殺 50 隻魔物。",
       "gains": {
-        "remaining": 90,
+        "remaining": 50,
         "until": [
           1,
           3
@@ -605,9 +638,9 @@
     {
       "id": "mainroom",
       "name": "進入主線房",
-      "does": "分三十波擊殺房內魔物。",
+      "does": "按波次擊殺 50 隻魔物。",
       "gains": {
-        "remaining": 120
+        "remaining": 50
       },
       "feedback": "顯示剩餘魔物數。",
       "needs": {
@@ -617,9 +650,9 @@
     {
       "id": "explore",
       "name": "探索稀有房",
-      "does": "分三十波擊殺房內魔物。",
+      "does": "按波次擊殺 50 隻魔物。",
       "gains": {
-        "remaining": 120
+        "remaining": 50
       },
       "feedback": "顯示剩餘魔物數。",
       "needs": {
@@ -689,51 +722,51 @@
       "id": "fieldrare",
       "name": "原野稀有房",
       "scale": "moment",
-      "steps": ["explore", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear"]
+      "steps": ["explore", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear"]
     },
     {
       "id": "fieldmain",
       "name": "原野主線房",
       "scale": "moment",
-      "steps": ["mainroom", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear"]
+      "steps": ["mainroom", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear"]
     },
     {
       "id": "fieldgroup",
       "name": "原野三個岔口",
       "scale": "moment",
       "repeat": 3,
-      "steps": ["paid?", "fieldchase?", "countdown?", "before?", "rare?", "market?", "fieldrare?", "unlock?", "skip-box?", "shop?", "pass?", "fieldmain", "free"]
+      "steps": ["countdown?", "before?", "paid?", "choose-rare?", "skip-box?", "fieldchase?", "rare?", "market?", "fieldrare?", "unlock?", "shop?", "pass?", "fieldmain", "free"]
     },
     {
       "id": "plain",
       "name": "普隆德拉原野",
       "scale": "moment",
-      "steps": ["begin", "startroom", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear", "free", "fieldgroup", "fieldboss", "chief"]
+      "steps": ["begin", "startroom", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "fieldmob", "clear", "free", "fieldgroup", "fieldboss", "chief"]
     },
     {
       "id": "caverare",
       "name": "洞穴稀有房",
       "scale": "moment",
-      "steps": ["explore", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "clear"]
+      "steps": ["explore", "munak", "undead", "undead", "undead", "munak", "undead", "undead", "undead", "undead", "munak", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "clear"]
     },
     {
       "id": "cavemain",
       "name": "洞穴主線房",
       "scale": "moment",
-      "steps": ["mainroom", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "clear"]
+      "steps": ["mainroom", "munak", "undead", "undead", "undead", "munak", "undead", "undead", "undead", "undead", "munak", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "clear"]
     },
     {
       "id": "cavegroup",
       "name": "洞穴三個岔口",
       "scale": "moment",
       "repeat": 3,
-      "steps": ["paid?", "cavechase?", "countdown?", "before?", "rare?", "market?", "caverare?", "unlock?", "skip-box?", "shop?", "pass?", "cavemain", "free"]
+      "steps": ["countdown?", "before?", "paid?", "choose-rare?", "skip-box?", "cavechase?", "rare?", "market?", "caverare?", "unlock?", "shop?", "pass?", "cavemain", "free"]
     },
     {
       "id": "cavern",
       "name": "斐揚洞穴",
       "scale": "moment",
-      "steps": ["enter", "startroom", "undead", "undead", "survive?", "defeat?", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "undead", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "munak", "clear", "free", "cavegroup", "caveboss", "chief"]
+      "steps": ["enter", "startroom", "undead", "undead", "survive?", "defeat?", "munak", "undead", "undead", "undead", "munak", "undead", "undead", "undead", "munak", "undead", "munak", "undead", "undead", "munak", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "munak", "undead", "undead", "clear", "free", "cavegroup", "caveboss", "chief"]
     },
     {
       "id": "expedition",
@@ -762,17 +795,17 @@
     {
       "id": "doors",
       "type": "turn",
-      "text": "三個岔口依 {until} 倒數，{countdown} 歸零時的 {paid} 進入 {rare}，其他支線進入 {market}。合流後仍有 {free}。"
+      "text": "前三個岔口依 {until} 倒數。{countdown} 歸零時可 {choose-rare} 或 {skip-box}，其他支路通往 {market}。合流後仍有 {free}。"
     },
     {
       "id": "trading",
       "type": "limit",
-      "text": "{market} 沒有戰鬥，可 {shop} 或 {pass}。{rare} 要先 {clear}，再 {unlock} 或 {skip-box}。每房只用一次 {claim}，未購買也能前進。"
+      "text": "{market} 沒有戰鬥，可 {shop} 或 {pass}。{rare} 時收取 10 z，{clear} 後走近就能 {unlock}。"
     },
     {
       "id": "chase",
       "type": "limit",
-      "text": "每選兩次 {paid} 就必須 {pursuit}，與是否付款無關。第四房後只有王門。"
+      "text": "每兩次選擇 {paid} 或 {choose-rare} 就必須 {pursuit}。第四房後只有王門。"
     },
     {
       "id": "settle",
@@ -817,7 +850,7 @@
   "tests": [
     {
       "id": "detour",
-      "name": "六層優先選付費門，餘額不足就跳過",
+      "name": "六層優先走支路，預算不足則略過稀有房",
       "sessions": 6,
       "expect": [
         {
@@ -834,7 +867,7 @@
         {
           "of": "clear",
           "perSession": [
-            5,
+            4,
             5
           ]
         },
@@ -869,21 +902,21 @@
         {
           "of": "entries",
           "amount": [
-            18,
+            12,
             18
           ]
         },
         {
           "of": "fights",
           "amount": [
-            9,
+            6,
             9
           ]
         },
         {
           "of": "distance",
           "amount": [
-            2,
+            1,
             2
           ]
         }
@@ -895,7 +928,8 @@
       "sessions": 6,
       "player": {
         "avoids": [
-          "paid"
+          "paid",
+          "choose-rare"
         ]
       },
       "expect": [
@@ -969,8 +1003,8 @@
         {
           "of": "credited",
           "amount": [
-            44105,
-            44105
+            23920,
+            23920
           ]
         }
       ]
@@ -981,7 +1015,8 @@
       "sessions": 6,
       "player": {
         "avoids": [
-          "paid"
+          "paid",
+          "choose-rare"
         ]
       },
       "change": {
@@ -1061,8 +1096,8 @@
         {
           "of": "credited",
           "amount": [
-            44105,
-            44105
+            23920,
+            23920
           ]
         },
         {
@@ -1076,12 +1111,12 @@
     },
     {
       "id": "decline",
-      "name": "隨機岔口為稀有寶箱，進入付費門且全部放棄交易",
+      "name": "只選商品房並放棄購買",
       "sessions": 6,
       "player": {
         "avoids": [
           "shop",
-          "unlock"
+          "choose-rare"
         ]
       },
       "expect": [
@@ -1099,8 +1134,8 @@
         {
           "of": "clear",
           "perSession": [
-            5,
-            5
+            4,
+            4
           ]
         },
         {
@@ -1134,15 +1169,15 @@
         {
           "of": "entries",
           "amount": [
-            18,
-            18
+            12,
+            12
           ]
         },
         {
           "of": "fights",
           "amount": [
-            9,
-            9
+            6,
+            6
           ]
         },
         {
@@ -1155,8 +1190,8 @@
         {
           "of": "passed",
           "amount": [
-            18,
-            18
+            12,
+            12
           ]
         }
       ]
@@ -1168,7 +1203,8 @@
       "player": {
         "avoids": [
           "paid",
-          "survive"
+          "survive",
+          "choose-rare"
         ]
       },
       "change": {
@@ -1199,38 +1235,38 @@
         {
           "of": "banked",
           "amount": [
-            1320,
-            1320
+            820,
+            820
           ],
           "at": 1
         },
         {
           "of": "banked",
           "amount": [
-            1329,
-            1329
+            829,
+            829
           ]
         },
         {
           "of": "credited",
           "amount": [
-            1150,
-            1150
+            900,
+            900
           ],
           "at": 1
         },
         {
           "of": "credited",
           "amount": [
-            1165,
-            1165
+            915,
+            915
           ]
         }
       ]
     },
     {
       "id": "short",
-      "name": "沒有普通怪掉幣也能從所有支路合流",
+      "name": "沒有普通怪金幣時，第一岔口的稀有房無法進入",
       "sessions": 6,
       "expect": [
         {
@@ -1247,8 +1283,8 @@
         {
           "of": "clear",
           "perSession": [
-            5,
-            5
+            4,
+            4
           ]
         },
         {
@@ -1282,15 +1318,15 @@
         {
           "of": "entries",
           "amount": [
-            18,
-            18
+            12,
+            12
           ]
         },
         {
           "of": "fights",
           "amount": [
-            9,
-            9
+            6,
+            6
           ]
         },
         {
@@ -1303,8 +1339,8 @@
         {
           "of": "rare",
           "perSession": [
-            1,
-            1
+            0,
+            0
           ]
         },
         {
@@ -1319,7 +1355,8 @@
         "fieldmob.gains.zeny.chance": 0,
         "undead.gains.zeny.chance": 0,
         "munak.gains.zeny.chance": 0,
-        "archer.gains.zeny.chance": 0
+        "archer.gains.zeny.chance": 0,
+        "startroom.gains.until": 1
       }
     },
     {
@@ -1407,10 +1444,20 @@
             2,
             2
           ]
+        },
+        {
+          "of": "unlock",
+          "perSession": [
+            1,
+            1
+          ]
         }
       ],
       "change": {
-        "startroom.gains.until": 1
+        "startroom.gains.until": 1,
+        "fieldmob.gains.zeny.chance": 1,
+        "undead.gains.zeny.chance": 1,
+        "munak.gains.zeny.chance": 1
       }
     },
     {
@@ -1498,10 +1545,20 @@
             2,
             2
           ]
+        },
+        {
+          "of": "unlock",
+          "perSession": [
+            1,
+            1
+          ]
         }
       ],
       "change": {
-        "startroom.gains.until": 3
+        "startroom.gains.until": 3,
+        "fieldmob.gains.zeny.chance": 1,
+        "undead.gains.zeny.chance": 1,
+        "munak.gains.zeny.chance": 1
       }
     }
   ],
@@ -1514,12 +1571,12 @@
     {
       "check": "out-of-reach",
       "on": "skip-box",
-      "because": "一般掉幣量可支付單次購買，decline 測試另行驗證放棄購買與追兵距離。"
+      "because": "金幣足夠時預設進入稀有房。short 與 decline 分別驗證餘額不足和主動放棄會改走免費門。"
     },
     {
       "check": "out-of-reach",
       "on": "pass",
-      "because": "一般掉幣量可支付單次購買，decline 測試另行驗證放棄購買與追兵距離。"
+      "because": "預設有錢就買。decline 測試另行驗證離開商店時不購買也能合流。"
     }
   ]
 }

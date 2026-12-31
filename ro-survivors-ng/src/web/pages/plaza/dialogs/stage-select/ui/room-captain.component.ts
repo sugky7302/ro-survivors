@@ -37,6 +37,7 @@ export class RoomCaptainComponent {
   private readonly repository = inject(DifficultyRepository);
   private readonly assets = inject(AssetManifestService);
   protected readonly setup = signal(false);
+  private lastPlayable = { stage: 'prontera', floor: 1 };
   protected readonly stage = signal('prontera');
   protected readonly floor = signal(1);
   protected readonly floors = computed(() => roomFloors(this.stage()));
@@ -59,16 +60,32 @@ export class RoomCaptainComponent {
   protected readonly places = computed(() => groupLandmarks(this.destinations(), this.current().entry)
     .map(({ selected }) => ({ selected, floors: [selected] })));
 
-  /** 換地點時回到第一層，同一地點重複點選則保留目前樓層。 */
+  /** 鎖定地點只供地圖預覽。只有改選可出發的地點才重設起始樓層。 */
   protected select(target: Destination): void {
-    if (target.entry.stageId !== this.stage()) this.floor.set(1);
-    this.stage.set(target.entry.stageId);
+    const stage = target.entry.stageId;
+    if (stage === this.stage()) return;
+    if (this.current().status.canEnter) this.lastPlayable = { stage: this.stage(), floor: this.floor() };
+    this.stage.set(stage);
+    this.floor.set(stage === this.lastPlayable.stage ? this.lastPlayable.floor : 1);
   }
 
-  /** 切換世界時預覽該區第一個地點。 */
+  /** 切回出發地所在的世界時恢復原選擇，其他世界則預覽第一個地點。 */
   protected switchWorld(world: string): void {
-    const target = this.destinations().find(item => item.entry.worldId === world);
-    if (target && this.current().entry.worldId !== world) this.select(target);
+    if (this.current().entry.worldId === world) return;
+    const places = this.destinations().filter(item => item.entry.worldId === world);
+    const target = places.find(item => item.entry.stageId === this.lastPlayable.stage) ?? places[0];
+    if (target) this.select(target);
+  }
+
+  /** 離開地圖時結束預覽，讓設定頁顯示本次實際出發的地點與樓層。 */
+  protected openSetup(): void {
+    if (!this.current().status.canEnter) {
+      const { stage, floor } = this.lastPlayable;
+      const valid = canStartRoom(stage, floor, this.character().stagesCleared);
+      this.stage.set(valid ? stage : 'prontera');
+      this.floor.set(valid ? floor : 1);
+    }
+    this.setup.set(true);
   }
   protected readonly levels = HUNT_LEVELS;
   protected readonly config = signal(clearTier3Modifiers(this.repository.load(true)));

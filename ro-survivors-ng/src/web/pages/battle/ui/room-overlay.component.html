@@ -6,7 +6,7 @@
 @let cave = trip.area() === 1;
 @let boss = fight?.kind === 'boss';
 @let current = trip.route().length;
-<header class="hud" [class.covered]="screen === 'summary' || !!roomPicker()">
+<header class="hud" [inert]="view.phase === 'paused'" [class.covered]="screen === 'summary' || !!roomPicker()">
   <div class="vitals">
     <div class="hud-portrait ro-player-portrait">
       @if (portraitUrl(); as portrait) {
@@ -119,9 +119,12 @@
       role="dialog" aria-modal="true" [attr.aria-label]="'battle.rooms.map' | translate" />
   </div>
 } @else if (view.phase === 'paused') {
-  <div class="shade"><section class="panel short">
-    <h2>{{ 'battle.pause.title' | translate }}</h2>
-    <div class="body"><button roButton variant="primary" type="button" data-room-resume (click)="pause.emit()">{{ 'battle.pause.resume' | translate }}</button></div>
+  <div class="shade pause-shade"><section class="panel short" role="dialog" aria-modal="true" aria-labelledby="room-pause-title">
+    <h2 id="room-pause-title">{{ 'battle.pause.title' | translate }}</h2>
+    <div class="body">
+      <button roButton variant="primary" type="button" data-room-resume (click)="pause.emit()">{{ 'battle.pause.resume' | translate }}</button>
+      <button roButton type="button" data-room-options (click)="openOptions.emit()">{{ 'battle.summary.options' | translate }}</button>
+    </div>
   </section></div>
 } @else if (screen === 'doors' && fight && !trip.replacing()) {
   <app-room-portals data-room-screen="doors" [run]="trip" [room]="fight" [scene]="scene()"
@@ -147,7 +150,7 @@
       @switch (trip.replacing() ? 'choose' : screen) {
         @case ('choose') {
           <h2>{{ ('battle.rooms.' + reward) | translate }}
-            @if (reward === 'shop' || reward === 'chest') { · {{ trip.wallet() }} z }
+            @if (reward === 'shop') { · {{ trip.wallet() }} z }
           </h2>
           <div class="body">
             @if (trip.replacing(); as replacement) {
@@ -171,22 +174,22 @@
                   @let offer = choice.offer;
                   <button class="offer" type="button" [class.selected]="trip.picked() === choice"
                     [disabled]="!!trip.picked() || trip.wallet() < choice.cost"
-                    [attr.data-choice]="offer?.id || choice.item || choice.material || choice.equipment?.itemId || 'unlock'" (click)="choose(choice)">
+                    [attr.data-choice]="offer?.id || choice.item || choice.material || choice.equipment?.itemId || reward" (click)="choose(choice)">
                     @if (choice.item; as item) {
                       <img [roItemIcon]="itemIcons[item]" alt=""/>
                     } @else {
                       <img [src]="choiceIcon(choice)" alt=""/>
                     }
                     <span><strong>{{ choiceName(choice) | translate: offer?.params }}</strong>
-                    <small>@if (reward === 'chest' && offer) { {{ 'battle.rooms.fine' | translate }} · }{{ (offer?.description || 'battle.rooms.' + (choice.item || (choice.material || choice.equipment ? reward : 'unlock')) + 'Hint') | translate: offer?.params }}</small></span>
+                    <small>{{ (offer?.description || 'battle.rooms.' + (choice.item || reward) + 'Hint') | translate: offer?.params }}</small></span>
                     @if (choice.cost) { <b>{{ choice.cost }} z</b> }
                   </button>
                 }
               </div>
               @if (trip.full()) { <p class="urgent">{{ 'battle.rooms.full' | translate }}</p> }
-              @if (trip.picked() || trip.full() || !trip.choices().length || reward === 'shop' || reward === 'chest') {
+              @if (trip.picked() || trip.full() || !trip.choices().length || reward === 'shop') {
                 <button roButton variant="primary" type="button" data-room-next (click)="next()">
-                  {{ ((reward === 'shop' || reward === 'chest') ? 'battle.rooms.backDoors' : trip.picked() ? 'battle.rooms.next' : 'battle.rooms.skip') | translate }}
+                  {{ (reward === 'shop' ? 'battle.rooms.backDoors' : trip.picked() ? 'battle.rooms.next' : 'battle.rooms.skip') | translate }}
                 </button>
               }
             }

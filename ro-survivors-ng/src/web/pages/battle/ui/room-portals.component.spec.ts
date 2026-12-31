@@ -49,6 +49,12 @@ describe('北牆選門', () => {
     chests[0].click();
     expect(targets).toEqual([2, 0]);
     expect(run.route()).toEqual([1]);
+    run.exitReady.set(true);
+    fixture.detectChanges();
+    expect(doors[2].disabled).toBe(true);
+    expect(doors[2].textContent).toContain('battle.rooms.chestPrice');
+    expect(doors[2].textContent).toContain('battle.rooms.smithGold');
+    expect(doors[0].disabled).toBe(false);
     fixture.destroy();
   });
 });

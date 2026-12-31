@@ -1,5 +1,6 @@
 @let trip = run();
 @let chosen = preview();
+@let short = chosen?.reward === 'chest' && !trip.canEnterRare();
 @let open = trip.screen() === 'doors';
 <ro-window class="work-window" [windowTitle]="'battle.rooms.map' | translate" [padded]="false" [closable]="true" (closed)="trip.mapOpen.set(false)">
   <span roWindowTitleSuffix class="location">{{ (trip.area() ? 'battle.rooms.cave' : 'battle.rooms.field') | translate }}</span>
@@ -33,7 +34,8 @@
           [attr.data-state]="node.state" [attr.data-node]="node.id" [attr.data-reward]="next ? node.reward : null"
           [style.left.%]="node.x" [style.top.%]="node.y" [disabled]="!next" [attr.aria-current]="here ? 'location' : null"
           [attr.aria-pressed]="next ? chosen?.id === node.id : null"
-          [attr.aria-label]="fog ? '?' : ((here ? 'battle.rooms.you' : node.title) | translate)"
+          [attr.aria-label]="fog ? '?' : ((here ? 'battle.rooms.you' : node.title) | translate)
+            + (next && node.reward === 'chest' ? ' ' + ('battle.rooms.chestPrice' | translate: { n: trip.rareEntryCost }) : '')"
           (click)="selected.set(node.id)">
           <span class="medal">
             @if (fog) { ? }
@@ -48,6 +50,8 @@
           </span>
           @if (node.pursuit) {
             <span data-pursuit>!</span><span class="caption">{{ 'battle.rooms.pursuers' | translate }}</span>
+          } @else if (next && node.reward === 'chest') {
+            <span class="caption">{{ trip.rareEntryCost }} z</span>
           } @else if (here || node.boss || (next && node.icon)) {
             <span class="caption">{{ (here ? 'battle.rooms.you' : node.title) | translate }}</span>
           } @else if (node.state === 'visited') { <span class="check">✓</span> }
@@ -65,7 +69,7 @@
         <div class="note">
           <b>{{ chosen.title | translate }}</b>
           @if (chosen.lane === 2) {
-            <span>{{ (chosen.reward === 'shop' ? 'battle.rooms.shopPrice' : 'battle.rooms.chestPrice') | translate }}</span>
+            <span>{{ (chosen.reward === 'shop' ? 'battle.rooms.shopPrice' : 'battle.rooms.chestPrice') | translate: { n: trip.rareEntryCost } }}</span>
           }
           <p [class.warning-text]="chosen.lane === 2 && trip.distance() === 1">{{ hint(chosen) | translate }}</p>
         </div>
@@ -73,8 +77,8 @@
       <div class="actions">
         <button roButton data-close-map type="button" (click)="trip.mapOpen.set(false)">{{ 'battle.rooms.close' | translate }}</button>
         @if (chosen) {
-          <button roButton variant="primary" type="button" data-route-go [disabled]="!open" (click)="approach.emit(chosen.index)">
-            {{ (open && !trip.exitReady() ? 'battle.rooms.mapCollect' : 'battle.rooms.mapGo') | translate }}
+          <button roButton variant="primary" type="button" data-route-go [disabled]="!open || (trip.exitReady() && short)" (click)="approach.emit(chosen.index)">
+            {{ (open && !trip.exitReady() ? 'battle.rooms.mapCollect' : short ? 'battle.rooms.smithGold' : 'battle.rooms.mapGo') | translate }}
           </button>
         }
       </div>

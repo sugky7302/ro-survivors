@@ -32,6 +32,9 @@ it('兩區各層短路線都能抽到寬房和長橋，岔路、石板與各出�
           const layout = buildRoomLayout(theme, 'fight', index, doors, seed, floor);
           const { rows, tileSize } = layout;
           const width = rows[0]!.length;
+          if (width !== 43 && rows.length !== 49) expect([width, rows.length]).toEqual([24, 24]);
+          expect(rows.every(row => row.length === width && !/[.PO]/.test(row[0]! + row.at(-1)!))).toBe(true);
+          expect(rows[0]! + rows.at(-1)!).not.toMatch(/[.PO]/);
           if (index < 2) sizes.add(`${width}x${rows.length}`);
           const { walkGrid, isWalkable } = roomBounds(layout);
           expect(connected(walkGrid!), [theme, floor, seed, index].join('/')).toBe(true);

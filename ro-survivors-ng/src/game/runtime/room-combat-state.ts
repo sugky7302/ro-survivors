@@ -73,7 +73,7 @@ export interface RoomCombat {
   readonly view: RoomCombatState;
   readonly cave: boolean;
   readonly threat: number;
-  readonly packSize: number;
+  readonly packSizes: readonly number[];
   packsLeft: number;
   nextPackMs: number;
   nextWarningMs: number;

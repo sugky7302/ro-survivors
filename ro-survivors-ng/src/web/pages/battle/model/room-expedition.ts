@@ -96,7 +96,7 @@ export class RoomExpedition {
   readonly nodes = computed(() => floorNodes(this.area(), this.routeSeed()));
   private readonly historyIds = signal<readonly number[]>([1]);
   readonly pathHistory = this.historyIds.asReadonly();
-  private landingAt = 0;
+  private pickupAfterMs = 0;
   private exits: ReturnType<typeof portalTargets> = [];
   readonly items = signal<readonly (RoomItem | null)[]>(['heal', 'freeze']);
   readonly replacing = signal<RoomChoice | null>(null);
@@ -119,6 +119,8 @@ export class RoomExpedition {
   readonly full = signal(false);
   // 怪物掉落已由戰鬥結算入帳，只記錄商店和寶箱支出，避免重複入帳。
   readonly balance = signal(0);
+  readonly rareEntryCost = 10;
+  readonly canEnterRare = computed(() => this.wallet() >= this.rareEntryCost);
   private readonly drops = signal(0);
   readonly wallet = computed(() => this.balance() + this.drops());
   readonly picked = signal<RoomChoice | null>(null);
@@ -162,10 +164,12 @@ export class RoomExpedition {
     return kind === 'fight' ? this.doors().length : 0;
   }
 
-  /** 點地圖或出口僅請求移動。當房獎勵未處理完時，先引導至門廳中央。 */
+  /** 點地圖或出口僅請求移動。未領獎時先走向寶箱，領獎後不提供無力支付的路線。 */
   destination(index: number): { x: number; y: number } | undefined {
     if (this.screen() !== 'doors' || !this.exits[index]) return;
-    return this.exitReady() ? this.exits[index] : this.chest;
+    if (!this.exitReady()) return this.chest;
+    if (this.doors()[index]?.reward === 'chest' && !this.canEnterRare()) return;
+    return this.exits[index];
   }
 
   chest = { x: 0, y: 0 };
@@ -181,7 +185,7 @@ export class RoomExpedition {
       if (door) return this.chooseDoor(door.reward);
       return;
     }
-    if (this.chestVisible() && state.wave.elapsedMs >= this.landingAt &&
+    if (this.chestVisible() && state.wave.elapsedMs >= this.pickupAfterMs &&
         Math.hypot(this.chest.x - x, this.chest.y - y) <= unit * .65) this.openRoomChest();
     return;
   }
@@ -198,6 +202,7 @@ export class RoomExpedition {
     const expected = this.pendingPursuit ? 'pursuit' : this.route().length === ROUTE_LENGTH ? 'boss' : 'fight';
     if (room.kind !== expected || room.index !== this.cleared()) return;
     if (room.kind === 'pursuit') {
+      if (state.phase !== 'running' || state.player.dead || this.mapOpen()) return;
       this.distance.set(2);
       this.threat.update(v => Math.min(5, v + 1));
       this.pendingPursuit = false;
@@ -217,7 +222,9 @@ export class RoomExpedition {
       this.open('shop');
     } else {
       this.chest = nearbyChest(room, state.player ?? { x: room.centerX, y: room.centerY }, state.mapBounds?.isWalkable);
-      this.landingAt = (state.wave?.elapsedMs ?? 0) + 360;
+      // 只有受困而落在腳下時才等待動畫，避免清房瞬間彈窗。走進寶箱可立即拾取。
+      const atFeet = this.chest.x === state.player?.x && this.chest.y === state.player?.y;
+      this.pickupAfterMs = atFeet ? (state.wave?.elapsedMs ?? 0) + 360 : 0;
       this.chestVisible.set(true);
     }
     this.transition('doors');
@@ -231,11 +238,11 @@ export class RoomExpedition {
     this.open(this.reward());
   }
 
-  /** 選門只記錄下一房的報酬，抵達並清房後才會抽選。王房不產生一般寶箱。 */
+  /** 抵達門檻才確定下一房。稀有房先檢查餘額，追兵攔截時延後扣款。 */
   chooseDoor(reward: RouteReward | 'shop' | 'chest' | null): RoomEncounter | undefined {
     if (this.screen() !== 'doors' || !this.exitReady() || this.mapOpen() || this.smithOpen() || this.replacing()) return;
     const door = this.doors().find(node => node.reward === reward);
-    if (!door) return;
+    if (!door || (reward === 'chest' && !this.canEnterRare())) return;
     this.shopping.set(false);
     this.purchased.set(new Set());
     this.smith.close();
@@ -278,7 +285,7 @@ export class RoomExpedition {
     this.smithOpen.set(false);
   }
 
-  /** 建立一次性選項。付費房即使金幣不足，也能放棄獎勵離開。 */
+  /** 建立本房選項。稀有房已收入場費，只有商品房的選項另計售價。 */
   private open(reward: RoomReward): void {
     this.reward.set(reward);
     this.full.set(false);
@@ -301,7 +308,7 @@ export class RoomExpedition {
     } else if (reward === 'material') {
       choices = (['str', 'dex', 'int'] as const).map(material => ({ material, cost: 0 }));
     } else if (reward === 'chest') {
-      choices = [{ cost: 10 }];
+      choices = this.tracks.offers('boost').map(offer => ({ offer: { ...offer, level: 2 }, cost: 0 }));
     } else {
       choices = this.tracks.offers(reward).map(offer => ({ offer, cost: 0 }));
     }
@@ -328,14 +335,6 @@ export class RoomExpedition {
     if (!market && (this.screen() !== 'choose' || this.picked())) return;
     if (this.replacing() && this.replacing() !== choice) return;
     if (this.wallet() < choice.cost) return;
-    if (this.reward() === 'chest' && !choice.offer) {
-      const pool = this.tracks.offers('boost');
-      const offer = pool[Math.floor(this.random() * pool.length)];
-      if (!offer) return;
-      this.balance.update(gold => gold - choice.cost);
-      this.choices.set([{ offer: { ...offer, level: 2 }, cost: 0 }]);
-      return;
-    }
     if (choice.equipment || choice.material) {
       this.prizes.push(choice);
     } else if (choice.item) {
@@ -354,21 +353,22 @@ export class RoomExpedition {
     this.picked.set(choice);
   }
 
-  /** 結束本房選擇後只解鎖出口。滿格或付費房可略過，王房走獨立的結算流程。 */
+  /** 結束本房選擇後只解鎖出口。滿格或無候選時可略過，王房走獨立的結算流程。 */
   proceed(): RoomEncounter | undefined {
     if (this.screen() !== 'choose' || this.replacing()) return;
     const reward = this.reward();
     if ((reward === 'expand' || reward === 'awaken') && this.choices().length && !this.picked()) return;
     if (reward === 'expand') { this.awaken(); return; }
     if (reward === 'awaken') { this.transition('checkpoint'); return; }
-    if (reward !== 'shop' && reward !== 'chest' && !this.picked() && this.choices().length && !this.full()) return;
+    if (reward !== 'shop' && !this.picked() && this.choices().length && !this.full()) return;
     this.exitReady.set(true);
     this.transition('doors');
     return;
   }
 
-  /** 產生同一張地圖的開戰請求，主線索引與追兵強度分開計算。 */
+  /** 進入稀有房戰鬥時扣一次入場費。追兵戰與恢復既有戰鬥都不收費。 */
   private fight(kind: RoomEncounter['kind']): RoomEncounter {
+    if (kind === 'fight' && this.reward() === 'chest') this.balance.update(gold => gold - this.rareEntryCost);
     this.transition('combat');
     return { kind, index: this.cleared(), threat: this.threat() };
   }

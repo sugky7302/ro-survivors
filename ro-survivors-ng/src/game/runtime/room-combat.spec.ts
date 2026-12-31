@@ -52,19 +52,19 @@ it.each(['swordsman', 'mage', 'archer', 'acolyte', 'thief', 'merchant', 'taekwon
   '普通難度的 %s 使用新手裝與普攻即可通過原野首房', job => {
     const sim = trial({}, job, true);
     const entry = sim.getState();
-    expect(entry.roomCombat).toMatchObject({ kind: 'fight', index: 0, cleared: false, remaining: 90 });
+    expect(entry.roomCombat).toMatchObject({ kind: 'fight', index: 0, cleared: false, remaining: 50 });
     expect(entry.monsters.every(m => m.defId === 'poring')).toBe(true);
     expect(entry.wave.nextBossId).toBeNull();
     expect(sim.enterRoom('boss', 3, 1).roomCombat?.kind).toBe('fight');
-    waitForClear(sim, 160);
+    waitForClear(sim, 80);
     expect(sim.roomCombat?.view.cleared).toBe(true);
-    expect(sim.elapsedMs).toBeGreaterThanOrEqual(80_000);
-    expect(sim.elapsedMs).toBeLessThan(160_000);
+    expect(sim.elapsedMs).toBeGreaterThanOrEqual(45_000);
+    expect(sim.elapsedMs).toBeLessThan(80_000);
     expect(sim.level).toBeGreaterThan(1);
     expect(sim.pendingLevelUps).toBe(0);
     expect(sim.bankedLevels).toBe(0);
     expect(sim.pendingPicker).toBeNull();
-    expect(sim.kills).toBe(90);
+    expect(sim.kills).toBe(50);
     expect(sim.skills).toHaveLength(1);
     expect(sim.skills[0]?.isBasic).toBe(true);
     expect(sim.finishRooms().summary).toBeFalsy();
@@ -80,23 +80,30 @@ function defeatWaves(sim: DefaultBattleSimulator): void {
   expect(sim.roomCombat?.view.cleared).toBe(true);
 }
 
-it('首房分成三十波，上一波清完可提早增援，不必等到兩分鐘才領獎', () => {
+it.each([
+  { index: 0, packs: [2, 3, 3, 4, 4, 5, 6, 7, 8, 8] },
+  { index: 1, packs: [3, 4, 4, 5, 5, 6, 7, 7, 9] },
+])('普通房序 $index 逐波增援，快速清怪可提早結束戰鬥', ({ index, packs }) => {
   const sim = trial();
-  for (let wave = 0; wave < 30; wave++) {
-    const pack = 2 + Math.floor(wave / 10);
+  if (index) {
+    defeatWaves(sim);
+    sim.enterRoom('fight', index, 1);
+  }
+  const start = sim.elapsedMs, kills = sim.kills;
+  for (const [wave, pack] of packs.entries()) {
     expect(sim.monsters).toHaveLength(pack);
-    expect(sim.roomCombat!.view.remaining).toBe(90 - sim.kills);
+    expect(sim.roomCombat!.view.remaining).toBe(50 - (sim.kills - kills));
     for (const enemy of sim.monsters) sim.killMonster(enemy);
-    if (wave === 29) break;
-    for (let frames = 0; frames < 19; frames++) sim.stepIntermediate(50, idle);
+    if (wave === packs.length - 1) break;
+    for (let frames = 0; frames < 39; frames++) sim.stepIntermediate(50, idle);
     expect(sim.monsters).toHaveLength(0);
     expect(sim.roomCombat!.view.cleared).toBe(false);
     sim.stepIntermediate(50, idle);
   }
   sim.stepIntermediate(50, idle);
   expect(sim.roomCombat!.view).toMatchObject({ cleared: true, remaining: 0 });
-  expect(sim.kills).toBe(90);
-  expect(sim.elapsedMs).toBe(29_050);
+  expect(sim.kills - kills).toBe(50);
+  expect(sim.elapsedMs - start).toBe((packs.length - 1) * 2000 + 50);
 });
 
 it('首房即使增援時間已過也不包圍新手，後段戰鬥房只在剩一隻時增援', () => {
@@ -106,10 +113,10 @@ it('首房即使增援時間已過也不包圍新手，後段戰鬥房只在剩�
   sim.killMonster(sim.monsters[0]!);
   sim.stepIntermediate(50, idle);
   expect(sim.monsters).toHaveLength(1);
-  expect(room.packsLeft).toBe(29);
+  expect(room.packsLeft).toBe(9);
   defeatWaves(sim);
   const second = sim.enterRoom('fight', 1, 1);
-  expect(second.roomCombat?.remaining).toBe(120);
+  expect(second.roomCombat?.remaining).toBe(50);
   expect(sim.monsters).toHaveLength(3);
   sim.roomCombat!.nextPackMs = 0;
   sim.killMonster(sim.monsters[0]!);
@@ -117,10 +124,10 @@ it('首房即使增援時間已過也不包圍新手，後段戰鬥房只在剩�
   expect(sim.monsters).toHaveLength(2);
   sim.killMonster(sim.monsters[0]!);
   sim.stepIntermediate(50, idle);
-  expect(sim.monsters).toHaveLength(4);
-  expect(sim.roomCombat!.view.remaining).toBe(118);
+  expect(sim.monsters).toHaveLength(5);
+  expect(sim.roomCombat!.view.remaining).toBe(48);
   defeatWaves(sim);
-  expect(sim.enterRoom('fight', 4, 1).roomCombat?.remaining).toBe(150);
+  expect(sim.enterRoom('fight', 4, 1).roomCombat?.remaining).toBe(50);
 });
 
 it('清房回收掉落，等待時無傷害與逾時，王房確認只結算一次', () => {
@@ -162,6 +169,23 @@ it('清房回收掉落，等待時無傷害與逾時，王房確認只結算一�
   expect(sim.drainEvents().filter(e => e.type === 'battle_end')).toHaveLength(1);
 });
 
+it.each(['normal', 'hard', 'nightmare', 'hell6'] as const)('難度 %s 的每層一般房各有五十隻，難度提高時增加單波壓力', level => {
+  const preset = HUNT_PRESETS[level];
+  for (let roomFloor = 1; roomFloor <= 5; roomFloor++) {
+    const sim = trial({ roomFloor, difficulty: { ...DEFAULT_DIFFICULTY, ...preset } });
+    for (const index of [0, 1, 2, 3]) {
+      if (index) sim.enterRoom('fight', index, 1);
+      const before = sim.kills;
+      expect(sim.roomCombat!.view.remaining).toBe(50);
+      expect(sim.monsters.length).toBeGreaterThanOrEqual(Math.round((index ? 3 : 2) * preset.count));
+      expect(sim.monsters[0]?.damage).toBe(Math.round((1 + index * .025) * preset.damage));
+      defeatWaves(sim);
+      expect(sim.kills - before).toBe(50);
+      expect(sim.roomCombat!.view.remaining).toBe(0);
+    }
+  }
+});
+
 it.each(['normal', 'hard', 'nightmare', 'hell6'] as const)('難度 %s 只套用一次怪物倍率，王房不混入追兵', level => {
   const preset = HUNT_PRESETS[level];
   const sim = trial({ difficulty: { ...DEFAULT_DIFFICULTY, ...preset } });
@@ -181,7 +205,7 @@ it('高等劍士仍可用新手裝在原野起點通關', () => {
   respondToWarnings(sim);
   expect(sim.elapsedMs).toBeLessThan(160_000);
   expect(sim.roomCombat?.view.cleared).toBe(true);
-  expect(sim.getState().roomCombat?.baseExpGained).toBe(90);
+  expect(sim.getState().roomCombat?.baseExpGained).toBe(50);
 });
 
 it.each([
@@ -313,8 +337,8 @@ it('魔法師以 75/81 HP 與二級冰箭閃避連跳，不需其他技能或補
       expect(sim.elapsedMs - start).toBeLessThan(150_000);
     }
   }
-  expect(sim.elapsedMs).toBeGreaterThan(480_000);
-  expect(sim.elapsedMs).toBeLessThan(680_000);
+  expect(sim.elapsedMs).toBeGreaterThan(250_000);
+  expect(sim.elapsedMs).toBeLessThan(440_000);
   expect(sim.finishRooms().summary?.victory).toBe(true);
 });
 
@@ -327,12 +351,11 @@ it.each(['field', 'cave'] as const)('逐格核對 %s 所有房型的走道、柱
     const { spawnX, spawnY, walkGrid } = roomBounds(layout);
     const grid = walkGrid!;
     const width = rows[0]!.length;
-    expect(width).toBeGreaterThanOrEqual(33);
-    expect(rows.length).toBeGreaterThanOrEqual(33);
+    expect(['24x24', '43x39', '35x49', '39x39']).toContain(`${width}x${rows.length}`);
+    if (i === 0 || kind === 'pursuit') expect([width, rows.length]).toEqual([24, 24]);
     if (width === 43) {
       expect(rows[(rows.length - 1) / 2]!).toMatch(/^#[.P]{41}#$/);
-    } else expect(width).toBeLessThanOrEqual(39);
-    expect([35, 37, 39, 49]).toContain(rows.length);
+    }
     expect(rows.at(-1)!.match(/E/g)).toHaveLength(1);
     expect(isWalkableCell(grid, spawnX, spawnY)).toBe(true);
     shapes.add(rows.join(''));
@@ -354,7 +377,7 @@ it.each(['field', 'cave'] as const)('逐格核對 %s 所有房型的走道、柱
       expect(gates).toHaveLength(count);
       for (const x of gates) {
         expect(wall.slice(x - 1, x + 2)).toBe('#D#');
-        expect(wall[width - 1 - x]).toBe('D');
+        expect(wall[2 * Math.floor((width - 1) / 2) - x]).toBe('D');
         const px = spawnX + (x - (width - 1) / 2) * tileSize;
         const py = spawnY - (rows.length - 1) * tileSize / 2;
         expect(actual.rows[1]![x]).toBe('P');
@@ -439,13 +462,13 @@ it('擊殺當下只發放一次角色經驗與金幣，留下可拾取的局內�
   sim.rng = () => 0.99;
   defeatWaves(sim);
   expect(sim.zeny).toBe(2);
-  expect(sim.getState().roomCombat?.baseExpGained).toBe(90);
+  expect(sim.getState().roomCombat?.baseExpGained).toBe(50);
   expect(sim.level).toBeGreaterThan(1);
   const next = sim.enterRoom('pursuit', 1, 2);
   expect(next.loot.zeny).toBe(2);
   const elite = sim.monsters.find(m => m.elite)!;
   sim.killMonster(elite);
-  expect(sim.getState().roomCombat?.baseExpGained).toBe(90 + elite.exp);
+  expect(sim.getState().roomCombat?.baseExpGained).toBe(50 + elite.exp);
   expect(sim.zeny).toBe(2 + 15 + elite.exp * 3);
 });
 
@@ -477,8 +500,8 @@ it('死亡前已入帳的洞穴擊殺經驗與金幣完整交給本區結算，�
 });
 
 it.each([
-  { stageId: 'prontera', base: 450 + 700, bossCoins: 420 },
-  { stageId: 'payon_cave', base: 303 * 15 + 147 * 18 + 1400, bossCoins: 840 },
+  { stageId: 'prontera', base: 200 + 700, bossCoins: 420 },
+  { stageId: 'payon_cave', base: 132 * 15 + 68 * 18 + 1400, bossCoins: 840 },
 ])('普通四房與王房以怪物原值結算 $stageId，不套用角色等差或關卡倍率', ({ stageId, base, bossCoins }) => {
   const sim = trial({ stageId });
   // 避開普通怪金幣擲骰，確認四房沒有固定金幣，只有頭目保證掉落。
@@ -492,7 +515,7 @@ it.each([
   // 新手角色也有初始幸運值，頭目金幣仍受這筆原有加成影響。
   const coins = Math.round(bossCoins * (sim.stats.zenyMult + sim.stats.luckGoldBonus));
   expect(sim.finishRooms().summary).toMatchObject({
-    kills: 451, baseExpGained: base, jobExpGained: 0, zenyEarned: coins,
+    kills: 201, baseExpGained: base, jobExpGained: 0, zenyEarned: coins,
   });
 });
 
@@ -530,12 +553,12 @@ it.each([
     })));
     const start = sim.elapsedMs;
     respondToWarnings(sim);
-    expect(sim.elapsedMs - start).toBeLessThan(i === 4 ? 140_000 : 165_000);
-    expect(sim.elapsedMs - start).toBeGreaterThan(i === 4 ? 90_000 : 80_000);
+    expect(sim.elapsedMs - start).toBeLessThan(i === 4 ? 140_000 : 75_000);
+    expect(sim.elapsedMs - start).toBeGreaterThan(i === 4 ? 90_000 : 45_000);
     expect(sim.roomCombat?.view.cleared).toBe(true);
   }
-  expect(sim.elapsedMs).toBeGreaterThan(480_000);
-  expect(sim.elapsedMs).toBeLessThan(680_000);
+  expect(sim.elapsedMs).toBeGreaterThan(250_000);
+  expect(sim.elapsedMs).toBeLessThan(440_000);
   expect(sim.finishRooms().summary?.victory).toBe(true);
 });
 
@@ -574,7 +597,7 @@ it.each(['prontera', 'payon_cave'])('清房後可依點地路徑走到 %s 各門
     const before = sim.elapsedMs;
     sim.drainEvents();
     const { rows } = room.layout;
-    const middle = (rows[0]!.length - 1) / 2;
+    const middle = Math.floor((rows[0]!.length - 1) / 2);
     // 先驗證寬房兩側與北側門廳的連通性，再逐一抵達門檻。
     if (rows[0]!.length === 43) {
       walkToRoomTile(sim, 1, (rows.length - 1) / 2);

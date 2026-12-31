@@ -11,7 +11,7 @@ describe('房間路線圖', () => {
       imports: [RoomRouteMapComponent],
       providers: [{ provide: TranslateService, useValue: { t: (key: string) => key } }],
     });
-    const run = new RoomExpedition(['coldbolt'], { designated: [], banished: [] });
+    const run = new RoomExpedition(['coldbolt'], { designated: [], banished: [] }, () => 0);
     const fixture = TestBed.createComponent(RoomRouteMapComponent);
     fixture.componentRef.setInput('run', run);
     fixture.componentRef.setInput('icons', { skill: 'a', boost: 'b', gear: 'c', material: 'd' });
@@ -45,8 +45,21 @@ describe('房間路線圖', () => {
     expect(targets).toEqual([run.doors().findIndex(door => door.reward === 'skill')]);
     expect(run.route()).toEqual([1]);
     expect(run.screen()).toBe('doors');
-    run.mapOpen.set(false);
     run.exitReady.set(true);
+    const rare = root.querySelector<HTMLButtonElement>('[data-reward=chest]')!;
+    expect(rare.textContent).toContain('10 z');
+    expect(rare.getAttribute('aria-label')).toContain('battle.rooms.chestPrice');
+    rare.click();
+    fixture.detectChanges();
+    const go = root.querySelector<HTMLButtonElement>('[data-route-go]')!;
+    expect(go.disabled).toBe(true);
+    expect(root.textContent).toContain('battle.rooms.chestPrice');
+    run.balance.set(10);
+    fixture.detectChanges();
+    go.click();
+    expect(targets.at(-1)).toBe(2);
+    expect(run.wallet()).toBe(10);
+    run.mapOpen.set(false);
     run.chooseDoor('skill');
     expect(run.mapOpen()).toBe(false);
     expect(run.reward()).toBe('skill');

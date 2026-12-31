@@ -37,23 +37,30 @@ function nearby(host: RoomHost, angle: number, distance: number) {
   return best;
 }
 
-/** 進入第二房和第五房時增加一般怪的數量與生命。 */
+/** 進入第二房和第五房時提高怪物生命。 */
 function roomGrowth(index: number): number {
   return Math.min(2, Math.ceil(index / 3));
 }
 
-// 每十波增援一隻。兩分鐘為普通配裝的清場目標，沒有最低停留時間。
-const PACKS_PER_PHASE = 10;
-const ROOM_PACKS = PACKS_PER_PHASE * 3;
-const EMPTY_ROOM_DELAY_MS = 1000;
+// 普通配裝以約一分鐘清房為目標。提高難度會讓更多怪物同時進場，不增加整房總數。
+const EMPTY_ROOM_DELAY_MS = 2000;
 // 正確處理機關可削減首領生命，洞穴召喚數也受同一上限約束。
 const BOSS_COUNTERS = 40;
 
-/** 計算尚未出現的怪物數。三段波次各自按剩餘波數計算，追兵不套用一般房加量。 */
-function pendingEnemies(kind: RoomCombatState['kind'], packs: number, size: number): number {
-  if (kind !== 'fight') return packs * size;
-  // 倒數第二段和最後一段各多一隻，最後一段再多一隻。
-  return packs * size + Math.min(packs, PACKS_PER_PHASE * 2) + Math.min(packs, PACKS_PER_PHASE);
+/** 一般房固定五十隻。依難度與房序縮短暖身，讓末段的群體技能有更多目標。 */
+function fightPacks(index: number, count: number): readonly number[] {
+  if (count >= 3.5) return index ? [11, 12, 13, 14] : [7, 8, 10, 12, 13];
+  if (count >= 1.5) return index ? [5, 6, 6, 7, 8, 9, 9] : [3, 5, 5, 6, 7, 7, 8, 9];
+  if (count >= 1.25 && index) return [4, 5, 5, 6, 6, 7, 8, 9];
+  if (count >= 1.25 || index) return [3, 4, 4, 5, 5, 6, 7, 7, 9];
+  return [2, 3, 3, 4, 4, 5, 6, 7, 8, 8];
+}
+
+/** 只計未生成的波次。訓練木樁會直接取消剩餘增援。 */
+function pendingEnemies(sizes: readonly number[], packsLeft: number): number {
+  let total = 0;
+  for (let i = sizes.length - packsLeft; i < sizes.length; i++) total += sizes[i]!;
+  return total;
 }
 
 /** 依房型與進度套用強度。一般房以持續作戰調整生命與起手時間，保留原始擊殺獎勵。 */
@@ -103,18 +110,19 @@ function spawnPack(host: RoomHost, room: RoomCombat): void {
   const pursuit = view.kind === 'pursuit';
   const pool = cave ? ['zombie', 'skeleton', 'munak'] : ['poring', 'lunatic', 'fabre'];
   const opening = !cave && !pursuit && view.index === 0;
-  const packSize = room.packSize + (pursuit ? 0 : Math.floor((ROOM_PACKS - room.packsLeft) / PACKS_PER_PHASE));
+  const packSize = room.packSizes[room.packSizes.length - room.packsLeft]!;
   room.packsLeft--;
   for (let i = 0; i < packSize; i++) {
     const angle = pursuit ? Math.PI + (i / packSize - 0.5) * 1.6
       : view.index + 0.9 * room.packsLeft + i * 2 * Math.PI / packSize;
-    const point = nearby(host, angle, pursuit ? 150 + (i % 3) * 28 : 195 + (i % 3) * 40);
+    const point = nearby(host, angle, pursuit ? 150 + (i % 3) * 28 : (view.index ? 345 : 195) + (i % 3) * 40);
     const flanker = pursuit && threat >= 3 && i === 1;
     const defId = flanker ? (cave ? 'skel_archer' : 'chonchon')
       : opening ? 'poring' : pool[(i + room.packsLeft) % pool.length]!;
     spawnEnemy(host, room, defId, point, pursuit && threat >= 2 && i === 0);
   }
-  room.nextPackMs = pursuit ? 3700 : 5650;
+  // 後續房的包圍圈較遠，延後殘敵尚存時的增援。全滅仍沿用短間隔。
+  room.nextPackMs = pursuit ? 3700 : view.index ? 7400 : 5650;
 }
 
 /** 由初始化或已驗證的過門請求建立房間。保留角色、軌道、傷勢與累計戰利品。 */
@@ -138,15 +146,15 @@ export function startRoom(
     host.battlePet.y = host.playerY;
     host.battlePet.moving = false;
   }
-  const count = kind === 'pursuit' ? 3 + threat : 2 + roomGrowth(index);
-  const packSize = Math.round(count * host.difficulty.count);
-  const packsLeft = kind === 'boss' ? 0 : kind === 'pursuit' ? 2 : ROOM_PACKS;
+  const pursuitSize = Math.round((3 + threat) * host.difficulty.count);
+  const packSizes = kind === 'boss' ? [] : kind === 'pursuit' ? [pursuitSize, pursuitSize] : fightPacks(index, host.difficulty.count);
+  const packsLeft = packSizes.length;
   const view: RoomCombatState = {
-    kind, index, centerX, centerY, layout, cleared: false, remaining: kind === 'boss' ? 1 : pendingEnemies(kind, packsLeft, packSize),
+    kind, index, centerX, centerY, layout, cleared: false, remaining: kind === 'boss' ? 1 : pendingEnemies(packSizes, packsLeft),
     radius: Math.max(layout.rows.length, layout.rows[0]!.length) * layout.tileSize / 2,
   };
   const room: RoomCombat = {
-    view, cave, threat, packSize, packsLeft, nextPackMs: 0, nextWarningMs: 1250,
+    view, cave, threat, packSizes, packsLeft, nextPackMs: 0, nextWarningMs: 1250,
     warnings: 0, sealsLeft: kind === 'boss' ? BOSS_COUNTERS : 2, freezeMs: 0,
   };
   host.roomCombat = room;
@@ -302,7 +310,7 @@ export function checkRoomClear(
     | 'battlePet' | 'vending' | 'vendingMachines'>, room: RoomCombat,
 ): void {
   const { view } = room;
-  view.remaining = host.monsters.length + pendingEnemies(view.kind, room.packsLeft, room.packSize);
+  view.remaining = host.monsters.length + pendingEnemies(room.packSizes, room.packsLeft);
   if (room.boss) view.bossHp = Math.max(0, room.boss.hp);
   if (host.dead || view.remaining || view.cleared) return;
   view.cleared = true;

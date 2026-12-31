@@ -5,7 +5,7 @@
       <button type="button" [attr.aria-pressed]="!setup() && current().entry.worldId === world"
         (click)="setup.set(false); switchWorld(world)">{{ ('stage.world.' + world) | translate }}</button>
     }
-    <button type="button" data-action="setup" [attr.aria-pressed]="setup()" (click)="setup.set(true)">
+    <button type="button" data-action="setup" [attr.aria-pressed]="setup()" (click)="openSetup()">
       {{ 'stage.rooms.setup' | translate }}
     </button>
   </nav>

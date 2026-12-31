@@ -4,6 +4,7 @@ import type { RoomCombatState, RoomLayout } from './room-combat-state';
 
 const TILE_SIZE = 64;
 const WORLD_SIZE = 4096;
+const BASIC_SIZE = 24;
 const SUBDIVISIONS = 4;
 
 /** 兩區保留各自的寬房與長橋，其他房型由本趟種子交錯安排。 */
@@ -15,7 +16,7 @@ export function sidePassages(seed: number, theme: RoomLayout['theme'], index: nu
   const north = random() < .5 ? 1 : -1;
   return [-1, 1].map(side => ({
     x: side * ((width - 1) / 2 - 3),
-    y: north * side * (5 + Math.floor(random() * 6)),
+    y: north * side * (width === BASIC_SIZE ? 4.5 + Math.floor(random() * 4) : 5 + Math.floor(random() * 6)),
   }));
 }
 
@@ -35,10 +36,11 @@ export function buildRoomLayout(
   const style = kind !== 'fight' ? kind : variable ? variants[(index + first) % variants.length]! : 'court';
   const wide = style === 'cloister';
   const bridge = style === 'bridge';
-  const sideRooms = variable && !wide && !bridge;
-  const width = wide ? 43 : kind === 'boss' ? 39 : 35;
-  const height = bridge ? 49 : wide || kind === 'boss' ? 39 : sideRooms ? 37 : 35;
-  const cx = (width - 1) / 2, cy = (height - 1) / 2;
+  const width = wide ? 43 : kind === 'boss' ? 39 : bridge ? 35 : BASIC_SIZE;
+  const height = bridge ? 49 : wide || kind === 'boss' ? 39 : BASIC_SIZE;
+  // 偶數邊長的幾何中心在四格交界。主路與單扇門以左上格為基準，側室仍相對幾何中心定位。
+  const centerX = (width - 1) / 2, centerY = (height - 1) / 2;
+  const cx = Math.floor(centerX), cy = Math.floor(centerY);
   const cells = Array.from({ length: height }, () => Array<string>(width).fill(' '));
   const mirror = random() < .5 ? -1 : 1;
   const turn = 2 + Math.floor(random() * 3);
@@ -59,7 +61,7 @@ export function buildRoomLayout(
       case 'halls': span = depth <= 4 ? 11 : depth <= 7 ? 3 : 10; break;
       case 'gallery': span = 8 + Math.round(3 * Math.cos(depth * .55)); break;
       case 'switchback': span = depth < 4 ? 10 : 5; break;
-      default: span = Math.round(16 - 9 * phase ** 2);
+      default: span = Math.round(cx - 1 - (cx - 8) * phase ** 2);
     }
     if (variable && !wide) {
       const bend = style === 'switchback' ? 6 : turn;
@@ -78,7 +80,7 @@ export function buildRoomLayout(
 
   if (variable) {
     for (const wing of sidePassages(seed, theme, index, width)) {
-      const x = cx + wing.x, y = cy + wing.y;
+      const x = centerX + wing.x, y = centerY + wing.y;
       // 側室的走道從主石路開始，兩端各留一圈落腳空間。支線不改變房間出口。
       for (let j = y - 2; j <= y + 2; j++) {
         const radius = Math.abs(j - y) === 2 ? 1 : 2;
@@ -94,18 +96,20 @@ export function buildRoomLayout(
 
   if (wide || style === 'fork') {
     // 完整迴廊包圍天井，無論支路位於哪一側都不會形成孤島。
-    for (const offset of [-7, 7]) {
-      const x = wide ? cx : passage[cy + offset]!;
-      for (let dy = -3; dy <= 3; dy++) {
+    // 小房北側保留兩列完整門廳，天井外圈從第三列開始。
+    const radius = wide ? 3 : 2;
+    for (const offset of wide ? [-7, 7] : [-6, 7]) {
+      const x = wide ? cx : Math.max(9, Math.min(width - 10, passage[cy + offset]!));
+      for (let dy = -radius; dy <= radius; dy++) {
         const row = cells[cy + offset + dy]!;
         row.fill('P', x - 4, x + 5);
-        if (Math.abs(dy) < 3) row.fill(' ', x - 3, x + 4);
+        if (Math.abs(dy) < radius) row.fill(' ', x - 3, x + 4);
       }
     }
   }
 
   // 柱子僅置於完整的開闊區，保留周圍八格可走、中心起步區與北門橫向石路。
-  const attempts = kind === 'boss' ? 24 : kind === 'pursuit' ? 14 : 48;
+  const attempts = kind === 'boss' ? 24 : kind === 'pursuit' ? 14 : width === BASIC_SIZE ? 22 : 48;
   for (let n = 0; n < attempts; n++) {
     const x = 2 + Math.floor(random() * (width - 4)), y = 4 + Math.floor(random() * (height - 7));
     if (Math.abs(y - cy) <= 2 || Math.hypot(x - cx, y - cy) < (kind === 'boss' ? 8 : 5)) continue;

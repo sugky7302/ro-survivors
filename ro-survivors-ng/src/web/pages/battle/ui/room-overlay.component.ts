@@ -48,6 +48,7 @@ export class RoomOverlayComponent {
   readonly useItem = output<number>();
   readonly tracksChanged = output<void>();
   readonly pause = output<void>();
+  readonly openOptions = output<void>();
   readonly finish = output<void>();
   protected readonly routeLength = ROUTE_LENGTH;
   // 三處共用同一組局內道具圖。高清圖載入失敗時，圖示指令會退回對應的藥瓶小圖。
@@ -85,7 +86,7 @@ export class RoomOverlayComponent {
     const trip = this.run();
     const reward = trip.reward();
     if (trip.screen() !== 'choose' || !trip.choices().length ||
-        (reward !== 'skill' && reward !== 'boost' && reward !== 'gear' && reward !== 'material' && reward !== 'expand')) return null;
+        (reward !== 'skill' && reward !== 'boost' && reward !== 'chest' && reward !== 'gear' && reward !== 'material' && reward !== 'expand')) return null;
     return {
       source: 'room', roomTitleKey: 'battle.rooms.' + reward,
       rerollsLeft: 0, banishesLeft: 0, focusesLeft: 0,
@@ -100,7 +101,7 @@ export class RoomOverlayComponent {
           rarity: choice.equipment?.quality,
           descriptionKey: shard?.key ?? skill?.descriptionKey ?? offer?.description ?? 'battle.rooms.' + reward + 'Hint',
           descriptionArgs: shard?.args ?? offer?.params,
-          subKey: offer?.kind === 'expand' ? 'skill.roomTracks.capacity'
+          subKey: reward === 'chest' ? 'battle.rooms.fine' : offer?.kind === 'expand' ? 'skill.roomTracks.capacity'
             : shard ? 'battle.rooms.materialHint' : skill ? offer?.description : undefined,
           badgeKey: skill?.typeKey,
           freshKey: offer?.kind === 'skill' && offer.params['level'] === 1 ? 'skill.picker.newSkill' : undefined,
@@ -147,7 +148,7 @@ export class RoomOverlayComponent {
   /** 裝備使用原生目錄的顯示鍵，材料則標明會取得的詞綴種類。 */
   protected choiceName(choice: RoomChoice): string {
     if (choice.equipment) return getEquipmentById(choice.equipment.itemId)?.name ?? 'battle.rooms.gear';
-    return choice.offer?.name ?? 'battle.rooms.' + (choice.material ?? choice.item ?? 'unlock');
+    return choice.offer?.name ?? 'battle.rooms.' + (choice.material ?? choice.item ?? this.run().reward());
   }
 
   /** 領獎後回到選門，擴充後接覺醒或區域結算。滿格時保留本次選項，讓玩家整理軌道或略過。 */

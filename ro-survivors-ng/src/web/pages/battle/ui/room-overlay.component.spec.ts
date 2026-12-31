@@ -203,3 +203,20 @@ it('洞穴標題顯示層數，只有第五層使用最終結算提示', async (
     expect(root.querySelector('[data-room-screen] p')?.textContent?.includes('月夜貓')).toBe(floor === 5);
   }
 });
+
+it('暫停後封鎖戰鬥列，選項只開啟設定，按繼續才要求恢復戰鬥', async () => {
+  const { fixture, root, state } = await combatOverlay();
+  const events: string[] = [];
+  fixture.componentInstance.pause.subscribe(() => events.push('pause'));
+  fixture.componentInstance.openOptions.subscribe(() => events.push('options'));
+  expect(root.querySelector('[data-room-options]')).toBeNull();
+  fixture.componentRef.setInput('state', { ...state, phase: 'paused' });
+  fixture.detectChanges();
+  expect(root.querySelector<HTMLElement>('.hud')!.inert).toBe(true);
+  const options = root.querySelector<HTMLButtonElement>('[data-room-options]')!;
+  expect(options.textContent?.trim()).toBe('選項');
+  options.click();
+  expect(events).toEqual(['options']);
+  root.querySelector<HTMLButtonElement>('[data-room-resume]')!.click();
+  expect(events).toEqual(['options', 'pause']);
+});

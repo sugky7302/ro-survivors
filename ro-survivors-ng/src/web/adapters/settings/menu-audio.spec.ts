@@ -14,6 +14,23 @@ describe('MenuAudio 的按鈕音效', () => {
     vi.restoreAllMocks();
   });
 
+  it('房間戰鬥的 M 鍵交給路線圖，離開房間後才可切換靜音', () => {
+    const patch = vi.fn();
+    TestBed.configureTestingModule({ providers: [{
+      provide: PlayerPreferencesRepository, useValue: { preferences: signal(DEFAULT_PREFERENCES), patch },
+    }] });
+    vi.spyOn(GameAudio.prototype, 'unlock').mockImplementation(() => undefined);
+    TestBed.inject(MenuAudio);
+    panel = document.createElement('button');
+    panel.setAttribute('data-room-map', '');
+    document.body.appendChild(panel);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', code: 'KeyM', bubbles: true }));
+    expect(patch).not.toHaveBeenCalled();
+    panel.remove();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', code: 'KeyM', bubbles: true }));
+    expect(patch).toHaveBeenCalledExactlyOnceWith({ muted: true });
+  });
+
   it('啟動時讓戰鬥播放器收到出發前的第一下觸控，並與選單同步音量', () => {
     const preferences = signal(DEFAULT_PREFERENCES);
     TestBed.configureTestingModule({ providers: [{

@@ -11,9 +11,10 @@ import type { BattleViewContext } from '../battle-view-context';
 /** 讓戰鬥技能欄與升級選單顯示相同的本局數值及強化。 */
 export function buildSkillTooltipDetails(context: BattleViewContext,
   slot: BattleState['player']['skills'][number], type?: SkillType,
-): Pick<SkillTooltipData, 'rows' | 'upgrades' | 'talents'> {
+): Pick<SkillTooltipData, 'rows' | 'upgrades' | 'talents' | 'spCostText'> {
   const shared = context.simulator?.getSharedSkillUpgrades(slot.id) ?? { history: [], damage: 0, groups: [] };
   return {
+    ...(slot.spCost !== undefined && { spCostText: slot.spCost + ' SP' }),
     rows: [
       ...buildSkillTooltipRows(context, slot.id),
       // 戰鬥提示已列出實際冷卻，出征預覽的攻速資料只保留溢出轉傷。

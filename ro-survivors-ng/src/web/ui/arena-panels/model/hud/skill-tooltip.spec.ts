@@ -29,3 +29,13 @@ it.each(supportedLocales)('%s 普攻只以冷卻呈現攻擊週期，保留溢�
   expect(labels).not.toContain('skill.timing.speed');
   expect(labels).not.toContain('battle.stats.attackSpeed');
 });
+
+it('底部技能列沿用模擬器的施放總消耗，未設定 SP 的一般場次不顯示', () => {
+  const context = {} as BattleViewContext;
+  const slot = {
+    id: 'coldbolt', isBasic: false, level: 3, cooldownMs: 0, maxCooldownMs: 140, history: [],
+    mods: { dmg: 0, cd: 0, area: 0, reach: 0, count: 0, targets: 0, pierce: 0, speed: 0, duration: 0, effect: 0 },
+  };
+  expect(buildSkillTooltipDetails(context, slot).spCostText).toBeUndefined();
+  expect(buildSkillTooltipDetails(context, { ...slot, spCost: 6 }).spCostText).toBe('6 SP');
+});

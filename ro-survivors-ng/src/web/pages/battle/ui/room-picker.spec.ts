@@ -57,6 +57,24 @@ describe('房間獎勵沿用升級選單', () => {
     vi.restoreAllMocks();
   });
 
+  it('稀有房直接顯示三張優秀強化卡，點選即解鎖出口', async () => {
+    const choices = ['quick', 'burst', 'giant'].map(id => ({
+      offer: { kind: 'boost' as const, id, level: 2, name: 'skill.roomTracks.' + id,
+        description: 'skill.roomTracks.' + id + 'Info', params: {} }, cost: 0,
+    }));
+    const { root, run, fixture } = await openReward('chest', choices);
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    const cards = root.querySelectorAll<HTMLButtonElement>('.pk-card');
+    expect(cards).toHaveLength(3);
+    expect(cards[1].textContent).toContain('優秀 · Lv.2');
+    expect(root.querySelector('[data-choice=unlock]')).toBeNull();
+    cards[1].click();
+    expect(run.exitReady()).toBe(true);
+    expect(run.picked()).toBe(choices[1]);
+    expect(run.wallet()).toBe(0);
+  });
+
   it.each([
     ['1', [4, 3, 4]], ['2', [3, 4, 4]], ['3', [3, 3, 2, 4]],
   ] as const)('擴充面板可按 %s 選卡一次，動畫期間保持原格數', async (key, expected) => {
@@ -124,8 +142,10 @@ describe('房間獎勵沿用升級選單', () => {
     expect(run.screen()).toBe('checkpoint');
   });
 
-  it.each(['zh-TW', 'en', 'ja', 'es', 'pt-BR'] as const)('%s 擴充與新軌顯示實際格數', locale => {
+  it.each(['zh-TW', 'en', 'ja', 'es', 'pt-BR'] as const)('%s 顯示稀有房費用、卡片等級及擴充格數', locale => {
     const t = localeFixtureTranslator(locale);
+    expect(t('battle.rooms.chestPrice', { n: 10 })).toContain('10 z');
+    expect(t('battle.rooms.fine')).toContain('2');
     const params = { row: 2, before: 4, slots: 5 };
     expect(t('skill.roomTracks.expand', params)).toContain('2');
     expect(t('skill.roomTracks.new')).toContain('3');

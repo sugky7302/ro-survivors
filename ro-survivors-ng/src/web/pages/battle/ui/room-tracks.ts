@@ -88,9 +88,10 @@ export class RoomTracksComponent {
         const icon = this.icon(card) ?? undefined;
         if (card.kind === 'skill') {
           // 備用欄沒有可施放的技能槽。只讀目錄說明，不沿用移動前的戰鬥數值。
-          const live = !inactive && skills.find(skill => skill.id === card.id)?.tooltip;
+          const live = inactive ? undefined : skills.find(skill => skill.id === card.id)?.tooltip;
           const fallback = { id: card.id, nameKey: card.name, level: card.level, icon, categoryKey: inactive };
-          result.set(card.uid, live ? roomSkillTooltip(live, row, index, (key, args) => this.i18n.t(key, args)) : fallback);
+          result.set(card.uid, inactive ? fallback :
+            roomSkillTooltip(live ?? fallback, row, index, (key, args) => this.i18n.t(key, args)));
           return;
         }
         const { bonus, cooldown, sp } = roomBoostEffect(card);
@@ -98,10 +99,10 @@ export class RoomTracksComponent {
           id: 'room-boost:' + card.id, nameKey: card.name, level: card.level, icon,
           categoryKey: inactive ?? 'skill.tooltip.history',
           descriptionKey: 'skill.roomTracks.' + card.id + 'Info',
+          ...(sp && { spCostText: '+' + sp + ' SP' }),
           rows: [
             ...(bonus ? [{ label: card.name, value: '+' + bonus + (card.id === 'giant' ? '%' : '') }] : []),
             ...(cooldown ? [{ label: 'battle.ui.cooldown', value: (cooldown > 0 ? '+' : '') + cooldown + '%' }] : []),
-            ...(sp ? [{ label: 'skill.roomTracks.costSp', value: '+' + sp + ' SP' }] : []),
           ],
         });
       });

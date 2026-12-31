@@ -317,6 +317,8 @@ describe('軌道沿用戰鬥技能提示', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const tip = document.querySelector('ro-skill-tooltip')!;
+    expect(tip.querySelector('header .st-sp')?.textContent).toBe('4 SP');
+    expect(tip.textContent?.match(/4 SP/g)).toHaveLength(1);
     expect(tip.textContent).toContain('2.47 s');
     expect(tip.textContent).toContain('Lv 3');
     update('1.83 s');
@@ -379,6 +381,7 @@ describe('軌道沿用戰鬥技能提示', () => {
     expect(tip.textContent).toContain('Lv 3');
     expect(tip.textContent).toContain('+3');
     expect(tip.textContent).toContain('+15%');
+    expect(tip.querySelector('header .st-sp')?.textContent).toBe('+1 SP');
     expect(tip.textContent).not.toContain('主動');
     const footer = root.querySelector('footer')!;
     expect(footer.textContent).toContain('僅能在商品房合成');
