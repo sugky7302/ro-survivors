@@ -19,6 +19,7 @@ it('箭頭跟隨角色與戰鬥時鐘，暫停或減少動態時不漂移，結�
   expect(right.center.x).toBeLessThan(0);
   expect(left.material).toBe(right.material);
   const image = (left.material.map as THREE.DataTexture).image;
+  if (!image.data) throw new Error('減速圖示缺少像素資料。');
   expect(image.data).toHaveLength(image.width * image.height * 4);
   expect(image.data[3]).toBe(0);
   expect(image.data[5 * 4 + 3]).toBe(255);
