@@ -91,22 +91,22 @@
     "damage": "{tag} 傷害 +{percent}%"
   },
   "984": {
-    "description": "精煉武器從 +8 至 +10",
+    "description": "武器精煉至 +8～+10 使用。",
     "name": "神之金屬",
     "assetName": "神之金屬"
   },
   "985": {
-    "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
+    "description": "鎧甲、盾牌、披肩、鞋子與上段頭飾在所有可精煉等級都使用鋁。",
     "name": "鋁",
     "assetName": "鋁"
   },
   "1010": {
-    "description": "精煉任何裝備從 +1 至 +4",
+    "description": "武器精煉至 +1～+4 使用。",
     "name": "強化武器金屬-級數一",
     "assetName": "強化武器金屬-級數一"
   },
   "1011": {
-    "description": "精煉任何裝備從 +5 至 +7",
+    "description": "武器精煉至 +5～+7 使用。",
     "name": "強化武器金屬-級數二",
     "assetName": "強化武器金屬-級數二"
   },
@@ -2033,12 +2033,12 @@
     "assetName": "(服飾)皇家羽飾"
   },
   "7619": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "防具各級精煉都使用一般鋁。武器精煉至 +11～+15 使用濃縮神之金屬。",
     "name": "濃縮鋁",
     "assetName": "濃縮鋁"
   },
   "7620": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "武器精煉至 +11～+15 使用。",
     "name": "濃縮神之金屬",
     "assetName": "濃縮神之金屬"
   },

@@ -4,9 +4,7 @@ import { ACHIEVEMENT_PERKS } from '@game/inventory';
 import {
   DEFAULT_DIFFICULTY, HUNT_LEVELS, applyHuntLevel, calculateBaseRewardMult,
 } from '@game/stages';
-import {
-  REFINE_ORE_IDS, REFINE_SUCCESS_RATES, getRefineMultiplier, getRefineOreId, getRefineSuccessRate,
-} from '@game/equipment';
+import { FORGE_STEPS, forgeOre } from '@game/equipment';
 import { ELIXIR_DESCRIPTIONS, EXPEDITION_ITEM_BY_ID, itemIncrement, sumRunItemPoints, type ChestItemEffect, WEAPON_BASE_DAMAGE_RANGE, chestCost, chestItemsByGroup } from '@game/items';
 import { formatRunItemEffectText, formatRunItemEffectValue } from '@web/ui/run-item';
 import { AssetManifestService, resolveAssetUrl } from '@web/adapters/assets';
@@ -57,14 +55,15 @@ export class WikiLootComponent {
   protected readonly perkIcons = { reroll: '🎲', reroll_card: '🔄', banish: '🚫', banish_up: '🃏', focus: '🎯' };
   protected readonly keySegment = localeKeySegment;
   protected readonly tierArgs = { 0: WEAPON_BASE_DAMAGE_RANGE[0], 1: WEAPON_BASE_DAMAGE_RANGE[1] };
-  protected readonly refineRows = REFINE_SUCCESS_RATES.map((_, index) => {
-    const level = index + 1;
-    const weaponOre = getRefineOreId('weapon', level);
-    const ore = weaponOre === REFINE_ORE_IDS.phracon ? 'wiki.guide.phracon'
-      : weaponOre === REFINE_ORE_IDS.emveretarcon ? 'wiki.guide.emveretarcon'
-      : 'wiki.guide.orideconWeaponsEluniumOthers';
-    return { level, ore, rate: getRefineSuccessRate(level), total: getRefineMultiplier(level) };
-  });
+  // 與鐵匠共用每階所需材料，機率欄只顯示尚未累積失敗次數時的成功率。
+  protected readonly refineRows = FORGE_STEPS.map((step, index) => ({
+    level: index + 1,
+    weaponOre: `equipment.${forgeOre(step, 'weapon')}.name`,
+    armorOre: `equipment.${forgeOre(step, 'armor')}.name`,
+    count: step.count,
+    rate: step.chance,
+    total: step.multiplier,
+  }));
   protected readonly difficulties = HUNT_LEVELS.map(level => ({
     level, base: calculateBaseRewardMult(applyHuntLevel(DEFAULT_DIFFICULTY, level)),
   }));

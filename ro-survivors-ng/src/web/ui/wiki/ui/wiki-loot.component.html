@@ -103,19 +103,28 @@
   <section class="stg-sec wk-box">
     <h4 class="box-title">{{ 'wiki.guide.refineHollgrehennTheBlacksmith' | translate }}</h4>
     <div class="wk-table-wrap"><table class="wk-table" id="wk-refine">
-      <thead><tr><th>{{ 'wiki.guide.level' | translate }}</th><th>{{ 'wiki.guide.ore' | translate }}</th><th>{{ 'wiki.guide.success' | translate }}</th><th>{{ 'wiki.guide.totalPower' | translate }}</th></tr></thead>
+      <thead>
+        <tr>
+          <th>{{ 'wiki.guide.level' | translate }}</th>
+          <th>{{ 'wiki.guide.weaponOre' | translate }}</th>
+          <th>{{ 'wiki.guide.armorOre' | translate }}</th>
+          <th>{{ 'wiki.guide.success' | translate }}</th>
+          <th>{{ 'wiki.guide.totalPower' | translate }}</th>
+        </tr>
+      </thead>
       <tbody>
         @for (row of refineRows; track row.level) {
           <tr>
             <td>+{{ row.level }}</td>
-            <td>{{ row.ore | translate }}</td>
+            <td>{{ row.weaponOre | translate }} ×{{ row.count }}</td>
+            <td>{{ row.armorOre | translate }} ×{{ row.count }}</td>
             <td><span class="wk-chance"><i [style.width.%]="row.rate" [class.good]="row.rate === 100" [class.low]="row.rate < 60"></i><b>{{ row.rate }}%</b></span></td>
             <td>×{{ number(row.total, 2) }}</td>
           </tr>
         }
       </tbody>
     </table></div>
-    <div class="wk-tip warn">{{ 'wiki.guide.ifARefineFailsThePieceBreaksAndIsLostWithItsC' | translate }}</div>
+    <div class="wk-tip warn">{{ 'wiki.guide.refineRules' | translate }}</div>
   </section>
   <section class="stg-sec wk-box">
     <h4 class="box-title">{{ 'wiki.guide.cards' | translate }}</h4>

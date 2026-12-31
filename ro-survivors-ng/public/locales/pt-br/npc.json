@@ -254,12 +254,12 @@
     "empty": "Você não tem nada que possa ser refinado.",
     "equipped": "Equipado",
     "ore": {
-      "1010": "強化武器金屬-級數一",
-      "1011": "強化武器金屬-級數二",
-      "7619": "濃縮鋁",
-      "7620": "濃縮神之金屬",
-      "984": "神之金屬",
-      "985": "鋁"
+      "1010": "Phracon",
+      "1011": "Emveretarcon",
+      "7619": "Elunium enriquecido",
+      "7620": "Oridecon enriquecido",
+      "984": "Oridecon",
+      "985": "Elunium"
     },
     "refine": "Refinar",
     "refineFailure": "O refino falhou: {what} quebrou.",
@@ -375,10 +375,10 @@
     "equipment": "Equipamento",
     "inventoryChanged": "O inventário mudou.",
     "ore": {
-      "1010": "Refina qualquer peça de +1 a +4",
-      "1011": "Refina qualquer peça de +5 a +7",
-      "984": "Refina armas de +8 a +10",
-      "985": "Refina armaduras, escudos, capas, calçados e elmos de +8 a +10"
+      "1010": "Refina armas para os níveis de +1 a +4.",
+      "1011": "Refina armas para os níveis de +5 a +7.",
+      "984": "Refina armas para os níveis de +8 a +10.",
+      "985": "Armaduras, escudos, capas, calçados e equipamentos de cabeça superiores usam Elunium em todos os níveis de refino disponíveis."
     },
     "oreHint": "Minérios para refinar o equipamento. Para refinar, fale com o ferreiro Hollgrehenn na praça.",
     "protected": "Protegido. Tire a proteção no inventário para vender.",

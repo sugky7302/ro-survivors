@@ -91,22 +91,22 @@
     "damage": "{tag} ダメージ +{percent}%"
   },
   "984": {
-    "description": "精煉武器從 +8 至 +10",
+    "description": "武器を+8～+10に精錬する際に使用します。",
     "name": "オリデオコン",
     "assetName": "Oridecon"
   },
   "985": {
-    "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
+    "description": "鎧・盾・肩にかける物・靴・上段頭装備の精錬には、どの精錬値でもエルニウムを使用します。",
     "name": "エルニウム",
     "assetName": "Elunium"
   },
   "1010": {
-    "description": "精煉任何裝備從 +1 至 +4",
+    "description": "武器を+1～+4に精錬する際に使用します。",
     "name": "プラコン",
     "assetName": "プラコン"
   },
   "1011": {
-    "description": "精煉任何裝備從 +5 至 +7",
+    "description": "武器を+5～+7に精錬する際に使用します。",
     "name": "エンベルタコン",
     "assetName": "Emveretarcon"
   },
@@ -2033,12 +2033,12 @@
     "assetName": "Costume Imperial Feather"
   },
   "7619": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "防具の精錬には常に通常のエルニウムを使用します。武器を+11～+15に精錬する際は濃縮オリデオコンを使用します。",
     "name": "濃縮エルニウム",
     "assetName": "濃縮エルニウム"
   },
   "7620": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "武器を+11～+15に精錬する際に使用します。",
     "name": "濃縮オリデオコン",
     "assetName": "濃縮オリデオコン"
   },

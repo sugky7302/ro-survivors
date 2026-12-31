@@ -91,22 +91,22 @@
     "damage": "{tag} damage +{percent}%"
   },
   "984": {
-    "description": "精煉武器從 +8 至 +10",
+    "description": "Refines weapons to +8 through +10.",
     "name": "Oridecon",
     "assetName": "Oridecon"
   },
   "985": {
-    "description": "精煉護甲、盾牌、披肩、鞋子與頭飾從 +8 至 +10",
+    "description": "Armor, shields, garments, footgear and upper headgear use Elunium at every available refine level.",
     "name": "Elunium",
     "assetName": "Elunium"
   },
   "1010": {
-    "description": "精煉任何裝備從 +1 至 +4",
+    "description": "Refines weapons to +1 through +4.",
     "name": "Phracon",
     "assetName": "Phracon"
   },
   "1011": {
-    "description": "精煉任何裝備從 +5 至 +7",
+    "description": "Refines weapons to +5 through +7.",
     "name": "Emveretarcon",
     "assetName": "Emveretarcon"
   },
@@ -2033,12 +2033,12 @@
     "assetName": "Costume Imperial Feather"
   },
   "7619": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "Armor always uses regular Elunium. Weapons use Enriched Oridecon for +11 through +15.",
     "name": "Enriched Elunium",
     "assetName": "Enriched Elunium"
   },
   "7620": {
-    "description": "鐵匠已不再使用此礦石",
+    "description": "Refines weapons to +11 through +15.",
     "name": "Enriched Oridecon",
     "assetName": "Enriched Oridecon"
   },
