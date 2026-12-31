@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy, Component, DestroyRef, NgZone, afterNextRender, computed, inject, input, output, signal,
 } from '@angular/core';
 import type { BattleState } from '@game';
+import { resolveAssetUrl } from '@web/adapters/assets';
 import type { BattleScene } from '@web/adapters/battle';
 import { TranslatePipe } from '@web/adapters/locale';
 import type { RoomExpedition } from '../model/room-expedition';
@@ -21,14 +22,15 @@ export class RoomPortalsComponent {
   readonly room = input.required<NonNullable<BattleState['roomCombat']>>();
   readonly scene = input.required<BattleScene | null | undefined>();
   readonly icons = input.required<Record<RouteReward | 'shop' | 'chest', string>>();
-  readonly visitSide = output<void>();
+  readonly approach = output<number>();
+  protected readonly chestIcon = resolveAssetUrl('sprites/chest_silver.png');
   protected readonly anchors = signal<readonly PortalAnchor[]>([]);
   protected readonly spacing = computed(() => {
     const points = this.anchors();
     return Math.max(44, Math.min(148, ...points.slice(1).map((point, i) => point.x - points[i].x - 4)));
   });
 
-  /** 清房會暫停戰鬥更新。鏡頭歸位、視窗縮放與裝置轉向時仍要維持按鈕與地板對齊。 */
+  /** 隨角色和鏡頭移動，將下一房的預告和當房寶箱投影到實際地板。 */
   constructor() {
     const zone = inject(NgZone);
     const destroy = inject(DestroyRef);

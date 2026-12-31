@@ -1,40 +1,43 @@
 @let trip = run();
-@let side = trip.sideAt(trip.cleared());
+@let ready = trip.exitReady();
 @let king = (trip.area() ? 'battle.rooms.moon' : 'battle.rooms.poring') | translate;
 @let bossAhead = trip.doors().at(0)?.boss;
 @let caught = trip.distance() === 1;
 <div class="doors" role="group" [attr.aria-label]="'battle.rooms.select' | translate">
   @for (point of anchors(); track $index) {
-    @let node = trip.doors().at($index);
-    @let reward = node?.reward ?? side;
-    @let done = !node && trip.detour();
-    @let name = ('battle.rooms.' + reward) | translate;
-    <button type="button" class="door" [class.side]="!node" [class.done]="done" [disabled]="done"
-      [attr.data-door]="done ? null : reward" [attr.data-node]="node?.id" [attr.data-reward]="node?.reward"
-      [style.left.px]="point.x" [style.top.px]="point.y" [style.width.px]="spacing()"
-      [style.--unit]="point.scale + 'px'" [attr.title]="('battle.rooms.' + reward + 'Hint') | translate"
-      (click)="node ? trip.chooseDoor(node.reward) : visitSide.emit()">
-      <span class="emblem">
-        @if (done) { ✓ } @else { <img alt="" [src]="icons()[reward]" /> }
-      </span>
-      <span class="tag">
-        @if (node) {
-          <strong>{{ node.boss ? king : name }}</strong>
-          @if (node.boss) { <small>{{ name }}</small> }
-        } @else {
+    @if (trip.doors().at($index); as node) {
+      @let reward = node.reward;
+      @let paid = reward === 'shop' || reward === 'chest';
+      @let name = node.boss ? king : (('battle.rooms.' + reward) | translate);
+      <button type="button" class="door" [class.side]="paid"
+        [attr.data-door]="reward || 'boss'" [attr.data-node]="node.id" [attr.data-reward]="reward"
+        [style.left.px]="point.x" [style.top.px]="point.y" [style.width.px]="spacing()"
+        [style.--unit]="point.scale + 'px'" (click)="approach.emit($index)">
+        <span class="emblem">
+          @if (reward) { <img alt="" [src]="icons()[reward]" /> } @else { ♛ }
+        </span>
+        <span class="tag">
           <strong>{{ name }}</strong>
-          @if (!done) {
-            <small>{{ (side === 'shop' ? 'battle.rooms.shopPrice' : 'battle.rooms.chestPrice') | translate }}</small>
+          @if (paid) {
+            <small>{{ (reward === 'shop' ? 'battle.rooms.shopPrice' : 'battle.rooms.chestPrice') | translate }}</small>
             <small [class.caught]="caught">{{ (caught ? 'battle.rooms.caught' : 'battle.rooms.detour') | translate }}</small>
           }
-        }
-      </span>
-    </button>
+        </span>
+      </button>
+    }
   }
 </div>
-<div class="guidance" role="status">
-  @if (room().kind !== 'pursuit') {
-    <strong>{{ 'battle.rooms.clear' | translate: {n: trip.cleared()} }} · +10 z</strong>
+@if (trip.chestVisible()) {
+  @if (anchors().at(anchors().length === 1 ? 0 : 1); as center) {
+    <button class="treasure" data-room-chest type="button" [style.left.px]="center.x"
+      [style.top.px]="center.chestY" [style.--unit]="center.scale + 'px'" (click)="approach.emit(0)">
+      <img [src]="chestIcon" alt="" />
+      <strong>{{ ('battle.rooms.' + trip.reward()) | translate }}</strong>
+    </button>
   }
-  <span>{{ (bossAhead ? 'battle.rooms.nextBoss' : 'battle.rooms.select') | translate }}</span>
+}
+<div class="guidance" role="status">
+  <strong>{{ 'battle.rooms.clear' | translate: {n: trip.cleared()} }} · +10 z</strong>
+  <span>{{ (ready ? bossAhead ? 'battle.rooms.nextBoss' : 'battle.rooms.select'
+    : trip.chestVisible() ? 'battle.rooms.collect' : 'battle.rooms.approach') | translate }}</span>
 </div>

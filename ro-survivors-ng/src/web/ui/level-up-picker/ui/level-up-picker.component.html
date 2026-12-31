@@ -10,7 +10,7 @@
   [style.--pk-card-ms]="cardEnterMs"
   [style.--pk-stagger-ms]="cardStaggerMs"
 >
-  <div class="pk-inner">
+  <div class="pk-inner" [class.pk-room]="picker().source === 'room'">
     <header class="pk-head">
       <h2 id="pk-title">{{ titleKey() | translate }}</h2>
       @if (gainArgs(); as gain) {
@@ -75,7 +75,7 @@
       </div>
     }
 
-    <div id="pk-cards" [class.pk-sized]="isLevelPicker() || isChestPicker()" [class.many]="cards().length > 4"
+    <div id="pk-cards" [class.pk-sized]="isLevelPicker() || isChestPicker() || picker().source === 'room'" [class.many]="cards().length > 4"
       [style.--n]="cards().length">
       @let perks = cardPerks();
       @let showFocus = showPerk('focus', picker().focusesLeft);
@@ -94,6 +94,7 @@
               <span class="pk-aura" aria-hidden="true"></span>
             }
             <button type="button" class="pk-card" [class.focused]="card.focused" [attr.data-index]="index"
+              [attr.data-choice]="picker().source === 'room' ? card.id : null"
               [roQualityTooltip]="card.tooltip" [qualityTooltipTouchSelect]="true" (click)="pick(index)">
               <span class="pk-ornament" aria-hidden="true" [attr.data-trim]="card.quality">
                 <i></i><i></i><i></i>
@@ -179,6 +180,7 @@
       }
     </div>
 
+    <ng-content select="[pickerActions]" />
     @if (cards().length > 1) {
       <p id="pk-hint">{{ 'skill.picker.pickACard1N' | translate: { n: cards().length } }}</p>
     }

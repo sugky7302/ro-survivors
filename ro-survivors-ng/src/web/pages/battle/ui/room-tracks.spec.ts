@@ -42,10 +42,13 @@ describe('房間技能拖曳', () => {
         fixture.componentRef.setInput('skills', [{ id: 'coldbolt', cooldownMs: 1500 }]);
         fixture.detectChanges();
         expect(root.querySelector('.dragging em')?.textContent).toBe('1.5');
+        expect(root.querySelector('.origin')).toBe(cells[0]);
+        expect(root.querySelector('.drop-target')).toBe(cells[3]);
         expect(model.rows()[0].cards).toHaveLength(1);
         expect(change).not.toHaveBeenCalled();
         cells[0].dispatchEvent(new PointerEvent(type, atTarget));
         fixture.detectChanges();
+        expect(root.querySelector('.dragging, .origin, .drop-target')).toBeNull();
         if (type === 'pointercancel') expect(model.rows()[0].cards).toHaveLength(1);
       }
       expect(model.rows()[1].cards).toHaveLength(1);
@@ -54,6 +57,71 @@ describe('房間技能拖曳', () => {
       vi.useRealTimers();
       if (original) Object.defineProperty(doc, 'elementFromPoint', original);
       else Reflect.deleteProperty(doc, 'elementFromPoint');
+    }
+  });
+
+  it('拖過空格只標出靠左收攏後的落點。指標移出面板才放開時不提交', () => {
+    const { model, fixture, root, change, cells } = panel();
+    const doc = root.ownerDocument;
+    const original = Object.getOwnPropertyDescriptor(doc, 'elementFromPoint');
+    let hit: HTMLElement | null = cells[5];
+    try {
+      Object.defineProperty(doc, 'elementFromPoint', { value: () => hit, configurable: true });
+      const event = { pointerId: 1, pointerType: 'mouse', bubbles: true };
+      cells[0].setPointerCapture = vi.fn();
+      cells[0].dispatchEvent(new PointerEvent('pointerdown', event));
+      cells[0].dispatchEvent(new PointerEvent('pointermove', { ...event, clientY: 120 }));
+      fixture.detectChanges();
+      const lifted = root.querySelector<HTMLElement>('.dragging')!;
+      expect(root.querySelector('.drop-target')).toBe(cells[3]);
+      const before = lifted.style.transform;
+      cells[0].dispatchEvent(new PointerEvent('pointermove', { ...event, clientY: 130 }));
+      fixture.detectChanges();
+      expect(lifted.style.transform).not.toBe(before);
+      expect(model.rows()[1].cards).toHaveLength(0);
+      hit = null;
+      cells[0].dispatchEvent(new PointerEvent('pointerup', { ...event, clientY: 170 }));
+      fixture.detectChanges();
+      expect(root.querySelector('.dragging, .origin, .drop-target')).toBeNull();
+      expect(change).not.toHaveBeenCalled();
+      expect(model.rows()[0].cards).toHaveLength(1);
+    } finally {
+      if (original) Object.defineProperty(doc, 'elementFromPoint', original);
+      else Reflect.deleteProperty(doc, 'elementFromPoint');
+    }
+  });
+
+  it('長按前滑開、失去焦點或按 Escape 都不誤選。短按仍能顯示卡片資訊', () => {
+    const { root, fixture, change, cells } = panel();
+    const event = { pointerId: 1, pointerType: 'touch', bubbles: true };
+    cells[0].setPointerCapture = vi.fn();
+    vi.useFakeTimers();
+    try {
+      for (const cancel of ['swipe', 'blur', 'Escape']) {
+        cells[0].dispatchEvent(new PointerEvent('pointerdown', event));
+        if (cancel === 'swipe') {
+          cells[0].dispatchEvent(new PointerEvent('pointermove', { ...event, clientX: 18 }));
+        } else {
+          vi.advanceTimersByTime(300);
+          fixture.detectChanges();
+          expect(root.querySelector('.dragging')).toBeTruthy();
+          if (cancel === 'blur') window.dispatchEvent(new Event('blur'));
+          else cells[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        }
+        vi.advanceTimersByTime(300);
+        cells[0].dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+        fixture.detectChanges();
+        expect(root.querySelector('section')).toBeTruthy();
+        expect(root.querySelector('.dragging, footer')).toBeNull();
+        expect(change).not.toHaveBeenCalled();
+      }
+      cells[0].dispatchEvent(new PointerEvent('pointerdown', event));
+      cells[0].dispatchEvent(new PointerEvent('pointerup', event));
+      cells[0].dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      fixture.detectChanges();
+      expect(root.querySelector('footer')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
     }
   });
 

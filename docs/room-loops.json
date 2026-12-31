@@ -2,227 +2,147 @@
   "format": 1,
   "title": "房間制遠征",
   "kind": "game",
-  "pitch": "探索兩張地圖，決定繞路購物或直接挑戰王",
-  "players": {
-    "who": "第一次玩與回鍋的玩家",
-    "minors": true
-  },
-  "session": "兩個區域各七間戰鬥房及一間王房。假設每間戰鬥都獲勝，只驗證路線與支出。",
-  "drives": {
-    "accomplishment": 8,
-    "creativity": 7,
-    "unpredictability": 6
-  },
+  "pitch": "兩區各闖七間一般房。選免費獎勵，或花金幣換取商店商品與寶箱，承擔追兵逼近的風險。",
+  "players": { "who": "第一次玩與回鍋的玩家", "minors": true },
+  "session": "一次模擬場次代表一區。兩區依序為普隆德拉原野、斐揚洞穴。假設每場戰鬥獲勝，只計保底收入。",
+  "drives": { "accomplishment": 8, "creativity": 7, "unpredictability": 6 },
   "resources": [
-    {
-      "id": "zeny",
-      "name": "本區金幣",
-      "kind": "spend",
-      "resets": true
-    },
-    {
-      "id": "choices",
-      "name": "已取得的構築獎勵",
-      "kind": "progress",
-      "resets": true
-    },
-    {
-      "id": "bosses",
-      "name": "已通關區域",
-      "kind": "progress",
-      "resets": true
-    },
-    {
-      "id": "supplies",
-      "name": "額外補給",
-      "kind": "progress",
-      "resets": true
-    },
-    {
-      "id": "detours",
-      "name": "未清除的追兵進度",
-      "kind": "spend",
-      "resets": true
-    }
+    { "id": "zeny", "name": "本區可用金幣", "kind": "spend", "resets": true },
+    { "id": "banked", "name": "已結算金幣總額", "kind": "progress" },
+    { "id": "claim", "name": "本房可開箱次數", "kind": "spend", "cap": 1, "resets": true },
+    { "id": "opened", "name": "本區已開箱數", "kind": "progress", "cap": 7, "resets": true },
+    { "id": "choices", "name": "免費獎勵總數", "kind": "progress" },
+    { "id": "supplies", "name": "付費獎勵總數", "kind": "progress" },
+    { "id": "distance", "name": "追兵距離", "kind": "spend", "start": 2, "cap": 2 },
+    { "id": "detours", "name": "追兵上次退回後的付費次數", "kind": "spend", "cap": 2 },
+    { "id": "fights", "name": "追兵戰總數", "kind": "progress" },
+    { "id": "bosses", "name": "已通關區域", "kind": "progress", "cap": 2 }
   ],
   "actions": [
     {
       "id": "clear",
-      "name": "清房選門",
-      "does": "避開機關，打倒房間內魔物。",
-      "choice": "看北牆門上的獎勵，依技能軌道需求選擇相鄰房間。",
-      "gains": {
-        "zeny": 10,
-        "choices": 1
-      },
-      "feedback": "門上顯示可領取的獎勵和繞路代價。",
-      "cards": [
-        "hidden-map"
-      ]
+      "name": "清理一般房",
+      "does": "打倒房內魔物，取得 10 Zeny。",
+      "needs": { "distance": 1 },
+      "gains": { "zeny": 10, "claim": 1 },
+      "choice": "依機關預警選擇走位。",
+      "feedback": "清房後可自由走到北門前領取一個寶箱。",
+      "cards": ["hidden-map"]
+    },
+    {
+      "id": "free",
+      "name": "領免費寶箱",
+      "does": "首房領技能。其餘房間從兩種免費獎勵中選一種。",
+      "costs": { "claim": 1 },
+      "gains": { "choices": 1, "opened": 1 },
+      "choice": "依技能軌道需要選擇獎勵。",
+      "feedback": "領取後本房其他選項關閉，追兵距離不變。"
     },
     {
       "id": "shop",
-      "name": "支線交易",
-      "does": "每次繞路消耗一格距離。每兩次繞路迎戰追兵。",
-      "costs": {
-        "zeny": 10
-      },
-      "gains": {
-        "supplies": 1,
-        "detours": 1
-      },
-      "choice": "繞路換取補給，或保留距離直行。",
-      "feedback": "顯示追兵距離和剩餘金幣。"
-    },
-    {
-      "id": "chief",
-      "name": "過王房",
-      "does": "在追兵無法進入的王房打倒區域王。",
-      "gains": {
-        "bosses": 1
-      },
-      "choice": "新增軌道或增加一格。",
-      "feedback": "保留該區全部獎勵。"
+      "name": "領付費寶箱",
+      "does": "選擇商店或付費寶箱，取代本房的免費獎勵。",
+      "costs": { "claim": 1, "distance": 1, "zeny": 10 },
+      "gains": { "supplies": 1, "opened": 1, "detours": 1 },
+      "choice": "權衡付費獎勵、價格與追兵逼近的風險。",
+      "feedback": "扣除金幣，顯示剩餘距離。追兵趕上時先戰鬥再前進。"
     },
     {
       "id": "pursuit",
-      "name": "迎擊追兵",
-      "does": "追兵距離歸零時先戰鬥，擊退後重新拉開兩房。",
-      "costs": {
-        "detours": 2
-      },
-      "feedback": "可再次繞路。"
+      "name": "擊退追兵",
+      "does": "自上次擊退追兵起選了兩次付費房，就在進入下一房前迎戰。",
+      "costs": { "detours": 2 },
+      "gains": { "distance": 2, "fights": 1 },
+      "feedback": "追兵退回兩房，這場戰鬥不再給開箱次數或保底金幣。"
+    },
+    {
+      "id": "chief",
+      "name": "擊敗區域王",
+      "does": "本區七次開箱都已完成且追兵仍在後方時，進入王房挑戰區域王。",
+      "needs": { "opened": 7, "distance": 1 },
+      "gains": { "bosses": 1, "banked": { "amount": 1, "per": "zeny" } },
+      "choice": "選擇新增軌道或增加一格。",
+      "feedback": "本區餘額計入結算，下一區從零金幣開始。"
     }
   ],
   "loops": [
     {
       "id": "room",
-      "name": "探索與補給",
+      "name": "第二至第七房",
       "scale": "moment",
-      "steps": [
-        "clear",
-        "shop?",
-        "pursuit?"
-      ],
-      "repeat": 7
+      "steps": ["clear", "shop?", "free?", "pursuit?"],
+      "repeat": 6
     },
     {
       "id": "expedition",
-      "name": "遠征",
+      "name": "通過一區",
       "scale": "session",
-      "steps": [
-        "room",
-        "chief"
-      ],
-      "repeat": 2,
-      "prompt": "在遠征隊長處選擇難度並出發。"
+      "steps": ["clear", "free", "room", "chief"],
+      "prompt": "從遠征隊長出發，或從原野結算畫面前往洞穴。"
     }
   ],
   "rules": [
-    {
-      "id": "start",
-      "type": "setup",
-      "text": "從普隆德拉原野開始，沒有 {zeny}。"
-    },
-    {
-      "id": "doors",
-      "type": "turn",
-      "text": "每次 {clear} 後可選擇 {shop}。完成七間戰鬥房之後 {chief}。"
-    },
-    {
-      "id": "finish",
-      "type": "win",
-      "text": "完成兩次 {chief} 後，{bosses} 達到 2，遠征結束。",
-      "when": {
-        "bosses": 2
-      }
-    }
+    { "id": "start", "type": "setup", "text": "第一區從零 {zeny} 開始，{distance} 為 2。換區時 {zeny} 歸零，保留 {distance}。" },
+    { "id": "first", "type": "turn", "text": "每區第一房 {clear} 後，走到門前用 {claim} 領取免費技能寶箱。" },
+    { "id": "doors", "type": "turn", "text": "第二至第七房每次 {clear} 後，有兩個 {free} 選項與一個 {shop} 選項。全房共用一次 {claim}，只可領取一個。" },
+    { "id": "chase", "type": "limit", "text": "每次 {shop} 讓 {distance} 減 1。降至 0 時，必須先 {pursuit}，不得帶追兵進入王房。" },
+    { "id": "settle", "type": "score", "text": "每區 {opened} 達到 7 後才能 {chief}。將當區剩餘的 {zeny} 計入 {banked}。" },
+    { "id": "finish", "type": "win", "text": "完成兩次 {chief} 後，{bosses} 達到 2，遠征結束。", "when": { "bosses": 2 } }
   ],
   "journey": {
-    "onboarding": {
-      "goal": "首房得到第一個主動技能",
-      "cards": [
-        "first-win"
-      ]
-    },
-    "scaffolding": {
-      "goal": "第二次繞路會引來追兵"
-    },
-    "endgame": {
-      "goal": "挑戰斐揚洞穴的王"
-    },
-    "discovery": {
-      "goal": "玩家看到兩道門上的獎勵並選擇前進方向。"
-    }
+    "discovery": { "goal": "辨識門前寶箱的獎勵和價格。" },
+    "onboarding": { "goal": "首房得到第一個主動技能。", "cards": ["first-win"] },
+    "scaffolding": { "goal": "判斷第二次付費引來的追兵是否值得迎戰。" },
+    "endgame": { "goal": "完成兩區遠征，帶回已結算的獎勵。" }
   },
-  "lasts": 1,
+  "lasts": 2,
   "tests": [
     {
       "id": "detour",
-      "name": "每房都繞路",
-      "sessions": 1,
+      "name": "每次都選付費房",
+      "sessions": 2,
       "expect": [
-        {
-          "of": "finish",
-          "share": [
-            1,
-            1
-          ]
-        },
-        {
-          "of": "shop",
-          "perSession": [
-            14,
-            14
-          ]
-        },
-        {
-          "of": "choices",
-          "amount": [
-            14,
-            14
-          ]
-        },
-        {
-          "of": "pursuit",
-          "perSession": [
-            7,
-            7
-          ]
-        }
+        { "of": "finish", "share": [1, 1], "first": [2, 2] },
+        { "of": "clear", "perSession": [7, 7] },
+        { "of": "shop", "perSession": [6, 6] },
+        { "of": "pursuit", "perSession": [3, 3] },
+        { "of": "choices", "amount": [2, 2] },
+        { "of": "supplies", "amount": [12, 12] },
+        { "of": "fights", "amount": [6, 6] },
+        { "of": "distance", "amount": [2, 2] },
+        { "of": "zeny", "at": 1, "amount": [10, 10] },
+        { "of": "zeny", "amount": [10, 10] },
+        { "of": "banked", "amount": [20, 20] },
+        { "of": "claim", "amount": [0, 0] }
       ]
     },
     {
       "id": "direct",
-      "name": "只走主線",
-      "sessions": 1,
-      "player": {
-        "avoids": [
-          "shop"
-        ]
-      },
+      "name": "只領免費獎勵",
+      "sessions": 2,
+      "player": { "avoids": ["shop"] },
       "expect": [
-        {
-          "of": "finish",
-          "share": [
-            1,
-            1
-          ]
-        },
-        {
-          "of": "shop",
-          "share": [
-            0,
-            0
-          ]
-        },
-        {
-          "of": "pursuit",
-          "share": [
-            0,
-            0
-          ]
-        }
+        { "of": "finish", "share": [1, 1] },
+        { "of": "free", "perSession": [7, 7] },
+        { "of": "choices", "amount": [14, 14] },
+        { "of": "shop", "share": [0, 0] },
+        { "of": "pursuit", "share": [0, 0] },
+        { "of": "distance", "amount": [2, 2] },
+        { "of": "zeny", "amount": [70, 70] },
+        { "of": "banked", "amount": [140, 140] }
+      ]
+    },
+    {
+      "id": "price-pressure",
+      "name": "假設單價上調到 12 Zeny，餘額不足時改領免費寶箱",
+      "sessions": 2,
+      "change": { "shop.costs.zeny": 12 },
+      "expect": [
+        { "of": "finish", "share": [1, 1] },
+        { "of": "supplies", "amount": [10, 10] },
+        { "of": "choices", "amount": [4, 4] },
+        { "of": "fights", "amount": [5, 5] },
+        { "of": "banked", "amount": [20, 20] }
       ]
     }
   ]

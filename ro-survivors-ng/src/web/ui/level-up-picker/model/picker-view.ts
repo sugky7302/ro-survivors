@@ -77,7 +77,9 @@ export interface PickerChestSlotsView {
 export interface PickerView {
   readonly isTower?: boolean;
   readonly choices: readonly PickerChoiceView[];
-  readonly source?: 'level' | 'bank' | 'chest' | 'shrine' | 'altar';
+  readonly source?: 'level' | 'bank' | 'chest' | 'shrine' | 'altar' | 'room';
+  /** 房間選卡共用升級卡面，標題由目前開啟的獎勵類型決定。 */
+  readonly roomTitleKey?: string;
   readonly level?: number;
   readonly chestCost?: number;
   /** 戰鬥頁提供本局欄位狀態。learned 為空陣列時顯示所有空格。 */

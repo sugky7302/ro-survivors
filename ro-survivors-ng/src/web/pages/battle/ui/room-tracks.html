@@ -1,5 +1,7 @@
 @if (open()) {
-  <section [attr.aria-label]="'skill.roomTracks.title' | translate">
+  @let floating = lifted();
+  @let drop = destination();
+  <section [class.holding]="!!floating" [attr.aria-label]="'skill.roomTracks.title' | translate">
     <header>{{ 'skill.roomTracks.title' | translate }}
       <span>{{ 'skill.roomTracks.hint' | translate }}</span>
     </header>
@@ -11,14 +13,14 @@
           @let inactive = card && reason(row, card, i);
           <button type="button" class="cell" [attr.data-track-row]="r" [attr.data-track-index]="i"
             [attr.data-group]="card && !inactive ? group(row, i) : null"
-            [class.off]="!!inactive" [class.dragging]="card && dragging() === card.uid"
+            [class.off]="!!inactive" [class.origin]="card && floating?.card?.uid === card.uid"
+            [class.drop-target]="drop && drop.row === r && drop.index === i"
+            [class.landed]="card && landed() === card.uid"
             [attr.aria-pressed]="!!card && selected().includes(card.uid)"
             [attr.aria-label]="card ? (card.name | translate) + ' ' + card.level : ('skill.roomTracks.empty' | translate)"
             (pointerdown)="start($event, card)" (click)="select(r, i, $event)">
             @if (card) {
-              @if (card.kind === 'boost') {
-                <strong>{{ glyphs[card.id] }}</strong>
-              } @else if (icon(card); as url) {
+              @if (icon(card); as url) {
                 <img [roItemIcon]="url" alt="" draggable="false">
               } @else {
                 <small>{{ card.name | translate }}</small>
@@ -65,6 +67,20 @@
       </footer>
     }
   </section>
+  @if (floating) {
+    @let held = floating.card;
+    <div class="dragging" aria-hidden="true" [style.transform]="'translate3d(' + floating.left + 'px,' + floating.top + 'px,0)'">
+      <div class="lifted-card" [class.valid]="!!drop">
+        @if (icon(held); as url) {
+          <img [roItemIcon]="url" alt="" draggable="false">
+        } @else {
+          <small>{{ held.name | translate }}</small>
+        }
+        <i>{{ held.kind === 'skill' && held.awakening ? '★' : '' }}{{ held.level }}</i>
+        @if (held.kind === 'skill' && cooldown(held.id); as cd) { <em>{{ cd }}</em> }
+      </div>
+    </div>
+  }
 }
 <button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="open() ? close() : open.set(true)">
   <strong>{{ open() ? '▾' : '▴' }}</strong>{{ 'skill.roomTracks.title' | translate }}

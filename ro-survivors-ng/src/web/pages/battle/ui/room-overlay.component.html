@@ -7,8 +7,16 @@
 @let boss = fight?.kind === 'boss';
 @let current = trip.route().length;
 @let canCross = !cave && trip.history()[0]?.victory;
-<header class="hud" [class.covered]="screen === 'summary'">
+<header class="hud" [class.covered]="screen === 'summary' || !!roomPicker()">
   <div class="vitals">
+    <div class="hud-portrait ro-player-portrait">
+      @if (portraitUrl(); as portrait) {
+        <img id="hud-portrait" class="hud-portrait-img" [src]="portrait" alt="" />
+      } @else {
+        <span aria-hidden="true">{{ view.player.name.slice(0, 1) }}</span>
+      }
+      <span class="hud-lv" data-testid="hud-level">Lv {{ view.player.level }}</span>
+    </div>
     <div><b>{{ view.player.name }}</b><span>{{ areaName() | translate }} · {{ current }}/{{ routeLength }}</span></div>
     <div class="meter health"><i [style.width.%]="100 * view.player.hp / view.player.maxHp"></i>
       <b>{{ hp() }} / {{ view.player.maxHp }} @if (view.player.shield > 0) { +{{ view.player.shield }} }</b>
@@ -23,7 +31,7 @@
       <path d="M2 5 9 2l8 3 7-3v18l-7 3-8-3-7 3ZM9 2v18m8-15v18"/><path d="m5 13 4-4 6 6 6-7" stroke-dasharray="2 2"/>
     </svg><kbd>M</kbd>
   </button>
-  @if (screen === 'combat') {
+  @if (screen === 'combat' || screen === 'doors') {
     <button type="button" class="pause" data-room-pause [attr.aria-label]="'battle.pause.title' | translate" (click)="pause.emit()">
       <svg width="18" height="21" viewBox="0 0 18 21" fill="currentColor"><rect width="6" height="21" rx="2"/><rect x="12" width="6" height="21" rx="2"/></svg>
     </button>
@@ -73,7 +81,7 @@
         {{ 'battle.rooms.map' | translate }} · {{ areaName() | translate }} · {{ current }}/{{ routeLength }}
         <button type="button" class="close-route" (click)="trip.mapOpen.set(false)" [attr.aria-label]="'battle.rooms.close' | translate">×</button>
       </h2>
-      <app-room-route-map [run]="trip" [icons]="routeIcons()" (visitSide)="visit()" />
+      <app-room-route-map [run]="trip" [icons]="routeIcons()" (approach)="approach.emit($event)" />
       <button roButton variant="primary" type="button" data-close-map (click)="trip.mapOpen.set(false)">{{ 'battle.rooms.close' | translate }}</button>
     </section>
   </div>
@@ -84,7 +92,18 @@
   </section></div>
 } @else if (screen === 'doors' && fight) {
   <app-room-portals data-room-screen="doors" [run]="trip" [room]="fight" [scene]="scene()"
-    [icons]="routeIcons()" (visitSide)="visit()" />
+    [icons]="routeIcons()" (approach)="approach.emit($event)" />
+} @else if (roomPicker(); as picker) {
+  <level-up-picker data-room-screen="choose" [picker]="picker" (choose)="pickRoomCard($event)">
+    <ng-container pickerActions>
+      @if (trip.full()) {
+        <div class="full-track" role="alert">
+          {{ 'battle.rooms.full' | translate }}
+          <button roButton type="button" data-room-next (click)="next()">{{ 'battle.rooms.skip' | translate }}</button>
+        </div>
+      }
+    </ng-container>
+  </level-up-picker>
 } @else if (screen !== 'combat' && screen !== 'leaving') {
   <div class="shade">
     <section class="panel" [attr.data-room-screen]="screen">
@@ -162,6 +181,6 @@
     </section>
   </div>
 }
-@if (!trip.mapOpen() && (screen === 'combat' || screen === 'choose' || screen === 'doors') && view.phase === 'running') {
+@if (!trip.mapOpen() && (!roomPicker() || trip.full()) && (screen === 'combat' || screen === 'choose' || screen === 'doors') && view.phase === 'running') {
   <app-room-tracks [tracks]="trip.tracks" [skills]="view.player.skills" [manifest]="manifest()" (changed)="tracksChanged.emit()" />
 }

@@ -28,7 +28,7 @@ import type { TranslateService, Translator } from '@web/adapters/locale';
 import type { WalkGrid } from '@engine';
 import {
   ASSASSIN_IMPACT_SFX, isAssassinImpactSound, CumulativeHitPitch, criticalHitSoundUrls, MONSTER_FUSE_SOUNDS,
-  playBattleAudio, resolveBattleBgmTrack, ROOM_ROD_CAST_SFX, TALENT_IMPACT_SFX,
+  playBattleAudio, resolveBattleBgmTrack, ROOM_ROD_CAST_SFX, ROOM_SWORD_HIT_SOUND, TALENT_IMPACT_SFX,
 } from '@web/adapters/audio/battle';
 import { createBattleScene, type BattleScene } from './lib/battle-visuals';
 import type { BattleSceneDamageNumberOptions, MeleeContactPose } from '@renderer';
@@ -254,13 +254,14 @@ export class BattleArenaSession {
       ? [WIZARD_VISUAL_SOUNDS.needleIce, WIZARD_VISUAL_SOUNDS.needleThunder]
       : config.wizardTalentsTrial === 'doublePageChant' ? [WIZARD_VISUAL_SOUNDS.pageFlip, WIZARD_VISUAL_SOUNDS.pageCast] : [];
     for (const sound of wizardSounds) this.battleSfx.prepareTrialImpact(sound);
-    if (config.roomTrial && job === 'mage') {
-      const url = resolveManifestSoundUrl(manifest, ROOM_ROD_CAST_SFX.sound);
+    if (config.roomTrial && (job === 'mage' || job === 'swordsman')) {
+      const sound = job === 'swordsman' ? ROOM_SWORD_HIT_SOUND : ROOM_ROD_CAST_SFX.sound;
+      const url = resolveManifestSoundUrl(manifest, sound);
       if (url) this.battleSfx.prepareTrialImpact(url);
     }
     for (const url of criticalHitSoundUrls(manifest)) this.battleSfx.preloadSfx(url);
     const battleSounds = new Set([
-      'hit_sword', 'ef_hit2', 'attack_dagger',
+      ROOM_SWORD_HIT_SOUND, 'ef_hit2', 'attack_dagger',
       ...Object.values(RANGED_ATTACK_SOUNDS), ...Object.values(MONSTER_FUSE_SOUNDS), ...MONSTER_SUBSTITUTE_SOUND_IDS,
     ]);
     for (const sound of battleSounds) {
@@ -383,7 +384,7 @@ export class BattleArenaSession {
   }
 
   /** 存活且允許移動時，使用當前房間的行走格尋路。一般關卡沿用場景地形與劇情傳送點。 */
-  private moveTo(x: number, y: number): void {
+  moveTo(x: number, y: number): void {
     if (!this.state) return;
     if (!canBattleClickMove(
       this.state.phase,
@@ -707,7 +708,10 @@ export class BattleArenaSession {
       pitch: this.cumulativeHitPitch, pitchEnabled: this.preferences().cumulativeHitPitch,
     };
     for (const contact of frame.audio) {
-      playBattleAudio(contact.events, { ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier) });
+      playBattleAudio(contact.events, {
+        ...sound, ...contact, playerImpact: false, critical: contact.events.some(criticalMonsterHitTier),
+        roomTrial: this.options.config.roomTrial,
+      });
     }
     const assassinSounds = frame.events.filter(event =>
       event.type === 'sfx' && isAssassinImpactSound(event.sound));

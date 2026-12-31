@@ -656,8 +656,13 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     if (!state) return;
     const journey = this.journey();
     if (journey && state.roomCombat) {
-      if (journey.screen() === 'combat' && state.roomCombat.cleared) this.arena()?.clearMovement();
-      journey.observe(state);
+      const previous = journey.screen();
+      const next = journey.observe(state);
+      if (next) {
+        this.enterRoom(next);
+        return;
+      }
+      if (previous !== journey.screen() && journey.screen() === 'choose') this.arena()?.clearMovement();
       this.roomState.set(state);
     }
     const readyToPresent = (painted || immediate) && !this.arena()?.hasPendingLootPresentation && !this.hasActiveDropReveal();
@@ -682,11 +687,20 @@ export class BattlePage implements AfterViewInit, OnDestroy {
     this.arena()?.syncBattleBgm(state);
   }
 
-  /** 選路、查看地圖與結算時停止固定步進。單獨拖曳軌道不暫停。 */
+  /** 點選門或地圖節點只啟動尋路，實際拾取與跨房依角色位置判定。 */
+  protected approachPortal(index: number): void {
+    const trip = this.journey();
+    const target = trip?.destination(index);
+    if (!trip || !target || this.phase() !== BattlePhase.Running) return;
+    trip.mapOpen.set(false);
+    this.arena()?.moveTo(target.x, target.y);
+  }
+
+  /** 在選單、地圖與結算時停止固定步進。清房後仍能走向獎勵及出口。 */
   private roomOverlayActive(): boolean {
     if (!ROOM_TRIAL) return false;
     const journey = this.journey();
-    return !!journey && (journey.mapOpen() || journey.screen() !== 'combat');
+    return !!journey && (journey.mapOpen() || (journey.screen() !== 'combat' && journey.screen() !== 'doors'));
   }
 
   /** 將當前軌道套用至現有戰鬥，保留已開始的技能冷卻。 */

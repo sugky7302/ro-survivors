@@ -1,7 +1,5 @@
 @let trip = run();
 @let open = trip.screen() === 'doors';
-@let depth = trip.route().length;
-@let side = trip.sideAt(depth);
 @let king = (trip.area() ? 'battle.rooms.moon' : 'battle.rooms.poring') | translate;
 <div class="route-map" [class.cave]="trip.area() === 1">
   <svg class="paths" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -27,7 +25,7 @@
       [style.--x]="node.x + '%'" [style.--y]="node.y + '%'"
       [disabled]="!open || !available" [attr.aria-current]="current ? 'location' : null"
       [attr.aria-label]="fog ? '?' : ('battle.rooms.room' | translate: {n: node.id}) + ' ' + label"
-      (click)="node.reward && trip.chooseDoor(node.reward)">
+      (click)="approach.emit(node.index)">
       @if (fog) { ? }
       @else if (node.boss) {
         <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
@@ -59,11 +57,5 @@
 </div>
 <div class="status">
   <span class="danger">{{ 'battle.rooms.gap' | translate: { n: trip.distance() } }} · {{ 'battle.rooms.threat' | translate: { lv: trip.threat() } }}</span>
-  @if (trip.doors().length && !trip.detour()) {
-    <button type="button" class="side" data-map-side [disabled]="!open" (click)="visitSide.emit()">
-      {{ ('battle.rooms.' + side) | translate }} · {{ (side === 'shop' ? 'battle.rooms.shopPrice' : 'battle.rooms.chestPrice') | translate }}
-      <span [class.danger]="trip.distance() === 1">{{ (trip.distance() === 1 ? 'battle.rooms.caught' : 'battle.rooms.detour') | translate }}</span>
-    </button>
-  }
 </div>
-<p>{{ (open ? 'battle.rooms.mapSelect' : 'battle.rooms.mapHint') | translate }}</p>
+<p>{{ (open ? trip.exitReady() ? 'battle.rooms.mapSelect' : 'battle.rooms.approach' : 'battle.rooms.mapHint') | translate }}</p>

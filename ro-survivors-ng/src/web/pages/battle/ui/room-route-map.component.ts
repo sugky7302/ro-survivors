@@ -14,21 +14,22 @@ import { ROOM_ROUTES, ROUTE_LENGTH, type RouteReward } from '../model/room-route
 })
 export class RoomRouteMapComponent {
   readonly run = input.required<RoomExpedition>();
-  readonly icons = input.required<Record<RouteReward, string>>();
-  readonly visitSide = output<void>();
+  readonly icons = input.required<Record<RouteReward | 'shop' | 'chest', string>>();
+  readonly approach = output<number>();
   protected readonly nodes = computed(() => {
     const run = this.run();
     const route = run.route();
     const doors = run.doors();
     const pursuit = route[Math.max(0, route.length - run.distance() - 1)];
     return ROOM_ROUTES[run.area()].map(node => {
-      const available = doors.some(door => door.id === node.id);
+      const index = doors.findIndex(door => door.id === node.id);
+      const available = index >= 0;
       const state = node.id === route.at(-1) ? 'current' : route.includes(node.id) ? 'visited'
         : available ? 'available' : node.boss ? 'boss' : 'fog';
       return {
-        ...node, state, pursuit: pursuit === node.id && !node.boss,
+        ...node, index, reward: doors[index]?.reward ?? node.reward, state, pursuit: pursuit === node.id && !node.boss,
         x: 7 + node.depth * 86 / (ROUTE_LENGTH - 1),
-        y: 50 + node.lane * (Math.abs(node.lane) === 0.5 ? 40 : 31),
+        y: node.depth && !node.boss ? 39 + node.lane * 22 : 50,
       };
     });
   });

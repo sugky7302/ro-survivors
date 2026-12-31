@@ -13,7 +13,7 @@ function noise(x: number, y: number): number {
   return ((h ^ h >>> 16) >>> 0) / 4294967296;
 }
 
-/** 產生接縫與受光面有層次的鋪面。原野混合碎石、泥土與草地，地洞使用不規則石板。 */
+/** 生成原野的草地與泥徑，洞窟使用磨損石板。山壁外側保持透明，不把地板鋪到岩石以外。 */
 export function roomFloor(layout: DungeonLayout): THREE.DataTexture {
   const { rows, theme } = layout;
   const cave = theme === 'cave';
@@ -28,7 +28,17 @@ export function roomFloor(layout: DungeonLayout): THREE.DataTexture {
       if (tile(x, y) === 'P') path.push([(x + .5) * PIXELS, (y + .5) * PIXELS]);
     }
   }
-  const stride = cave ? 25 : 17;
+  // 逐格列出相鄰的岩脊，陰影用格心距離漸淡，避免直角陰影洩露碰撞格線。
+  const ridges = rows.map((line, row) => [...line].map((_, col) => {
+    const points: [number, number][] = [];
+    for (let j = row - 1; j <= row + 1; j++) {
+      for (let i = col - 1; i <= col + 1; i++) {
+        if ('#ODE'.includes(tile(i, j))) points.push([(i + .5) * PIXELS, (j + .55) * PIXELS]);
+      }
+    }
+    return points;
+  }));
+  const stride = 25;
   for (let y = 0; y < h; y++) {
     const row = Math.floor(y / PIXELS);
     const nearby = path.filter(point => Math.abs(point[1] - y) < 42);
@@ -36,7 +46,17 @@ export function roomFloor(layout: DungeonLayout): THREE.DataTexture {
       const col = Math.floor(x / PIXELS);
       const cell = tile(col, row);
       const i = 4 * ((h - 1 - y) * w + x);
-      if (cell === ' ') continue;
+      // 南口下行的石階低於地板平面，保留底下的空間以免截斷階面。
+      if (cell === ' ' || cell === 'E') continue;
+      // 地板只需延伸至岩壁內側的牆腳，避免方格的外角穿出不規則山脊。
+      if (cell === '#' || cell === 'O') {
+        const u = x % PIXELS, v = y % PIXELS;
+        const margin = PIXELS * .31;
+        if (!(u < margin && '.PE'.includes(tile(col - 1, row))) &&
+            !(u > PIXELS - margin && '.PE'.includes(tile(col + 1, row))) &&
+            !(v < margin && '.PE'.includes(tile(col, row - 1))) &&
+            !(v > PIXELS - margin && '.PE'.includes(tile(col, row + 1)))) continue;
+      }
       const grain = noise(x, y);
       const fleck = noise(x >> 1, y >> 1);
       const cloud = Math.sin(x / 32 + y / 21) + Math.sin(y / 45 - x / 19) + Math.cos(x / 68);
@@ -46,7 +66,7 @@ export function roomFloor(layout: DungeonLayout): THREE.DataTexture {
       const paved = footpath < 26;
       let r = 0, g = 0, b = 0;
       const texture = (grain - 0.5) * 11 + (fleck - 0.5) * 13 + cloud * 4;
-      if (cave || paved) {
+      if (cave) {
         const line = Math.floor(y / stride);
         const u = x + (line % 2 ? 14 : 0);
         const width = stride + 6;
@@ -56,17 +76,16 @@ export function roomFloor(layout: DungeonLayout): THREE.DataTexture {
         const joint = !dx || !dy || edge <= 2;
         const light = joint ? -27 : (dx === 1 || dy === 1) ? 15 : dy === stride - 1 || dx === width - 1 ? -12 : 0;
         const stone = light + (variant - .5) * 22 + texture * .65;
-        if (cave) {
-          r = (paved ? 98 : 75) + stone;
-          g = (paved ? 115 : 88) + stone;
-          b = (paved ? 135 : 109) + stone;
-          if (variant > .86 && grain < .3 && edge < 8) g += 12;
-        } else {
-          r = 194 + stone;
-          g = 170 + stone;
-          b = 126 + stone;
-        }
-      } else if (footpath < 34 + 3 * grain || cloud > 2.45) {
+        r = (paved ? 98 : 75) + stone;
+        g = (paved ? 115 : 88) + stone;
+        b = (paved ? 135 : 109) + stone;
+        if (variant > .86 && grain < .3 && edge < 8) g += 12;
+      } else if (paved) {
+        const dirt = texture * 1.1 + 4 * cloud + (fleck > .958 ? 16 : 0);
+        r = 188 + dirt;
+        g = 160 + dirt;
+        b = 103 + dirt;
+      } else if (footpath < 34 + 3 * grain || cloud > 2.68 + .31 * fleck) {
         r = 165 + texture;
         g = 150 + texture;
         b = 88 + texture;
@@ -78,15 +97,9 @@ export function roomFloor(layout: DungeonLayout): THREE.DataTexture {
         if (grain > .91) { r += 27; g += 17; b += 6; }
         if (fleck > .994 && grain > .35) { r = 244; g = 224; b = 127; }
       }
-      // 牆腳與柱子周圍保留接觸陰影，避免平鋪地面看起來浮在半空中。
-      const left = x % PIXELS;
-      const top = y % PIXELS;
-      let distance = PIXELS;
-      if ('#ODE'.includes(tile(col - 1, row))) distance = Math.min(distance, left);
-      if ('#ODE'.includes(tile(col + 1, row))) distance = Math.min(distance, PIXELS - left);
-      if ('#ODE'.includes(tile(col, row - 1))) distance = Math.min(distance, top * .7);
-      if ('#ODE'.includes(tile(col, row + 1))) distance = Math.min(distance, PIXELS - top);
-      const ao = 1 - Math.max(0, 1 - distance / 22) ** 2 * .49;
+      let near = PIXELS ** 2;
+      for (const [px, py] of ridges[row]![col]!) near = Math.min(near, (px - x) ** 2 + (py - y) ** 2);
+      const ao = 1 - Math.min(1, (1 - Math.sqrt(near) / PIXELS) * 1.65) ** 2 * .61;
       pixels[i] = Math.max(0, r * ao);
       pixels[i + 1] = Math.max(0, g * ao);
       pixels[i + 2] = Math.max(0, b * ao);

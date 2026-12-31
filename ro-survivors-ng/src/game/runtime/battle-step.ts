@@ -70,11 +70,10 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
     return;
   }
 
-  // 清房時已收妥獎勵，等待選門期間不消耗冷卻或推進傷害。
-  if (this.roomCombat?.view.cleared) return;
+  const clearedRoom = this.roomCombat?.view.cleared;
 
   // 允許手動打開累積升級（Bank）選單
-  if (input.openBank && (this.bankedLevels > 0 || this.bankedChestCosts.length > 0)) {
+  if (!clearedRoom && input.openBank && (this.bankedLevels > 0 || this.bankedChestCosts.length > 0)) {
     return this.openBankedPicker();
   }
 
@@ -96,7 +95,7 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   this.training?.tick(this);
   this.elapsedMs += clampedDtMs;
   const gift = this.derived.ext['xmasGiftHeal'];
-  if (gift && this.elapsedMs % 20000 < clampedDtMs) {
+  if (!clearedRoom && gift && this.elapsedMs % 20000 < clampedDtMs) {
     this.pickups.push({
       id: this.nextEntityId++, kind: 'meat', x: this.playerX + 70, y: this.playerY, value: this.stats.maxHp * gift,
       magnetizing: false, vacuum: false, dead: false,
@@ -125,9 +124,11 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   // 排程內的擊殺與本步施放的擊殺都從完整的連擊時限開始。
   tickCombo(this.combo, clampedDtMs);
   const firstNewProjectileId = this.nextEntityId;
-  this.flushScheduledActions(clampedDtMs);
-  if (this.config.wizardTalentsTrial || this.config.expeditionPlan?.wizardTalents) advanceWizardTalent(this);
-  this.updateVending();
+  if (!clearedRoom) {
+    this.flushScheduledActions(clampedDtMs);
+    if (this.config.wizardTalentsTrial || this.config.expeditionPlan?.wizardTalents) advanceWizardTalent(this);
+    this.updateVending();
+  }
 
   // 3. 推進增益 buff（若 agiDex 狀態變更則重算屬性）
   const hadAgiDex = this.getBuffSnapshot().agiDex;
@@ -147,6 +148,29 @@ function advance(this: BattleStep, dtMs: number, input: BattleInput): BattleStat
   const buffSnap = this.getBuffSnapshot();
   if (buffSnap.agiDex !== hadAgiDex) {
     this.recomputeStats(false);
+  }
+
+  // 清房後可依點地路徑走向門前。時鐘與冷卻照常推進，不觸發戰鬥、補給或第二次結算。
+  if (clearedRoom) {
+    this.updatePlayerMovement(clampedDtSec, input, buffSnap);
+    const skillHost = this.buildSkillHost(buffSnap);
+    for (const slot of this.skills) {
+      // 沉默仍會普攻，因此普攻只扣除剩餘動作時間。
+      if (slot.isBasic) {
+        slot.cooldownMs = Math.max(0, slot.cooldownMs - clampedDtMs);
+        if (slot.phases) slot.phases.actionMs = slot.cooldownMs;
+      } else {
+        tickSkillSlot(slot, clampedDtMs, skillHost, 'silenced');
+      }
+    }
+    if (this.battlePet) {
+      updateBattlePet(this.battlePet, {
+        x: this.playerX, y: this.playerY, facingX: this.facingX, facingY: this.facingY,
+        dtSec: clampedDtSec, now: this.elapsedMs, bounds: this.mapBounds, pickups: [],
+        pickupRadius: 0, collect: () => undefined, cast: () => false,
+      });
+    }
+    return;
   }
 
   // 3b. 擴充模式：推進玩家身上的異常狀態與硬控免疫倒數

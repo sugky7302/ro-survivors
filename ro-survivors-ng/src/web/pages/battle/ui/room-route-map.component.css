@@ -1,6 +1,6 @@
 :host { display:block; padding:12px; }
 .route-map {
-  position:relative; height:clamp(285px,42vh,390px); border-radius:13px; overflow:hidden;
+  position:relative; height:clamp(360px,47vh,430px); border-radius:13px; overflow:hidden;
   background:
     radial-gradient(circle,#b4ecff40 1px,transparent 1.5px) center/23px 23px,
     radial-gradient(ellipse at 20% 34%,#23686f,transparent 65%),
@@ -18,7 +18,7 @@ button:focus-visible { outline:3px solid #ff9419; outline-offset:4px; }
 button:disabled { cursor:default; opacity:1; }
 .point {
   position:absolute; top:var(--y); left:var(--x); transform:translate(-50%,-50%);
-  width:clamp(44px,6cqw,58px); aspect-ratio:1; display:grid; place-items:center; padding:0;
+  width:clamp(44px,5cqw,50px); aspect-ratio:1; display:grid; place-items:center; padding:0;
   color:white; background:#285659; border:2px solid #6fdfce; border-radius:50%; box-shadow:0 3px 0 #0f203b99;
 }
 .point img { width:61%; image-rendering:pixelated; }
@@ -35,18 +35,16 @@ button:disabled { cursor:default; opacity:1; }
 [data-state=current] { z-index:1; background:#207cd1; border:3px solid white; box-shadow:0 0 0 5px #48e3ff75,0 0 24px #33cdff; }
 .number,.label,.enemy { position:absolute; white-space:nowrap; }
 .number { top:-13px; left:50%; transform:translateX(-50%); border-radius:8px; background:#132840; color:white; font-size:11px; padding:1px 5px; }
-.label { top:calc(100% + 6px); width:max-content; max-width:12cqw; white-space:normal; overflow-wrap:anywhere; line-height:1.2; font-size:13px; padding:2px 6px; color:#ffe4a4; text-shadow:0 1px 2px #101529; background:#132840eb; border-radius:7px; }
+.label { top:calc(100% + 2px); width:max-content; max-width:12cqw; white-space:normal; overflow-wrap:anywhere; line-height:1.2; font-size:13px; padding:2px 6px; color:#ffe4a4; text-shadow:0 1px 2px #101529; background:#132840eb; border-radius:7px; }
 [data-state=current] .label { color:white; background:#2057a7; }
 .enemy { left:-18px; bottom:-4px; background:#ac2d37; color:white; border:2px solid #ffb2a0; border-radius:50%; display:grid; padding:3px; }
 .status { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; justify-content:center; margin-top:10px; font-size:14px; }
 .danger { color:#a43337; }
-.side { border-radius:10px; border:1px solid #d2a657; color:#774014; background:#fff4df; padding:5px 10px; }
-.side span { display:inline-block; margin-inline-start:4px; }
 p { margin:8px 0 0; color:#4c648b; font-size:13px; }
 @container (max-width:570px) {
   :host { padding:8px; }
   .route-map { height:max(540px,65dvh); }
-  .point { left:var(--y); top:calc(100% - var(--x)); }
+  .point { width:44px; left:var(--y); top:calc(100% - var(--x)); }
   .routes { transform:rotate(-90deg); }
   .label { font-size:12px; top:calc(100% + 3px); max-width:28cqw; width:max-content; }
   [data-node="1"] .label,.boss .label { top:50%; left:calc(100% + 8px); transform:translateY(-50%); max-width:36cqw; }
