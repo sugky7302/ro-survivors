@@ -19,7 +19,11 @@
         "12": "[Mejora] Renovamos el arte de personajes y los iconos de equipo, habilidades, talentos y objetos. Actualizamos los efectos de Golpe de escudo, Perforar, Golpe de pólvora, Asesino y Mago. El sonido coincide con el impacto. El botín aparece cuando cae el enemigo.",
         "13": "[Mejora] Reorganizamos los controles, el mapa y las cartas en móviles. La cabecera ocupa menos espacio en tabletas. Mejoramos las barras de vida y las cifras de daño. Pulsa Esc para pausar en PC. En las salas puedes ajustar imagen y sonido desde la pausa.",
         "14": "[Arreglo] Consultar una zona bloqueada ya no impide salir desde Dificultad y habilidades. Corregimos el arrastre táctil, el espacio vacío en Apariencia, la creación de personajes en red local, los bloqueos al recibir botín y la pérdida de sonido al pulsar M o regresar al juego.",
-        "15": "[Mejora] Los ataques básicos con arco ahora disparan flechas orientadas en la dirección del vuelo. Los avisos de salto y los sellos de la cueva aparecen en el suelo, debajo de los personajes. Quitamos los arbustos esféricos de los riscos."
+        "15": "[Mejora] Los ataques básicos con arco ahora disparan flechas orientadas en la dirección del vuelo. Los avisos de salto y los sellos de la cueva aparecen en el suelo, debajo de los personajes. Quitamos los arbustos esféricos de los riscos.",
+        "16": "[Arreglo] Doble disparo con Ráfaga conserva el daño de cada flecha. La cifra amarilla suma todos los impactos de la misma descarga sobre un objetivo y se reinicia en la siguiente.",
+        "17": "[Nuevo] Mejorar concentración atrae destellos dorados y muestra una mira a tus pies mientras dura el efecto. Las etiquetas azules de las mejoras indican los tipos compatibles al elegir cartas, en la tienda y en las pistas.",
+        "18": "[Arreglo] El personaje ya no tiembla al detenerse en la tienda. Las flechas de ataque básico tienen un centro brillante y una estela corta para verlas mejor en las cuevas.",
+        "19": "[Mejora] Los efectos negativos y su duración aparecen arriba a la izquierda durante el combate en salas. Una señal en el personaje indica cuándo una maldición reduce su velocidad."
       }
     },
     "v0p6p0": {

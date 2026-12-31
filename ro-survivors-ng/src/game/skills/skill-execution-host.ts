@@ -171,6 +171,8 @@ export interface SkillExecutionHost {
   trackEnemy?(targetId: number): (() => SkillTargetRef) | undefined;
   /** 預留元素箭的約略傷害，回傳落地時釋放預留的函式。 */
   reserveBoltDamage?(targetId: number, amount: number): (() => void) | undefined;
+  /** 將二連矢的原生箭組併入本輪連發。每次自然施放或命中連接須使用新的群組。 */
+  doubleStrafeSeries?(pair: SkillHitGroup): SkillHitGroup;
   /** 以既有群組收尾傳遞至死亡目標的浮字。此命令不造成傷害。 */
   echoDamageNumber?(series: SkillHitGroup, targetId: number): void;
   /** 起飛視覺與技能傷害由同一時序驅動。 */

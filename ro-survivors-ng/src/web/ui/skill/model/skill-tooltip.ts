@@ -23,6 +23,8 @@ export interface SkillTooltipData {
   readonly spCostText?: string;
   readonly type?: SkillType;
   readonly tags?: readonly SkillTag[];
+  /** 強化卡使用適用條件的語系鍵，避免被當成技能本身的屬性。 */
+  readonly appliesToKeys?: readonly string[];
   readonly descriptionKey?: string;
   readonly descriptionArgs?: TranslationArgs;
   readonly rows?: readonly SkillTooltipRow[];

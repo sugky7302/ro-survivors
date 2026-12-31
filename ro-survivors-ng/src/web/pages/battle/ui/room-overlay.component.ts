@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { getEquipmentById } from '@game/equipment';
-import type { SkillCooldownView } from '@web/ui/battle-hud';
+import type { PlayerStatusHudView, SkillCooldownView } from '@web/ui/battle-hud';
 import type { BattleState } from '@game';
 import type { BattleScene } from '@web/adapters/battle';
 import {
@@ -11,7 +11,7 @@ import { LevelUpPickerComponent, PICKER_SKILL_COPY, type PickerView } from '@web
 import { RoButtonDirective, RoItemIconDirective } from '@web/ui/controls';
 import { RoomExpedition, type RoomChoice, type RoomEncounter, type RoomItem } from '../model/room-expedition';
 import { affixShardEffect } from '../model/loot/field-reward-info';
-import { roomBoostIcon } from '../model/room-tracks';
+import { roomBoostIcon, roomBoostTags } from '../model/room-tracks';
 import { ROUTE_LENGTH } from '../model/room-route';
 import { RoomSmithComponent } from './room-smith.component';
 import { RoomMarketComponent, type MarketProduct } from './room-market.component';
@@ -39,6 +39,7 @@ export class RoomOverlayComponent {
   readonly state = input.required<BattleState>();
   readonly run = input.required<RoomExpedition>();
   readonly portraitUrl = input<string>();
+  readonly hudStatuses = input<readonly PlayerStatusHudView[]>();
   readonly hudSkills = input<readonly SkillCooldownView[]>([]);
   readonly manifest = input<AssetManifest | null>();
   readonly scene = input<BattleScene | null>();
@@ -69,12 +70,26 @@ export class RoomOverlayComponent {
       const skill = offer?.kind === 'skill' ? PICKER_SKILL_COPY[offer.id] : undefined;
       return {
         choice, icon: this.choiceIcon(choice), name: this.choiceName(choice),
+        appliesToKeys: offer?.kind === 'boost' ? roomBoostTags(offer.id) : undefined,
         description: skill?.descriptionKey ?? offer?.description ?? 'battle.rooms.' + choice.item + 'Hint',
       };
     });
   });
   protected readonly areaName = computed(() => this.run().area() ? 'battle.rooms.cave' : 'battle.rooms.field');
   protected readonly room = computed(() => this.state().roomCombat);
+  /** 沿用戰鬥列的名稱與圖示。倒數直接取本幀快照，暫停、續期及提前解除都不依賴網頁時鐘。 */
+  protected readonly debuffs = computed(() => {
+    const player = this.state().player;
+    if (player.dead || this.room()?.cleared) return [];
+    return this.hudStatuses()?.flatMap(status => {
+      if (status.isBuff) return [];
+      const active = status.id === 'slow'
+        ? player.buffs?.find(buff => buff.id === 'slow' && buff.value > 0)
+        : player.statuses?.find(effect => effect.id === status.id);
+      if (!active || active.remainingMs <= 0) return [];
+      return [{ status, seconds: Math.ceil(active.remainingMs / 100) / 10 }];
+    }) ?? [];
+  });
   protected readonly nearbyPlate = computed(() => {
     const { roomCombat, player } = this.state();
     const plate = roomCombat?.plate;
@@ -105,6 +120,7 @@ export class RoomOverlayComponent {
           subKey: reward === 'chest' ? 'battle.rooms.fine' : offer?.kind === 'expand' ? 'skill.roomTracks.capacity'
             : shard ? 'battle.rooms.materialHint' : skill ? offer?.description : undefined,
           badgeKey: skill?.typeKey,
+          appliesToKeys: offer?.kind === 'boost' ? roomBoostTags(offer.id) : undefined,
           freshKey: offer?.kind === 'skill' && offer.params['level'] === 1 ? 'skill.picker.newSkill' : undefined,
         };
       }),

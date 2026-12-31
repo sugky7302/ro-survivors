@@ -115,7 +115,8 @@ it('一間店可買多件，每件只扣一次，替換取消後不會標成售�
   run.balance.set(20);
   run.items.set([null, null]);
   const deal = run.tracks.offers('skill', { market: true })[0];
-  const boost = run.tracks.offers('boost')[0];
+  const boost = { ...run.tracks.offers('boost')[0], id: 'giant', level: 5,
+    name: 'skill.roomTracks.giant', description: 'skill.roomTracks.giantInfo' };
   run.choices.set([
     { offer: deal, cost: 10 }, { offer: boost, cost: 8 },
     { item: 'heal', cost: 5 }, { item: 'speed', cost: 5 }, { item: 'freeze', cost: 5 },
@@ -132,9 +133,14 @@ it('一間店可買多件，每件只扣一次，替換取消後不會標成售�
   expect(root.querySelector('[data-room-chest]')).toBeNull();
   expect(root.querySelectorAll('[data-door]')).toHaveLength(3);
   const stock = root.querySelectorAll<HTMLButtonElement>('[data-product]');
+  stock[1].click();
+  fixture.detectChanges();
+  expect(root.querySelector('.offer-tags')?.textContent?.trim()).toBe('範圍技能');
+  expect(root.querySelector('[data-offer] p')?.textContent).toContain('擴大技能範圍');
   stock[2].dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
   fixture.detectChanges();
   expect(root.querySelector('[data-offer]')?.textContent).toContain('40%');
+  expect(root.querySelector('.offer-tags')).toBeNull();
   stock[3].click();
   fixture.detectChanges();
   expect(root.querySelector('[data-offer]')?.textContent).toContain('加速');
@@ -228,4 +234,33 @@ it('預警保留操作提示，畫面不再以網頁圓形覆蓋角色', async (
   fixture.detectChanges();
   expect(root.querySelector('.warn')).toBeNull();
   expect(root.querySelector('.advice')?.textContent?.trim()).toBe(TestBed.inject(TranslateService).translate('battle.rooms.jump'));
+});
+
+it('詛咒圖示跟隨負面狀態，暫停不扣時，刷新不重複，消失時不殘留', async () => {
+  const { fixture, root, state } = await combatOverlay();
+  await TestBed.inject(TranslateService).preloadDomains(['hud']);
+  fixture.componentRef.setInput('hudStatuses', [
+    { id: 'curse', labelKey: 'hud.status.curse', iconUrl: 'assets/icons/curse_breathless.png' },
+    { id: 'speed', isBuff: true, labelKey: 'hud.runTooltip.effect.speed', iconUrl: 'assets/icons/al_incagi.png' },
+  ]);
+  /** 固定狀態採樣，僅更新戰鬥快照以驗證倒數與過期。 */
+  const update = (remainingMs: number, phase = 'running') => {
+    fixture.componentRef.setInput('state', { ...state, phase, player: {
+      ...state.player, statuses: remainingMs ? [{ id: 'curse', remainingMs }] : [],
+    } });
+    fixture.detectChanges();
+  };
+  update(5940);
+  expect(root.querySelectorAll('.debuffs [data-status]')).toHaveLength(1);
+  expect(root.querySelector('[data-status=curse] img')?.getAttribute('src')).toContain('curse_breathless.png');
+  expect(root.querySelector('[data-status=curse]')?.textContent).toContain('詛咒');
+  expect(root.querySelector('.debuffs time')?.textContent).toBe('6 秒');
+  update(2100);
+  update(2100, 'paused');
+  expect(root.querySelector('.debuffs time')?.textContent).toBe('2.1 秒');
+  update(5940);
+  expect(root.querySelectorAll('[data-status=curse]')).toHaveLength(1);
+  expect(root.querySelector('.debuffs time')?.textContent).toBe('6 秒');
+  update(0);
+  expect(root.querySelector('.debuffs')).toBeNull();
 });

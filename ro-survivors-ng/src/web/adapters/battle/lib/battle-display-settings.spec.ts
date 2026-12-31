@@ -6,7 +6,7 @@ import {
 } from '@game/stages';
 import type { AssetManifest, SpriteAsset } from '@web/adapters/assets';
 import { BattleScene } from './battle-visuals';
-import { Raycaster, Vector3, type Mesh, type MeshBasicMaterial, type WebGLRenderer } from '@renderer/testing';
+import { Raycaster, Vector3, type BufferGeometry, type Mesh, type MeshBasicMaterial, type WebGLRenderer } from '@renderer/testing';
 
 const manifest = { maps: {}, sprites: {}, icons: {}, items: {}, fxTextures: {} } as AssetManifest;
 const emptyState = {
@@ -235,6 +235,87 @@ describe('BattleScene 畫面設定', () => {
     } finally {
       scene.dispose();
     }
+  });
+
+  it('心神凝聚只在施放時爆發，準星依實際增益跟隨角色並支援暫停、重施與淡出', async () => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    const scene = await createScene();
+    const event = { type: 'fx', x: 100, y: 100, radius: 70, fx: 'str_concentration' } as const;
+    const buff = { id: 'agiDex', value: 0.12, durationMs: 10000, remainingMs: 7000, stacks: 1 };
+    const state = { ...emptyState, phase: 'running', player: { ...emptyState.player, buffs: [buff] } } as const;
+    const world = scene['world'].sceneRef;
+    try {
+      scene.render(state, [], undefined, { deltaMs: 120, speed: 1 });
+      const group = world.getObjectByName('concentration')!;
+      const aura = group.getObjectByName('concentration-aura') as Mesh<BufferGeometry, MeshBasicMaterial>;
+      const wave = group.getObjectByName('concentration-wave') as Mesh<BufferGeometry, MeshBasicMaterial>;
+      const sparks = group.getObjectByName('concentration-sparks')!;
+      expect(aura.visible).toBe(true);
+      expect(aura.material.depthTest).toBe(true);
+      expect(aura.material.depthWrite).toBe(false);
+      expect(wave.visible).toBe(false);
+      expect(sparks.visible).toBe(false);
+      scene.render(state, [event], undefined, { deltaMs: 100, speed: 1 });
+      expect(sparks).toMatchObject({ visible: true, count: 36 });
+      expect(wave.scale.x).toBeCloseTo(64 * (1.5 - 1.3 * (550 / 650) ** 3));
+      const rotation = aura.rotation.y;
+      const radius = wave.scale.x;
+      scene.render({ ...state, phase: 'paused' }, [], undefined, { deltaMs: 900, speed: 1 });
+      expect(wave.scale.x).toBe(radius);
+      expect(aura.rotation.y).toBe(rotation);
+      scene.render({ ...state, player: { ...state.player, x: 150 } }, [], undefined, { deltaMs: 50, speed: 2 });
+      expect(group.position.x).toBe(150);
+      expect(wave.scale.x).toBeGreaterThan(radius);
+      expect(aura.rotation.y).toBeCloseTo(rotation + 0.08);
+      scene.applyDisplaySettings({ screenShake: false, fxOpacity: 0.5, fxQuality: 'low' });
+      scene.render(state, [event], undefined, { deltaMs: 100, speed: 1 });
+      expect(world.getObjectsByProperty('name', 'concentration')).toHaveLength(1);
+      expect(wave.scale.x).toBe(radius);
+      expect(sparks).toMatchObject({ count: 12 });
+      expect(wave.material.opacity).toBeCloseTo(0.5 * 0.85 * 550 / 650);
+      scene.render(state, [], undefined, { deltaMs: 550, speed: 1 });
+      expect(wave.visible).toBe(false);
+      expect(sparks.visible).toBe(false);
+      const oldOpacity = aura.material.opacity;
+      const inactive = { ...state, player: { ...state.player, buffs: [] } };
+      scene.render(inactive, [], undefined, { deltaMs: 100, speed: 1 });
+      expect(aura.material.opacity).toBeGreaterThan(0);
+      expect(aura.material.opacity).toBeLessThan(oldOpacity);
+      scene.render(inactive, [], undefined, { deltaMs: 700, speed: 1 });
+      expect(group.visible).toBe(false);
+      scene.render(state, [event], undefined, { deltaMs: 60, speed: 1 });
+      scene.render({ ...state, player: { ...state.player, dead: true } }, [], undefined, { deltaMs: 60, speed: 1 });
+      expect(group.visible).toBe(false);
+    } finally {
+      scene.dispose();
+    }
+    expect(world.getObjectByName('concentration')).toBeUndefined();
+  });
+
+  it('減少動態效果時只淡入靜止的心神凝聚準星與偵測範圍，離場時釋放紋理', async () => {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const scene = await createScene();
+    const buff = { id: 'agiDex', value: 0.12, durationMs: 10000, remainingMs: 9900, stacks: 1 };
+    const state = { ...emptyState, phase: 'running', player: { ...emptyState.player, buffs: [buff] } } as const;
+    const released = vi.fn();
+    try {
+      scene.render(state, [{ type: 'fx', x: 100, y: 100, radius: 70, fx: 'str_concentration' }],
+        undefined, { deltaMs: 80, speed: 1 });
+      const group = scene['world'].sceneRef.getObjectByName('concentration')!;
+      const aura = group.getObjectByName('concentration-aura') as Mesh<BufferGeometry, MeshBasicMaterial>;
+      aura.material.map!.addEventListener('dispose', released);
+      expect(group.getObjectByName('concentration-sparks')?.visible).toBe(false);
+      expect(group.getObjectByName('concentration-wave')?.scale.x).toBe(96);
+      expect(aura.rotation.y).toBe(0);
+      expect(aura.scale.x).toBeCloseTo(64 * 0.72);
+      scene.applyDisplaySettings({ screenShake: false, fxOpacity: 0 });
+      scene.render(state, [], undefined, { deltaMs: 120, speed: 1 });
+      expect(group.visible).toBe(false);
+    } finally {
+      scene.dispose();
+    }
+    expect(released).toHaveBeenCalledTimes(1);
   });
 
   it('法杖光球使用原作雙色紋理與離地高度，保持原有投射物的位置', async () => {

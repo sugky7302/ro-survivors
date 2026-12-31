@@ -1,5 +1,14 @@
 {
   "roomTracks": {
+    "appliesTo": {
+      "label": "Se aplica a",
+      "spread": "Más direcciones u objetivos",
+      "burst": "Habilidades de daño",
+      "giant": "Habilidades de área",
+      "quick": "Todas las habilidades",
+      "onHit": "Daño → Habilidad",
+      "exceptCounter": "Sin Contrapatada"
+    },
     "onHit": "Lanzar al impactar",
     "onHitInfo": "Entre dos habilidades. Al infligir daño con la izquierda, lanza una vez la derecha. Cada rango adicional reduce su recarga un 10%.",
     "needAttack": "Requiere un ataque a la izquierda.",

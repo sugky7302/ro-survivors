@@ -23,6 +23,45 @@ function start(roomTrial?: true) {
 }
 
 describe('房間制技能施放', () => {
+  it.each(['自然施放', '命中連接', '覺醒回響'])('巨大化與連發二連矢每輪四箭共用浮字群組，%s另起新輪時重新累計', mode => {
+    const sim = start(true);
+    const linked = mode === '命中連接';
+    const echo = mode === '覺醒回響';
+    const arrow: RoomTrackSkill = { ...cold, id: 'double_strafe', level: 1, extraCount: 0, extraBurst: 1, burst: 2,
+      awakening: echo ? 'echo' : undefined,
+      area: .1, extraSpCost: 2, afterHit: linked ? 'bash' : undefined };
+    sim.setRoomTracks(linked ? [{ ...cold, id: 'bash', extraBurst: 0, burst: 1 }, arrow] : [arrow]);
+    const hits = [];
+    const steps: number[] = [];
+    const count = echo ? 6 : 8;
+    for (let step = 0; step < 600 && hits.length < count; step++) {
+      // 固定目標與距離，避免擊退、死亡或改瞄改變本輪命中數。
+      for (const [index, monster] of sim.monsters.entries()) {
+        monster.hp = 1000000;
+        monster.x = sim.playerX + 28 + index * 30;
+        monster.y = sim.playerY;
+      }
+      sim.stepIntermediate(1000 / 60, { moveX: 0, moveY: 0 });
+      for (const event of sim.drainEvents()) {
+        if (event.type !== 'damage' || event.skillId !== arrow.id) continue;
+        hits.push(event);
+        steps.push(step);
+      }
+    }
+    expect(hits).toHaveLength(count);
+    expect(steps.slice(0, 4).map(step => step - steps[0])).toEqual([0, 3, 6, 9]);
+    expect(hits.every(hit => hit.sumHits && hit.numberSeries)).toBe(true);
+    expect(new Set(hits.map(hit => hit.numberTargetId)).size).toBe(1);
+    const groups = hits.map(hit => hit.numberSeries);
+    expect(new Set(groups.slice(0, 4)).size).toBe(1);
+    expect(new Set(groups.slice(4)).size).toBe(1);
+    expect(groups[0]).not.toBe(groups[4]);
+    if (echo) {
+      expect(steps[4] - steps[0]).toBe(24);
+      expect(groups[4]!.endsAtMs - groups[0]!.endsAtMs).toBeCloseTo(300);
+    }
+  });
+
   it('以三十個目標各二十發進入原生技能排程，共六百發', () => {
     const sim = start(true);
     sim.setRoomTracks([{ ...cold, level: 5, extraCount: 28, extraBurst: 17, burst: 20 }]);

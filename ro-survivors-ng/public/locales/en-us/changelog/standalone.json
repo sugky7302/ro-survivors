@@ -19,7 +19,11 @@
         "12": "[Improvement] Updated character art and gear, skill, talent and item icons. Revised Shield Bash, Pierce, Gunpowder Bash, Assassin and Wizard effects. Melee sounds match impacts. Loot appears after monsters fall.",
         "13": "[Improvement] Reorganized mobile combat controls, maps and card choices. Tablet character headers are more compact. Health colors and damage numbers are clearer. Press Esc on desktop to pause. Room battles now offer graphics and sound settings while paused.",
         "14": "[Fix] Previewing a locked location no longer blocks departure from Difficulty and Skills. Fixed touch dragging, unused appearance space, local network character creation, combat freezes on drops and silence after pressing M or returning to play.",
-        "15": "[Improvement] Basic bow attacks now fire arrows that point along their flight path. Jump warnings and cave seals appear on the ground beneath characters. Removed round shrubs from the field cliffs."
+        "15": "[Improvement] Basic bow attacks now fire arrows that point along their flight path. Jump warnings and cave seals appear on the ground beneath characters. Removed round shrubs from the field cliffs.",
+        "16": "[Fix] Double Strafe with Burst keeps each hit visible. The yellow total now counts every arrow that hits the same target in one volley and resets for the next volley.",
+        "17": "[New] Improve Concentration draws golden sparks inward and shows a reticle at your feet while active. Blue tags identify compatible skill types on upgrade offers, in shops and on tracks.",
+        "18": "[Fix] Characters no longer jitter when standing still in shops. Basic arrows have a brighter shaft and a short light trail for better visibility in caves.",
+        "19": "[Improvement] Room battles show debuffs and remaining time in the upper left. A visual cue on your character indicates when a curse slows movement."
       }
     },
     "v0p6p0": {

@@ -37,6 +37,18 @@ function spendRepeatedly(sim: DefaultBattleSimulator, times: number, extraSpCost
 }
 
 describe('房間制共用 SP', () => {
+  it('心神凝聚成功施放才提供一次特效與實際增益時間', () => {
+    const sim = battle();
+    sim.setRoomTracks([skill('concentration')]);
+    sim.drainEvents();
+    const { player } = sim.step(1, idle);
+    const events = sim.drainEvents();
+    expect(events.filter(event => event.type === 'fx' && event.fx === 'str_concentration')).toHaveLength(1);
+    expect(player.buffs).toContainEqual(expect.objectContaining({ id: 'agiDex', remainingMs: 10_000 }));
+    sim.step(50, idle);
+    expect(sim.drainEvents().some(event => event.type === 'fx' && event.fx === 'str_concentration')).toBe(false);
+  });
+
   it('同一步依軌道順序逐招支付，剛好剩 75% 可出手，其他軌仍能動用保留量', () => {
     const sim = battle();
     expect(sim.getState().player).toMatchObject({ sp: 100, maxSp: 100 });

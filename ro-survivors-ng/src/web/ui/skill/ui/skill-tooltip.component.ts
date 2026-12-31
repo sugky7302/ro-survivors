@@ -26,7 +26,7 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
       </header>
       @if (tags().length) {
         <div class="st-tags">
-          @for (tag of tags(); track tag) { <span>{{ label(tag) }}</span> }
+          @for (tag of tags(); track tag) { <span class="ro-skill-tag">{{ label(tag) }}</span> }
         </div>
       }
     } @else {
@@ -107,7 +107,6 @@ import { baseSkillTooltipRows, type SkillTooltipData } from '../model/skill-tool
     }
     .st-head b span { font-weight: normal; }
     .st-tags { display: flex; flex-wrap: wrap; gap: 3px; padding: 6px 10px 0; }
-    .st-tags span { font-weight: 800; font-size: var(--fs-xs); padding: 1px 6px; border-radius: 7px; color: var(--ro-blue-2); background: var(--ro-panel-2); border: 1px solid var(--ro-line); }
     .talent-name { display: block; margin: 8px 10px 0; color: var(--ro-blue-2); }
     .st-desc { padding: 7px 10px; }
     /* 標籤欄依最長標籤取寬且不換行；數值欄吃剩餘寬度並可換行。 */
@@ -157,6 +156,8 @@ export class SkillTooltipComponent {
   protected readonly description = computed(() => this.data().descriptionKey
     || skillTooltipDescription(this.data().id, this.placement() === 'above' ? 'battle' : 'general'));
   protected readonly tags = computed(() => {
+    const applicability = this.data().appliesToKeys;
+    if (applicability) return applicability;
     const tags = (this.data().tags ?? getSkillTags(this.data().id)).map((tag) => SKILL_TAG_LABEL_KEYS[tag]);
     return this.data().id.startsWith('atk_') ? [...tags, 'skill.tooltip.basicAttack'] : tags;
   });

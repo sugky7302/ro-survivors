@@ -1,5 +1,14 @@
 {
   "roomTracks": {
+    "appliesTo": {
+      "label": "Aplica-se a",
+      "spread": "Mais direções ou alvos",
+      "burst": "Habilidades de dano",
+      "giant": "Habilidades de área",
+      "quick": "Todas as habilidades",
+      "onHit": "Dano → Habilidade",
+      "exceptCounter": "Exceto Contrachute"
+    },
     "onHit": "Conjurar ao atingir",
     "onHitInfo": "Entre duas habilidades. Ao causar dano com a da esquerda, ativa a da direita uma vez. Cada nível adicional reduz a recarga em 10%.",
     "needAttack": "Requer um ataque à esquerda.",

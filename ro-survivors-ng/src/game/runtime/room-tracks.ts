@@ -1,4 +1,5 @@
 import type { SkillHitContext } from '../skills/skill-execution-host';
+import type { SkillHitGroup } from '../skills/skill-host-values';
 import type { SkillAtomImpactHost } from '../skills/skill-atom-types';
 import { activeSkillTiming, createRuntimeSkillSlot, executeActiveSkill, getActiveSkillSpec, tickSkillSlot,
   type RuntimeSkillSlot, type SkillExecutionHost } from '../skills/skill-executor';
@@ -135,6 +136,8 @@ export function setRoomTracks(
   this.skills.splice(0, this.skills.length, ...active);
 }
 
+const REPEAT_GAP_MS = 100;
+
 /**
  * 預覽本輪完整的軌道冷卻。固定動作不受加速，連發與回響會延長最短間隔。
  * 二連矢沒有獨立冷卻時，倍率改用於下一次詠唱。
@@ -142,7 +145,7 @@ export function setRoomTracks(
 export function roomTrackTiming(skill: RoomTrackSkill, timing: { actionMs: number; cooldownMs: number; castMs: number }) {
   const { actionMs, cooldownMs, castMs } = timing;
   const spec = getActiveSkillSpec(skill.id)!;
-  const gap = skill.id === 'soul_strike' ? (spec.burstGap ?? .15) * 1000 : 100;
+  const gap = skill.id === 'soul_strike' ? (spec.burstGap ?? .15) * 1000 : REPEAT_GAP_MS;
   // 原生元素箭對其他目標的起手可能延後 200 ms。
   const volley = (skill.burst - 1) * gap + (spec.isBolt ? 200 : 0);
   const echoDelay = skill.awakening === 'echo' ? volley + 300 : 0;
@@ -179,11 +182,18 @@ function applyTrackCast(
     spawnZone: zone => host.spawnZone({ ...zone, hitContext: { ...zone.hitContext, ...hitContext } }),
   };
   /** 延遲出手當下仍須有敵人，前一波沒放完的連發不能留給下一波。 */
-  function repeat(): void {
-    if (canRelease()) executeActiveSkill(frozen, source);
+  function repeat(repeatHost = source): void {
+    if (canRelease()) executeActiveSkill(frozen, repeatHost);
   }
-  for (let i = 1; i <= repeats; ++i) host.scheduleAction(i * 100, repeat);
-  if (timing.echoDelay) host.scheduleAction(timing.echoDelay, repeat);
+  for (let i = 1; i <= repeats; ++i) host.scheduleAction(i * REPEAT_GAP_MS, repeat);
+  if (timing.echoDelay) {
+    // 覺醒回響在連發結束後另起一對箭，不能沿用已結束的群組與時間。
+    const echo: SkillExecutionHost = skill.id === 'double_strafe' ? {
+      ...source,
+      doubleStrafeSeries: pair => ({ ...pair, endsAtMs: pair.endsAtMs + timing.echoDelay }),
+    } : source;
+    host.scheduleAction(timing.echoDelay, () => repeat(echo));
+  }
 }
 
 const linkToken = Symbol('roomHit');
@@ -211,6 +221,19 @@ function captureLink(state: TrackState, source: RuntimeSkillSlot): HitLink | und
     state, canRelease: state.canRelease,
     from: source.id, slot, skill: state.loadout.get(slot)!, mods: slot.mods, used: false,
     next: captureLink(state, slot),
+  };
+}
+
+/** 每輪二連矢的連發共用浮字群組。各目標仍由呈現端依命中編號分開累計。 */
+function trackCastHost(host: SkillExecutionHost, skill: RoomTrackSkill, link?: HitLink): SkillExecutionHost {
+  const source = linkedHost(host, link);
+  if (skill.id !== 'double_strafe' || !skill.extraBurst) return source;
+  // 延遲出手沿用起手時的模擬時鐘，群組須涵蓋最後一次出手的飛行時間。
+  const duration = skill.extraBurst * REPEAT_GAP_MS;
+  let volley: SkillHitGroup | undefined;
+  return {
+    ...source,
+    doubleStrafeSeries: pair => volley ??= { ...pair, endsAtMs: pair.endsAtMs + duration },
   };
 }
 
@@ -261,7 +284,7 @@ export function triggerRoomTrackHit(
     const current = readHost();
     // 前導技能與同一步的其他技能可能已花掉 SP，延遲出手前再檢查一次。
     if (!current || slot.cooldownMs > 0 || !canSpend(link.state, skill)) return;
-    const source = linkedHost(current, link.next);
+    const source = trackCastHost(current, skill, link.next);
     const frozen = { ...slot, level: skill.level, mods: link.mods };
     if (!executeActiveSkill(frozen, source)) return;
     spend(link.state, skill);
@@ -352,7 +375,7 @@ export function tickRoomTracks(
     const before = slot.casts;
     // 即學即放的第一步會略過建槽的暫存冷卻。此時也必須記住命中連接與後續費用。
     const source = state && config && (slot.readyOnLearn || slot.cooldownMs <= dtMs) && slot.castingMs <= dtMs
-      ? linkedHost(host, captureLink(state, slot)) : host;
+      ? trackCastHost(host, config, captureLink(state, slot)) : host;
     tickSkillSlot(slot, dtMs, source, mode);
     if (!slot.isBasic && state && slot.casts !== before) {
       spend(state, config);

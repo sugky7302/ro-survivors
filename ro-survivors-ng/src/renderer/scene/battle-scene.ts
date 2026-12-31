@@ -13,7 +13,7 @@ import type { MonsterHpSample, bindMonsterHpOverlay } from '../sprites/monster-h
 import type { bindStagePresentation } from '../stages/registry';
 import type { StagePresentation as StageModule, StageView } from '../stages/stage-view';
 import { deepTideAreaVisuals } from '../stages/deep_tide_rift/deep-tide-attacks';
-import { createBowProjectileTexture } from '../effects/skills/bow-projectile';
+import { createBowProjectileGeometry, createBowProjectileTexture } from '../effects/skills/bow-projectile';
 import { createRodProjectileTexture } from '../effects/skills/rod-projectile';
 import type { EffectMesh, bindBattleBossVisuals } from '../effects/encounters/battle-boss-visuals';
 import { IronwallBashVisuals } from '../effects/skills/ironwall-bash-visuals';
@@ -34,7 +34,9 @@ import type { BattleCamera } from '../camera/battle-camera';
 import { ProjectileBatch } from './projectile-batch';
 import { BattleViewport } from './battle-viewport';
 import { SpriteBillboard, spriteFrameRect } from '../sprites/sprite-billboard';
-import type { TerrainRenderer } from '../terrain/terrain';
+import { CELL_SIZE, type TerrainRenderer } from '../terrain/terrain';
+import { RoomSlowVisuals, roomSlowRemaining } from '../effects/encounters/room-slow-visuals';
+import { ConcentrationVisuals } from '../effects/skills/concentration-visuals';
 import type { WorldRenderer, WorldRendererOptions } from './world-renderer';
 import type { bindBattleSceneEffects } from './battle-scene-effects';
 import type { bindBattlePlayerVisuals } from '../sprites/battle-player-visuals';
@@ -145,6 +147,8 @@ export function bindBattleScene(services: BattleRenderServices,
     private bowTexture?: THREE.DataTexture;
     private rodTexture?: THREE.DataTexture;
     private readonly pierceVisuals: PierceVisuals;
+    private slowVisuals?: RoomSlowVisuals;
+    private concentration?: ConcentrationVisuals;
     private ironwallVisuals?: IronwallBashVisuals;
     private pierceTimeMs = 0;
     private fxOpacity = DEFAULT_PREFERENCES.fxOpacity;
@@ -473,7 +477,22 @@ export function bindBattleScene(services: BattleRenderServices,
         this.pickups.render(visibleState.pickups, deaths, now, reducedMotion, timing?.lootOrigins);
         this.bossVisuals.render(visibleState, this.fxOpacity);
         this.damageNumbers.beginFrame(frameMs);
+        const slowMs = state.roomCombat && !cinematicPlayer && !player.dead ? roomSlowRemaining(player) : 0;
+        if (slowMs > 0) this.slowVisuals ??= new RoomSlowVisuals(this.fxLayer);
+        this.slowVisuals?.update(player.x, player.y, ground, slowMs, reducedMotion, this.fxOpacity);
+        if (rewound) this.concentration?.clear();
         this.renderEvents(events, visibleState, timestamp);
+        if (cinematicPlayer || player.dead) {
+          this.concentration?.clear();
+        } else {
+          // 續玩可直接帶入有效的增益，不重播施放波紋。
+          const focused = player.buffs?.some(buff => buff.id === 'agiDex' && buff.remainingMs > 0) ?? false;
+          if (focused || this.concentration) {
+            this.concentrationEffect().update(player.x, player.y, state.roomCombat?.layout.tileSize ?? CELL_SIZE,
+              focused, physicsPaused ? 0 : deltaMs, this.fxOpacity * (warningActive ? 0.62 : 1),
+              reducedMotion, this.fxQuality === 'low');
+          }
+        }
         if (player.ironwallShield) this.ironwallVisuals ??= new IronwallBashVisuals(this.fxLayer, this.groundHeightAt,
               () => this.fxQuality, this.world.cameraRef, () => this.mageVisuals.ironwallStoneTexture());
         this.ironwallVisuals?.update(player, skillVisualDt, this.fxOpacity, reducedMotion,
@@ -570,6 +589,8 @@ export function bindBattleScene(services: BattleRenderServices,
       this.mageVisuals.dispose();
       this.pierceVisuals.dispose();
       this.ironwallVisuals?.dispose();
+      this.slowVisuals?.dispose();
+      this.concentration?.dispose();
       this.mapTorches?.dispose();
       this.castBars.dispose();
       this.castVisuals.dispose();
@@ -687,7 +708,7 @@ export function bindBattleScene(services: BattleRenderServices,
         }
         if (!mesh) {
           if (bow || rod) {
-            const geometry = bow ? new THREE.PlaneGeometry(54, 16.5) : new THREE.PlaneGeometry(12, 12);
+            const geometry = bow ? createBowProjectileGeometry() : new THREE.PlaneGeometry(12, 12);
             const material = new THREE.MeshBasicMaterial({
               map: bow ? (this.bowTexture ??= createBowProjectileTexture()) : (this.rodTexture ??= createRodProjectileTexture()),
               transparent: true, depthWrite: false, depthTest: false,
@@ -858,6 +879,11 @@ export function bindBattleScene(services: BattleRenderServices,
       notice.style.transform = `translate3d(${Math.round(anchor.x)}px, ${Math.round(y)}px, 0) translate(-50%, -100%)`;
     }
 
+    /** 首次施放或恢復增益時才建立共用粒子池。 */
+    private concentrationEffect(): ConcentrationVisuals {
+      return this.concentration ??= new ConcentrationVisuals(this.fxLayer, this.world.cameraRef, this.groundHeightAt);
+    }
+
     /** 將本影格的事件分派至各戰鬥呈現層。 */
     private renderEvents(events: readonly BattleEvent[], state: BattleState, timestamp: number): void {
       for (const event of events) {
@@ -867,6 +893,10 @@ export function bindBattleScene(services: BattleRenderServices,
         } else if (event.type === 'damage_number_echo') {
           this.damageNumbers.addEcho(event.series, event.targetId, state.wave?.elapsedMs ?? 0);
         } else if (event.type === 'fx') {
+          if (event.fx === 'str_concentration') {
+            this.concentrationEffect().cast();
+            continue;
+          }
           if ((event.fx === 'fx_arrow_rain_circle' || event.fx === 'fx_scatter_area') && event.durationMs) {
             this.castVisuals.addPersistent(event.x, event.y, event.radius, event.durationMs);
           }
