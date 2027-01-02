@@ -8,6 +8,7 @@ import {installGameFriends} from "./standalone-friends.js";
 import {createCloudPlay} from "./cloud-play.js";
 import {saveKey, savePrefix, selectSaveSlot} from "./save-slots.js";
 import {eraseProgress, progressSaved, progressStorage} from "./save-storage.js";
+import {eraseOldPresets, moveOldPresets} from "./standalone-presets.js";
 
 // Guests do not need the wire encoder, inventory comparison or recovery logic.
 async function progressDigest(data) {
@@ -1732,6 +1733,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
       localStorage.removeItem(baseKey);
       localStorage.removeItem(importKey);
       await eraseProgress(savePrefix());
+      eraseOldPresets();
       const {eraseHistory} = await import("./save-history.js");
       await eraseHistory();
     } catch (failure) {
@@ -1922,6 +1924,8 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     if (bagBatch?.edits) progressStorage.acknowledgeBag(bagBatch.key, bagBatch.edits);
     remote = row;
     syncState = {key: "synced"};
+    // The next poll uploads what this adds.
+    moveOldPresets();
   }
 
   // Capture before any await. Changes made during a request belong to
@@ -2212,7 +2216,11 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
           }
           return;
         }
-        if (current()) remember(owner, row, cloudDigest, imported, restored, undefined, cloudSave, cloudVersions);
+        if (!current()) return;
+        remember(owner, row, cloudDigest, imported, restored, undefined, cloudSave, cloudVersions);
+        // Presets kept from before the restore can leave local progress looking
+        // unchanged. Compare it with the cloud again so they are uploaded.
+        lastLocal = undefined;
       } else {
         syncState = undefined;
       }
@@ -2394,6 +2402,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
       });
       if (!current()) return;
       remember(owner, head, digest, undefined, restored);
+      lastLocal = undefined;
       result("transferred");
     } catch (error) {
       if (selected.generation !== authGeneration) return;
@@ -2472,7 +2481,10 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
         return;
       }
       historyRows = undefined;
-      if (user?.id === selected.owner) remember(selected.owner, head, digest, imported, restored);
+      if (user?.id === selected.owner) {
+        remember(selected.owner, head, digest, imported, restored);
+        lastLocal = undefined;
+      }
       if (isCurrent()) result(selected.mode === "history" ? "restoredVersion" : "completeRestore");
       return;
     }
